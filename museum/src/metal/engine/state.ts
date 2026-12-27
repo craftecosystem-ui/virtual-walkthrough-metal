@@ -11,6 +11,8 @@ export interface State {
   progress: number
   hour: Hour
   zone: ZoneId
+  /** the part of the Hold one is in */
+  hall: string | null
   held: boolean
   bringing: boolean
   /** How much of the room is here, in per cent, once that takes long; else null. */
@@ -36,7 +38,7 @@ export interface State {
   studio: boolean
   error: string
 }
-let state: State = { phase: 'loading', progress: 0, held: false, bringing: false, share: null, slow: false, hour: 'day', zone: 'link', tier: 'medium', near: null, sense: 1, buzz: true, wet: 'dry', ghost: false, open: null, caption: '', filmT: 0, sound: false, rain: false, torch: false, map: false, help: false, still: false, pieces: [], studio: false, error: '' }
+let state: State = { phase: 'loading', progress: 0, held: false, bringing: false, share: null, slow: false, hour: 'day', zone: 'link', hall: null, tier: 'medium', near: null, sense: 1, buzz: true, wet: 'dry', ghost: false, open: null, caption: '', filmT: 0, sound: false, rain: false, torch: false, map: false, help: false, still: false, pieces: [], studio: false, error: '' }
 const subs = new Set<() => void>()
 export const get = () => state
 export function set(p: Partial<State>) {

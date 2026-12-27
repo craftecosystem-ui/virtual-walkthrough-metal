@@ -112,6 +112,9 @@ export const MEANT = MUSEUM.meant
 export const { walkable, groundY, zoneAt, zoneUnder, parted } = MUSEUM
 export const zoneIn = (x: number, y: number, z: number): ZoneId => zoneUnder(x, z, y)
 /** The room one is in. Who walks is where the feet are, however low the eyes go: bent over a work in the Crown one is not yet in the hall below. A camera that flies, in the film or from a rig, is over the floor under it. */
+const HALLS = PLAN.rooms.filter((r) => inHold(r.id) && !r.id.startsWith('hold-bridge')).map((r) => ({ id: r.id.slice(5), out: outline(shapeOf(r)) }))
+/** The Hold is one place with one name; what stands in the part of it one has entered is told under the name. */
+export const hallAt = (zone: ZoneId, x: number, z: number): string | null => (zone === 'hold' ? (HALLS.find((h) => h.out.holds(x, z))?.id ?? null) : null)
 export const zoneOf = (eye: { x: number; y: number; z: number }, feet: { x: number; y: number; z: number } | null): ZoneId => (feet ? zoneIn(feet.x, feet.y + 0.2, feet.z) : zoneIn(eye.x, eye.y, eye.z))
 export const FLIGHTS: Place[][] = []
 
