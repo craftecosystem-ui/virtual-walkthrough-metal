@@ -31,7 +31,7 @@
   },
   "voice": { "polished": { "skins": ["v-floor"], "y": 29.8 } },
   "market": { "radial": "market-(?:east|west)-[1-7]" },
-  "bronze": { "outer": { "accepted": true, "of": "wall", "wears": "lip", "walls": { "of": ["wall"], "wears": "lip" }, "tone": [0.48, 0.55, 0.85] } },
+  "bronze": { "outer": { "accepted": true, "of": "wall", "wears": "lip", "walls": { "of": ["wall"], "wears": "lip" }, "tone": [0.12, 0.1, 0.08] } },
   "thread": { "outer": { "accepted": true, "of": "body", "wears": "body", "walls": { "of": ["wall"], "wears": "wall", "tone": [0.45, 0.9, 3.2], "f0": 0.008 }, "bands": false }, "enlarged": { "thread-14": { "built": 75, "turn": 85, "back": 5 } } },
   "gold": { "outer": { "accepted": true, "of": "deep", "wears": "sheet", "walls": { "of": ["night", "hem"], "wears": "sheet" }, "tone": [0.64, 0.6, 0.34], "rough": 0.72 }, "polished": { "skins": ["floor", "isle"], "y": 0 }, "wakes": { "glints": ["grains"] }, "disc": { "at": [14.6185, 5.2, 35.2922], "r": 0.75 }, "globe": { "at": [14.6185, 6.17, 35.2922], "r": 0.5 }, "rim": { "low": 1.05, "high": 2.15, "eye": [14.6185, 1.35, 35.2922] } },
   "copper": { "polished": { "skins": ["floor", "isle"], "y": 0 }, "outer": { "accepted": true, "of": "ring", "wears": "wire", "walls": { "of": ["wall", "low", "cap"], "wears": "wire" }, "tone": [0.26, 0.166, 0.207] } },
