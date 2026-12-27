@@ -11,7 +11,7 @@ const at = (az: number, el: number) => { const a = (az * Math.PI) / 180, e = (el
 /** Where the moon stands: left of the great bell and above it, for whoever comes over the bridge. */
 export const MOON_AT = at(332, 27)
 /** Its width in degrees. The real one is half a degree wide. */
-export const MOON_WIDE = 9
+export const MOON_WIDE = 13.5
 /** Seconds in which the eye closes before another hour, and opens after it. */
 const CLOSES = 0.35, OPENS = 0.7
 /** Seconds after which the hour changes even if a picture for it has not come. */
@@ -35,8 +35,8 @@ vec3 moonFace(vec3 c,vec3 d,float m){
 vec3 nightAt(vec3 d,float picture){
   float e=degrees(asin(clamp(d.y,-1.,1.))),m=clamp(dot(d,MOON),-1.,1.),a=degrees(acos(m)),s=smoothstep(-.6,1.,dot(d.xz,MOON.xz)/max(length(d.xz),1e-4)*${n(1 / flat)});
   vec3 low=vec3(.0084,.0143,.0294)+s*vec3(.0092,.0118,.0151),c;
-  if(e>0.){c=vec3(.0013,.0026,.0074)+low*exp(-e/13.)+vec3(.0357,.0454,.0609)*exp(-a/4.5)+vec3(.0092,.013,.0202)*exp(-a/19.);
-    if(d.y>.04){vec2 q=d.xz/(d.y+.35)*160.,i=floor(q);float h=skyHash(i);if(h>.972){vec2 f=fract(q)-.5-.3*(vec2(skyHash(i+7.),skyHash(i+3.))-.5);float own=skyHash(i+11.);c+=mix(vec3(.75,.85,1.),vec3(1.,.9,.74),own*own)*(1.-smoothstep(0.,.12,length(f)))*smoothstep(.04,.4,d.y)*(1.-exp(-max(a-5.,0.)/16.))*(h-.972)*22.*(.8+.2*sin(uTime*(1.+2.*own)+own*40.));}}
+  if(e>0.){c=vec3(.0013,.0026,.0074)+low*exp(-e/13.)+vec3(.0357,.0454,.0609)*exp(-a/${n(MOON_WIDE / 2)})+vec3(.0092,.013,.0202)*exp(-a/19.);
+    if(d.y>.04){vec2 q=d.xz/(d.y+.35)*160.,i=floor(q);float h=skyHash(i);if(h>.972){vec2 f=fract(q)-.5-.3*(vec2(skyHash(i+7.),skyHash(i+3.))-.5);float own=skyHash(i+11.);c+=mix(vec3(.75,.85,1.),vec3(1.,.9,.74),own*own)*(1.-smoothstep(0.,.12,length(f)))*smoothstep(.04,.4,d.y)*(1.-exp(-max(a-${n(MOON_WIDE / 2 + 0.5)},0.)/16.))*(h-.972)*22.*(.8+.2*sin(uTime*(1.+2.*own)+own*40.));}}
     if(uMoonOn>0.&&m>.98)c=moonFace(c,d,m);}
   else{float r=picture>0.?mix(1.,pow(billow(d),1.5),picture):1.,h=exp(min(e+.25,0.)/1.3);c=mix((vec3(.0101,.0143,.026)+s*s*vec3(.0294,.0344,.0441))*r,vec3(.0013,.0026,.0074)+low,h);}
   return c;}

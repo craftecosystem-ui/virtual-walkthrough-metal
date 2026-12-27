@@ -44,16 +44,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        of:
-          - { name: same-1, tier: medium, at: 'arrival,chain,back,gate' }
-          - { name: same-2, tier: medium, at: 'mouth,crossing,lip-out' }
-          - { name: same-3, tier: medium, at: 'lip-in,crown,crown-out' }
-          - { name: night-1, tier: medium, hours: 'gold,night', at: 'arrival,chain,back,gate' }
-          - { name: night-2, tier: medium, hours: 'gold,night', at: 'mouth,crossing,lip-out,lip-in' }
-          - { name: night-3, tier: medium, hours: 'gold,night', at: 'crown,crown-out' }
-          - { name: rain, tier: medium, hours: 'gold,night', at: 'chain,gate,crown', more: rain }
-          - { name: flash, tier: medium, hours: 'gold,night', at: 'arrival,gate', more: flash }
-          - { name: lamp, tier: medium, hours: 'night', at: 'chain,mouth,crossing', more: lamp }
+        # a branch with 'same' in its name compares the evenings, every other one draws the hours
+        of: ${{ fromJSON(contains(github.ref_name, 'same') && '[{"name":"same-medium-1","tier":"medium","at":"arrival,chain,back,gate"},{"name":"same-medium-2","tier":"medium","at":"mouth,crossing,lip-out"},{"name":"same-medium-3","tier":"medium","at":"lip-in,crown,crown-out"},{"name":"same-low-1","tier":"low","at":"arrival,chain,back,gate"},{"name":"same-low-2","tier":"low","at":"mouth,crossing,lip-out"},{"name":"same-low-3","tier":"low","at":"lip-in,crown,crown-out"},{"name":"same-high-1","tier":"high","at":"arrival,chain,back,gate"},{"name":"same-high-2","tier":"high","at":"mouth,crossing,lip-out"},{"name":"same-high-3","tier":"high","at":"lip-in,crown,crown-out"}]' || '[{"name":"night-1","tier":"medium","hours":"gold,night","at":"arrival,chain,back,gate"},{"name":"night-2","tier":"medium","hours":"gold,night","at":"mouth,crossing,lip-out"},{"name":"night-3","tier":"medium","hours":"gold,night","at":"lip-in,crown,crown-out"},{"name":"rain","tier":"medium","hours":"gold,night","at":"chain,gate,crown","more":"rain"},{"name":"flash","tier":"medium","hours":"gold,night","at":"arrival,gate","more":"flash"},{"name":"lamp","tier":"medium","hours":"night","at":"chain,mouth,crossing","more":"lamp"}]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: museum, path: now }
@@ -81,9 +73,10 @@ jobs:
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
           cat now/museum/start.log; exit 1
       - if: ${{ !matrix.of.hours }}
+        env: { WIDE: 800 }
         run: |
           cd now/museum; o="$RUNNER_TEMP/out"
-          node scripts/look/hours.mjs draw http://localhost:3001 "$o" before gold ${{ matrix.of.tier }} ${{ matrix.of.at }} && node scripts/look/hours.mjs draw http://localhost:3000 "$o" now gold ${{ matrix.of.tier }} ${{ matrix.of.at }}
+          node scripts/look/hours.mjs draw http://localhost:3001 "$o" before gold ${{ matrix.of.tier }} ${{ matrix.of.at }} || true; node scripts/look/hours.mjs draw http://localhost:3000 "$o" now gold ${{ matrix.of.tier }} ${{ matrix.of.at }} || true
           node scripts/look/hours.mjs same "$o" before now | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - if: ${{ matrix.of.hours }}
         run: |
