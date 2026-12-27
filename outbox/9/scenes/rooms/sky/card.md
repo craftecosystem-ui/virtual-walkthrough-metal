@@ -39,7 +39,7 @@ State on 27 December 2026. The bake is `sky-7b4d315.zip` in the release `metal-b
 | sky-east-10 | Armillary sphere with a hidden clock (41e23659) | 1.12 | 1.16 | 1.25 |
 | sky-east-11 | Telescope for finding comets (51fbdc98) | 1.02 | 1.50 | 1.40 |
 | sky-east-12 | Iron meteorite from Morasko (37fd0d10) | not measured | 2.60 | 0.55 before the last raise, so 1.1 reckoned |
-| sky-west-1 | Folding sundial with a pope's portrait (c8c5919f) | not measured | 1.00 | not drawn |
+| sky-west-1 | Folding sundial with a pope's portrait (c8c5919f) | not measured | 1.00 | 1.47 |
 | sky-west-2 | Compass for calculating (4c5a3594) | 1.43 | 0.70 | 1.37 |
 | sky-west-2 | Graphometer (7ecf05ed) | 0.43 | 0.70 and one of its own | 0.97 |
 | sky-west-3 | Table clock of Wolfgang Prenner (c5d25a49) | 0.56 | 2.32 | 0.98 |
@@ -51,9 +51,9 @@ State on 27 December 2026. The bake is `sky-7b4d315.zip` in the release `metal-b
 | sky-west-9 | Wind gauge (anemometer) (677d8dac) | 0.53 | 3.00 | 0.86 |
 | sky-west-10 | Hemispherical Sundial (b7cc6215) | 0.83 | 2.00 | 1.64 |
 | sky-west-11 | Clock on lion’s paws (12875262) | 0.70 | 1.86 | 1.08 |
-| sky-west-12 | Sundial that tells the minutes (98b148ff) | not measured | 1.00 | not drawn |
+| sky-west-12 | Sundial that tells the minutes (98b148ff) | not measured | 1.00 | 1.47 |
 | sky-herald-north | Hatch, Crew, Apollo 11 (2ca7ae8b) | 0.90 | 1.44 | 1.23 |
-| sky-herald-south | Imilac meteorite (ef00e052) | not measured | 1.30 | not drawn |
+| sky-herald-south | Imilac meteorite (ef00e052) | not measured | 1.30 | 1.49 |
 
 ## For the engine
 
