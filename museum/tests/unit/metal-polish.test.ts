@@ -40,6 +40,7 @@ test('lamps that stand in the mirrored picture give the floor no second gleam, a
 })
 test('the plate of the gong is mirrored where the gong is, and found where its room holds it', () => {
   const p = readFileSync('src/metal/engine/polish.ts', 'utf8'), h = readFileSync('src/metal/engine/house.ts', 'utf8'), gong = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8')).gong.polished
+  assert.ok(p.includes('if(uMix>=0.){vec3 go=p-eye;') && p.includes('a*=off/max(s+off,1e-3);'), 'what is near is sharp in the plate')
   assert.equal(gong.rides, true); assert.ok(p.includes('layers.set(rides ? RIDES : LAYER)') && p.includes('.set(1 / w, 1 / h, 1, held)')); assert.ok(h.includes('y: f.y + P.THE_GONG.y, held: f.y'))
 })
 test('on the gong its plate has the one mirror, a step off it the floor of the storey', () => {

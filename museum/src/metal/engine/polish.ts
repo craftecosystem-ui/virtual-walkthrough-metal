@@ -20,6 +20,10 @@ vec3 polished(vec3 L,float rough,float nv,vec3 N,vec3 p,vec3 eye){float y=p.y;
   if(uBelowAt.z<=0.||N.y<.99||abs(y-uBelowAt.w)>.03)return L;
   vec2 at=gl_FragCoord.xy*uBelowAt.xy;at.x=1.-at.x;float near=1.,a=rough*rough*uBelowTall,h=float(textureSize(uBelow,0).y),all=0.;vec3 sum=vec3(0.);const float K[7]=float[7](-1.66,-.70,-.30,0.,.30,.70,1.66);
   if(uBelowOpen.z>0.){vec2 go=p.xz-eye.xz;float s=length(go);go/=max(s,1e-3);vec2 m=p.xz-uBelowOpen.xy;float b=dot(m,go),off=max(sqrt(max(b*b-dot(m,m)+uBelowOpen.z*uBelowOpen.z,0.))-b,0.);near=off/max(s+off,1e-3);}
+#ifdef TWO
+  /* What stands on the plate is as sharp in it as it is near: the pillar of the gong at once, the wall far behind it only by its share of the way. */
+  if(uMix>=0.){vec3 go=p-eye;float s=length(go),off=way(p,reflect(go/max(s,1e-3),vec3(0.,1.,0.)));a*=off/max(s+off,1e-3);}
+#endif
   for(int i=0;i<7;i++){vec2 q=at+vec2(0.,K[i]*a*near);if(uBelowOpen.z>0.&&at.y+K[i]*a>uBelowOpen.w){all+=1.;continue;}float in_=smoothstep(-.02,.02,q.y)*(1.-smoothstep(.98,1.02,q.y));vec4 b=textureLod(uBelow,q,log2(max(h*a*max(.3+.4*abs(K[i]),1.2*nv),1.)));sum+=b.rgb*in_;all+=b.a*in_;}
   return L*(1.-all/7.)+sum/(7.*max(uExpo,1e-5));
 }
