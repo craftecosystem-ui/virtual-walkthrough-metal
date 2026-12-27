@@ -16,6 +16,7 @@ import { GuideCard } from '../tour/GuideCard'
 import { guiding, holdGuide, lastStop, nextStop, startGuide, stopGuide } from '../tour/guide'
 import { Hint, Hop, Hud, NewSeal, Prompt, RoomSeals, Stick, usePage } from './Hud'
 import { Carillon } from './Carillon'
+import { VoiceCard } from './VoiceCard'
 import { GongCard } from './GongCard'
 import { Strike } from './Strike'
 import { Inspect, nextPiece } from './Inspect'
@@ -188,7 +189,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
           {(inside || (phase === 'film' && page.film === 'tour')) && <Hud hush={hush} company={company} />}
           {inside && <MapCard yields={phase === 'inspect' || !!page.station || !!page.sheet} />}
           {phase === 'walk' && !page.station && page.guide && <GuideCard />}
-          {phase === 'walk' && !page.station && <>{!page.guide && <Prompt />}{!page.guide && !page.shoot && <><GongCard /><Strike /><Carillon /></>}{!page.photo && !page.guide && <Hint />}{touch && <>{setting('walking', 'touch') && <Stick />}{setting('walking', 'jump') && <Hop />}</>}</>}
+          {phase === 'walk' && !page.station && <>{!page.guide && <Prompt />}{!page.guide && !page.shoot && <><GongCard /><Strike /><Carillon /><VoiceCard /></>}{!page.photo && !page.guide && <Hint />}{touch && <>{setting('walking', 'touch') && <Stick />}{setting('walking', 'jump') && <Hop />}</>}</>}
           {phase === 'walk' && page.station && <StationPanel id={page.station} />}
           {phase === 'inspect' && <Inspect />}
           {phase === 'inspect' && page.closer && <Closer />}

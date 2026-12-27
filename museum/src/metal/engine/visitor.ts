@@ -11,6 +11,7 @@ import { closer, freeWay, LEAN, room, WITHIN } from './leaning'
 import { openPad } from './pad'
 import { beforeStation, beforeWork, type Pose } from '../world/before'
 import { strikeBell } from './carillon'
+import { strikeVoice } from './voice'
 import { aimAt, FloorMarks, type Aim } from './walkto'
 import { get, set, subscribe } from './state'
 import type { Placed } from './works'
@@ -142,7 +143,7 @@ export class Visitor {
   private point(a: Aim | null) {
     const was = this.over; this.aim = a; if (this.over && this.over !== was) set({ near: this.over })
     const swims = !!this.body && this.body.wet !== 'dry', floor = a?.k === 'floor' && (!a.wet || swims) && setting('walking', 'click') ? a : null
-    this.marks?.hover(floor && floor.p, floor?.n); if (this.mouse && !this.drag) this.e.canvas.style.cursor = a?.k === 'work' || a?.k === 'station' || a?.k === 'gong' || a?.k === 'chime' ? 'pointer' : floor ? 'default' : 'grab'
+    this.marks?.hover(floor && floor.p, floor?.n); if (this.mouse && !this.drag) this.e.canvas.style.cursor = a?.k === 'work' || a?.k === 'station' || a?.k === 'gong' || a?.k === 'chime' || a?.k === 'sounder' ? 'pointer' : floor ? 'default' : 'grab'
   }
 
   private click(n: THREE.Vector2) {
@@ -150,6 +151,7 @@ export class Visitor {
     if (a.k === 'work') { if (a.far) this.e.openPiece(a.id); else this.approach(a.id) } else if (a.k === 'station') this.approachStation(a.id)
     else if (a.k === 'gong') this.onGong()
     else if (a.k === 'chime') strikeBell(a.n)
+    else if (a.k === 'sounder') strikeVoice(a.i, get().still)
     else if (setting('walking', 'click')) {
       const told = a.wet && this.body?.wet === 'dry'; buzz(told ? 'no' : 'floor'); if (told) this.marks?.no(a.p, a.n); this.set({ to: { x: a.p.x, y: a.p.y, z: a.p.z }, hit: a.p, n: a.n, told })
     }

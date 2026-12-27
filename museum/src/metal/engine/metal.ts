@@ -8,6 +8,7 @@ import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
 import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
 import { TREMBLE } from './keys/tremble'
+import { WAVES_FS, WAVES_VS } from './waves'
 
 /** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. */
 export const DISC = `
@@ -89,6 +90,9 @@ uniform float uTime;${TREMBLE}${MOMENT_DROPS}
 #ifdef FOLK
 in vec4 stand;in vec4 lit;uniform vec3 cameraPosition;uniform vec2 uFade;out vec3 vLit;out float vHere;
 #endif
+#ifdef WAVES
+${WAVES_VS}
+#endif
 void main(){vec4 w=modelMatrix*vec4(position,1.);
 #ifdef FOLK
 float ts=sin(stand.w),tc=cos(stand.w);mat3 way=mat3(tc,0.,-ts,0.,1.,0.,ts,0.,tc);w.xyz=way*w.xyz*lit.w+stand.xyz;vLit=lit.rgb;vHere=smoothstep(uFade.x,uFade.y,distance(stand.xz,cameraPosition.xz));
@@ -100,6 +104,9 @@ vec3 q=moment(tremble(vP,uTime),uHang);w.xyz+=transpose(mat3(uFrame))*(q-vP);vP=
 vN=mat3(uFrame)*(mat3(modelMatrix)*normal);
 #ifdef FOLK
 vN=mat3(uFrame)*(way*(mat3(modelMatrix)*normal));
+#endif
+#ifdef WAVES
+vec3 hung=vP;wave(vP,vN);w.xyz+=transpose(mat3(uFrame))*(vP-hung);
 #endif
 vUv=uv;vL=uv1;gl_Position=projectionMatrix*viewMatrix*w;}`
 /** What stands under the great Bell mirrors its lamplit hollow and the lit post in it. The one panorama of the open air was taken outside, so both are found by their shapes. */
@@ -171,6 +178,9 @@ ${POLISH}
 #endif
 #ifdef GLINTS
 ${MOMENT_GOLD}
+#endif
+#ifdef WAVES
+${WAVES_FS}
 #endif
 void main(){
 #ifdef FOLK
@@ -355,6 +365,9 @@ void main(){
   o3+=own;
 #ifdef GLINTS
   if(uMoment.x>=0.)o3=o3*(1.+uMoment.w)+base*glint(vP.y,1.);
+#endif
+#ifdef WAVES
+  o3=answered(o3,base);
 #endif
 #if defined(FEW)||defined(OUTER)
   o3=hazed(o3,vP,eye);
