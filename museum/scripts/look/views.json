@@ -138,5 +138,13 @@
  {"room":"body","name":"etui","x":-13.561,"z":2.269,"y":40.4,"yaw":102.75,"pitch":-9.93,"fov":54},
  {"room":"body","name":"drums","x":-17.616,"z":8.592,"y":40.4,"yaw":175.31,"pitch":-4.53,"fov":74},
  {"room":"body","name":"forks","x":-15.735,"z":16.012,"y":40.4,"yaw":192.96,"pitch":-27.62,"fov":54},
- {"room":"body","name":"needle","x":14.424,"z":-13.99,"y":40.4,"yaw":53.26,"pitch":-20.34,"fov":54}
+ {"room":"body","name":"needle","x":14.424,"z":-13.99,"y":40.4,"yaw":53.26,"pitch":-20.34,"fov":54},
+ {"room":"bidri","name":"rim-1","x":37.971,"z":-15.611,"y":0,"yaw":69.27,"pitch":-29,"fov":50},
+ {"room":"bidri","name":"rim-2","x":36.398,"z":-12.921,"y":0,"yaw":146.82,"pitch":-29,"fov":50},
+ {"room":"bidri","name":"rim-3","x":31.769,"z":-18.213,"y":0,"yaw":315.66,"pitch":-29,"fov":50},
+ {"room":"round","name":"door","x":0,"z":17.6,"y":0,"yaw":60,"pitch":4,"fov":80},
+ {"room":"round","name":"west","x":-13.5,"z":10.5,"y":0,"yaw":330,"pitch":4,"fov":80},
+ {"room":"round","name":"near-4","x":-9.476,"z":12.887,"y":0,"yaw":156.4,"pitch":-10,"fov":66},
+ {"room":"round","name":"near-7","x":-13.255,"z":-10.223,"y":0,"yaw":242.3,"pitch":-10,"fov":66},
+ {"room":"round","name":"near-8","x":16.284,"z":-6.618,"y":0,"yaw":1.7,"pitch":-10,"fov":66}
 ]

@@ -6,14 +6,14 @@ a room named in `scripts/rooms/waiting.json` is packed but not shown until someb
 
 State of 27 December 2026, in the night.
 
-**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown, Body and Field, with the crossings and the outside in their bakes `2`. Gold, Round, Lip and the landings follow when they are accepted. The shaft's mouth stays closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
+**Rooms that open:** Lamp, Market, Sky, Silver, House, Bidri, Thread, Iron, Bronze, Brass, Copper, Fire, Voice, Crown, Body and Field, with the crossings and the outside in their bakes `2`. Gold, the Round and the landings follow when they are accepted. The shaft's mouth and the Lip, which has no scene yet, stay closed at the opening. `scripts/look/views.mjs` fails when plain walls that stand in for it, or for anything else not built, are drawn before a visitor.
 
 **Works for drawing.** A work whose file lies in an archive for drawing (`-draw`) may be served only when `scripts/deploy/proven.json` names it: its archive with its sum, the sum of every file, the run of `proof of works` that drew it, and that somebody looked at the picture. `scripts/look/prove.mjs` writes that line, the packing checks each sum, and a test guards it.
-A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`). On 27 December, with the third run of `proof of works` still open, 133 works are proven.
+A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`). On 27 December, after the third run of `proof of works`, 159 works are proven.
 
-**Every room beside its drawing.** Before the opening each room is held against its maker's own path-traced pictures: `scripts/look/beside.mjs` takes them and their cameras from the run that made the entered bake, draws the same places on High and lays both side by side, with the median brightness and the burnt share under each. A room that differs in kind from its drawing does not open before the cause is found.
+**Every room beside its drawing.** Before the opening each room is held against its maker's own path-traced pictures: `scripts/look/beside.mjs` takes them and their cameras from the release `metal-baked` (`<room>-<bake>-pictures.zip`, each with its sum), draws the same places on High and lays both side by side, with the median brightness and the burnt share under each. A room that differs in kind from its drawing does not open before the cause is found.
 
-**Works that stay out for now:** the works of the Round whose near files are in no release. The fire engine `57d0d360` stands in the Fire at `fire-engine`, the Apollo clock `3c15c147` on its own table in the Voice; both wait for their proof only.
+**Works that stay out for now:** the drum `a84c35cb` of round-2, the tincture press of house-herald-north, the alloy tester `c708ba67` (its glass burns white). The Apollo clock `3c15c147` in the Voice is still too dark.
 
 ## Rooms and works
 
@@ -29,14 +29,15 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | Silver | bake `d561fb5`, ten works; its eleventh shelf is empty | a look; the bottle `8181fe0d` for the shelf |
 | Sky | bake `7b4d315` with the lamps its maker reckoned afterwards | a look at the strength of 40 lamps no picture was drawn with; its acceptance |
 | Gold | bake `9a7034b` | packed with the outside around it, a look; its next bake `gold-i` is being made |
-| Market | bake `3661932`, accepted, in its second round archive | packed, a look with its walls raised by `hullFrom`; whether its panoramas have the Field's white iron; the proof of its open works |
-| Field | bake `83907fb`, 49 stands; its walls are raised to museum heights by `hullFrom`, with the weaker lamp list | **held back** until engine and drawing agree: its panoramas show iron and edges as white plaster and are being drawn again; then packed, a look |
-| Bidri | bake `abd9947`, eleven works on eleven places | a look |
+| Market | bake `3661932`, accepted, in its second round archive | a look with its new panoramas; the proof of its five new works |
+| Field | bake `83907fb`, 49 stands; its walls are raised to museum heights by `hullFrom`, with the weaker lamp list | **held back** until engine and drawing agree; its new panoramas are in, a look |
+| Bidri | bake `abd9947` in its round archive, eleven works on eleven places, its own list of 68 lamps | a look, its rims from 1 m |
+| Round | bake `d16d741`, nine stands, round-2 without a work | a look, its acceptance; the proof of round-7 to round-9 |
 | Body | bake `18a7c43`, 55 places, its own list of 253 lamps | a look: pale patches in the ceiling and strips at the foot of the wall, seen in the drawing |
-| Bronze | bake `017c8ee`, thirteen works | a look: the cloth from far away, the arcs on the floor; the proof of the owl `ca77ae13` |
-| Thread (Dhokra) | bake `7bdfe11`, its check left open with its reasons | a look |
+| Bronze | bake `017c8ee`, thirteen works | a look: the cloth from far away, the arcs on the floor |
+| Thread (Dhokra) | bake `7bdfe11` in its round archive, its check left open with its reasons | a look |
 | Lamp | bake `a85d468`; it names its 530 lamps itself, a place for each of its 37 stands | the proof of `9f109d60` and `98a093f6` on one column in the south hall, which is taken out until then (`without` in `scripts/rooms/added.json`); both halls look dark while the shaft behind their doors is not built |
-| Crown | bake `460a50e` with its light picture sewn (`crown-460a50e-sewn`), accepted; twelve works on twelve places, each turned to the walk | packed, a look; the proof of its twelve files; `fc83df98` (place 3) is out until its museum has answered |
+| Crown | bake `460a50e` with its light picture sewn (`crown-460a50e-sewn2`), accepted; twelve works on twelve places, each turned to the walk | packed, a look; the proof of its twelve files; `fc83df98` (place 3) is out until its museum has answered |
 | The Fire, if it opens too | bake `974944d`; an earlier one was seen in a browser | a look with the gong's shaft hidden (patch 0022); one more bake with small mends at the tapping hole and the stream; its works in `collection.json` |
 | Closed doors | a shut door in the metal of the room one stands in, which tells its name; no door in the open air before a bell without a bake | a look |
 | `public/rooms/index.json`, `scripts/deploy/works.json`, `src/metal/content/cases.json` | made by the workflow `rooms`, artifact `kept` | committed together, when the rooms of the release are chosen |
@@ -49,7 +50,7 @@ A stand whose work is not proven stays empty. A room with fewer than half of its
 | Checks, build, Postgres | green on GitHub for every push | |
 | Apple graphics | packed panoramas go through a buffer; proven on a hosted Mac, up to the size of the sky | a real Mac, iPhone and iPad; the road of ASTC HDR. This does not hold up the opening |
 | Phones | a walk round the Fire, counted: 123 MB until all of it is there, 162 MB more on 93 metres | a phone's pictures weigh two to three times those of a computer, which has a helper to unpack smaller ones; Silver takes 93 of the 162, although one walks in the Fire; a look on a real phone (this one was put on, on a hosted Mac) |
-| Languages | English, Hindi, Bengali; the letters, the direction and the menu for all 22 scheduled languages | the words of the other twenty. Each comes in by `scripts/languages/take.mts`, which refuses one that is not whole, and is in the menu from then on. The labels of the works open in English, Hindi and Bengali; elsewhere the English label stands with one line in the visitor's language |
+| Languages | all 22 scheduled languages with the games, each marked as a machine's first draft. The labels of the works open in English, Hindi and Bengali; elsewhere the English label stands with one line in the visitor's language | a look on a narrow phone and from right to left (`scripts/look/tongues.mjs`); native readers, first of all for Kashmiri, Bodo, Dogri, Manipuri and Santali |
 | `/brand/landing/bell.svg` | a stand-in, drawn here | a true picture of the Bell |
 | Opening page | works | the number of works it names must be that of the release |
 
