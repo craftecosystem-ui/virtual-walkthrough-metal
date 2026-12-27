@@ -14,7 +14,7 @@
     "shaft-fire": { "bake": "89f7573", "form": "2", "expose": 0, "zip": "031ee792f2e73f5a5ae9c90d15616d79daec808fbdb2c9f410d24568f5c26835", "skins": "e4780ab51195eb3d6573ca16ac8d80f596ed5fedef641249729d9108f5fe7b4a" },
     "shaft-sky": { "bake": "458734c", "form": "2", "expose": 0, "zip": "df6bd4373f4259990408d5ba2dd0ff52ad161cae040e9429faf4378bc4cf7a1f", "skins": "2ec260c7b026a6c1700357af6fbca454b7d57458b3356dbdaaef24a562cb4973" },
     "outside": { "bake": "2", "form": "lip", "expose": 1.35, "zip": "2fec19552d8961946a469b7429977327a249ec05bac35332e3d759b6b1034ab2", "skins": "90b93f9e9ff5c183cf0e0b00b2bed47b9b236c39da3c6e1411827fa36314343b" },
-    "lip": { "bake": "cdc7819", "form": "set", "expose": 0, "zip": "175472d88ef95fb916a3efa3c57f304ff6204b4608d6d970c5521dc3e0128c97", "skins": "cb719b55934d2b9ee8f0a667947a6447cdbe3a6de9a6acf9b8fd3800b9d51f98" },
+    "lip": { "bake": "cdc7819", "form": "ledge", "expose": 0, "zip": "0803c615a17532e3dd79cfaf6a1e44fceed4edc29004eb788ba554117f7bc222", "skins": "cb719b55934d2b9ee8f0a667947a6447cdbe3a6de9a6acf9b8fd3800b9d51f98" },
     "crossings": { "bake": "2", "expose": 0.5, "zip": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533" },
     "field": { "bake": "83907fb", "expose": 0, "hullFrom": 20.8, "zip": "d7d303c3eb97504432ed0309e913ec7ed9499ff8a4e410558264e8243ee69786", "skins": "0f3ed9cfc74b895c7ae2985541914357c42dd0e495d1b2273ba9325b017bb6e9", "panoramas": "2a4cb291c34e5faa23a0f2b4543f9b60622a389d766e178c9467cb33aabf8b74" },
     "crown": { "bake": "460a50e", "form": "warm2", "expose": 0, "zip": "8289a1d8c6e7d65d6ec69bbd1e7bfcb290a78776ae6acaf724553233d51bedc8", "skins": "98f1d350976201c3e7b329ce1d7becdc406d1613bc13e95d9d08e48d30b0a1a2" },
