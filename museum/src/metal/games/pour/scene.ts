@@ -158,7 +158,7 @@ export class PourScene {
   /** The failed bell goes back into the crucible; the same wax is cast once more. */
   remelt() { R.again(this.bell.q); this.crumbs.sweep(); this.drops.sweep(); noise.hush(); this.to('melt') }
   view(): View { const q = this.bell.q, s = this.step, i = R.STEPS.indexOf(s); return { step: s, heat: R.heatOf(q.metal), stream: R.streamIs(q.fill.flow), tilt: this.tilt, working: this.working, off: this.off, far: R.progress(q, s), enough: this.enough, busy: this.go < 1, vents: q.vents.length, canVent: R.apart(this.aim, 0) >= 25, mouthUp: UP[s], metal: i >= 5, over: q.fill.over, shape: this.shape, whole: R.whole(q), done: s === 'ring' } }
-  private tell() { const w = this.view(), k = JSON.stringify({ ...w, far: Math.round(w.far * 50), tilt: Math.round(w.tilt * 50) }); if (k !== this.last) { this.last = k; this.onChange() } }
+  private tell() { const w = this.view(), k = JSON.stringify({ ...w, far: Math.round(w.far * 50), tilt: Math.round(w.tilt * 100) }); if (k !== this.last) { this.last = k; this.onChange() } }
 
   /* ---- which of its things are there, and what they are made of */
   private dress() {
