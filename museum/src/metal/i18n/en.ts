@@ -259,6 +259,7 @@ export const en = {
   'work.stone': 'Material',
   'work.unconfirmed': 'From the workshop’s own collection. Its metal, maker and date are not stated here because the workshop has not confirmed them yet.',
   'work.size.unknown': 'Shown {shown} tall. Its real size is not stated by the source.',
+  'work.permission': 'Shown by permission of the owner',
   'work.size.real': 'Shown at its real size, {real} tall.',
   'work.size.scaled': '{real} tall in life. Shown at {k} times that size.',
   'work.source': 'Original scan',
@@ -639,6 +640,7 @@ export const en = {
   'card.silver': 'Moonlight on beaten silver, and a fountain made for a table in Paris 700 years ago.',
   'card.gold': 'Four coins no wider than a thumb, and behind them one of them many times as large.',
   'card.fire': 'Metal runs from the ladle into the mould, and a bell begins.',
+  'card.hold': 'A copper ship hangs keel up, and under it stand the great machines.',
   'card.house': 'A home at evening, where the pots and jugs lie on swings among cushions.',
   'card.voice': 'Bells stand and hang in the mouths of great brass horns, and golden leaves run along the wall.',
   'card.body': 'A dress pin grown larger than a person, for all that metal has held and adorned.',
@@ -827,6 +829,10 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   bazaar: {
     line: 'Nine stalls above the clouds',
     about: 'The west half of the walk on the lip of the great bell, in the open air, with nine stalls.',
+  },
+  hold: {
+    line: 'Great machines under a copper hull',
+    about: 'A long hall in the north, under the lip of the great bell. A ship’s hull of copper hangs over it, keel up. The great machines stand in the middle, smaller works towards both ends, and three bridges lead there.',
   },
 }
 

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import { test } from 'node:test'
 import captured from '../../app/landing/captured.json'
 import { broadFeatures, broadRooms, FEATURE_GROUPS, ROOM_GROUPS } from '../../app/landing/cards'
-import { moreToCome, openFeatures, openRooms, wayInto, worksIn } from '../../app/landing/rooms'
+import { moreToCome, openFeatures, openRooms, packedAs, wayInto, worksIn } from '../../app/landing/rooms'
 import { ENGLISH_PAGE, pageWords, relaid, SAID } from '../../app/landing/words'
 // @ts-expect-error a plain script
 import { PANELS, SHOTS } from '../../scripts/look/landing-shots.mjs'
@@ -37,10 +37,14 @@ test('the number of works is that of the rooms one may enter, and of the cards t
 })
 test('with every room open the page no longer promises more, and every room of the plan with works has its card', () => {
   const plan = layoutOf(WHOLE, gongOf(WHOLE)), zones = new Map(plan.rooms.map((r) => [r.id, r.zone])), level = (id: string) => PLAN.rooms.find((r) => r.id === id)!.level, own = new Set(rooms.map((r) => r.room))
-  const full: Record<string, { covers: string[]; waits?: boolean }> = Object.fromEntries(rooms.map((c) => [c.room, { covers: PLAN.rooms.filter((r) => (own.has(r.id) ? r.id : own.has(level(r.id)) && r.id.startsWith(`${level(r.id)}-`) ? level(r.id) : r.id === 'chain' ? 'outside' : '') === c.room).map((r) => r.id) }]))
+  const full: Record<string, { covers: string[]; waits?: boolean }> = Object.fromEntries(rooms.map((c) => [c.room, { covers: PLAN.rooms.filter((r) => (own.has(r.id) ? r.id : r.id.startsWith('hold-') ? 'hold' : own.has(level(r.id)) && r.id.startsWith(`${level(r.id)}-`) ? level(r.id) : r.id === 'chain' ? 'outside' : '') === c.room).map((r) => r.id) }]))
   assert.equal(moreToCome(full, zones), false); assert.equal(moreToCome({ ...full, lip: { ...full.lip!, waits: true } }, zones), true); const { lip: _, ...without } = full; assert.equal(moreToCome(without, zones), true)
   assert.equal(moreToCome(full, new Map([...zones].filter(([id]) => !id.startsWith('lip')))), true) // packed, but its floor is not open
   const held = new Set(Object.values(full).flatMap((r) => r.covers)); assert.deepEqual([...new Set(PLAN.stands.map((s) => s.room))].filter((r) => !held.has(r)), [])
+})
+test('the Hold has one card, though it is packed in parts, and it shows those that are ready', () => {
+  const parts = { 'hold-engine': { covers: ['hold-engine'] }, 'hold-west': { covers: ['hold-west', 'hold-bridge-west'] }, 'hold-water': { covers: ['hold-water'], waits: true } }
+  assert.deepEqual(packedAs(parts, 'hold'), { covers: ['hold-engine', 'hold-west', 'hold-bridge-west'], waits: false }); assert.equal(packedAs({ 'hold-water': parts['hold-water'] }, 'hold')!.waits, true); assert.equal(packedAs({}, 'hold'), undefined)
 })
 test('a feature is shown only with its picture, and only while its rooms are open', () => {
   const ids = (r: Parameters<typeof openFeatures>[0], have: (n: string) => boolean = () => true) => openFeatures(r, all, have).flat().map((f) => f.id)
