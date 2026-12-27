@@ -10,7 +10,7 @@
   "turn": 335.66
  },
  "house-east-6": {
-  "top": 1.206,
+  "work": "7882413d", "top": 1.206,
   "turn": 335.66
  },
  "house-east-7": {
@@ -19,7 +19,7 @@
   "turn": 291.89
  },
  "house-east-8": {
-  "top": 1.274,
+  "work": "3b312864", "top": 1.274,
   "turn": 291.89
  },
  "house-east-9": {
@@ -28,7 +28,7 @@
   "turn": 291.89
  },
  "house-east-22": {
-  "top": 1.248,
+  "work": "81318f95", "top": 1.248,
   "turn": 291.89
  },
  "house-east-10": {
@@ -60,7 +60,7 @@
   "turn": 248.11
  },
  "house-east-23": {
-  "top": 1.099,
+  "work": "00cf0e30", "top": 1.099,
   "turn": 248.11
  },
  "house-east-19": {
@@ -94,11 +94,11 @@
   "turn": 234.71
  },
  "house-east-24": {
-  "top": 1.247,
+  "work": "28bb33a1", "top": 1.247,
   "turn": 305.29
  },
  "house-east-18": {
-  "top": 1.246,
+  "work": "81407a21", "top": 1.246,
   "turn": 305.29
  },
  "house-east-17": {
