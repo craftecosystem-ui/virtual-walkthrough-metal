@@ -37,12 +37,12 @@
 
 .mm-field { pointer-events: all; cursor: pointer; outline: none; }
 .mm-field path { fill: transparent; transition: fill .2s; } .mm-field text { font-family: var(--font-ui); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; text-anchor: middle; fill: #f6d995; pointer-events: none; }
-html:not(:lang(en)) .mm-field text { font-size: 7.4px !important; text-transform: none; }
+html:not(:lang(en)) .mm-field text { font-size: calc(7.4px * var(--fit, 1)) !important; text-transform: none; }
 .mm-field[data-shut] text { fill: #ab8b57; } .mm-field:hover path { fill: rgb(246 217 149 / .2); } .mm-field:hover text { fill: #fff4dc; }
 .mm-field[data-shown] path { fill: var(--red); stroke: #ffd9a0; stroke-width: .7; } .mm-field[data-shown] text { fill: #fff; } .mm-field[data-shown][data-shut] path { fill: #7d3a26; }
 .mm-field:focus-visible path { stroke: #fff; stroke-width: 1.8; }
 .mm-index { fill: var(--red); stroke: var(--cream); stroke-width: .9; stroke-linejoin: round; transition: transform .6s cubic-bezier(.3, 1.2, .4, 1); pointer-events: none; }
-@container mm (max-width: 236px) { .mm-field text { font-size: 8px !important; letter-spacing: 0; } .mm-field:not([data-shown]) text { display: none; } .mm-name { display: none; } }
+@container mm (max-width: 236px) { .mm-field text { font-size: 8px !important; letter-spacing: 0; } html:not(:lang(en)) .mm-field text { font-size: calc(8px * var(--fit, 1)) !important; } .mm-field:not([data-shown]) text { display: none; } .mm-name { display: none; } }
 
 .st { --mm-w: min(300px, 27vw, 46vh); } .mm-corner .mm-card { --map-w: var(--mm-w); position: relative; width: var(--map-w); padding: 0; background: none; border: 0; box-shadow: none; }
 .mm-corner .mm { --drop: 31px; }

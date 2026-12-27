@@ -11,6 +11,8 @@ html[dir='rtl'] .st-place > input { direction: ltr; }
 html[dir='rtl'] :is(kbd, .ui-kbd) { unicode-bidi: isolate; }
 /* English that has no translation, credits and addresses: read from the left, but standing where the others stand */
 html[dir='rtl'] .st [lang|='en'], [dir='rtl'].st-tongue [lang|='en'] { direction: ltr; unicode-bidi: isolate; text-align: right; }
+/* the dot before a work in the list of the map stands where the lines begin */
+html[dir='rtl'] .st .mm-list button[lang|='en'] { direction: rtl; unicode-bidi: plaintext; text-align: right; }
 html[dir='rtl'] :is(input[type='email'], input[type='password'], input[type='url'], input[type='tel']) { direction: ltr; text-align: right; }
 
 /* turns round */
@@ -25,7 +27,7 @@ html[dir='rtl'] .ui-hud [data-panel] svg { transform: scaleX(-1); }
 @media (max-width: 640px) { html[dir='rtl'] :is(.ui-hint, .ui-prompt) { left: auto; } html[dir='rtl'] .st-frames { mask-image: linear-gradient(270deg, #000 calc(100% - 36px), transparent); } }
 @media (max-width: 720px) { html[dir='rtl'] .st-heard { left: auto; } }
 /* what stands in the middle between the open map and an open panel: these have changed sides */
-@media (min-width: 641px) { html[dir='rtl'] .st:has(.ui-map:not([hidden]) .ui-map__card) .ui-prompt.is-visible { transform: translate(min(-50%, calc(50vw - var(--clear) - 100%)), 0); } }
+@media (min-width: 641px) { html[dir='rtl'] .st:has(.ui-map:not([hidden]) .ui-map__card) .ui-prompt.is-visible { --clear: calc(var(--edge) + var(--safe-l) + min(350px, max(27vw, min(250px, 34vw))) + 36px); transform: translate(min(-50%, calc(50vw - var(--clear) - 100%)), 0); } }
 
 /* Urdu and Kashmiri: Nastaliq for the headings that have room for it, the plain hand where a line is low, on the plan and in lists */
 html:is(:lang(ur), :lang(ks)) .st :is(.ui-favs__title, .ui-prompt__title, .st-next .st-btn, .st-todo b, .ui-map__label.st-name, .ui-daydial__time) { font-family: var(--font-ui); }

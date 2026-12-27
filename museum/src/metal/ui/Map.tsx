@@ -1,6 +1,6 @@
 'use client'
 import './Map.css'
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { get, useStone } from '../engine/state'
 import { useT, type Key, type Lang } from '../i18n'
 import { live, useLive } from '../live-visitors/live'
@@ -12,6 +12,7 @@ import { onView } from './content'
 import { SheetFrame } from './Frame'
 import { IconMap, IconMinus } from './icons'
 import { BELLS, FLOOR, floorAt, frameOf, GROUND, LISTED, onDark, OPEN, PLACES, RIM, SECTION, type FloorId, type Frame, type Place } from './plan2d'
+import { fitRim } from './planNames'
 import { planShown, setPrefs, usePrefs } from './prefs'
 import { current, setPage, toast, visitMachine, visitPiece, visitRoom, visitSpot, visitStation } from './session'
 import { useStamps } from './Todo'
@@ -94,7 +95,7 @@ function Rim({ uid, here, shown, choose, quiet }: { uid: string; here: FloorId; 
         <g key={f.id} className="mm-field" data-floor={f.id} data-shown={shown === f.id || undefined} data-here={here === f.id || undefined} data-shut={!OPEN[f.id] || undefined}
           {...(quiet ? {} : { role: 'radio', tabIndex: shown === f.id ? 0 : -1, 'aria-checked': shown === f.id, 'aria-label': said(f.id), onKeyDown: (e: KeyboardEvent) => keys(e, f.id) })} onClick={() => choose(f.id)}>
           <path d={sector(86.4, 96.1, i * TURN, 16.6)} /><title>{said(f.id)}</title>
-          <text aria-hidden="true" style={{ fontSize: LETTER }}><textPath href={`#${uid}-${f.id}`} startOffset="50%">{t(floorKey(f.id))}</textPath></text>
+          <text aria-hidden="true" style={{ fontSize: LETTER, '--fit': fitRim(t(floorKey(f.id))) } as CSSProperties}><textPath href={`#${uid}-${f.id}`} startOffset="50%">{t(floorKey(f.id))}</textPath></text>
         </g>
       ))}
       <path className="mm-index" d="M-3.4 -80.4L0 -86.8L3.4 -80.4Q0 -81.9 -3.4 -80.4Z" style={{ transform: `rotate(${turn.deg}deg)` }} aria-hidden="true" />
