@@ -43,6 +43,9 @@ test('the plate of the gong is mirrored where the gong is, and found where its r
   assert.ok(p.includes('if(uMix>=0.){vec3 go=p-eye;') && p.includes('a*=off/max(s+off,1e-3);'), 'what is near is sharp in the plate')
   assert.equal(gong.rides, true); assert.ok(p.includes('layers.set(rides ? RIDES : LAYER)') && p.includes('.set(1 / w, 1 / h, 1, held)')); assert.ok(h.includes('y: f.y + P.THE_GONG.y, held: f.y'))
 })
+test('the floor of the gong mirrors no more light than comes down to it, also between two storeys', () => {
+  const m = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.ok(m.includes('if(uMix>=0.)L*=mix(1.,clamp(here,.2,1.),smoothstep(.9,.98,N.y)*(1.-rub));')); assert.ok(m.includes('if(uMix>0.)S7=mix(S7,textureLod(uCap2,N*4.+vP-uCapAt2,7.).rgb,uMix);'))
+})
 test('on the gong its plate has the one mirror, a step off it the floor of the storey', () => {
   const y = THE_GONG.y, r = GONG_R; assert.equal(zoneOf({ x: 0, y: y + 1.62, z: r }, { x: 0, y, z: r }), 'gong')
   for (const s of THE_GONG.stops) if (Math.abs(s.y - y) < 0.1) assert.notEqual(zoneOf({ x: 0, y: y + 1.62, z: 14 }, { x: 0, y, z: 14 }), 'gong')

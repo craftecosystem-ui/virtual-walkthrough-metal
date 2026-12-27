@@ -206,6 +206,9 @@ void main(){
   vec3 r=reflect(-v,n);float low=dot(r,N);if(low<0.){r=normalize(r-N*(low*1.02));low=clamp(1.+low*2.,0.,1.);}else low=1.;
   vec2 lx=dFdx(vL),ly=dFdy(vL);vec3 E=texture(uLight,vL).rgb;if(texture(uPart,vL).r<.5){vec2 z=vec2(textureSize(uLight,0));lx*=z;ly*=z;E=textureLod(uLight,vL,max(1.,.5*log2(max(max(dot(lx,lx),dot(ly,ly)),1e-9)))).rgb;}
   vec3 S7=textureLod(uCap,soft(vP,N),7.).rgb+discOn(vP,N);
+#ifdef TWO
+  if(uMix>0.)S7=mix(S7,textureLod(uCap2,N*4.+vP-uCapAt2,7.).rgb,uMix);
+#endif
 #ifdef FOLK
   E=vLit*clamp(S7/max(textureLod(uCap,soft(vP,vec3(0.,1.,0.)),7.).rgb,vec3(1e-4)),.3,2.5);
 #endif
@@ -299,6 +302,10 @@ void main(){
   float here=lum(E-straight)/max(lum(S7),1e-4),rub=smoothstep(.10,.62,rough);
 #ifdef FEW
   here=max(here,min(lum(E)/max(lum(S7),1e-4),1.));
+#endif
+#ifdef TWO
+  /* The lit strips behind the lattices of the shaft are seen from the middle of the panorama, but hardly from the floor below them. The baked light of the floor knows how much of them comes down to it. */
+  if(uMix>=0.)L*=mix(1.,clamp(here,.2,1.),smoothstep(.9,.98,N.y)*(1.-rub));
 #endif
   L*=mix(1.,clamp(here,0.,3.),rub);L+=disc(vP,r,rough*rough)*(1.-dull(rough));L*=mix(1.,open,.35+.65*rub)*low;
 #ifdef FEW
