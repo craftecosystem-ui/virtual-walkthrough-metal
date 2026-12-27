@@ -733,7 +733,7 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   images: {
     line: 'Sacred images, each in its niche',
-    about: 'The west half of the highest ring. Images of the Buddha, of Shiva, Vishnu, Krishna, Ganesha and others stand in raised niches on the inner side, and all of them face the visitor.',
+    about: 'The west half of the highest ring. Images of the Buddha, of Shiva and others stand in raised niches on the inner side, and all of them face the visitor.',
   },
   steps: {
     line: 'Seven times seven steps',
