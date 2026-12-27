@@ -49,6 +49,8 @@ const ROOMS: Record<ZoneId, Motif> = {
   ironworks: { f: 'M11 25H21V22H51V28Q42 30 39 36V42H45V49H21V42H27V36Q24 31 16 30.5Q12 29 11 25Z', s: 'M34 18L47 10M30 14l6 7M15 53H49' },
   carillon: { f: `${[[19, 24, 7], [32, 24, 9.5], [45, 24, 6]].map(([x, y, h]) => `M${x} ${y}q${r2(h * 0.45)} 1 ${r2(h * 0.5)} ${r2(h * 0.9)}q.3 ${r2(h * 0.4)} ${r2(h * 0.3)} ${r2(h * 0.7)}h${r2(-h * 1.6)}q${r2(h * 0.2)} ${r2(-h * 0.3)} ${r2(h * 0.3)} ${r2(-h * 0.7)}q.05 ${r2(-h * 0.8)} ${r2(h * 0.5)} ${r2(-h * 0.9)}Z${dot(x, r2(y + h * 1.95), r2(h * 0.22))}`).join('')}`, s: 'M10 15H54M14 15V52M50 15V52M19 15V24M32 15V24M45 15V24M10 52H54' },
   bazaar: { f: `M12 14h40v7H12Z${row(5, (i) => `M${12 + i * 8} 21h8a4 5 0 0 1-8 0Z`)}M24 40H40Q39 47 34 48V50H30V48Q25 47 24 40Z`, s: 'M15 28V52M49 28V52M12 52H52M19 34.5H45' },
+  // a hull turned upside down, with a wheel under it
+  hold: { f: `M9 37Q11 14 32 12Q53 14 55 37H50Q48 19 32 17Q16 19 14 37Z${dot(32, 39, 3.2)}${round(8, 9.5, (x, y) => dot(x, y, 1.7), 0, 32, 39)}`, s: 'M32 31.500a7.500 7.500 0 1 1-.01 0ZM10 53H54M22 20V29M42 20V29' },
 }
 
 export const MOTIF: Record<string, Motif | undefined> = {

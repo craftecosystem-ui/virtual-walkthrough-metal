@@ -100,7 +100,7 @@ export function layOut<S extends Cased & Held & { tilt?: unknown }>(s: S, works:
   })
 }
 
-export const MOST = 5
+export const MOST = 6
 const SPARE = 0.0002, mm = (v: number) => `${Math.max(1, Math.round(v * 1000))} mm`
 /** A box that may be turned: its middle, x to the right, y up from the felt and z towards oneself, its three directions and half its size along each. */
 export interface Box { c: number[]; axes: number[][]; half: number[] }

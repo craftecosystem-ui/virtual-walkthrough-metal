@@ -93,6 +93,11 @@ const mouthPlate = () => {
   g.push(draw(steps(0, n - 1, n - 1).map((i) => { const z = from + d * (i + 0.5), h = d * 0.68, w = i % 2 ? 0.75 : 2.5; return `M${pair(-w, z - h + w)}a${f(w)} ${f(w)} 0 0 1 ${f(2 * w)} 0v${f(2 * (h - w))}a${f(w)} ${f(w)} 0 0 1 ${f(-2 * w)} 0z` }), { fill: 'none', stroke: NIELLO, strokeWidth: 1.05 }))
   g.push(draw(steps(0, n - 1, n - 1).map((i) => { const z = from + d * (i + 0.5), h = d * 0.68, w = i % 2 ? 0.75 : 2.5; return `M${pair(-w, z - h + w)}a${f(w)} ${f(w)} 0 0 1 ${f(2 * w)} 0v${f(2 * (h - w))}a${f(w)} ${f(w)} 0 0 1 ${f(-2 * w)} 0z` }), { fill: 'none', stroke: PALE, strokeWidth: 0.6 }))
   g.push(disc(PLAN.start.r + 0.5, { fill: 'url(#s)', stroke: NIELLO, strokeWidth: 0.4 }, [0, PLAN.start.z]), disc(PLAN.start.r - 0.55, { fill: 'none', stroke: NIELLO, strokeWidth: 1.7 }, [0, PLAN.start.z]), disc(PLAN.start.r - 0.55, { fill: 'none', stroke: PALE, strokeWidth: 1.2 }, [0, PLAN.start.z]))
+  const hold = all.filter((r) => r.id.startsWith('hold')), spans = hold.filter((r) => r.id.startsWith('hold-bridge')), decks = hold.filter((r) => !spans.includes(r)) // it hangs under the Lip: the walk covers its outer edge, as seen from above
+  if (hold.length) {
+    g.push(draw(spans.map((r) => shape(r.p)), { ...inlay, strokeWidth: 0.44 }), draw(decks.map((r) => shape(r.p)), { fill: '#b8663f', stroke: NIELLO, strokeWidth: 0.7, strokeLinejoin: 'round' }))
+    g.push(draw(steps(-56, 56, 28).map((a) => line([at(O, 51.4, a), at(O, 59, a)])), { stroke: '#e59a72', strokeWidth: 0.3, opacity: 0.75, fill: 'none' }))
+  }
   g.push(draw([ringed(r1 + 0.9), ringed(r0 - 0.5)], { fill: NIELLO, fillRule: 'evenodd' }), draw([ringed(r1), ringed(r0)], { fill: PALE, stroke: NIELLO, strokeWidth: 0.24, fillRule: 'evenodd' }))
   g.push(draw(ringed(r1 - 0.8), { fill: 'none', stroke: LINE, strokeWidth: 0.9, strokeDasharray: '.18 1.2', opacity: 0.55 }))
   g.push(draw(lip.filter((r) => r.id.startsWith('span')).map((r) => shape(r.p)), { fill: DEEP, stroke: NIELLO, strokeWidth: 0.3 }))
