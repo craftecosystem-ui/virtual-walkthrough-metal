@@ -1,5 +1,5 @@
 import { bytes, json, Lost } from '../engine/again'
-export type Name = 'great' | 'gong' | 'note' | 'hum' | 'cymbals' | 'links' | 'small' | 'ghanta' | 'step-plate' | 'step-link' | 'step-gong' | `bell-${string}`
+export type Name = 'great' | 'gong' | 'note' | 'hum' | 'cymbals' | 'links' | 'small' | 'ghanta' | 'step-plate' | 'step-link' | 'step-gong' | 'lid' | 'ladle' | 'coins' | 'anklets' | 'clockwork' | 'market' | 'hammer' | 'horn-great' | 'horn-soft' | `bell-${string}`
 interface Entry { kind: 'cut' | 'loop' | 'one'; long: number; first: number; v: string; at?: [number, number][]; loop?: [number, number] }
 export interface Take { all: AudioBuffer[]; loop?: [number, number] }
 
