@@ -33366,6 +33366,76 @@
      "turned"
     ]
    }
+  },
+  {
+   "id": "met454601",
+   "model": null,
+   "title": "Base of a water pipe with verses and flowers",
+   "titleAsGiven": null,
+   "room": "bidri",
+   "spot": 12,
+   "where": "as placed",
+   "stand": "bidri-12",
+   "height": 0.2067,
+   "width": 0.1834,
+   "depth": 0.1855,
+   "sizeAsStated": "H. 21.9 cm, Diam. 18.4 cm",
+   "sizeFrom": "the museum: diameter 18.4 cm",
+   "sizeNote": "The 3D model was set by the diameter. It is then 20.7 cm high, 1.2 cm less than the museum's measure.",
+   "sacred": false,
+   "worship": false,
+   "game": false,
+   "weapon": false,
+   "rest": "stands on its base",
+   "hold": "It stands by itself.",
+   "below": 0,
+   "enlarged": "the colour of the full file stays sharp up to 4.72 times its size at 0.6 m, 2.36 times at 0.3 m",
+   "licence": "CC0 1.0",
+   "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licenceRead": "the model's own record",
+   "author": "The Metropolitan Museum of Art",
+   "holder": "The Metropolitan Museum of Art, New York",
+   "number": "2003.271",
+   "link": "https://www.metmuseum.org/art/collection/search/454601",
+   "record": "https://collectionapi.metmuseum.org/public/collection/v1/objects/454601",
+   "date": "Early 18th century",
+   "place": "Deccan, India",
+   "material": "Zinc alloy, silver, brass",
+   "unknown": [],
+   "note": null,
+   "faults": null,
+   "mark": null,
+   "source": null,
+   "onDisk": null,
+   "sourceTriangles": null,
+   "files": {
+    "far": {
+     "file": "web/pieces/met454601.far.glb",
+     "triangles": 4700,
+     "bytes": 183908
+    },
+    "near": {
+     "file": "web/pieces/met454601.glb",
+     "triangles": 89954,
+     "bytes": 2719532
+    },
+    "full": {
+     "file": "web/pieces/met454601.full.glb",
+     "triangles": 100000,
+     "bytes": 7644652
+    }
+   },
+   "made": {
+    "turn": [],
+    "scale": null,
+    "estimated": null,
+    "normals": null,
+    "notes": [
+     "lighter",
+     "size",
+     "turned"
+    ]
+   }
   }
  ]
 }
