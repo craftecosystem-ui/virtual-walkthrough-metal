@@ -20,7 +20,7 @@ export function faults(en, t, l) {
   if (t !== t.trim() || / {2}/.test(t)) out.push('a space too many')
   if (marks(t) !== marks(en)) out.push(`placeholders ${marks(en) || 'none'} became ${marks(t) || 'none'}`)
   let own = 0; const alien = new Set(), latin = bare.match(/\p{Script=Latin}+/gu) ?? []
-  for (const c of bare) if (/[\p{L}\p{M}]/u.test(c)) { if (BLOCK[l.script].test(c)) own++; else if (!/\p{Script=Latin}|\p{Script=Inherited}/u.test(c)) alien.add(c) }
+  for (const c of bare) if (/[\p{L}\p{M}]/u.test(c)) { if (BLOCK[l.script].test(c)) own++; else if (!/\p{Script=Latin}|\p{Script=Inherited}/u.test(c) && !en.includes(c)) alien.add(c) }
   if (alien.size) out.push(`letters of another script: ${[...alien].slice(0, 8).join(' ')}`)
   const words = ordinary(en), left = [...new Set(latin.filter((w) => words.has(w) && !SAME.has(w)))]
   if (t === en && words.size && !BARE.test(en)) out.push('left in English')
