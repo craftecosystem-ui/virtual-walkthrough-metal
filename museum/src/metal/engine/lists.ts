@@ -14,6 +14,8 @@ export function listsOf(r: ListInfo): ListOf[] {
 
 /** The form that comes only after the door has opened: the middle one, where a room has a near one and a far one as well. Its place in the list, -1 where none waits. So a room that is cut into forms is not heavier at its door. */
 export const laterOf = (l: readonly ListOf[]) => { const k = l.findIndex((q) => q.name === 'mid'); return k > 0 && k < l.length - 1 && l[0].name === 'near' ? k : -1 }
+/** The place in the list of the shape that is asked where walls and floors are: the one the room is named by, or the near one where that is still on its way behind the open door. An empty place would answer that there are none. */
+export const askedOf = (r: ListInfo, late: number) => { const k = listsOf(r).findIndex((l) => l.file === r.glb); return k < 0 || k === late ? 0 : k }
 /** What is drawn where the form `k` belongs: while the middle one is on its way the near one stands there, never a lesser one. */
 export const standing = (k: number, awaited: number) => (k === awaited && k > 0 ? 0 : k)
 
@@ -29,4 +31,6 @@ export function choose(from: readonly number[], away: number, was = -1, far = 1)
 export const besideIt = (from: readonly number[], away: number, far = 1) => (from.length > 1 ? Math.max(away, (from[1] * BAND + SLACK + 0.05) * far) : away)
 
 export const cellOf = (node: string) => { const k = node.lastIndexOf('@'); return k < 0 ? '' : node.slice(k + 1) }
+/** The cell a mesh belongs to: what the name of its node, or its own, says after the last @; a great ring that turns is a cell of its own name. */
+export const cellIn = (node: string, own: string, turns?: object): string => cellOf(node) || cellOf(own) || [node, own].find((n) => turns && n in turns) || ''
 export const metresOf = (cell: string, l: NonNullable<ListInfo['lists']>): number[] => [0, ...(l.cells[cell] ?? Object.values(l.cells).reduce((a, b) => a.map((x, i) => Math.max(x, b[i] ?? x)), new Array<number>(l.files.length - 1).fill(1)))]

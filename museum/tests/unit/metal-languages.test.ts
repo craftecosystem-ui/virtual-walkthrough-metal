@@ -2,10 +2,13 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
 import { bcp47, dirOf, ENGLISH, isLang, LANGS, tongue, wordsOf, WORDS } from '../../src/metal/i18n/core'
-import { bookIn } from '../../src/metal/i18n/labels'
+import en from '../../src/metal/i18n/labels/en.json'
+import { bodyOf, bookIn, type Written } from '../../src/metal/i18n/labels'
+import { WORKS } from '../../src/metal/i18n/labels/more'
 import { languageOf, LANGUAGES } from '../../src/metal/i18n/languages'
 import { TYPEFACES } from '../../src/metal/i18n/typefaces'
 import { MORE } from '../../src/metal/i18n/words'
+import { faults } from '../../scripts/languages/check.mjs'
 import { lacks, sorted } from '../../scripts/languages/take.mts'
 import { source } from '../../scripts/languages/source.mts'
 
@@ -26,8 +29,22 @@ test('a language comes in whole or not at all', async () => {
   for (const l of Object.keys(MORE) as (keyof typeof MORE)[]) assert.deepEqual(lacks((await MORE[l]!()) as never), [], l)
 })
 test('a language without labels shows those of the works in English and says so in its own words', async () => {
-  for (const l of Object.keys(MORE) as (keyof typeof MORE)[]) { const w = await wordsOf(l), b = await bookIn(l), id = '6862a3c6'; assert.deepEqual(w.works, {}); if (b.work(id)) assert.equal(b.work(id)!.title!.lang, 'en'); assert.equal(b.word('head.sources').lang, l); assert.notEqual(tongue(l, w).t('lang.follows'), ENGLISH.text['lang.follows']) }
+  for (const l of Object.keys(MORE) as (keyof typeof MORE)[]) { const w = await wordsOf(l), b = await bookIn(l), id = '6862a3c6'; if (!WORKS[l]) { assert.deepEqual(w.works, {}); if (b.work(id)) assert.equal(b.work(id)!.title!.lang, 'en') } assert.equal(b.word('head.sources').lang, l); assert.notEqual(tongue(l, w).t('lang.follows'), ENGLISH.text['lang.follows']) }
   assert.match(css('src/metal/ui/LabelText.tsx'), /t\('lang\.follows'\)/)
+})
+test('the labels of the works are sound in every language that has them, and each file is in the list', async () => {
+  assert.deepEqual(Object.keys(WORKS).sort(), fs.readdirSync('src/metal/i18n/labels').filter((f) => f.endsWith('.json') && !['en.json', 'facts.json'].includes(f)).map((f) => f.slice(0, -5)).sort())
+  const all = en.works as Record<string, Written>
+  for (const [l, load] of Object.entries(WORKS)) { const seen = new Set<string>(); for (const [id, w] of Object.entries((await load()).works)) { assert.ok(all[id], `${l} ${id}: no such work`); for (const [k, s] of Object.entries(w) as [keyof Written, string][]) { const e = all[id][k]; assert.ok(e, `${l} ${id}.${k}: not in the English label`); if (!seen.has(`${e}\n${s}`)) assert.deepEqual(faults(l, e, s), [], `${l} ${id}.${k}`); seen.add(`${e}\n${s}`) } } }
+})
+test('a label that is half translated shows its own words where it has them and English for the rest', async () => {
+  for (const [l, load] of Object.entries(WORKS)) { const own = (await load()).works, b = await bookIn(l as keyof typeof WORKS), w = await wordsOf(l as keyof typeof WORKS), all = en.works as Record<string, Written>
+    for (const [id, e] of Object.entries(all)) { for (const [k, v] of Object.entries(b.work(id)!)) assert.equal(v.lang, own[id]?.[k as keyof Written] ? l : 'en', `${l} ${id}.${k}`); const o = own[id]; if (bodyOf(e) && !!e.making === !!o?.making && !!e.text === !!o?.text) assert.ok((w.works as Record<string, string>)[bodyOf(e)], `${l} ${id}: the voice has the whole text`) } }
+})
+test('labels that are a first translation say so and offer the English, one flag for each language', async () => {
+  assert.deepEqual(LANGUAGES.filter((l) => 'rough' in l && l.rough).map((l) => l.id).sort(), ['brx', 'ks', 'mni', 'sat'])
+  const t = css('src/metal/ui/WorkLabel.tsx'); assert.match(t, /languageOf\(w\.lang\)\.rough && w\.draft/); assert.match(t, /w\.t\('lang\.draft'\)/); assert.match(t, /aria-pressed=\{plain\}/); assert.match(t, /lang=\{bcp47\('en'\)\} dir="ltr"/)
+  for (const l of ['brx', 'ks', 'mni', 'sat'] as const) assert.ok((await MORE[l]!()).text['lang.draft'], l)
 })
 test('the pages say which language they are in and which way it runs', () => {
   assert.equal(bcp47('ur'), 'ur-IN'); assert.equal(dirOf('ur'), 'rtl'); assert.equal(dirOf('hi'), 'ltr'); assert.equal(tongue('ks', ENGLISH).dir, 'rtl'); assert.equal(languageOf('sd').tag, 'sd-Arab-IN')

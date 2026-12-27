@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { ZSTDDecoder } from 'three/examples/jsm/libs/zstddec.module.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
-import { bytes, part } from './again'
+import { bytes, part, READ, within } from './again'
+import { came, fell } from './without'
 import { chipOf, cubesByBuffer, giveByBuffer } from './cubes'
 import { Helpers, stepsOf, type Files } from './helpers'
 import { upwards, wrapOf } from './sharp'
@@ -130,9 +131,9 @@ export class Pictures {
   private async unpacked(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number; mask?: Mask } | null> {
     if (!p.known) { await this.reach(p, FIRST[p.kind]); const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels }
     const have = p.got?.length ?? 0, here = p.levels.findIndex((l) => l.at + l.size <= have), gate = p.gate < 90 ? p.aim(p.gate) : 0, want = p.top > gate ? Math.max(gate, p.aim(p.want)) : p.aim(p.want), first = here >= 0 && p.top > 90 ? p.aim(here) : 99, k = lower ?? (first < 90 && first > want && p.levels[first].at + p.levels[first].size <= have ? first : want); if (lower === undefined && k >= p.top) return null
-    const last = p.levels[k], read = (b: ArrayBuffer) => new Promise<THREE.Texture>((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)), part = lower === undefined && k === 1 && k === gate && p.part ? this.whole_(p.part) : null; await this.reach(p, last.at + last.size); if (this.dead || !p.users) return null
-    if (part) try { const { file, mask } = await withPart(p.got!, await part); if (this.dead || !p.users) return null; return { t: await read(file), k, mask } } catch (x) { console.warn('[metal] part of the light not here', p.part, x) }
-    const t = await read(fromLevel(p.got!, k)); if (k === 0) p.got = null; return { t, k }
+    const last = p.levels[k], read = (b: ArrayBuffer) => new Promise<THREE.Texture>((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)), read_ = (b: ArrayBuffer) => within(READ, read(b), p.url), part = lower === undefined && k === 1 && k === gate && p.part ? this.whole_(p.part) : null; await this.reach(p, last.at + last.size); if (this.dead || !p.users) return null
+    if (part) try { const { file, mask } = await withPart(p.got!, await part); if (this.dead || !p.users) return null; return { t: await read_(file), k, mask } } catch (x) { console.warn('[metal] part of the light not here', p.part, x) }
+    const t = await read_(fromLevel(p.got!, k)); if (k === 0) p.got = null; return { t, k }
   }
   private async bring(p: Picture, lower?: number) {
     p.busy = true; this.busy++
@@ -141,8 +142,8 @@ export class Pictures {
       t.wrapS = wrapOf(p.kind); t.wrapT = upwards(p.kind, p.once); t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter
       await (this.line = this.line.then(next)); if (this.dead || !p.users) { t.dispose(); return }
       this.gl.initTexture(t); this.lighten(t); const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
-      p.failed = 0
-    } catch (x) { p.failed = performance.now(); if (!this.dead) console.warn('[metal] picture not here', p.url, x) } finally { p.busy = false; this.busy-- }
+      p.failed = 0; came(p.url)
+    } catch (x) { p.failed = performance.now(); if (!this.dead) { console.warn('[metal] picture not here', p.url, x); fell(p.url, x) } } finally { p.busy = false; this.busy-- }
   }
   private lighten(t: THREE.Texture) { const c = t as THREE.CompressedTexture; if (Array.isArray(c.mipmaps)) c.mipmaps = []; if (Array.isArray(t.image)) for (const f of t.image as { mipmaps?: unknown[] }[]) f.mipmaps = [] }
   private soften(p: Picture) {

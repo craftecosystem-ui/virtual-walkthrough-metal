@@ -177,6 +177,8 @@
  {"room":"shaft-house","name":"gate","x":0.9,"z":14.6,"y":8.6,"yaw":355.69,"pitch":0.31,"fov":70,"gong":"house"},
  {"room":"shaft-house","name":"jamb","x":0,"z":7.6,"y":8.6,"yaw":155.32,"pitch":-3.09,"fov":50,"gong":"house"},
  {"room":"shaft-house","name":"up","x":4.2,"z":7.4,"y":8.6,"yaw":346.2,"pitch":32.16,"fov":84,"gong":"house"},
+ {"room":"shaft-house","name":"rim","x":3.2,"z":8.6,"y":8.6,"yaw":344.21,"pitch":1.96,"fov":82,"gong":"house"},
+ {"room":"shaft-house","name":"gate","x":0.9,"z":14.6,"y":8.6,"yaw":355.69,"pitch":0.31,"fov":70,"gong":"house"},
  {"room":"shaft-market","name":"rim","x":3.2,"z":8.6,"y":15.4,"yaw":344.21,"pitch":1.96,"fov":82,"gong":"market"},
  {"room":"shaft-market","name":"gate","x":0.9,"z":14.6,"y":15.4,"yaw":355.69,"pitch":0.31,"fov":70,"gong":"market"},
  {"room":"shaft-market","name":"jamb","x":0,"z":7.6,"y":15.4,"yaw":155.32,"pitch":-3.09,"fov":50,"gong":"market"},

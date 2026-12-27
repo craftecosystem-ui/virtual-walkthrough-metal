@@ -11,7 +11,7 @@ import { BELOW, blocksOf, larger, layOut, propOf, roomOver, underOf } from '../w
 import { RESTS } from '../world/rests'
 import { rounds, standOf } from '../world/stand'
 import { placesOf, plainId, twinId } from '../world/twins'
-import { parsed } from './again'
+import { parsed, READ, within } from './again'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
 import { gleamOf } from './gleam'
@@ -23,6 +23,7 @@ import { footMesh, footOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
 import { get, type Tier } from './state'
+import { came, fell } from './without'
 import heavy from '../content/heavy.json'
 import { finest, lossOf, over, stepOf, together, USUAL, type Lod } from './step'
 
@@ -137,7 +138,7 @@ export class Works {
   /** The support under a work, with its soft shadow. An enlargement lies on blocks of its own. If the file does not come, the work is shown without it and the next step of the work asks again. */
   private async support(q: Placed, gone: () => boolean) {
     if (q.rest || !RESTS.has(plainId(q.piece.id)) || this.placed.get(q.piece.id) !== q) return
-    try { const { scene } = await parsed(this.loader, `${q.piece.model}.rest.glb`, { signal: this.leave.signal }); if (gone()) return; const o = dress(scene, q.root, q.uniforms); await this.e.gl.compileAsync(o, this.e.camera, this.e.scene).catch(() => {}); if (gone()) this.free(o); else { q.rest = o; q.root.add(o) } } catch (x) { console.warn('[metal] support not here', q.piece.id, x) }
+    try { const { scene } = await parsed(this.loader, `${q.piece.model}.rest.glb`, { signal: this.leave.signal }); if (gone()) return; const o = dress(scene, q.root, q.uniforms); await within(READ, this.e.gl.compileAsync(o, this.e.camera, this.e.scene), 'a program').catch(() => {}); if (gone()) this.free(o); else { q.rest = o; q.root.add(o); came(`${q.piece.model}.rest.glb`) } } catch (x) { if (!this.dead) { console.warn('[metal] support not here', q.piece.id, x); fell(`${q.piece.model}.rest.glb`, x) } }
   }
 
   private pixel(q: Placed, metres: number) { return (Math.max(0.12, metres - q.radius * TALLEST) * 2000 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / this.e.canvas.height }
@@ -218,11 +219,11 @@ export class Works {
         m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish); std.dispose(); bb.expandByObject(m)
       })
       for (const t of maps) (t.source.data as { close?: () => void } | null)?.close?.()
-      await this.e.gl.compileAsync(scene, this.e.camera, this.e.scene).catch(() => {}); if (gone()) { this.free(scene); return }
+      await within(READ, this.e.gl.compileAsync(scene, this.e.camera, this.e.scene), 'a program').catch(() => {}); if (gone()) { this.free(scene); return }
       if (!table[plainId(q.piece.id)]) { this.size(q, bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z); this.turn(q, 0); this.lay(); this.onMoved() }
       await this.support(q, gone); if (gone()) { this.free(scene); return }
-      if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
-    } catch (x) { if (!this.dead) console.warn('[metal] work not here', q.piece.id, l, x); q.state = prev; q.lost = performance.now() } finally { this.busy-- }
+      if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); came(this.url(q, l)); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
+    } catch (x) { if (!this.dead) { console.warn('[metal] work not here', q.piece.id, l, x); fell(this.url(q, l), x) } q.state = prev; q.lost = performance.now() } finally { this.busy-- }
   }
   get idle() { return !this.busy }
   async furnish(list: Placed[], onProgress: (k: number) => void) { let i = 0, done = 0; const one = async () => { while (i < list.length && !this.dead) { const q = list[i++]; if (!q.far && q.state !== 3) await this.fetch(q, 'far'); onProgress(++done / list.length) } }; await Promise.all([one(), one(), one(), one()]) }

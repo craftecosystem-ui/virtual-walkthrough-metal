@@ -14,17 +14,17 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 |---|---|---|---|---|---|
 | bidri | `bidri-abd9947-lists.zip` | `01973901ae20` | 2026-12-27 16:25 | 12 |  |
 | body | `body-07405f1-cells.zip` | `f52ecf4d05bf` | 2026-12-27 16:55 | 60 |  |
-| body-up-east | `body-up-east-50ac3cb.zip` | `cf441e3975c5` | 2026-12-27 15:57 |  |  |
-| body-up-west | `body-up-west-50ac3cb.zip` | `983cb65ab279` | 2026-12-27 15:57 |  |  |
+| body-up-east | `body-up-east-b41f90d.zip` | `187d39c08f04` | 2026-12-27 18:42 |  |  |
+| body-up-west | `body-up-west-b41f90d.zip` | `e68731cc9aff` | 2026-12-27 18:42 |  |  |
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
-| bronze | `bronze-017c8ee-group.zip` | `1a0a5c9e732d` | 2026-12-27 11:25 | 35 |  |
+| bronze | `bronze-017c8ee-group3.zip` | `338ed8d869cf` | 2026-12-27 16:04 | 35 |  |
 | copper | `copper-6ee3cbb-group.zip` | `4c687097a85e` | 2026-12-27 12:49 | 14 |  |
 | crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:20 |  |  |
-| crown | `crown-460a50e-warm.zip` | `877696a8a5c5` | 2026-12-27 11:48 | 12 |  |
+| crown | `crown-460a50e-warm2.zip` | `8289a1d8c6e7` | 2026-12-27 16:04 | 12 |  |
 | field | `field-83907fb.zip` | `d7d303c3eb97` | 2026-12-26 19:36 | 49 |  |
 | field, newer panoramas | `field-83907fb-panoramas.zip` | `2a4cb291c34e` | 2026-12-27 00:11 |  |  |
-| field-up-east | `field-up-east-50ac3cb.zip` | `a2ff4fe91fa2` | 2026-12-27 15:58 |  |  |
-| field-up-west | `field-up-west-50ac3cb.zip` | `1c47d67c726b` | 2026-12-27 15:58 |  |  |
+| field-up-east | `field-up-east-b41f90d.zip` | `bfeaaf954348` | 2026-12-27 18:42 |  |  |
+| field-up-west | `field-up-west-b41f90d.zip` | `4294c9f6897c` | 2026-12-27 18:42 |  |  |
 | fire | `fire-caa2140.zip` | `99a956250c2e` | 2026-12-26 12:52 | 9 |  |
 | fire-up-east | `fire-up-east-ec5a07d.zip` | `0255932445c9` | 2026-12-27 17:17 |  |  |
 | fire-up-west | `fire-up-west-ec5a07d.zip` | `508a36b741f3` | 2026-12-27 17:17 |  |  |
@@ -42,10 +42,11 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
 | outside | `outside-2-lip.zip` | `2fec19552d89` | 2026-12-27 13:54 |  |  |
-| round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 10 |  |
+| round | `round-d16d741-beds.zip` | `4e0872d55e59` | 2026-12-27 18:14 | 12 |  |
 | shaft-body | `shaft-body-458734c-3.zip` | `0ba0de6b755f` | 2026-12-27 16:58 |  |  |
 | shaft-field | `shaft-field-458734c-3.zip` | `593da0c4226f` | 2026-12-27 16:57 |  |  |
 | shaft-fire | `shaft-fire-89f7573-2.zip` | `031ee792f2e7` | 2026-12-27 17:00 |  |  |
+| shaft-house | `shaft-house-458734c-2.zip` | `13726b95551c` | 2026-12-27 19:06 |  |  |
 | shaft-market | `shaft-market-458734c-3.zip` | `2a03bc9e14ef` | 2026-12-27 16:57 |  |  |
 | shaft-mouth | `shaft-mouth-dd117a6-3.zip` | `5cc84aa32b8a` | 2026-12-27 14:45 |  |  |
 | shaft-sky | `shaft-sky-458734c-2.zip` | `df6bd4373f42` | 2026-12-27 17:50 |  |  |
@@ -53,8 +54,8 @@ The shaft of the House, Voice, Sky and Lamp, and the flights of the Sky and the 
 | sky | `sky-bdaf7cb.zip` | `ee29dff880a0` | 2026-12-27 09:41 | 31 |  |
 | thread | `thread-7bdfe11-calm-check-open.zip` | `746af95df368` | 2026-12-27 18:02 | 15 |  |
 | voice | `voice-8fb80bb-cells.zip` | `641ac243bc01` | 2026-12-27 16:55 | 48 |  |
-| voice-up-east | `voice-up-east-50ac3cb.zip` | `679572c3bbbe` | 2026-12-27 15:58 |  |  |
-| voice-up-west | `voice-up-west-50ac3cb.zip` | `d3ddd214372d` | 2026-12-27 15:58 |  |  |
+| voice-up-east | `voice-up-east-b41f90d.zip` | `c04edc59350a` | 2026-12-27 18:42 |  |  |
+| voice-up-west | `voice-up-west-b41f90d.zip` | `eb0f84dd49ef` | 2026-12-27 18:42 |  |  |
 <!-- end of the table -->
 
 ## Light on the metal

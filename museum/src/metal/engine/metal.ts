@@ -30,6 +30,8 @@ vec3 discSpread(vec3 p,vec3 n,vec3 v,float nv,float r){vec3 c=uDisc.xyz-p;float 
 #define discOn(p,n) vec3(0.)
 #endif
 `
+/** How much of its mirrored surroundings the floor of the gong gives back, and the plate on its table: red, green, blue. */
+const FLOOR_SHARE = '.70,.77,.99', PLATE_SHARE = '.56,.63,.80'
 /** The table in the middle of the gong and the pillar it rides on, in metres above the gong's floor. Only the gong has a mix of two panoramas that is told from outside (`uMix`). */
 export const TABLE = { r: '4.38', top: '1.05', pillar: '1.5' }
 export const LOOK = `
@@ -332,6 +334,10 @@ void main(){
 #endif
 #ifdef POLISHED
   L=polished(L,re,nv,N,vP,eye);
+#endif
+#if defined(TWO)&&!defined(OUTER)
+  /* A plain share, measured: with the whole panorama the floor and the plate are paler and yellower than in the traced pictures of the gong. */
+  if(uMix>=0.)L*=mix(vec3(1.),vP.y>${TABLE.top}-.05?vec3(${PLATE_SHARE}):vec3(${FLOOR_SHARE}),smoothstep(.9,.98,N.y)*(1.-rub));
 #endif
   vec2 ab=split(re,nv);float ess=ab.x+ab.y;vec3 more=1.+base*(1./max(ess,.2)-1.),o3=((base*ab.x+ab.y)*L+base*F)*more*metal;
 #if defined(FEW)||defined(APART)

@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import { test } from 'node:test'
 import { lampsForWorks, pairAt, type Beam } from '../../src/metal/engine/beams'
 import { astray, lampsIn } from '../../scripts/deploy/rooms.mjs'
+import { belongs } from '../../src/metal/engine/until'
 
 type Lamp = Beam & { name?: string; dark?: boolean; gleam?: boolean; works?: boolean }
 const HOME = new URL('../../scripts/rooms/beams/', import.meta.url), lists = fs.readdirSync(HOME).map((f) => [f, JSON.parse(fs.readFileSync(new URL(f, HOME), 'utf8')) as Lamp[]] as const)
@@ -27,4 +28,7 @@ test('only the two lights on the works read the list of their own', () => {
 })
 test('a later list that moves the lamp of a shadow is told', () => {
   const l = [0, 1, 2, 3].map((x) => ({ at: [x, 0, 0] })), room = { beams: l, skins: skins() }; assert.deepEqual(astray(room, l), []); assert.deepEqual(astray(room, [...l, { at: [9, 0, 0] }]), []); assert.deepEqual(astray(room, [l[0], l[2], l[1], l[3]]), ['dish: 1, 2']); assert.deepEqual(astray(room, l.slice(0, 3)), ['dish: 3'])
+})
+test('the works of the Lip have the lamps of the Lip and not those of the open air, whatever the order of the list', () => {
+  const lip = ['lip-east', 'lip-west', 'landing-west'], open = ['gate', 'chain', ...lip]; assert.ok(belongs(lip, open)); assert.ok(!belongs(open, lip)); assert.ok(belongs(lip, lip), 'of two alike the later one has it, as before')
 })

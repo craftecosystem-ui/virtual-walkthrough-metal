@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { mayFetch } from '../../src/metal/engine/hold'
+import { mayFetch, tight } from '../../src/metal/engine/hold'
 
 /** A visitor stands still; one room behind is in no sight, and with it the budget is full. How often is it fetched in fifty rounds? */
 function fetched(may: typeof mayFetch, seen = false) {
@@ -13,7 +13,10 @@ function fetched(may: typeof mayFetch, seen = false) {
 test('a room cleared for want of memory is not fetched again at once', () => { assert.equal(fetched(mayFetch), 0) })
 test('the trial sees the old rule turn in a circle', () => assert.ok(fetched(() => true) > 20))
 test('a room that is seen or entered comes whatever the budget says', () => { assert.ok(mayFetch(250, false, 2000, 900)); assert.ok(fetched(mayFetch, true) > 0) })
-test('a room never cleared comes ahead as before, and a cleared one once there is place', () => { assert.ok(mayFetch(0, true, 899, 900)); assert.ok(!mayFetch(250, true, 640, 900)); assert.ok(mayFetch(250, true, 500, 900)) })
+const MB = 1048576
+test('a room nobody has seen yet comes ahead only while there is place for it', () => { assert.ok(mayFetch(0, true, 400 * MB, 520 * MB)); assert.ok(!mayFetch(0, true, 480 * MB, 520 * MB)); assert.ok(mayFetch(0, false, 1472 * MB, 520 * MB), 'one that is seen comes all the same') })
+test('before that place is gone the oldest makes room, so that the next ones can still come ahead', () => { for (let held = 0; held < 1500 * MB; held += 8 * MB) assert.equal(tight(held, 520 * MB), !mayFetch(0, true, held, 520 * MB)) })
+test('a cleared one comes once there is place', () => { assert.ok(!mayFetch(250, true, 640, 900)); assert.ok(mayFetch(250, true, 500, 900)) })
 test('the house asks this rule and remembers what a room gave back', () => {
   const text = readFileSync(new URL('../../src/metal/engine/house.ts', import.meta.url), 'utf8'); assert.match(text, /mayFetch\(s\.freed, ahead\(s\), held, most\)/); assert.match(text, /this\.clear\(old\); old\.freed = held - this\.held/)
 })

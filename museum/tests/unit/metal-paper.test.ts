@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { LANGS, load } from '../../src/metal/i18n/core'
 import { en } from '../../src/metal/i18n/en'
-import { MAP_STYLE } from '../../src/metal/ui/mapStyle'
 import { ARROW, beneath, fewNamesOn, HIGH, layOf, namesOn, near, on, PAPER, wallsOn, WIDE } from '../../src/metal/ui/paper2d'
 import { GROUND, PLACES, RIM } from '../../src/metal/ui/plan2d'
 import { LEAD, meet, widthOf } from '../../src/metal/ui/planNames'
@@ -10,8 +9,7 @@ import { gatheringOf } from '../../src/metal/world/gathering'
 import { NAMES, PLAN, type ZoneId } from '../../src/metal/world/plan'
 
 const FLOORS = RIM.map((f) => f.id)
-test('the map is on paper, and every room of every floor is on its sheet', () => {
-  assert.equal(MAP_STYLE, 'paper')
+test('every room of every floor is on its sheet', () => {
   for (const id of FLOORS) {
     assert.deepEqual(PAPER[id].zones.map((z) => z.place), PLACES[id]); assert.ok(PAPER[id].zones.every((z) => /^M[\d.-]/.test(z.d) && !/NaN|undefined/.test(z.d)), id)
     for (const p of PLACES[id]) for (const r of p.rings) for (const [x, z] of r) { const [a, b] = on(layOf(id), x, z); assert.ok(a > 1 && a < WIDE - 1 && b > 1 && b < HIGH - 1, `${id} ${p.id}`) }

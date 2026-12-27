@@ -6,7 +6,7 @@ import type { FeatureId, PageWords } from './words'
 export interface RoomCard { room: string; name?: Key; line?: Key; /** its name in Sutradhar's lists */ called: string }
 /** Rooms, in the order one meets them. */
 export const ROOM_GROUPS: readonly (readonly RoomCard[])[] = [
-  [{ room: 'outside', called: 'The Chain' }, { room: 'round', called: 'The Round' }, { room: 'fire', line: 'card.fire', called: 'The Fire' }],
+  [{ room: 'outside', called: 'The Chain' }, { room: 'lip', name: 'floor.lip', called: 'The Lip' }, { room: 'round', called: 'The Round' }, { room: 'fire', line: 'card.fire', called: 'The Fire' }],
   [
     { room: 'copper', line: 'card.copper', called: 'The Copper Bell' }, { room: 'bronze', line: 'card.bronze', called: 'The Bronze Bell' }, { room: 'brass', line: 'card.brass', called: 'The Brass Bell' }, { room: 'thread', line: 'card.thread', called: 'The Thread Bell' },
     { room: 'iron', line: 'card.iron', called: 'The Iron Bell' }, { room: 'bidri', line: 'card.bidri', called: 'The Bidri Bell' }, { room: 'silver', line: 'card.silver', called: 'The Silver Bell' }, { room: 'gold', line: 'card.gold', called: 'The Gold Bell' },
@@ -21,14 +21,14 @@ export interface Card { id: FeatureId; image: string; /** title and text, where 
 export const FEATURE_GROUPS: readonly (readonly Card[])[] = [
   [
     { id: 'bell', image: 'f-bell', title: 'do.bell', text: 'do.bell.line', rooms: ['outside'] }, { id: 'sound', image: 'f-sound', title: 'do.sound', text: 'do.sound.line' },
-    { id: 'india', image: 'f-india', title: 'panel.india', rooms: ['outside'] }, { id: 'gong', image: 'f-gong', title: 'gong.title', rooms: ['round', 'lamp'] },
+    { id: 'india', image: 'f-india', title: 'panel.india', rooms: ['outside'] }, { id: 'gong', image: 'f-gong', title: 'gong.title', rooms: ['round', 'lamp'] }, { id: 'terrace', image: 'f-lip', rooms: ['lip'] },
   ],
   [
     { id: 'film', image: 'f-film', link: { href: '/gallery?autostart&tour', say: 'startFilm' } }, { id: 'guide', image: 'f-guide', link: { href: '/gallery?autostart&guided', say: 'takeTour' } },
     { id: 'map', image: 'f-map', title: 'do.map', text: 'do.map.line' }, { id: 'headset', image: 'f-headset' },
   ],
   [
-    { id: 'piece', image: 'f-piece' }, { id: 'closer', image: 'f-closer' }, { id: 'games', image: 'f-games', title: 'do.games', text: 'do.games.line', rooms: ['fire'] },
+    { id: 'piece', image: 'f-piece' }, { id: 'closer', image: 'f-closer' }, { id: 'coins', image: 'f-coins', rooms: ['market'] }, { id: 'games', image: 'f-games', title: 'do.games', text: 'do.games.line', rooms: ['fire'] },
     { id: 'passport', image: 'f-passport', title: 'pass.title' },
   ],
   [{ id: 'night', image: 'f-night', title: 'do.night', text: 'do.night.line', hours: true }, { id: 'views', image: 'f-views', title: 'frame.title' }, { id: 'photo', image: 'f-photo' }],

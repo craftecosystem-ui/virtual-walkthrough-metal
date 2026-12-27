@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
+import { face, faced } from '../../src/metal/engine/door'
 import { doorway, dusk, duskOf, dusky } from '../../src/metal/engine/dusk'
 
 test('the doorway of a room on its way is dark at once and softly gone when the room is there', () => {
@@ -25,4 +26,9 @@ test('it fills the opening that the frame leaves free, and none where a wall sta
 test('a room may tell what its doorways show meanwhile; without that it is a quiet dark', () => {
   const c = [0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0], tone = (t?: [number, number, number]) => ((duskOf(c, 'b', new THREE.Matrix4(), t).material as THREE.RawShaderMaterial).uniforms.uTone.value as THREE.Vector3).toArray()
   assert.deepEqual(tone([0.05, 0.04, 0.03]), [0.05, 0.04, 0.03]); assert.deepEqual(tone(), [0.006, 0.005, 0.004])
+})
+test('the plate wears the bronze of the closed doors, keeps its fading, and is dark for whoever rides on the gong', () => {
+  const end = { from: 'a', to: 'b', at: [3, 7] as [number, number], out: [0, 1] as [number, number], wide: 2 }, turn = new THREE.Matrix4().makeRotationY(0.7), c = [2, 5, 7.1, 4, 5, 7.1, 4, 8, 7.1, 2, 8, 7.1], m = faced(duskOf(c, 'b', turn.clone().invert()), end, 5, turn, { value: 1 }, 0), u = (m.material as THREE.RawShaderMaterial).uniforms, size = u.uSize.value as THREE.Vector2
+  assert.ok(Math.abs(size.x - 1) < 1e-4 && Math.abs(size.y - 3) < 1e-4, `${size.toArray()}`); assert.equal(u.uDusk.value, 1); assert.equal(u.uFace.value, 1); assert.equal((m.material as THREE.RawShaderMaterial).premultipliedAlpha, true)
+  let k = 1, n = 0; while (k > 0 && n < 100) { const was = k; k = face(k, true, 0.05); assert.ok(was - k < 0.1); n++ } assert.ok(n > 8 && n < 20); assert.ok(face(0, false, 0.05) > 0); assert.equal(face(1, true, 0.01, true), 0)
 })

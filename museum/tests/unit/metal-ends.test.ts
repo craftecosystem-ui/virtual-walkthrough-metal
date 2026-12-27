@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { closet, DARK, dimmed, ends, keepsOf, leaves, lid, plate } from '../../src/metal/engine/shut'
+import { BEHIND, bronze } from '../../src/metal/engine/door'
+import { closet, dimmed, ends, leaves, LID, lid, plate } from '../../src/metal/engine/shut'
 
 const ways = [{ a: 'here', b: 'there', p: [0, 0], q: [0, 4], w: 2 }, { a: 'done', b: 'here', p: [0, 0], q: [5, 0], w: 2 }] as never
 test('a way to a room that is not built ends where the own room ends, a way to a built one stays open', () => {
@@ -22,8 +23,8 @@ test('before a pit the gap in the railing is closed no higher and no wider than 
   assert.ok(Math.max(...of(0)) <= 1.25 && Math.min(...of(0)) >= -1.25); assert.ok(Math.max(...of(1)) <= -7.93 + 1e-6 && Math.min(...of(1)) === -9); assert.ok(Math.min(...of(2)) >= -11 && Math.max(...of(2)) <= -10.91)
 })
 test('the opening above a room under the shaft is closed from edge to edge and seen from below', () => { const b = lid(11.1, -1); faces(b); assert.ok(b.normal.every((v, i) => v === (i % 3 === 1 ? -1 : 0))); assert.ok(11.1 * Math.cos(Math.PI / 64) > 10.92); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /pit !== undefined && sees\?\.length && !sees\.some\(\(id\) => this\.built\(id\)\)/) })
-test('the closed wall is dark whatever its skin is, and follows the exposure of its room', () => {
-  const room = { value: 2 }, d = dimmed(room, DARK); assert.ok(Math.abs(d.value - 2 * DARK) < 1e-9); room.value = 0.5; assert.ok(Math.abs(d.value - 0.5 * DARK) < 1e-9)
+test('the closed opening above is dark whatever its skin is, and follows the exposure of its room', () => {
+  const room = { value: 2 }, d = dimmed(room, LID); assert.ok(Math.abs(d.value - 2 * LID) < 1e-9); room.value = 0.5; assert.ok(Math.abs(d.value - 0.5 * LID) < 1e-9)
   assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /uExpo: dimmed\(u\.uExpo as \{ value: number \}, keeps\)/); assert.match(readFileSync('src/metal/engine/glsl.ts', 'utf8'), /give\(vec3 c\)\{return vec4\(squeeze\(min\(max\(c\*uExpo,/)
   const b = closet({ from: 'here', to: 'there', at: [0, 0], out: [0, 1], wide: 2 }, 0), y = b.position.filter((_, i) => i % 3 === 1); assert.ok(Math.max(...y.slice(16)) > Math.min(...y.slice(0, 12)), 'no slit between the floor and the walls')
 })
@@ -32,7 +33,10 @@ test('two leaves stand before the dark back, seen from the room, with a slit bet
   const end = Math.max(...of(back, 2)); assert.ok(Math.max(...of(b, 2)) < end && Math.min(...of(b, 2)) > 0); assert.ok(Math.max(...of(b, 0)) < Math.max(...of(back, 0)) && Math.max(...of(b, 1)) < Math.max(...of(back, 1)))
   const x = of(b, 0); assert.ok(x.every((v) => Math.abs(v) > 0.005) && x.some((v) => v < 0) && x.some((v) => v > 0)); for (let i = 0; i < b.normal.length; i += 3) assert.ok(Math.abs(Math.hypot(...b.normal.slice(i, i + 3)) - 1) < 1e-6)
 })
-test('the door is as bright in the picture whatever exposure its room tells', () => { assert.ok(Math.abs(keepsOf('any', 1) * 2 - keepsOf('any')) < 1e-9); assert.ok(keepsOf('any') > DARK) })
+test('the door is as bright in the picture whatever exposure its room tells, and its back is darker', () => {
+  const way = { from: 'here', to: 'there', at: [0, 0] as [number, number], out: [0, 1] as [number, number], wide: 2 }, room = (expose: number) => bronze(way, 5, { value: 1.3 * 2 ** expose }, expose).uniforms.uExpo.value as number
+  assert.ok(Math.abs(room(1) - room(0)) < 1e-9 && Math.abs(room(-0.5) - room(0)) < 1e-9); assert.ok(BEHIND < 0.5); const lamp = bronze(way, 5, { value: 1 }, 0).uniforms.uLamp.value as { y: number; z: number }; assert.ok(lamp.z < 0 && lamp.y > 7, 'its lamp hangs in the room, before it')
+})
 test('everything without a bake has one dark look, told in one place', () => {
   const p = readFileSync('src/metal/engine/plain.ts', 'utf8'); assert.equal(p.split('raw(VS, FS').length, 2); assert.doesNotMatch(p, /0x[0-9a-f]{6}|new THREE\.Mesh\w*Material|HUE/i); assert.match(p, /\/max\(uExpo,1e-4\)/)
 })

@@ -4,6 +4,7 @@
  *   node scripts/deploy/pieces.mjs dry <folder>    sends nothing: looks into every file of the folder, has the same copy commands say what they would send, and
  *                                                  compares; needs the aws command, but no key and no setting
  *   node scripts/deploy/pieces.mjs send <folder> [--incomplete]   copies them to s3://S3_BUCKET/metal/ (Actions → store, started by hand)
+ *   node scripts/deploy/pieces.mjs own <folder>     copies the works that lie in no archive (unpublished.json) from this machine, before `send`; then `send` sees them there
  *   node scripts/deploy/pieces.mjs there           whether the store holds this release; changes nothing
  *   node scripts/deploy/pieces.mjs build           before `next build` on Vercel: writes assets.json, which next.config.ts reads. If the store does not hold this
  *                                                  release the build STOPS, and the site that is live stays live. DELIVERY=inside takes them from public/ instead
@@ -56,10 +57,13 @@ export const WORK_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.glb$/
 export function faults(dir, r, works) {
   const all = ['rooms', 'skins', 'pieces'].filter((k) => fs.existsSync(path.join(dir, k))).flatMap((k) => fs.readdirSync(path.join(dir, k), { recursive: true, withFileTypes: true }).filter((e) => !e.isDirectory()).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).replaceAll('\\', '/'))), want = new Set([...r.rooms.map((u) => u.slice(1)), ...r.works.map((n) => `pieces/${n}`)]), out = broken(r.rooms, dir)
   for (const f of all) if (!want.has(f)) out.push(`${f} belongs to no room and no work`); else if (!fs.lstatSync(path.join(dir, f)).isFile()) out.push(`${f} is no file`)
-  for (const n of r.works) { if (!WORK_FILE.test(n)) { out.push(`${n}: no name of a work`); continue } const f = path.join(dir, 'pieces', n); if (!fs.existsSync(f)) out.push(`${n} is not there`); else if (sha(fs.readFileSync(f)) !== works.files[n]) out.push(`${n} is another file than works.json says`) }
+  for (const n of r.works) { if (!WORK_FILE.test(n)) { out.push(`${n}: no name of a work`); continue } if (works.unpublished?.[n]) { if (all.includes(`pieces/${n}`)) out.push(`${n} may not lie here: it is shown by permission, and this folder can be fetched by others`); continue } const f = path.join(dir, 'pieces', n); if (!fs.existsSync(f)) out.push(`${n} is not there`); else if (sha(fs.readFileSync(f)) !== works.files[n]) out.push(`${n} is another file than works.json says`) }
   for (const f of all) if (f.endsWith('.glb') && want.has(f)) { const b = fs.readFileSync(path.join(dir, f)); if (b.length < 20 || b.toString('latin1', 0, 4) !== 'glTF' || b.readUInt32LE(8) !== b.length) out.push(`${f}: not a whole GLB`) }
   return out
 }
+
+/** What is wrong with the folder of the works that lie in no archive: each file there, and the one that was proven. */
+export const ownFaults = (dir, works) => { const l = Object.keys(works.unpublished ?? {}); return l.length ? l.flatMap((n) => { const f = path.join(dir, n); return !fs.existsSync(f) ? [`${n} is not there`] : sha(fs.readFileSync(f)) !== works.files[n] || fs.statSync(f).size !== works.unpublished[n] ? [`${n} is another file than works.json says`] : [] }) : ['no work is named as unpublished'] }
 
 async function answer(url, how) { let last = ''; for (let k = 0; k < 3; k++) { if (k) await new Promise((f) => setTimeout(f, 1500)); try { const r = await fetch(url, how); if (r.status < 500) return r; last = `answers ${r.status}` } catch { last = 'does not answer' } } return last }
 /** Nothing if the store holds this release, else why not. */
@@ -68,8 +72,8 @@ async function lacking(base, r) {
   const a = await answer(`${base}/metal/complete/${r.name}.txt`); if (typeof a === 'string') return `the store ${a}`; const n = (await a.text()).trim(); return !a.ok ? `the store answers ${a.status} for complete/${r.name}.txt` : n === String(r.count) ? '' : `the store counts ${n.slice(0, 20)} files, this commit asks for ${r.count}`
 }
 /** Every file as a visitor gets it: there, and of the right size. */
-async function unseen(dir, base, r) {
-  const line = [...r.rooms.map((u) => u.slice(1)), ...r.works.map((n) => `pieces/${n}`)], bad = []; await Promise.all(Array.from({ length: 16 }, async () => { for (let f; (f = line.pop()); ) { const a = await answer(`${base}/metal/${placeOf(f, r.set)}`, { method: 'HEAD' }), size = fs.statSync(path.join(dir, f)).size; if (typeof a === 'string' || !a.ok) bad.push(`${f}: ${typeof a === 'string' ? a : a.status}`); else if (Number(a.headers.get('content-length')) !== size) bad.push(`${f}: ${a.headers.get('content-length')} bytes, not ${size}`) } })); return bad
+async function unseen(dir, base, r, away = {}) {
+  const line = [...r.rooms.map((u) => u.slice(1)), ...r.works.map((n) => `pieces/${n}`)], bad = []; await Promise.all(Array.from({ length: 16 }, async () => { for (let f; (f = line.pop()); ) { const a = await answer(`${base}/metal/${placeOf(f, r.set)}`, { method: 'HEAD' }), size = away[f.slice(7)] ?? fs.statSync(path.join(dir, f)).size; if (typeof a === 'string' || !a.ok) bad.push(`${f}: ${typeof a === 'string' ? a : a.status}`); else if (Number(a.headers.get('content-length')) !== size) bad.push(`${f}: ${a.headers.get('content-length')} bytes, not ${size}`) } })); return bad
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -79,8 +83,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   else if (what === 'dry' && dir) {
     const bad = faults(dir, r, works), sent = new Map(), size = [...r.rooms, ...r.works.map((n) => `/pieces/${n}`)].reduce((n, f) => n + (fs.existsSync(path.join(dir, f)) ? fs.statSync(path.join(dir, f)).size : 0), 0)
     for (const text of copies(dir, 'dry-run', r.set, true)) for (const m of text.matchAll(/^\(dryrun\) upload: .* to s3:\/\/dry-run\/metal\/(\S+)\s*$/gm)) sent.set(m[1], (sent.get(m[1]) ?? 0) + 1)
-    const want = [...r.rooms.map((u) => placeOf(u.slice(1), r.set)), ...r.works.map((n) => placeOf(`pieces/${n}`, r.set))]; for (const f of want) if (sent.get(f) !== 1) bad.push(`${f}: would be sent ${sent.get(f) ?? 0} times`); if (sent.size !== want.length) bad.push(`${sent.size} would be sent, asked for are ${want.length}`)
-    console.log(`release ${r.name}: ${r.rooms.length} files of ${Object.keys(index.rooms).length} rooms and ${r.works.length} of works (set ${r.set}), ${(size / 1e6).toFixed(0)} MB; ${sent.size} would be sent, nothing was`); if (works.missing?.length) console.log(`note: ${works.missing.length} works of the collection are in no archive`)
+    const want = [...r.rooms.map((u) => placeOf(u.slice(1), r.set)), ...r.works.filter((n) => !works.unpublished?.[n]).map((n) => placeOf(`pieces/${n}`, r.set))]; for (const f of want) if (sent.get(f) !== 1) bad.push(`${f}: would be sent ${sent.get(f) ?? 0} times`); if (sent.size !== want.length) bad.push(`${sent.size} would be sent, asked for are ${want.length}`)
+    console.log(`release ${r.name}: ${r.rooms.length} files of ${Object.keys(index.rooms).length} rooms and ${r.works.length} of works (set ${r.set}), ${(size / 1e6).toFixed(0)} MB; ${sent.size} would be sent, nothing was`); if (works.missing?.length) console.log(`note: ${works.missing.length} works of the collection are in no archive`); if (works.unpublished) console.log(`note: ${Object.keys(works.unpublished).join(', ')}: shown by permission, sent by hand with "own"`)
     if (bad.length) { console.error(bad.slice(0, 60).join('\n')); process.exit(1) }
   } else if (what === 'send' && dir) {
     if (S3_PREFIX !== 'metal/' || !S3_BUCKET || !base) throw new Error('S3_BUCKET, S3_PUBLIC_BASE_URL and S3_PREFIX=metal/ are needed: other museums share this bucket')
@@ -88,14 +92,18 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const bad = faults(dir, r, works); if (bad.length) throw new Error(bad.slice(0, 60).join('\n'))
     const why = await lacking(base, r); if (!why) console.log(`release ${r.name}: already in the store`); else if (/counts/.test(why)) throw new Error(`REFUSED: release ${r.name} is closed, and ${why}`)
     else {
-      copies(dir, S3_BUCKET, r.set, false); const no = await unseen(dir, base, r); if (no.length) throw new Error(`sent, but not all of it can be seen; the release stays unfinished:\n${no.slice(0, 40).join('\n')}`)
+      copies(dir, S3_BUCKET, r.set, false); const no = await unseen(dir, base, r, works.unpublished); if (no.length) throw new Error(`sent, but not all of it can be seen; the release stays unfinished:\n${no.slice(0, 40).join('\n')}`)
       fs.writeFileSync('complete.txt', String(r.count)); try { copy('complete.txt', `s3://${S3_BUCKET}/metal/complete/${r.name}.txt`, [], false) } finally { fs.rmSync('complete.txt') }
       console.log(`release ${r.name}: ${r.count} files are in the store`)
     }
+  } else if (what === 'own' && dir) {
+    if (S3_PREFIX !== 'metal/' || !S3_BUCKET || !base) throw new Error('S3_BUCKET, S3_PUBLIC_BASE_URL and S3_PREFIX=metal/ are needed: other museums share this bucket')
+    const l = Object.entries(works.unpublished ?? {}), bad = ownFaults(dir, works); if (bad.length) throw new Error(bad.join('\n')); if (!(await lacking(base, r))) throw new Error(`release ${r.name} is closed already`)
+    for (const [n] of l) { const at = `${base}/metal/${placeOf(`pieces/${n}`, r.set)}`, a = await answer(at, { method: 'HEAD' }); if (typeof a === 'string') throw new Error(`${n}: the store ${a}`); if (!a.ok) copy(path.join(dir, n), `s3://${S3_BUCKET}/metal/works/${r.set}/${n}`, ['--content-type', TYPES.glb], false); const b = await answer(at); if (typeof b === 'string' || !b.ok || sha(Buffer.from(await b.arrayBuffer())) !== works.files[n]) throw new Error(`${n}: sent, but another file is seen there`); console.log(`${n}: in the store`) }
   } else if (what === 'there' || what === 'build') {
     const why = await lacking(base, r)
     if (!why) { if (what === 'build') fs.writeFileSync('assets.json', JSON.stringify({ files: `${base}/metal/files`, works: `${base}/metal/works/${r.set}` })); console.log(`rooms and works: from the store, release ${r.name}`) }
     else if (what === 'build' && process.env.DELIVERY === 'inside') { fs.rmSync('assets.json', { force: true }); console.log(`rooms and works: from public/, as asked (${why})`) }
     else { console.error(`STOPPED: the rooms and works of release ${r.name} are not in the store: ${why}.\nStart the workflow "store" first (Actions → store), then build again. The site that is live is not changed.`); process.exitCode = 1 }
-  } else throw new Error('name, dry <folder>, send <folder>, there or build')
+  } else throw new Error('name, dry <folder>, own <folder>, send <folder>, there or build')
 }

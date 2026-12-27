@@ -1,0 +1,83 @@
+[
+ {
+  "room": "crossings",
+  "name": "first",
+  "x": 0,
+  "z": -30.4,
+  "y": 0,
+  "yaw": 180,
+  "pitch": 2,
+  "fov": 84
+ },
+ {
+  "room": "crossings",
+  "name": "cross-0-in",
+  "x": 0,
+  "z": -30.4,
+  "y": 0,
+  "yaw": 180,
+  "pitch": 2,
+  "fov": 84
+ },
+ {
+  "room": "crossings",
+  "name": "cross-0-aslant",
+  "x": -1.0,
+  "z": -29.6,
+  "y": 0,
+  "yaw": 158,
+  "pitch": 0,
+  "fov": 84
+ },
+ {
+  "room": "crossings",
+  "name": "iron-coming",
+  "x": -0.8,
+  "z": -28.4,
+  "y": 0,
+  "yaw": 66,
+  "pitch": 2,
+  "fov": 84,
+  "coming": "iron"
+ },
+ {
+  "room": "crossings",
+  "name": "cross-4-in",
+  "x": 0,
+  "z": 30.4,
+  "y": 0,
+  "yaw": 0,
+  "pitch": 2,
+  "fov": 84
+ },
+ {
+  "room": "lamp",
+  "name": "landing",
+  "x": 0,
+  "z": -17,
+  "y": 56,
+  "yaw": 0,
+  "pitch": 4,
+  "fov": 84
+ },
+ {
+  "room": "market",
+  "name": "landing",
+  "x": 0,
+  "z": -17,
+  "y": 15.4,
+  "yaw": 0,
+  "pitch": 4,
+  "fov": 84
+ },
+ {
+  "room": "round",
+  "name": "north",
+  "x": 0,
+  "z": -17,
+  "y": 0,
+  "yaw": 0,
+  "pitch": 2,
+  "fov": 84
+ }
+]
