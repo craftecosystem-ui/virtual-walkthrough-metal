@@ -36,9 +36,9 @@ not the scan of a real sword, and its title says so.
 | Body | 60 | 26 | 34 | 0 | 0 |
 | Sky | 31 | 22 | 9 | 0 | 0 |
 | Voice | 48 | 13 | 35 | 0 | 14 |
-| Round | 11 | 6 | 3 | 2 | 2 |
-| Lip | 26 | 16 | 8 | 2 | 3 |
-| **All** | **553** | **288** | **261** | **4** | **84** |
+| Round | 12 | 6 | 3 | 3 | 2 |
+| Lip | 26 | 16 | 9 | 1 | 4 |
+| **All** | **554** | **288** | **262** | **4** | **85** |
 
 <!-- /works:count -->
 
@@ -314,6 +314,7 @@ Name the author, link the licence, say what was changed. These are the works und
 | Lip | [Silver drachm, perhaps of King Hermaios](https://sketchfab.com/3d-models/668496a41ff1465395fc69d430ecc055) | Frank McMains | Owner not named |
 | Body | [The Aranäs helmet](https://zenodo.org/records/18860514) | National Historical Museums, Thomas Eriksson | Swedish History Museum, Stockholm |
 | Bronze Bell | [Horus as a falcon](https://zenodo.org/records/18949215) | The Hunt Museum | The Hunt Museum, Limerick |
+| Lip | [Bird-headed guardian with a prayer wheel](https://sketchfab.com/3d-models/5374b8d044b34bf6b9bdc2f3d70e8820) | 3Dystopia | Owner not named |
 
 <!-- /works:by -->
 
