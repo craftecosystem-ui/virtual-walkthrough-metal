@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { gather, sparksOf, type Beam } from '../../src/metal/engine/beams'
-import { ROOM_FS } from '../../src/metal/engine/metal'
+import { calmOf, gather, sparksOf, type Beam } from '../../src/metal/engine/beams'
+import { ROOM_FS, roomMaterial, type Cover } from '../../src/metal/engine/metal'
+import type { Uniforms } from '../../src/metal/engine/glsl'
 import drawn from '../../src/metal/world/drawn.json'
 
 // On Low all lamps of a place share one highlight. How wide it is follows from how far apart the lamps are: right for rough metal, but a polished table then showed a pale haze all over where it should be dark with a few bright spots.
@@ -25,3 +26,12 @@ test('a polished table on Low is nearer to its lamps than with one wide haze', (
   for (const room of ['crown-460a50e', 'silver-d561fb5', 'market-3661932']) { const wide = off(room, 0.12, () => 1), narrow = off(room, 0.12, now); assert.ok(narrow < wide * 0.85, `${room}: ${narrow.toFixed(3)} against ${wide.toFixed(3)}`) }
 })
 test('rough metal keeps the width that its lamps give it', () => { assert.equal(now(0.45), 1); assert.ok(ROOM_FS.includes('.35*beam.w*(.1+.9*smoothstep(.2,.45,rough))'), 'written out: dull() is nothing in a room without a round lamp') })
+test('a mirror leaves the shared highlight out only where named lamps are not shown singly', () => {
+  assert.equal(calmOf(true, false), 1); assert.equal(calmOf(true, true), 0); assert.equal(calmOf(false, false), 0)
+  assert.ok(ROOM_FS.includes('#ifdef CALM\n  F*=mix(1.,smoothstep(.2,.3,rough),uCalm);\n#endif')); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /uCalm: \{ value: calmOf\(!!s\.info\.apart, whole\) \}/)
+})
+test('the step that shows its lamps singly keeps its programs, in the open air and at the crossings too', () => {
+  const none = { value: null }, cover: Cover = { colour: null, normal: null, orm: null, rm: false, metres: [1, 1], normalScale: 1, tint: [1, 1, 1], rough: 0.2, metal: 1, f0: 0.04, cut: 0, glow: null, glowAll: null, twoSided: false }, made = (u: Uniforms, light: object) => roomMaterial(u, { uBeam: none, ...light } as never, none, cover, none), calm = { uCalm: { value: 0 } }
+  assert.ok(!('CALM' in made({}, { uCalm: { value: 0 } }).defines)); assert.equal(made(calm, {}).defines.CALM, ''); assert.equal(made(calm, { uCalm: { value: 1 } }).uniforms.uCalm.value, 1); assert.equal(made(calm, {}).uniforms.uCalm.value, 0)
+  assert.match(readFileSync('src/metal/engine/engine.ts', 'utf8'), /if \(own\) APART\.value\.set\(\.\.\.own, APART\.value\.w\); else this\.u\.uCalm = \{ value: 0 \}/)
+})

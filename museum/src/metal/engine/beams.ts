@@ -162,5 +162,7 @@ export function gridOf(beams: readonly Beam[], box: THREE.Box3, cell = 0.5, even
   }
   return { vector: block(v, X, Y, Z, THREE.HalfFloatType), colour: block(c, X, Y, Z, THREE.UnsignedByteType), low, per: new THREE.Vector3(1 / size.x, 1 / size.y, 1 / size.z) }
 }
-/** How many lamps of a place give a highlight of their own, and into how many points along and across a long one is divided; all others share one. Null: all share one. Measured against the drawings, three come nearly as near as six and cost about half as much. `asked`: `gleam=own` or `gleam=one` in the address, to see either on any step. */
-export const ownGleam = (tier: string, asked: string | null = null): V3 | null => asked === 'one' ? null : asked === 'own' || tier === 'high' ? [DRAWN, 2, 2] : tier === 'medium' ? [3, 1, 1] : null
+/** How many lamps of a place give a highlight of their own, and into how many points along and across a long one is divided; all others share one. Null: all share one. Only the high step has them: a surface asks all 24 names of its place, and on a small chip that alone took the Lamp from 21 to 163 ms a picture. `asked`: `gleam=own` or `gleam=one` in the address, to see either on any step. */
+export const ownGleam = (tier: string, asked: string | null = null): V3 | null => asked === 'one' ? null : asked === 'own' || tier === 'high' ? [DRAWN, 2, 2] : null
+/** Whether very smooth skins leave out the highlight that all lamps share: 1 in a room whose lamps have names but are not shown singly. The picture of the room already holds its lamps, and one spot for all of them lay on a mirror as a haze. Where lamps are shown singly, or have no names, nothing changes. */
+export const calmOf = (named: boolean, singly: boolean) => (named && !singly ? 1 : 0)

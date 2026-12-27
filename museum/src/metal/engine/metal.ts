@@ -115,6 +115,9 @@ const ROUND = `mix(vec3(${EDGE.join()}),vec3(${EDGE.map((a) => +(a + 1.5 * (1 - 
 export const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uLight;uniform sampler2D uPart;uniform sampler2D uColour;uniform sampler2D uNormal;uniform sampler2D uOrm;uniform vec2 uTile;uniform vec4 uFlat;uniform vec3 uTint;uniform vec3 uGlow;uniform vec2 uCut;uniform float uGleam;${GIVE}${LOOK}
 #if defined(BEAMS)||defined(FEW)
 uniform sampler3D uBeam;uniform sampler3D uBeamC;uniform vec3 uLow;uniform vec3 uPer;
+#ifdef CALM
+uniform float uCalm;
+#endif
 #endif
 #ifdef SHADED
 uniform highp sampler2DArray uShade;uniform vec4 uShadeAt;uniform vec4 uShadeOf[2];
@@ -211,6 +214,9 @@ void main(){
   vec3 g=(vP-uLow)*uPer;vec4 beam=texture(uBeam,g);float s=length(beam.xyz);if(s>1e-4){vec3 D=beam.xyz/s,tone=texture(uBeamC,g).rgb;float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s*Nl*.31831;float shade=clamp(lum(E)/max(Ed,1e-4),0.,1.);vec3 lit=tone*(s*shade);straight=min(lit*(Nl*.31831),E);turned=nl/max(Nl,.15);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.35*beam.w*(.1+.9*smoothstep(.2,.45,rough))+.0004),1.);
 #ifndef APART
   F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
+#ifdef CALM
+  F*=mix(1.,smoothstep(.2,.3,rough),uCalm);
+#endif
 #else
   float all=s/max(1.-beam.w,.02),whole=all,told=0.,r4=rough*rough*rough*rough+.0004;vec3 rest=beam.xyz;
 #ifdef SHADED
@@ -397,6 +403,6 @@ export function roomMaterial(u: Uniforms, light: Lighting, map: THREE.IUniform, 
   if (s.adds && s.colour) return raw(ROOM_VS, ADD_FS, { ...u, uFrame: light.uFrame, uColour: s.colour, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uGlow: { value: new THREE.Vector3(...(s.glow ?? [1, 1, 1])) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
   const more = { ...(s.breathes && (s.glow || s.glowAll) ? { BREATHES: '' } : {}), ...(s.ball && (s.glow || s.glowAll) ? { BALL: '' } : {}), ...(shake ? { SHAKES: '' } : {}), ...(folk ? { FOLK: '' } : {}), ...(floor ? { POLISHED: '', ...(floor.uMirrored && { MIRRORED: '' }), ...(floor.uFarAt && { MANY: '' }), ...(floor.uPanes && { PANES: (floor.uPaneAt.value as unknown[]).length, POINTS: floor.uPoints.value as number }) } : {}), ...(glints ? { GLINTS: '' } : {}), ...(outer ? { OUTER: '', ...(outer.shell ? { SHELL: '' } : {}) } : {}) }
   const byAlpha = !s.glowAll && !!s.glow && !!s.colour && !s.cut, g = s.glowAll ?? (byAlpha ? s.glow! : [0, 0, 0])
-  return raw(ROOM_VS, ROOM_FS, { ...u, ...NO_FIRE, ...light, ...shake, ...folk, ...floor, ...glints, ...(outer && { uBell: { value: new THREE.Vector3(...outer.axis, outer.shell ? (outer.bare ? -1 : 0) : 1) } }), uLight: map, uPart: part, uColour: s.colour ?? NONE, uNormal: s.normal ?? NONE, uOrm: s.orm ?? NONE, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uFlat: { value: new THREE.Vector4(s.rough, s.metal, s.normalScale, s.f0) }, uTint: { value: new THREE.Vector3(...s.tint) }, uGlow: { value: new THREE.Vector3(...g) }, uCut: { value: new THREE.Vector2(s.cut, byAlpha ? 1 : 0) }, uGleam: { value: s.gleam ?? 1 } }, { defines: { ...kindOf(s, light), ...(light.uDisc && { DISC: '' }), ...more }, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide, alphaToCoverage: !!s.cut })
+  return raw(ROOM_VS, ROOM_FS, { ...u, ...NO_FIRE, ...light, ...shake, ...folk, ...floor, ...glints, ...(outer && { uBell: { value: new THREE.Vector3(...outer.axis, outer.shell ? (outer.bare ? -1 : 0) : 1) } }), uLight: map, uPart: part, uColour: s.colour ?? NONE, uNormal: s.normal ?? NONE, uOrm: s.orm ?? NONE, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uFlat: { value: new THREE.Vector4(s.rough, s.metal, s.normalScale, s.f0) }, uTint: { value: new THREE.Vector3(...s.tint) }, uGlow: { value: new THREE.Vector3(...g) }, uCut: { value: new THREE.Vector2(s.cut, byAlpha ? 1 : 0) }, uGleam: { value: s.gleam ?? 1 } }, { defines: { ...kindOf(s, light), ...(u.uCalm && { CALM: '' }), ...(light.uDisc && { DISC: '' }), ...more }, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide, alphaToCoverage: !!s.cut })
 }
 const NONE: THREE.IUniform = { value: null }

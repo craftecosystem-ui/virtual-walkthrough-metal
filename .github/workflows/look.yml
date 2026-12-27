@@ -73,7 +73,8 @@ jobs:
       matrix:
         # opens: pages, a walk in, what is fetched. views: every room from where its maker drew it
         # home: the pictures of the opening page's features. tongues: every language on a narrow phone, and Urdu from right to left
-        part: [opens, views, own, times, home, tongues]
+        # width: the open sky and a crossing on High, with and without the narrower shared highlight of smooth skins
+        part: [opens, views, own, times, home, tongues, width]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -127,6 +128,10 @@ jobs:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'tongues'
         run: node scripts/look/tongues.mjs http://localhost:3000 "$RUNNER_TEMP/out"
+        env:
+          CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      - if: matrix.part == 'width'
+        run: node scripts/look/width.mjs http://localhost:3000 "$RUNNER_TEMP/out"
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'home'

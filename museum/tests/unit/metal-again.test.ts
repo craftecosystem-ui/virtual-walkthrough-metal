@@ -1,11 +1,18 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { test, type TestContext } from 'node:test'
 import { bytes, json, Lost, part } from '../../src/metal/engine/again'
 
 const quick = [1, 2, 3], good = () => new Response('{"a":1}', { headers: { 'content-length': '7' } }), refused = () => Promise.reject(new TypeError('Failed to fetch'))
 const line = (...says: (() => Response | Promise<Response>)[]) => { const asked: string[] = []; return { asked, get: (async (u: string) => { asked.push(u); return says[Math.min(asked.length, says.length) - 1]() }) as unknown as typeof fetch } }
 const body = (pieces: string[], then: (c: ReadableStreamDefaultController<Uint8Array>) => void, headers: Record<string, string> = {}) => () => new Response(new ReadableStream<Uint8Array>({ start(c) { for (const p of pieces) c.enqueue(new TextEncoder().encode(p)); then(c) } }), { headers })
 const status = (n: number) => () => new Response('no', { status: n })
+
+/** A clock of its own for what is measured in milliseconds: it goes on only when all that was due has been done, so that a busy machine cannot make a slow line silent. It never goes back, since what was heard last is kept between two questions. */
+let clock = 0
+async function timed<T>(t: TestContext, work: () => Promise<T>): Promise<T> {
+  clock = Math.max(clock, performance.now()); t.mock.method(performance, 'now', () => clock); t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
+  try { let over = false; const w = work().finally(() => { over = true }); w.catch(() => {}); for (let ms = 0; !over; ms++) { if (ms > 20000) throw new Error('not done after 20 s of the clock'); await new Promise((f) => setImmediate(f)); clock++; t.mock.timers.tick(1) } return await w } finally { t.mock.timers.reset(); t.mock.restoreAll() }
+}
 
 test('what comes at the first question is asked for once and without waiting', async () => {
   const l = line(good), first = json('/a', { ...l, pauses: [1e9] }); assert.equal(l.asked.length, 1, 'the question goes out in the same breath'); assert.deepEqual(await first, { a: 1 }); assert.equal(l.asked.length, 1)
@@ -26,21 +33,21 @@ test('a body that breaks off, or ends too soon, is lost; a whole one is put toge
   const long = 'x'.repeat(50000); for (const h of [{}, { 'content-length': '150000' }, { 'content-length': '900', 'content-encoding': 'br' }] as Record<string, string>[]) assert.equal(new TextDecoder().decode(await bytes('/a', line(body([long, long, long], (c) => c.close(), h)))), long.repeat(3))
   assert.equal((await bytes('/a', line(() => new Response(null)))).byteLength, 0)
 })
-test('silence counts as lost, before the answer and in the middle of it; a slow line that still gives something does not', async () => {
+test('silence counts as lost, before the answer and in the middle of it; a slow line that still gives something does not', (t) => timed(t, async () => {
   const o = { pauses: quick, silent: 60, queued: 60 }
   for (const mute of [() => new Promise<Response>(() => {}), body(['{'], () => {})]) { const l = line(mute, good); assert.deepEqual(await json('/a', { ...l, ...o }), { a: 1 }); assert.equal(l.asked.length, 2) }
   const slow = line(body([], (c) => { let n = 0; const t = setInterval(() => { c.enqueue(new Uint8Array([n])); if (++n === 8) { clearInterval(t); c.close() } }, 25) })); assert.equal((await bytes('/a', { ...slow, ...o })).byteLength, 8); assert.equal(slow.asked.length, 1)
-})
-test('one that goes silent again and again is given up sooner where somebody waits for it; one that is refused or slow is not', async () => {
+}))
+test('one that goes silent again and again is given up sooner where somebody waits for it; one that is refused or slow is not', (t) => timed(t, async () => {
   const mute = () => new Promise<Response>(() => {}), o = { pauses: quick, silent: 40, queued: 40, hangs: 2 }
   const l = line(mute); await assert.rejects(bytes('/a', { ...l, ...o }), (e: Lost) => e.mute && e.passing); assert.equal(l.asked.length, 2)
   const once = line(mute, refused, good); assert.deepEqual(await json('/a', { ...once, ...o }), { a: 1 }); assert.equal(once.asked.length, 3)
   const slow = line(body([], (c) => { let n = 0; const t = setInterval(() => { c.enqueue(new Uint8Array([n])); if (++n === 12) { clearInterval(t); c.close() } }, 20) })); assert.equal((await bytes('/a', { ...slow, ...o })).byteLength, 12); assert.equal(slow.asked.length, 1)
-})
-test('one that waits its turn while others arrive is given longer', async () => {
+}))
+test('one that waits its turn while others arrive is given longer', (t) => timed(t, async () => {
   const other = bytes('/b', { ...line(body([], (c) => { let n = 0; const t = setInterval(() => { c.enqueue(new Uint8Array(1)); if (++n === 12) { clearInterval(t); c.close() } }, 25) })), silent: 1000 })
   const l = line(() => new Promise<Response>((k) => setTimeout(() => k(good()), 200)), refused); assert.deepEqual(await json('/a', { ...l, silent: 60, queued: 1000 }), { a: 1 }); assert.equal(l.asked.length, 1); await other
-})
+}))
 test('whoever leaves ends it at once, on the line or between two questions, and it is not asked for again', async () => {
   for (const [says, pauses] of [[() => new Promise<Response>(() => {}), quick], [refused, [5000]], [body(['{'], () => {}), quick]] as const) {
     const l = line(says), stop = new AbortController(), t = performance.now(); setTimeout(() => stop.abort(), 30)
