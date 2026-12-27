@@ -9,6 +9,7 @@ import { offered } from '../sutradhar/shown'
 import { Mark } from './Mark'
 import { LanguageSwitch } from './Menus'
 import { setPrefs, usePrefs } from './prefs'
+import { DraftNote } from './Tongues'
 import { clock, enter, filmEnd, playFilm } from './session'
 import { startGuide } from '../tour/guide'
 
@@ -31,7 +32,7 @@ function Frame({ state = '', children, label = 'ui-entry-title' }: { state?: str
 }
 const STEPS: Key[] = ['entry.step.rooms', 'entry.step.light', 'entry.step.ready']
 export function Shell({ progress, children, leaving }: { progress: number; children?: ReactNode; leaving?: boolean }) {
-  const { t, lang } = useT(), pct = Math.round(progress * 100), step = progress >= 1 ? 2 : progress > 0.9 ? 1 : 0, label = t(progress >= 1 ? 'entry.step.ready' : step ? 'entry.light' : progress > 0.3 ? 'entry.works' : 'door.opening'), { still } = usePrefs(), [touch, setTouch] = useState(false), [slow, setSlow] = useState(0), open = progress >= 1
+  const { t, lang, num } = useT(), pct = Math.round(progress * 100), step = progress >= 1 ? 2 : progress > 0.9 ? 1 : 0, label = t(progress >= 1 ? 'entry.step.ready' : step ? 'entry.light' : progress > 0.3 ? 'entry.works' : 'door.opening'), { still } = usePrefs(), [touch, setTouch] = useState(false), [slow, setSlow] = useState(0), open = progress >= 1
   useEffect(() => { const a = setTimeout(() => setTouch(matchMedia('(pointer: coarse)').matches), 0), b = setTimeout(() => setSlow(1), 9000), c = setTimeout(() => setSlow(2), 22000); return () => { clearTimeout(a); clearTimeout(b); clearTimeout(c) } }, [])
   return (
     <Frame state={`${leaving ? ' is-leaving' : ''}${open ? ' is-ready' : ''}${still ? ' is-still' : ''}`}>
@@ -43,8 +44,8 @@ export function Shell({ progress, children, leaving }: { progress: number; child
       <div className="ui-entry__status">
         <p className="ui-sr-live" aria-live="polite" aria-atomic="true">{label}</p>
         <div className="ui-entry__stage">{children ?? <div className="ui-entry__loading">
-          <div className="ui-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={`${label} ${pct}%`} aria-label={t('door.opening')}>
-            <div className="ui-progress__meta" aria-hidden="true"><span className="ui-progress__label">{label}</span><span className="ui-progress__pct">{pct}%</span></div>
+          <div className="ui-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={`${label} ${num(pct)}%`} aria-label={t('door.opening')}>
+            <div className="ui-progress__meta" aria-hidden="true"><span className="ui-progress__label">{label}</span><span className="ui-progress__pct">{num(pct)}%</span></div>
             <div className="ui-progress__track"><div className="ui-progress__bar" style={{ transform: `scaleX(${Math.max(0.02, progress)})`, transition: 'transform .4s' }} /></div>
             <ol className="ui-progress__steps" aria-hidden="true">{STEPS.map((k, i) => <li key={k} className={i < step ? 'is-done' : i === step ? 'is-current' : undefined}>{t(k)}</li>)}</ol>
           </div>
@@ -53,6 +54,7 @@ export function Shell({ progress, children, leaving }: { progress: number; child
         <p className="ui-entry__note">{t(touch ? 'entry.note.touch' : 'entry.note.desk')}</p>
         <p className="ui-entry__hint">{t(touch ? 'entry.hint.touch' : 'entry.hint.desk')}</p>
         <a className="ui-entry__guide" href={lang === 'en' ? '/guide' : `/guide?lang=${lang}`}>{t('trouble.read')}</a>
+        <DraftNote className="ui-entry__draft" />
       </div>
     </Frame>
   )
@@ -64,14 +66,15 @@ function Tip() {
   return <p className="ui-entry__tip"><span className="ui-entry__tip-label">{t('entry.tip')}</span><span className="ui-entry__tip-text" key={at}>{t(`tip.${all[at]}` as Key)}</span></p>
 }
 export function Threshold({ leaving }: { leaving: boolean }) {
-  const ready = useStone((s) => s.phase !== 'loading'), n = useStone((s) => s.progress), { still, sound } = usePrefs(), go = useRef<HTMLButtonElement>(null), { t } = useT()
+  const ready = useStone((s) => s.phase !== 'loading'), n = useStone((s) => s.progress), { still, sound } = usePrefs(), go = useRef<HTMLButtonElement>(null), { t } = useT(), [heard, setHeard] = useState('')
+  const way = (id: string, change: () => void) => ({ 'data-heard': heard === id || undefined, onClick: () => { setHeard(id); change() } })
   useEffect(() => { if (ready && !leaving) go.current?.focus({ preventScroll: true }) }, [ready, leaving])
   return (
     <Shell progress={ready ? 1 : Math.min(n, 0.99)} leaving={leaving}>
       {ready ? <div className="ui-entry__actions">
-        <button ref={go} type="button" className="ui-btn ui-entry__enter" disabled={leaving} onClick={() => enter()}>{t('door.enter')}</button>
-        {offered('guide') && <button type="button" className="ui-btn ui-btn--ghost ui-entry__tour" disabled={leaving} onClick={() => startGuide()}>{t('walk.start')}</button>}
-        {offered('film') && <button type="button" className="ui-btn ui-btn--ghost ui-entry__tour" disabled={leaving} onClick={playFilm}>{t('door.film', { time: clock(filmEnd()) })}</button>}
+        <button ref={go} type="button" className="ui-btn ui-entry__enter" disabled={leaving} {...way('enter', () => enter())}>{t('door.enter')}</button>
+        {offered('guide') && <button type="button" className="ui-btn ui-btn--ghost ui-entry__tour" disabled={leaving} {...way('guide', () => startGuide())}>{t('walk.start')}</button>}
+        {offered('film') && <button type="button" className="ui-btn ui-btn--ghost ui-entry__tour" disabled={leaving} {...way('film', playFilm)}>{t('door.film', { time: clock(filmEnd()) })}</button>}
         <p className="ui-entry__ready-note">{t(still ? 'door.still' : 'door.arrive')}</p>
         <label className="st-switch st-entry__sound"><input type="checkbox" role="switch" checked={sound} onChange={(e) => setPrefs({ sound: e.target.checked })} /><span aria-hidden="true" /><b>{t('door.sound')}</b></label>
       </div> : undefined}

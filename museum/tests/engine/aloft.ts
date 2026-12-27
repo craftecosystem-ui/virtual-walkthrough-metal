@@ -1,18 +1,34 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { House } from '../../src/metal/engine/house'
+import { House, ringsOf } from '../../src/metal/engine/house'
 import { set } from '../../src/metal/engine/state'
 import type { ZoneId } from '../../src/metal/world/plan'
 
-interface Cell { id: string; from: number[]; lists: THREE.Object3D[][]; box: null; at: number; ring: object | null }
-interface Inside { e: object; raw: Set<string>; seen(s: object, p: object, sees: string[], sight: object | null): boolean; pick(s: object, p: object): void; away(): number }
-test('who stands in the crown sees the great rings of the open air pass over it, and nothing else of the Outside', () => {
-  const h = Object.create(House.prototype) as Inside, cam = new THREE.PerspectiveCamera(60); cam.position.set(0, 66.4, 8.6); Object.assign(h, { e: { camera: cam, post: { scene: { height: 720 } }, visitor: { pos: cam.position } }, raw: new Set(), inside: false }); Object.defineProperty(h, 'outdoors', { value: false })
-  const cell = (id: string, ring: object | null): Cell => ({ id, from: [0, 10, 160], lists: [[new THREE.Object3D()], [new THREE.Object3D()], [new THREE.Object3D()]], box: null, at: -1, ring }), I = new THREE.Matrix4()
-  const ring = cell('ring-house', { along: new Float32Array([0, 80, 0]), back: I }), core = cell('core', null), crown = cell('crown', null), cells = [ring, core, crown], p = { covers: ['chain'], zones: new Set(['chain']), cells, light: { uFrame: { value: I } } }, s = { id: 'outside', info: {} }, sight = { rooms: new Set(['crown']), zones: ['dancer'], low: 0, high: 0 }
-  const shown = (c: Cell) => c.lists.flat().filter((o) => o.visible).length; h.away = () => 20; for (const c of cells) for (const o of c.lists.flat()) o.visible = false
-  set({ zone: 'dancer' as ZoneId }); assert.ok(h.seen(s, p, ['dancer'], sight)); h.pick(s, p); assert.equal(shown(ring), 1); assert.equal(shown(core) + shown(crown), 0)
-  assert.ok(!h.seen({ id: 'round', info: {} }, { covers: ['round'], zones: new Set(['round']) }, ['dancer'], sight), 'no other room comes with it')
-  set({ zone: 'chain' as ZoneId }); h.pick(s, p); assert.equal(shown(core), 1); assert.equal(shown(crown), 1); set({ zone: 'steps' as ZoneId }); assert.ok(!h.seen(s, p, ['steps'], { ...sight, zones: ['steps'] }))
+interface Inside { raw: Set<string>; suites: object[]; seen(s: object, p: object, sees: string[], sight: object | null): boolean; aim(): void; round: number; rank(s: object, p: object, sees: string[], sight: object | null, here: string): number }
+const air = { covers: ['chain'], zones: new Set(['chain']) }, outside = { id: 'outside', info: {}, places: [air] }, round = { covers: [] as string[], zones: air.zones }, rings = { id: 'outside-rings', info: {}, of: outside, places: [round] }, sight = (...rooms: string[]) => ({ rooms: new Set(rooms), zones: [], low: 0, high: 0 })
+const house = () => { const h = Object.create(House.prototype) as Inside; Object.assign(h, { raw: new Set(['gold']), suites: [outside, rings], round: 1 }); return h }
+
+test('who stands in the crown sees the great rings pass over it, and nothing else of the open air', () => {
+  const h = house(); Object.defineProperty(h, 'outdoors', { value: false }); set({ zone: 'dancer' as ZoneId })
+  assert.ok(h.seen(rings, round, ['dancer'], sight('crown'))); assert.ok(!h.seen(outside, air, ['dancer'], sight('crown')), 'the open air itself is not fetched for the crown')
+  set({ zone: 'steps' as ZoneId }); assert.ok(h.seen(rings, round, ['dancer'], null), 'whoever is on the way to the crown waits for them'); assert.ok(!h.seen(rings, round, ['steps'], sight('mouth-south')))
+})
+test('in the crown the open air is not fetched in advance, its rings are', () => {
+  const h = house(); Object.assign(h, { away: () => 0 }); Object.defineProperty(h, 'outdoors', { value: false }); set({ zone: 'dancer' as ZoneId })
+  assert.equal(h.rank(outside, air, ['dancer'], sight('crown'), 'dancer'), Infinity); assert.ok(h.rank(rings, round, ['dancer'], sight('crown'), 'dancer') < 1); assert.ok(h.rank(outside, air, ['dancer', 'chain'], sight('crown', 'chain'), 'dancer') < 1, 'should it be seen after all, it comes')
+  set({ zone: 'link' as ZoneId }); assert.ok(h.rank(outside, air, [], sight('round'), 'link') < 1030, 'elsewhere it comes as before')
+})
+test('everywhere else the rings come and go with the open air', () => {
+  for (const out of [true, false]) { const h = house(); Object.defineProperty(h, 'outdoors', { value: out }); set({ zone: 'chain' as ZoneId }); for (const l of [sight('chain'), sight('round')]) assert.equal(h.seen(rings, round, [], l), h.seen(outside, air, [], l)); assert.ok(h.seen(rings, round, [], sight('chain'))) }
+})
+test('the rings take their shapes and their light from their own piece, and everything else from the open air', () => {
+  const o = { covers: ['chain'], glb: 'a', light: 'b', skins: { x: 'x' }, captures: [], beams: [], sky: { file: 's', size: 1 }, polished: { skins: ['deck'], y: 0 }, moves: { gong: 'gong' }, lamps: [{ at: [0, 0, 0] }], crowd: {}, flames: {}, lists: { files: ['a'], cells: {} } } as unknown as Parameters<typeof ringsOf>[0]
+  const r = ringsOf(o, { glb: 'c', light: 'd', lists: { files: ['c'], cells: {} }, turns: {} }); assert.deepEqual([r.glb, r.light, r.lists!.files, r.covers], ['c', 'd', ['c'], []]); assert.equal(r.sky, o.sky); assert.equal(r.beams, o.beams); assert.deepEqual(r.polished!.skins, [], 'they are mirrored by the deck and have no floor themselves')
+  for (const k of ['moves', 'lamps', 'crowd', 'flames'] as const) assert.equal(r[k], undefined, k)
+})
+test('a picture that the open air and its rings share is as fine as the one that wants it finest', () => {
+  const h = house(), sky = { want: 0, near: 0, round: 0 }, cam = new THREE.PerspectiveCamera(60), one = (of: object | undefined, on: boolean) => ({ of, id: 'x', info: {}, state: 'here', sky, light: null, pictures: [sky], points: [], places: [{ zones: air.zones, root: { visible: on }, cubes: [] }] })
+  Object.assign(h, { e: { camera: cam, post: { scene: { height: 720 } } } }); const want = (a: boolean, b: boolean) => { const o = one(undefined, a); h.suites = [o, one(o, b)]; h.aim(); return sky.want }
+  assert.equal(want(true, true), 0); assert.equal(want(false, true), 1); assert.equal(want(false, false), 99)
 })

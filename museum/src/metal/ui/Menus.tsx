@@ -12,7 +12,7 @@ import { chosen, closed, offered, shutAt } from '../sutradhar/shown'
 import { atHour, HOURS_OPEN, riseSet, sunHeight } from '../sky/sun'
 import { canLocate, followClock, forgetPlace, holdTime, locate, useDaylight } from './daylight'
 import { signOut, useDesk } from './desk'
-import { IconBook, IconHeart, IconQuality, IconSignOut, IconUser } from './icons'
+import { IconArrowRight, IconBook, IconHeart, IconQuality, IconSignOut, IconUser } from './icons'
 import { planShown, setPrefs, usePrefs, type Quality } from './prefs'
 import { relive, setHour, setPage, toast } from './session'
 import { MOMENTS } from '../world/moments'
@@ -30,7 +30,7 @@ export function usePopover() {
 }
 const walkMenu = (e: ReactKeyboardEvent<HTMLElement>) => {
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-  e.preventDefault(); const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button')], i = all.indexOf(document.activeElement as HTMLButtonElement); all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus()
+  e.preventDefault(); const all = [...e.currentTarget.querySelectorAll<HTMLElement>('button, a')], i = all.indexOf(document.activeElement as HTMLElement); all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus()
 }
 
 const QUALITY: { v: Quality; note?: Key }[] = [{ v: 'auto', note: 'quality.autoNote' }, { v: 'low' }, { v: 'medium' }, { v: 'high' }, { v: 'ultra', note: 'quality.ultraNote' }]
@@ -54,23 +54,23 @@ const IconSky = ({ moon }: { moon: boolean }) => <svg viewBox="0 0 24 24" fill="
 const W = 248, H = 112, PAD = 12, HORIZON = 80, X = (h: number) => PAD + (h / 24) * (W - 2 * PAD), Y = (el: number) => HORIZON - Math.max(-58, Math.min(90, el)) * 0.5
 const clockText = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`
 function DayDial() {
-  const d = useDaylight(), svg = useRef<SVGSVGElement>(null), held = useRef(false), { t } = useT(), { lat, lon } = d.place, date = new Date(), day = date.toDateString()
+  const d = useDaylight(), svg = useRef<SVGSVGElement>(null), held = useRef(false), { t, figures, lang } = useT(), city = lang === 'en' ? d.place.name : '', { lat, lon } = d.place, date = new Date(), day = date.toDateString()
   const curve = useMemo(() => {
     const at = new Date(day), y = (h: number) => Y(sunHeight(atHour(at, h), lat, lon)), { rise, set } = riseSet(at, lat, lon), path = 'M' + Array.from({ length: 97 }, (_, i) => `${X(i / 4).toFixed(1)} ${y(i / 4).toFixed(1)}`).join('L')
     const fill = rise !== null && set !== null && set > rise ? `M${X(rise).toFixed(1)} ${HORIZON}${Array.from({ length: 49 }, (_, i) => { const h = rise + ((set - rise) * i) / 48; return `L${X(h).toFixed(1)} ${Math.min(HORIZON, y(h)).toFixed(1)}` }).join('')}L${X(set).toFixed(1)} ${HORIZON}Z` : ''
     return { path, fill, rise, set }
   }, [day, lat, lon])
-  const el = sunHeight(atHour(date, d.hours), lat, lon), up = el > -0.8, text = clockText(d.hours)
+  const el = sunHeight(atHour(date, d.hours), lat, lon), up = el > -0.8, text = figures(clockText(d.hours))
   const drag = (e: ReactPointerEvent) => { const r = svg.current!.getBoundingClientRect(); holdTime(Math.round((((e.clientX - r.left) / r.width) * W - PAD) / (W - 2 * PAD) * 288) / 12) }
   const key = (e: ReactKeyboardEvent) => { const by = ({ ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25, PageUp: 1, PageDown: -1 } as Record<string, number>)[e.key], to = by ? d.hours + by : e.key === 'Home' ? curve.rise : e.key === 'End' ? curve.set : null; if (to === null) return; e.preventDefault(); e.stopPropagation(); holdTime((to + 24) % 24) }
   return (
     <div className="ui-daydial">
-      <div className="ui-daydial__clock" aria-hidden="true"><span className="ui-daydial__time">{text}</span><small>{d.live ? (d.place.exact ? t('hour.here') : d.place.name ? t('hour.near', { place: d.place.name }) : t('hour.yours')) : t('hour.chosen')}</small></div>
+      <div className="ui-daydial__clock" aria-hidden="true"><span className="ui-daydial__time">{text}</span><small>{d.live ? (d.place.exact ? t('hour.here') : city ? t('hour.near', { place: city }) : t('hour.yours')) : t('hour.chosen')}</small></div>
       <svg ref={svg} className="ui-daydial__svg" viewBox={`0 0 ${W} ${H}`} role="slider" tabIndex={0} aria-label={t('hour.sun')} aria-valuemin={0} aria-valuemax={24} aria-valuenow={Math.round(d.hours * 100) / 100} aria-valuetext={text} onKeyDown={key}
         onPointerDown={(e) => { held.current = true; e.currentTarget.setPointerCapture(e.pointerId); drag(e) }} onPointerMove={(e) => { if (held.current) drag(e) }} onPointerUp={() => { held.current = false }} onPointerCancel={() => { held.current = false }}>
         <defs><linearGradient id="ui-daydial-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e0a06a" stopOpacity=".38" /><stop offset="1" stopColor="#c96a58" stopOpacity=".06" /></linearGradient></defs>
         {curve.fill && <path d={curve.fill} fill="url(#ui-daydial-sky)" />}<line x1={PAD} x2={W - PAD} y1={HORIZON} y2={HORIZON} className="ui-daydial__horizon" /><path d={curve.path} className="ui-daydial__path" />
-        {[curve.rise, curve.set].map((h, i) => h !== null && <g key={i} transform={`translate(${X(h).toFixed(1)} ${HORIZON})`}><line y1={-4} y2={4} className="ui-daydial__tick" /><text y={18} textAnchor="middle" className="ui-daydial__label">{clockText(h)}</text></g>)}
+        {[curve.rise, curve.set].map((h, i) => h !== null && <g key={i} transform={`translate(${X(h).toFixed(1)} ${HORIZON})`}><line y1={-4} y2={4} className="ui-daydial__tick" /><text y={18} textAnchor="middle" className="ui-daydial__label">{figures(clockText(h))}</text></g>)}
         <circle cx={X(d.hours)} cy={Y(el)} r={up ? 10 : 7} className={`ui-daydial__halo${up ? '' : ' ui-daydial__halo--night'}`} /><circle cx={X(d.hours)} cy={Y(el)} r={up ? 5.5 : 4.5} className={`ui-daydial__sun${up ? '' : ' ui-daydial__sun--night'}`} />
       </svg>
     </div>
@@ -90,7 +90,7 @@ function AtmosphereBody() {
 }
 export const AtmosphereMenu = () => (HOURS_OPEN ? <AtmosphereButton /> : null)
 function AtmosphereButton() {
-  const { open, setOpen, root } = usePopover(), d = useDaylight(), hour = useStone((s) => s.hour), { t } = useT(), name = d.live ? t('hour.live') : d.fixed ? t(`hour.${d.fixed}`) : clockText(d.hours)
+  const { open, setOpen, root } = usePopover(), d = useDaylight(), hour = useStone((s) => s.hour), { t, figures } = useT(), name = d.live ? t('hour.live') : d.fixed ? t(`hour.${d.fixed}`) : figures(clockText(d.hours))
   return (
     <div className="ui-quality ui-atmos" ref={root}>
       <button type="button" className="ui-icon-btn" aria-haspopup="dialog" aria-expanded={open} aria-label={`${t('hour.label')}: ${name}`} data-tip={open ? undefined : name} onClick={() => setOpen(!open)}><IconSky moon={hour === 'night'} />{d.live && <span className="ui-atmos__live" aria-hidden="true" />}</button>
@@ -126,7 +126,7 @@ export function LanguageSwitch({ className = '', within }: { className?: string;
 
 const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || '?'
 export function AccountMenu() {
-  const { online, user, kept } = useDesk(), { open, setOpen, root } = usePopover(), { t, lang } = useT(), office = OFFICE && isStaff(user?.role) ? OFFICE : null
+  const { online, user, kept } = useDesk(), { open, setOpen, root } = usePopover(), { t, lang } = useT(), office = OFFICE && isStaff(user?.role) ? openInSutradhar(lang) : null
   if (!online) return null
   const pick = (f: () => void) => () => { setOpen(false); f() }
   return (
@@ -137,7 +137,7 @@ export function AccountMenu() {
         {user ? <div className="ui-account__who"><span className="ui-account__avatar ui-account__avatar--lg">{initials(user.displayName)}</span><span><strong>{user.displayName}</strong></span></div> : <div className="ui-kicker ui-quality__menu-title">{t('account.visitor')}</div>}
         <button type="button" role="menuitem" className="ui-quality__opt ui-account__opt" onClick={pick(() => setPage({ sheet: 'works', kept: true }))}><span><IconHeart /> {t('account.kept')}</span>{kept.size > 0 && <small>{kept.size}</small>}</button>
         {offered('book') && <button type="button" role="menuitem" className="ui-quality__opt ui-account__opt" onClick={pick(() => setPage({ sheet: 'book' }))}><span><IconBook /> {t('book.title')}</span></button>}
-        {office && <a role="menuitem" className="ui-quality__opt ui-account__opt" href={office}><span>{openInSutradhar(lang)}</span></a>}
+        {office && <a role="menuitem" className="ui-quality__opt ui-account__opt" href={OFFICE!} lang={languageOf(office.lang).tag} dir={languageOf(office.lang).dir}><span><IconArrowRight /> {office.words}</span></a>}
         <div className="ui-account__rule" />
         {user ? <button type="button" role="menuitem" className="ui-quality__opt ui-account__opt" onClick={pick(() => void signOut())}><span><IconSignOut /> {t('account.out')}</span></button>
           : <button type="button" role="menuitem" className="ui-quality__opt ui-account__opt" onClick={pick(() => setPage({ sheet: 'account' }))}><span><IconUser /> {t('account.in')}</span></button>}

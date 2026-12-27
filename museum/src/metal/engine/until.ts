@@ -35,3 +35,6 @@ export const shareOf = (r: { files: number; got: number; pictures: number; held:
 
 /** The open air holds a bed of embers and tall flames under the great bell, for whoever looks from outside. Within the core they give way to the true Fire as soon as it is shown. */
 export const bedGoes = (eye: { x: number; z: number }, shown: boolean) => shown && Math.hypot(eye.x, eye.z) < 26
+
+/** The hall behind a gate, by the storey and the side in the name of the piece that closes it. */
+export const hallOf = (storey: string, piece: string) => { const side = /-(north|south)$/.exec(piece); return side && `${storey}-hall-${side[1]}` }

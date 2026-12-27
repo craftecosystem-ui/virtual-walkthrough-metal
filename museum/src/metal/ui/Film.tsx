@@ -15,7 +15,7 @@ export function Film() {
       <div className="ui-arrival__bar ui-arrival__bar--top" /><div className="ui-arrival__bar ui-arrival__bar--bottom" />
       <div className={`ui-arrival__card${at >= 1 && at < 7 ? ' is-shown' : ''}`} aria-hidden={!(at >= 1 && at < 7)}><div className="ui-arrival__kicker">{t('entry.kicker')}</div><div className="ui-arrival__title">{t('entry.name')}</div><div className="ui-arrival__rule" /><div className="ui-arrival__sub">{t('entry.footer')}</div></div>
       <p className={captions ? 'ui-arrival__say' : 'st-vh'} aria-live="polite">{words && at >= 7 && <span key={words}>{words}</span>}</p>
-      <button type="button" className="ui-arrival__skip" onClick={leaveFilm}>{t('film.skip')} ›</button>
+      <button type="button" className="ui-arrival__skip" onClick={leaveFilm}>{t('film.skip')} <span className="st-onward">›</span></button>
     </div>
   )
   return (

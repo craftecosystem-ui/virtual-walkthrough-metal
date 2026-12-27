@@ -11,6 +11,8 @@ export const widthOf = (s: string, size: number) => size * [...s].reduce((w, c) 
 /** By how much a name on the rim of the map is set smaller, so that its first and last letters are not cut off: a field of the rim has room for `ROOM`, at the size and spacing of Map.css. */
 const ROOM = 49, RIM = 7.4, SPACED = 0.09
 export const fitRim = (s: string) => Math.min(1, ROOM / (RIM * (widthOf(s, 1) + SPACED * [...s].length)))
+/** How large the word for north stands under the arrow, which is thirteen units from the plan's edge; 0 where the arrow has to do alone. */
+export const northOf = (word: string) => { const size = Math.min(6.5, 23 / widthOf(word, 1)); return size < 4.5 ? 0 : size }
 const two = (s: string) => { const w = s.split(' '); let best = [s]; for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')]; if (Math.max(l[0].length, l[1].length) < Math.max(...best.map((x) => x.length))) best = l } return best }
 export const meet = (a: Box, b: Box, gap = 0) => a.x0 < b.x1 + gap && b.x0 < a.x1 + gap && a.z0 < b.z1 + gap && b.z0 < a.z1 + gap
 const within = (a: Box, b: Box, m: number) => a.x0 >= b.x0 + m && a.x1 <= b.x1 - m && a.z0 >= b.z0 + m && a.z1 <= b.z1 - m

@@ -1,3 +1,5 @@
+import { laterOf, listsOf } from '../../src/metal/engine/lists.ts'
+
 /**
  * What one visitor downloads for a room, in bytes, for each quality and for both ways the pictures come: as `.skin` files (Chrome, Edge, Firefox and the like on a
  * computer, where helpers unpack them) and as KTX2 read level by level (telephones, and wherever the helpers cannot run).
@@ -18,10 +20,11 @@ const read = (l, k, kind, size) => { let i = Math.max(0, Math.min(k, l.ends.leng
 
 /** `sizeOf(url)`: bytes of a file; `levelsOf(url)`: its levels; `lightMetres`: metres that the whole picture of the light is wide. */
 export function weighed(room, skins, { sizeOf, levelsOf, lightMetres }) {
-  const shapes = [...new Set([room.glb, room.mid, room.distant, room.far, ...(room.lists?.files ?? []), room.crowd?.file, room.flames?.file].filter(Boolean))].reduce((n, u) => n + sizeOf(u), 0), out = {}
+  const heavy = (l) => [...new Set(l.filter(Boolean))].reduce((n, u) => n + sizeOf(u), 0), all = heavy([room.glb, room.mid, room.distant, room.far, ...(room.lists?.files ?? []), room.crowd?.file, room.flames?.file]), list = listsOf(room), middle = list[laterOf(list)], out = {}
   const cubes = (room.captures ?? []).map((c) => c.file), part = Math.max(0, ...(room.lightParts ?? []).map((p) => sizeOf(p.file))), packed = (u, k, kind) => read(levelsOf(u), k, kind, sizeOf(u))
   for (const [tier, H] of Object.entries(HIGH)) {
     const at = (when) => {
+      const shapes = when === 'door' ? all - heavy([middle?.file]) : all // the middle form comes after the door has opened
       const light = room.light ? (when === 'far' ? packed(room.light, Math.max(0, Math.floor(Math.log2((FAR * 2 * Math.tan(Math.PI / 6)) / H / (lightMetres / levelsOf(room.light).w)) + 0.4)), 'light') : when === 'door' ? (room.door ? packed(room.light, GATE, 'light') + part : packed(room.light, 99, 'light')) : sizeOf(room.light)) : 0
       const sky = room.sky ? (when === 'door' ? packed(room.sky.file, 2, 'cap') : sizeOf(room.sky.file)) : 0, air = cubes.reduce((n, u) => n + (when === 'far' ? packed(u, 1, 'cap') : when === 'door' && !room.door ? packed(u, 99, 'cap') : sizeOf(u)), 0), done = new Set(); let skin = 0, ktx2 = 0
       const wants = new Map() // one picture may be on several walls: the nearest says

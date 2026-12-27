@@ -23,7 +23,7 @@ test('the vessel in Copper says what it is, only near it, only to who looks at i
 })
 test('what is modelled after everyday forms says so in its own storey only, and a work that is stood before has its label', () => {
   assert.equal(en['ours.forms'], 'Modelled for this museum after everyday forms')
-  const forms = OURS.filter((o) => o.says === 'ours.forms'), yes = () => true; assert.deepEqual(forms.map((o) => o.room), ['voice-east', 'voice-east', 'body-east']); assert.ok(forms.every((o) => o.among))
+  const forms = OURS.filter((o) => o.says === 'ours.forms'), yes = () => true; assert.deepEqual(forms.map((o) => o.room), ['voice-east', 'voice-east', 'body-east', 'lip-west', 'lip-west', 'lip-east', 'lip-east', 'lip-east', 'lip-east']); assert.ok(forms.every((o) => o.among))
   for (const o of forms) { const at = { x: o.x, y: o.y, z: o.z + o.r + 1 }; assert.equal(oursAt(at, 0, yes)?.says, 'ours.forms'); assert.equal(oursAt({ ...at, y: o.y + 10 }, 0, yes), undefined); assert.equal(facesNear(at, 0, { x: o.x, z: o.z + o.r }), true); assert.equal(facesNear(at, Math.PI, o), false) }
 })
 test('the steps on the table in Bidri say that they were modelled, beside a work on the same table', () => {

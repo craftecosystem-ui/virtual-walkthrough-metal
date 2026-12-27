@@ -34,3 +34,7 @@ test('the pages say which language they are in and which way it runs', () => {
   for (const f of ['app/page.tsx', 'app/about/page.tsx', 'app/credits/page.tsx', 'app/guide/page.tsx', 'src/metal/ui/StoneApp.tsx', 'src/metal/ui/Threshold.tsx']) assert.match(css(f), /lang=\{bcp47\(lang\)\} dir=\{dirOf\(lang\)\}/, f)
   for (const f of ['stone-ui', 'GongCard', 'Strike', 'entry', 'atmosphere', 'a11y', 'WorkLabel']) assert.doesNotMatch(css(`src/metal/ui/${f}.css`), /text-align: (left|right)|(margin|padding)-(left|right):/, `${f}.css speaks of start and end`)
 })
+test('numbers stand in the figures the language is read in, inside a text too', async () => {
+  const of = async (l: 'hi' | 'bn' | 'ur' | 'en') => tongue(l, await wordsOf(l)), digits = { deva: '\u096d', beng: '\u09ed', latn: '7' } as Record<string, string>
+  for (const l of ['hi', 'bn', 'ur', 'en'] as const) { const w = await of(l), seven = digits[languageOf(l).digits]; if (!seven) continue; assert.equal(w.num(7), seven, l); assert.equal(w.figures('7'), seven, l); assert.equal(w.num(7, { minimumIntegerDigits: 2 }).length, 2, l) }
+})

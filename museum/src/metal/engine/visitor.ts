@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { EYE, groundY, parted, THE_GONG, zoneIn, type ZoneId } from '../world/plan'
+import { EYE, groundY, MUSEUM, parted, THE_GONG, zoneIn, type ZoneId } from '../world/plan'
 import { thingOf } from '../world/machines'
 import { Stroll, Way, type Route, type Spot } from '../world/way'
 import { Body, HARD, type Ask } from '../world/body'
@@ -260,7 +260,7 @@ export class Visitor {
     this.marks?.update(dt)
   }
   attach(b: Body) {
-    this.body = b; this.way = new Way(b.c); this.marks ??= new FloorMarks(this.e); b.surface = surfaceAt
+    this.body = b; this.way = new Way(b.c); this.marks ??= new FloorMarks(this.e); b.surface = surfaceAt; b.stands = (x, y, z) => MUSEUM.floorsAt(x, z).some((f) => Math.abs(f - y) < 0.3)
     b.tell = (m) => {
       if (m.k === 'land') { this.dipV -= Math.min(3.4, m.speed * 0.17); if (m.speed > 6) buzz('land', Math.min(3, m.speed / 8)); if (m.speed > HARD && m.depth < 0.7) { this.to.yaw = this.yaw; this.to.pitch = this.pitch } }
       if (m.k === 'splash' && !m.out) { this.dipV -= Math.min(1.6, m.speed * 0.06); buzz('splash', 1 + Math.min(1.5, m.speed / 10)) }

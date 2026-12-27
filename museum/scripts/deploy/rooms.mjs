@@ -94,6 +94,16 @@ export function toned(room, skins) {
 }
 function tone(id, file) { const at = path.join(ROOT, 'scripts/rooms/skins', `${id}-${list().rooms[id].bake}.json`); if (fs.existsSync(at)) { fs.writeFileSync(file, JSON.stringify(toned(read(file), read(at)))); console.log(`${id}: ${Object.keys(read(at)).length} of its skins have their later tone`) } }
 
+/** Only what the bakes tell, room by room: every fault that the packer would stop at is found in a minute, and all of them at once. */
+async function hold(ids) {
+  const bad = []
+  for (const id of ids) {
+    const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-'))
+    try { const at = await fetchRoom(id, hold), file = path.join(at, 'room.json'); exposed(id, file); lit(id, file); corrected(id, file); tone(id, file); if (spawnSync(process.execPath, [...process.execArgv, path.join(ROOT, 'scripts/rooms/pack.mjs'), at, '--told'], { cwd: ROOT, stdio: 'inherit' }).status !== 0) bad.push(id) } catch (e) { console.log(`${id}: ${e.message}`); bad.push(id) } finally { fs.rmSync(hold, { recursive: true, force: true }) }
+  }
+  console.log(bad.length ? `NOT to be packed: ${bad.join(', ')}` : `${ids.length} rooms may be packed`); if (bad.length) process.exitCode = 1
+}
+
 async function share(id, to, which) {
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), KEPT = path.join(ROOT, 'node_modules/.cache/skins'), there = () => (fs.existsSync(KEPT) ? fs.readdirSync(KEPT, { withFileTypes: true }).filter((f) => f.isFile()).map((f) => f.name) : []), before = new Set(there())
   try {
@@ -149,5 +159,5 @@ function works(folder) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [what, a, b, ...more] = process.argv.slice(2)
-  if (what === 'one' && a && b) await one(a, path.resolve(b), more); else if (what === 'share' && a && b && more[0]) await share(a, path.resolve(b), more[0]); else if (what === 'join' && a) join(path.resolve(a)); else if (what === 'works' && a) works(path.resolve(a)); else if (what === 'shown') { const v = read(INDEX), s = shownOnly(v.rooms, read(path.join(ROOT, 'src/metal/world/collection.json')), read(path.join(ROOT, 'scripts/deploy/works.json')).files); fs.writeFileSync(INDEX, `${JSON.stringify({ ...v, rooms: s.rooms }, null, 1)}\n`); say(s.told.join('\n')) } else { console.log('rooms.mjs one <id> <to> | share <id> <to> <which/of> | join <parts> | works <folder> | shown'); process.exitCode = 1 }
+  if (what === 'one' && a && b) await one(a, path.resolve(b), more); else if (what === 'share' && a && b && more[0]) await share(a, path.resolve(b), more[0]); else if (what === 'told' && a) await hold([a, b, ...more].filter(Boolean)); else if (what === 'join' && a) join(path.resolve(a)); else if (what === 'works' && a) works(path.resolve(a)); else if (what === 'shown') { const v = read(INDEX), s = shownOnly(v.rooms, read(path.join(ROOT, 'src/metal/world/collection.json')), read(path.join(ROOT, 'scripts/deploy/works.json')).files); fs.writeFileSync(INDEX, `${JSON.stringify({ ...v, rooms: s.rooms }, null, 1)}\n`); say(s.told.join('\n')) } else { console.log('rooms.mjs one <id> <to> | share <id> <to> <which/of> | told <id> … | join <parts> | works <folder> | shown'); process.exitCode = 1 }
 }

@@ -56,7 +56,8 @@ export class Collider {
   private a = new V()
   private b = new V()
   private fn = new V()
-  constructor(readonly bvh: MeshBVH) {}
+  /** `rails`: what only the feet feel. No ray meets it, so one looks and points through it. */
+  constructor(readonly bvh: MeshBVH, public rails: MeshBVH | null = null) {}
 
   cast(o: THREE.Vector3, d: THREE.Vector3, far: number, n?: THREE.Vector3): number {
     this.ray.origin.copy(o); this.ray.direction.copy(d); const h = this.bvh.raycastFirst(this.ray, THREE.DoubleSide, 0, far); let best = h?.face ? h.distance : Infinity
@@ -73,7 +74,7 @@ export class Collider {
     for (let k = 0; k < turns; k++) {
       s.start.set(p.x, p.y + lo + r, p.z); s.end.set(p.x, p.y + hi - r, p.z); bx.makeEmpty(); bx.expandByPoint(s.start); bx.expandByPoint(s.end); bx.expandByScalar(r)
       let best = 1e-4, nx = 0, ny = 0, nz = 0
-      this.bvh.shapecast({
+      for (const walls of this.rails ? [this.bvh, this.rails] : [this.bvh]) walls.shapecast({
         intersectsBounds: (q) => q.intersectsBox(bx),
         intersectsTriangle: (t: ExtendedTriangle) => {
           const d = t.closestPointToSegment(s, this.a, this.b); if (d >= r) return false
