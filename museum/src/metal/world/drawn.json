@@ -708,6 +708,7 @@
 {"level":"mouth","room":"round","id":"round-7","x":-15.588,"z":-9,"r":1.475,"floor":0,"long":2.95,"deep":1.05,"top":0.3,"turn":60},
 {"level":"mouth","room":"round","id":"round-8","x":16.368,"z":-9.45,"r":0.5,"floor":0,"top":0.5,"turn":332.5},
 {"level":"mouth","room":"round","id":"round-9","x":-16.368,"z":9.45,"r":0.35,"floor":0,"top":1,"turn":152.5},
+{"level":"mouth","room":"round","id":"round-10","x":-3.163,"z":14.631,"r":0.31,"floor":0},
 {"level":"fire","room":"fire-west","id":"trip hammer","x":-7.307,"z":17.213,"r":2.3,"floor":-9},
 {"level":"fire","room":"fire-west","id":"mumbling hammer","x":-12.647,"z":14.045,"r":2.1,"floor":-9},
 {"level":"fire","room":"fire-west","id":"Lancashire hearth","x":-16.53,"z":9.163,"r":2.2,"floor":-9},
