@@ -17,6 +17,8 @@ const W = 1280, H = 720, REPO = process.env.GITHUB_REPOSITORY ?? 'craftecosystem
 const json = (f) => JSON.parse(fs.readFileSync(new URL(f, ROOT), 'utf8'))
 /** The two pictures of a room: the one from its door and the one from its middle, or what comes next to them. */
 export const pairOf = (shots) => [['door', 'entry'], ['middle', 'second', 'across', 'walk-east', 'crown']].map((names) => names.map((n) => shots.find((s) => s.name === n)).find(Boolean)).filter(Boolean)
+/** More pictures of rooms whose maker compares them too: two by two in the sheet, under the first two. */
+const MORE = { field: ['flank', 'fold'] }
 /** Where a drawn picture was taken from and what it looks at, in metres of the museum. In the bells the place is told by bearing and distance from the middle of the bell. */
 export function cameraOf(q, axis = [0, 0]) {
   const rad = Math.PI / 180, eye = q.from ? [axis[0] + q.from[1] * Math.sin(q.from[0] * rad), q.high ?? 1.62, axis[1] - q.from[1] * Math.cos(q.from[0] * rad)] : [...q.eye]
@@ -42,8 +44,8 @@ async function fetchDrawn(to) {
   for (const id of chosen()) try {
     const name = `${id}-${json('scripts/deploy/sources.json').rooms[id].bake}-pictures.zip`, sum = (await get(`${from}/${name}.sha256`)).toString().trim().split(/\s+/)[0], b = await get(`${from}/${name}`), is = createHash('sha256').update(b).digest('hex'); if (is !== sum) throw new Error(`${name} is another file than its sum says`)
     const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'drawn-')), zip = path.join(hold, 'a.zip'), dir = path.join(to, id); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(zip, b)
-    execFileSync('unzip', ['-qq', '-j', zip, `${id}/cameras.json`, '-d', hold]); const two = pairOf(JSON.parse(fs.readFileSync(path.join(hold, 'cameras.json'), 'utf8')).shots); execFileSync('unzip', ['-qq', '-o', '-j', zip, ...two.map((s) => `${id}/${s.name}.png`), '-d', dir]); fs.rmSync(hold, { recursive: true })
-    fs.writeFileSync(path.join(dir, 'shots.json'), JSON.stringify(two)); console.log(two.length === 2 ? 'ok   ' : 'WRONG', id, two.map((s) => s.name).join(' and ') || 'no drawn picture is there')
+    execFileSync('unzip', ['-qq', '-j', zip, `${id}/cameras.json`, '-d', hold]); const all = JSON.parse(fs.readFileSync(path.join(hold, 'cameras.json'), 'utf8')).shots, two = [...pairOf(all), ...all.filter((s) => MORE[id]?.includes(s.name))]; execFileSync('unzip', ['-qq', '-o', '-j', zip, ...two.map((s) => `${id}/${s.name}.png`), '-d', dir]); fs.rmSync(hold, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'shots.json'), JSON.stringify(two)); console.log(two.length === 2 + (MORE[id]?.length ?? 0) ? 'ok   ' : 'WRONG', id, two.map((s) => s.name).join(' and ') || 'no drawn picture is there')
   } catch (e) { console.log(`WRONG ${id}: ${String(e.message ?? e).slice(0, 300)}`) }
 }
 
@@ -71,11 +73,12 @@ async function draw(base, drawn, out) {
     } catch (e) { wrong++; console.log(`WRONG ${id}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await b.close().catch(() => {}) }
   }
   const w = 800, h = 450, row = h + 30, ids = [...new Set(rows.map((r) => r.id))], parts = [], line = (t) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="30"><text x="6" y="20" font-family="Helvetica, Arial, sans-serif" font-size="16">${t}</text></svg>`)
-  for (const [j, id] of ids.entries()) for (const [k, r] of rows.filter((q) => q.id === id).entries()) {
-    const top = j * row, left = k * 2 * w, say = (m) => `median ${m.median}, burnt ${m.burnt.toFixed(1)} %`
+  let lines = 0
+  for (const id of ids) { const own = rows.filter((q) => q.id === id), first = lines; lines += Math.ceil(own.length / 2); for (const [k, r] of own.entries()) {
+    const top = (first + (k >> 1)) * row, left = (k % 2) * 2 * w, say = (m) => `median ${m.median}, burnt ${m.burnt.toFixed(1)} %`
     parts.push({ input: await sharp(r.drawn).resize(w, h, { fit: 'fill' }).toBuffer(), left, top }, { input: await sharp(r.ours).resize(w, h, { fit: 'fill' }).toBuffer(), left: left + w, top }, { input: line(`${id} ${r.name}, drawn: ${say(r.a)}${r.anew ? ' (its lamps were listed anew since)' : ''}`), left, top: top + h }, { input: line(`engine: ${say(r.m)}; ${r.off.toFixed(0)} apart${r.rest ? '' : ' (not at rest)'}`), left: left + w, top: top + h })
-  }
-  if (ids.length) await sharp({ create: { width: w * 4, height: ids.length * row, channels: 3, background: '#fff' } }).composite(parts).jpeg({ quality: 86 }).toFile(path.join(out, 'beside.jpg'))
+  } }
+  if (ids.length) await sharp({ create: { width: w * 4, height: lines * row, channels: 3, background: '#fff' } }).composite(parts).jpeg({ quality: 86 }).toFile(path.join(out, 'beside.jpg'))
   if (wrong) { console.error(`${wrong} wrong`); process.exitCode = 1 } else console.log('all right')
 }
 
