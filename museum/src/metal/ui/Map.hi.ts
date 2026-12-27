@@ -3,6 +3,7 @@ import type { MapKey } from './Map.en'
 export const MAP_WORDS: Record<MapKey, string> = {
   'map.round': 'पास',
   'map.group': 'इस मंज़िल का नक्शा। वहाँ जाने के लिए कोई जगह चुनें',
+  'map.north': 'उ',
   'map.floor.crown': 'शिखर',
   'map.floor.lamp': 'दीप',
   'map.floor.sky': 'आकाश',
@@ -28,7 +29,7 @@ export const MAP_WORDS: Record<MapKey, string> = {
   'map.noWorks': 'यहाँ कोई कृति नहीं है',
   'map.ways': 'दीवार के भीतर का रास्ता खुला है। इस मंज़िल के कक्ष अभी नहीं खुले।',
   'plan.title': 'महाघंटा, मंज़िल-दर-मंज़िल',
-  'plan.key': 'बिंदु कृतियाँ हैं। लाल बूँद आप हैं।',
+  'plan.key': 'बिंदु कृतियाँ हैं। चौकोर निशान करने की चीज़ें हैं।',
   'gong.strike': 'बजाएँ',
   'gong.call': 'बुलाने के लिए बजाएँ',
   'gong.crown': 'आख़िरी सीढ़ियों से',

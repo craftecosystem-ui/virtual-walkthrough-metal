@@ -6,7 +6,7 @@ import { turning, type Ground, type Layout, type Place } from './layout'
 import { outline, polar, type Outline, type Pt } from './outline'
 
 type V3 = [number, number, number]
-export interface Rough { places: Float32Array; of: string[]; from: number[]; /** Above every wall that is lower than HEAD, unseen: a jump lifts the feet by 1.09 m and would carry them over a railing. */ rails: Float32Array }
+export interface Rough { places: Float32Array; of: string[]; from: number[]; /** Above every low wall, unseen: a jump lifts the feet by 1.09 m and would carry them over a railing. */ rails: Float32Array }
 const PARAPET = 1.1, HEAD = 2.2, OPENING = 2.6
 
 export interface Shaft { r: number; wall: number; low: number; high: number; gong: Gong; stops: { id: string; y: number }[] }
@@ -21,16 +21,19 @@ export function roughOf(g: Ground, shaft?: Shaft): Rough {
   const passes = [...doors, ...gates], doorAt = (y: number) => (x: number, z: number) => passes.some((d) => { const f = d.out.holds(x, z) ? d.floors(x, z)[0] : Infinity; return y + 0.5 > f && y < f + HEAD })
   const wall = (o: Outline, y0: number, y1: number, but: (x: number, z: number) => boolean = () => false, clear?: (x: number, z: number) => number) => { const cuts = [y0, ...(y1 - y0 > HEAD ? [y0 + HEAD] : []), y1]; for (let i = 0; i + 1 < cuts.length; i++) fence(o, cuts[i], (x, z) => Math.min(cuts[i + 1], clear ? y0 + clear(x, z) : Infinity), (x, z) => but(x, z) || (i === 0 && doorAt(cuts[i] + 0.2)(x, z))); if (y1 - y0 < HEAD) fence(o, y1, (x, z) => y0 + Math.min(HEAD, clear ? clear(x, z) : HEAD), (x, z) => but(x, z) || doorAt(y0 + 0.2)(x, z), rails) }
 
+  // whoever runs down a stair and jumps rises above it by more than on a level floor, and its rails are higher by that
+  const steep = (line: readonly Place[]) => Math.max(...line.slice(1).map((p, i) => Math.abs(p.y - line[i].y) / Math.max(0.01, Math.hypot(p.x - line[i].x, p.z - line[i].z)))) * 6, slopes = l.rooms.flatMap((r) => (r.line ? [{ out: outline(r.shape), line: r.line, more: steep(r.line) }] : []))
+  const railAt = (x: number, y: number, z: number) => HEAD + Math.max(0, ...slopes.filter((q) => q.out.holds(x, z, 0.5) && q.line.some((p) => Math.hypot(p.x - x, p.z - z) < 3 && Math.abs(p.y - y) < 1.5)).map((q) => q.more))
   for (const r of l.rooms) {
     if (r.id === 'gong') continue
     part(r.id); const o = outline(r.shape)
     if (r.line) {
-      const line = r.line, half = Math.max(...line.map((p) => o.depth(p.x, p.z))), side = (k: number, s: number): V3 => { const a = line[Math.max(0, k - 1)], b = line[Math.min(line.length - 1, k + 1)], L = Math.hypot(b.x - a.x, b.z - a.z), p = line[k]; return [p.x + ((b.z - a.z) / L) * half * s, p.y, p.z - ((b.x - a.x) / L) * half * s] }, up = (p: V3, h: number): V3 => [p[0], p[1] + h, p[2]], h = r.h ?? PARAPET
-      for (let k = 0; k + 1 < line.length; k++) { const a = side(k, 1), b = side(k + 1, 1), c = side(k + 1, -1), d = side(k, -1); quad(a, d, c, b); quad(a, b, up(b, h), up(a, h)); quad(d, up(d, h), up(c, h), c); if (h < HEAD) { quad(up(a, h), up(b, h), up(b, HEAD), up(a, HEAD), rails); quad(up(d, h), up(d, HEAD), up(c, HEAD), up(c, h), rails) } }
+      const line = r.line, half = Math.max(...line.map((p) => o.depth(p.x, p.z))), side = (k: number, s: number): V3 => { const a = line[Math.max(0, k - 1)], b = line[Math.min(line.length - 1, k + 1)], L = Math.hypot(b.x - a.x, b.z - a.z), p = line[k]; return [p.x + ((b.z - a.z) / L) * half * s, p.y, p.z - ((b.x - a.x) / L) * half * s] }, up = (p: V3, h: number): V3 => [p[0], p[1] + h, p[2]], h = r.h ?? PARAPET, top = HEAD + steep(line)
+      for (let k = 0; k + 1 < line.length; k++) { const a = side(k, 1), b = side(k + 1, 1), c = side(k + 1, -1), d = side(k, -1); quad(a, d, c, b); quad(a, b, up(b, h), up(a, h)); quad(d, up(d, h), up(c, h), c); if (h < top) { quad(up(a, h), up(b, h), up(b, top), up(a, top), rails); quad(up(d, h), up(d, top), up(c, top), up(c, h), rails) } }
       // across both ends of a flight, wherever no other floor goes on: a door is narrower than the flight behind it
       for (const [k, on] of [[0, 1], [line.length - 1, line.length - 2]]) {
         const p = side(k, 1), q = side(k, -1), L = Math.hypot(line[k].x - line[on].x, line[k].z - line[on].z), ox = ((line[k].x - line[on].x) / L) * 0.2, oz = ((line[k].z - line[on].z) / L) * 0.2, n = Math.ceil((2 * half) / 0.1), at = (i: number): V3 => [p[0] + ((q[0] - p[0]) * i) / n, p[1], p[2] + ((q[2] - p[2]) * i) / n]
-        for (let i = 0; i < n; i++) { const m = at(i + 0.5), goes = g.spaces.some((s) => s.id !== r.id && [[0, 0], [ox, oz]].some(([x, z]) => s.out.holds(m[0] + x, m[2] + z) && s.floors(m[0] + x, m[2] + z).some((v) => Math.abs(v - m[1]) < 1))); if (!goes) quad(at(i), at(i + 1), up(at(i + 1), HEAD), up(at(i), HEAD), rails) }
+        for (let i = 0; i < n; i++) { const m = at(i + 0.5), goes = g.spaces.some((s) => s.id !== r.id && [[0, 0], [ox, oz]].some(([x, z]) => s.out.holds(m[0] + x, m[2] + z) && s.floors(m[0] + x, m[2] + z).some((v) => Math.abs(v - m[1]) < 1))); if (!goes) quad(at(i), at(i + 1), up(at(i + 1), top), up(at(i), top), rails) }
       }
       continue
     }
@@ -41,8 +44,8 @@ export function roughOf(g: Ground, shaft?: Shaft): Rough {
   for (const d of doors) {
     if (d.out.shape.k !== 'strip') continue
     part(d.id); const f = (p: Pt) => d.floors(...p)[0], { p: P, q: Q, w } = d.out.shape, L = Math.hypot(Q[0] - P[0], Q[1] - P[1]), nx = ((Q[1] - P[1]) / L) * (w / 2), nz = (-(Q[0] - P[0]) / L) * (w / 2), q: Pt[] = [[P[0] + nx, P[1] + nz], [Q[0] + nx, Q[1] + nz], [Q[0] - nx, Q[1] - nz], [P[0] - nx, P[1] - nz]], end = q.map((p): V3 => [p[0], f(p) - 0.002, p[1]]); quad(end[0], end[3], end[2], end[1])
-    const h = d.h < 4 ? HEAD : PARAPET, hole = (x: number, z: number) => g.spaces.some((s) => s !== d && s.kind !== 'door' && s.out.holds(x, z) && s.floors(x, z).some((v) => Math.abs(v - f([x, z])) < 1.5)), n = 60
-    for (const [a, b] of [[q[0], q[1]], [q[3], q[2]]]) for (let k = 0; k < n; k++) { const p = [0, 1].map((e): Pt => [a[0] + ((b[0] - a[0]) * (k + e)) / n, a[1] + ((b[1] - a[1]) * (k + e)) / n]), m: Pt = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2]; if (hole(...m)) continue; const up = (k: number, y: number): V3 => [p[k][0], f(p[k]) + y, p[k][1]]; quad(up(0, 0), up(1, 0), up(1, h), up(0, h)); if (h < HEAD) quad(up(0, h), up(1, h), up(1, HEAD), up(0, HEAD), rails) }
+    const h = d.h < 4 ? HEAD : PARAPET, hole = (x: number, z: number) => g.spaces.some((s) => s !== d && s.kind !== 'door' && s.out.holds(x, z) && s.floors(x, z).some((v) => Math.abs(v - f([x, z])) < 1.5)), n = 60, rail = Math.max(...[P, Q].map(([x, z]) => railAt(x, f([x, z]), z)))
+    for (const [a, b] of [[q[0], q[1]], [q[3], q[2]]]) for (let k = 0; k < n; k++) { const p = [0, 1].map((e): Pt => [a[0] + ((b[0] - a[0]) * (k + e)) / n, a[1] + ((b[1] - a[1]) * (k + e)) / n]), m: Pt = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2]; if (hole(...m)) continue; const up = (k: number, y: number): V3 => [p[k][0], f(p[k]) + y, p[k][1]]; quad(up(0, 0), up(1, 0), up(1, h), up(0, h)); if (h < rail) quad(up(0, h), up(1, h), up(1, rail), up(0, rail), rails) }
   }
   for (const { s, t } of stairs) {
     part(s.id); const steps = Math.ceil((s.y1 - s.y0) / 0.18), tread = (t.sweep - 60) / steps, at = (u: number, r: number, y: number): V3 => { const p = polar(s.c, r, s.foot + t.dir * u); return [p[0], y, p[1]] }

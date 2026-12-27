@@ -8,6 +8,7 @@ import { offered, pressOf } from '../sutradhar/shown'
 import { thingOf } from '../world/machines'
 import { IconCamera, IconClose, IconFullscreen, IconFullscreenExit, IconHelp, IconInfo, IconMap, IconMore, IconReset, IconSoundOff, IconSoundOn, IconTour } from './icons'
 import { Keys } from './Frame'
+import { useClearOfJump, useHintHeight, useNameBox } from './column'
 import { AccountMenu, AtmosphereMenu, LanguageMenu, QualityMenu } from './Menus'
 import { onStamp, SEALS, stamp } from './passport'
 import { planShown, setPrefs, usePrefs } from './prefs'
@@ -21,8 +22,8 @@ export const usePage = () => useSyncExternalStore(onPage, getPage, getPage)
 export const coarse = () => matchMedia('(pointer: coarse)').matches
 
 function RoomName() {
-  const id = useStone((s) => s.zone), z = useT().room(id)
-  return <div className="ui-hud__title st-where" role="status"><p className="st-where__name" key={id}>{z.name}</p><p className="st-where__line" key={id + '-line'}>{z.line}</p></div>
+  const id = useStone((s) => s.zone), z = useT().room(id), ref = useRef<HTMLDivElement>(null); useNameBox(ref)
+  return <div ref={ref} className="ui-hud__title st-where" role="status"><p className="st-where__name" key={id}>{z.name}</p><p className="st-where__line" key={id + '-line'}>{z.line}</p></div>
 }
 
 function useFullscreen() {
@@ -96,9 +97,10 @@ export function Prompt() {
   const what = nearest(), s = what && 'station' in what && near ? thingOf(near) : null, press = touch ? t('prompt.tap') : null
   const show = s?.kind === 'ours' ? (labels ? { title: work(s).title, lang: reads(s.title), act: press, icon: <IconInfo />, go: () => openStation(s.id) } : null) : s ? { title: station(s.id).name, lang: undefined, act: t(VERB[s.kind]), icon: <IconTodo />, go: () => openStation(s.id) }
       : labels && p && !p.held && pressOf(p.id) !== 'none' ? { title: work(p).title, lang: reads(p.title), act: press, icon: <IconInfo />, go: () => openPiece(p.id) } : null
+  const ref = useRef<HTMLButtonElement>(null); useClearOfJump(ref, !!show)
   if (ours && !s) return <div role="status" className="st-prompt"><p className="ui-prompt ui-panel is-visible st-ours"><span className="ui-prompt__title">{t(ours)}</span></p></div>
   return (
-    <div role="status" className="st-prompt">{show && <button type="button" className="ui-prompt ui-panel is-visible" aria-keyshortcuts="E Enter" onClick={show.go}>
+    <div role="status" className="st-prompt">{show && <button ref={ref} type="button" className="ui-prompt ui-panel is-visible" aria-keyshortcuts="E Enter" onClick={show.go}>
       <span className="ui-prompt__mark" aria-hidden="true">{show.icon}</span><span className="ui-prompt__title" lang={show.lang}>{show.title}</span>
       {(show.act || !touch) && <><span className="ui-prompt__sep" aria-hidden="true">·</span><span className="ui-prompt__action">{show.act ? <>{show.act}{!touch && <kbd className="ui-kbd">E</kbd>}</> : <Keys text={t('prompt.press')} />}</span></>}
     </button>}</div>
@@ -107,11 +109,19 @@ export function Prompt() {
 
 export function Hint() {
   const { seen } = usePrefs(), { t } = useT(), [touch] = useState(coarse), [first, setFirst] = useState(false)
-  useEffect(() => { if (seen) return; const a = setTimeout(() => setFirst(true), 1300), b = setTimeout(() => setPrefs({ seen: true }), 14000); return () => { clearTimeout(a); clearTimeout(b) } }, [seen])
+  useEffect(() => { if (seen || first) return; const a = setTimeout(() => setFirst(true), 1300); return () => clearTimeout(a) }, [seen, first])
   const start = !seen && first && setting('map', 'hints')
+  // they stay for as long as they can be read: time behind a panel, a notice or in another tab is not counted
+  const ref = useRef<HTMLDivElement>(null), left = useRef(12700); useHintHeight(ref, start)
+  useEffect(() => {
+    if (!start) return
+    let last = performance.now()
+    const k = setInterval(() => { const now = performance.now(), dt = Math.min(500, now - last); last = now; if (document.hidden || !ref.current || getComputedStyle(ref.current).visibility === 'hidden') return; if ((left.current -= dt) <= 0) setPrefs({ seen: true }) }, 250)
+    return () => clearInterval(k)
+  }, [start])
   const items: [string, string, boolean][] = touch ? [[t('help.drag'), t('hint.look'), false], [t('hint.tapFloor'), t('hint.there'), false], [t('help.joystick'), t('hint.walk'), false], [t('hint.tapWork'), t('hint.work'), false]] : [[t('help.drag'), t('hint.look'), false], [t('hint.clickFloor'), t('hint.there'), false], ['W A S D', t('hint.walk'), true], [t('hint.clickWork'), t('hint.work'), false], ['H', t('hint.help'), true]]
   return (
-    <div className={`ui-hint ui-panel${start ? ' is-visible' : ''}`} role="status" aria-hidden={!start || undefined}>
+    <div ref={ref} className={`ui-hint ui-panel${start ? ' is-visible' : ''}`} role="status" aria-hidden={!start || undefined}>
       <div className="ui-hint__items">{start && items.map(([k, v, key]) => <span key={k}>{key ? <kbd className="ui-kbd">{k}</kbd> : <strong>{k}</strong>}{v}</span>)}</div>
       {start && <button type="button" className="ui-icon-btn" aria-label={t('hint.dismiss')} onClick={() => setPrefs({ seen: true })}><IconClose /></button>}
     </div>

@@ -1,6 +1,7 @@
 export const MAP_WORDS = {
   'map.round': 'Near',
   'map.group': 'Plan of this floor. Choose a place to go there',
+  'map.north': 'N',
   'map.floor.crown': 'Crown',
   'map.floor.lamp': 'Lamp',
   'map.floor.sky': 'Sky',
@@ -26,7 +27,7 @@ export const MAP_WORDS = {
   'map.noWorks': 'No works stand here',
   'map.ways': 'The way through the wall is open. The rooms of this floor are not.',
   'plan.title': 'The bell, floor by floor',
-  'plan.key': 'Dots are works. The red drop is you.',
+  'plan.key': 'Dots are works. Diamonds are things to do.',
   'gong.strike': 'Strike',
   'gong.call': 'Strike to call it',
   'gong.crown': 'By the last steps',

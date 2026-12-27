@@ -28,6 +28,7 @@ The archives of the Lip, of the other storeys' shaft and of the flights of stair
 | house | `house-6e36c45-north2.zip` | `f8b41449ef65` | 2026-12-27 12:36 | 48 |  |
 | iron | `iron-2007665-arms.zip` | `41b0ec541b9b` | 2026-12-27 15:09 | 14 |  |
 | lamp | `lamp-a85d468-round2.zip` | `6569fc352a74` | 2026-12-26 20:16 | 38 |  |
+| last-steps | `last-steps-39b0b10-ribs.zip` | `a76a9e24fe0c` | 2026-12-27 15:29 |  |  |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
 | market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
@@ -38,7 +39,7 @@ The archives of the Lip, of the other storeys' shaft and of the flights of stair
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
 | sky | `sky-bdaf7cb.zip` | `ee29dff880a0` | 2026-12-27 09:41 | 31 |  |
 | thread | `thread-7bdfe11-round-check-open.zip` | `d5071474382a` | 2026-12-27 00:16 | 15 |  |
-| voice | `voice-8fb80bb-group.zip` | `396c15b14011` | 2026-12-27 11:46 | 48 |  |
+| voice | `voice-8fb80bb-clock.zip` | `ee96e811a28f` | 2026-12-27 15:36 | 48 |  |
 <!-- end of the table -->
 
 ## Light on the metal

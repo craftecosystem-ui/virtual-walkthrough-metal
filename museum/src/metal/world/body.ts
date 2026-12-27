@@ -8,8 +8,8 @@ const V = THREE.Vector3
 export const TALL = 1.78, WIDE = 0.27, STEP = 0.46
 const G = 11.5, JUMP = 5.0, FLOAT = EYE - 0.13, STRIDE = 0.78
 export const HARD = 17.5
-/** Nobody falls further than this: whoever has no floor under them within it, or has dropped so far below the last one, stands at once where they last stood well. */
-export const NET = 3
+/** Nobody falls further than this (a jump down the stairs to the lip is up to 3.1 m above them): whoever comes down with no floor under them within it stands at once where they last stood well. Down a stair one jump may well end lower than that, and is no fall. */
+export const NET = 4
 
 export interface Ask { x: number; z: number; run: boolean; jump: boolean; down: boolean; pitch: number }
 export const REST: Ask = { x: 0, z: 0, run: false, jump: false, down: false, pitch: 0 }
@@ -44,7 +44,6 @@ export class Body {
   private stroke = 0
   private safe = new V()
   private calm = 0
-  private ground = 0
   private jam = 0
   private t: Touch[] = []
   private n = new V()
@@ -53,7 +52,7 @@ export class Body {
   constructor(public c: Collider) {}
 
   place(x: number, y: number, z: number) {
-    const f = this.c.floor(x, y + 1.2, z, 6); this.p.set(x, f > -Infinity ? f : y, z); this.v.set(0, 0, 0); this.climb = -1; this.fell = 0; this.air = 0; this.calm = 0; this.jam = 0; this.onFloor = f > -Infinity; this.wind.set(0, 0, 0); this.safe.copy(this.p); this.ground = this.p.y; this.water()
+    const f = this.c.floor(x, y + 1.2, z, 6); this.p.set(x, f > -Infinity ? f : y, z); this.v.set(0, 0, 0); this.climb = -1; this.fell = 0; this.air = 0; this.calm = 0; this.jam = 0; this.onFloor = f > -Infinity; this.wind.set(0, 0, 0); this.safe.copy(this.p); this.water()
   }
   recover() { this.lost++; this.lostAt.copy(this.p); this.place(this.safe.x, this.safe.y, this.safe.z) }
   get safePlace(): Readonly<THREE.Vector3> { return this.safe }
@@ -108,7 +107,6 @@ export class Body {
     } else { this.onFloor = false; this.air = swim ? 0 : this.air + h }
     this.hung = !swim && !this.onFloor && Math.abs(p.y - this.lastY) < 0.4 * h ? this.hung + h : 0; this.lastY = p.y; if (this.hung > 0.3) { this.onFloor = true; this.air = 0; v.y = Math.max(0, v.y) }
     this.water()
-    if (this.onFloor) this.ground = p.y
     // only out of the water: who could climb a rail would stand on it and drop off outside
     if (wall && len > 0.2 && swim) this.reach(a.x / len, a.z / len)
     const moved = Math.hypot(p.x - x0, p.z - z0); if (this.onFloor && !swim) { const b = Math.floor(this.walked / STRIDE); this.walked += moved; if (Math.floor(this.walked / STRIDE) !== b) { this.foot = this.foot ? 0 : 1; this.tell({ k: 'step', surface: this.surface(p.x, p.y, p.z), speed: moved / h, depth: this.depth, foot: this.foot }) } }
@@ -139,7 +137,6 @@ export class Body {
   /** Coming down with nothing under any part of the feet. A jump over a gap is no fall, and neither is one on the gong. */
   private falls() {
     const { p, v, c } = this; if (this.onFloor || this.climb >= 0 || this.wet !== 'dry' || v.y >= 0 || this.aloft()) return false
-    if (p.y < this.ground - NET) return true
     for (const [a, b] of [[0, 0], [WIDE, 0], [-WIDE, 0], [0, WIDE], [0, -WIDE]]) if (c.floor(p.x + a, p.y + STEP, p.z + b, STEP + NET) > -Infinity) return false
     return true
   }
