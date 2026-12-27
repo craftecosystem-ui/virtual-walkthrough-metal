@@ -20,6 +20,6 @@ export class Lead {
   }
   left(at: Spot) { return flat(at, this.path[this.i]) + lengthOf(this.path[this.i], this.path.slice(this.i + 1)) }
 }
-export function think(search: Generator<void, Route | null>, ms: number): Route | null | undefined {
+export function think(search: Pick<Generator<void, Route | null>, 'next'>, ms: number): Route | null | undefined {
   const t0 = performance.now(); for (;;) { const r = search.next(); if (r.done) return r.value; if (performance.now() - t0 > ms) return undefined }
 }

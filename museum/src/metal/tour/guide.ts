@@ -9,13 +9,15 @@ import { getPrefs } from '../ui/prefs'
 import { current, covered, cut, getPage, setPage } from '../ui/session'
 import { readOut } from '../ui/voice'
 import { by, Lead, think } from './lead'
+import { keepStop, LONG } from './long'
 import { lookAt, placesFor, recordingAt, staying, stopsOf, wordsAt, type Place } from './stops'
 
 export interface Guide { i: number; n: number; stage: 'walk' | 'look' | 'done'; held: 'asked' | 'strayed' | null; place: Place; stay: number; hush: boolean }
 const THINK = 4, EVERY = 0.12, THERE = 0.3, DRIFT = 0.6, ARRIVED = 2.2, GROUND = 'mouth'
+type Search = Pick<Generator<void, Route | null>, 'next'>
 const around = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), RAD = Math.PI / 180
 
-let places: Place[] = [], /** the walk one is on, or was on last; null: the museum's own */ walk: readonly string[] | null = null, raf = 0, last = 0, way: Way | null = null, search: Generator<void, Route | null> | null = null, lead: Lead | null = null, /** the way to the next stop, looked for while one stands at this one */ ahead: { i: number; from: Spot; run: Generator<void, Route | null>; route?: Route | null } | null = null, asked = 0, stuck = 0, tries = 0, seen: Spot = { x: 0, y: 0, z: 0 }
+let places: Place[] = [], /** the walk one is on, or was on last; null: the museum's own */ walk: readonly string[] | null = null, raf = 0, last = 0, way: Way | null = null, search: Search | null = null, lead: Lead | null = null, /** the way to the next stop, looked for while one stands at this one */ ahead: { i: number; from: Spot; run: Search; route?: Route | null } | null = null, asked = 0, stuck = 0, tries = 0, seen: Spot = { x: 0, y: 0, z: 0 }
 let jumping = false, goal: Spot | null = null, turned = false, spent = 0, up = 0, dealt = false, hush: (() => void) | null = null, talking = false, said = -1, off: (() => void) | null = null, stood = { x: 0, z: 0 }
 
 const put = (g: Partial<Guide>) => { const was = getPage().guide; if (was) setPage({ guide: { ...was, ...g } }) }
@@ -61,7 +63,7 @@ function look(e: Engine, p: Place) {
   const b = e.visitor.body!.p, a = ahead; seen = { x: b.x, y: b.y, z: b.z }; ahead = null
   search = a && places[a.i] === p && by(seen, a.from, THERE, MUSEUM) ? (a.route !== undefined ? known(a.route) : a.run) : way!.search(seen, foot(p))
 }
-function* known(route: Route | null): Generator<void, Route | null> { return route }
+const known = (value: Route | null): Search => ({ next: () => ({ done: true, value }) })
 function foresee(e: Engine, g: Guide) {
   const p = places[g.i + 1]; if (!p || p.stop.ride || get().still) return
   if (ahead?.i !== g.i + 1) { const b = e.visitor.body!.p, from = { x: b.x, y: b.y, z: b.z }; ahead = { i: g.i + 1, from, run: way!.search(from, foot(p)) } }
@@ -70,6 +72,7 @@ function foresee(e: Engine, g: Guide) {
 function jump(p: Place) { drop(); jumping = true; cut(() => { if (getPage().guide?.place !== p) return; current()?.teleport(...p.pose); jumping = false; arrive() }) }
 function arrive() {
   const g = getPage().guide, e = current(); if (!g || !e) return
+  if (walk === LONG) keepStop(g.place.stop.id)
   drop(); turned = false; spent = up = 0; said = -1; dealt = false; stood = { x: e.visitor.pos.x, z: e.visitor.pos.z }
   put({ stage: 'look', stay: staying(g.place, wordsAt(g.place, tr(), get().pieces).text), hush: !!g.place.stop.hush })
   if (g.place.stop.ride) rise(e, g.place)
@@ -91,7 +94,7 @@ export function goOn() {
   if (g.stage === 'look' && by(e.visitor.pos, foot(p), DRIFT, MUSEUM)) { said = -1; put({ held: null }) } else to(g.i)
 }
 function stray() { quiet(); drop(); put({ held: 'strayed' }) }
-function done() { quiet(); drop(); put({ stage: 'done', held: null }) }
+function done() { if (walk === LONG) keepStop(null); quiet(); drop(); put({ stage: 'done', held: null }) }
 
 function face(e: Engine, yaw: number, pitch: number, dt: number, k: number) { const v = e.visitor, dy = around(yaw - v.yaw), dp = pitch - v.pitch, q = 1 - Math.exp(-dt * k); v.look(dy * q, dp * q) }
 function turn(e: Engine, p: Place, dt: number) { if (turned) return; const still = get().still, t = lookAt(p.stop.looks, spent, still); face(e, t.yaw * RAD, t.pitch * RAD, still ? 1 : dt, still ? 99 : 3.2) }

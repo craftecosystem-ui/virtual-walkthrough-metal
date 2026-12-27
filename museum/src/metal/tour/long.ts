@@ -23,8 +23,18 @@ export const LONG: readonly string[] = [
 const EACH = 32
 /** Its length in minutes, to the nearest five, with what is open now. */
 export const minutesOf = (stops: number) => Math.max(5, Math.round((stops * EACH) / 300) * 5)
-/** How many of its lines are open now, without looking for the place to stand at each. */
-export function longStops(pieces: readonly Piece[]): number {
+/** Its lines that are open now, without looking for the place to stand at each. */
+export function longOpen(pieces: readonly Piece[]): string[] {
   const by = new Map(pieces.filter((p) => !p.held).map((p) => [p.id, p])), ours = new Set(machinesShown().map((m) => m.id))
-  return LONG.filter((l) => { const zone = STOPS.find((s) => s.id === l)?.zone ?? ZONES.find((z) => z.id === l)?.id; if (zone) return !closed(zone); const p = by.get(l); return p ? placesOf(p, pieces).some((s) => !closed(s.zone)) : ours.has(l) || !!STATION_BY_ID[l] }).length
+  return LONG.filter((l) => { const zone = STOPS.find((s) => s.id === l)?.zone ?? ZONES.find((z) => z.id === l)?.id; if (zone) return !closed(zone); const p = by.get(l); return p ? placesOf(p, pieces).some((s) => !closed(s.zone)) : ours.has(l) || !!STATION_BY_ID[l] })
+}
+
+const KEY = 'metal.tour'
+/** The stop at which the long tour was left, kept by its name: rooms may open or close until one goes on. */
+export const keepStop = (id: string | null) => { try { if (id && id !== LONG[0]) localStorage.setItem(KEY, id); else localStorage.removeItem(KEY) } catch { /* storage blocked: the tour begins at its beginning */ } }
+/** Where one may go on, counted among what is open now; 0 where there is nothing to go on with. If that stop has closed, the next open one. */
+export function leftAt(open: readonly string[]): number {
+  let id: string | null = null; try { id = localStorage.getItem(KEY) } catch { }
+  const i = id ? LONG.indexOf(id) : -1; if (i < 0) return 0
+  const next = LONG.slice(i).find((l) => open.includes(l)); return next ? open.indexOf(next) : 0
 }
