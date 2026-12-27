@@ -119,7 +119,10 @@ const LINES: Partial<Record<ZoneId, string>> = {
 const bell = (id: string) => PLAN.bells.find((b) => b.id === id)
 export const ARRIVE: Partial<Record<ZoneId, [string, [number, number, number]]>> = {
   link: ['start', [0, 150, 0]], chain: ['chain', [0, 136, 0]], cymbals: ['gate', [0, 63, 0]], round: ['round', [0, 19.6, 0]], gong: ['gong', [0, 7.4, 0]], treasury: ['mouth-south', [-0.6, 24.3, 270]], drawers: ['mouth-north', [0.6, -24.3, 90]],
-  lamps: ['lamp-hall-south', [0, 20.4, 0]], images: ['lamp-west', [-15.4, 8.6, 300]], steps: ['lamp-south', [-0.6, 25.6, 270]], dancer: ['crown', [0, 8.6, 0]], fire: ['fire-hall-north', [0, -19.4, 180]], ironworks: ['fire-west', [-13.4, 0, 270]],
+  // into a round room one looks along it, with works before one and no wall close beside: measured on the plan, held by tests/unit/metal-arrive.test.ts
+  table: ['house-east', [4.8, 15.6, 85]], house: ['house-west', [-4.8, 15.6, 275]], counter: ['market-east', [7.2, -10.8, 25]], scales: ['market-west', [-7.2, -10.8, 305]], blade: ['field-east', [18, 3.6, 345]], shield: ['field-west', [-18, 3.6, 150]],
+  struck: ['voice-east', [18, -12.6, 165]], blown: ['voice-west', [-17.4, -12.6, 200]], necklace: ['body-east', [6.3, -15.3, 110]], mirror: ['body-west', [-16.2, -9, 40]], heavens: ['sky-east', [12.6, -8.1, 155]], hours: ['sky-west', [-13.5, 7.2, 145]],
+  lamps: ['lamp-hall-south', [0, 20.4, 0]], images: ['lamp-west', [-14.4, -8.1, 55]], steps: ['lamp-south', [-0.6, 25.6, 270]], dancer: ['crown', [0, 8.6, 0]], fire: ['fire-hall-north', [0, -19.4, 180]], ironworks: ['fire-west', [-13.4, 0, 270]],
 }
 const here = new Set(LAYOUT.rooms.map((r) => r.zone))
 export const ZONES: Zone[] = (Object.keys(NAMES) as ZoneId[]).filter((z) => here.has(z)).map((id) => {
