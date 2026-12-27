@@ -81,7 +81,7 @@ export function tap(s: Sheet, step: Step, tool: Tool, x: number, y: number, a = 
     wear(s, x, y, 1.9, 0.0035 * (1 + hard), 0.012)
   } else {
     let sum = 0, n = 0; over(s, x, y, FLAT, (o, dx, dy) => { if (dx * dx + dy * dy < FLAT * FLAT) { sum += s.h[o]; n++ } }); const mean = sum / Math.max(1, n)
-    over(s, x, y, FLAT * 1.25, (o, dx, dy) => { const k = 1 - smooth(0.7, 1.2, Math.hypot(dx, dy) / FLAT); if (k <= 0) return; const e = s.plan.edge[o]; if (e > 0.3) { s.h[o] *= 1 - 0.24 * k * (0.4 + 0.6 * give); if (e > 1.3) s.g[o] *= 1 - 0.3 * k } else if (e < -0.6) { const flat = mean + (s.plan.aim[o] - mean) * 0.5; s.h[o] += clamp(flat - s.h[o], -0.12, 0.02) * 0.3 * k } })
+    over(s, x, y, FLAT * 1.25, (o, dx, dy) => { const k = 1 - smooth(0.7, 1.2, Math.hypot(dx, dy) / FLAT); if (k <= 0) return; const e = s.plan.edge[o]; if (e > 0.3) { s.h[o] *= 1 - 0.24 * k * (0.4 + 0.6 * give); if (e > 1.3) s.g[o] *= 1 - 0.3 * k } else if (e < -0.4) { const flat = mean + (s.plan.aim[o] - mean) * 0.5; s.h[o] += clamp(flat - s.h[o], -0.12, 0.02) * 0.3 * k * smooth(0.4, 2.8, -e) } })
     wear(s, x, y, FLAT, 0.0012, 0.012)
   }
   const thin = thinAt(s, x, y); return { hard, kind: s.tears.length > torn ? 'torn' : thin < THINS ? 'thin' : hard > 0.66 ? 'stiff' : step === 'raise' && give < 0.62 ? 'cold' : lax > 0.25 ? 'soft' : 'good' }
@@ -92,12 +92,12 @@ function wear(s: Sheet, x: number, y: number, r: number, thins: number, hardens:
 }
 
 /* ---- where the hand goes by itself, when a key or the button is held */
-/** The next place along the lines that the tracer has not done yet; from the nearest one on. */
-export function follow(s: Sheet, step: Step, from: number): number { const n = s.marks.length, k = (i: number) => (step === 'line' ? s.marks[i].first : s.marks[i].last); for (let i = 0; i < n; i++) { const q = (from + i) % n; if (k(q) < 0.75) return q } return from }
+/** The next place along the lines that the tracer has not done yet; from the nearest one on. Nothing when all is done: then the hand rests. */
+export function follow(s: Sheet, step: Step, from: number): number | null { const n = s.marks.length, k = (i: number) => (step === 'line' ? s.marks[i].first : s.marks[i].last); for (let i = 0; i < n; i++) { const q = (from + i) % n; if (k(q) < 0.75) return q } return null }
 export function nearest(s: Sheet, x: number, y: number): number { let d = 1e9, w = 0; s.marks.forEach((m, i) => { const k = (m.x - x) ** 2 + (m.y - y) ** 2; if (k < d) { d = k; w = i } }); return w }
-/** The place not far off where the metal lacks most: height for a round punch, flatness for a flat one. */
-export function wants(s: Sheet, tool: Tool, x: number, y: number): P {
-  let best = -1e9, at: P = [x, y]; const r = tool === 'broad' ? 4.4 : tool === 'small' ? 2.1 : 3
+/** The place not far off where the metal lacks most: height for a round punch, flatness for a flat one. Nothing when nothing lacks: a hand that went on would only spoil the place it is at. */
+export function wants(s: Sheet, tool: Tool, x: number, y: number): P | null {
+  let best = -1e9, at: P | null = null; const r = tool === 'broad' ? 4.4 : tool === 'small' ? 2.1 : 3
   for (let j = 6; j < FINE; j += 9) for (let i = 6; i < FINE; i += 9) { const o = j * FINE + i, e = s.plan.edge[o], u = (i + 0.5) * CELL - HALF, v = (j + 0.5) * CELL - HALF; let lack: number; if (tool === 'flat') { if (e < 2 || e > 14) continue; lack = Math.abs(s.h[o]) - 0.12 } else { if (e > -Math.min(r, 3.4) * 0.62) continue; lack = s.plan.aim[o] * 1.02 - s.h[o] - 0.1; if (thinAt(s, u, v) < THINS + 0.03) continue } if (lack <= 0) continue; const w = lack - Math.hypot(u - x, v - y) * 0.034; if (w > best) { best = w; at = [u, v] } }
   return at
 }
