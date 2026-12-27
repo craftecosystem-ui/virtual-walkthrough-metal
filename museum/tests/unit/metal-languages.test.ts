@@ -9,6 +9,8 @@ import { languageOf, LANGUAGES } from '../../src/metal/i18n/languages'
 import { TYPEFACES } from '../../src/metal/i18n/typefaces'
 import { MORE } from '../../src/metal/i18n/words'
 import { faults } from '../../scripts/languages/check.mjs'
+// @ts-expect-error a plain script
+import { faults as textFaults } from '../../scripts/languages/faults.mjs'
 import { lacks, sorted } from '../../scripts/languages/take.mts'
 import { source } from '../../scripts/languages/source.mts'
 
@@ -36,6 +38,12 @@ test('the labels of the works are sound in every language that has them, and eac
   assert.deepEqual(Object.keys(WORKS).sort(), fs.readdirSync('src/metal/i18n/labels').filter((f) => f.endsWith('.json') && !['en.json', 'facts.json'].includes(f)).map((f) => f.slice(0, -5)).sort())
   const all = en.works as Record<string, Written>
   for (const [l, load] of Object.entries(WORKS)) { const seen = new Set<string>(); for (const [id, w] of Object.entries((await load()).works)) { assert.ok(all[id], `${l} ${id}: no such work`); for (const [k, s] of Object.entries(w) as [keyof Written, string][]) { const e = all[id][k]; assert.ok(e, `${l} ${id}.${k}: not in the English label`); if (!seen.has(`${e}\n${s}`)) assert.deepEqual(faults(l, e, s), [], `${l} ${id}.${k}`); seen.add(`${e}\n${s}`) } } }
+})
+test('a sign of another script may stand in a text when the English shows it, and only then', () => {
+  const en = '好 is the sign on this seal, and it means good.', said = 'इस मुहर पर 好 चिह्न है, जिसका अर्थ है अच्छा।'
+  for (const of of [(e: string, s: string) => faults('hi', e, s), (e: string, s: string) => textFaults(e, s, languageOf('hi')) as string[]]) {
+    assert.deepEqual(of(en, said), []); assert.match(of('This seal means good.', said).join(), /letters of another script: 好/); assert.match(of(en, said.replace('好', '愛')).join(), /letters of another script: 愛/)
+  }
 })
 test('a label that is half translated shows its own words where it has them and English for the rest', async () => {
   for (const [l, load] of Object.entries(WORKS)) { const own = (await load()).works, b = await bookIn(l as keyof typeof WORKS), w = await wordsOf(l as keyof typeof WORKS), all = en.works as Record<string, Written>

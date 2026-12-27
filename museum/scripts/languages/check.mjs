@@ -38,7 +38,7 @@ export function faults(lang, en, s) {
   if (s.split('\n').length > en.split('\n').length) out.push('line breaks that the English has not')
   const was = numbers(en), is = numbers(s); if (more(is, was).length || more(was, is).some((n) => !inWords(script, en, s, n))) out.push(`numbers ${was.join(' ') || 'none'} became ${is.join(' ') || 'none'}`)
   if (/\p{L}/u.test(en) && !own) out.push('nothing in the script of the language')
-  const foreign = [...s].filter((c) => /\p{L}/u.test(c) && !/\p{Script=Latin}|\p{Script=Common}|\p{Script=Inherited}/u.test(c) && !letterOf('Script_Extensions', script).test(c)); if (foreign.length) out.push(`letters of another script: ${[...new Set(foreign)].join('')}`)
+  const foreign = [...s].filter((c) => /\p{L}/u.test(c) && !/\p{Script=Latin}|\p{Script=Common}|\p{Script=Inherited}/u.test(c) && !letterOf('Script_Extensions', script).test(c) && !en.includes(c)); if (foreign.length) out.push(`letters of another script: ${[...new Set(foreign)].join('')}`)
   const known = new Set(latin(en).map((w) => w.toLowerCase())), left = latin(bare(s)).filter((w) => !/^\p{Lu}+$/u.test(w)), added = latin(s).filter((w) => !known.has(w.toLowerCase()))
   if (left.length) out.push(`left in Latin letters: ${left.join(' ')}`); if (added.length) out.push(`Latin letters that the English has not: ${added.join(' ')}`)
   const digits = [...withoutInscriptions(script, en, s)].filter((c) => /\p{Nd}/u.test(c)), first = zero ?? 0x30; if (digits.some((c) => c.codePointAt(0) < first || c.codePointAt(0) > first + 9)) out.push(`digits of another script: this language writes ${String.fromCodePoint(first, first + 1, first + 2)}`)

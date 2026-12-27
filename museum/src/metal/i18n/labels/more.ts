@@ -13,6 +13,7 @@ export const WORKS: Partial<Record<AltLang, () => Promise<Own>>> = {
   kok: () => import('./kok.json').then((m) => m.default as Own),
   ks: () => import('./ks.json').then((m) => m.default as Own),
   mai: () => import('./mai.json').then((m) => m.default as Own),
+  ml: () => import('./ml.json').then((m) => m.default as Own),
   mni: () => import('./mni.json').then((m) => m.default as Own),
   mr: () => import('./mr.json').then((m) => m.default as Own),
   ne: () => import('./ne.json').then((m) => m.default as Own),
