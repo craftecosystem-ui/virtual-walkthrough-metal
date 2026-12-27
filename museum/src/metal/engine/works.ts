@@ -35,8 +35,10 @@ const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, SIGHT = 9
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
 const METAL: Record<string, [rough: number, metal: number]> = { '29da1ea9': [0.38, 1], ea455bf6: [0.38, 1] }
+/** Works whose finest file is so heavy, a million triangles, that it begins only this near, in metres; in the hand it is there all the same. */
+const CLOSE: Record<string, number> = { '05ba93c6': 1.5, '55a10e60': 1.5 }
 const KEY = new V(-0.72, 0.78, 0.62).normalize(), RIM = new V(0.8, 0.55, -0.62).normalize()
-const table = sizes as Record<string, { w: number; h: number; d: number; fine?: number[]; /** The finest file is so heavy that it begins only this near, in metres. */ close?: number; points?: number[][] }>
+const table = sizes as Record<string, { w: number; h: number; d: number; fine?: number[]; points?: number[][] }>
 let aside = false
 const dot = (...v: number[]) => { const t = new THREE.DataTexture(new Uint8Array(v), 1, 1); t.needsUpdate = true; return t }
 
@@ -149,14 +151,16 @@ export class Works {
   /** `share`: how large the picture is beside the one on the screen. */
   private step(q: Placed, d: number, share: number): Lod {
     const T = REACH[this.e.tier], px = this.pixel(q, d) * (this.e.tier === 'low' ? 1.1 : 1)
-    return stepOf(q.fine, px / share, d - q.radius * TALLEST <= Math.min(T.full, table[plainId(q.piece.id)]?.close ?? T.full))
+    return stepOf(q.fine, px / share, d - q.radius * TALLEST <= this.reaches(q))
   }
+  /** From how near a work may have its finest file, in metres. */
+  private reaches(q: Placed) { const most = REACH[this.e.tier].full; return Math.min(most, CLOSE[plainId(q.piece.id)] ?? most) }
   private present(q: Placed, want: Lod) {
     const order: Lod[] = want === 'far' ? ['far', 'near', 'full'] : want === 'near' ? ['near', 'full', 'far'] : ['full', 'near', 'far'], on = order.find((l) => q[l]) ?? null
     for (const l of LEVELS) if (q[l]) q[l]!.visible = l === on
   }
   /** The mirror of a polished floor is a smaller picture: a point of it covers more, and each work is drawn into it in the file that is fine enough for such a point. `on`: before the mirror is drawn; without it every work is again as the eye wants it. */
-  mirrored(on: boolean) { const k = SHARE[this.e.tier], due = this.shares; if (k) for (const q of this.all) { if (q.hid) q.root.visible = on; if (q.root.visible) this.present(q, on ? this.step(q, this.apart(q), k) : due(q)) } }
+  mirrored(on: boolean) { const k = SHARE[this.e.tier], due = this.shares; if (k) for (const q of this.all) { if (q.hid) q.root.visible = on; if (q.root.visible) this.present(q, !on ? due(q) : q.hid ? 'far' : this.step(q, this.apart(q), k)) } }
   /** Whether the core of the great bell stands before a work of the ground floor, with its stand. */
   private behind(q: Placed) { return q.slot.y < 6 && q.slot.y > -1 && behindCore(this.e.camera.position, q.slot.x, q.slot.z, q.radius + 1) }
   /** Set while a picture is made to be shared: works that belong to their room only are not in it. */
