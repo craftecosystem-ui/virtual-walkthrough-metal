@@ -30,8 +30,8 @@ The archives of the Lip, of the other storeys' shaft and of the flights of stair
 | lamp | `lamp-a85d468-round2.zip` | `6569fc352a74` | 2026-12-26 20:16 | 38 |  |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 84 | `market-west-8`, `market-west-9`, `market-west-11` |
 | market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
-| mouth-up-east | `mouth-up-east-69b74d6-door.zip` | `9c8ec1492d8d` | 2026-12-27 08:19 |  |  |
-| mouth-up-west | `mouth-up-west-79eb221-door.zip` | `5b1e47241f5d` | 2026-12-27 08:19 |  |  |
+| mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
+| mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
 | outside | `outside-2.zip` | `7d628afe6695` | 2026-12-26 05:19 |  |  |
 | round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 9 |  |
 | shaft-mouth | `shaft-mouth-dd117a6-2.zip` | `771977e379e0` | 2026-12-26 23:36 |  |  |

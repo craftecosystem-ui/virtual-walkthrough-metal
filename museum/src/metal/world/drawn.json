@@ -720,7 +720,7 @@
 {"level":"fire","room":"fire-hall-north","id":"fire-engine","x":-2.1,"z":-18.2,"r":1.29,"floor":-9,"long":3.23,"turn":90},
 {"level":"lip","room":"lip-east","id":"lip-1","x":24.262,"z":-58.574,"r":0.6,"floor":15.4},
 {"level":"lip","room":"lip-east","id":"lip-2","x":58.574,"z":-24.262,"r":0.6,"floor":15.4},
-{"level":"lip","room":"lip-east","id":"lip-3","x":58.574,"z":24.262,"r":0.6,"floor":15.4},
+{"level":"lip","room":"lip-east","id":"lip-3","x":58.574,"z":24.262,"r":0.6,"floor":15.4,"sacred":true},
 {"level":"lip","room":"lip-east","id":"lip-4","x":24.262,"z":58.574,"r":0.6,"floor":15.4},
 {"level":"lip","room":"lip-west","id":"lip-5","x":-24.262,"z":58.574,"r":0.6,"floor":15.4},
 {"level":"lip","room":"lip-west","id":"lip-6","x":-58.574,"z":24.262,"r":0.6,"floor":15.4},
