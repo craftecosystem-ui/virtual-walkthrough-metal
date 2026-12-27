@@ -26,3 +26,6 @@ test('nothing of such a work is offered to take away', () => {
   assert.match(fs.readFileSync('src/metal/ui/InRoom.tsx', 'utf8'), /BY_PERMISSION\.includes\(piece\.id\)\) return null/)
   for (const p of PIECES) assert.equal(p.license === PERMITTED, BY_PERMISSION.includes(p.id), p.id)
 })
+test('the panel says the permission in the language of the visitor', () => {
+  assert.match(fs.readFileSync(new URL('../../src/metal/ui/Inspect.tsx', import.meta.url), 'utf8'), /'Shown by permission of the owner' \? <bdi lang=\{w\.lang\}>\{t\('work\.permission'\)\}/)
+})
