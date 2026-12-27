@@ -37,7 +37,7 @@ import { bytesOf, oneByOne, recipe } from './keys/warm'
 import { Pictures, type Picture, type Source } from './light'
 import { depthFirst, sparing } from './deep'
 import { jointOf } from './joint'
-import { cellOf, choose, laterOf, listsOf, metresOf, besideIt, reach, standing, type ListInfo } from './lists'
+import { cellIn, cellOf, choose, laterOf, listsOf, metresOf, besideIt, reach, standing, type ListInfo } from './lists'
 import { BESIDE } from '../world/beside'
 import { Barred, behindBar, inBar } from '../world/barred'
 import { notBuilt } from '../sutradhar/shown'
@@ -376,7 +376,7 @@ export class House {
   /** Puts the pieces of one form, the place `k` in the list, into the cells they belong to. */
   private fill(s: Suite, p: Place, cells: Map<string, Cell>, k: number, o: THREE.Object3D) {
     const own = s.info.lists!, v = new THREE.Box3(); o.visible = true
-    o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; const id = cellOf(named(m.parent)) || cellOf(named(m)) || [named(m.parent), named(m)].find((n) => s.info.turns?.[n]) || ''; let c = cells.get(id); if (!c) cells.set(id, (c = { id: cellOf(id), from: metresOf(id, own), lists: p.shapes.map(() => []), box: new THREE.Box3(), at: -1, ring: null })); m.visible = false; c.lists[k].push(m); if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); c.box!.union(v.copy(m.geometry.boundingBox!).applyMatrix4(new THREE.Matrix4().copy(p.root.matrixWorld).invert().multiply(m.matrixWorld))) })
+    o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; const id = cellIn(named(m.parent), named(m), s.info.turns); let c = cells.get(id); if (!c) cells.set(id, (c = { id, from: metresOf(id, own), lists: p.shapes.map(() => []), box: new THREE.Box3(), at: -1, ring: null })); m.visible = false; c.lists[k].push(m); if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); c.box!.union(v.copy(m.geometry.boundingBox!).applyMatrix4(new THREE.Matrix4().copy(p.root.matrixWorld).invert().multiply(m.matrixWorld))) })
   }
   private sort(s: Suite, p: Place, lists: { from: number }[]) {
     const own = s.info.lists; if (!own) { p.cells = [{ id: '', from: lists.map((l) => l.from), lists: p.shapes.map((o) => [o]), box: null, at: -1, ring: null }]; return }

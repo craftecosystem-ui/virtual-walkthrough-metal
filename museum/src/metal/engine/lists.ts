@@ -29,4 +29,6 @@ export function choose(from: readonly number[], away: number, was = -1, far = 1)
 export const besideIt = (from: readonly number[], away: number, far = 1) => (from.length > 1 ? Math.max(away, (from[1] * BAND + SLACK + 0.05) * far) : away)
 
 export const cellOf = (node: string) => { const k = node.lastIndexOf('@'); return k < 0 ? '' : node.slice(k + 1) }
+/** The cell a mesh belongs to: what the name of its node, or its own, says after the last @; a great ring that turns is a cell of its own name. */
+export const cellIn = (node: string, own: string, turns?: object): string => cellOf(node) || cellOf(own) || [node, own].find((n) => turns && n in turns) || ''
 export const metresOf = (cell: string, l: NonNullable<ListInfo['lists']>): number[] => [0, ...(l.cells[cell] ?? Object.values(l.cells).reduce((a, b) => a.map((x, i) => Math.max(x, b[i] ?? x)), new Array<number>(l.files.length - 1).fill(1)))]
