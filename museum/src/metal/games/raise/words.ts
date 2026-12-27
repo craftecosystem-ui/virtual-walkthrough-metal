@@ -41,5 +41,6 @@ export const RAISE_WORDS = {
   'raise.fact.planish': 'The planishing hammer is broader than the raising hammer and has a polished face. It leaves small bright planes.',
   'raise.fact.trim': 'Raising leaves the edge irregular. A line is drawn round the bowl at one height, and shears and a file take away what stands above it.',
   'raise.fact.clean': 'The Thatheras of Jandiala Guru in Punjab polish their brass and copper vessels by hand, with sand and tamarind juice.',
+  'raise.untimed': 'Nothing here is timed. The bowl waits just as it is.',
 } as const
 export type RaiseKey = keyof typeof RAISE_WORDS

@@ -5,7 +5,7 @@
 import type { Lang } from '../../src/metal/i18n/core'
 import { over } from '../../src/metal/i18n/over'
 
-export type FeatureId = 'bell' | 'sound' | 'india' | 'gong' | 'terrace' | 'film' | 'guide' | 'map' | 'headset' | 'piece' | 'closer' | 'coins' | 'games' | 'pour' | 'raise' | 'passport' | 'night' | 'views' | 'photo'
+export type FeatureId = 'bell' | 'sound' | 'india' | 'gong' | 'terrace' | 'film' | 'guide' | 'map' | 'headset' | 'piece' | 'closer' | 'coins' | 'games' | 'pour' | 'raise' | 'bowl' | 'inlay' | 'wire' | 'coin' | 'passport' | 'night' | 'views' | 'photo'
 type Two = [title: string, body: string]
 export interface PageWords {
   nav: { about: string; spaces: string; experience: string; visit: string; access: string; bazaar: string }

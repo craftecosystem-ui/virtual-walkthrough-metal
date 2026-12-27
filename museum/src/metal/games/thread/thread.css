@@ -1,0 +1,5 @@
+/* The bowl of threads */
+.gt-tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .gt-tools button { font: 500 .74rem/1.15 var(--read); color: var(--text); background: var(--fill); border: 0; border-radius: var(--radius-sm); padding: 6px 2px 7px; min-height: 62px; cursor: pointer; box-shadow: var(--edge-in), 0 0 0 1px var(--line); display: grid; gap: 4px; justify-items: center; align-content: start; overflow-wrap: anywhere; }
+.gt-tools button:hover { background: var(--hover); } .gt-tools button[aria-pressed='true'] { background: var(--pick); box-shadow: 0 0 0 2px var(--lamp); } .gt-tools svg { width: 100%; max-width: 44px; height: 26px; fill: none; stroke: #6b2f10; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.gt-warn { color: var(--lamp); font-weight: 500; } .gt-say { min-height: 2.7em; }
+@media (max-width: 760px) { .gt-tools button { min-height: 52px; } .gt-say { min-height: 1.35em; } .gt-say:empty { display: none; } }
