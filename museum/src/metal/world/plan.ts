@@ -176,6 +176,8 @@ export const EVERY_STATION: Station[] = [
   { id: 'game-inlay', kind: 'game', zone: 'fire', x: 15.9, z: 8.95, y: -9, yaw: 300, r: 0.85, name: 'Let in the silver', line: 'Set silver into dark metal.', waits: true },
   { id: 'game-wire', kind: 'game', zone: 'fire', x: 12.07, z: 14.15, y: -9, yaw: 320, r: 0.75, name: 'Draw the wire', line: 'Pull a rod through smaller and smaller holes until it is a wire.', waits: true },
   { id: 'game-coin', kind: 'game', zone: 'fire', x: 6.53, z: 17.36, y: -9, yaw: 340, r: 0.8, name: 'Strike the coin', line: 'Strike a blank between two dies.', waits: true },
+  // the middle one of the nine stalls, between the works of the walk (outbox/9/scenes/rooms/lip/settle.py, STALLS): one stands before its counter, on the side of the bell
+  { id: 'market', kind: 'market', zone: 'bazaar', x: -63.4, z: 0, y: 15.4, yaw: 90, r: 0.9, name: 'The Bazaar', line: 'Browse, and ask the workshop' },
 ]
 /** Those whose room is part of the museum now. One opens with its room. */
 export const STATIONS: Station[] = EVERY_STATION.filter((s) => here.has(s.zone) && !s.waits)

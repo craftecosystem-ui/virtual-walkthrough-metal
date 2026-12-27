@@ -53,6 +53,8 @@ const ROOMS: Record<ZoneId, Motif> = {
 
 export const MOTIF: Record<string, Motif | undefined> = {
   ...ROOMS,
+  // the bazaar: a pair of scales, as in the stone museum
+  market: { f: 'M30 48h4l5 4H25ZM11 34h15a7.5 6.5 0 0 1-15 0ZM38 34h15a7.5 6.5 0 0 1-15 0ZM32 10a3 3 0 1 1-.01 0Z', s: 'M32 16V48M18.5 20H45.5M18.5 20L12 34M18.5 20L25 34M45.5 20L39 34M45.5 20L52 34' },
   // the games: a hook under a falling hammer; a ladle over a mould; a bowl on its stake; a leaf between two punches; wax threads round a core; silver let into a dark bowl; a wire out of a plate; a coin between two dies
   'game-strike': { f: 'M35 12L50 17L47.5 24.5L32.5 19.5ZM18 44H26V50H18Z', s: 'M39 21.5L29 47M22 44V33a8.5 8.5 0 0 1 17 0q0 3-2 5M12 50H52M17 26l-4-3M22 20l-2-5M12 33H8' },
   'game-pour': { f: `M14 13H31Q31 25 22.5 26Q14 25 14 13ZM17 36H47V52H17ZM29 36Q29 41 32 42Q35 41 35 36Z`, s: 'M14 15L5 11M31 15Q34 22 32.5 33M12 52.5H52' },

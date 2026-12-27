@@ -152,7 +152,7 @@ export const SETTINGS = {
   } },
   games: { name: 'Games', heading: 'Games', fields: {
     passport: yes('The passport and its seals', true),
-    stamps: list('Seals of the passport', ROOMS, 'all'),
+    stamps: list('Seals of the passport', [...ROOMS, ['market', 'The stall of the Bazaar']], 'all'),
   } },
   map: { name: 'Map', heading: 'Map', fields: {
     open: one('Map at the start', 'wide', [['wide', 'Open on wide screens'], ['open', 'Open'], ['closed', 'Closed']]),
