@@ -8,7 +8,7 @@ State on 26 December 2026. The bake is `bronze-017c8ee.zip` in the release `meta
 | Furniture | A slim base for the Buddha, twelve risers like blocks sawn from a casting |
 | Places | Thirteen works, one of them with an enlargement (mirror); no stand-in |
 | Triangles | near 57,968 of 120,000; middle step 23,994; far 10,454 of 24,000 |
-| Lights | 47; the list `beams.json` beside this card holds in place of `beams` in the bake |
+| Lights | 47 in the bake, 58 with the group put in; the list `beams.json` beside this card holds in place of `beams` in the bake |
 | Light picture | 2048 x 2048; the risers and the Buddha's base are set to 2.5 times the points along each length that they had before, and the borders of their light pictures look to the cloth |
 | Room check | holds, with light and five panoramas |
 | Mirrors | the floor mirrors: `"polished": {"skins": ["floor"], "y": 0}`; the metal shows five panoramas (middle, before the Nataraja, before the Buddha's base, before the risers, under the vault) |

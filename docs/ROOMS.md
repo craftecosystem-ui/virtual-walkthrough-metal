@@ -58,7 +58,7 @@ the light that the lamps themselves send to the metal of the room; light thrown 
 | Brass | 88 | 76 | 0 | 0.2 % | 0 | use the list `rooms/brass/beams-aa2724c.json`: six lamps on three pale works are weaker; not yet seen in the program |
 | Thread | 167 | 167 | 0 | 0 | 0 | |
 | Bidri | 77 | 66 | 0 | 39 % in the bake before the table | 0 | use the list `rooms/bidri/beams.json`: nine lamps more for the maker's table, and six that differ for the pandan, the guard and the Wade Cup; the table top does not mirror the lamps (`gleam` .03) |
-| Bronze | 47 | 47 | 0 | 0 | 0 | use the list `rooms/bronze/beams.json`: seven lamps are weaker than in the bake |
+| Bronze | 58 | 48 | 0 | not reckoned anew (0 before the group) | 0 | use the list `rooms/bronze/beams.json`: eight lamps are weaker than in the bake, and the eleven at its end belong to the group; ten of them light only works |
 | Iron | 46 | 44 | 0 | 29 % in the bake, with the list not reckoned anew | 0 | use the list `rooms/iron/beams.json`: five lamps more than in the bake |
 | Silver | 89 | 58 | 23 | 64 % in the bake | 0 | use the list `rooms/silver/beams-d561fb5.json` (85 lamps): horn, tureen and goblet were too dark in the bake; the lamps of the table stand at its end |
 | Fire | 101 | 68 | 0 | 48 % | 0 | |
