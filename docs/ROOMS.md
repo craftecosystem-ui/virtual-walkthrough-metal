@@ -50,7 +50,7 @@ The shaft of the Lamp, and the flights of the Sky and the House are still being 
 | shaft-market | `shaft-market-458734c-3.zip` | `2a03bc9e14ef` | 2026-12-27 16:57 |  |  |
 | shaft-mouth | `shaft-mouth-dd117a6-3.zip` | `5cc84aa32b8a` | 2026-12-27 14:45 |  |  |
 | shaft-sky | `shaft-sky-458734c-2.zip` | `df6bd4373f42` | 2026-12-27 17:50 |  |  |
-| shaft-voice | `shaft-voice-458734c-2.zip` | `f23aafb926c8` | 2026-12-27 20:42 |  |  |
+| shaft-voice | `shaft-voice-458734c-3.zip` | `9a1a23bccd78` | 2026-12-27 20:56 |  |  |
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
 | sky | `sky-bdaf7cb.zip` | `ee29dff880a0` | 2026-12-27 09:41 | 31 |  |
 | thread | `thread-7bdfe11-calm-check-open.zip` | `746af95df368` | 2026-12-27 18:02 | 15 |  |

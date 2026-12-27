@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { LANGS, load } from '../../src/metal/i18n/core'
+import type { Key } from '../../src/metal/i18n/en'
 import { SETTINGS } from '../../src/metal/sutradhar/lines'
+import { BELLS } from '../../src/metal/ui/plan2d'
+import { onBell, widthOf } from '../../src/metal/ui/planNames'
 import { DEFAULTS, readView } from '../../src/metal/ui/prefs'
 
 const src = (f: string) => readFileSync(`src/metal/${f}`, 'utf8')
@@ -16,4 +19,10 @@ test('the same three views stand on the card, in the menu, in the settings and i
 })
 test('each view has a name of its own in every language', async () => {
   for (const { id } of LANGS) { const { t } = await load(id), n = (['map.dial', 'map.plan', 'map.near', 'map.button'] as const).map((k) => t(k)); assert.equal(new Set(n).size, 4, `${id}: ${n}`); assert.ok(n.every((s) => s.length <= 22), `${id}: ${n}`) }
+})
+test('no two names of the bells meet across the middle line of the dial, in any language, and none is lost', async () => {
+  for (const { id } of LANGS) { const { t } = await load(id); for (const size of [5.5, 4.55]) for (const b of BELLS) {
+    const name = t(`map.short.${b.id}` as Key), n = onBell(name, b.x, size); assert.ok(n.lines.every((l) => widthOf(l, n.size) <= Math.abs(b.x) * 1.95), `${id} ${b.id}`)
+    assert.equal(n.lines.join('').replace(/\s/g, ''), name.replace(/\s/g, '')); assert.ok(n.size > size * 0.6, `${id} ${b.id} ${n.size}`)
+  } }
 })

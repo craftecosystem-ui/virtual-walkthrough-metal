@@ -12,7 +12,7 @@ import { CONE, FAN, floorKey, isOpen, useCount, useFloorName, useFloors, useGo, 
 import { CardSwitch, ViewChoice } from './MapSwitch'
 import { ASPECT, Paper } from './Paper'
 import { BELLS, FLOOR, floorAt, frameOf, GROUND, LISTED, OPEN, PLACES, RIM, SECTION, type FloorId, type Frame, type Place } from './plan2d'
-import { fitRim, northOf } from './planNames'
+import { fitRim, LEAD, northOf, onBell } from './planNames'
 import { planShown, setPrefs, usePrefs } from './prefs'
 import { current, setPage, visitStation } from './session'
 import { useStamps } from './Todo'
@@ -51,7 +51,7 @@ function Rim({ uid, here, shown, choose, quiet }: { uid: string; here: FloorId; 
   )
 }
 
-const LETTERS: Record<Kind, number> = { whole: 5.5, round: 2.6, full: 3.5 }, DOTS: Record<Kind, number> = { whole: 0.0145, round: 0.026, full: 0.0125 }
+const LETTERS: Record<Kind, number> = { whole: 5.5, round: 2.6, full: 4.55 }, DOTS: Record<Kind, number> = { whole: 0.0145, round: 0.026, full: 0.0125 }
 function Astrolabe({ kind, here, shown, choose, works, hot, onHot, go }: { kind: Kind; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void }) {
   const zone = useStone((s) => s.zone), { t, station, lang } = useT(), nameOf = useNames(), say = useShut(), others = useOthers(), gongAt = useGongAt(), done = useStamps(), north = northOf(t('map.north')), uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const slab = useRef<HTMLDivElement>(null), me = useRef<HTMLDivElement>(null), full = kind === 'full', close = kind === 'round' && shown === here, floor = FLOOR[shown], base = close ? floor.near : floor.reach, { sheet } = floor, wide = full ? 1 : setting('map', 'span'), dot = base * DOTS[close ? 'round' : full ? 'full' : 'whole']
@@ -88,7 +88,7 @@ function Astrolabe({ kind, here, shown, choose, works, hot, onHot, go }: { kind:
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(p) } }} />) })}
               {works.map((w) => w.floor === shown && <circle key={w.key} className="st-dot" data-g={w.ours ? 'workshop' : undefined} data-hot={hot?.work === w.id || undefined} cx={w.x} cy={w.z} r={dot * (hot?.work === w.id ? 1.7 : 1)} {...(full ? { onClick: () => visit(w), onPointerEnter: () => onHot({ zone: w.zone, work: w.id }), onPointerLeave: () => onHot(null) } : {})} />)}
               {stationsShown().filter((s) => floorAt(s.x, s.z, s.y) === shown).map((s) => { const r = dot * 1.7; return <path key={s.id} className="st-do" data-done={s.id in done || undefined} d={`M${s.x} ${s.z - r}l${r} ${r}-${r} ${r}-${r}-${r}Z`} {...(full ? { onClick: () => visitStation(s.id) } : {})}><title>{station(s.id).name}</title></path> })}
-              {shown === GROUND && BELLS.map((b) => <text key={b.id} className={`ui-map__label st-name mm-name${zone === b.id ? ' is-current' : ''}`} x={b.x} y={b.z} style={{ fontSize: letters }} aria-hidden="true">{(full ? '' : shortOf(b.id, lang)) || t(`map.short.${b.id}` as Key)}</text>)}
+              {shown === GROUND && BELLS.map((b) => { const { lines, size } = onBell((full ? '' : shortOf(b.id, lang)) || t(`map.short.${b.id}` as Key), b.x, letters); return <text key={b.id} className={`ui-map__label st-name mm-name${zone === b.id ? ' is-current' : ''}`} x={b.x} y={b.z} style={{ fontSize: size }} aria-hidden="true">{lines.length === 1 ? lines[0] : lines.map((l, i) => <tspan key={i} x={b.x} dy={`${i ? LEAD : (1 - lines.length) * LEAD / 2}em`}>{l}</tspan>)}</text> })}
               {others.map((o) => floorAt(o.x, o.z, o.y) === shown && <circle key={o.id} className="st-other" data-docent={o.docent || undefined} cx={o.x} cy={o.z} r={dot * 1.6}><title>{t(o.docent ? 'live.guide' : 'live.visitor')}</title></circle>)}
             </svg>
           </div>

@@ -1,0 +1,17 @@
+# The bowl: where each line was read
+
+| Line | Page | What it says there |
+|---|---|---|
+| Hammering hardens copper; red all over, then cold water, softens it; the bowl would crack | Charles Conrad Sleffel, Working in Metals (1911), Project Gutenberg 45004, https://www.gutenberg.org/ebooks/45004, the copper bowl | "the bowl would crack or perhaps break, for hammering leaves copper hard and springy"; "I hold the bowl over a gas range until it is red all over, then I plunge it into cold water. This heating to soften up the copper is called annealing" |
+| The sheet comes hard from the mill, so it is softened first; it may cool by itself too | Augustus F. Rose, Copper Work (1906), Project Gutenberg 41851, https://www.gutenberg.org/ebooks/41851, chapter VI | "As a rule the copper comes from the rolling mill somewhat hardened so the next thing to do is to soften it"; "It is either allowed to cool off gradually or dipped in cold water" |
+| The stake under the circle of the base; ring by ring outwards; softened after each round | the same chapter | "the end of the anvil comes directly under the circle which represents the base"; "following the circle closely the first time around"; "striking a little above the previous blows until the top is reached"; "it is necessary to anneal it each time after going over the surface" |
+| Much hammered metal grows thin | the same chapter | "the more it is stretched the thinner it becomes" |
+| Buckles at the edge, and the cracks they lead to | Sleffel, the copper bowl | "If they should take short, sharp shapes there is danger of the metal splitting. In order to avoid this be sure to keep the wrinkles hammered out flat as you work along" |
+| The planishing hammer: broader, polished; small bright planes | Rose, chapter VI; Sleffel, the copper bowl | "with a polished face and somewhat broader than the raising hammer"; "true and bright and covered over with brilliant facets" |
+| The line at one height, shears and file | Rose, chapter VI | "the top edge has also become very irregular and must now be trimmed off level"; "describe a line about the top making it the desired height"; "A small pair of shears is then used to trim off the top to the line, after which a file is used" |
+| Brass hardens sooner and must not be heated over a dull red | Sleffel, on brass | "brass hardens so quickly under hammering, making it necessary to anneal the metal very often"; "do not heat it over a dull red heat before plunging it into water" |
+| Sand and tamarind; hearths sunk in the ground, with hand-held bellows | UNESCO, Representative List 00845, https://ich.unesco.org/en/RL/00845 | "Utensils are manually finished by polishing with traditional materials such as sand and tamarind juice"; the page also tells of tiny wood-fired stoves buried in the ground and hand-held bellows |
+
+Sleffel sinks his bowl into a hollowed block first; the game follows Rose, who raises it over a stake. The way of holding the work, the hearth and the wares along the wall are drawn by us and copy no one's workshop. The game does not say that Rose's and Sleffel's order is that of the Thatheras: of them it says only what UNESCO says.
+
+Ours, and not said to the visitor as a fact: the measures of the sheet, the degrees behind the colours, how far one blow bends it, how fast it hardens, when it cracks, that a cut below the crack mends it, and the points at the end.
