@@ -8,6 +8,9 @@ export const OURS: readonly { room: string; says: Key; x: number; z: number; r: 
   { room: 'voice-east', says: 'ours.forms', x: 11.73, z: -13.98, r: 0.44, y: 29.8, among: true },
   { room: 'bidri', says: 'ours.steps', x: 27.45, z: -15, r: 1.2, y: 0 }, // the old base of a water pipe stands among the steps: it has its own label when it is pointed at
   { room: 'body-east', says: 'ours.forms', x: 12.24, z: -9.04, r: 1.86, y: 40.4, among: true },
+  { room: 'body-west', says: 'ours.forms', x: -24.4, z: 1.8, r: 1.4, y: 40.4, among: true },
+  { room: 'body-west', says: 'ours.forms', x: -24.1, z: 4.6, r: 1.4, y: 40.4, among: true },
+  { room: 'body-west', says: 'ours.forms', x: -23.4, z: 7.6, r: 1.4, y: 40.4, among: true },
   { room: 'lip-west', says: 'ours.forms', x: -26.4, z: 53.8, r: 0.9, y: 15.4, among: true },
   { room: 'lip-west', says: 'ours.forms', x: -29.65, z: 51.9, r: 0.9, y: 15.4, among: true },
   { room: 'lip-east', says: 'ours.forms', x: 44.37, z: -46.06, r: 0.5, y: 15.4, among: true },

@@ -2,14 +2,14 @@
   "what": "The only place where a new bake of a room or a new archive of works is entered. Rooms: release metal-baked, <room>-<bake>.zip and <room>-<bake>-skins.zip. Works: a later archive lies over an earlier one, file by file, in the order of this list. The digests are those of the archives (sha256).",
   "rooms": {
     "bidri": { "bake": "abd9947", "form": "lists", "expose": 0, "zip": "01973901ae201eb7a37106b6d07ed416d32b6e919fdd2c3e2610d75fb9a9a5d0", "skins": "57cd077b73c3b0a2e781e67016800e245a250ce791f53ef8346f19960637429f" },
-    "body": { "bake": "18a7c43", "form": "eased", "expose": 0, "zip": "c0281f4f7cd0834a888d5c3bdbf7b945695aa929daf98bea1bb677024351cf96", "skins": "4d99ad1f4e18d83e3a569e29ac2b7a4b64f42200a4b701223016d5d9f0c8f8cb" },
+    "body": { "bake": "07405f1", "form": "cells", "expose": 0, "zip": "f52ecf4d05bfec49f6c6ae70f9c5af677bb219a29896e8cdaf8bd6109f6ad2ea", "skinsOf": "body-18a7c43", "skins": "4d99ad1f4e18d83e3a569e29ac2b7a4b64f42200a4b701223016d5d9f0c8f8cb" },
     "brass": { "bake": "aa2724c", "form": "group2", "expose": 0, "zip": "63486078b50bd38ab35d0f146207e4502309cd4d38ad20bc1047fa110d1b3c46", "skins": "1cf3e288dc155275fc9b4be84221cc98465091ced0039cab512ded64842064a4" },
     "bronze": { "bake": "017c8ee", "form": "group", "expose": 0, "zip": "1a0a5c9e732df2832c191241d44b8d44d7954474231e1346eb025db40400253c", "skins": "541d723223d3afb78246e1271556412a51e5b41f3d474a5cd2c381dc15326a20" },
     "copper": { "bake": "6ee3cbb", "form": "group", "expose": 0, "zip": "4c687097a85e286d123f04eac46d8360bdbd7ba497b4db24ae5dbdef055da750", "skins": "12fb3a32235dbff76d6df18d5b7f9654b52e149deb577f82e02f8b593997d156" },
     "shaft-mouth": { "bake": "dd117a6", "form": "3", "expose": 0, "zip": "5cc84aa32b8a02197d5ce4425524c92ebe24a67f5973291c4aaa6384f4051d73", "skins": "f10ac5721be88deecdeff2ceeb5e84a6c19863034c9e999ea9349d831f4eefe7" },
-    "shaft-market": { "bake": "458734c", "form": "2", "expose": 0, "zip": "b4d8c71a0e5b7da63c1b676aaa63ea0715406c551194104639c118cad482c548", "skins": "0a58c6511665b0da015d17a3c44c42e25d8eecd294008a9691786eb156e6aa82" },
-    "shaft-body": { "bake": "458734c", "form": "2", "expose": 0, "zip": "5fbfef4cd7ba8c3e71eca5a96f93fa69b9d4b09c7ded010a3b4737f479301b53", "skins": "8ab80df8d0851a332ed5d528714f47bbe948deb25775950cfc55ad4fb670734c" },
-    "shaft-field": { "bake": "458734c", "form": "2", "expose": 0, "zip": "2538da8b0205695320ece9250b0d96a800217767e1e86c2a21ce06d0801cadcf", "skins": "cd3015b75227a953c20139e6ee8dffc6bcdfba9ced035d44c4b6df6f63958430" },
+    "shaft-market": { "bake": "458734c", "form": "3", "expose": 0, "zip": "2a03bc9e14ef3b2f85c19a4d43692cf86b15394d87288f8eb79e1d8aa7f9bcd2", "skins": "0a58c6511665b0da015d17a3c44c42e25d8eecd294008a9691786eb156e6aa82" },
+    "shaft-body": { "bake": "458734c", "form": "3", "expose": 0, "zip": "0ba0de6b755f0e749cd6ecc4184e5b136c096d28dd99acc89eed51512a1692f4", "skins": "8ab80df8d0851a332ed5d528714f47bbe948deb25775950cfc55ad4fb670734c" },
+    "shaft-field": { "bake": "458734c", "form": "3", "expose": 0, "zip": "593da0c4226f363d15f380fd5f33116932419f2fb04cc61bb1561de6a4ded91b", "skins": "cd3015b75227a953c20139e6ee8dffc6bcdfba9ced035d44c4b6df6f63958430" },
     "outside": { "bake": "2", "form": "lip", "expose": 1.35, "zip": "2fec19552d8961946a469b7429977327a249ec05bac35332e3d759b6b1034ab2", "skins": "90b93f9e9ff5c183cf0e0b00b2bed47b9b236c39da3c6e1411827fa36314343b" },
     "lip": { "bake": "cdc7819", "form": "set", "expose": 0, "zip": "175472d88ef95fb916a3efa3c57f304ff6204b4608d6d970c5521dc3e0128c97", "skins": "cb719b55934d2b9ee8f0a667947a6447cdbe3a6de9a6acf9b8fd3800b9d51f98" },
     "crossings": { "bake": "2", "expose": 0.5, "zip": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533" },
@@ -39,7 +39,7 @@
     "silver": { "bake": "d561fb5", "form": "group", "expose": 0, "zip": "eb1a08595e9774aa9bc4e0d7f34e1d898eeff211980bbe72fea04bcb58b1eb34", "skins": "99559924511ea2ba529af6c57e483f54e3c36271a65981156c579e5414a6d434" },
     "sky": { "bake": "bdaf7cb", "expose": 0, "zip": "ee29dff880a0ce829f7dc5a3dde3677e24c14068a35e099042ef1947befdc855", "skins": "de709dd11c873d992c836dad8af90d9cc1ced3ddf8f97026ce9b66ece3b307fb" },
     "thread": { "bake": "7bdfe11", "form": "round", "expose": 0, "open": "154,900 triangles where the check asks for fewer, and the light on the rings of the stands still jumps; no line shows in the pictures", "zip": "d5071474382aeeb242376e3939d015f43dcdd537be65fb71b3d6f153980cb595", "skins": "5145ce25ff34e23ac6a8de7bbde2c92d46fa9aab2b28ff3f4bf5913dd1525edc" },
-    "voice": { "bake": "8fb80bb", "form": "clock", "expose": 0, "zip": "ee96e811a28f6f2c0788c2b51db5782684b3399bff0b8ba82b951a72a1b12104", "skins": "b25f0c3d1ce7d826796e32770579eb67041f78c0b2f57ea98d6a7c027df85404" }
+    "voice": { "bake": "8fb80bb", "form": "cells", "expose": 0, "zip": "641ac243bc0122e793e103833d55cf9955c26cb46283b1509f5701f635043c88", "skins": "b25f0c3d1ce7d826796e32770579eb67041f78c0b2f57ea98d6a7c027df85404" }
   },
   "works": [
     { "from": "metal-works-1", "zip": "brass.zip", "sha256": "64daeeb7d68b1aa086e7b005c2fede0dbf6778880944568ff7ab753495dca126" },

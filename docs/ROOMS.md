@@ -13,7 +13,7 @@ The shaft of the Fire, House, Voice, Sky and Lamp, and the flights of the Sky an
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
 |---|---|---|---|---|---|
 | bidri | `bidri-abd9947-lists.zip` | `01973901ae20` | 2026-12-27 16:25 | 12 |  |
-| body | `body-18a7c43-eased.zip` | `c0281f4f7cd0` | 2026-12-27 13:11 | 58 |  |
+| body | `body-07405f1-cells.zip` | `f52ecf4d05bf` | 2026-12-27 16:55 | 60 |  |
 | body-up-east | `body-up-east-50ac3cb.zip` | `cf441e3975c5` | 2026-12-27 15:57 |  |  |
 | body-up-west | `body-up-west-50ac3cb.zip` | `983cb65ab279` | 2026-12-27 15:57 |  |  |
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
@@ -43,14 +43,14 @@ The shaft of the Fire, House, Voice, Sky and Lamp, and the flights of the Sky an
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
 | outside | `outside-2-lip.zip` | `2fec19552d89` | 2026-12-27 13:54 |  |  |
 | round | `round-d16d741.zip` | `7a4599152813` | 2026-12-26 23:18 | 9 |  |
-| shaft-body | `shaft-body-458734c-2.zip` | `5fbfef4cd7ba` | 2026-12-27 15:54 |  |  |
-| shaft-field | `shaft-field-458734c-2.zip` | `2538da8b0205` | 2026-12-27 16:54 |  |  |
-| shaft-market | `shaft-market-458734c-2.zip` | `b4d8c71a0e5b` | 2026-12-27 14:45 |  |  |
+| shaft-body | `shaft-body-458734c-3.zip` | `0ba0de6b755f` | 2026-12-27 16:58 |  |  |
+| shaft-field | `shaft-field-458734c-3.zip` | `593da0c4226f` | 2026-12-27 16:57 |  |  |
+| shaft-market | `shaft-market-458734c-3.zip` | `2a03bc9e14ef` | 2026-12-27 16:57 |  |  |
 | shaft-mouth | `shaft-mouth-dd117a6-3.zip` | `5cc84aa32b8a` | 2026-12-27 14:45 |  |  |
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
 | sky | `sky-bdaf7cb.zip` | `ee29dff880a0` | 2026-12-27 09:41 | 31 |  |
 | thread | `thread-7bdfe11-round-check-open.zip` | `d5071474382a` | 2026-12-27 00:16 | 15 |  |
-| voice | `voice-8fb80bb-clock.zip` | `ee96e811a28f` | 2026-12-27 15:36 | 48 |  |
+| voice | `voice-8fb80bb-cells.zip` | `641ac243bc01` | 2026-12-27 16:55 | 48 |  |
 | voice-up-east | `voice-up-east-50ac3cb.zip` | `679572c3bbbe` | 2026-12-27 15:58 |  |  |
 | voice-up-west | `voice-up-west-50ac3cb.zip` | `d3ddd214372d` | 2026-12-27 15:58 |  |  |
 <!-- end of the table -->
