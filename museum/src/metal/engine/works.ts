@@ -150,7 +150,7 @@ export class Works {
   }
   /** `share`: how large the picture is beside the one on the screen. */
   private step(q: Placed, d: number, share: number): Lod {
-    const T = REACH[this.e.tier], px = this.pixel(q, d) * (this.e.tier === 'low' ? 1.1 : 1)
+    const px = this.pixel(q, d) * (this.e.tier === 'low' ? 1.1 : 1)
     return stepOf(q.fine, px / share, d - q.radius * TALLEST <= this.reaches(q))
   }
   /** From how near a work may have its finest file, in metres. */
