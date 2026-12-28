@@ -230,6 +230,8 @@
   { "room": "hold-engine", "name": "from-steam", "x": 5.105, "z": -58.538, "y": 0, "yaw": 235.63, "pitch": -2, "fov": 80 },
   { "room": "hold-hand", "name": "from-steam", "x": 21.541, "z": -50.777, "y": 0, "yaw": 91.61, "pitch": -2, "fov": 80 },
   { "room": "hold-hand", "name": "from-east", "x": 31.144, "z": -47.641, "y": 0, "yaw": 298.92, "pitch": -2, "fov": 80 },
+  { "room": "hold-out", "name": "thread", "x": -12.6, "z": -42.2, "y": 0, "yaw": 20.73, "pitch": 9.26, "fov": 84 },
+  { "room": "hold-out", "name": "bridge-middle", "x": 0.7, "z": -38, "y": 0, "yaw": 355.71, "pitch": 0.86, "fov": 84 },
   { "room": "hold-out", "name": "bridge", "x": 0, "z": -34, "y": 0, "yaw": 0, "pitch": -4, "fov": 96 },
   { "room": "hold-quiet", "name": "from-water", "x": -25.326, "z": -52.919, "y": 0, "yaw": 231.45, "pitch": -2, "fov": 80 },
   { "room": "hold-quiet", "name": "from-west", "x": -31.279, "z": -47.829, "y": 0, "yaw": 47.75, "pitch": -2, "fov": 80 },
