@@ -16,7 +16,7 @@ const [base = 'http://localhost:3000', out = 'out', tier = 'high', which = ''] =
 const only = which && which !== 'all' ? which.split(',') : null, HOME = 'public/brand/landing', asked = (s) => (only ? only.includes(s.name) : which === 'all' || (!s.again && !fs.existsSync(path.join(HOME, `${s.name}.webp`))))
 const listed = () => fs.writeFileSync('app/landing/captured.json', `${JSON.stringify({ note: 'Written by scripts/look/home.mjs: the pictures in public/brand/landing/.', files: fs.readdirSync(HOME).filter((f) => /\.(webp|webm|mp4)$/.test(f)).sort() }, null, 1)}\n`)
 if (process.argv[2] === 'list') {
-  listed(); const { FEATURE_GROUPS, ROOM_GROUPS } = await import('../../app/landing/cards.ts'), left = [...ROOM_GROUPS.flat().map((r) => r.room), ...FEATURE_GROUPS.flat().filter((f) => !f.hours).map((f) => f.image), 'hero-gold', 'hero-gold-tall', 'f-walk'].filter((n) => !fs.existsSync(path.join(HOME, `${n}.webp`)))
+  listed(); const { FEATURE_GROUPS, ROOM_GROUPS } = await import('../../app/landing/cards.ts'), left = [...ROOM_GROUPS.flat().map((r) => r.room), ...FEATURE_GROUPS.flat().map((f) => f.image), 'hero-gold', 'hero-gold-tall', 'f-walk'].filter((n) => !fs.existsSync(path.join(HOME, `${n}.webp`)))
   if (left.length) console.error(`no picture yet: ${left.join(', ')}`); process.exit(left.length ? 1 : 0)
 }
 /** Nothing of the page but the museum itself, and the thing `over` it if one is named; the little map is drawn on a canvas too and goes with the rest. */
@@ -73,7 +73,7 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
     await p.waitForFunction(() => ['entered', 'film', 'walk', 'inspect'].includes(window.__museum?.store.getState().phase), { timeout: 420000, polling: 500 })
     // a work that may be seen in the room only stays out of every picture that is shown elsewhere; and a slow machine takes longer, never coarser
     await p.evaluate(() => { const e = window.__museum.engine; e.works.forShow = true }); await size(p, SLOW ? 0.2 : 1)
-    let to = s; const stand = () => p.evaluate((at, lens, gong) => { const e = window.__museum.engine; e.teleport(...at); e.fov = lens; if (gong) e.gong.set(gong) }, to.at, to.lens, to.gong)
+    let to = s; const stand = () => p.evaluate((at, lens, gong) => { const e = window.__museum.engine; e.teleport(...at); e.fov = lens; if (gong === 'crown') Object.assign(e.gong, { at: e.gong.stops.length, to: e.gong.stops.length, y: e.gong.dock, v: 0, dy: 0, gate: 0, state: 'open' }) /* the gong closes the Crown's floor, as for whoever came up with it */; else if (gong) e.gong.set(gong) }, to.at, to.lens, to.gong)
     if (!s.panel) { await stand(); await alone(p) }
     if (s.act === 'stop') { await p.waitForSelector('.ui-tour__play', { timeout: SLOW ? 240000 : 30000 }); await p.click('.ui-tour__play') } // the guide waits until all is there, or it would have looked elsewhere by then
     await wait(1500); const rest = s.act === 'film' || (await whole(p)); if (s.act !== 'film') await wait(12000) // what the program says on arrival has gone by then

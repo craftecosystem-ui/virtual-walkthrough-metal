@@ -18,7 +18,6 @@ import { PIECES } from '../../src/metal/world/collection'
 import { EVERY_STATION, gongOf, layoutOf, PLAN, SLOT_BY_ID, WHOLE } from '../../src/metal/world/plan'
 import index from '../../public/rooms/index.json'
 import { NEAREST } from '../../src/metal/closer/scale'
-import { HOURS_OPEN } from '../../src/metal/sky/sun'
 
 const cards = FEATURE_GROUPS.flat(), rooms = ROOM_GROUPS.flat(), taken = [...SHOTS, ...PANELS].map((s: { name: string }) => s.name), all = new Set(Object.keys(NAMES))
 const PACKED = { copper: { covers: ['copper'] }, bronze: { covers: ['bronze'], waits: true }, lamp: { covers: ['lamp-hall-south', 'lamp-west'] }, crown: { covers: ['crown'] }, outside: { covers: ['chain'] } }
@@ -67,8 +66,7 @@ test('the list of pictures says what lies there, and what is missing will be tak
   assert.deepEqual(taken.filter((n) => !asks.includes(n)), []); assert.equal(new Set(taken).size, taken.length)
 })
 test('every card of the home page has its picture, and so have the first picture and those beside the text', () => {
-  // the night's card is on the page only while the museum has hours of the day
-  const asks = [...rooms.map((r) => r.room), ...cards.filter((f) => !f.hours || HOURS_OPEN).map((f) => f.image), 'hero-gold', 'hero-gold-tall', 'f-walk', 'f-languages']
+  const asks = [...rooms.map((r) => r.room), ...cards.map((f) => f.image), 'hero-gold', 'hero-gold-tall', 'f-walk', 'f-languages']
   const size = (n: string) => { try { return fs.statSync(`public/brand/landing/${n}.webp`).size } catch { return 0 } }
   assert.deepEqual(asks.filter((n) => size(n) < 8000 || !captured.files.includes(`${n}.webp`)), [], 'cards without a picture: take them with scripts/look/home.mjs')
 })
