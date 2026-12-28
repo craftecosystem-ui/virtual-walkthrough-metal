@@ -31,7 +31,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | hold-bridge | `hold-bridge-bbae72c-forks.zip` | `4e5344b6905b` | 2026-12-28 04:05 |  |  |
 | hold-east | `hold-east-4a9dd8d.zip` | `cf3c7661c343` | 2026-12-28 02:13 |  |  |
 | hold-engine | `hold-engine-2a8a625-1.zip` | `ae534e02bbfb` | 2026-12-28 06:26 |  |  |
-| hold-hand | `hold-hand-5cbf358-held2.zip` | `91277781064d` | 2026-12-28 02:09 |  |  |
+| hold-hand | `hold-hand-5cbf358-1.zip` | `d2e036618dfc` | 2026-12-28 06:27 |  |  |
 | hold-out | `hold-out-ec9c7fb-check-open.zip` | `391490285049` | 2026-12-28 02:05 |  |  |
 | hold-quiet | `hold-quiet-af1c0b7-1.zip` | `e6c8abf5f67f` | 2026-12-28 06:28 |  |  |
 | hold-steam | `hold-steam-24cdd7c-held.zip` | `231434bfba3c` | 2026-12-28 02:59 |  |  |
