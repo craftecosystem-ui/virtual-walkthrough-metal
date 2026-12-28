@@ -25,9 +25,9 @@ console.log(`${LAYOUT.rooms.length} rooms of the plan, ${rough.length} without a
 for (const id of rough) console.log(`::error::${id}: no packed room covers it, a visitor would see rough building`); for (const [a, b] of open) console.log(`::error::the shaft has no storey from ${a.toFixed(2)} to ${b.toFixed(2)} m, a visitor would see rough building`)
 // what the page counts, and what has a file and a stand
 const files = (JSON.parse(fs.readFileSync(process.argv[3] ?? 'scripts/deploy/works.json', 'utf8')) as { files: Record<string, string> }).files, bare = new Set(Object.values(rooms).flatMap((r) => bareStands(r.stands, r.covers ?? [])))
-const named = worksIn(PIECES.filter((p) => known.has(p.slot) && !bare.has(p.slot)), openRooms(rooms, new Set(Object.keys(NAMES)))), there = PIECES.filter((p) => files[`${p.model.replace(/^\/pieces\//, '')}.glb`]), has = new Set(there.map((p) => p.id)), counted = new Set(named.map((p) => p.id))
-const over = named.filter((p) => !has.has(p.id)), under = there.filter((p) => !counted.has(p.id))
+const named = worksIn(PIECES.filter((p) => known.has(p.slot) && !bare.has(p.slot)), openRooms(rooms, new Set(Object.keys(NAMES)))), there = PIECES.filter((p) => files[`${p.model.replace(/^\/pieces\//, '')}.glb`]), has = new Set(there.map((p) => p.id)), inPage = new Set(named.map((p) => p.id))
+const over = named.filter((p) => !has.has(p.id)), under = there.filter((p) => !inPage.has(p.id))
 const sum = counted(named)
-console.log(`the home page names ${sum.works} works and ${sum.nature} natural pieces, ${named.length} on show; ${there.length} have a file; hidden: ${PIECES.filter((p) => !counted.has(p.id)).map((p) => `${p.id} (${p.slot})`).join(', ') || 'none'}`)
+console.log(`the home page names ${sum.works} works and ${sum.nature} natural pieces, ${named.length} on show; ${there.length} have a file; hidden: ${PIECES.filter((p) => !inPage.has(p.id)).map((p) => `${p.id} (${p.slot})`).join(', ') || 'none'}`)
 for (const p of over) console.log(`::error::${p.id} on ${p.slot}: the pages count it, but it has no file and nobody can see it`); for (const p of under) console.log(`::error::${p.id} on ${p.slot}: it has a file, but no page counts it`)
 if (lost.length || rough.length || open.length || over.length || under.length) process.exitCode = 1
