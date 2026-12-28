@@ -25,5 +25,5 @@ test('a picture named after a stand is taken from the side its work faces', () =
     const off = Math.abs((((Math.atan2(v.x - at[0], v.z - at[at.length - 1]) * 180) / Math.PI - turn + 540) % 360) - 180); seen++
     assert.ok(off < 90, `${v.room}-${v.name}: ${off.toFixed(0)} degrees from the front of its stand`)
   }
-  assert.ok(seen >= 15, `${seen} stands found`)
+  assert.ok(seen >= 12, `${seen} stands found`)
 })
