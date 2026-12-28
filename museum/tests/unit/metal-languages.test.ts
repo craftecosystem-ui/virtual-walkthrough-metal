@@ -29,7 +29,7 @@ test('a language comes in whole or not at all', async () => {
   const broken = structuredClone(own); delete broken.text['lang.follows']; broken.text['land.works'] = 'ж'; broken.rooms.copper.about = all.rooms.copper.about; broken.text.other = 'ж'
   const said = lacks(broken).join('\n'); for (const s of ['lang.follows: missing', 'land.works: the blanks are none, not {n}', 'copper / about: still English', 'other: unknown']) assert.ok(said.includes(s), s)
   // The sign at the path of the sun waits for somebody who writes these two languages; until then it is shown in English there.
-  const waits: Partial<Record<keyof typeof MORE, string[]>> = { mni: ['ours.path: missing'], sat: ['ours.path: missing'] }
+  const waits: Partial<Record<keyof typeof MORE, string[]>> = { mni: ['text / ours.path: missing'], sat: ['text / ours.path: missing'] }
   for (const l of Object.keys(MORE) as (keyof typeof MORE)[]) assert.deepEqual(lacks((await MORE[l]!()) as never), waits[l] ?? [], l)
 })
 test('a language without labels shows those of the works in English and says so in its own words', async () => {
