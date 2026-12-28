@@ -66,6 +66,6 @@ test('a piece that names no skin of its room stops the packing', () => {
 
 test('several works on an open stand each tell their own place', () => {
   const size: [number, number, number] = [0.1, 0.1, 0.1], works = (b?: object) => [{ id: 'a', title: 'A', slot: 's', size, own: { centre: [-0.5, 0] as [number, number] } }, { id: 'b', title: 'B', slot: 's', size, ...(b && { own: b }) }]
-  const of = (b?: object) => faultsOf('.', { stands: { s: { top: 0.8 } } }, false, works(b)).join()
+  const of = (b?: object) => faultsOf('.', { id: 's', stands: { s: { top: 0.8 } } }, false, works(b)).join()
   assert.equal(of({ centre: [1.05, 0] }), ''); assert.match(of(), /not each tells its own place/); assert.match(of({ shift: [0.2, 0, 0] }), /not each tells its own place/); assert.match(of({ centre: [2, 0] }), /three numbers each/)
 })

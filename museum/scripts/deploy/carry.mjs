@@ -44,7 +44,7 @@ export const sameRooms = (a, b, ids) => (codePrint(a) !== codePrint(b) ? [] : id
 
 const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 /** A packing may run beside another one under a branch of its own; what was packed on this branch counts there too. */
-export const HOME = ['site/pack-6', 'site/pack-5', 'site/pack-4', 'site/pack-3', 'site/pack-2', 'site/take-over']
+export const HOME = ['site/hold-light', 'site/pack-6', 'site/pack-5', 'site/pack-4', 'site/pack-3', 'site/pack-2', 'site/take-over']
 async function carried(ids) {
   const { GITHUB_REPOSITORY: repo, GITHUB_REF_NAME: branch, GITHUB_TOKEN: token, GITHUB_RUN_ID: own } = process.env, headers = { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' }
   const ask = async (at) => { const r = await fetch(`https://api.github.com/repos/${repo}${at}`, { headers }); if (!r.ok) throw new Error(`${at.split('?')[0]}: ${r.status}`); return r }, get = async (at) => (await ask(at)).json()
