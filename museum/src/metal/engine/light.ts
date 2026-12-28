@@ -63,6 +63,8 @@ export class Picture {
   /** Fine enough for where one will be in a moment, going on like this. Between that and `want` lies what the corners of the screen and a turn of the head may ask for. */
   soon = 0
   gate = 99
+  /** Its room is seen only from the gong, and the cover is still down: what the middle of the screen needs is enough, and the reserve for its corners comes once the cover has lifted. */
+  brief = false
   /** The size that its room asks for at its own door, where the room was first shown from further off with a smaller one. */
   door = 99
   /** How large it has to be, told once its own size is known. */
@@ -90,6 +92,8 @@ export class Picture {
   fits(k: number) { return ((this.w >> k) % 4 === 0 && (this.h >> k) % 4 === 0) || k === 0 }
   /** The size to ask for instead of `k`: of the files the next finer one, and beyond the smallest file any smaller size made from it, down to 64 points. */
   aim(k: number) { if (this.files) { const last = Math.max(...this.steps); if (k <= last) return this.steps.find((s) => s <= k) ?? 0; let l = Math.min(k, Math.floor(Math.log2(Math.min(this.w, this.h) / 64))); while (l > last && !this.fits(l)) l--; return Math.max(last, l) } let l = Math.max(0, Math.min(k, this.levels.length - 1)); while (l > 0 && !this.fits(l)) l--; return l }
+  /** What it waits for under the cover on the gong. */
+  get first() { return this.aim(Math.max(this.want, this.plain)) }
   get short() { return this.top > 90 || this.top > this.aim(this.gate) }
   /** Its place in the queue, the smallest first: what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
   get rank() { return (this.urgent && this.short ? 0 : this.behind ? 1e7 : this.nearly ? 2e7 : 3e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
@@ -97,7 +101,7 @@ export class Picture {
   get nearly() { return this.aim(Math.max(this.want, this.soon)) < this.top }
   get behind() { return !this.known || this.aim(Math.max(this.want, this.plain)) < this.top }
   /** The size to fetch now. The first is the smallest file at least, for a smaller one would only have to be fetched again. */
-  get now() { if (this.top > 90) return Math.min(this.aim(this.gate), Math.max(this.files ? Math.max(...this.steps) : 0, this.aim(this.want))); return this.aim(this.behind ? Math.max(this.want, this.plain) : this.nearly ? Math.max(this.want, this.soon) : this.want) }
+  get now() { if (this.top > 90) return Math.min(this.aim(this.gate), Math.max(this.files ? Math.max(...this.steps) : 0, this.brief ? this.first : this.aim(this.want))); return this.aim(this.behind ? Math.max(this.want, this.plain) : this.nearly ? Math.max(this.want, this.soon) : this.want) }
   get lacks() { return !this.known || this.aim(this.want) < this.top }
   get cut() { return this.mask.value !== WHOLE }
   get bytes() { const top = this.cut ? 0 : this.top; return top > 90 ? 0 : (4 / 3) * (this.w >> top) * (this.h >> top) * (this.kind === 'cap' ? 6 : 1) }
@@ -188,7 +192,7 @@ export class Pictures {
     if (this.quick && this.helpers) most = Math.max(most, this.helpers.most + 2)
     if (this.busy >= most) return
     const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
-    for (const p of list) { if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.behind ? most : most / 2)) return; void this.bring(p) }
+    for (const p of list) { if (p.brief && !p.short && !p.behind) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.behind ? most : most / 2)) return; void this.bring(p) }
   }
   trim(most: number) {
     if (this.less > 1 || this.weight <= most) return; const now = performance.now(); let best: Picture | null = null, to = 0, gain = 0

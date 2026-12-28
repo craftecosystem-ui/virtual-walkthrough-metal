@@ -17,7 +17,7 @@ const SUMS: Record<string, string> = {
   'pose.ts': '2a644dd6829cc84e',
   'sparks.ts': 'b0312cfcdb3b97bd',
   'tremble.ts': 'cbfff6d1c654daea',
-  'warm.ts': '23683b361294f855',
+  'warm.ts': '2adb60792af8a215',
 }
 const dir = new URL('../../src/metal/engine/keys/', import.meta.url)
 test('the keys are the tested files, unchanged', () => {

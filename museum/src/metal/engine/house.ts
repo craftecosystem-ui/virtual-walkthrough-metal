@@ -95,6 +95,8 @@ function painted(colour: (d: V3, rough: number) => V3, size = 32) {
 }
 const mix = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
 const LIGHT_GATE = 1
+/** Seen from further off than this under the cover, a room begins with a mirror picture of half the size, metres. */
+const MIRRORED = 12
 const indoors = (d: V3, r: number): V3 => { const up = Math.min(1, Math.max(0, (d[1] * 0.5 + 0.5 - 0.1) / 0.8)), c = mix([0.1, 0.075, 0.055], [0.3, 0.24, 0.19], up * up * (3 - 2 * up)), row = Math.exp(-(((d[1] - 0.28) / (0.05 + r * 0.5)) ** 2)) * (0.5 + 0.5 * Math.cos(Math.atan2(d[0], -d[2]) * 7)) ** (24 + (1 - 24) * r) * (1 - 0.65 * r); return [c[0] + 3.2 * row, c[1] + 2.1 * row, c[2] + 1.1 * row] }
 const outdoors = (d: V3, r: number): V3 => { const w = 0.5 + 0.5 * (-d[0] / Math.max(1e-3, Math.hypot(d[0], d[2]))), low = mix([0.155, 0.125, 0.21], [1.05, 0.44, 0.17], w ** 3), k = Math.min(1, Math.max(0, d[1] / 0.5 + r * 0.3)), sky = mix(low, [0.03, 0.045, 0.11], k), down = mix([0.03, 0.036, 0.075], [0.3, 0.17, 0.12], w * w); return d[1] > 0 ? sky : mix(sky, down, Math.min(1, -d[1] * 4 + (1 - r) * 0.2)) }
 
@@ -417,10 +419,10 @@ export class House {
   }
 
   private awaited: ReadonlyMap<string, ReadonlySet<string>> = new Map()
-  /** A room that others stand in for takes their place only with its pictures. Meanwhile other rooms may come. Who goes down into it ends the waiting. */
+  /** A room that others stand in for takes their place only with its pictures. Meanwhile other rooms may come, and under the cover, where rooms come side by side, it waits for none of them. Who goes down into it ends the waiting. */
   private async whole(s: Suite) {
     const patience = new Patience(), here = (p: Picture) => usable(p) || without.has(p.url), waits = () => !this.dead && !under(s.info.above, this.e.camera.position.y) && !s.pictures.every(here) && !patience.ended(true, s.id, s.pictures.filter(here).length, lastByte(), performance.now()); if (!this.awaited.has(s.id) || !waits()) return
-    this.count--; try { do { while (waits()) await new Promise((r) => setTimeout(r, 100)); while (this.count && !this.dead) await new Promise((r) => setTimeout(r, 25)) } while (waits()) } finally { this.count++ }
+    this.count--; try { do { while (waits()) await new Promise((r) => setTimeout(r, 100)); while (this.count && !this.dead && !this.e.hidden) await new Promise((r) => setTimeout(r, 25)) } while (waits()) } finally { this.count++ }
   }
   /** The next turn of a piece of work: with the next picture of the screen, or at once while nothing is seen. */
   private turn() { return this.e.hidden ? rest() : picture() }
@@ -517,19 +519,20 @@ export class House {
   aim() {
     this.pace(); const { spare, lead } = this.need; this.pictures.walks = lead > 0.3
     { const at = get().zone, all = this.e.hidden; for (const s of this.suites) for (const p of s.pictures) p.urgent = false; for (const s of this.suites) if (s.state === 'coming' && (s.places.some((p) => p.zones.has(at)) || (all && this.needed(s, at, this.e.sight, at === 'gong')))) for (const p of s.pictures) p.urgent = true }
+    { const brief = (s: Suite) => (s.state === 'coming' || s.state === 'here') && this.fromGong(s); for (const s of this.suites) for (const p of s.pictures) p.brief = brief(s); for (const s of this.suites) if (s.state !== 'away' && !brief(s)) for (const p of s.pictures) p.brief = false }
     const c = this.e.camera, H = this.e.post.scene.height || 720, k = (2 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / H, eye = new THREE.Vector3(), here = get().zone
     for (const s of this.suites) {
-      if (!s.pictures.length) continue; /** It is waited for under the cover and seen only from the gong: as fine as it is seen from there is enough, and what its door asks for follows. */ const brief = s.state === 'coming' && this.fromGong(s), later = here === 'gong' && !this.e.hidden && s.state === 'here', early = s.state === 'coming' && !!s.info.door && !brief, step = (d: number, m: number) => sizeAt(d * k, m, -0.2); const inside = s.places.some((p) => p.zones.has(here)); let least = 1e9; /** What nobody sees yet comes after everything in sight. */ const seen = s.places.some((p) => p.root.visible || !!p.hid) ? 0 : HIDDEN
+      if (!s.pictures.length) continue; /** It is waited for under the cover and seen only from the gong: as fine as it is seen from there is enough, and what its door asks for follows. */ const brief = this.fromGong(s), later = here === 'gong' && !this.e.hidden && s.state === 'here', early = s.state === 'coming' && !!s.info.door && !brief, step = (d: number, m: number) => sizeAt(d * k, m, -0.2); const inside = s.places.some((p) => p.zones.has(here)); let least = 1e9; /** What nobody sees yet comes after everything in sight. */ const seen = s.places.some((p) => p.root.visible || !!p.hid) ? 0 : HIDDEN
       for (const q of s.points) {
         let best = 1e9, open = false; for (const p of s.places) { open ||= p.root.visible || !!p.hid || s.state !== 'here'; eye.copy(c.position).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); for (let i = 0; i < q.at.length; i += 3) { const d = (q.at[i] - eye.x) ** 2 + (q.at[i + 1] - eye.y) ** 2 + (q.at[i + 2] - eye.z) ** 2; if (d < best) best = d } }
         const d = Math.max(open ? 0.3 : UNSEEN, Math.sqrt(best) - s.grain * 0.56 - lead), px = d * k; least = Math.min(least, d); /** Without the reserve for the way ahead: with it everything within some steps would count as equally near. */ const bare = Math.max(open ? 0.3 : UNSEEN, Math.sqrt(best) - s.grain * 0.56), far = seen + Math.sqrt(best)
         for (const p of q.colour) { if (brief) p.gate = 99; if (brief && s.info.door && q.door < 1e8) p.door = Math.min(p.door, step(q.door, Math.min(q.metres[0] / p.w, q.metres[1] / p.h)) + smaller(this.e.tier, p.files !== null)); if (early && q.door < 1e8) { const g = step(q.door, Math.min(q.metres[0] / p.w, q.metres[1] / p.h)) + smaller(this.e.tier, p.files !== null); p.gate = p.gateRound === this.round ? Math.min(p.gate, g) : g; p.gateRound = this.round } const w = best > 1e8 ? 99 : p.known ? Math.min(p.files && s.broad?.has(p) ? Math.max(...p.steps) : 99, sizeAt(px, Math.max(q.metres[0] / p.w, q.metres[1] / p.h), spare) + smaller(this.e.tier, p.files !== null), later ? p.door : 99) : 5, first = best > 1e8 || !p.known ? 0 : sizeAt(bare * k, Math.max(q.metres[0] / p.w, q.metres[1] / p.h)) + smaller(this.e.tier, p.files !== null); p.plain = p.round === this.round ? Math.min(p.plain, first) : first; const next = best > 1e8 || !p.known ? 0 : sizeAt(px, Math.max(q.metres[0] / p.w, q.metres[1] / p.h)) + smaller(this.e.tier, p.files !== null); p.soon = p.round === this.round ? Math.min(p.soon, next) : next; p.near = p.round === this.round ? Math.min(p.near, far) : far; p.want = p.round === this.round ? Math.min(p.want, w) : w; p.round = this.round }
       }
-      const fit = (w: number) => Math.max(0, Math.floor(Math.log2((least * k) / (s.lightMetres / w)) + 0.4)); if (s.light) { s.light.near = seen + least * 0.5; s.light.want = least > 1e4 ? 99 : s.light.known ? Math.min(fit(s.light.w), later ? s.light.door : 99) : 2; s.light.fit = brief ? fit : null; if (brief) { s.light.gate = s.light.known ? fit(s.light.w) : LIGHT_GATE; s.light.door = LIGHT_GATE } }
+      const fit = (w: number) => Math.max(0, Math.floor(Math.log2((least * k) / (s.lightMetres / w)) + 0.4)); if (s.light) { s.light.near = seen + least * 0.5; s.light.want = least > 1e4 ? 99 : s.light.known ? Math.min(fit(s.light.w), later ? s.light.door : 99) : 2; s.light.fit = brief ? fit : null; if (brief) { /* light is soft: one size less than the eye could tell in a picture, and never finer than at a door */ const first = (w: number) => Math.max(LIGHT_GATE, fit(w) + 1); s.light.fit = first; s.light.gate = s.light.known ? first(s.light.w) : LIGHT_GATE; s.light.want = s.light.known ? s.light.gate : 2; s.light.door = LIGHT_GATE } }
       const ask = (p: Picture, near: number, want: number) => { const more = p.round === this.round; p.near = more ? Math.min(p.near, near) : near; p.want = more ? Math.min(p.want, want) : want; p.round = this.round } // the rings have the sky and the panorama of the open air: who wants more gets it
-      if (s.sky) ask(s.sky, 9e5, s.state === 'coming' ? 2 : s.places.some((p) => p.root.visible || p.hid) ? (s.of ? 1 : 0) : 99)
-      for (const p of s.places[0].cubes) ask(p, seen + least * 0.5, least > 1e4 ? 99 : inside || early ? 0 : 1)
-      if (brief) for (const p of s.places[0].cubes) p.gate = 1
+      if (s.sky) ask(s.sky, 9e5, s.state === 'coming' ? 2 : brief ? 1 : s.places.some((p) => p.root.visible || p.hid) ? (s.of ? 1 : 0) : 99)
+      for (const p of s.places[0].cubes) ask(p, seen + least * 0.5, least > 1e4 ? 99 : inside || early ? 0 : brief && least > MIRRORED ? 2 : 1)
+      if (brief) for (const p of s.places[0].cubes) p.gate = p.want
       if (early) { if (s.light) { s.light.part = this.partFor(s); s.light.gate = LIGHT_GATE; s.light.want = Math.min(s.light.want, LIGHT_GATE) } for (const p of s.places[0].cubes) p.gate = 0 }
     }
     this.round++
@@ -570,7 +573,9 @@ export class House {
     let held = (this.now = this.held); this.full = held > most * SPARING; if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
     if (this.full) this.pictures.trim(Math.max(0, most * SPARING - (held - this.pictures.weight)))
     const wait = later(this.suites, (s) => s.places.flatMap((p) => p.covers), (s) => Math.min(...s.places.map((p) => this.away(s, p))), (s) => s.places.some((p) => this.seen(s, p, sees, sight)))
-    const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > (s.gave ? 60000 : 15000) && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) + this.aside(s) })).filter((x) => x.k < 1030).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited), needs = (s: Suite) => s.places.some((p) => p.zones.has(here) && this.seen(s, p, sees, sight)) || this.needed(s, here, sight, here === 'gong')
+    const needs = (s: Suite) => s.places.some((p) => p.zones.has(here) && this.seen(s, p, sees, sight)) || this.needed(s, here, sight, here === 'gong')
+    // under the cover no room out of sight begins: it would only make the wait longer
+    const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > (s.gave ? 60000 : 15000) && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) + this.aside(s) })).filter((x) => x.k < 1030 && (!this.e.hidden || needs(x.s) || x.s.places.some((p) => this.seen(x.s, p, sees, sight)))).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited)
     // whoever stands in the dark does not wait until another room is done: the one around him begins beside it
     // and of several rooms in sight, as on the gong, some come side by side
     if (this.count && this.e.hidden && next && needs(next.s)) { const own = this.suites.filter((s) => s.state === 'coming' && needs(s)).length; if (own < (this.small ? 2 : 3) && this.count <= own + 1) { void this.bring(next.s); return } }
