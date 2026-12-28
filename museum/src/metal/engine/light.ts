@@ -85,6 +85,8 @@ export class Picture {
   urgent = false
   /** The visitor walks into its room within a few steps, and the room is not here yet. */
   ahead = false
+  /** Metres the visitor walks on before a finer size is here. */
+  way = 0
   /** The file of the hour it shows; `base` is the evening's, by which it is known. */
   url: string
   readonly base: string
@@ -113,8 +115,8 @@ export class Picture {
   get finishing() { return this.close && this.top <= 90 && this.lacks }
   /** Too coarse for the eye and right beside the visitor, who sees it. */
   get beside() { return this.shown && this.near < BESIDE && this.want < 90 && this.behind }
-  /** Two sizes too coarse or more at the visitor's feet: plainly blurred. Nothing goes before it, not even the room ahead. */
-  get blurred() { return this.beside && this.aim(Math.max(this.want, this.plain)) <= this.top - 2 }
+  /** Two sizes too coarse or more at the visitor's feet, or for where they stand within the next steps: plainly blurred. Nothing goes before it, not even the room ahead. */
+  get blurred() { return this.shown && this.near < BESIDE + this.way && this.want < 90 && this.known && this.aim(Math.max(this.want, this.soon)) <= this.top - 2 }
   /** Its place in the queue, the smallest first: what is plainly blurred at the visitor's feet, then the first pictures of the room ahead, then what is too coarse right beside the visitor, then what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
   get rank() { return (this.blurred ? -3e7 : this.ahead && this.short ? -2e7 : this.beside ? -1e7 : this.finishing ? -5e6 : this.urgent && this.short ? 0 : this.behind ? 1e7 : this.nearly ? 2e7 : 3e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
   /** What is asked for next beside the way: only the reserve is left after it. */
