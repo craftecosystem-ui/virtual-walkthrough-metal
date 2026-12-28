@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { hallOf } from '../../src/metal/engine/until'
-import { PLAN, ringDone } from '../../src/metal/world/plan'
+import { openOf, PLAN, ringDone, stopsOf, WHOLE } from '../../src/metal/world/plan'
 
 type Done = typeof ringDone
 const STOREYS = ['fire', 'house', 'market', 'field', 'voice', 'body', 'sky'], marked = (...finished: string[]) => ({ rooms: PLAN.rooms, finished })
@@ -29,7 +29,12 @@ test('the check sees a rule that is wrong', () => {
 
 test('the engine asks this rule for every piece that closes a gate', () => {
   const text = readFileSync(new URL('../../src/metal/engine/house.ts', import.meta.url), 'utf8')
-  assert.match(text, /how\.startsWith\('shut:'\)\) \{ const own = node; p\.shutters\.push\(\{ node, hall: P\.ringDone\(how\.slice\(5\)\) \? hallOf\(how\.slice\(5\), name\) : null/)
+  assert.match(text, /how\.startsWith\('shut:'\)\) \{ const own = node; p\.shutters\.push\(\{ node, hall: hallOf\(how\.slice\(5\), name\)/)
+})
+test('every storey where the gong stops and visitors may enter gives way at both gates, the Lamp too, and no other does', () => {
+  const now = openOf(PLAN), stops = stopsOf(WHOLE).map((s) => s.id).filter((s) => PLAN.rooms.some((r) => r.id === `${s}-hall-north`)); assert.ok(stops.includes('lamp') && stops.length > 6)
+  for (const s of stops) for (const side of ['north', 'south']) assert.equal(hallOf(s, `shutter-${side}`), now(`${s}-hall-${side}`) ? `${s}-hall-${side}` : null, `${s} ${side}`)
+  assert.equal(hallOf('lamp', 'meet-north'), 'lamp-hall-north'); assert.equal(hallOf('market', 'meet-north', openOf({ rooms: PLAN.rooms, finished: ['house'] })), null); assert.equal(hallOf('lamp', 'meet-north', openOf({ rooms: PLAN.rooms })), 'lamp-hall-north')
 })
 test('a gate stays closed until the hall behind it is here, so that nobody sees the sky through it', () => {
   assert.equal(hallOf('market', 'shutter-north'), 'market-hall-north'); assert.equal(hallOf('lamp', 'wall-south'), 'lamp-hall-south'); assert.equal(hallOf('lamp', 'leaf'), null)

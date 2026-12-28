@@ -1,4 +1,4 @@
-import { EYE, SHAFT } from '../world/plan'
+import { EYE, FIRST, SHAFT, type Part } from '../world/plan'
 interface Shown<T> { at: number; lists: readonly (readonly T[])[] }
 /** Whether a piece that stands in for another room is shown: only while that room is not, and then only if the step it belongs to is the one shown. `cell` is null where the steps change as a whole. */
 export const standsIn = <T>(node: T, there: boolean, cell: Shown<T> | null) => !there && (!cell || !!cell.lists[cell.at]?.includes(node))
@@ -45,7 +45,7 @@ export const wallless = (r: { covers: readonly string[]; pit?: number }, y: numb
 /** The same for a whole ride, between the heights of the eye at its two ends. */
 export const opensTo = (r: { covers: readonly string[]; pit?: number }, low: number, high: number) => (r.pit !== undefined ? low < r.pit : r.covers.includes('round') && high > 0 && low < PETALS + EYE)
 
-/** The hall behind a gate, by the storey and the side in the name of the piece that closes it. */
-export const hallOf = (storey: string, piece: string) => { const side = /-(north|south)$/.exec(piece); return side && `${storey}-hall-${side[1]}` }
+/** The hall behind a gate, by the storey and the side in the name of the piece that closes it; none where visitors may not enter. The Lamp is open without being named among the finished rings, so the hall itself is asked: by that list the Lamp's gate stayed shut for good. */
+export const hallOf = (storey: string, piece: string, open: Part = FIRST) => { const side = /-(north|south)$/.exec(piece), hall = side && `${storey}-hall-${side[1]}`; return hall && open(hall) ? hall : null }
 /** Whether a place takes a room from the one that has it. The open air also covers the Lip, whatever the order of the list: the works there belong to the one that covers less, and have its lamps and its reflections. */
 export const belongs = (covers: readonly string[], was: readonly string[]) => covers.length <= was.length
