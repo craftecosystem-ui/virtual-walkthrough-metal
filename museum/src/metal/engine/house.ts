@@ -403,9 +403,9 @@ export class House {
     p.named = cells; p.cells = [...cells.values()]
   }
   private swing(p: Place, dt: number) {
-    const { hour, still } = get(), now = Date.now() / 1000
+    const { still } = get(), now = Date.now() / 1000
     for (const r of p.rings) {
-      const a = r.swing.step(now, dt, hour === 'night', still); if (Math.abs(a - r.at) < 1e-5) continue; r.at = a; const [x, y, z] = r.ring.at
+      const a = r.swing.step(now, dt, still); if (Math.abs(a - r.at) < 1e-5) continue; r.at = a; const [x, y, z] = r.ring.at
       r.way.makeRotationAxis(new THREE.Vector3(...r.ring.axis).normalize(), (a - r.ring.start) * RAD).premultiply(new THREE.Matrix4().makeTranslation(x, y, z)).multiply(new THREE.Matrix4().makeTranslation(-x, -y, -z)); r.back.copy(r.way).invert()
       const world = new THREE.Matrix4().copy(p.root.matrixWorld).multiply(r.way).multiply(new THREE.Matrix4().copy(p.root.matrixWorld).invert()); for (const { node, base } of r.nodes) { node.matrix.copy(world).multiply(base).premultiply(new THREE.Matrix4().copy(node.parent!.matrixWorld).invert()); node.updateMatrixWorld(true) }
     }

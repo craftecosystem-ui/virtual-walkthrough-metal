@@ -16,7 +16,7 @@ The evening is the hour every room was baked in. Another hour is made from it: t
 
 The eight inner bells are the far shapes of the archives in force on 27 December 2026: `copper-6ee3cbb-group`, `bronze-017c8ee-group4`, `brass-aa2724c-group2`, `thread-7bdfe11-calm-check-open`, `iron-2007665-blade`, `bidri-abd9947-lists`, `silver-d561fb5-group`, `gold-2f74940`. The crossings were baked with simpler stand-ins for them. That they stood round the outside too is concluded from its stored light: without them the evening's sky alone is brighter than what is stored on 8.6 % of the core, with them on none of it. The newest script of that bake that is kept does not name them.
 
-- **The seven rings swing.** They throw no shadow in the sun of the day, because a stored shadow would stand still while its ring moves on. In the soft light of the sky they stay. The rings themselves have an even share of the sun on all sides.
+- **The seven rings swing.** They throw no shadow in the sun of the day, because a stored shadow would stand still while its ring moves on. In the soft light of the sky they stay. The rings themselves have an even share of the sun on all sides. They keep the same course at every hour. Until 28 December 2026 they lay down flat at night, which took them out of the Crown's sky and did not fit the light, baked with the rings upright. The plan's one ring of fire behind the dancer is not built: it needs all seven tilted together about the east-west axis, and light baked for that.
 - **The day's sun** stands at 140°, 42° high.
 - **Not beside the Lip:** the furnaces and the steam engine on the decks of The Hold.
 
