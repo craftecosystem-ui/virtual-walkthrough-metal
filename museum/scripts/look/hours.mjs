@@ -27,6 +27,7 @@ if (what === 'draw') {
     if (wet) await p.evaluate((storm) => window.__museum.store.setState({ rain: true, storm }), more !== 'rain')
     for (const v of PLACES.filter((q) => !only || only.split(',').includes(q.name))) {
       await p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
+      { const at = await p.evaluate(() => { const v = window.__museum.engine.visitor.pos; return [v.x, v.y, v.z] }), off = Math.hypot(at[0] - v.x, at[2] - v.z); if (off > 1.5) { wrong++; say(`WRONG ${v.name}: set down ${off.toFixed(1)} m away, at ${at.map((q) => q.toFixed(1)).join(' ')}: is that room open?`) } }
       for (const hour of hours.split(',')) {
         await p.evaluate((h) => window.__museum.engine.setHour(h), hour); await wait(1500)
         if (wet) { const hurry = () => p.evaluate(() => { const e = window.__museum.engine, s = window.__museum.store.getState(); for (let k = 0; k < 6; k++) e.weather.step(60, { rain: s.rain, storm: s.storm, hour: s.hour, eye: e.camera.position, open: true, still: false }); e.weather.hush() }); await hurry(); await wait(3000); await hurry(); if (more === 'flash') await p.evaluate((yaw) => window.__museum.engine.weather.hold((yaw * Math.PI) / 180 + 0.25), v.yaw) }

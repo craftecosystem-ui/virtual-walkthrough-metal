@@ -18,7 +18,7 @@ env:
   NEXT_TELEMETRY_DISABLED: 1
   GH_TOKEN: ${{ github.token }}
   ROOMS_RUN: 52183722529
-  BEFORE: 51d811de8079c5e0eb6125beead896a44daf5392
+  BEFORE: e772ec077f79876407cb9d3a6479abab48f851ac
 
 jobs:
   check:
@@ -91,6 +91,8 @@ jobs:
           node -e 'const f = "public/rooms/index.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); for (const r of Object.values(v.rooms)) delete r.waits; fs.writeFileSync(f, JSON.stringify(v))'
       - name: both museums, with the same rooms
         run: |
+          # the Lip is open only where the plan names it as finished, as rooms.yml does; without that one is set down on the nearest stair
+          for m in now before; do [ -d $m ] || continue; (cd $m/museum && node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "lip"])]; fs.writeFileSync(f, JSON.stringify(v))'); done
           (cd now/museum && npm run build > build.log 2>&1 || { tail -40 build.log; exit 1; })
           (cd now/museum && nohup npm run start -- -p 3000 > start.log 2>&1 &)
           if [ -d before ]; then
