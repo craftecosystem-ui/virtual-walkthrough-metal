@@ -12,3 +12,8 @@ test('two sheets that look the same way are no back, nor is one of another size'
   const small = sheet('small', true); for (let i = 0; i < small.at.length; i += 3) small.at[i] *= 0.5
   assert.deepEqual(backedOf([sheet('twice'), sheet('twice', false, 0), sheet('small'), small]), [])
 })
+test('two sheets in the very same place that look opposite ways are each other\'s back, as the bars of the gong; the corn of the Field, whose backs lie a little behind, stays one too', () => {
+  assert.deepEqual(backedOf([sheet('bars'), sheet('bars', true, 0)]), ['bars'])
+  assert.deepEqual(backedOf([sheet('corn'), sheet('corn', true)]), ['corn'])
+  assert.deepEqual(backedOf([sheet('bars'), sheet('bars', true, 0), sheet('bars', false, 0, 2)]), [])
+})
