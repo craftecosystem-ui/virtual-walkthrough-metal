@@ -81,3 +81,7 @@ test('on a flight the light forms of the storeys next to it are asked for beside
   }
   assert.ok(places === 14, `${places}`); const s = { low: 29, top: 40, light: true }; assert.equal(byTheStairs('treasury', 25, s), 14); assert.equal(byTheStairs('treasury', 35, s), 10); for (const q of [byTheStairs('treasury', 12, s), byTheStairs('round', 35, s), byTheStairs('treasury', 1.6, s), byTheStairs('treasury', 35, { ...s, light: false })]) assert.equal(q, null)
 })
+test('in the doorway from the small room before the hall to a bridge that is not here nobody stands over the open sky', () => {
+  const m = museum(), eye = { x: 0, y: P.EYE, z: -25.5 }, zone = P.zoneIn(0, 1, -25.5) as P.ZoneId, sight = look(eye); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z); m.by('mouth-up-east').state = 'here'
+  assert.ok(P.SIGHT.standing(eye).includes('cross-0')); assert.deepEqual(m.h.awaits(zone, sight), ['crossings']); m.by('crossings').state = 'here'; assert.deepEqual(m.h.awaits(zone, sight), [])
+})
