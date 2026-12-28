@@ -19,3 +19,7 @@ test('a rough surface mirrors the round lamp as much as the whole lamp gives, se
 test('the mirrored lamp and the spread one share the work, in rooms and on works', () => {
   assert.equal(text.match(/disc\((?:vP,r|p,R),rough\*rough\)\*\(1\.-dull\(rough\)\)/g)?.length, 2); assert.equal(text.match(/[^d ]\w*\+?=discSpread\(/g)?.length, 2); assert.match(text, /seen\(a,nl,nv\)\*dull\(r\)/)
 })
+test('the floor shows no burnt white image of the round lamp, and all that stands on it still mirrors the lamp', () => {
+  const m = text.match(/L\+=disc\(vP,r,rough\*rough\)\*\(1\.-dull\(rough\)\)\*\(N\.y>(\.\d+)&&vP\.y<(\.\d+)\?0\.:1\.\);/); assert.ok(m)
+  const share = (up: number, y: number) => (up > Number(m[1]) && y < Number(m[2]) ? 0 : 1); assert.equal(share(1, 0), 0); assert.equal(share(1, 0.007), 0, 'the gold line let into the floor'); assert.equal(share(1, 0.12), 1, 'a step of the stand'); assert.equal(share(0, 0), 1, 'the foot of a wall')
+})

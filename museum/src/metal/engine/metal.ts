@@ -11,7 +11,7 @@ import { EMBERS } from './keys/motion'
 import { TREMBLE } from './keys/tremble'
 import { WAVES_FS, WAVES_VS } from './waves'
 
-/** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. */
+/** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. The floor under it does not mirror it: from the door its image lay on the way in as a burnt white spot. */
 export const DISC = `
 uniform vec4 uTorch;
 float ggx(float a,float nh){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/max(3.14159*d*d,1e-5);}
@@ -366,7 +366,7 @@ ${FOUR}
   /* The lit strips behind the lattices of the shaft are seen from the middle of the panorama, but hardly from the floor below them. The baked light of the floor knows how much of them comes down to it. */
   if(uMix>=0.)L*=mix(1.,clamp(here,.2,1.),smoothstep(.9,.98,N.y)*(1.-rub));
 #endif
-  L*=mix(1.,clamp(here,0.,3.),rub);L+=disc(vP,r,rough*rough)*(1.-dull(rough));L*=mix(1.,open,.35+.65*rub)*low;
+  L*=mix(1.,clamp(here,0.,3.),rub);L+=disc(vP,r,rough*rough)*(1.-dull(rough))*(N.y>.98&&vP.y<.03?0.:1.);L*=mix(1.,open,.35+.65*rub)*low;
 #ifdef FEW
   vec2 lamp=under(vP,N,r,re);L=L*(1.-lamp.x-lamp.y)+LIT_HOLLOW*lamp.x+LIT_POST*lamp.y;
 #endif
