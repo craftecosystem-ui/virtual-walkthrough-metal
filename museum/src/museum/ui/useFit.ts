@@ -15,6 +15,7 @@ export function useFit(box: RefObject<HTMLElement | null>, inner: RefObject<HTML
         k = Math.max(0.3, k * Math.min(0.98, room / h))
         i.style.zoom = String(k)
       }
+      i.style.setProperty('--fit', String(k)) // what has to keep its size for a finger reckons with it
       b.scrollTop = 0
     }
     const o = new ResizeObserver(fit)
