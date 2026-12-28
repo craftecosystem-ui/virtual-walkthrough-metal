@@ -37,8 +37,8 @@ if (what === 'draw') {
         if (word) { /* Which size of a picture has come first is chance. Both versions are given every picture in the same size, and the lists of them are compared as well. */
           const held = await p.evaluate(async () => { const e = window.__museum.engine, all = e.house.pictures, until = performance.now() + 420000, size = (q) => q.aim(q.kind === 'cap' ? 0 : 1), right = (q) => q.known && q.top === size(q) && !q.cut
             e.paused = true; e.house.stream = () => {}; e.works.stream = () => {}; all.stream = () => {}; all.trim = () => {}
-            const calm = async () => { while (!all.idle && performance.now() < until) await new Promise((f) => setTimeout(f, 50)) }; await calm()
-            for (const q of all.list) if (q.want < 90 || q.top < 90) for (let k = 0; k < 3 && performance.now() < until && !right(q); k++) { await all.bring(q, q.known ? size(q) : 0); await calm() }
+            const calm = async () => { while ((!all.idle || all.list.some((q) => q.busy)) && performance.now() < until) await new Promise((f) => setTimeout(f, 50)) }; await calm()
+            for (const q of all.list) if (q.want < 90 || q.top < 90) for (let k = 0; k < 3 && performance.now() < until && !right(q); k++) { const own = q.want; if (q.known) q.want = size(q) /* the queue gives back what is coarser than the eye wants */; await all.bring(q, q.known ? size(q) : 0); await calm(); q.want = own }
             for (const q of all.list) if (q.open > 0) all.step(1e3)
             for (const q of e.house.suites) for (const r of q.places) for (const c of r.cells) c.at = -2 // which shape stands within the band between two of them hangs on the way there: chosen afresh in both versions
             return all.list.filter((q) => q.want < 90).map((q) => `${q.kind} ${q.base ?? q.url} ${q.top}${right(q) ? '' : ' NOT IN ITS SIZE'}`).sort() }); const off = held.filter((q) => /NOT IN/.test(q)); say(`${v.name}: ${held.length} pictures held, ${off.length} not in their size ${off.slice(0, 3).join(' | ')}`); if (off.length) wrong++; fs.writeFileSync(path.join(out, `${word}-${tier}-${v.name}-${hour}.txt`), held.join('\n'))

@@ -23,7 +23,7 @@
     "crown": { "bake": "460a50e", "places": true, "form": "warm2", "expose": 0, "zip": "8289a1d8c6e7d65d6ec69bbd1e7bfcb290a78776ae6acaf724553233d51bedc8", "hours": "6437e41aad7e24d82fc2207be2314ee6d0884247a3892410ea7340090cdc249c", "skins": "98f1d350976201c3e7b329ce1d7becdc406d1613bc13e95d9d08e48d30b0a1a2" },
     "fire": { "bake": "caa2140", "form": "satin2", "expose": 0, "zip": "37210fe4427ff2fd974a76e7287eb1e3131adc21ec76a9d56700ffe591e799f0", "skins": "26a9ff8092f6890775b33fcf8ef394be8c0e37a66fe51317db4a7135e03cf12e" },
     "hold-east": { "bake": "4a9dd8d", "places": true, "expose": 0, "zip": "cf3c7661c3432f070fa1a3c474c777d84a6b8bfa4b5e11177d735f9dfc387003", "skinsOf": "hold-east-4a9dd8d-calm", "skins": "52f2d74756f768ad58eac2c1327e579a6aac2cce33064b53b317c2a2c7714bdc" },
-    "hold-out": { "bake": "ec9c7fb", "expose": 0, "open": "the hull from outside, a piece that is only looked at: the plan the check reads has no space of that name", "zip": "391490285049ee6351765a6f8560c44da4124016e57e8b925160cff5e13cdcb1", "skinsOf": "hold-out-ec9c7fb-b", "skins": "82b7c49928c94b2131507fb056a96018c3bb38dce3f3093decabce93ea31974d" },
+    "hold-out": { "bake": "ec9c7fb", "expose": 0, "open": "the hull from outside, a piece that is only looked at: the plan the check reads has no space of that name", "zip": "391490285049ee6351765a6f8560c44da4124016e57e8b925160cff5e13cdcb1", "hours": "0b1d3bb1edf288084068d69e909994a430700ae2c6bab0dccf3d9e5a9c8514d8", "skinsOf": "hold-out-ec9c7fb-b", "skins": "82b7c49928c94b2131507fb056a96018c3bb38dce3f3093decabce93ea31974d" },
     "hold-west": { "bake": "fd9d50a", "places": true, "expose": 0, "zip": "ed1c1c5d94d277178f12448c66e07e0e5db8858464d11595fd1481b7be4162a2", "skinsOf": "hold-west-fd9d50a-calm", "skins": "8828b4173368a9c7bed5729517b2091334c922a3eb965b223e87a356a0f0e6ef" },
     "hold-hand": { "bake": "5cbf358", "places": true, "form": "1", "expose": 0, "zip": "d2e036618dfc4f959ada4edb092bfdd03dd91730d0781aaad606fd3e5bd59354", "skinsOf": "hold-hand-5cbf358-1", "skins": "50bc753d4b30e1fc3ad00bd570d5bdfbe47961593adae1aba57062f935f9a32f" },
     "hold-quiet": { "bake": "af1c0b7", "places": true, "form": "2", "expose": 1, "zip": "1e5a37ddce950bed19a45b94043ffebff74fd11367d5d94850277e80071c29cc", "skinsOf": "hold-quiet-af1c0b7-2", "skins": "b2a701cda6368abe68385f901c73d9a5285ce6c64047487d9406090b35bcd71d" },
@@ -64,7 +64,8 @@
     "318169d39cdb8f58a755e34f90f5b226baace841ff03f66f77147852fde95e6a": "0803c615a17532e3dd79cfaf6a1e44fceed4edc29004eb788ba554117f7bc222",
     "fd625f95b21b227be1788e1fde548500f3b47b2ec5d65eb3bdbaa62577eaa2e6": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533",
     "6437e41aad7e24d82fc2207be2314ee6d0884247a3892410ea7340090cdc249c": "8289a1d8c6e7d65d6ec69bbd1e7bfcb290a78776ae6acaf724553233d51bedc8",
-    "fd2db5bfcda6c94b06879ef516a3559f7960b59ade2c269648cde6174a705313": "a1f1940548ede3dab39bf815b54d9329803ce78deb5298d0fdfea9eda4117495"
+    "fd2db5bfcda6c94b06879ef516a3559f7960b59ade2c269648cde6174a705313": "a1f1940548ede3dab39bf815b54d9329803ce78deb5298d0fdfea9eda4117495",
+    "0b1d3bb1edf288084068d69e909994a430700ae2c6bab0dccf3d9e5a9c8514d8": "391490285049ee6351765a6f8560c44da4124016e57e8b925160cff5e13cdcb1"
   },
   "works": [
     { "from": "metal-works-1", "zip": "brass.zip", "sha256": "64daeeb7d68b1aa086e7b005c2fede0dbf6778880944568ff7ab753495dca126" },
