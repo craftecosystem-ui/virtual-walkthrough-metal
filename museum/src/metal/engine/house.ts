@@ -455,7 +455,7 @@ export class House {
       mark('dressed'); this.aim(); for (let i = 0; i < 4800 && !this.dead && s.pictures.some((p) => p.short && !p.failed); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.quick = this.e.unseen; this.pictures.stream(8) }
       mark('pictures'); await this.whole(s); if (this.dead) return; mark('place')
       this.lend(); for (const p of s.places) await oneByOne(patient(this.e.gl), p.root, this.e.camera, this.e.scene, () => this.turn(), () => this.dead, recipe, () => this.e.hidden); if (this.dead) return
-      mark('programs'); for (const m of this.e.fresh(s.places.map((p) => p.root))) { this.e.drawOnce(m); await this.turn(); if (this.dead) return }
+      mark('programs'); for (const m of this.e.fresh(s.places.map((p) => p.root))) { this.lend(); this.e.drawOnce(m); await this.turn(); if (this.dead) return }
       mark('here'); s.state = 'here'; s.gave = false; came(s.id); s.freed = 0; s.seen = performance.now(); for (const p of s.places) this.stands(s, p, true); if (late > 0) void this.follow(s, lists[late].file, late, covers, all)
     } catch (x) { if (!this.dead) { console.warn('[metal] room not here', s.id, x); s.gave = fell(s.id, x) } this.clear(s); s.lost = performance.now() } finally { this.count-- }
   }
@@ -470,7 +470,7 @@ export class House {
       s.solid += bytesOf(from); for (const p of s.places) { p.shapes[k].removeFromParent(); p.shapes[k] = this.dress(s, p, from, covers, all.get(p)!) }
       for (const m of parts) (m.material as THREE.Material).dispose()
       for (const p of s.places) await oneByOne(patient(this.e.gl), p.shapes[k], this.e.camera, this.e.scene, picture, gone, recipe); if (gone()) return
-      for (const m of this.e.fresh(s.places.map((p) => p.shapes[k]))) { this.e.drawOnce(m); await picture(); if (gone()) return }
+      for (const m of this.e.fresh(s.places.map((p) => p.shapes[k]))) { this.lend(); this.e.drawOnce(m); await picture(); if (gone()) return }
       for (const p of s.places) this.join(s, p, k); s.late = -1; return
     }
     if (!gone()) { s.near = true; goOn(file, 'the near form stays in its place') }
