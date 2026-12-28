@@ -21,7 +21,8 @@ export function fell(what: string, why: unknown) {
 export function came(what: string) { fails.delete(what); left.delete(what) }
 
 /** So long nothing moves before the visitor goes on, and so long at the very most while there are still bytes on their way, ms. */
-const STILL = 30000, MOST = 120000
+const STILL = 30000
+export const MOST = 120000
 /** The last end of every wait in the dark, whatever it is for: time stands still only as long as something is moving. `share`: how much is here; `heard`: when the last byte came. */
 export class Patience {
   private since = 0

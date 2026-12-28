@@ -57,6 +57,8 @@ export class Picture {
   levels: Level[] = []
   top = 99
   want = 99
+  /** Fine enough for the middle of the screen from where one stands. What is finer than this is a reserve: it comes after everything that somebody waits for. */
+  plain = 0
   gate = 99
   near = 1e9
   users = 1
@@ -67,6 +69,8 @@ export class Picture {
   loose = 0
   round = 0
   gateRound = 0
+  /** The room one stands in waits for it. */
+  urgent = false
   readonly url: string
   readonly files: Files | null
   readonly steps: number[]
@@ -76,8 +80,12 @@ export class Picture {
   get known() { return this.files !== null || this.levels.length > 0 }
   get rest() { return this.aim(Math.max(0, Math.ceil(Math.log2(Math.max(this.w, this.h) / 512)))) }
   fits(k: number) { return ((this.w >> k) % 4 === 0 && (this.h >> k) % 4 === 0) || k === 0 }
-  aim(k: number) { if (this.files) return this.steps.find((s) => s <= k) ?? 0; let l = Math.max(0, Math.min(k, this.levels.length - 1)); while (l > 0 && !this.fits(l)) l--; return l }
+  /** The size to ask for instead of `k`: of the files the next finer one, and beyond the smallest file any smaller size made from it, down to 64 points. */
+  aim(k: number) { if (this.files) { const last = Math.max(...this.steps); if (k <= last) return this.steps.find((s) => s <= k) ?? 0; let l = Math.min(k, Math.floor(Math.log2(Math.min(this.w, this.h) / 64))); while (l > last && !this.fits(l)) l--; return Math.max(last, l) } let l = Math.max(0, Math.min(k, this.levels.length - 1)); while (l > 0 && !this.fits(l)) l--; return l }
   get short() { return this.top > 90 || this.top > this.aim(this.gate) }
+  get behind() { return !this.known || this.aim(Math.max(this.want, this.plain)) < this.top }
+  /** The size to fetch now. The first is the smallest file at least, for a smaller one would only have to be fetched again. */
+  get now() { if (this.top > 90) return Math.min(this.aim(this.gate), Math.max(this.files ? Math.max(...this.steps) : 0, this.aim(this.want))); return this.aim(this.behind ? Math.max(this.want, this.plain) : this.want) }
   get lacks() { return !this.known || this.aim(this.want) < this.top }
   get cut() { return this.mask.value !== WHOLE }
   get bytes() { const top = this.cut ? 0 : this.top; return top > 90 ? 0 : (4 / 3) * (this.w >> top) * (this.h >> top) * (this.kind === 'cap' ? 6 : 1) }
@@ -95,9 +103,17 @@ export class Pictures {
   private all = new Map<string, Picture>()
   private empty = { skin: plain(false, [128, 128, 128, 255]), light: plain(false, [40, 36, 32, 255]), cap: plain(true, [40, 36, 32, 255]) }
   private busy = 0
+  /** Pictures on their way to a smaller size: beside the others, and never in their place. */
+  private less = 0
   private dead = false
   private leave = new AbortController()
   private line: Promise<unknown> = Promise.resolve()
+  /** Nothing is seen just now: the pictures go to the card one straight after the other, and not one with each picture of the screen. */
+  get quick() { return this.quick_ }
+  set quick(on: boolean) { this.quick_ = on; if (this.helpers) this.helpers.hurry = on }
+  private quick_ = false
+  /** What the helpers did: pictures made, seconds of fetching and of making. */
+  get took() { return this.helpers?.took ?? null }
   sent = 0
   private helpers: Helpers | null = null
   readonly ready: Promise<void>
@@ -125,8 +141,8 @@ export class Pictures {
   }
   private async whole_(url: string) { const b = new Uint8Array(await bytes(url, { signal: this.leave.signal })); this.sent += b.length; return b }
   private async made(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number } | null> {
-    const f = p.files, k = lower ?? (p.top > 90 ? p.aim(p.gate) : p.aim(p.want)); if (lower === undefined && k >= p.top) return null
-    return { t: await this.helpers!.texture(f!, k), k }
+    const f = p.files, k = lower ?? p.now; if (lower === undefined && k >= p.top) return null
+    return { t: await this.helpers!.texture(f!, k, lower !== undefined), k }
   }
   private async unpacked(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number; mask?: Mask } | null> {
     if (!p.known) { await this.reach(p, FIRST[p.kind]); const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels }
@@ -136,14 +152,14 @@ export class Pictures {
     const t = await read_(fromLevel(p.got!, k)); if (k === 0) p.got = null; return { t, k }
   }
   private async bring(p: Picture, lower?: number) {
-    p.busy = true; this.busy++
+    p.busy = true; if (lower === undefined) this.busy++; else this.less++
     try {
       const got = await (p.files ? this.made(p, lower) : this.unpacked(p, lower)); if (!got) return; const { t, k } = got, mask = (got as { mask?: Mask }).mask; if (this.dead || !p.users) { t.dispose(); return }
       t.wrapS = wrapOf(p.kind); t.wrapT = upwards(p.kind, p.once); t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter
-      await (this.line = this.line.then(next)); if (this.dead || !p.users) { t.dispose(); return }
+      await (this.line = this.line.then(() => (this.quick ? new Promise<void>((r) => setTimeout(r, 0)) : next()))); if (this.dead || !p.users || (lower !== undefined && p.want < 90 && p.aim(p.want) < lower)) { t.dispose(); return }
       this.gl.initTexture(t); this.lighten(t); const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
       p.failed = 0; came(p.url)
-    } catch (x) { p.failed = performance.now(); if (!this.dead) { console.warn('[metal] picture not here', p.url, x); fell(p.url, x) } } finally { p.busy = false; this.busy-- }
+    } catch (x) { p.failed = performance.now(); if (!this.dead && lower === undefined) { console.warn('[metal] picture not here', p.url, x); fell(p.url, x) } } finally { p.busy = false; if (lower === undefined) this.busy--; else this.less-- }
   }
   private lighten(t: THREE.Texture) { const c = t as THREE.CompressedTexture; if (Array.isArray(c.mipmaps)) c.mipmaps = []; if (Array.isArray(t.image)) for (const f of t.image as { mipmaps?: unknown[] }[]) f.mipmaps = [] }
   private soften(p: Picture) {
@@ -153,17 +169,20 @@ export class Pictures {
   step(dt: number) { for (const p of this.all.values()) if (p.open > 0) { p.open = Math.max(0, p.open - dt * 2.5); this.soften(p) } }
 
   stream(most = 6) {
+    if (this.quick && this.helpers) most = Math.max(most, this.helpers.most + 2)
     if (this.busy >= most) return
-    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(a.known) - Number(b.known) || a.near - b.near)
-    for (const p of list) { if (this.busy >= most) return; void this.bring(p) }
+    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || Number(b.behind) - Number(a.behind) || a.near - b.near)
+    for (const p of list) { if (this.busy >= (p.behind ? most : most / 2)) return; void this.bring(p) }
   }
   trim(most: number) {
-    if (this.busy || this.weight <= most) return; const now = performance.now(); let best: Picture | null = null, to = 0, gain = 0
-    for (const p of this.all.values()) { if (p.top > 90 || (p.files && p.steps.length < 2)) continue; const k = p.want > 90 ? p.rest : p.aim(p.want); if (k <= p.top) { p.loose = 0; continue } p.loose ||= now; if (now - p.loose < 5000) continue; const g = p.bytes * (1 - 4 ** (p.top - k)); if (g > gain) { gain = g; best = p; to = k } }
+    if (this.less > 1 || this.weight <= most) return; const now = performance.now(); let best: Picture | null = null, to = 0, gain = 0
+    for (const p of this.all.values()) { if (p.top > 90 || p.busy) continue; const k = p.want > 90 ? p.rest : p.aim(p.want); if (k <= p.top) { p.loose = 0; continue } p.loose ||= now; if (now - p.loose < 5000) continue; const g = p.bytes * (1 - 4 ** (p.top - k)); if (g > gain) { gain = g; best = p; to = k } }
     if (best) void this.bring(best, to)
   }
   get idle() { return !this.busy }
   get weight() { let n = 0; for (const p of this.all.values()) n += p.bytes; return n }
+  /** Files that lie here still packed. */
+  get packed() { let n = 0; for (const p of this.all.values()) n += p.got?.byteLength ?? 0; return n }
   get list() { return [...this.all.values()] }
   dispose() { this.dead = true; this.leave.abort(); for (const p of this.all.values()) this.free(p); this.all.clear(); for (const t of Object.values(this.empty)) t.dispose(); this.ktx.dispose(); this.helpers?.stop() }
   get blank() { return this.empty }
