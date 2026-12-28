@@ -320,4 +320,4 @@ jobs:
     needs: lay
     if: ${{ !cancelled() && needs.lay.result == 'success' && !inputs.only && inputs.again }}
     uses: ./.github/workflows/look.yml
-    with: { run: '${{ github.run_id }}', changed: '${{ inputs.again }}', parts: '["views-changed-1-1", "own-changed-1-1", "own-sample-1-2", "own-sample-2-2"]' }
+    with: { run: '${{ github.run_id }}', changed: '${{ inputs.again }}', parts: '["views-changed-1-2", "views-changed-2-2", "own-changed-1-1", "own-sample-1-2", "own-sample-2-2"]' }
