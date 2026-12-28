@@ -1,4 +1,4 @@
-/** Draws the picture of the home page and the one that links to the museum show: node scripts/look/bell.mjs */
+/** Draws the bell for the home page, and cuts the picture that a shared link shows out of the first photograph of that page: node scripts/look/bell.mjs */
 import fs from 'node:fs'
 import sharp from 'sharp'
 
@@ -57,7 +57,6 @@ ${cloud(842, 190, '#b98983', '#f3c79c')}<g transform="translate(${X} ${Y}) scale
 `
 fs.mkdirSync('public/brand/landing', { recursive: true })
 fs.writeFileSync('public/brand/landing/bell.svg', svg.replace(/\n/g, ''))
-const all = await sharp(Buffer.from(svg), { density: 144 }).resize(W).png().toBuffer()
-const card = await sharp(all).extract({ left: 400, top: 45, width: 1200, height: 630 }).jpeg({ quality: 88, mozjpeg: true }).toBuffer()
+const card = await sharp('public/brand/landing/hero-gold.webp').resize(1200).extract({ left: 0, top: 0, width: 1200, height: 630 }).jpeg({ quality: 88, mozjpeg: true }).toBuffer()
 for (const n of ['opengraph', 'twitter']) fs.writeFileSync(`app/${n}-image.jpg`, card)
 console.log(Math.round(svg.length / 1024), 'KB drawn,', Math.round(card.length / 1024), 'KB card')

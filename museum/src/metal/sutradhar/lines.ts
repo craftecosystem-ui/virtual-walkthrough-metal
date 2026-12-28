@@ -176,7 +176,7 @@ export const SETTINGS = {
     newsFrom: bare('date', 'Notice from', 'at once', 'The first day, in India.'),
     newsUntil: bare('date', 'Notice until', 'it is taken away', 'The last day, in India.'),
     newsLink: bare('link', 'The notice leads to', 'nowhere'),
-    picture: picture('Picture at the top', 'the great bell at dusk'),
+    picture: picture('Picture at the top', 'the great bell above the clouds'),
     film: yes('Film at the top', true, 'Another picture at the top stands there without the film.'),
     sections: list('What stands over the picture, and in what order', [['kicker', 'The small line'], ['text', 'The text'], ['go', 'The two buttons'], ['facts', 'The three facts']], 'all, as made', 'The name of the museum and the way in always stay.'),
     page: list('Sections, and their order', [['about', 'About'], ['spaces', 'Rooms'], ['experience', 'What one can do'], ['visit', 'How to visit'], ['access', 'For everyone'], ['partners', 'Partners'], ['closing', 'The end']], 'all, as made'),
