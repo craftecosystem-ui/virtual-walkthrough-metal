@@ -47,6 +47,10 @@ const dot = (...v: number[]) => { const t = new THREE.DataTexture(new Uint8Array
 /** Width, height and depth by the real points of a work, as it lies. */
 const realSize = (pose: number[][], points: readonly (readonly number[])[]) => pose.map((m) => { const h = points.map((p) => m[0] * p[0] + m[1] * p[1] + m[2] * p[2]); return Math.max(...h) - Math.min(...h) })
 
+interface Eye { x: number; y: number; z: number }
+/** What is seen from one place, wherever one turns: `rooms` null means every room of those zones. */
+export interface InSight { eye: Eye; zones: readonly P.ZoneId[]; rooms: ReadonlySet<string> | null }
+const inView = (q: Placed, { eye, zones, rooms }: InSight) => zones.includes(q.slot.zone) && (!rooms || rooms.has(q.slot.room)) && Math.hypot(q.slot.x - eye.x, q.slot.z - eye.z) < SIGHT && !(q.slot.y < 6 && q.slot.y > -1 && behindCore(eye, q.slot.x, q.slot.z, q.radius + 1))
 export class Works {
   readonly placed = new Map<string, Placed>()
   /** Enlargements of works. They are drawn and loaded as works are, but no list, count or card knows them. */
@@ -180,22 +184,23 @@ export class Works {
   /** Whether a room is still without a work that has not been asked for yet. One whose file did not come once is asked for again, but the room is not closed for it a second time: it went black for a moment every quarter of a minute. */
   bare(sees: readonly P.ZoneId[]) { for (const q of this.all) if (!q.far && q.lost < 0 && sees.includes(q.slot.zone) && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
   /** Whether a work that can be seen from this place, wherever one turns, is still without its far form: in a room that is in sight, and not behind the core of the great bell. */
-  lacks(eye: { x: number; y: number; z: number }, zones: readonly P.ZoneId[], rooms: ReadonlySet<string> | null) {
-    for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && zones.includes(q.slot.zone) && (!rooms || rooms.has(q.slot.room)) && Math.hypot(q.slot.x - eye.x, q.slot.z - eye.z) < SIGHT && !(q.slot.y < 6 && q.slot.y > -1 && behindCore(eye, q.slot.x, q.slot.z, q.radius + 1))) return true
+  lacks(eye: Eye, zones: readonly P.ZoneId[], rooms: ReadonlySet<string> | null) {
+    for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && inView(q, { eye, zones, rooms })) return true
     return false
   }
   /** Works that came after their room was seen, and since when they appear, ms. */
   private coming = new Map<Placed, number>()
   private appearing(now: number) { for (const [q, t] of this.coming) { const k = q.far ? (now - t) / APPEARS : 1; if (q.far) appear(q.far, k); if (k >= 1) this.coming.delete(q) } }
-  stream(sees: readonly P.ZoneId[], most = 2) {
-    this.tidy(sees); const dark = most > 2; while (this.busy < (dark ? most : TOGETHER) && this.next(sees, dark || this.busy >= most) && dark) { /* behind the cover as many are asked for at once as may be on their way: one with each picture is too slow where a picture takes seconds */ }
+  /** `view`: what the cover waits for. Its works go before all others, however near those are. */
+  stream(sees: readonly P.ZoneId[], most = 2, view: InSight | null = null) {
+    this.tidy(sees); const dark = most > 2; while (this.busy < (dark ? most : TOGETHER) && this.next(sees, dark || this.busy >= most, view) && dark) { /* behind the cover as many are asked for at once as may be on their way: one with each picture is too slow where a picture takes seconds */ }
   }
   /** Asks for the next file: far forms first, those of the rooms in sight and then of the ones that come next, so that all of a room's works stand there before one enters it. Finer files come behind them, but for what one stands right before. `far`: only far forms. */
-  private next(sees: readonly P.ZoneId[], far = false) {
+  private next(sees: readonly P.ZoneId[], far = false, view: InSight | null = null) {
     const now = performance.now(), due = this.due(); let best: Placed | null = null, bs = 1e9, want: Lod = 'far'
     for (const q of this.all) {
-      if (q.state === 3 || now - q.lost < LOST || !this.near(q, sees)) continue; const d = this.apart(q)
-      if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 30) + (q.lost < 0 ? 0 : AGAIN); if (s < bs) { bs = s; best = q; want = 'far' } continue }
+      if (q.state === 3 || now - q.lost < LOST || !(this.near(q, sees) || (view && inView(q, view)))) continue; const d = this.apart(q)
+      if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 30) + (q.lost < 0 ? 0 : AGAIN) + (view && !inView(q, view) ? 1000 : 0); if (s < bs) { bs = s; best = q; want = 'far' } continue }
       const l = due(q, d); if (l !== 'far') q.used = now; if (far || l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + (d < BEFORE ? 4 : 60); if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
     }
     if (best) void this.fetch(best, want); return !!best
