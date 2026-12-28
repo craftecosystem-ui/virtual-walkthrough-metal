@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { shownAt, AIR, Hours, MOON_AT, NIGHT, type Turning } from '../../src/metal/engine/hours'
+import { shownAt, SHARED, AIR, Hours, MOON_AT, NIGHT, type Turning } from '../../src/metal/engine/hours'
 import { HAZE } from '../../src/metal/engine/glsl'
 import { FS } from '../../src/metal/engine/sky'
 import type { Uniforms } from '../../src/metal/engine/glsl'
@@ -35,9 +35,10 @@ test('every visit begins in the evening, unless a link names its hour', () => {
 })
 
 test('by day the leaves of the crown show less of their light, by night the deck of the Lip more; by evening the exposure is the number it was', () => {
-  const from = { value: 1.4142135 }, at = { x: 0, y: 0 }, of = (place: string, skin?: string) => shownAt(from, place, () => at, skin), crown = of('crown'), brass = of('crown', 'brass'), deck = of('lip', 'deck@f3'), near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`)
+  const from = { value: 1.4142135 }, at = { x: 0, y: 0 }, of = (place: string, skin?: string) => shownAt(from, place, () => at, skin), crown = of('crown'), brass = of('crown', 'brass'), deck = of('lip-west', 'deck@f3'), near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`)
   for (const u of [crown, brass, deck]) assert.equal(u.value, from.value)
-  assert.equal(of('outside'), from); assert.equal(of('lip', 'bell@x2'), from); from.value = 1
+  assert.equal(of('outside'), from); assert.equal(of('lip-east', 'bell@x2'), from); from.value = 1
   at.y = 1; near(crown.value, 0.84); near(brass.value, 0.37); near(deck.value, 1); for (const back of ['gold', 'silver', 'iron']) near(of('crown', back).value, 0.84)
-  at.y = 0; at.x = 1; near(crown.value, 1); near(brass.value, 1); near(deck.value, 2.2); at.x = 0.5; near(deck.value, 1.6)
+  at.y = 0; at.x = 1; near(crown.value, 1); near(brass.value, 1); near(deck.value, 2.5); near(of('lip-east', 'deck').value, 2.5); at.x = 0.5; near(deck.value, 1.75)
+  const rooms = new Set((JSON.parse(readFileSync('src/metal/world/drawn.json', 'utf8')) as { rooms: { id: string }[] }).rooms.map((r) => r.id)); for (const place of SHARED) assert.ok(rooms.has(place), `the plan has no place ${place}`)
 })
