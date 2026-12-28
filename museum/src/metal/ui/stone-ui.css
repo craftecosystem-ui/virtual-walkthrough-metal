@@ -275,13 +275,29 @@ html.a11y-large .st-sheet__in { zoom: 1.2; max-height: calc(min(860px, 100dvh - 
 @media (min-width: 721px) { .st:has(.ui-drawer) .ui-prompt { max-width: calc(100vw - 2 * (var(--edge) + 396px)); } }
 @media (max-width: 1180px), (pointer: coarse) { .st:has(.ui-drawer) .ui-prompt { visibility: hidden; } }
 /* room for a finger; the lines stay where they are */
-@media (pointer: coarse) { a.ui-entry__guide { padding-block: 6px; margin-block: 4px -6px; } .st-back { padding-block: 5px; margin-block: -5px; } .ui-info__link.st-only-small { padding-block: 5px; margin-block: -1px -5px; } .ui-moments__play { padding-block: 8px; } }
+@media (pointer: coarse) { a.ui-entry__guide { padding-block: 6px; margin-block: 4px -6px; } .st-back { padding-block: 5px; margin-block: -5px; } .ui-info__link.st-only-small { box-sizing: border-box; min-width: 44px; text-align: start; padding-block: 13px; margin-block: -9px -13px; position: relative; } .ui-moments__play { padding-block: 8px; } }
 /* a phone held across: the label of a work ends where the stick begins, in two lines if it needs them; that it can be tapped is plain without words */
 @media (min-width: 641px) and (max-height: 560px) and (pointer: coarse) {
   .st .ui-prompt { gap: 8px; padding-inline-end: 14px; border-radius: 22px; white-space: normal; max-width: calc(100vw - 2 * (var(--edge) + var(--safe-r) + var(--stick))); } .st .ui-prompt[data-tap] :is(.ui-prompt__sep, .ui-prompt__action) { display: none; } .ui-prompt .ui-prompt__title { font-size: 16px; line-height: 1.25; text-align: start; min-width: 0; overflow-wrap: anywhere; }
   .st:not(:has(.gc, .ca)) .ui-prompt { bottom: calc(var(--edge) + var(--safe-b) + 8px); }
-  .st:has(.ui-map:not([hidden]) .ui-map__card) .ui-prompt.is-visible { --clear: calc(var(--edge) + var(--safe-l) + min(350px, max(27vw, min(250px, 34vw))) + 14px); max-width: calc(100vw - var(--clear) - var(--edge) - var(--safe-r) - var(--stick)); }
+  .st:has(.ui-map:not([hidden]) .ui-map__card) .ui-prompt.is-visible { --clear: calc(var(--edge) + var(--safe-l) + var(--map-b, 0px) + 14px); max-width: calc(100vw - var(--clear) - var(--edge) - var(--safe-r) - var(--stick)); }
 }
 .st-games .ui-favs__thumb .st-seal { width: 30px; height: 30px; } .st-games .ui-favs__label { font-size: 12px; line-height: 1.35; letter-spacing: 0; text-transform: none; }
 /* on a phone the way down stands in a row of its own, never cut off at the edge */
 @media (max-width: 640px) { .st-aloft__bar { flex-wrap: wrap; justify-content: center; width: max-content; } .st-aloft__bar button { flex: 1 0 auto; max-width: 100%; } .st-aloft__bar .st-aloft__down { flex-basis: 100%; margin-inline-start: 0; } }
+/* what says that a room is on its way keeps clear of the stick, the jump and the map: on an upright phone it stands below the name, on a tour above the jump; on every other touch screen between the map and the stick. */
+@media (max-width: 640px), (pointer: coarse) { .st:has(.st-coming) .ui-prompt { visibility: hidden; } .st-bringing .st-coming { max-width: min(100%, 520px); box-sizing: border-box; flex-wrap: wrap; gap: 6px 14px; } .st-bringing .st-coming p { flex: 1 1 60%; } .st-coming .ui-atmos__chip { white-space: normal; } }
+@media (max-width: 640px) {
+  .st-bringing { inset: auto; inset-inline: calc(var(--edge) + var(--safe-l)) calc(var(--edge) + var(--safe-r)); top: var(--column); padding: 0; text-align: start; } .st:has(.gc) .st-bringing { inset-inline-end: calc(2 * var(--edge) + var(--safe-r) + var(--gc-w)); } .st:has(.gc) .st-coming p span { display: none; }
+  .st:has(.st-guide) .st-bringing { top: auto; bottom: calc(var(--edge) + var(--safe-b) + max(234px, var(--map-h, 0px) + 8px)); }
+}
+@media (min-width: 641px) and (pointer: coarse) { .st-bringing { inset-inline: calc(var(--edge) + var(--safe-l) + var(--map-b, 0px) + 14px) calc(var(--edge) + var(--safe-r) + var(--stick)); padding: 0; } }
+@media (min-width: 641px) and (max-height: 560px) and (pointer: coarse) { .st-bringing { bottom: calc(var(--edge) + var(--safe-b) + 8px); } .st:has(.gc) .st-bringing { bottom: calc(var(--edge) + var(--safe-b) + 188px); } .st:has(.gc) .st-coming p span { display: none; } .ui-map__head .ui-kicker { display: none; } .st:has(.ca) .st-bringing { bottom: calc(var(--edge) + var(--safe-b) + 196px); } .st:has(.gc[data-open]) .st-bringing { visibility: hidden; } }
+/* a tablet: the label of a work ends where the stick begins, in two lines if it needs them. */
+@media (min-width: 641px) and (min-height: 561px) and (pointer: coarse) {
+  .st .ui-prompt { white-space: normal; text-align: start; max-width: calc(100vw - 2 * (var(--edge) + var(--safe-r) + var(--stick) + 8px)); } .ui-prompt .ui-prompt__title { min-width: 0; line-height: 1.25; overflow-wrap: break-word; }
+  .st:has(.ui-map:not([hidden]) .ui-map__card) .ui-prompt.is-visible { --clear: calc(var(--edge) + var(--safe-l) + var(--map-b, 0px) + 14px); max-width: calc(100vw - var(--clear) - var(--edge) - var(--safe-r) - var(--stick) - 8px); }
+}
+/* a phone held across: beside an open sheet the room's name gives way, and where both have room it ends before the jump. */
+@media (min-width: 641px) and (max-width: 720px) and (max-height: 560px) { .st:has(.ui-drawer, .ui-info) .st-where { visibility: hidden; } }
+@media (min-width: 721px) and (max-height: 560px) and (pointer: coarse) { .st:has(.ui-drawer) .st-where { box-sizing: border-box; max-width: calc(100vw - 396px - var(--stick) - 3 * var(--edge) - var(--safe-l) - var(--safe-r)); } }

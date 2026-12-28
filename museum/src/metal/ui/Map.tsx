@@ -6,6 +6,7 @@ import { useT, type Key } from '../i18n'
 import { setting } from '../sutradhar/lines'
 import { roomsShown, shortOf, stationsShown } from '../sutradhar/shown'
 import { THE_GONG, type ZoneId } from '../world/plan'
+import { useMapSize } from './column'
 import { SheetFrame } from './Frame'
 import { IconMap, IconMinus } from './icons'
 import { CONE, FAN, floorKey, isOpen, useCount, useFloorName, useFloors, useGo, useGongAt, useNames, useOthers, useShut, useWorks, visit, type Hot, type Kind, type Shown } from './mapParts'
@@ -124,10 +125,10 @@ function Corner({ small }: { small: boolean }) {
   )
 }
 export function MapCard({ yields }: { yields: boolean }) {
-  const { plan } = usePrefs(), open = planShown(plan), { t } = useT(), [small, setSmall] = useState(narrow)
+  const { plan } = usePrefs(), open = planShown(plan), { t } = useT(), [small, setSmall] = useState(narrow), box = useRef<HTMLDivElement>(null); useMapSize(box)
   useEffect(() => { const f = () => setSmall(narrow()); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
   return (
-    <div className="ui-map" hidden={small && yields} data-open={open || undefined}>
+    <div ref={box} className="ui-map" hidden={small && yields} data-open={open || undefined}>
       {open ? <Corner small={small} /> : <button type="button" className="ui-map__toggle ui-panel" aria-label={t('hud.mapShow')} onClick={() => setPrefs({ plan: true })}><IconMap /><span>{t('map.button')}</span></button>}
     </div>
   )
