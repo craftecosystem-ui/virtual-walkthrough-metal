@@ -14,5 +14,5 @@ export function shareOf(views, of = '') {
 }
 /** One room of each storey, of the bells, of the Lip, of The Hold and of the open air. */
 export const HALLS = ['fire', 'round', 'house', 'market', 'field', 'voice', 'body', 'sky', 'lamp', 'crown', 'copper', 'lip', 'hold-bridge', 'outside']
-/** What is drawn once more of rooms whose files were drawn before and are the same since: the first view of one room in each hall, and on every storey of the shaft its gate and the way in through it. */
-export const sampleOf = (views) => views.filter((v) => (v.room.startsWith('shaft-') ? v.name === 'gate' || v.name === 'jamb' : HALLS.includes(v.room) && views.find((q) => q.room === v.room) === v))
+/** What is drawn once more of rooms whose files were drawn before and are the same since: the first view of one room in each hall, and on every storey of the shaft its gate and the way in through it; and every view marked `fresh`, which no early look has drawn. */
+export const sampleOf = (views) => views.filter((v) => v.fresh || (v.room.startsWith('shaft-') ? v.name === 'gate' || v.name === 'jamb' : HALLS.includes(v.room) && views.find((q) => q.room === v.room) === v))

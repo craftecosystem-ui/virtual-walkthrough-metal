@@ -309,9 +309,10 @@ jobs:
     uses: ./.github/workflows/look.yml
     with:
       run: ${{ github.run_id }}
-      # the rooms that changed since the last look come first, on Medium and High; the others after them. All on Macs: Linux draws a picture in four to six minutes
-      changed: hold-*,outside,crown,house,field,fire,body,sky,bronze,copper,iron,market,thread,crossings,round,lip,voice,lamp
-      parts: '["views-changed-1-4", "views-changed-2-4", "views-changed-3-4", "views-changed-4-4", "own-changed-1-2", "own-changed-2-2", "views-same-1-2", "views-same-2-2", "opens", "own-same-1-2", "own-same-2-2"]'
+      # the rooms no early look has drawn with these files, on Medium and High and once with their own bake; of all others, whose files have the same sums as in the run
+      # that scripts/look/early.json names (scripts/deploy/same.mjs tells), one view a hall, every gate, and the views that are new
+      changed: lip,outside,round
+      parts: '["views-changed-1-1", "own-changed-1-1", "own-sample-1-2", "own-sample-2-2", "opens"]'
 
   # after a small repeat: what was drawn of the other rooms still counts, for their files have the same sums (scripts/deploy/same.mjs tells which)
   look-again:
