@@ -100,7 +100,7 @@ export function Prompt() {
   const ref = useRef<HTMLButtonElement>(null); useClearOfJump(ref, !!show)
   if (ours && !s) return <div role="status" className="st-prompt"><p className="ui-prompt ui-panel is-visible st-ours"><span className="ui-prompt__title">{t(ours)}</span></p></div>
   return (
-    <div role="status" className="st-prompt">{show && <button ref={ref} type="button" className="ui-prompt ui-panel is-visible" aria-keyshortcuts="E Enter" onClick={show.go}>
+    <div role="status" className="st-prompt">{show && <button ref={ref} type="button" className="ui-prompt ui-panel is-visible" data-tap={(touch && show.act === press) || undefined} aria-keyshortcuts="E Enter" onClick={show.go}>
       <span className="ui-prompt__mark" aria-hidden="true">{show.icon}</span><span className="ui-prompt__title" lang={show.lang}>{show.title}</span>
       {(show.act || !touch) && <><span className="ui-prompt__sep" aria-hidden="true">·</span><span className="ui-prompt__action">{show.act ? <>{show.act}{!touch && <kbd className="ui-kbd">E</kbd>}</> : <Keys text={t('prompt.press')} />}</span></>}
     </button>}</div>

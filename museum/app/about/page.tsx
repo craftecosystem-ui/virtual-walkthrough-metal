@@ -12,9 +12,9 @@ const PARTS: Key[] = ['about.idea', 'about.works', 'about.unknown', 'about.sacre
 export default async function AboutPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { lang: q } = await searchParams, lang = isLang(q) ? q : 'en', rows = await pageValues(), marks = marksFor(rows), w = await load(lang, rows), { t } = w
   return (
-    <div className="pg">
+    <div className="pg st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
       <Head w={w} />
-      <main id="main" className="pg-doc st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
+      <main id="main" className="pg-doc">
         <header><p className="pg-of">{t('entry.full')}</p><h1>{t('about.title')}</h1><p className="pg-lead">{t('about.form')}</p>
           <p className="pg-row pg-noprint">{langsOffered(rows).filter((l) => l.id !== lang).map((l) => <a key={l.id} href={l.id === 'en' ? '/about' : `/about?lang=${l.id}`} lang={l.id} hrefLang={l.id} className="st-native">{l.native}</a>)}</p></header>
         <div className="pg-text">{PARTS.map((k) => <p key={k}>{t(k)}</p>)}</div>
