@@ -13,6 +13,8 @@ const PLACES = [
   { name: 'arrival', x: 0, z: 150, y: 0, yaw: 352, pitch: 14, fov: 84 }, { name: 'chain', x: 0, z: 128, y: 0, yaw: 0, pitch: 2, fov: 80 }, { name: 'back', x: 0, z: 128, y: 0, yaw: 150, pitch: -4, fov: 80 }, { name: 'gate', x: 0, z: 74, y: 0, yaw: 0, pitch: 12, fov: 84 },
   { name: 'mouth', x: 0, z: 40, y: 0, yaw: 0, pitch: 10, fov: 84 }, { name: 'crossing', x: 0, z: 29.3, y: 0, yaw: 300, pitch: 3, fov: 84 }, { name: 'crossing-floor', x: 0, z: 29.3, y: 0, yaw: 250, pitch: -30, fov: 84 }, { name: 'lip-out', x: 1.5, z: 61.6, y: 15.4, yaw: 140, pitch: -6, fov: 84 }, { name: 'lip-in', x: 57.5, z: -23, y: 15.4, yaw: 332, pitch: -3, fov: 84 },
   { name: 'crown', x: 0, z: 9.3, y: 64.82, yaw: 340, pitch: 6, fov: 84 }, { name: 'crown-back', x: 0, z: -9.3, y: 64.82, yaw: 160, pitch: 6, fov: 84 }, { name: 'crown-out', x: 6, z: 7, y: 64.82, yaw: 330, pitch: 22, fov: 80 },
+  { name: 'hold-west', x: -42.8, z: -39.2, y: 0, yaw: 325, pitch: 14, fov: 84 }, { name: 'hold-east', x: 42.9, z: -43.2, y: 0, yaw: 322, pitch: 18, fov: 84 }, { name: 'hold-bridge', x: 0, z: -33.5, y: 0, yaw: 0, pitch: 4, fov: 84 },
+  { name: 'hold-west-floor', x: -42.8, z: -39.2, y: 0, yaw: 215, pitch: -22, fov: 84 }, { name: 'hold-east-floor', x: 42.9, z: -43.2, y: 0, yaw: 145, pitch: -22, fov: 84 },
 ], W = Number(process.env.WIDE ?? 1120), H = Math.round((W * 9) / 16), wait = (ms) => new Promise((f) => setTimeout(f, ms)), [what, ...rest] = process.argv.slice(2)
 
 if (what === 'draw') {

@@ -18,8 +18,8 @@ export const MOON_WIDE = 13.5
 export const DAY_EYE = 0.8
 /** What a place shows of its light by day, beside the sky over it, and which of its skins show less. The leaves of the crown that turn their inner side to the sun (brass, thread, bronze) have three to five times the evening's light, and only narrowed is the brass gold and no cream; those with their back to it (gold, silver) have hardly more than by evening and keep it, as the deck does. */
 const LEAVES = { brass: 0.37, bronze: 0.56, thread: 0.56, copper: 0.75 }, SUNNY: Readonly<Record<string, { all: number; skins: Readonly<Record<string, number>> }>> = { crown: { all: 0.84, skins: Object.fromEntries(Object.entries(LEAVES).flatMap(([k, v]) => [[k, v], [`rim-${k}`, v]])) } }
-/** What a place shows more of by night. The deck of the Lip has as much light as by evening, but it is dark metal and lived from the glow in the west that it mirrored: without this a visitor would walk in the dark there. */
-const MOONLIT: Readonly<Record<string, Readonly<Record<string, number>>>> = { 'lip-east': { deck: 2.5 }, 'lip-west': { deck: 2.5 } }
+/** What a place shows more of by night. The deck of the Lip has as much light as by evening, but it is dark metal and lived from the glow in the west that it mirrored: without this a visitor would walk in the dark there. The two decks of The Hold lose less, for the lamps under the great bell reach them. */
+const MOONLIT: Readonly<Record<string, Readonly<Record<string, number>>>> = { 'lip-east': { deck: 2.5 }, 'lip-west': { deck: 2.5 }, 'hold-west': { deck: 1.3, floor: 1.3 }, 'hold-east': { deck: 1.3, floor: 1.3 } }
 /** The places named above, by the names they have in the plan: another name would do nothing, and nobody would hear of it. */
 export const SHARED: readonly string[] = [...Object.keys(SUNNY), ...Object.keys(MOONLIT)]
 /** The exposure of a place at its hour (x night, y day), for one of its skins; by evening it is the number it was. A skin may be cut into pieces, `deck@f0`. */
