@@ -101,4 +101,17 @@ test('whoever is set down on a bridge does not go into the dark at the first ste
   const m = museum(), a = at(20.33, 20.33); assert.equal(a.zone, 'round'); assert.ok(!a.sight.rooms.has('round')); m.e.camera.position.copy(a.eye); shows(m, 180); loads(m, a.zone, a.sight)
   assert.deepEqual(m.h.awaits(a.zone, a.sight, false, true), []); const b = at(20.085, 20.994); assert.equal(b.zone, 'round'); assert.ok(b.sight.rooms.has('round')); assert.ok(m.h.there(b.zone, b.sight), 'it would be black here')
   m.by('round').state = 'away'; assert.ok(m.h.there(a.zone, a.sight), 'on foot nobody goes dark for a hall out of sight')
+  m.e.unseen = false; let asked = 0; Object.assign(m.h, { stepOn: () => { asked++; return new Set() } }); P.dockFor(20.33, 0, 20.33); m.h.awaits(a.zone, a.sight, false, true); m.h.stream(P.SEES[a.zone], a.sight); assert.equal(asked, 0, 'on foot it is not reckoned')
+})
+
+test('nor on a landing or on a deck of the Hold: what one step brings into sight there has been waited for, and nothing that is further off', () => {
+  // on a landing beside the flights, at the head of a flight, and in the rooms of the Hold beside their doors
+  const spots: [number, number, number][] = [[-2.1, -23.8, 0], [-0.9, 22.7, 0], [-0.9, -23.8, 15.4], [0.3, 22.7, 8.6], [-4.6, -23.6, 8.3], [5.4, 26.7, 20.6], [-1.3, 26.8, 40.4], [-33.1, -48.7, 0], [-8, -57, 0], [30.7, -47.7, 0], [-38.5, -37.3, 0], [-0.1, -48.4, 0]]; let more = 0
+  for (const [x, z, y] of spots) {
+    const set_ = (u: number, w: number, v: number) => { P.dockFor(u, v, w); const zone = P.zoneIn(u, v + 1, w) as P.ZoneId; set({ zone }); return { zone, sight: P.SIGHT.look({ x: u, y: v + 1.62, z: w }) } }
+    const m = museum(), a = set_(x, z, y); m.e.camera.position.set(x, y + 1.62, z); shows(m, 0); loads(m, a.zone, a.sight!); assert.deepEqual(m.h.awaits(a.zone, a.sight!, false, true), [], `${[x, z, y]}: the cover lifts`)
+    if (m.h.awaits(a.zone, a.sight!, false, true).length === 0 && m.l.some((s) => !s.far && s.state === 'here' && !s.places.some((p) => p.covers.some((c) => a.sight!.rooms.has(c))))) more++
+    for (let k = 0; k < 8; k++) { const u = x + Math.cos((k * Math.PI) / 4) * 1.1, w = z + Math.sin((k * Math.PI) / 4) * 1.1; if (![0.25, 0.5, 0.75, 1].every((f) => P.walkable(x + (u - x) * f, z + (w - z) * f, y))) continue; const v = P.groundY(u, w, y); if (Math.abs(v - y) > 0.8) continue; const b = set_(u, w, v); if (b.zone === a.zone && b.sight) assert.deepEqual(m.h.awaits(b.zone, b.sight), [], `${[x, z, y]}: it would be black one step on`) }
+  }
+  assert.ok(more >= 6, `${more} of these places wait for a room out of sight`)
 })
