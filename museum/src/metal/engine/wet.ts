@@ -18,9 +18,11 @@ vec3 covered(vec3 c,vec3 d){
 `
 /** The awnings, measured on the built Outside: they fall from the bell towards the rail. In degrees and metres from the middle of the bell. */
 export const AWNINGS = { first: 236, every: 8.5, many: 9, half: 2.05, from: 61.96, to: 64.33, high: 18.42, low: 17.65 } as const
-/** How much of the open sky is over a place: nothing under the great bell, the Lip and the awnings, all of it on the bridge, before the wall and in the crown. The hull in a few straight pieces, its rim a metre soft; on the floor of the bridges and landings of the Lip the sky begins where its wall is cut away, at 57.3 m.
+/** How much of the open sky is over a place: nothing under the great bell, the Lip and the awnings, all of it on the bridge, before the wall and in the crown. The hull in a few straight pieces, its rim a metre soft, and within it, where flights and bridges run close behind it, nothing; on the floor of the bridges and landings of the Lip the sky begins where its wall is cut away, at 57.3 m.
  * Above 64.6 m everything is wet but the two landings, their doors and the last flights, which lie under their own roofs; `t`: how far from the door toward the flight, in degrees. The same places are dry on the map of the falling drops (roofs.ts); a test goes over both. */
 export const OVER = `float over(vec3 p){float r=length(p.xz),y=p.y;
 if(y>64.6){float t=degrees(atan(p.x*sign(p.z),abs(p.z)));return (r>13.3&&r<25.2-1.88*(y-64.6)&&t>-12.&&y<67.95-.052*max(t-6.,0.))||(r>12.66&&r<13.5&&abs(p.x)<1.&&y<67.46)?0.:1.;}
 if(y>15.3&&y<18.4&&r>61.&&p.x<0.){float a=degrees(atan(p.x,-p.z))+360.-${AWNINGS.first.toFixed(1)},k=clamp(floor(a/${AWNINGS.every.toFixed(1)}+.5),0.,${(AWNINGS.many - 1).toFixed(1)}),u=abs(radians(a-k*${AWNINGS.every.toFixed(1)}))*r;return max(smoothstep(${(AWNINGS.half - 0.15).toFixed(2)},${(AWNINGS.half + 0.15).toFixed(2)},u),max(1.-smoothstep(${(AWNINGS.from - 0.15).toFixed(2)},${(AWNINGS.from + 0.15).toFixed(2)},r),smoothstep(${(AWNINGS.to - 0.15).toFixed(2)},${(AWNINGS.to + 0.15).toFixed(2)},r)));}
-float w=y<15.2?64.8:y<15.5?57.6:y<22.?mix(60.7,51.7,(y-15.2)/6.8):y<33.?mix(51.7,40.1,(y-22.)/11.):y<45.?mix(40.1,34.3,(y-33.)/12.):y<57.?mix(34.3,31.,(y-45.)/12.):y<62.?mix(31.,28.6,(y-57.)/5.):mix(28.6,25.6,min((y-62.)/2.7,1.));return smoothstep(-.6,.5,r-w);}\n`
+if(y>15.2&&y<15.5&&r<60.)return smoothstep(-.6,.5,r-57.6);
+if(y>15.4&&y<22.?r<mix(60.1,51.1,(y-15.2)/6.8):y>57.&&r<(y<62.?mix(30.7,28.3,(y-57.)/5.):mix(28.3,25.3,(y-62.)/2.7)))return 0.;
+float w=y<12.?64.8:y<13.2?60.:y<22.?mix(60.3,51.,(y-13.2)/8.8):y<33.?mix(51.,40.,(y-22.)/11.):y<45.?mix(40.,34.3,(y-33.)/12.):y<57.?mix(34.3,31.,(y-45.)/12.):mix(31.,25.4,min((y-57.)/7.8,1.));return smoothstep(-.6,.5,r-w);}\n`

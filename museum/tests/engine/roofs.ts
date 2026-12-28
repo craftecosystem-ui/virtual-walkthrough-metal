@@ -45,3 +45,7 @@ test('under an awning goods and visitors stay dry, a step away they do not', () 
     for (const r of [from + 0.3, (from + to) / 2, to - 0.3]) for (const u of [-half + 0.3, 0, half - 0.3]) { const q = at(r, u); for (const h of [0.02, 1, 2.1]) assert.ok(15.4 + h < top(q.x, q.z) && over({ ...q, y: 15.4 + h }) < 0.01, `stall ${k}, ${r}, ${u}, ${h}`) }
     for (const q of [at(from - 0.5, 0), at(63, half + 0.5)]) assert.ok(top(q.x, q.z) < 15.5 && over({ ...q, y: 15.42 }) > 0.99, `beside stall ${k}`) }
 })
+test('the outside of the bell is as wet as it was before its inside was made dry', () => {
+  const was = (r: number, y: number) => { const mix = (a: number, b: number, k: number) => a + (b - a) * k, w = y < 13.2 ? 60 : y < 22 ? mix(60.3, 51, (y - 13.2) / 8.8) : y < 33 ? mix(51, 40, (y - 22) / 11) : y < 45 ? mix(40, 34.3, (y - 33) / 12) : y < 57 ? mix(34.3, 31, (y - 45) / 12) : mix(31, 25.4, Math.min((y - 57) / 7.8, 1)), k = Math.min(1, Math.max(0, (r - w + 0.6) / 1.1)); return y > 64.6 ? 1 : k * k * (3 - 2 * k) }
+  for (const [y, r] of PLAN.profile) if (y > 15.5 && y < 67.2) for (const out of [0, 0.3, 1]) for (const az of [30, 90, 200, 300]) { const [x, z] = polar([0, 0], r + out, az); assert.ok(Math.abs(over({ x, y, z }) - was(r + out, y)) < 1e-9, `${y}, ${out} before the wall, ${az}`) }
+})
