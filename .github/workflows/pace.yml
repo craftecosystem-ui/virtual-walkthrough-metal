@@ -1,0 +1,43 @@
+# How fast the games are on a real graphics card. One Mac, by hand of whoever keeps the Macs' calendar: push to a branch named pace/….
+name: pace
+
+on:
+  push:
+    branches: ['pace/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pace-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+defaults:
+  run:
+    working-directory: museum
+
+jobs:
+  pace:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci
+      - run: node scripts/look/pace.mjs "$RUNNER_TEMP/out" medium
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pace
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 7

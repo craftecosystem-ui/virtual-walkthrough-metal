@@ -138,6 +138,11 @@ export const EDGE = [0.55, 0.35, 0.2] as const
 const ROUND = `mix(vec3(${EDGE.join()}),vec3(${EDGE.map((a) => +(a + 1.5 * (1 - a)).toFixed(4)).join()}),clamp(dot(N,v),0.,1.))`
 /** How much of a point a cut-out skin covers. */
 export const EDGE_OF = 'clamp((c.a-uCut.x)/max(fwidth(c.a),1e-3)+.5,0.,1.)'
+/** The four lamps outside that light a place most, each from where it stands. They are written out one by one, for a list with a changing index is slow on small chips. The weakest runs out where the names change: its share is nothing, so it is only asked how strong it is. A lamp behind the surface gives light to nothing here, and no gleam is reckoned of it. */
+const FOUR = `  {vec4 who=floor(texture(uBeam,(vP-uLow)*uPer)*255.+.5),far=vec4(0.);int many=textureSize(uBeamC,0).x;
+${['x', 'y', 'z', 'w'].map((c) => `  vec3 to_${c}=vec3(0.,1.,0.),tone_${c}=vec3(0.);float big_${c}=1.;{int k=int(who.${c});if(k<many){vec4 a=texelFetch(uBeamC,ivec3(k,0,0),0);vec3 d=a.xyz-vP;float q=max(dot(d,d),.04);tone_${c}=texelFetch(uBeamC,ivec3(k,1,0),0).rgb/q;far.${c}=lum(tone_${c});to_${c}=normalize(d);big_${c}=1.+a.w*.25/q;}}`).join('\n')}
+  float last=min(min(far.x,far.y),min(far.z,far.w)),Ed=0.,flat_=0.,r4=rough*rough*rough*rough;vec3 lit=vec3(0.);
+${['x', 'y', 'z', 'w'].map((c) => `  if(far.${c}>last){float w=last/far.${c};vec3 D=to_${c},tone=tone_${c}*(1.-w*w);float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),e=lum(tone);Ed+=e*Nl*.31831;flat_+=e*nl*.31831;lit+=tone*(Nl*.31831);if(nl>0.){vec3 H=normalize(D+v);float al=min(sqrt(r4+(big_${c}-1.)+.0004),1.);vec3 spot=tone*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));F+=spot;rim+=spot*pow(1.-clamp(dot(v,H),0.,1.),5.);}}`).join('\n')}`
 export const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uLight;uniform sampler2D uPart;uniform sampler2D uColour;uniform sampler2D uNormal;uniform sampler2D uOrm;uniform vec2 uTile;uniform vec4 uFlat;uniform vec3 uTint;uniform vec3 uGlow;uniform vec2 uCut;uniform float uGleam;${GIVE}${LOOK}
 #if defined(BEAMS)||defined(FEW)
 uniform sampler3D uBeam;uniform sampler3D uBeamC;uniform vec3 uLow;uniform vec3 uPer;
@@ -300,10 +305,7 @@ void main(){
   for(int i=0;i<${MERGED};i++){vec3 to=uFarAt[i].xyz-vP;float q=max(dot(to,to),1.);vec3 D=to/sqrt(q),tone=uFarTone[i]/q,H=normalize(D+v);float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),al=min(sqrt(rough*rough*rough*rough+.25*uFarAt[i].w/q+.0004),1.);Ed+=lum(tone)*Nl*.31831;flat_+=lum(tone)*nl*.31831;lit+=tone*(Nl*.31831);vec3 spot=tone*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));F+=spot;rim+=spot*pow(1.-clamp(dot(v,H),0.,1.),5.);}
   if(Ed>1e-5){float shade=clamp(lum(E)/Ed,0.,1.);straight=min(lit*shade,E);turned=min(flat_/Ed,6.);F*=shade;rim*=shade;}}
 #elif defined(FEW)
-  {vec4 who=floor(texture(uBeam,(vP-uLow)*uPer)*255.+.5),far;vec3 to[4];vec3 tone[4];int many=textureSize(uBeamC,0).x;
-  for(int i=0;i<4;i++){int k=int(who[i]);if(k>=many){far[i]=0.;to[i]=vec3(0.,1.,0.);tone[i]=vec3(0.);continue;}vec4 a=texelFetch(uBeamC,ivec3(k,0,0),0);to[i]=a.xyz-vP;float q=max(dot(to[i],to[i]),.04);tone[i]=texelFetch(uBeamC,ivec3(k,1,0),0).rgb/q;far[i]=lum(tone[i]);to[i]=vec3(normalize(to[i]))*(1.+a.w*.25/q);}
-  float last=min(min(far.x,far.y),min(far.z,far.w)),Ed=0.,flat_=0.;vec3 lit=vec3(0.);
-  for(int i=0;i<4;i++){if(far[i]<=0.)continue;float w=last/far[i];tone[i]*=1.-w*w;float big=length(to[i]),Nl=max(dot(N,to[i])/big,0.),nl=max(dot(n,to[i])/big,0.);vec3 D=to[i]/big,H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+(big-1.)+.0004),1.);Ed+=lum(tone[i])*Nl*.31831;flat_+=lum(tone[i])*nl*.31831;lit+=tone[i]*(Nl*.31831);vec3 spot=tone[i]*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));F+=spot;rim+=spot*pow(1.-clamp(dot(v,H),0.,1.),5.);}
+${FOUR}
   if(Ed>1e-5){float shade=clamp(lum(E)/Ed,0.,1.);straight=min(lit*shade,E);turned=min(flat_/Ed,6.);F*=shade;rim*=shade;}else{F=vec3(0.);rim=F;}}
 #endif
 #ifdef MIRRORED

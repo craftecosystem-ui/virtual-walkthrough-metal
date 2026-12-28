@@ -35,13 +35,13 @@ export default function Pour({ onDone }: GameProps) {
     return true
   }, [scene])
   const step = s?.step ?? 'wax', n = STEPS.indexOf(step), hold = (on: boolean) => scene?.work(on), fact = FACTS[step]
-  const press = { onPointerDown: (e: Press<HTMLButtonElement>) => { e.currentTarget.setPointerCapture?.(e.pointerId); hold(true) }, onPointerUp: () => hold(false), onPointerCancel: () => hold(false), onKeyDown: (e: Stroke) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true) } }, onKeyUp: () => hold(false), onClick: (e: Click) => { if (e.detail === 0) { hold(true); setTimeout(() => hold(false), 1400) } } }
+  const press = { onPointerDown: (e: Press<HTMLButtonElement>) => { e.currentTarget.setPointerCapture?.(e.pointerId); hold(true) }, onPointerUp: () => hold(false), onPointerCancel: () => hold(false), onKeyDown: (e: Stroke) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true) } }, onKeyUp: (e: Stroke) => { if (e.key === ' ' || e.key === 'Enter') hold(false) }, onClick: (e: Click) => { if (e.detail === 0) { hold(true); setTimeout(() => hold(false), 1400) } } }
   const Hold = ({ k }: { k: string }) => <button type="button" className="st-btn st-btn--lit gk-blow" disabled={!s || s.busy} {...press}>{k}</button>
   return (
     <Table host={host} scene={scene} keys={keys} trouble={trouble} again={again} how={<span lang={t.lang}>{t(`pour.how.${step}`)}</span>}
       foot={s && !s.done && <button type="button" className={`st-btn${s.enough ? ' st-btn--lit' : ''}`} disabled={!s.enough || s.busy} onClick={() => scene?.next()}>{g('strike.next')}</button>}
       bench={s && <>
-        <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: n + 1, all: STEPS.length })}</p>{!s.done && step !== 'vents' && <div className="gm-meter" role="progressbar" aria-label={t(`pour.how.${step}`)} aria-valuenow={Math.round(s.far * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${s.far})` }} /></div>}</div>
+        <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: n + 1, all: STEPS.length })}</p><h4 lang={t.lang}>{t(step === 'ring' ? 'pour.end' : `pour.step.${step}`)}</h4>{!s.done && step !== 'vents' && <div className="gm-meter" role="progressbar" aria-label={t(`pour.how.${step}`)} aria-valuenow={Math.round(s.far * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${s.far})` }} /></div>}</div>
         {(step === 'melt' || step === 'pour') && <div role="status" className="gk-say" lang={t.lang}>{step === 'melt' ? <p className="gk-heat" data-glow={DOT[s.heat]}><i aria-hidden="true" />{t(`pour.${s.heat}`)}</p> : !s.over && <p className="gk-heat" data-glow={s.stream === 'steady' ? 'yellow' : s.stream === 'none' ? 'black' : 'red'}><i aria-hidden="true" />{t(`pour.${s.stream}`)}</p>}</div>}
         {!s.done && <div className="gm-row gk-do" lang={t.lang}>
           {step === 'wax' && <>{Hold({ k: t('pour.wind') })}<button type="button" className="st-btn" aria-pressed={s.off} onClick={() => scene?.scrape()}>{t('pour.off')}</button></>}
@@ -55,7 +55,7 @@ export default function Pour({ onDone }: GameProps) {
         <p className="gm-fact" lang={t.lang}>{t(fact[0])} <a href={fact[1][1]} target="_blank" rel="noreferrer"><span lang={g.lang}>{g('game.source')}</span>: <span lang="en">{fact[1][0]}</span></a></p>
       </>}>
       {done && scene && s && <div className="gm-card gk-end" role="status" lang={t.lang}><h3>{t('pour.end')} <span className="gm-num">{g('strike.marks', { n: sum })}</span></h3><p><b>{t(s.whole ? 'pour.end.sings' : 'pour.end.clanks')}</b> {found.map((f) => t(`pour.${f}`)).join(' ')}</p>{top !== undefined && top > sum && <p className="gm-soft">{g('strike.best', { n: top })}</p>}<p className="gm-soft gk-small">{t('pour.fact.ring')}</p>
-        <div className="gm-row"><button type="button" className="st-btn st-btn--lit" onClick={() => scene.chime()}>{t('pour.ring')}</button>{!s.whole && <button type="button" className="st-btn" onClick={() => scene.remelt()}>{t('pour.remelt')}</button>}<button type="button" className="st-btn" onClick={() => void scene.save()}>{g('game.save')}</button><button type="button" className="st-btn" onClick={() => scene.again()}>{g('strike.again')}</button></div></div>}
+        <div className="gm-row"><button type="button" className="st-btn" onClick={() => scene.chime()}>{t('pour.ring')}</button>{!s.whole && <button type="button" className="st-btn" onClick={() => scene.remelt()}>{t('pour.remelt')}</button>}<button type="button" className="st-btn" onClick={() => void scene.save()}>{g('game.save')}</button><button type="button" className="st-btn st-btn--lit" onClick={() => scene.again()}>{g('strike.again')}</button></div></div>}
     </Table>
   )
 }

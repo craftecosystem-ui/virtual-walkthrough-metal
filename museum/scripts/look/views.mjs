@@ -49,6 +49,15 @@ const plain = () => {
     for (const k of o.children) walk(k) }
   walk(root); return out
 }
+/** Of those plain walls the ones of which a single point reaches the screen. Drawn last, after all that may stand before them, and counted by the graphics card: walls of a storey that has not come and that lies behind true ones are drawn too, and nobody sees them. */
+const reaching = async () => {
+  const e = window.__museum.engine, gl = e.gl.getContext(), l = [], frame = () => new Promise((r) => requestAnimationFrame(r)); e.plain.root.traverse((m) => { if (m.isMesh) l.push({ m, order: m.renderOrder, before: m.onBeforeRender, after: m.onAfterRender, asked: [] }) })
+  for (const q of l) { q.m.renderOrder = 1e6; q.m.onBeforeRender = () => { const k = gl.createQuery(); gl.beginQuery(gl.ANY_SAMPLES_PASSED, k); q.asked.push(k) }; q.m.onAfterRender = () => gl.endQuery(gl.ANY_SAMPLES_PASSED) }
+  for (let i = 0; i < 4; i++) await frame(); for (const q of l) { q.m.renderOrder = q.order; q.m.onBeforeRender = q.before; q.m.onAfterRender = q.after }
+  const all = l.flatMap((q) => q.asked); if (!all.length) throw new Error('no plain wall was drawn while they were counted'); for (let i = 0; i < 600 && !all.every((k) => gl.getQueryParameter(k, gl.QUERY_RESULT_AVAILABLE)); i++) await frame()
+  if (!all.every((k) => gl.getQueryParameter(k, gl.QUERY_RESULT_AVAILABLE))) throw new Error('the graphics card does not tell')
+  const seen = l.filter((q) => q.asked.some((k) => gl.getQueryParameter(k, gl.QUERY_RESULT))).map((q) => q.m.name || q.m.parent?.name || 'part'); for (const k of all) gl.deleteQuery(k); return seen
+}
 for (const room of rooms) {
   // a browser for each room: a hosted Mac has little memory for pictures, and one room that is lost shall not cost the others
   const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: +(process.env.SHARP ?? 2) }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] })
@@ -66,7 +75,7 @@ for (const room of rooms) {
       const s = await p.evaluate(() => { const e = window.__museum?.engine, c = e?.camera; return e ? { zone: window.__museum.store.getState().zone, eye: c.position.toArray().map((n) => +n.toFixed(2)), here: e.house.suites.filter((q) => q.state === 'here').map((q) => q.id), triangles: e.stats.triangles, calls: e.stats.calls } : null })
       const off = s ? Math.hypot(s.eye[0] - v.x, s.eye[2] - v.z) : 9, ok = rest && s && s.here.includes(room) && off < 0.3; if (!ok) wrong++; console.log(ok ? 'ok   ' : 'WRONG', `${room}-${v.name}`, JSON.stringify(s), off < 0.3 ? '' : `stands ${off.toFixed(1)} m from its place`); await p.screenshot({ path: path.join(out, `${room}-${v.name}.png`) })
       const heavy = tooMany(`${room}-${v.name}`, s?.triangles ?? 0, NAMED); if (s && (s.triangles > MOST || v.counted)) { const l = await p.evaluate(drawn).catch(() => []); fs.writeFileSync(path.join(out, `${room}-${v.name}-drawn.json`), JSON.stringify(l)); console.log(`${room}-${v.name}: ${l.length} meshes, ${l.reduce((n, q) => n + q.triangles * q.times, 0)} triangles without the mirror; the most: ${l.slice(0, 12).map((q) => `${q.name} ${q.times}x${q.triangles} at ${q.metres} m`).join(', ')}`) } if (heavy) { wrong++; console.log(`WRONG ${heavy}`) }
-      const stand = await p.evaluate(plain).catch(() => []); if (stand.length) { wrong++; console.log(`WRONG ${room}-${v.name}: plain walls stand in: ${stand.join(', ')}`) }
+      const stand = await p.evaluate(plain).catch(() => []); if (stand.length) { const seen = await p.evaluate(reaching).catch((e) => [`not counted: ${String(e.message ?? e).slice(0, 120)}`]); if (seen.length) { wrong++; console.log(`WRONG ${room}-${v.name}: plain walls stand in: ${seen.join(', ')}; drawn: ${stand.join(', ')}`) } else console.log(`${room}-${v.name}: plain walls only behind true ones: ${stand.join(', ')}`) }
       const under = gleam || v.name.startsWith('stroke') ? null : await p.evaluate(mirror).catch((e) => { console.log(`no mirror of ${room}-${v.name}: ${String(e.message ?? e).slice(0, 200)}`); return null }); if (under) fs.writeFileSync(path.join(out, `${room}-${v.name}-mirror.png`), Buffer.from(under.split(',')[1], 'base64'))
     }
     wrong += await told(p, room)

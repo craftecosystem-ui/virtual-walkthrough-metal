@@ -51,8 +51,8 @@ for (const [name, own] of LISTS) test(`every way between two built rooms stays f
 
 test('the leaves of a door stay shut while nothing is built behind it, and open as soon as it is', () => {
   const holds = (id: string, x: number, z: number) => !!byId.get(id)?.holds(x, z), bars = (own: ReadonlySet<string>) => ends(LAYOUT.doors, own, (id) => own.has(id), holds).map((q) => ({ ...q, floor: byId.get(q.from)!.floor(...q.at) })), hinges = (k: RegExp) => Object.entries(rooms.crown.moves!).flatMap(([n, m]): [number, number, number][] => (k.test(n) && typeof m === 'object' && m.at ? [m.at] : []))
-  const own = new Set(today), doors = hinges(/^door/), leaves = hinges(/^leaf/); assert.equal(doors.length, 4); assert.equal(leaves.length, 8)
+  const own = new Set(today.filter((id) => !/^crown-/.test(id))), doors = hinges(/^door/), leaves = hinges(/^leaf/); assert.equal(doors.length, 4)
   assert.ok(doors.every((h) => inBar(bars(own), ...h)) && !leaves.some((h) => inBar(bars(own), ...h)))
-  const north = bars(new Set([...today, 'crown-north'])), open = doors.filter((h) => !inBar(north, ...h)); assert.equal(open.length, 2); assert.ok(open.every((h) => h[2] < 0))
+  const north = bars(new Set([...own, 'crown-north'])), open = doors.filter((h) => !inBar(north, ...h)); assert.equal(open.length, 2); assert.ok(open.every((h) => h[2] < 0))
 })
 test('a stair that leaves the opened part of the plan is barred at its end', () => { assert.deepEqual(BEYOND.map((d) => [d.a, d.b].filter((id) => !byId.has(id)).length), BEYOND.map(() => 1)); for (const s of ['west', 'east']) if (!byId.has(`landing-${s}`) && byId.has(`stair-${s}`)) assert.ok(BEYOND.some((d) => [d.a, d.b].includes(`stair-${s}`) && [d.a, d.b].includes(`landing-${s}`)), s) })

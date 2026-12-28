@@ -1,6 +1,6 @@
 type V3 = [number, number, number]
 /** A panorama of a room. Without `parts` it serves the whole room; with them only the skins named there. `turns` is the axis (x, z) of a round room: a point then sees the panorama as if it stood at the bearing where the panorama was taken. */
-export interface Cap { /** Packed for later, not used. */ spare?: boolean; globe?: { at: V3; r: number }; file: string; at: V3; size?: number; turns?: [number, number]; parts?: string[]; /** The stands whose works mirror it: taken at the work, with the work itself left out. */ works?: string[] }
+export interface Cap { /** Packed for later, not used. */ spare?: boolean; globe?: { at: V3; r: number }; file: string; at: V3; size?: number; turns?: [number, number]; parts?: string[]; /** Its walls are far away: it is mirrored by direction alone. For what stands outside the walls of its room, as the frame of a door. */ far?: boolean; /** The stands whose works mirror it: taken at the work, with the work itself left out. */ works?: string[] }
 
 /** Which panorama a skin mirrors: the one that names it, else the first. */
 export const capOf = (caps: readonly Cap[], skin: string) => Math.max(0, caps.findIndex((c) => c.parts?.includes(skin)))
@@ -39,6 +39,7 @@ export function capFaults(room: Told, choice: Choice | Pair = {}) {
     if (i === 0 && c.parts) say('the first one serves the whole room and names no parts')
     if (c.parts && !c.parts.length) say('its list of parts is empty')
     for (const p of c.parts ?? []) { if (!(p in (room.skins ?? {}))) say(`the room has no skin "${p}"`); if (by.has(p)) say(`"${p}" already mirrors "${by.get(p)}"`); by.set(p, c.file) }
+    if (c.far && !c.parts) say('far walls are only for a panorama that names its parts')
     if (told === true && !c.turns) say('it turns, but the room tells no axis')
     if (c.turns && Math.hypot(c.at[0] - c.turns[0], c.at[2] - c.turns[1]) < 0.1) say('taken on the axis it has no bearing to turn to')
   }

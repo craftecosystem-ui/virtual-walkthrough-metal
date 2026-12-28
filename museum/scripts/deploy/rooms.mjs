@@ -92,6 +92,16 @@ export function replaced(room, stands) {
 }
 function corrected(id, file) { const at = path.join(ROOT, 'scripts/rooms/stands', `${id}-${list().rooms[id].bake}.json`); if (fs.existsSync(at)) { fs.writeFileSync(file, JSON.stringify(replaced(read(file), read(at)))); console.log(`${id}: the places of its works are the corrected ones`) } }
 
+/** The works that are entered for a stand of this room which neither the bake nor its corrected places tell: they would not be shown, and nobody would say so. */
+export function homeless(room, works, stands) {
+  const mine = new Set(stands.filter((s) => (room.covers ?? []).includes(s.room)).map((s) => s.id))
+  return works.filter((w) => !w.held && mine.has(w.slot) && !room.stands?.[w.slot]).map((w) => `${w.id} on ${w.slot}`)
+}
+function housed(id, file) {
+  const world = path.join(ROOT, 'src/metal/world'), none = homeless(read(file), read(path.join(world, 'collection.json')), read(path.join(world, 'drawn.json')).stands), at = `${id}-${list().rooms[id].bake}.json`, there = fs.existsSync(path.join(ROOT, 'scripts/rooms/stands', at))
+  if (none.length) throw new Error(`${id}: ${none.length} entered works have no place, neither in the bake nor in scripts/rooms/stands/${at}, ${there ? 'which is there' : 'which is NOT there'}: ${none.join(', ')}`)
+}
+
 /** What the maker of a bake changed later in its skins (scripts/rooms/skins/<room>-<bake>.json): a brightness or a colour, never a picture. */
 export function toned(room, skins) {
   const none = Object.keys(skins).filter((k) => !room.skins?.[k]); if (none.length) throw new Error(`the later tones name skins that the bake has not: ${none.join(', ')}`)
@@ -104,7 +114,7 @@ async function hold(ids) {
   const bad = []
   for (const id of ids) {
     const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-'))
-    try { const at = await fetchRoom(id, hold), file = path.join(at, 'room.json'); exposed(id, file); lit(id, file); corrected(id, file); tone(id, file); if (spawnSync(process.execPath, [...process.execArgv, path.join(ROOT, 'scripts/rooms/pack.mjs'), at, '--told'], { cwd: ROOT, stdio: 'inherit' }).status !== 0) bad.push(id) } catch (e) { console.log(`${id}: ${e.message}`); bad.push(id) } finally { fs.rmSync(hold, { recursive: true, force: true }) }
+    try { const at = await fetchRoom(id, hold), file = path.join(at, 'room.json'); exposed(id, file); lit(id, file); corrected(id, file); housed(id, file); tone(id, file); if (spawnSync(process.execPath, [...process.execArgv, path.join(ROOT, 'scripts/rooms/pack.mjs'), at, '--told'], { cwd: ROOT, stdio: 'inherit' }).status !== 0) bad.push(id) } catch (e) { console.log(`${id}: ${e.message}`); bad.push(id) } finally { fs.rmSync(hold, { recursive: true, force: true }) }
   }
   console.log(bad.length ? `NOT to be packed: ${bad.join(', ')}` : `${ids.length} rooms may be packed`); if (bad.length) process.exitCode = 1
 }
@@ -122,7 +132,7 @@ async function one(id, to, more) {
   if (fs.existsSync(path.join(to, 'part.json'))) throw new Error(`${to} holds a room already`)
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-')), was = fs.readFileSync(INDEX), cases = fs.readFileSync(CASES), old = JSON.parse(was).rooms[id]
   try {
-    const at = await fetchRoom(id, hold); exposed(id, path.join(at, 'room.json')); lit(id, path.join(at, 'room.json')); corrected(id, path.join(at, 'room.json')); tone(id, path.join(at, 'room.json'))
+    const at = await fetchRoom(id, hold); exposed(id, path.join(at, 'room.json')); lit(id, path.join(at, 'room.json')); corrected(id, path.join(at, 'room.json')); housed(id, path.join(at, 'room.json')); tone(id, path.join(at, 'room.json'))
     // a room that is open to the sky is packed with what one sees from it
     if (read(path.join(ROOT, 'scripts/rooms/added.json'))[id]?.rim && !more.some((a) => a.startsWith('--around='))) more = [...more, `--around=${await fetchRoom('outside', path.join(hold, 'around'))}`]
     fs.writeFileSync(INDEX, '{ "rooms": {}, "skins": {} }\n')
@@ -144,7 +154,8 @@ function report(parts, folder) {
 }
 
 function join(from) {
-  const parts = fs.readdirSync(from).sort().filter((d) => fs.existsSync(path.join(from, d, 'part.json'))).map((d) => ({ ...read(path.join(from, d, 'part.json')), dir: path.join(from, d) })), entered = list().rooms; if (!parts.length) throw new Error(`no room in ${from}`)
+  const alone = fs.existsSync(path.join(from, 'part.json')) // GitHub puts a single room into the folder itself, several into one each
+  const parts = (alone ? ['.'] : fs.readdirSync(from).sort()).filter((d) => fs.existsSync(path.join(from, d, 'part.json'))).map((d) => ({ ...read(path.join(from, d, 'part.json')), dir: path.join(from, d) })), entered = list().rooms; if (!parts.length) throw new Error(`no room in ${from}`)
   const { index, wrong } = joined(parts); for (const p of parts) { if (entered[p.id]?.bake !== p.bake) wrong.push(`${p.id} was packed from the bake ${p.bake}, entered is ${entered[p.id]?.bake}`); wrong.push(...broken([...files(p.room), ...files(p.skins)], p.dir)) } if (wrong.length) throw new Error(wrong.join('\n'))
   const was = read(INDEX), cases = Object.fromEntries(Object.entries({ ...read(CASES), ...Object.fromEntries(parts.map((p) => [p.id, p.cases])) }).filter(([, v]) => Object.keys(v).length).sort(([a], [b]) => (a < b ? -1 : 1))), said = `${JSON.stringify(cases, null, 1)}\n`
   const where = new Map(parts.flatMap((p) => [...files(p.skins)].map((u) => [u, path.join(p.dir, u)]))), one = shared(index.skins, (a, b) => fs.readFileSync(where.get(a)).equals(fs.readFileSync(where.get(b)))); index.skins = one.skins

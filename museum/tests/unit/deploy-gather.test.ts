@@ -5,9 +5,9 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
-import { archives, called, compared, faults, kept, list, sorted, wanted } from '../../scripts/deploy/gather.mjs'
+import { archives, called, compared, faults, kept, list, sorted, wanted, beside, unclaimed } from '../../scripts/deploy/gather.mjs'
 import { misplaced } from '../../scripts/deploy/layout.mjs'
-import { broken, files, joined, lampsIn, mirroredOnly, replaced, shared as onceOnly, toned } from '../../scripts/deploy/rooms.mjs'
+import { broken, files, homeless, joined, lampsIn, mirroredOnly, replaced, shared as onceOnly, toned } from '../../scripts/deploy/rooms.mjs'
 import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
 import { WORK_FILE } from '../../scripts/deploy/pieces.mjs'
 import { mine } from '../../scripts/rooms/shares.mjs'
@@ -16,7 +16,7 @@ const D = 'a'.repeat(64), l = () => ({ rooms: { brass: { bake: 'fc594d2', expose
 const there = () => ({ 'metal-baked': [{ name: 'brass-fc594d2.zip', digest: `sha256:${D}`, updated_at: '2026-01-02' }, { name: 'brass-fc594d2-skins.zip', digest: `sha256:${D}`, updated_at: '2026-01-02' }], 'metal-works-1': [{ name: 'brass.zip', digest: `sha256:${D}`, updated_at: '2026-01-01' }] })
 
 test('the list that is committed is sound, and holds none of the two archives that were withdrawn', () => {
-  const v = list(); assert.deepEqual(faults(v), []); assert.match(faults({ ...v, rooms: { brass: { ...v.rooms.brass, expose: undefined as never } } }).join(), /exposure is not told/); assert.equal(v.rooms.brass.expose, 0); assert.deepEqual(Object.keys(v.refused), ['body-2.zip', 'thread-2.zip', 'house-1817e17.zip']); assert.ok(archives(v).length > 70); assert.deepEqual(archives(v).filter((a) => /^crossings-/.test(a.zip)).map((a) => a.zip), ['crossings-2.zip']) // a bake may bring its skins with it
+  const v = list(); assert.deepEqual(faults(v), []); assert.match(faults({ ...v, rooms: { brass: { ...v.rooms.brass, expose: undefined as never } } }).join(), /exposure is not told/); assert.equal(v.rooms.brass.expose, 0); assert.deepEqual(Object.keys(v.refused), ['body-2.zip', 'thread-2.zip', 'house-1817e17.zip']); assert.ok(archives(v).length > 70); assert.deepEqual(archives(v).filter((a) => /^crossings-/.test(a.zip)).map((a) => a.zip), ['crossings-2.zip', 'crossings-2-hours.zip']) // a bake may bring its skins with it
 })
 test('the light of the other hours is an archive of its own, bound to the form of the bake it was made from', () => {
   const v = l(); Object.assign(v.rooms.brass, { form: 'lit', hours: D }); assert.deepEqual(faults(v), []); assert.ok(archives(v).some((a) => a.zip === 'brass-fc594d2-lit-hours.zip' && a.from === 'metal-baked')); assert.ok(!archives(l()).some((a) => /hours/.test(a.zip)))
@@ -115,4 +115,14 @@ test('skins that lie beside a room in its archive go where the packer looks for 
     put('iron/room.json'); sorted('iron', at); assert.ok(is('iron/room.json')); put('shaft-mouth/room.json'); put('shaft-bowl/skin.json'); sorted('shaft-mouth', at); assert.ok(is('rooms/shaft-mouth/room.json') && is('skins/shaft-bowl/skin.json') && is('iron/room.json') && !is('shaft-bowl'))
     put('mouth-up-west/room.json'); put('skins/stair-iron/skin.json'); sorted('mouth-up-west', at); assert.ok(is('rooms/mouth-up-west/room.json') && is('skins/stair-iron/skin.json') && !is('mouth-up-west'), 'an archive may bring the folder skins itself')
   } finally { fs.rmSync(at, { recursive: true, force: true }) }
+})
+test('a file of places, lamps or tones that no entered bake asks for stops the packing, and so does a room without the places it needs', () => {
+  assert.deepEqual(unclaimed(list(), beside()), []); const rooms = { 'hold-hand': { bake: '5cbf358', expose: 0, zip: D, places: true }, brass: { bake: 'aa2724c', expose: 0, zip: D } }
+  assert.deepEqual(unclaimed({ rooms }, { stands: ['hold-hand-5cbf358.json'], beams: ['brass-aa2724c.json'] }), [])
+  const l = unclaimed({ rooms }, { stands: ['hold-hand-5cbf358-held2.json'], beams: ['brass-0000000.json'], skins: ['moon-1234567.json'] }).join('\n')
+  assert.match(l, /stands\/hold-hand-5cbf358-held2\.json .*looked for is hold-hand-5cbf358\.json/); assert.match(l, /beams\/brass-0000000\.json .*looked for is brass-aa2724c\.json/); assert.match(l, /skins\/moon-1234567\.json .*no room of that name/); assert.match(l, /hold-hand: its works need their places, and .*hold-hand-5cbf358\.json is not there/)
+})
+test('a work that is entered for a stand which its room does not tell is named', () => {
+  const stands = [{ id: 'a-1', room: 'a' }, { id: 'a-2', room: 'a' }, { id: 'b-1', room: 'b' }], works = [{ id: 'x', slot: 'a-1' }, { id: 'y', slot: 'a-2' }, { id: 'z', slot: 'b-1' }, { id: 'h', slot: 'a-2', held: true }]
+  assert.deepEqual(homeless({ covers: ['a'], stands: { 'a-1': {} } }, works, stands), ['y on a-2']); assert.deepEqual(homeless({ covers: ['a'], stands: { 1: {}, 2: {} } }, works, stands), ['x on a-1', 'y on a-2'])
 })

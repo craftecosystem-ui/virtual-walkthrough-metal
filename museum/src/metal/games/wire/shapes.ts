@@ -16,7 +16,7 @@ export class Cord {
     if (rows <= this.room && sides === this.sides) return; this.room = Math.ceil(rows * 1.4) + 8; this.sides = sides; const N = sides + 1, c = this.room * N, g = this.geometry, ix = new Uint32Array((this.room - 1) * sides * 6); let k = 0
     this.p = new Float32Array(c * 3); this.n = new Float32Array(c * 3); this.t = new Float32Array(c * 3); this.u = new Float32Array(c * 2); this.r = new Float32Array(c); g.dispose()
     for (const [name, a, s] of [['position', this.p, 3], ['normal', this.n, 3], ['aT', this.t, 3], ['aU', this.u, 2], ['aR', this.r, 1]] as const) g.setAttribute(name, new THREE.BufferAttribute(a, s).setUsage(THREE.DynamicDrawUsage))
-    for (let j = 0; j < this.room - 1; j++) for (let i = 0; i < sides; i++) { const a = j * N + i, b = a + 1, d = a + N; ix.set([a, d, b, b, d, d + 1], k); k += 6 } g.setIndex(new THREE.BufferAttribute(ix, 1))
+    for (let j = 0; j < this.room - 1; j++) for (let i = 0; i < sides; i++) { const a = j * N + i, b = a + 1, d = a + N; ix.set([a, b, d, b, d + 1, d], k); k += 6 } g.setIndex(new THREE.BufferAttribute(ix, 1))
   }
   set(l: readonly V[], o: Look) {
     const n = l.length, sides = o.sides ?? 8, N = sides + 1, sq = o.square ?? 1, caps = o.caps ?? true, rows = n + (caps ? 2 : 0); if (n < 2) { this.geometry.setDrawRange(0, 0); return } this.size(rows, sides)

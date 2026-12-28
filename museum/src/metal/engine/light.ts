@@ -159,7 +159,7 @@ export class Pictures {
       t.wrapS = wrapOf(p.kind); t.wrapT = upwards(p.kind, p.once); t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter
       await (this.line = this.line.then(next)); if (this.dead || !p.users) { t.dispose(); return }
       if (p.url !== url || p.turning !== turning) { t.dispose(); return }
-      this.gl.initTexture(t); this.lighten(t); p.failed = 0; if (turning) { p.next = { t, k }; return } const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
+      this.gl.initTexture(t); this.lighten(t); p.failed = 0; if (turning) { p.next = { t, k }; came(p.url); return } const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
       p.failed = 0; came(p.url)
     } catch (x) { p.failed = performance.now(); if (!this.dead) { console.warn('[metal] picture not here', p.url, x); fell(p.url, x) } } finally { p.busy = false; this.busy-- }
   }

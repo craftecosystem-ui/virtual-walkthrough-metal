@@ -4,7 +4,7 @@
  */
 import { PHONE, table } from './table.mjs'
 
-const [out = 'out', tier = 'medium'] = process.argv.slice(2), { open, shot, tongues, card, say, fail, end } = await table({ id: 'pour', file: 'Pour', name: 'Pour', line: 'Cast a cow bell in brass and hear how it rings.', out, tier })
+const [out = 'out', tier = 'medium'] = process.argv.slice(2), { open, shot, tongues, card, say, fail, end } = await table({ id: 'pour', file: 'Pour', out, tier })
 const go = (p) => p.evaluate(() => { game().stage.paused = false; game().stage.invalidate() })
 /** Holds Space and moves the hand from the crown to the lip and back, `times` times; `pace` is the seconds for one way. */
 const lay = (p, { pace = 5, until = 1, stop = 99 }) => p.evaluate(async ({ pace, until, stop }) => {

@@ -204,7 +204,7 @@ export class House {
   private lit(s: Suite, p: Place, skin: string): Lighting { const l = this.lit_(s, p, skin), q = s.shades?.[skin]; return q ? { ...l, ...q } : l }
   private lit_(s: Suite, p: Place, skin: string): Lighting {
     const k = capOf(s.info.captures ?? [], skin); if (!k) return p.light; let l = p.others.get(k); if (l) return l
-    l = { ...p.light, uCap: { value: this.cubes.in }, uCapAt: { value: new THREE.Vector3() }, uTurn: { value: new THREE.Vector3() } }; for (const n of ['uCap2', 'uCapAt2', 'uMix', 'uCap3', 'uCapAt3']) delete l[n]
+    l = { ...p.light, uCap: { value: this.cubes.in }, uCapAt: { value: new THREE.Vector3() }, uTurn: { value: new THREE.Vector3() } }; for (const n of ['uCap2', 'uCapAt2', 'uMix', 'uCap3', 'uCapAt3']) delete l[n]; if (s.info.captures![k].far) { const { uHull, uAxis } = lighting(this.cubes.in); Object.assign(l, { uHull, uAxis }) }
     p.others.set(k, l); return l
   }
   /** Works that mirror a picture taken at their own stand. What lies close by has its place on a narrow drum round the stand and on the stand itself. */

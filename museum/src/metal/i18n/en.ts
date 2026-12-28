@@ -239,6 +239,7 @@ export const en = {
   'ours.vessel': 'Made for this museum to show how a vessel is raised; not a historical object.',
   'ours.forms': 'Modelled for this museum after everyday forms',
   'ours.steps': 'The steps of the work, modelled for this museum',
+  'ours.path': 'Modelled for this museum: the path of the sun, with the sun, the moon and five planets in their places on 29 December 2026 at 18:00, Indian time. The twelve signs are those of the Indian reckoning, counted by the stars and not by the seasons.',
   'jump.button': 'Jump',
   'lamp.more': 'More light',
   'lamp.own': 'Your own lamp',
@@ -509,6 +510,9 @@ export const en = {
   'shared.error': 'Something went wrong. Please try again.',
   'walk.title': 'Guided tour',
   'walk.start': 'Take the short tour',
+  'walk.long': 'The long tour',
+  'walk.length': '{s} stops, about {n} minutes',
+  'walk.goOn': 'Go on from stop {i} of {n}',
   'walk.end': 'End the tour',
   'walk.stop': 'Stop {i} of {n}',
   'walk.going': 'On the way: {place}',
@@ -804,11 +808,11 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   struck: {
     line: 'Music that is struck',
-    about: 'The east half of the fourth ring, the highest of the rings inside. Bells and gongs stand along a waving wall.',
+    about: 'The east half of the fourth ring, the highest of the rings inside. Bells and gongs stand along a waving wall. Click one of the two gongs, and it sounds.',
   },
   blown: {
     line: 'Music that is blown',
-    about: 'The west half of the fourth ring. Horns and other instruments that are blown stand along a waving wall, under a vault that opens like a horn.',
+    about: 'The west half of the fourth ring. Horns and other instruments that are blown stand along a waving wall, under a vault that opens like a horn. Click one of the two great horns, and it sounds.',
   },
   necklace: {
     line: 'What is worn',
@@ -824,7 +828,7 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   hours: {
     line: 'Dials and clocks',
-    about: 'The west half of the sixth ring. Dials and clocks stand here. A steel plate is pierced where bright stars are, and its lamp lays them on the floor.',
+    about: 'The west half of the sixth ring. Dials and clocks stand here. A steel plate is pierced where bright stars are, and its lamp lays them on the floor. On the west wall runs the path of the sun, with the sky of 29 December 2026 at 18:00, Indian time. Mercury stands beyond the sun that evening: it is the silver bead on the sun’s face. Rahu and Ketu, the two points where the moon’s path crosses the sun’s, have no body; they lie in Makara and in Karka.',
   },
   fire: {
     line: 'Where metal is melted',
