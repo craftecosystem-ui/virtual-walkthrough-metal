@@ -69,10 +69,24 @@ test('the same with the gong at the top, and from the gong at seven heights', ()
   for (const y of [0, 1, 4, 12, 30, 50, 56]) assert.deepEqual([...missed(P.SIGHT.look, riding(y), 40, [-0.4, -0.1, 0, 0.1, 0.4, 0.9, 1.3], spared).lost], [])
   P.THE_GONG.set('mouth')
 })
+/** The rays that may be let go, room by room: the numbers of 28 December 2026. Each stands for a wall that the packed rooms have and the rough model has not. A number only grows after those rays were held against the packed files. */
+const LET_GO: Record<string, number> = {
+  'field-north > span-north (not in the table)': 79, 'body-south > span-south': 66, 'body-south > span-south (not in the table)': 63,
+  'field-north > span-north': 49, 'field-south > span-south (not in the table)': 57, 'voice-north > span-north (not in the table)': 71,
+  'voice-hall-north > span-north': 19, 'voice-south > span-south (not in the table)': 45, 'body-north > span-north (not in the table)': 82,
+  'body-north > span-north': 67, 'sky-hall-north-sky-north > span-north': 4, 'lip-east > hold-east (not in the table)': 843,
+  'lip-west > hold-west (not in the table)': 688, 'field-hall-south-field-south > span-south': 5, 'field-south > span-south': 50,
+  'field-hall-north-field-north > span-north': 6, 'voice-hall-south-voice-south > span-south': 10, 'voice-south > span-south': 42,
+  'voice-hall-north-voice-north > span-north': 11, 'voice-north > span-north': 40, 'body-hall-south-body-south > span-south': 13,
+  'body-hall-north-body-north > span-north': 13, 'sky-south > span-south': 30, 'sky-south > span-south (not in the table)': 60,
+  'sky-north > span-north': 32, 'sky-north > span-north (not in the table)': 66, 'voice-hall-south > span-south': 22,
+  'sky-hall-south-sky-south > span-south': 1, 'hold-engine > hold-bridge': 2,
+}
 test('no more rays than today are let go for want of a wall in the rough model', () => {
   const by = new Map<string, number>(); for (const q of spared) by.set(`${q.from} > ${q.to}${q.known ? '' : ' (not in the table)'}`, (by.get(`${q.from} > ${q.to}${q.known ? '' : ' (not in the table)'}`) ?? 0) + 1)
   console.log(`${spared.length} rays let go, ${spared.filter((q) => !q.known).length} of them into a room that is not in the table`); for (const [k, n] of by) console.log(`  let go: ${k}: ${n}`)
   if (process.env.SPARED) writeFileSync(process.env.SPARED, JSON.stringify(spared))
+  assert.deepEqual([...by].filter(([k, n]) => n > (LET_GO[k] ?? 0)).map(([k, n]) => `${k}: ${n}, not ${LET_GO[k] ?? 0}`), [], 'more rays than on 28 December 2026: is there really a wall?')
 })
 test('sight goes both ways between rooms', () => { for (const a of P.LAYOUT.rooms) for (const b of P.SIGHT.from(a.id)) if (ROOM.has(b) && b !== 'gong' && a.id !== 'gong') assert.ok(P.SIGHT.from(b).has(a.id), `${a.id} sees ${b}, not the other way`) })
 test('walls do hide: the Round does not see the four bells east and west, nor anyone the crown from below', () => {

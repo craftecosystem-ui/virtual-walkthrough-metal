@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import sharp from 'sharp'
 import { apart, cameraOf, measure, pairOf } from '../../scripts/look/beside.mjs'
 import views from '../../scripts/look/views.json'
+import packed from '../../public/rooms/index.json'
 
 const place = (room: string, name: string) => views.find((v) => v.room === room && v.name === name)!
 test('a camera told by bearing and distance from the middle of a bell stands where the look run has it', () => {
@@ -15,4 +16,14 @@ test('door and middle are taken, or what comes next to them', () => { const l = 
 test('the median and the burnt share of a picture', async () => {
   const half = await sharp({ create: { width: 200, height: 100, channels: 3, background: '#404040' } }).composite([{ input: { create: { width: 50, height: 100, channels: 3, background: '#fff' } }, left: 0, top: 0 }]).png().toBuffer(), dark = await sharp({ create: { width: 200, height: 100, channels: 3, background: '#404040' } }).png().toBuffer()
   const a = await measure(half), b = await measure(dark); assert.equal(a.median, 64); assert.ok(Math.abs(a.burnt - 25) < 1, `${a.burnt}`); assert.equal(b.burnt, 0); assert.equal(apart(b, b), 0); assert.ok(apart(a, b) > 40)
+})
+test('a picture named after a stand is taken from the side its work faces', () => {
+  const stands: Record<string, { at?: number[]; turn?: number; second?: { at?: number[]; turn?: number } }> = Object.assign({}, ...Object.values(packed.rooms as Record<string, { stands?: object }>).map((r) => r.stands ?? {})); let seen = 0
+  for (const v of views) {
+    const n = /^(?:near|front)-(.+)$/.exec(v.name)?.[1]; if (!n || n.endsWith('-back')) continue
+    const s = stands[`${v.room}-${n}`], at = s?.at ?? s?.second?.at, turn = s?.turn ?? s?.second?.turn; if (!at || turn === undefined) continue
+    const off = Math.abs((((Math.atan2(v.x - at[0], v.z - at[at.length - 1]) * 180) / Math.PI - turn + 540) % 360) - 180); seen++
+    assert.ok(off < 90, `${v.room}-${v.name}: ${off.toFixed(0)} degrees from the front of its stand`)
+  }
+  assert.ok(seen >= 15, `${seen} stands found`)
 })
