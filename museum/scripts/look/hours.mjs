@@ -12,7 +12,7 @@ import sharp from 'sharp'
 const PLACES = [
   { name: 'arrival', x: 0, z: 150, y: 0, yaw: 352, pitch: 14, fov: 84 }, { name: 'chain', x: 0, z: 128, y: 0, yaw: 0, pitch: 2, fov: 80 }, { name: 'back', x: 0, z: 128, y: 0, yaw: 150, pitch: -4, fov: 80 }, { name: 'gate', x: 0, z: 74, y: 0, yaw: 0, pitch: 12, fov: 84 },
   { name: 'mouth', x: 0, z: 40, y: 0, yaw: 0, pitch: 10, fov: 84 }, { name: 'crossing', x: 0, z: 29.3, y: 0, yaw: 300, pitch: 3, fov: 84 }, { name: 'lip-out', x: 1.5, z: 61.6, y: 15.4, yaw: 140, pitch: -6, fov: 84 }, { name: 'lip-in', x: 57.5, z: -23, y: 15.4, yaw: 332, pitch: -3, fov: 84 },
-  { name: 'crown', x: 0, z: 9.3, y: 64.82, yaw: 340, pitch: 6, fov: 84 }, { name: 'crown-out', x: 6, z: 7, y: 64.82, yaw: 330, pitch: 22, fov: 80 },
+  { name: 'crown', x: 0, z: 9.3, y: 64.82, yaw: 340, pitch: 6, fov: 84 }, { name: 'crown-back', x: 0, z: -9.3, y: 64.82, yaw: 160, pitch: 6, fov: 84 }, { name: 'crown-out', x: 6, z: 7, y: 64.82, yaw: 330, pitch: 22, fov: 80 },
 ], W = Number(process.env.WIDE ?? 1120), H = Math.round((W * 9) / 16), wait = (ms) => new Promise((f) => setTimeout(f, ms)), [what, ...rest] = process.argv.slice(2)
 
 if (what === 'draw') {
@@ -40,6 +40,7 @@ if (what === 'draw') {
             const calm = async () => { while (!all.idle && performance.now() < until) await new Promise((f) => setTimeout(f, 50)) }; await calm()
             for (const q of all.list) if (q.want < 90 || q.top < 90) for (let k = 0; k < 3 && performance.now() < until && !right(q); k++) { await all.bring(q, q.known ? size(q) : 0); await calm() }
             for (const q of all.list) if (q.open > 0) all.step(1e3)
+            for (const q of e.house.suites) for (const r of q.places) for (const c of r.cells) c.at = -2 // which shape stands within the band between two of them hangs on the way there: chosen afresh in both versions
             return all.list.filter((q) => q.want < 90).map((q) => `${q.kind} ${q.base ?? q.url} ${q.top}${right(q) ? '' : ' NOT IN ITS SIZE'}`).sort() }); const off = held.filter((q) => /NOT IN/.test(q)); say(`${v.name}: ${held.length} pictures held, ${off.length} not in their size ${off.slice(0, 3).join(' | ')}`); if (off.length) wrong++; fs.writeFileSync(path.join(out, `${word}-${tier}-${v.name}-${hour}.txt`), held.join('\n'))
           /* The loop is held, every slow change is run to its end, and the clock of flames and clouds stands at nothing. Then once more without reflections: that parts the light from what mirrors it. */
           for (const dull of ['', '-dull']) for (const n of [1, 2]) {

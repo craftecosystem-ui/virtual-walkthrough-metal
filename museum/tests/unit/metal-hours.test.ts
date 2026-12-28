@@ -37,6 +37,6 @@ test('every visit begins in the evening, unless a link names its hour', () => {
 test('by day the leaves of the crown show less of their light; at every other hour the exposure is the number it was', () => {
   const from = { value: 1.4142135 }; let day = 0; const crown = byDay(from, 'crown', () => day)
   assert.equal(crown.value, from.value); assert.equal(byDay(from, 'outside', () => 1), from)
-  const gold = byDay(from, 'crown', () => day, 'gold'); assert.equal(gold.value, from.value)
-  day = 1; from.value = 1; assert.ok(Math.abs(crown.value - 0.84) < 1e-9); assert.ok(Math.abs(gold.value - 0.37) < 1e-9); assert.ok(Math.abs(byDay(from, 'crown', () => 1, 'iron').value - 0.84) < 1e-9)
+  const brass = byDay(from, 'crown', () => day, 'brass'); assert.equal(brass.value, from.value)
+  day = 1; from.value = 1; assert.ok(Math.abs(crown.value - 0.84) < 1e-9); assert.ok(Math.abs(brass.value - 0.37) < 1e-9); for (const back of ['gold', 'silver', 'iron']) assert.ok(Math.abs(byDay(from, 'crown', () => 1, back).value - 0.84) < 1e-9)
 })

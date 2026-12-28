@@ -16,8 +16,8 @@ export const DAY_AT = at(140, 42)
 export const MOON_WIDE = 13.5
 /** By day the eye is a little narrower wherever the sky is seen. */
 export const DAY_EYE = 0.8
-/** What a place shows of its light by day, beside the sky over it, and which of its skins show less. The leaves of the crown stand in the full sun, and only so is the gold one gold and no cream; its deck lies lower and wants more. */
-const LEAVES = ['copper', 'bronze', 'brass', 'thread', 'silver'].flatMap((k) => [k, `rim-${k}`]), SUNNY: Readonly<Record<string, { all: number; skins: Readonly<Record<string, number>> }>> = { crown: { all: 0.84, skins: { ...Object.fromEntries(LEAVES.map((k) => [k, 0.56])), gold: 0.37, 'rim-gold': 0.37 } } }
+/** What a place shows of its light by day, beside the sky over it, and which of its skins show less. The leaves of the crown that turn their inner side to the sun (brass, thread, bronze) have three to five times the evening's light, and only narrowed is the brass gold and no cream; those with their back to it (gold, silver) have hardly more than by evening and keep it, as the deck does. */
+const LEAVES = { brass: 0.37, bronze: 0.56, thread: 0.56, copper: 0.75 }, SUNNY: Readonly<Record<string, { all: number; skins: Readonly<Record<string, number>> }>> = { crown: { all: 0.84, skins: Object.fromEntries(Object.entries(LEAVES).flatMap(([k, v]) => [[k, v], [`rim-${k}`, v]])) } }
 /** The exposure of a place, narrower by day where that place asks for it; at every other hour it is the number it was. */
 export function byDay(from: { value: number }, place: string, at: () => number, skin = ''): { value: number } { const k = SUNNY[place]?.skins[skin] ?? SUNNY[place]?.all; return k === undefined ? from : { get value() { const day = at(); return day > 0 ? from.value * (1 + (k - 1) * day) : from.value } } as { value: number } }
 /** Seconds in which the eye closes before another hour, and opens after it. */
