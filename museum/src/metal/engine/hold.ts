@@ -2,6 +2,8 @@ const ROOM = 0.95
 
 /** What a room is reckoned at that has not been here yet, bytes. */
 const FIRST = 48 * 1048576
+/** The same with the size of its first pictures in hand, bytes in the files: on the card they take about twice as much. */
+export const likely = (first?: number) => Math.max(FIRST, (first ?? 0) * 2)
 /** Whether a room may be fetched. `freed`: the bytes it gave back when it was cleared for want of memory, 0 if it never was. Fetched only ahead of the visitor, it waits until it fits with a margin; as soon as it is seen or entered it comes at once. */
 export const mayFetch = (freed: number, ahead: boolean, held: number, most: number) => !ahead || held + (freed || FIRST) < most * ROOM
 /** Whether room has to be made now: before a further one comes, not only once nothing more is on its way. */

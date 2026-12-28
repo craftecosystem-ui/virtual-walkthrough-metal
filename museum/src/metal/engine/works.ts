@@ -264,7 +264,7 @@ export class Works {
   /** Whether the far shape is seen from so near by now that its pictures have to come again in a larger size. */
   private folded(q: Placed) { return !!q.fold && q.fold.fit > 0 && this.behindPoint(q) / q.root.scale.x < q.fold.fit }
   private tidy(sees: readonly P.ZoneId[]) {
-    if (this.e.house.full && this.turn_++ % 30 === 0) { let best: Placed | null = null, far = 0; for (const q of this.all) if (q.fold && q.far && q.state !== 3) { const d = this.behindPoint(q) / q.root.scale.x / Math.max(q.fold.fit, 1e-5); if (d > 3 && d > far) { far = d; best = q } } if (best) this.toFold.add(best) }
+    if (this.e.house.full && this.turn_++ % (this.e.house.over ? 4 : 30) === 0) { let best: Placed | null = null, far = 0; for (const q of this.all) if (q.fold && q.far && q.state !== 3) { const d = this.behindPoint(q) / q.root.scale.x / Math.max(q.fold.fit, 1e-5); if (d > 3 && d > far) { far = d; best = q } } if (best) this.toFold.add(best) }
     this.foldUp(this.e.hidden ? 4 : 1)
  this.lighten(sees, this.placed); this.lighten(sees, this.large) }
   /** Works and enlargements each keep their own nearest in full, so that neither takes the finest step from the other. */
@@ -272,7 +272,7 @@ export class Works {
     const T = REACH[this.e.tier], now = performance.now(), all = [...of.values()].filter((q) => q.state !== 3 && this.e.held !== q), old = (l: Lod, keep: number) => all.filter((q) => q[l]).sort((a, b) => this.apart(a) - this.apart(b)).slice(keep)
     for (const q of over(all.filter((k) => k.full), T.keepFull, this.finest(of), (k) => this.apart(k))) if (this.wants(q) !== 'full' || q.near) { this.free(q.full!); q.full = null }
     for (const q of old('near', T.keepNear)) if (now - q.used > 1500) { this.free(q.near!); q.near = null }
-    for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > 60000) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
+    for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > (this.e.house.over ? 20000 : 60000)) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
   }
   url(q: Placed, l: Lod) { const m = q.piece.model; return m.endsWith('.glb') ? m : `${m}${l === 'near' ? '' : '.' + l}.glb` }
   async fetch(q: Placed, l: Lod) {

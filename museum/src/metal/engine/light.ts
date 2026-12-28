@@ -225,9 +225,10 @@ export class Pictures {
     const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.beside || b.finishing) - Number(a.beside || a.finishing) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
     for (const p of list) { if (p.brief && !p.short && p.top <= p.first) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.beside ? most_ : p.behind || p.finishing ? most : most / 2)) return; void this.bring(p) }
   }
-  trim(most: number) {
-    if (this.less > 1 || this.weight <= most) return; const now = performance.now(); let best: Picture | null = null, to = 0, gain = 0
-    for (const p of this.all.values()) { if (p.top > 90 || p.busy || p.turning) continue; const k = p.want > 90 ? p.rest : p.aim(p.want); if (k <= p.top) { p.loose = 0; continue } p.loose ||= now; if (now - p.loose < 5000) continue; const g = p.bytes * (1 - 4 ** (p.top - k)); if (g > gain) { gain = g; best = p; to = k } }
+  /** `soon`: more is held than should be, so several go side by side, and sooner after the visitor has passed. */
+  trim(most: number, soon = false) {
+    if (this.less > (soon ? 3 : 1) || this.weight <= most) return; const now = performance.now(); let best: Picture | null = null, to = 0, gain = 0
+    for (const p of this.all.values()) { if (p.top > 90 || p.busy || p.turning) continue; const k = p.want > 90 ? p.rest : p.aim(p.want); if (k <= p.top) { p.loose = 0; continue } p.loose ||= now; if (now - p.loose < (soon ? 1500 : 5000)) continue; const g = p.bytes * (1 - 4 ** (p.top - k)); if (g > gain) { gain = g; best = p; to = k } }
     if (best) void this.bring(best, to)
   }
   get idle() { return !this.busy }

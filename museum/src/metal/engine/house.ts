@@ -21,7 +21,7 @@ import type { Uniforms } from './glsl'
 import { shownAt, type Turning as Hourly } from './hours'
 import type { Files } from './helpers'
 import { Glass } from './glass'
-import { later, mayFetch, tight } from './hold'
+import { later, likely, mayFetch, tight } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
 import { BEHIND, bronze, doorOf, face, faced } from './door'
 import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt } from './shut'
@@ -68,6 +68,8 @@ interface PackedRoom {
   waits?: boolean; /** Its finest shape is only for whoever stands in it. */ alone?: boolean; /** What its doorways show while the room behind is still coming. */ dusk?: V3; outer?: Outer; polished?: Polished; wakes?: { glints: string[] }; aims?: boolean; disc?: { at: V3; r: number; tone: V3 }; crowd?: Crowd; covers: string[]; glb: string; mid?: string; distant?: string; far?: string; from?: ListInfo['from']; lists?: ListInfo['lists']; turns?: Record<string, Ring>; motion?: Moves; blocked?: Post[]; /** Beds of grain and reeds, held by their own outlines. */ planted?: Post[]; sees?: string[]; sky?: { file: string; size: number }; light?: string; captures?: Cap[]; hull?: { axis: [number, number]; profile: [number, number][] } | null
   /** By hour and by the file of the evening: the file that takes its place. */ hours?: Partial<Record<Hour, Record<string, string>>>
   /** The great rings, a small piece of their own: whoever stands in the crown needs them and nothing else of the open air. */ rings?: Pick<PackedRoom, 'glb' | 'lists' | 'light' | 'turns'>
+  /** What its files weigh. `first`: the sizes that come first. */
+  bytes?: { ktx2?: number; first?: number; fine?: number }
   gleams?: Record<string, number>; lamps?: Lamp[]; flames?: { file: string; count: number }; door?: Record<string, number | null>; lightParts?: { from: V3[]; file: string }[]; moves?: Record<string, Move>; turned?: Turned[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; pose?: number[][]; shift?: number[]; case?: number[]; open?: boolean; second?: P.Second; large?: P.Large }>; skins: Record<string, string>; bounds?: { min: V3; max: V3 }; expose?: number; above?: number; pit?: number; beams?: Beam[]; /** Lamps that light its works and nothing else. */ forWorks?: Beam[]; /** How much of one of its `beams` reaches the works, by its number: all of it where nothing is said. */ less?: Record<string, number>; apart?: boolean; named?: string; /** Of a skin: how much of each of four lamps arrives, over a box of the light picture. */ shades?: Record<string, { file: string; size: number; /** Its height, where the picture is not square. */ tall?: number; layers: number; box: [number, number, number, number]; beams: number[] }>
 }
 interface Index { rooms: Record<string, PackedRoom>; skins: Record<string, PackedSkin> }
@@ -115,7 +117,7 @@ const ROOM = new Map(P.LAYOUT.rooms.map((r) => { const out = outline(r.shape), y
 const NOTHING: readonly string[] = []
 const INNER = [TUBE, ...P.LAYOUT.rooms.map((r) => r.id).filter((id) => id === 'round' || id.startsWith('mouth-'))]
 /** The most that is held, all kinds together, MB; from the share SPARING on whatever is larger than anybody can see is given up, which nobody notices and nobody waits for. */
-const HOLD: Record<Tier, number> = { low: 2900, medium: 2900, high: 3200 }, SPARING = 0.45, MB = 1048576, SUNK = 1.38, LEAVES_WAIT = 1.2, DRUM = 1, NOWHERE = new THREE.Vector3(), GONG = 'gong', VOICE = 'voice'
+const HOLD: Record<Tier, number> = { low: 2900, medium: 2900, high: 3200 }, SPARING = 0.45, MB = 1048576, SUNK = 1.38, LEAVES_WAIT = 1.2, DRUM = 1, NOWHERE = new THREE.Vector3(), GONG = 'gong', VOICE = 'voice', STUCK = 4000
 
 /** Megabytes of shapes of the next rooms that may wait in memory. */
 const AHEAD: Record<Tier, number> = { low: 40, medium: 100, high: 200 }
@@ -529,7 +531,7 @@ export class House {
   need = { spare: 0, lead: 0, works: 0 }
   private pace() {
     const c = this.e.camera, now = performance.now(), dt = (now - this.wasAt.t) / 1000; if (dt > 0.05) { this.need.lead = leadOf(dt > 2 ? 0 : this.wasAt.p.distanceTo(c.position) / dt); this.wasAt.p.copy(c.position); this.wasAt.t = now }
-    const whole = this.reserve[this.e.tier], r = (this.roomy = reserveOf(whole, this.small, this.now, this.most, this.roomy > 0)), corner = cornerOf(c.fov, c.aspect); this.need.spare = r * corner; this.need.works = (whole === 0 ? 1 : whole) * corner // a work is looked at more closely than a wall: it has the reserve on every quality
+    const whole = this.reserve[this.e.tier], r = (this.roomy = reserveOf(whole, this.small || this.e.tier === 'low', this.now, this.most, this.roomy > 0)), corner = cornerOf(c.fov, c.aspect); this.need.spare = r * corner; this.need.works = (whole === 0 ? 1 : whole) * corner // a work is looked at more closely than a wall: it has the reserve on every quality
   }
   aim() {
     this.pace(); const { spare, lead } = this.need; this.pictures.walks = lead > 0.3
@@ -583,20 +585,27 @@ export class House {
   way: readonly [number, number] | null = null
   private onWay(s: Suite) { const w = this.way; return !!w && !s.far && inShaft(s) && !s.box.isEmpty() && s.box.max.y > w[0] - 1 && s.box.min.y < w[1] + 4 }
   /** Whether every storey on that way is there, or will not come. */
-  get wayThere() { return this.suites.every((s) => !this.onWay(s) || s.state === 'here' || !!s.gave) }
+  get wayThere() { return this.suites.every((s) => !this.onWay(s) || s.state === 'here' || !!s.gave) || (this.moved > 0 && this.now_ - this.moved > STUCK) }
+  /** When something of the way was last on its way here. If there is no place for the rest, nobody waits for it. */
+  private moved = 0
+  private now_ = 0
+  private waiting(now: number) { this.now_ = now; if (!this.way) this.moved = 0; else if (!this.moved || this.suites.some((s) => s.state === 'coming' && this.onWay(s))) this.moved = now }
   /** What is fetched first. From the crown the only way goes down into the bell, so the open air is not fetched there in advance either: its rings are enough. */
   private rank(s: Suite, p: Place, sees: readonly P.ZoneId[], sight: Seen | null, here: P.ZoneId) { if (this.onWay(s)) return -200 + this.away(s, p) / 10; if (s.far && !inShaft(s.far)) return this.outdoors && this.seen(s, p, sees, sight) ? Math.min(-1, this.away(s, p) / 10 - 50) : Infinity; if (s.far) return this.seen(s, p, sees, sight) ? -50 : inTube(sight) ? 290 : Infinity; if (here === 'dancer' && s.id === 'outside' && !this.seen(s, p, sees, sight)) return Infinity; const near = p.zones.has(here); return (near && (!sight || this.seen(s, p, sees, sight)) ? -100 : this.seen(s, p, sees, sight) ? 0 : near || [...p.zones].some((z) => P.SEES[here].includes(z)) ? 300 : 1000) + this.away(s, p) }
   /** Under the cover on the gong: what lies in the direction of the first look comes first, metres added to the others. */
   private aside(s: Suite) { if (!this.fromGong(s) || s.box.isEmpty()) return 0; const p = s.places[0], c = this.e.camera, to = s.box.getCenter(new THREE.Vector3()).applyMatrix4(p.root.matrixWorld).sub(c.position); return to.lengthSq() < 1 ? 0 : 10 * (1 - to.normalize().dot(c.getWorldDirection(new THREE.Vector3()))) }
   stream(sees: readonly P.ZoneId[], sight: Seen | null = null) {
-    const now = performance.now(), here = get().zone, tube = inTube(sight); this.pictures.quick = this.e.unseen; this.pictures.stream(this.e.hidden || this.e.post.fade <= 0 ? 10 : 6); if (this.count && (this.calls++ % (this.e.hidden ? 5 : 30) || spares())) return
-    const most = this.most, ahead = (s: Suite) => this.onWay(s) ? false : s.far && inShaft(s.far) ? !tube : s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
-    let held = (this.now = this.held); this.full = held > most * SPARING; if (this.way) for (const s of this.suites) if (s.state === 'here' && this.onWay(s)) s.seen = now; if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
-    if (this.full) this.pictures.trim(Math.max(0, most * SPARING - (held - this.pictures.weight)))
+    const now = performance.now(), here = get().zone, tube = inTube(sight); this.pictures.quick = this.e.unseen; this.pictures.stream(this.e.hidden || this.e.post.fade <= 0 ? 10 : 6); this.waiting(now)
+    // giving back goes on while rooms load: on a ride something always does, and all that was passed would stay
+    const later_ = this.count > 0 && (this.calls++ % (this.e.hidden ? 5 : 30) > 0 || spares()); if (later_ && this.calls % 6) return
+    const most = this.most, ahead = (s: Suite) => s.far && inShaft(s.far) ? !tube : s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
+    let held = (this.now = this.held); this.full = held > most * SPARING; if (this.way) for (const s of this.suites) if (s.state === 'here' && this.onWay(s)) s.seen = now; this.over = held >= most * (this.over ? 0.9 : 1); if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
+    if (this.full) this.pictures.trim(Math.max(0, most * SPARING - (held - this.pictures.weight)), this.over || !!this.way && tight(held, most)); if (later_) return
+    const promised = this.suites.reduce((n, s) => n + (s.state === 'coming' ? Math.max(0, (s.freed || likely(s.info.bytes?.first)) - s.solid - s.pictures.reduce((k, p) => k + p.bytes, 0)) : 0), 0)
     const wait = later(this.suites, (s) => s.places.flatMap((p) => p.covers), (s) => Math.min(...s.places.map((p) => this.away(s, p))), (s) => s.places.some((p) => this.seen(s, p, sees, sight)))
     const needs = (s: Suite) => (!s.far && s.places.some((p) => p.zones.has(here) && this.seen(s, p, sees, sight))) || this.needed(s, here, sight, here === 'gong', true)
     // under the cover no room out of sight begins: it would only make the wait longer
-    const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > (s.gave ? 60000 : 15000) && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) + this.aside(s) })).filter((x) => x.k < 1030 && (!this.e.hidden || needs(x.s) || !x.s.far && x.s.places.some((p) => this.seen(x.s, p, sees, sight)))).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited)
+    const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > (s.gave ? 60000 : 15000) && mayFetch(s.freed || likely(s.info.bytes?.first), ahead(s), held + promised, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) + this.aside(s) })).filter((x) => x.k < 1030 && (!this.e.hidden || needs(x.s) || !x.s.far && x.s.places.some((p) => this.seen(x.s, p, sees, sight)))).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited)
     // whoever stands in the dark does not wait until another room is done: the one around him begins beside it
     // and of several rooms in sight, as on the gong, some come side by side
     const asks = (s: Suite) => (this.e.hidden && needs(s)) || this.onWay(s); if (this.count && next && asks(next.s)) { const own = this.suites.filter((s) => s.state === 'coming' && asks(s)).length; if (own < (this.small ? 2 : 3) && this.count <= own + 1) { void this.bring(next.s); return } }
@@ -605,9 +614,11 @@ export class House {
   }
   /** Whether room has to be made: then works in the distance give up sizes nobody can see, too. */
   full = false
+  /** Whether more is held than should be. Then what was passed goes sooner, and also while other rooms load. */
+  over = false
   /** The room that was seen longest ago goes, or pictures finer than anybody can see them from here. One at a time. */
   private makeRoom(held: number, now: number) {
-    const old = this.count ? undefined : this.suites.filter((s) => s.state === 'here' && now - s.seen > 25000 && (s.places.every((p) => this.away(s, p) > 34) || (s.far?.state === 'here' && !inShaft(s.far))) && this.spared(s)).sort((a, b) => a.seen - b.seen)[0]; if (old) { for (const p of old.places) this.stands(old, p, false); this.clear(old); old.freed = held - this.held }
+    const hard = this.over || !!this.way, old = this.count && !hard ? undefined : this.suites.filter((s) => s.state === 'here' && now - s.seen > (hard ? 6000 : 25000) && (s.places.every((p) => this.away(s, p) > (hard ? 20 : 34)) || (s.far?.state === 'here' && !inShaft(s.far))) && this.spared(s)).sort((a, b) => a.seen - b.seen)[0]; if (old) { for (const p of old.places) this.stands(old, p, false); this.clear(old); old.freed = held - this.held }
   }
   /** A storey of the shaft goes only when its light far form is here to stand in for it, or will not come at all. */
   private spared(s: Suite) { if (!inShaft(s)) return true; const f = this.suites.find((q) => q.far === s); return !f || f.state === 'here' || !!f.gave }

@@ -46,11 +46,11 @@ test('under the cover on the gong a room further off comes as fine as it is seen
   s.state = 'here'; e.hidden = false; h.aim(); assert.equal(wall.want, wall.door, 'afterwards its door sizes')
   Object.assign(wall, pic()); s.state = 'coming'; e.hidden = true; set({ zone: 'round' as ZoneId }); h.aim(); assert.ok(wall.gate < far, 'whoever begins in the room itself waits for them as before')
 })
-test('a room without door sizes opens only when what is close to the visitor is fine enough, and waits for nothing further off', () => {
+test('a room without door sizes opens with the first size of each picture, and what is close to the visitor comes finer right after', () => {
   const h = house() as unknown as { aim(): void }, cam = new THREE.PerspectiveCamera(60), pic = () => ({ want: 99, near: 1e9, round: 0, gate: 99, gateRound: 0, door: 99, known: true, w: 2048, h: 2048, files: null as object | null, plain: 0, soon: 0 }), wall = pic(), roof = pic(), e = { hidden: false, tier: 'medium', camera: cam, post: { scene: { height: 1080 } } }, q = (p: object, z: number) => ({ colour: [p], metres: [2, 2], at: new Float32Array([0, 0, z]), door: 1e9 })
   const s = { id: 'market', info: {}, state: 'coming', grain: 0.6, box: new THREE.Box3(), light: null, pictures: [wall, roof], points: [q(wall, -2.4), q(roof, -14)], places: [{ covers: ['market'], zones: new Set(['market']), root: { visible: false }, cubes: [], light: { uFrame: { value: new THREE.Matrix4() } } }] }
   Object.assign(h, { suites: [s], pictures: {}, e, reserve: { low: 0, medium: 0, high: 0 }, need: { spare: 0, lead: 0 }, wasAt: { p: new THREE.Vector3(), t: 0 }, partFor: () => null })
-  set({ zone: 'market' as ZoneId }); h.aim(); assert.equal(wall.gate, wall.plain, 'the wall at the door'); assert.ok(wall.gate <= 2, `${wall.gate}`); assert.ok(wall.want <= wall.gate, 'or it would wait for what nobody fetches'); assert.equal(roof.gate, 99)
+  set({ zone: 'market' as ZoneId }); h.aim(); assert.equal(wall.gate, 99, 'not even for the wall at the door: on the way into the Fire that kept visitors in the dark twelve seconds longer'); assert.ok(wall.want <= 2, 'but it is the next to come'); assert.equal(roof.gate, 99)
   cam.position.set(0, 0, 40); h.aim(); assert.equal(wall.gate, 99, 'and from far off for neither')
 })
 test('under the cover on the gong the loading fetches all that the cover asks for, and no room out of sight', () => {
