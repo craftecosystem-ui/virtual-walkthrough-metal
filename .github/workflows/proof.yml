@@ -35,11 +35,11 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          runs=$(gh run list -R "$GITHUB_REPOSITORY" -w rooms -L 12 --json databaseId --jq '.[].databaseId') # the first that has the entered bake
+          runs=$(bash scripts/deploy/patient.sh gh run list -R "$GITHUB_REPOSITORY" -w rooms -L 12 --json databaseId --jq '.[].databaseId') # the first that has the entered bake
           for id in $(node -p 'Object.entries(JSON.parse(fs.readFileSync("scripts/deploy/sources.json")).rooms).map(([k, r]) => `${k}:${r.bake}`).join(" ")'); do
             k=${id%%:*}; b=${id##*:}; to="$RUNNER_TEMP/parts/room-$k"
             for r in $runs; do
-              rm -rf "$to"; gh run download "$r" -R "$GITHUB_REPOSITORY" -n "room-$k" -D "$to" || continue
+              rm -rf "$to"; bash scripts/deploy/patient.sh gh run download "$r" -R "$GITHUB_REPOSITORY" -n "room-$k" -D "$to" || continue
               if [ "$(node -p "JSON.parse(fs.readFileSync('$to/part.json')).bake")" = "$b" ]; then echo "$k $b from run $r"; break; fi
               rm -rf "$to"
             done
@@ -91,8 +91,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.run_id }}
         run: |
-          for r in ${RUN:-$(gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$GITHUB_REF_NAME" -L 20 --json databaseId --jq '.[].databaseId')}; do
-            if gh run download "$r" -R "$GITHUB_REPOSITORY" -n kept -D "$RUNNER_TEMP/kept"; then gh run download "$r" -R "$GITHUB_REPOSITORY" -n delivery -D "$RUNNER_TEMP/delivery"; echo "from run $r"; break; fi
+          for r in ${RUN:-$(bash scripts/deploy/patient.sh gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$GITHUB_REF_NAME" -L 20 --json databaseId --jq '.[].databaseId')}; do
+            if bash scripts/deploy/patient.sh gh run download "$r" -R "$GITHUB_REPOSITORY" -n kept -D "$RUNNER_TEMP/kept"; then bash scripts/deploy/patient.sh gh run download "$r" -R "$GITHUB_REPOSITORY" -n delivery -D "$RUNNER_TEMP/delivery"; echo "from run $r"; break; fi
           done
           cp "$RUNNER_TEMP/kept/index.json" public/rooms/index.json
           cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json

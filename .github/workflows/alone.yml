@@ -70,8 +70,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
         run: |
-          for r in ${RUN:-$(gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$GITHUB_REF_NAME" -L 20 --json databaseId --jq '.[].databaseId')}; do
-            if gh run download "$r" -R "$GITHUB_REPOSITORY" -n kept -D "$RUNNER_TEMP/kept"; then gh run download "$r" -R "$GITHUB_REPOSITORY" -n delivery -D "$RUNNER_TEMP/delivery"; echo "from run $r"; break; fi
+          for r in ${RUN:-$(bash scripts/deploy/patient.sh gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$GITHUB_REF_NAME" -L 20 --json databaseId --jq '.[].databaseId')}; do
+            if bash scripts/deploy/patient.sh gh run download "$r" -R "$GITHUB_REPOSITORY" -n kept -D "$RUNNER_TEMP/kept"; then bash scripts/deploy/patient.sh gh run download "$r" -R "$GITHUB_REPOSITORY" -n delivery -D "$RUNNER_TEMP/delivery"; echo "from run $r"; break; fi
           done
           cp "$RUNNER_TEMP/kept/index.json" public/rooms/index.json
           cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json

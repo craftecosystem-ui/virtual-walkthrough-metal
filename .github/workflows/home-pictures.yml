@@ -44,8 +44,8 @@ jobs:
           WHICH: ${{ inputs.which }}
         run: |
           node --input-type=module -e 'const { SHOTS, PANELS } = await import(`${process.cwd()}/scripts/look/landing-shots.mjs`), all = process.env.WHICH ? process.env.WHICH.split(",") : [...SHOTS, ...PANELS].map((s) => s.name), two = []; while (all.length) two.push(all.splice(0, 2).join(",")); console.log(`pairs=${JSON.stringify(two)}`)' >> "$GITHUB_OUTPUT"
-          for r in ${RUN:-$(gh run list -R "$GITHUB_REPOSITORY" -w rooms -b site/take-over -L 20 --json databaseId --jq '.[].databaseId')}; do
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts?name=delivery" --jq '.artifacts[] | select(.expired | not) | .name' | grep -q delivery; then echo "run=$r" >> "$GITHUB_OUTPUT"; echo "rooms of run $r"; exit 0; fi
+          for r in ${RUN:-$(bash scripts/deploy/patient.sh gh run list -R "$GITHUB_REPOSITORY" -w rooms -b site/take-over -L 20 --json databaseId --jq '.[].databaseId')}; do
+            if bash scripts/deploy/patient.sh gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts?name=delivery" --jq '.artifacts[] | select(.expired | not) | .name' | grep -q delivery; then echo "run=$r" >> "$GITHUB_OUTPUT"; echo "rooms of run $r"; exit 0; fi
           done
           echo "no rooms laid together"; exit 1
   take:
@@ -74,8 +74,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ needs.list.outputs.run }}
         run: |
-          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n kept -D "$RUNNER_TEMP/kept"
-          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n delivery -D "$RUNNER_TEMP/delivery"
+          bash scripts/deploy/patient.sh gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n kept -D "$RUNNER_TEMP/kept"
+          bash scripts/deploy/patient.sh gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n delivery -D "$RUNNER_TEMP/delivery"
           cp "$RUNNER_TEMP/kept/index.json" public/rooms/index.json
           cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json
           cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
