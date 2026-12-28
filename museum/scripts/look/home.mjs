@@ -54,17 +54,22 @@ const ACT = {
 /** A picture that is all but black is a mistake, whatever the program says of itself. */
 const dark = (p, png) => p.evaluate(async (b) => { const i = new Image(); i.src = `data:image/webp;base64,${b}`; await i.decode(); const c = document.createElement('canvas'); c.width = 160; c.height = 100; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 160, 100); const d = x.getImageData(0, 0, 160, 100).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (Math.max(d[k], d[k + 1], d[k + 2]) < 9) n++; return n / 16000 }, png)
 
+/** One browser for all, for a new one builds every shader again; and the rooms are walked through in one page, as a visitor would, where that shows the same. After a mistake both are new. */
+let b = null, walk = null, walked = ''
+const fresh = async () => { await b?.close().catch(() => {}); b = walk = null }
 for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
   if (!asked(s)) continue
   if (s.hour === 'night' && !/HOURS_OPEN = true/.test(fs.readFileSync('src/metal/sky/sun.ts', 'utf8'))) { console.log(`left out: ${s.name}, the night is not open yet`); continue }
   const { rooms } = JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')), away = (s.built ?? []).filter((k) => !rooms[k] || rooms[k].waits)
   if (away.length) { wrong++; console.log(`WRONG ${s.name}: ${away.join(', ')} not built yet, or waiting for the first look`); continue }
   const w = s.w ?? 1600, h = s.h ?? 900
-  const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: w, height: h, deviceScaleFactor: s.over ? 2 : 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', `--use-angle=${process.env.ANGLE ?? (process.platform === 'darwin' ? 'metal' : 'default')}`] })
+  b ??= await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: null, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', `--use-angle=${process.env.ANGLE ?? (process.platform === 'darwin' ? 'metal' : 'default')}`] })
+  let bad = false
   try {
-    const p = await b.newPage(), [link, hash] = (s.link ?? `?room=${s.room}`).split('#'); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
+    const alike = !s.panel && !s.gong && !s.act && !SLOW ? `${w}x${h} ${s.hour ?? 'day'}` : '', again = !!alike && walk && walked === alike; if (walk && !again) { await walk.browserContext().close(); walk = null }
+    const p = again ? walk : await (await b.createBrowserContext()).newPage(), [link, hash] = (s.link ?? `?room=${s.room}`).split('#'); await p.setViewport({ width: w, height: h, deviceScaleFactor: s.over ? 2 : 1 }); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
     if (s.act === 'passport') await p.evaluateOnNewDocument((l) => { try { localStorage.setItem('metal.passport.v1', JSON.stringify(Object.fromEntries(l.map((k) => [k, Date.now()])))) } catch { /* a page without a store of its own */ } }, SEALS)
-    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&hour=${s.hour ?? 'day'}&quality=${tier}&autostart&noarrival${link.replace('?', '&')}${hash ? `#${hash}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
+    if (!again) await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&hour=${s.hour ?? 'day'}&quality=${tier}&autostart&noarrival${link.replace('?', '&')}${hash ? `#${hash}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => ['entered', 'film', 'walk', 'inspect'].includes(window.__museum?.store.getState().phase), { timeout: 420000, polling: 500 })
     // a work that may be seen in the room only stays out of every picture that is shown elsewhere; and a slow machine takes longer, never coarser
     await p.evaluate(() => { const e = window.__museum.engine; e.works.forShow = true }); await size(p, SLOW ? 0.2 : 1)
@@ -83,7 +88,9 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
     console.log(ok ? 'ok   ' : 'WRONG', s.name, rest ? '' : 'not all of it is here', there ? '' : `nothing of ${s.works ?? s.needs}`, black < 0.6 ? '' : `${Math.round(black * 100)} % of it is black`)
     // other places for the same card: only beside a trial, never among the pictures of the page
     if (path.resolve(out) !== path.resolve(HOME)) for (const [k, m] of (s.more ?? []).entries()) { to = m; await size(p, SLOW ? 0.2 : 1); await stand(); await wait(1500); const all = await whole(p); await wait(1500); await size(p, 1); await whole(p); await frames(p); fs.writeFileSync(path.join(out, `${s.name}-${k + 2}.webp`), Buffer.from(await picture(), 'base64')); console.log(all ? 'more ' : 'MORE, not all of it is here', `${s.name}-${k + 2}`) }
-  } catch (e) { wrong++; console.log(`WRONG ${s.name}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await b.close().catch(() => {}) }
+    if (alike) { walk = p; walked = alike } else await p.browserContext().close()
+  } catch (e) { wrong++; bad = true; console.log(`WRONG ${s.name}: ${String(e.message ?? e).slice(0, 300)}`) } finally { if (bad) await fresh() }
 }
+await fresh()
 if (path.resolve(out) === path.resolve(HOME)) listed()
 if (wrong) { console.error(`${wrong} wrong`); process.exitCode = 1 }
