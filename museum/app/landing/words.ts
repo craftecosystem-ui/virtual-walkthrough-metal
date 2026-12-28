@@ -5,7 +5,7 @@
 import type { Lang } from '../../src/metal/i18n/core'
 import { over } from '../../src/metal/i18n/over'
 
-export type FeatureId = 'bell' | 'sound' | 'india' | 'gong' | 'terrace' | 'film' | 'guide' | 'map' | 'headset' | 'piece' | 'closer' | 'coins' | 'games' | 'pour' | 'raise' | 'chase' | 'bowl' | 'inlay' | 'wire' | 'coin' | 'passport' | 'night' | 'views' | 'photo'
+export type FeatureId = 'bell' | 'sound' | 'india' | 'gong' | 'terrace' | 'film' | 'guide' | 'aloft' | 'map' | 'headset' | 'piece' | 'closer' | 'coins' | 'games' | 'pour' | 'raise' | 'chase' | 'bowl' | 'inlay' | 'wire' | 'coin' | 'trail' | 'passport' | 'night' | 'views' | 'photo'
 type Two = [title: string, body: string]
 export interface PageWords {
   nav: { about: string; spaces: string; experience: string; visit: string; access: string; bazaar: string }
@@ -16,7 +16,7 @@ export interface PageWords {
   rooms: { outside: string; lip: string; round: string }
   exp: { eyebrow: string; title: string; lede: string; groups: [string, string, string, string]; startFilm: string; takeTour: string }
   /** A title of its own only where the dictionaries have none. */
-  features: { india: string; gong: string; terrace: Two; film: Two; guide: Two; headset: Two; piece: Two; closer: Two; coins: Two; passport: string; views: string; photo: Two }
+  features: { india: string; gong: string; terrace: Two; film: Two; guide: Two; aloft: Two; headset: Two; piece: Two; closer: Two; coins: Two; trail: Two; passport: string; views: string; photo: Two }
   visit: { eyebrow: string; title: string; best: string; alt: string; steps: [Two, Two, Two, Two] }
   access: { eyebrow: string; title: string; body: string; alt: string; list: string[]; read: string }
   close: { partners: string; dc: string; iit: string; kicker: string; title: string; shop: string }
@@ -45,10 +45,12 @@ const en: PageWords = {
     terrace: ['Walk above the clouds', 'The terrace goes all the way round the great bell. Eight small bells hang from one bent arm, and beyond the rail there are only clouds and the evening sky.'],
     film: ['A flight to the bell', 'Sit back and be carried over the clouds to the beginning of the chain, with captions that can be read aloud. Pause it, move along it, or step out and walk.'],
     guide: ['Be shown round', 'Take the guided tour and you are walked from room to room, told what to look at, and waited for. Pause it, skip a stop, or wander off and be led back.'],
+    aloft: ['Rise above it', 'Be lifted over the great bell or over its eight bells, turn it under you, and be set down where you stood.'],
     headset: ['Walk it in a headset', 'Where the browser offers it, the bell opens at true scale: point to walk, pull the trigger to read about a work. This part has not yet been tried on a real headset.'],
     piece: ['Every work in your hands', 'Open a work, turn it, come close enough to see the marks of the tools, and read what is known of it.'],
     closer: ['A closer look', 'Bring the surface of any work up to sixteen times nearer, with a lamp to bring out the relief and a measure in centimetres where its true size is known.'],
     coins: ['Old coins on the trader’s counters', 'Bend over the trays in the Market: silver with punched signs from the time of the Mauryas, coins of Indo-Greek and Kushan kings, rupees of the Mughals.'],
+    trail: ['Find the animals', 'A trail for families: eight animals hidden among the works, each with a clue. Find them all and keep the page as a picture.'],
     passport: 'Everything you finish leaves a seal in your passport. Save the page as a picture.',
     views: 'Photo mode takes you to good places to stand, from the first link of the chain to the dancer in the crown.',
     photo: ['Photographs worth keeping', 'Hold still and the light is traced again from exactly where you stand, bounce by bounce.'],

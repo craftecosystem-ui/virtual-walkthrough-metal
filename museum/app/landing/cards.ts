@@ -25,13 +25,13 @@ export const FEATURE_GROUPS: readonly (readonly Card[])[] = [
   ],
   [
     { id: 'film', image: 'f-film', link: { href: '/gallery?autostart&tour', say: 'startFilm' } }, { id: 'guide', image: 'f-guide', link: { href: '/gallery?autostart&guided', say: 'takeTour' } },
-    { id: 'map', image: 'f-map', title: 'do.map', text: 'do.map.line' }, { id: 'headset', image: 'f-headset' },
+    { id: 'map', image: 'f-map', title: 'do.map', text: 'do.map.line' }, { id: 'aloft', image: 'f-aloft', rooms: ['outside'] }, { id: 'headset', image: 'f-headset' },
   ],
   [
     { id: 'piece', image: 'f-piece' }, { id: 'closer', image: 'f-closer' }, { id: 'coins', image: 'f-coins', rooms: ['market'] }, { id: 'games', image: 'f-games', title: 'do.games', text: 'do.games.line', rooms: ['fire'] },
     { id: 'pour', image: 'f-pour', game: { id: 'game-pour', called: 'Pour' }, rooms: ['fire'] }, { id: 'raise', image: 'f-raise', game: { id: 'game-raise', called: 'Raise' }, rooms: ['fire'] },
     { id: 'chase', image: 'f-chase', game: { id: 'game-chase', called: 'Chase' }, rooms: ['fire'] }, { id: 'bowl', image: 'f-thread', game: { id: 'game-thread', called: 'Lay the thread' }, rooms: ['fire'] }, { id: 'inlay', image: 'f-inlay', game: { id: 'game-inlay', called: 'Let in the silver' }, rooms: ['fire'] }, { id: 'wire', image: 'f-wire', game: { id: 'game-wire', called: 'Draw the wire' }, rooms: ['fire'] }, { id: 'coin', image: 'f-coin', game: { id: 'game-coin', called: 'Strike the coin' }, rooms: ['fire'] },
-    { id: 'passport', image: 'f-passport', title: 'pass.title' },
+    { id: 'trail', image: 'f-trail', rooms: ['copper', 'brass', 'iron', 'thread', 'house', 'lamp', 'lip'] }, { id: 'passport', image: 'f-passport', title: 'pass.title' },
   ],
   [{ id: 'night', image: 'f-night', title: 'do.night', text: 'do.night.line', hours: true }, { id: 'views', image: 'f-views', title: 'frame.title' }, { id: 'photo', image: 'f-photo' }],
 ]

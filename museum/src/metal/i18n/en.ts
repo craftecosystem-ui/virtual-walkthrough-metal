@@ -682,7 +682,7 @@ export const en = {
   'land.part': 'This is the first part. More floors will open later.',
   'land.about': 'About',
   'land.keeps': 'What we keep',
-  'land.picture': 'The great bell above the clouds at dusk, with seven rings round it and a chain leading in',
+  'land.picture': 'The great bell above the clouds, with seven rings round it and a chain leading in',
   'land.rooms': 'Rooms to walk into',
   'land.roomsLine': 'Choose one and you will be standing in it.',
   'land.todo': 'Things to do',
