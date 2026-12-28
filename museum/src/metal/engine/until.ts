@@ -1,3 +1,4 @@
+import { EYE, SHAFT } from '../world/plan'
 interface Shown<T> { at: number; lists: readonly (readonly T[])[] }
 /** Whether a piece that stands in for another room is shown: only while that room is not, and then only if the step it belongs to is the one shown. `cell` is null where the steps change as a whole. */
 export const standsIn = <T>(node: T, there: boolean, cell: Shown<T> | null) => !there && (!cell || !!cell.lists[cell.at]?.includes(node))
@@ -33,8 +34,13 @@ export function onlyFarther<T>(steps: readonly (readonly T[])[], near: number, s
 /** How much of a room is here, 0 to 1. Its shapes come first and tell which pictures it needs, so they count for a third. */
 export const shareOf = (r: { files: number; got: number; pictures: number; held: number }) => (r.files ? r.got / r.files : 1) / 3 + (r.pictures ? ((r.held / r.pictures) * 2) / 3 : 0)
 
-/** The open air holds a bed of embers and tall flames under the great bell, for whoever looks from outside. Within the core they give way to the true Fire as soon as it is shown. */
-export const bedGoes = (eye: { x: number; z: number }, shown: boolean) => shown && Math.hypot(eye.x, eye.z) < 26
+/** The open air holds a bed of embers and tall flames under the great bell, for whoever looks from outside. Within the core they give way to the true Fire as soon as it is shown, and in the shaft below the Round always: there they would lie over the plate of the gong, even if the Fire never came. */
+export const bedGoes = (eye: { x: number; y?: number; z: number }, shown: boolean) => { const r = Math.hypot(eye.x, eye.z); return (shown && r < 26) || (eye.y !== undefined && eye.y < 0 && r < SHAFT.r + SHAFT.wall) }
+
+/** The petals of the Round end at 8.4 m; as soon as the plate is below them, whoever stands on it looks into the Round. */
+const PETALS = 8.4
+/** Whether the shaft has no wall towards a room at the height of this eye: a storey of columns or petals, behind which there is only the open air until that room is here. A room under the shaft tells how high it is open to it (`pit`); the other one is the Round. */
+export const wallless = (r: { covers: readonly string[]; pit?: number }, y: number) => (r.pit !== undefined ? y < r.pit : r.covers.includes('round') && y > 0 && y < PETALS + EYE)
 
 /** The hall behind a gate, by the storey and the side in the name of the piece that closes it. */
 export const hallOf = (storey: string, piece: string) => { const side = /-(north|south)$/.exec(piece); return side && `${storey}-hall-${side[1]}` }

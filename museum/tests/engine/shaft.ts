@@ -5,6 +5,7 @@ import { coverOf } from '../../src/metal/engine/cover'
 import { farOf, House } from '../../src/metal/engine/house'
 import { Plain, theRough } from '../../src/metal/engine/plain'
 import { set } from '../../src/metal/engine/state'
+import { bedGoes, wallless } from '../../src/metal/engine/until'
 import { Patience } from '../../src/metal/engine/without'
 import { THE_GONG, ZONES, SEES, SIGHT, type ZoneId } from '../../src/metal/world/plan'
 import type { Seen } from '../../src/metal/world/sight'
@@ -65,3 +66,20 @@ test('the far form is the same place: its light, its lamps and its gates, and on
   const o = { covers: ['shaft'], glb: 'a', distant: 'b', far: 'c', from: { distant: 1.2 }, light: 'l', skins: { x: 'x' }, captures: [], beams: [], flames: { file: 'f', count: 1 }, moves: { 'leaf-north': 'gate:field' }, named: 'n', apart: true } as unknown as Parameters<typeof farOf>[0], f = farOf(o)
   assert.deepEqual([f.glb, f.distant, f.far, f.from, f.named, f.apart], ['c', undefined, undefined, undefined, undefined, undefined]); for (const k of ['light', 'skins', 'captures', 'beams', 'flames', 'moves', 'covers'] as const) assert.equal(f[k], o[k], k)
 })
+
+/* On the plate, wherever it is just now, with every storey of the shaft here and the rooms behind the open ones not. */
+const riding = () => {
+  const m = museum(), fire = part('fire', 'fire', ['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], [-9, -1]); Object.assign((fire as unknown as { info: object }).info, { pit: -1 }); m.l.push(fire); for (const s of m.l) if (s.id !== 'round' && s.id !== 'fire') s.state = 'here'
+  const at = (y: number) => { THE_GONG.y = y; const eye = new THREE.Vector3(0, y + 1.62, 7.4); m.e.camera.position.copy(eye); set({ zone: 'gong' }); return SIGHT.look(eye)! }; return { ...m, fire, at }
+}
+test('who rides waits for the room behind a storey that has no wall, as for the storey itself, and only where the plate is at its height', (c) => {
+  c.after(() => THE_GONG.set('mouth')); SIGHT.pit(['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], -1, ['round']); const { h, by, fire, at } = riding(), waits = (y: number) => h.awaits('gong', at(y))
+  for (const y of [56, 15.4, 8.6]) assert.deepEqual(waits(y), [], `at ${y} m its wall stands between`); assert.deepEqual(waits(6), ['round'], 'without the Round its works hang before the sky'); assert.equal(h.there('gong', at(6)), false); assert.ok(h.share('gong', at(6)) < 1)
+  by('round').state = 'here'; for (const y of [6, 0, -2]) assert.deepEqual(waits(y), [], `at ${y} m nobody looks into the Fire yet`); assert.deepEqual(waits(-4), ['fire']); assert.deepEqual(waits(-9), ['fire']); fire.state = 'coming'; assert.equal(h.there('gong', at(-9)), false); fire.state = 'here'; assert.equal(h.there('gong', at(-9)), true)
+  fire.state = 'away'; const { sight } = arrive('lamps'); assert.deepEqual(h.awaits('lamps', sight), [], 'elsewhere nothing changes')
+})
+test('a hall that never comes holds the rider no longer than anything else, and then no embers lie over the plate', (c) => {
+  c.after(() => THE_GONG.set('mouth')); const { h, by, fire, at } = riding(), p = new Patience(); by('round').state = 'here'; const sight = at(-9); let t = 0; while (!p.ended(!h.there('gong', sight), 'gong', h.share('gong', sight), 0, t)) { t += 1000; assert.ok(t < 200000, 'for ever') } assert.equal(t, 31000)
+  fire.gave = true; assert.equal(h.there('gong', sight), true, 'one that failed is not waited for'); assert.equal(bedGoes({ x: 0, y: -7.38, z: 7.4 }, false), true); assert.equal(bedGoes({ x: 0, y: 1.62, z: 7.4 }, false), false, 'above it nothing changes'); assert.equal(bedGoes({ x: 0, y: -7.38, z: 40 }, false), false, 'nor for who looks from outside')
+})
+test('only two storeys have no wall: the Round by its petals, and the Fire as high as its room tells', () => { const round = { covers: ['round'] }, fire = { covers: ['fire-hall-north'], pit: -1 }; assert.deepEqual([12, 9.9, 1.62, -0.5].map((y) => wallless(round, y)), [false, true, true, false]); assert.deepEqual([1.62, -0.9, -1.1, -7.38].map((y) => wallless(fire, y)), [false, false, true, true]); assert.equal(wallless({ covers: ['house-hall-north'] }, 10.2), false) })
