@@ -14,6 +14,7 @@ import { arriving, clearIn, panesSeen } from './rays.ts'
 import { backedOf } from './backs.mjs'
 import { ballsOf } from './balls.mjs'
 import { namesOfRoom } from './names-of.ts'
+import { absent, goneOut } from './hourly.mjs'
 import { lightLevels } from './light.mjs'
 import { blurred, faceOf, light, pyramid, toCube } from './capture.mjs'
 import { numbersUnder } from '../pieces/numbers.mjs'
@@ -166,7 +167,7 @@ if (want('captures') && room.captures?.length) {
     const score = Object.fromEntries(Object.entries(ways).map(([n, s]) => [n, lamps.reduce((a, d) => a + Math.log(1e-4 + seen(d.map((x, i) => x * s[i]))), 0) / Math.max(1, lamps.length)])), best = Object.entries(score).sort((a, b) => b[1] - a[1])[0]?.[0]
     const name = /^cap-\d+(?=\.npy$)/.exec(c.file)?.[0] ?? `cap-${k + 1}`, file = put(OUT, name, 'ktx2', packed); (c.spare ? (change.more ??= []) : change.captures).push({ file: url(`rooms/${id}`, file), at: c.at, size, ...(c.turns && { turns: c.turns }), ...(c.parts && { parts: c.parts }), ...(c.far && { far: true }) }); sizes[name] = packed.length
     if (hourly.length && (room.disc || globe || far)) throw new Error(`${c.file}: a picture that is mended has no other hours yet`)
-    await atHours(c.file, url(`rooms/${id}`, file), pan, async (q, h) => url(`rooms/${id}`, put(OUT, `${name}-${h}`, 'ktx2', join(await Promise.all(blurred(toCube(q, size), size).map((l) => Promise.all(l.faces.map((f) => hdr(f, l.size, l.size, 2))))), size, size, 6))))
+    await atHours(c.file, url(`rooms/${id}`, file), pan, async (q, h) => { const none = absent(pan, q, c.at, room.lamps ?? [], room.soft, h), out = goneOut(pan, q); if (none.length || out > 0.1) throw new Error(`${c.file} by ${h}: ${(100 * out).toFixed(1)} % of what shines by evening has gone out; missing: ${none.join('; ') || 'nothing of the list'}`); return url(`rooms/${id}`, put(OUT, `${name}-${h}`, 'ktx2', join(await Promise.all(blurred(toCube(q, size), size).map((l) => Promise.all(l.faces.map((f) => hdr(f, l.size, l.size, 2))))), size, size, 6))) })
     say(`${c.file}: ${size} a face, ${mb(packed.length)}, off by ${(e.mean * 100).toFixed(2)} %, ${lamps.length ? `lamps are found ${best === 'right' ? 'where they are' : `only when the picture is ${best}`} (${Object.entries(score).map(([n, v]) => `${n} ${v.toFixed(1)}`).join(', ')})` : 'no lamps to compare'}`)
   }
 }
