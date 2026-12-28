@@ -19,6 +19,8 @@ export const SHOTS = [
   { name: 'f-gong', room: 'link', at: [4.2, 7.4, 346.2, 32.16, 40.4], lens: 58, gong: 'body', built: ['shaft-body', 'shaft-sky', 'shaft-lamp'], more: [{ at: [0, 7.6, 180, 0, 15.4], lens: 54, gong: 'market' }] },
   { name: 'f-lip', room: 'carillon', at: [60.46, -12.3, 171, 4, 15.4], lens: 52, built: ['lip'], more: [{ at: [40.87, -45.28, 42.07, -2, 15.4], lens: 48 }] },
   { name: 'f-coins', room: 'counter', at: [7.442, -19.041, 21.4, -29, 15.4], lens: 40, works: 'market-counter-maurya-', more: [{ at: [16.57, 3.5, 100.45, -15.38, 15.4], lens: 28 }] }, { name: 'f-headset', room: 'copper', at: [-11.183, 36.301, 174, -3.6, 0], lens: 60 },
+  // the bell from the arrival by night, turned so far to the left that the moon stands free; taken once the night is open (HOURS_OPEN in src/metal/sky/sun.ts)
+  { name: 'f-night', room: 'link', hour: 'night', at: [0, 150, 344, 14, 0], lens: 54, more: [{ at: [0, 150, 352, 14, 0], lens: 54 }, { at: [0, 128, 340, 16, 0], lens: 54 }] },
   { name: 'f-bell', room: 'link', at: [0, 150, 0, 6, 0], lens: 60, again: true },
 ]
 /** What one sees while doing something. The museum's buttons and cards are never in these pictures; `over`: only this thing of the page lies over the room, which is dimmed behind it, and the picture is cut round it (`top`: only its upper part).

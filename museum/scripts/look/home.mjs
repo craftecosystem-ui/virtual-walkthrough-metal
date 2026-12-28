@@ -55,6 +55,7 @@ const dark = (p, png) => p.evaluate(async (b) => { const i = new Image(); i.src 
 
 for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
   if (!asked(s)) continue
+  if (s.hour === 'night' && !/HOURS_OPEN = true/.test(fs.readFileSync('src/metal/sky/sun.ts', 'utf8'))) { console.log(`left out: ${s.name}, the night is not open yet`); continue }
   const { rooms } = JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')), away = (s.built ?? []).filter((k) => !rooms[k] || rooms[k].waits)
   if (away.length) { wrong++; console.log(`WRONG ${s.name}: ${away.join(', ')} not built yet, or waiting for the first look`); continue }
   const w = s.w ?? 1600, h = s.h ?? 900
@@ -62,7 +63,7 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
   try {
     const p = await b.newPage(), [link, hash] = (s.link ?? `?room=${s.room}`).split('#'); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
     if (s.act === 'passport') await p.evaluateOnNewDocument((l) => { try { localStorage.setItem('metal.passport.v1', JSON.stringify(Object.fromEntries(l.map((k) => [k, Date.now()])))) } catch { /* a page without a store of its own */ } }, SEALS)
-    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&hour=day&quality=${tier}&autostart&noarrival${link.replace('?', '&')}${hash ? `#${hash}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
+    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&hour=${s.hour ?? 'day'}&quality=${tier}&autostart&noarrival${link.replace('?', '&')}${hash ? `#${hash}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => ['entered', 'film', 'walk', 'inspect'].includes(window.__museum?.store.getState().phase), { timeout: 420000, polling: 500 })
     // a work that may be seen in the room only stays out of every picture that is shown elsewhere; and a slow machine takes longer, never coarser
     await p.evaluate(() => { const e = window.__museum.engine; e.works.forShow = true }); await size(p, SLOW ? 0.2 : 1)
