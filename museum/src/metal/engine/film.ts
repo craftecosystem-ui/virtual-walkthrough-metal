@@ -4,7 +4,7 @@ import type { FilmStop } from '../content/types'
 import { openHour } from '../sky/sun'
 import { arrival } from '../world/before'
 import type { Engine } from './engine'
-import { get, set, type Hour } from './state'
+import { set, type Hour } from './state'
 
 export const KEYS: FilmStop[] = FILM_STOPS.map((k) => ({ ...k }))
 export class Film {

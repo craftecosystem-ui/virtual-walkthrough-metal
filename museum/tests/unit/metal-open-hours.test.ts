@@ -17,3 +17,7 @@ test('beside the carillon the figures play the bells, and only elsewhere choose 
 test('the film turns no hour that it does not name, and none that is not open', () => {
   const film = fs.readFileSync('src/metal/engine/film.ts', 'utf8'); assert.match(film, /let hr: Hour \| null = null/); assert.match(film, /if \(this\.hours && hr && hr !== this\.hour\)/); assert.match(film, /setHour\(openHour\(hr\)\)/)
 })
+test('the lamp one carries has its key, and the help names it, as soon as there is a night to carry it through', () => {
+  assert.match(fs.readFileSync('src/metal/ui/StoneApp.tsx', 'utf8'), /k === 'f'\) \{ if \(HOURS_OPEN\) set\(\{ torch: !get\(\)\.torch \}\)/)
+  const help = fs.readFileSync('src/metal/ui/Help.tsx', 'utf8'); assert.match(help, /\['torch\.carry', null, \['F'\]\]/); assert.match(help, /'torch\.carry': \(\) => HOURS_OPEN/)
+})

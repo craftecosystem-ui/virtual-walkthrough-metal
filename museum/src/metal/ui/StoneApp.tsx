@@ -31,7 +31,7 @@ import * as Regain from './regain'
 import { loadStoneContent } from '../content/load'
 import { brought } from './brought'
 import { applyFilm, connectStudio } from '../content/preview'
-import { hourAt, lightAt, opensAt } from '../sky/sun'
+import { hourAt, HOURS_OPEN, lightAt, opensAt } from '../sky/sun'
 import { attach, backdrop, canGoBack, closePiece, closeStation, covered, current, cut, enter, getPage, goBack, leaveFilm, nearest, onCue, openPiece, openStation, playFilm, playFrom, readLink, setHour, setPage, toast, visitPiece } from './session'
 import { Photo, PhotoMode } from './Photo'
 import { isStaff } from '../staff/needs'
@@ -170,6 +170,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     else if (k === 'escape') closeStation()
     else if (k === 'e') { const n = nearest(); if (n) { if ('piece' in n) openPiece(n.piece); else openStation(n.station) } }
     else if (k === 'v') { if (!ev.repeat && matchMedia('(pointer: fine)').matches) e?.visitor.hold(!get().held) }
+    else if (k === 'f') { if (HOURS_OPEN) set({ torch: !get().torch }) }
     else if (k === '1') setHour('day'); else if (k === '2') setHour('gold'); else if (k === '3') setHour('night')
     else if (k === 'm') { if (ev.shiftKey) setPage({ sheet: 'map' }); else setPrefs({ plan: !planShown(getPrefs().plan) }) } else if (k === 'l') setPage({ sheet: 'works', kept: false }); else if (k === 's' && ev.shiftKey && isStaff(getDesk().user?.role)) setPage({ sheet: 'staff' }); else if (k === 't') setPage({ sheet: 'todo' }); else if (k === 'k') { if (offered('passport')) setPage({ sheet: 'passport' }) } else if (k === 'g') { if (getDesk().online && offered('book')) setPage({ sheet: 'book' }) } else if (k === 'p') { if (offered('photo')) setPage({ shoot: true }) } else if (k === '?' || k === 'h') setPage({ sheet: 'options' })
   }, [])
