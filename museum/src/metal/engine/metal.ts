@@ -34,12 +34,12 @@ vec3 discSpread(vec3 p,vec3 n,vec3 v,float nv,float r){vec3 c=uDisc.xyz-p;float 
 `
 /** How much of its mirrored surroundings the floor of the gong gives back, and the plate on its table: red, green, blue. */
 const FLOOR_SHARE = '.70,.77,.99', PLATE_SHARE = '.56,.63,.80'
-/** The table in the middle of the gong and the pillar it rides on, in metres above the gong's floor. Only the gong has a mix of two panoramas that is told from outside (`uMix`). */
+/** The table in the middle of the gong and the pillar it rides on, in metres above the gong's floor. How far the pillar reaches is told from outside (`uPost`): it ends at the floor of the Crown, where nothing stands over the plate but the sky. Only the gong has a mix of two panoramas that is told from outside (`uMix`). */
 export const TABLE = { r: '4.38', top: '1.05', pillar: '1.5' }
 export const LOOK = `
 uniform samplerCube uCap;uniform vec3 uCapAt;uniform vec4 uHull[4];uniform vec4 uAxis;uniform vec3 uTurn;uniform mat4 uFrame;
 #ifdef TWO
-uniform samplerCube uCap2;uniform vec3 uCapAt2;uniform float uMix;
+uniform samplerCube uCap2;uniform vec3 uCapAt2;uniform float uMix;uniform float uPost;
 #ifdef THREE_
 uniform samplerCube uCap3;uniform vec3 uCapAt3;
 #endif
@@ -54,7 +54,7 @@ float way(vec3 p,vec3 r){
   float t=max(((r.y<0.?uAxis.z:uAxis.w)-p.y)/(abs(r.y)<1e-4?(r.y<0.?-1e-4:1e-4):r.y),.05);vec2 o=p.xz-uAxis.xy;float rr=dot(r.xz,r.xz),oo=dot(o,o),or=dot(o,r.xz);
   for(int i=0;i<4;i++){vec4 h=uHull[i];float R=h.x+h.z*(p.y-h.y),A=rr-h.z*h.z*r.y*r.y,B=or-h.z*R*r.y,C=oo-R*R,D=B*B-A*C,s=sqrt(max(D,0.));t=min(t,max(B<0.?(A>1e-4?(s-B)/A:1e4):(D>0.?-C/max(B+s,1e-4):1e4),.05));}
 #ifdef TWO
-  if(uMix>=0.)t=min(t,min(core(p,r,${TABLE.r},-.1,${TABLE.top}),core(p,r,${TABLE.pillar},${TABLE.top},60.)));
+  if(uMix>=0.)t=min(t,min(core(p,r,${TABLE.r},-.1,${TABLE.top}),core(p,r,${TABLE.pillar},${TABLE.top},uPost)));
 #endif
   return t;
 }
