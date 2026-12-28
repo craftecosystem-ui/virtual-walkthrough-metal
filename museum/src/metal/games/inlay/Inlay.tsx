@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { fill as put, type Lang, type Vars } from '../../i18n/core'
 import { best, score } from '../kit'
-import { Table, useScene, useWords, type GameProps } from '../ui'
+import { Steady, Table, useScene, useWords, type GameProps } from '../ui'
 import { DEEP, HOLDS, STEPS, type Step } from './rules'
 import { BenchScene, PACES, type View } from './scene'
 import { INLAY_WORDS, type InlayKey, type InlayWords } from './words'
@@ -18,6 +18,8 @@ function useOwn(lang: Lang) {
   useEffect(() => { let on = true; if (lang !== 'en') import('./said').then((m) => { const words = m.INLAY_SAID[lang]; if (on && words) set({ lang, words }) }, () => {}); return () => { on = false } }, [lang])
   const mine = own?.lang === lang ? own.words : null; return Object.assign((k: InlayKey, vars?: Vars) => (mine ? put(mine[k], vars, lang) : put(INLAY_WORDS[k], vars, 'en')), { lang: mine ? lang : ('en' as Lang) })
 }
+/** What can be said in a step: it keeps its room, so that the bench does not move while the hand works. */
+const CAN: Partial<Record<Step, 'shallow' | 'lifts' | 'torn' | 'white' | 'black'>> = { cut: 'shallow', tap: 'lifts', file: 'torn', paste: 'white', oil: 'black' }
 export default function Inlay({ onDone }: GameProps) {
   const { w, g } = useWords(), o = useOwn(w.lang), { host, scene, trouble, again } = useScene((h) => new BenchScene(h, o('inlay.canvas'))), [v, setV] = useState<View | null>(null), [top, setTop] = useState<number>()
   useEffect(() => { if (!scene) return; const f = () => setV(scene.view()); scene.onChange = f; f() }, [scene])
@@ -39,7 +41,7 @@ export default function Inlay({ onDone }: GameProps) {
         <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: n + 1, all: STEPS.length })}</p><h4 lang={o.lang}>{o(`inlay.${s}`)}</h4>{s !== 'shut' && <div className="gm-meter" role="progressbar" aria-label={o(`inlay.${s}`)} aria-valuenow={Math.round(v.far * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${v.far})` }} /></div>}</div>
         {s === 'cut' && <div className="gi-deep" lang={o.lang}><p className="gm-soft">{o('inlay.depth')}</p><div className="gm-meter" role="meter" aria-label={o('inlay.depth')} aria-valuenow={Math.round(v.depth * 100)} aria-valuemin={0} aria-valuemax={100} style={{ '--holds': `${(HOLDS / DEEP) * 100}%` } as CSSProperties}><i style={{ transform: `scaleX(${v.depth})` }} /><b /></div></div>}
         {s !== 'shut' && <div className="gm-row gk-do"><button type="button" className="st-btn gk-blow" lang={o.lang} aria-pressed={v.holding} disabled={v.busy} onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); hold(true) }} onPointerUp={() => hold(false)} onPointerCancel={() => hold(false)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true) } }} onKeyUp={() => hold(false)} onClick={(e) => { if (e.detail === 0) { hold(true); setTimeout(() => hold(false), 1600) } }}>{o('inlay.self')}</button></div>}
-        <p role="status" lang={o.lang} className={`gi-say${warn ? ' gi-warn' : ''}`}>{v.said ? o(`inlay.said.${v.said}`) : ''}</p>
+        <p role="status" lang={o.lang} className={`gi-say${warn ? ' gi-warn' : ''}`}>{CAN[s] && <Steady all={[o(`inlay.said.${CAN[s]}`)]}>{v.said ? o(`inlay.said.${v.said}`) : ''}</Steady>}</p>
         {s === 'tap' && v.sprung > 0 && <div className="gm-row"><button type="button" className="st-btn st-btn--lit" lang={o.lang} onClick={() => scene?.takeOut()}>{o('inlay.out')}</button></div>}
         {(s === 'cut' || s === 'tap') && <div className="gi-pace" role="group" aria-label={o('inlay.pace')} lang={o.lang}>{PACES.map((p) => <button key={p} type="button" aria-pressed={v.pace === p} onClick={() => scene?.take(p)}>{o(`inlay.${p}`)}</button>)}</div>}
         <p className="gm-fact" lang={o.lang}>{o(`inlay.fact.${s}`)} <a href={fact[1]} target="_blank" rel="noreferrer">{g('game.source')}: <span lang="en">{fact[0]}</span></a></p>

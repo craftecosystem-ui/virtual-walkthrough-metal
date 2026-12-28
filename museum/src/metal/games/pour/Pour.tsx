@@ -2,7 +2,7 @@
 /** Pour: a small cow bell, from a thread of wax to its first ring. */
 import { useCallback, useEffect, useState, type KeyboardEvent as Stroke, type MouseEvent as Click, type PointerEvent as Press } from 'react'
 import { best, score } from '../kit'
-import { Table, useScene, useWords, type GameProps } from '../ui'
+import { Steady, Table, useScene, useWords, type GameProps } from '../ui'
 import { fresh, judge, marks, STEPS, type Heat, type Step } from './rules'
 import { PourScene, type View } from './scene'
 import { section, type Section } from './shapes'
@@ -42,7 +42,7 @@ export default function Pour({ onDone }: GameProps) {
       foot={s && !s.done && <button type="button" className={`st-btn${s.enough ? ' st-btn--lit' : ''}`} disabled={!s.enough || s.busy} onClick={() => scene?.next()}>{g('strike.next')}</button>}
       bench={s && <>
         <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: n + 1, all: STEPS.length })}</p><h4 lang={t.lang}>{t(step === 'ring' ? 'pour.end' : `pour.step.${step}`)}</h4>{!s.done && step !== 'vents' && <div className="gm-meter" role="progressbar" aria-label={t(`pour.how.${step}`)} aria-valuenow={Math.round(s.far * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${s.far})` }} /></div>}</div>
-        {(step === 'melt' || step === 'pour') && <div role="status" className="gk-say" lang={t.lang}>{step === 'melt' ? <p className="gk-heat" data-glow={DOT[s.heat]}><i aria-hidden="true" />{t(`pour.${s.heat}`)}</p> : !s.over && <p className="gk-heat" data-glow={s.stream === 'steady' ? 'yellow' : s.stream === 'none' ? 'black' : 'red'}><i aria-hidden="true" />{t(`pour.${s.stream}`)}</p>}</div>}
+        {(step === 'melt' || step === 'pour') && <div role="status" className="gk-say" lang={t.lang}>{step === 'melt' ? <p className="gk-heat" data-glow={DOT[s.heat]}><i aria-hidden="true" /><Steady all={(Object.keys(DOT) as (keyof typeof DOT)[]).map((k) => t(`pour.${k}`))}>{t(`pour.${s.heat}`)}</Steady></p> : !s.over && <p className="gk-heat" data-glow={s.stream === 'steady' ? 'yellow' : s.stream === 'none' ? 'black' : 'red'}><i aria-hidden="true" /><Steady all={(['none', 'slow', 'steady', 'fast'] as const).map((k) => t(`pour.${k}`))}>{t(`pour.${s.stream}`)}</Steady></p>}</div>}
         {!s.done && <div className="gm-row gk-do" lang={t.lang}>
           {step === 'wax' && <>{Hold({ k: t('pour.wind') })}<button type="button" className="st-btn" aria-pressed={s.off} onClick={() => scene?.scrape()}>{t('pour.off')}</button></>}
           {step === 'vents' && <button type="button" className="st-btn st-btn--lit" disabled={s.busy} onClick={() => scene?.setVent()}>{t('pour.vent')}</button>}
