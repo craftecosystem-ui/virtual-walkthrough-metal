@@ -141,7 +141,8 @@
     { "from": "metal-works-2", "zip": "round.zip", "sha256": "5d697f73fed76375a446868aacfa38c9c14d999f7f64cde7c52a1b35e054b43f" },
     { "from": "metal-works-2", "zip": "round-2.zip", "sha256": "d3301a64ab6ea8391a0d0ec3024b1f3f5e8058922f1262c183fd202514fb41a4", "without": { "a84c35cb.far.glb": "the drum is held, it is not to be shown" } },
     { "from": "metal-works-2", "zip": "near-1b.zip", "sha256": "6922197c24d4b4778a4613a25d84341f6ffcae0e499c72d08f9a7b43aad82af5", "without": { "met244563.glb": "a difference shows in the enlarged pictures; the near file before it stays", "05a8ca5e.glb": "a difference shows in the enlarged pictures; the near file before it stays", "af15e798.glb": "a difference shows in the enlarged pictures; the near file before it stays", "met244454.glb": "a difference shows in the enlarged pictures; the near file before it stays", "cf5710fa.glb": "a difference shows in the enlarged pictures; the near file before it stays", "dc468842.glb": "a difference shows in the enlarged pictures; the near file before it stays" } },
-    { "from": "metal-works-2", "zip": "finest-back-1.zip", "sha256": "e1e5dda01cdec5dd040cc1a4762438977bfdf43c92f376905b0a8468e56a3273" }
+    { "from": "metal-works-2", "zip": "finest-back-1.zip", "sha256": "e1e5dda01cdec5dd040cc1a4762438977bfdf43c92f376905b0a8468e56a3273" },
+    { "from": "metal-works-2", "zip": "finest-1.zip", "sha256": "99e070f26e5e5ddc7c1aae80072368e8d9e23dfef3ceca52c2fd27544fb4c054" }
   ],
   "names": { "si-c7c58ff8": "si-c7c58" },
   "far": { "most": 5000, "named": { "zen20371912-env21": 6000, "si-c7c58": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "9f109d60": 10000, "12875262": 10000, "a8255220": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000, "c6cbf2bb": 10000, "b607847a": 10000, "ca42e593": 7000, "b9766d88": 10000, "de8310ea": 9000, "8dec5f5b": 7000, "82596352": 14000, "530bd21e": 9590 } },
