@@ -280,8 +280,9 @@ export class Works {
   private lighten(sees: readonly P.ZoneId[], of: Map<string, Placed>) {
     const T = REACH[this.e.tier], now = performance.now(), all = [...of.values()].filter((q) => q.state !== 3 && this.e.held !== q), old = (l: Lod, keep: number) => all.filter((q) => q[l]).sort((a, b) => this.apart(a) - this.apart(b)).slice(keep)
     for (const q of over(all.filter((k) => k.full), T.keepFull, this.finest(of), (k) => this.apart(k))) if (this.wants(q) !== 'full' || q.near) { this.free(q.full!); q.full = null }
-    for (const q of old('near', T.keepNear)) if (now - q.used > 1500) { this.free(q.near!); q.near = null }
-    for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > (this.e.house.over ? 20000 : 60000)) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
+    /* a work that should have its near file keeps it, also while all turns are taken and nobody asks for the next: else on a slow line it would go and come for ever */ let due: ReturnType<Works['due']> | undefined; const asked = (q: Placed) => this.near(q, sees) && this.instead(q, (due ??= this.due())(q)) !== 'far'
+    for (const q of old('near', T.keepNear)) if (now - q.used > 1500 && !asked(q)) { this.free(q.near!); q.near = null }
+    for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000 && !asked(q)) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > (this.e.house.over ? 20000 : 60000)) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
   }
   url(q: Placed, l: Lod) { const m = q.piece.model; return m.endsWith('.glb') ? m : `${m}${l === 'near' ? '' : '.' + l}.glb` }
   async fetch(q: Placed, l: Lod) {

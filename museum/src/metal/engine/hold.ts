@@ -23,3 +23,7 @@ const isFlight = (covers: readonly string[]) => covers.some((c) => FLIGHT.test(c
 export function later<T>(all: readonly T[], covers: (q: T) => readonly string[], away: (q: T) => number, seen: (q: T) => boolean): Set<T> {
   return new Set(all.filter((q) => isFlight(covers(q))).map((q) => [away(q), q] as const).sort((a, b) => a[0] - b[0]).slice(FLIGHTS).map(([, q]) => q).filter((q) => !seen(q)))
 }
+/** How soon a room that the visitor walks towards is entered, seconds; never, when one stands or goes elsewhere. `speed` in metres a second, `toward`: how much of it leads to the room, -1 to 1. */
+export const entersIn = (away: number, speed: number, toward: number) => (speed > 0.3 && speed < 12 && toward > 0.5 ? away / (speed * toward) : Infinity)
+/** The room ahead begins beside others that are still on their way when it is entered sooner than `begins`; its first pictures go before finer sizes of what is here when it is entered sooner than `first`. One that has taken the turn for longer than `long` ms no longer holds up the next. */
+export const SOON = { begins: 10, first: 5, long: 4000 }
