@@ -113,8 +113,10 @@ export class Picture {
   get finishing() { return this.close && this.top <= 90 && this.lacks }
   /** Too coarse for the eye and right beside the visitor, who sees it. */
   get beside() { return this.shown && this.near < BESIDE && this.want < 90 && this.behind }
-  /** Its place in the queue, the smallest first: what is too coarse right beside the visitor, then what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
-  get rank() { return (this.ahead && this.short ? -2e7 : this.beside ? -1e7 : this.finishing ? -5e6 : this.urgent && this.short ? 0 : this.behind ? 1e7 : this.nearly ? 2e7 : 3e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
+  /** Two sizes too coarse or more at the visitor's feet: plainly blurred. Nothing goes before it, not even the room ahead. */
+  get blurred() { return this.beside && this.aim(Math.max(this.want, this.plain)) <= this.top - 2 }
+  /** Its place in the queue, the smallest first: what is plainly blurred at the visitor's feet, then the first pictures of the room ahead, then what is too coarse right beside the visitor, then what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
+  get rank() { return (this.blurred ? -3e7 : this.ahead && this.short ? -2e7 : this.beside ? -1e7 : this.finishing ? -5e6 : this.urgent && this.short ? 0 : this.behind ? 1e7 : this.nearly ? 2e7 : 3e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
   /** What is asked for next beside the way: only the reserve is left after it. */
   get nearly() { return this.aim(Math.max(this.want, this.soon)) < this.top }
   get behind() { return this.turning ? !this.next : !this.known || this.aim(Math.max(this.want, this.plain)) < this.top }
@@ -225,7 +227,7 @@ export class Pictures {
     if (this.quick && this.helpers) most = Math.max(most, this.helpers.most + 2)
     // what is too coarse beside the visitor does not wait until the pictures of another room have left a place free
     const most_ = most + MORE; if (this.busy >= most_) return
-    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.ahead && b.short) - Number(a.ahead && a.short) || Number(b.beside || b.finishing) - Number(a.beside || a.finishing) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
+    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.blurred) - Number(a.blurred) || Number(b.ahead && b.short) - Number(a.ahead && a.short) || Number(b.beside || b.finishing) - Number(a.beside || a.finishing) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
     for (const p of list) { if (p.brief && !p.short && p.top <= p.first) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.beside || (p.ahead && p.short) ? most_ : p.behind || p.finishing ? most : most / 2)) return; void this.bring(p) }
   }
   /** `soon`: more is held than should be, so several go side by side, and sooner after the visitor has passed. */

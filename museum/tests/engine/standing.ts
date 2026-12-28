@@ -55,9 +55,15 @@ test('the room the visitor walks into next does not wait behind one that is slow
   { const m = start(); Object.assign(m.l[1], { since: m.now() - SOON.long }); m.stand(0.5); assert.deepEqual(m.begun.map(([id]) => id), ['ahead'], 'one that takes long does not hold up the next, and only one more begins') }
   assert.equal(entersIn(10, 1.5, 1) < SOON.begins, true); assert.equal(entersIn(10, 1.5, 0), Infinity); assert.equal(entersIn(10, 0, 1), Infinity); assert.equal(entersIn(10, 1.5, -1), Infinity)
 })
-test('the first pictures of the room ahead go before finer sizes beside the visitor, and only they do', () => {
-  const p = (more: object) => Object.assign(new Picture('/x.ktx2', 'skin', new THREE.Texture()), { w: 1024, h: 1024, levels: [{}, {}, {}, {}, {}], near: 1, want: 0, shown: true }, more), beside = p({ top: 2 }), first = p({ top: 99, near: 14 })
-  assert.ok(beside.beside && beside.rank < first.rank); Object.assign(first, { ahead: true, urgent: true }); assert.ok(first.short && first.rank < beside.rank); Object.assign(first, { top: 0 }); assert.ok(first.rank > beside.rank)
+test('the first pictures of the room ahead go before a finer size beside the visitor, but never before what is plainly blurred there', () => {
+  const p = (more: object) => Object.assign(new Picture('/x.ktx2', 'skin', new THREE.Texture()), { w: 1024, h: 1024, levels: [{}, {}, {}, {}, {}], near: 1, want: 0, shown: true }, more), beside = p({ top: 1 }), blurred = p({ top: 2 }), first = p({ top: 99, near: 14 })
+  assert.ok(beside.beside && beside.rank < first.rank); Object.assign(first, { ahead: true, urgent: true }); assert.ok(first.short && first.rank < beside.rank); assert.ok(blurred.blurred && !beside.blurred && blurred.rank < first.rank); Object.assign(first, { top: 0 }); assert.ok(first.rank > beside.rank)
+})
+test('only the first room on the way goes before the floor at the feet: seen before the door of the Bronze Bell, where the one behind it took its place', (c) => {
+  const m = museum(c, 400, [['bronze', 9, 100], ['brass', 13, 100]]), h = m.h as unknown as { going: THREE.Vector3; hasten(): void }, [, bronze, brass] = m.l, p = { bronze: { urgent: false, ahead: false }, brass: { urgent: false, ahead: false } }; Object.assign(bronze, { state: 'coming', pictures: [p.bronze] }); Object.assign(brass, { state: 'coming', pictures: [p.brass] }); h.going.set(3, 0, 0)
+  h.hasten(); assert.deepEqual(p, { bronze: { urgent: true, ahead: true }, brass: { urgent: true, ahead: false } }, 'both on their way')
+  bronze.state = 'here'; h.hasten(); assert.deepEqual(p.brass, { urgent: true, ahead: false }, 'the first is here, the visitor still before its door')
+  m.camera.position.x = 10; h.hasten(); assert.deepEqual(p.brass, { urgent: true, ahead: true }, 'in the first: now the next is the one ahead'); h.going.set(0, 0, 0); h.hasten(); assert.deepEqual(p.brass, { urgent: false, ahead: false }, 'standing')
 })
 test('seven rooms out of sight, the museum once over its limit: seen on a graphics card, they went and came one after the other, sixty in a minute, for as long as one stood there', (c) => {
   for (const own of [2010, 2040]) {
