@@ -1,7 +1,7 @@
-/** The museum from straight above, as a picture of heights: where rain ends. Drawn once, from the shapes one walks on and against and the hull of the great bell. */
+/** The museum from straight above, as a picture of heights: where rain ends. Drawn once, from the shapes one walks on and against and the roofs over them (roofs.ts). */
 import * as THREE from 'three'
-import { PLAN } from '../world/plan'
 import { theRough } from './plain'
+import { roofs } from './roofs'
 import { HEAD, raw } from './glsl'
 
 export interface Top { depth: THREE.DepthTexture; from: THREE.Matrix4; dispose(): void }
@@ -11,9 +11,9 @@ export const SPAN = { x: 72, z: 112, at: 46, high: 130, low: -30 } as const
 
 export function topOf(gl: THREE.WebGLRenderer, n: number): Top {
   const depth = new THREE.DepthTexture(n, n, THREE.UnsignedIntType); depth.minFilter = depth.magFilter = THREE.NearestFilter
-  const to = new THREE.WebGLRenderTarget(n, n, { depthTexture: depth, generateMipmaps: false }), scene = new THREE.Scene(), skin = raw(VS, FS, {}, { side: THREE.DoubleSide }), rough = new THREE.BufferGeometry(); rough.setAttribute('position', new THREE.BufferAttribute(theRough().places, 3))
-  const hull = new THREE.LatheGeometry(PLAN.profile.map(([y, r]) => new THREE.Vector2(r, y)), 160), cam = new THREE.OrthographicCamera(-SPAN.x, SPAN.x, SPAN.z, -SPAN.z, 0, SPAN.high - SPAN.low); cam.position.set(0, SPAN.high, SPAN.at); cam.up.set(0, 0, -1); cam.lookAt(0, SPAN.low, SPAN.at); cam.updateMatrixWorld()
-  for (const g of [rough, hull]) { const m = new THREE.Mesh(g, skin); m.frustumCulled = false; scene.add(m) }
-  const was = gl.getRenderTarget(); gl.setRenderTarget(to); gl.clear(); gl.render(scene, cam); gl.setRenderTarget(was); rough.dispose(); hull.dispose(); skin.dispose()
+  const to = new THREE.WebGLRenderTarget(n, n, { depthTexture: depth, generateMipmaps: false }), scene = new THREE.Scene(), skin = raw(VS, FS, {}, { side: THREE.DoubleSide }), shapes = [theRough().places, roofs()].map((l) => new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(l, 3)))
+  const cam = new THREE.OrthographicCamera(-SPAN.x, SPAN.x, SPAN.z, -SPAN.z, 0, SPAN.high - SPAN.low); cam.position.set(0, SPAN.high, SPAN.at); cam.up.set(0, 0, -1); cam.lookAt(0, SPAN.low, SPAN.at); cam.updateMatrixWorld()
+  for (const g of shapes) { const m = new THREE.Mesh(g, skin); m.frustumCulled = false; scene.add(m) }
+  const was = gl.getRenderTarget(); gl.setRenderTarget(to); gl.clear(); gl.render(scene, cam); gl.setRenderTarget(was); for (const g of shapes) g.dispose(); skin.dispose()
   return { depth, from: new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse), dispose: () => { to.dispose(); depth.dispose() } }
 }

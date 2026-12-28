@@ -7,3 +7,7 @@ test('rain, storm, lightning and thunder: shut away in clear weather, harmless i
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT; delete env.NODE_OPTIONS
   const r = spawnSync(process.execPath, ['--import', 'tsx', '--test', 'tests/engine/weather.ts'], { encoding: 'utf8', env }); assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /pass 6/)
 })
+test('no rain and no wet floor in any closed room, and rain in the open', () => {
+  const env = { ...process.env }; delete env.NODE_TEST_CONTEXT; delete env.NODE_OPTIONS
+  const r = spawnSync(process.execPath, ['--import', 'tsx', '--test', 'tests/engine/roofs.ts'], { encoding: 'utf8', env }); assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /pass 4/)
+})

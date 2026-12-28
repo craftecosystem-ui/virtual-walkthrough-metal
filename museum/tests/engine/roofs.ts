@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as THREE from 'three'
+import { MeshBVH } from 'three-mesh-bvh'
+import { theRough } from '../../src/metal/engine/plain'
+import { ROOFLESS, roofs } from '../../src/metal/engine/roofs'
+import { AWNINGS, OVER } from '../../src/metal/engine/wet'
+import { outline, polar } from '../../src/metal/world/outline'
+import { LAYOUT, PLAN } from '../../src/metal/world/plan'
+
+/** The rooms and ways that lie under the open sky, as they are built. Every other room of the plan is closed or lies under the great bell or the Lip: a new one is held to be dry until it is named here. */
+const OPEN = ['crown', 'start', 'chain', 'lip-east', 'lip-west'], HIGH = [0.05, 0.6, 1.2, 1.62, 2.2, 2.6, 2.9]
+/** Partly open: over the bridges and landings of the Lip the wall of the bell is cut away from 57.3 m on and its ceiling is 2.5 m high before that, and the gate reaches out from under the Lip at 64.8 m. */
+const EDGE: Record<string, number> = { 'span-north': 56, 'span-south': 56, 'landing-west': 56, 'landing-east': 56, gate: 64 }
+const trees = [theRough().places, roofs()].map((l) => new MeshBVH(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(l, 3)), { indirect: true })), ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0))
+/** What the map of heights holds over a spot, and so where a drop ends (rain.ts, `p.y<t`). A few millimetres beside it: a ray along the seam of two triangles meets neither. */
+const top = (x: number, z: number) => { ray.origin.set(x + 0.0037, 130, z + 0.0023); return Math.max(...trees.map((t) => t.raycastFirst(ray, THREE.DoubleSide)?.point.y ?? -99)) }
+/** The line of the wet floor as the picture reckons it, read as plain arithmetic. */
+const over = new Function('p', `const {sin,cos,abs,sign,floor,min,max}=Math,atan=Math.atan2,length=(v)=>Math.hypot(v[0],v[1]),clamp=(v,a,b)=>min(max(v,a),b),mix=(a,b,k)=>a+(b-a)*k,degrees=(v)=>v*180/Math.PI,radians=(v)=>v*Math.PI/180,smoothstep=(a,b,v)=>{const k=clamp((v-a)/(b-a),0,1);return k*k*(3-2*k)};${OVER.replace(/^float over\(vec3 p\)\{/, '').replace(/\}\s*$/, '').replaceAll('p.xz', '[p.x,p.z]').replace(/\bfloat /g, 'let ')}`) as (p: { x: number; y: number; z: number }) => number
+
+const spots = function* (id: string) {
+  const r = LAYOUT.rooms.find((q) => q.id === id)!, o = outline(r.shape), b = o.box
+  for (let x = b.x0 + 0.15; x < b.x1; x += 0.35) for (let z = b.z0 + 0.15; z < b.z1; z += 0.35) if (o.holds(x, z)) yield { x, z, y: typeof r.y === 'function' ? r.y(x, z) : r.y ?? 0, r: Math.hypot(x, z), h: r.h ?? (id in EDGE ? 2.45 : 3) }
+}
+test('no drop falls and no floor is wet in any closed room of the plan, at any height', () => {
+  let rooms = 0
+  for (const { id } of PLAN.rooms) {
+    if (OPEN.includes(id)) continue; rooms++; let n = 0; const wet: string[] = []
+    for (const s of spots(id)) { if (s.r > (EDGE[id] ?? Infinity)) continue; n++; const t = top(s.x, s.z); for (const h of HIGH) { if (h > s.h - 0.05) continue; const at = `${s.x.toFixed(2)}, ${s.z.toFixed(2)}, ${h} over the floor`; if (s.y + h > t) wet.push(`rain at ${at}`); if (over({ x: s.x, y: s.y + h, z: s.z }) > 0.01) wet.push(`wet at ${at}`) } }
+    assert.ok(n > 5, `${id}: ${n} spots`); assert.equal(wet.length, 0, `${id}, ${wet.length} of ${n * HIGH.length}: ${wet.slice(0, 3).join('; ')}`)
+  }
+  assert.ok(rooms > 100, `${rooms}`)
+})
+test('the car of the gong is dry on its whole way up, and under the sky only in the crown', () => {
+  for (let a = 0; a < 360; a += 15) for (let r = 0.2; r < 10.4; r += 0.8) { const [x, z] = polar([0, 0], r, a), t = top(x, z); assert.ok(Math.abs(t - PLAN.floors.crown) < 0.05, `${r}, ${a}: ${t}`) }
+})
+test('in the open it rains: the arrival, the chain, the crown and the whole of the Lip but its nine awnings', () => {
+  assert.deepEqual([...ROOFLESS], ['crown'])
+  for (const id of OPEN) { let n = 0, dry = 0; for (const s of spots(id)) { n++; const t = top(s.x, s.z); if (s.y + 1.62 < t || (id !== 'crown' && over({ x: s.x, y: s.y + 0.05, z: s.z }) < 0.99)) dry++ } assert.ok(n > 100); if (id === 'lip-west') assert.ok(dry / n < 0.35, `${id}: ${dry} of ${n}`); else assert.ok(dry / n < 0.03, `${id}: ${dry} of ${n}`) }
+  for (const s of spots('crown')) assert.equal(over({ x: s.x, y: s.y, z: s.z }), 1)
+})
+test('under an awning goods and visitors stay dry, a step away they do not', () => {
+  const { first, every, many, from, to, half } = AWNINGS
+  for (let k = 0; k < many; k++) { const az = first + k * every, at = (r: number, u: number) => { const [x, z] = polar([0, 0], r, az), [a, b] = polar([0, 0], u, az + 90); return { x: x + a, z: z + b } }
+    for (const r of [from + 0.3, (from + to) / 2, to - 0.3]) for (const u of [-half + 0.3, 0, half - 0.3]) { const q = at(r, u); for (const h of [0.02, 1, 2.1]) assert.ok(15.4 + h < top(q.x, q.z) && over({ ...q, y: 15.4 + h }) < 0.01, `stall ${k}, ${r}, ${u}, ${h}`) }
+    for (const q of [at(from - 0.5, 0), at(63, half + 0.5)]) assert.ok(top(q.x, q.z) < 15.5 && over({ ...q, y: 15.42 }) > 0.99, `beside stall ${k}`) }
+})
