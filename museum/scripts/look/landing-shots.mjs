@@ -17,7 +17,7 @@ export const SHOTS = [
   // places to look for, and the headset's view at the height of the eyes
   { name: 'f-india', room: 'cymbals', at: [3.2, 58, 270, 14, 0], lens: 60 },
   { name: 'f-gong', room: 'link', at: [4.2, 7.4, 346.2, 32.16, 40.4], lens: 58, gong: 'body', built: ['shaft-body', 'shaft-sky', 'shaft-lamp'] },
-  { name: 'f-lip', room: 'carillon', at: [-57.5, 23, 338, -3, 15.4], lens: 54, built: ['lip'], more: [{ at: [-57.5, -23, 28, -3, 15.4], lens: 54 }, { at: [57.5, 23, 208, -1, 15.4], lens: 54 }] },
+  { name: 'f-lip', room: 'carillon', at: [-57.5, -23, 28, -3, 15.4], lens: 54, built: ['lip'], more: [{ at: [-57.5, 23, 338, -3, 15.4], lens: 54 }, { at: [57.5, 23, 208, -1, 15.4], lens: 54 }] },
   { name: 'f-coins', room: 'counter', at: [16.57, 3.5, 100.45, -15.38, 15.4], lens: 40, part: [0.2, 0.2, 0.56], more: [{ at: [7.442, -19.041, 21.4, -29, 15.4], lens: 40 }] }, { name: 'f-headset', room: 'copper', at: [-11.183, 36.301, 174, -3.6, 0], lens: 60 },
   // through the Bell of thread, as one walks
   { name: 'f-walk', room: 'thread', at: [-4.204, -30.655, 294, 7, 0], lens: 60 },
