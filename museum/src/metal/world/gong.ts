@@ -18,6 +18,8 @@ export class Gong implements Mover {
   pace = 1
   at: number
   to: number
+  /** An order that came while it was under way or its gates were opening: it goes there next. */
+  after: number | null = null
   constructor(readonly stops: readonly Stop[], readonly form: GongForm, start = 0, readonly dock: number | null = null) { this.at = this.to = start; this.y = stops[start].y }
 
   private high(k: number) { return k === this.stops.length ? this.dock! : this.stops[k].y }
@@ -25,12 +27,15 @@ export class Gong implements Mover {
   get still() { return this.state === 'open' && this.to === this.at }
   isOpen(id: string) { return this.state === 'open' && this.gate > 0.8 && this.stops[this.at]?.id === id }
   gateAt(id: string) { return this.state !== 'moving' && this.stops[this.at]?.id === id ? this.gate : 0 }
+  /** Where it will stand when all orders are carried out. */
+  get goal() { return this.after ?? this.to }
+  /** No order is lost: one that comes under way is carried out as soon as the gates have opened. False only for a floor where it does not stop. */
   send(id: string | 'dock'): boolean {
     const k = id === 'dock' ? (this.dock === null ? -1 : this.stops.length) : this.stops.findIndex((s) => s.id === id); if (k < 0) return false
-    if (this.state === 'moving') return false
-    this.to = k; return true
+    if (this.state === 'moving' || this.state === 'opening') { this.after = k === this.to ? null : k; return true }
+    this.after = null; this.to = k; return true
   }
-  set(id: string) { const k = this.stops.findIndex((s) => s.id === id); if (k < 0) return; this.at = this.to = k; this.dy = 0; this.y = this.stops[k].y; this.v = 0; this.gate = 1; this.state = 'open' }
+  set(id: string) { const k = this.stops.findIndex((s) => s.id === id); if (k < 0) return; this.at = this.to = k; this.after = null; this.dy = 0; this.y = this.stops[k].y; this.v = 0; this.gate = 1; this.state = 'open' }
 
   holds(x: number, z: number) { const q = Math.hypot(x, z); return q > this.form.hole && q < this.form.edge }
   aboard(p: { x: number; y: number; z: number }) { return Math.hypot(p.x, p.z) < this.form.edge && p.y > this.y - 0.6 && p.y < this.y + 3 }
@@ -40,7 +45,7 @@ export class Gong implements Mover {
     this.dy = 0; const y0 = this.y
     if (this.state === 'open') { if (this.to !== this.at) { if (this.to === this.stops.length && who.aboard) { this.to = this.at; return } this.state = 'closing' } else return }
     if (this.state === 'closing') { if (who.between) { this.gate = Math.min(1, this.gate + dt / GATE); return } if (this.to === this.stops.length && who.aboard) { this.to = this.at; this.state = 'opening'; return } this.gate = Math.max(0, this.gate - dt / GATE); if (this.gate === 0) { this.state = 'moving'; this.v = 0 } return }
-    if (this.state === 'opening') { if (this.aloft) { this.state = 'open'; this.gate = 0; return } this.gate = Math.min(1, this.gate + dt / GATE); if (this.gate === 1) this.state = 'open'; return }
+    if (this.state === 'opening') { if (this.aloft) { this.state = 'open'; this.gate = 0 } else { this.gate = Math.min(1, this.gate + dt / GATE); if (this.gate === 1) this.state = 'open' } if (this.state === 'open' && this.after !== null) { this.to = this.after; this.after = null } return }
     const FAST = 3.2 * this.pace, GAIN = 0.8 * this.pace, goal = this.high(this.to), left = goal - this.y, way = Math.sign(left), stop = (this.v * this.v) / (2 * GAIN)
     this.v = Math.abs(left) <= stop + Math.abs(this.v) * dt ? Math.max(0.05, Math.abs(this.v) - GAIN * dt) : Math.min(FAST, Math.abs(this.v) + GAIN * dt)
     const go = Math.min(Math.abs(left), this.v * dt); this.y += way * go; this.v *= way || 1; this.dy = this.y - y0

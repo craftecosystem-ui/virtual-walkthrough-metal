@@ -10,5 +10,7 @@
   "hold-quiet-24": {"top": 1.18, "at": [-28.39, -54.44], "turn": 27.542, "work": "f3e38e8d"},
   "hold-quiet-25": {"top": 1.26, "at": [-29.76, -53.36], "turn": 29.149, "work": "0c4ec0d5"},
   "hold-quiet-26": {"top": 1.4, "at": [-31.04, -52.16], "turn": 30.757, "work": "d1cbaa98"},
-  "hold-quiet-27": {"top": 1.24, "at": [-32.19, -50.99], "turn": 32.264, "work": "5abcf6e6"}
+  "hold-quiet-27": {"top": 0.8, "at": [-32.1917, -50.9881], "turn": 32.267, "work": "7d0cb80a"},
+  "hold-quiet-29": {"top": 1.32, "at": [-33.749, -48.2113], "turn": 125.061, "work": "5abcf6e6"},
+  "hold-quiet-42": {"top": 1.42, "at": [-22.8321, -51.5718], "turn": -66.157, "work": "861fbe90"}
 }

@@ -3,6 +3,7 @@
  *   node scripts/look/views.mjs http://localhost:3000 out medium [copper,fire]
  * A fifth word `own`: each lamp gives a highlight of its own, as on High, also on the hosted Mac.
  * SHARE=views-1-3 in the surroundings: only the first of three shares of the rooms, each with about as many views.
+ * CHANGED=fire,hold-*: the rooms that changed since the last look. A share named views-changed-1-4 has only those, one named views-same-1-2 only the others.
  * `gong`: the storey where the gong stands, with its gate open.
  * `x`, `z`: where one stands; `y`: the floor there; `yaw`: the bearing, clockwise from north; `fov`: across the picture, as the makers give it. Eyes are 1.62 m over the floor.
  */
@@ -11,13 +12,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
 import { MOST, tooMany } from './heavy.mjs'
-import { shareOf } from './share.mjs'
+import { shareOf, sideOf } from './share.mjs'
 
 const [base = 'http://localhost:3000', out = 'out', tier = 'medium', only = '', gleam = ''] = process.argv.slice(2), W = 1280, H = 800, wait = (ms) => new Promise((f) => setTimeout(f, ms))
 // the shaft comes in pieces, one for each storey: a piece that is not packed yet has no picture
 const { finished = [] } = JSON.parse(fs.readFileSync('src/metal/world/drawn.json', 'utf8')) // the hull opens as one, or not at all
 const packed = new Set(Object.keys(JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')).rooms))
-const all = JSON.parse(fs.readFileSync(process.env.VIEWS ?? new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !/^(shaft|hold)-/.test(v.room) || packed.has(v.room)).filter((v) => !v.room.startsWith('hold-') || finished.includes('hold')), rooms = shareOf(all.map((v) => v.room), process.env.SHARE); let wrong = 0
+const all = JSON.parse(fs.readFileSync(process.env.VIEWS ?? new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !/^(shaft|hold)-/.test(v.room) || packed.has(v.room)).filter((v) => !v.room.startsWith('hold-') || finished.includes('hold')), rooms = shareOf(sideOf(all.map((v) => v.room), process.env.SHARE, process.env.CHANGED), process.env.SHARE); let wrong = 0
 const NAMED = JSON.parse(fs.readFileSync(new URL('./heavy.json', import.meta.url), 'utf8'))
 fs.mkdirSync(out, { recursive: true })
 /** What the polished floor was given to mirror, brought into the range of a screen; what is empty there is green. */

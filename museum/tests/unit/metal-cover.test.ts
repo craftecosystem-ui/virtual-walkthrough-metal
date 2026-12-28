@@ -23,6 +23,11 @@ test('a work that comes late grows out of what stands behind it, and is afterwar
   const of = (m: InstanceType<typeof THREE.Material>) => [m.transparent, m.blending, m.blendSrc, m.blendDst, m.blendAlpha, m.version], was = of(stuff), clear = of(glass)
   appear(g, 0); assert.equal(stuff.blendAlpha, 0); assert.equal(stuff.transparent, true); appear(g, 0.5); assert.equal(stuff.blendAlpha, 0.5); assert.equal(stuff.version, was[5], 'no program is built anew'); assert.deepEqual(of(glass), clear); appear(g, 1); assert.deepEqual(of(stuff), was)
 })
+test('a work that comes late grows out of what stands behind it, and is afterwards as it always was', async () => {
+  const THREE = await import('three'), { appear } = await import('../../src/metal/engine/appear'), stuff = new THREE.RawShaderMaterial(), glass = new THREE.RawShaderMaterial({ transparent: true }), g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(), stuff), new THREE.Mesh(new THREE.BoxGeometry(), glass))
+  const of = (m: InstanceType<typeof THREE.Material>) => [m.transparent, m.blending, m.blendSrc, m.blendDst, m.blendAlpha, m.version], was = of(stuff), clear = of(glass)
+  appear(g, 0); assert.equal(stuff.blendAlpha, 0); assert.equal(stuff.transparent, true); appear(g, 0.5); assert.equal(stuff.blendAlpha, 0.5); assert.equal(stuff.version, was[5], 'no program is built anew'); assert.deepEqual(of(glass), clear); appear(g, 1); assert.deepEqual(of(stuff), was)
+})
 test('a room that is not whole is never said to be all here', () => { assert.equal(percent(1), 99); assert.equal(percent(0.424), 42); assert.equal(percent(-1), 0) })
 test('the share counts shapes first, then pictures', () => {
   assert.equal(shareOf({ files: 3, got: 0, pictures: 0, held: 0 }), 0); assert.ok(shareOf({ files: 3, got: 2, pictures: 0, held: 0 }) < shareOf({ files: 3, got: 3, pictures: 40, held: 0 }) + 1e-9)

@@ -156,16 +156,26 @@ function meanOf(wide: readonly Spark[], few: readonly Spark[], x: number, y: num
   return { v, all, c: (all ? c.map((q) => q / all) : [1, 1, 1]) as V3 }
 }
 /** `even`: a lamp whose cone is narrow counts with its mean over the cell and not with what falls on the middle of it. `seen`: the lamps each cell is lit by; all others stay out of its sum. */
-export function gridOf(beams: readonly Beam[], box: THREE.Box3, cell = 0.5, even = false, seen: readonly (readonly number[])[] | null = null): Grid {
+function* gridRows(beams: readonly Beam[], box: THREE.Box3, cell = 0.5, even = false, seen: readonly (readonly number[])[] | null = null): Generator<void, Grid> {
   const list = sparksOf(beams), low = box.min.clone().subScalar(0.25), size = box.max.clone().addScalar(0.25).sub(low), n = [size.x, size.y, size.z].map((s) => Math.min(56, Math.max(4, Math.ceil(s / cell)))), [X, Y, Z] = n, v = new Uint16Array(X * Y * Z * 4), c = new Uint8Array(X * Y * Z * 4), h = THREE.DataUtils.toHalfFloat, half: V3 = [size.x / X / 2, size.y / Y / 2, size.z / Z / 2], thin = (s: Spark) => (s.spot ? s.outer > 0.7 : s.gain > 0 && s.half < 0.8), sorted = (l: Spark[]) => ({ few: even ? l.filter(thin) : null, wide: even ? l.filter((s) => !thin(s)) : l }), every = sorted(list), each = seen && beams.map((b) => sorted(sparksOf([b]))), big = Math.hypot(...half)
   const meets = (s: Spark, x: number, y: number, z: number) => { const d: V3 = [x - s.p[0], y - s.p[1], z - s.p[2]], t = d[0] * s.d[0] + d[1] * s.d[1] + d[2] * s.d[2], off = Math.sqrt(Math.max(0, d[0] ** 2 + d[1] ** 2 + d[2] ** 2 - t * t)), tan = s.spot ? Math.sqrt(1 - s.outer ** 2) / s.outer : s.tan; return t > -big && off < (Math.max(0, t) + big) * tan + big }
   for (let k = 0, i = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let l = 0; l < X; l++, i += 4) {
+    if (!(i & 31)) yield
     const x = low.x + ((l + 0.5) / X) * size.x, y = low.y + ((j + 0.5) / Y) * size.y, z = low.z + ((k + 0.5) / Z) * size.z, here = seen?.[i / 4].map((b) => each![b]), few = here ? (even ? here.flatMap((s) => s.few!) : null) : every.few, wide = here ? here.flatMap((s) => s.wide) : every.wide, q = few ? meanOf(wide, few.filter((s) => meets(s, x, y, z)), x, y, z, half) : gather(wide, x, y, z), s = long(q.v), top = Math.max(...q.c)
     for (let m = 0; m < 3; m++) { v[i + m] = h(q.v[m]); c[i + m] = Math.round((255 * q.c[m]) / top) } v[i + 3] = h(q.all ? 1 - s / q.all : 0); c[i + 3] = 255
   }
   return { vector: block(v, X, Y, Z, THREE.HalfFloatType), colour: block(c, X, Y, Z, THREE.UnsignedByteType), low, per: new THREE.Vector3(1 / size.x, 1 / size.y, 1 / size.z) }
 }
+export function gridOf(...of: Parameters<typeof gridRows>): Grid { const rows = gridRows(...of); for (;;) { const r = rows.next(); if (r.done) return r.value } }
+/** The longest the grid may hold the page at a time, in ms: in the open, where in one piece the picture would stand still for half a second, and under the cover. */
+export const SLICE = { open: 8, covered: 30 } as const
+/** The same grid in short pieces, with a rest between them; `over`: nobody wants it any more; `seen`: whether the visitor sees the museum just now. Under the cover nobody sees a stutter, and the room is sooner here. */
+export async function gridSliced(rest: () => Promise<unknown>, over: () => boolean, seen: () => boolean, ...of: Parameters<typeof gridRows>): Promise<Grid | null> {
+  const rows = gridRows(...of); for (let from = performance.now(); ; ) { const r = rows.next(); if (r.done) return r.value; if (performance.now() - from < (seen() ? SLICE.open : SLICE.covered)) continue; await rest(); if (over()) return null; from = performance.now() }
+}
 /** How many lamps of a place give a highlight of their own, and into how many points along and across a long one is divided; all others share one. Null: all share one. Only the high step has them: a surface asks all 24 names of its place, and on a small chip that alone took the Lamp from 21 to 163 ms a picture. `asked`: `gleam=own` or `gleam=one` in the address, to see either on any step. */
 export const ownGleam = (tier: string, asked: string | null = null): V3 | null => asked === 'one' ? null : asked === 'own' || tier === 'high' ? [DRAWN, 2, 2] : null
+/** The hall about the gong has lamps above and below its wall. Their mean direction points at the visitor, where no lamp is. */
+export const opposed = (room: string) => room === 'gong' || room === 'round'
 /** Whether very smooth skins leave out the highlight that all lamps share: 1 in a room whose lamps have names but are not shown singly. The picture of the room already holds its lamps, and one spot for all of them lay on a mirror as a haze. Where lamps are shown singly, or have no names, nothing changes. */
 export const calmOf = (named: boolean, singly: boolean) => (named && !singly ? 1 : 0)
