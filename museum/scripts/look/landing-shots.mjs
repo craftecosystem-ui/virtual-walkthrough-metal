@@ -20,7 +20,7 @@ export const SHOTS = [
   { name: 'f-lip', room: 'carillon', at: [-57.5, -23, 28, -3, 15.4], lens: 54, built: ['lip'], more: [{ at: [-57.5, 23, 338, -3, 15.4], lens: 54 }, { at: [57.5, 23, 208, -1, 15.4], lens: 54 }] },
   { name: 'f-coins', room: 'counter', at: [16.57, 3.5, 100.45, -15.38, 15.4], lens: 40, part: [0.2, 0.2, 0.56], more: [{ at: [7.442, -19.041, 21.4, -29, 15.4], lens: 40 }] }, { name: 'f-headset', room: 'copper', at: [-11.183, 36.301, 174, -3.6, 0], lens: 60 },
   // as one walks: the floor was clicked, and the ring runs out from there
-  { name: 'f-walk', room: 'round', at: [-13.5, 10.5, 330, -4, 0], lens: 58, act: 'tap' },
+  { name: 'f-walk', room: 'round', at: [-13.5, 10.5, 330, -4, 0], lens: 58, act: 'tap' }, { name: 'f-guide-3', room: 'dancer', at: [0, 9.9, 0, -3, 64.82], lens: 58, gong: 'crown', spare: true },
   // of the eight animals of the trail: the sundial on a turtle in the Lip, and the weights with two bears in the Brass Bell
   { name: 'f-trail', room: 'carillon', at: [-56.842, -25.262, 240, -7, 15.4], lens: 40, built: ['lip'], works: 'lip-7', more: [{ at: [-57.771, -25.984, 205, -7, 15.4], lens: 40 }, { at: [-56.681, -24.096, 275, -7, 15.4], lens: 40 }, { at: [-30.553, -21.022, 216.5, -5, 0], lens: 42 }] },
   // the large moon over the open leaves of the Crown, with the lamps on its floor; the bell from the arrival, turned so far to the left that the moon stands free. Taken once the night is open (HOURS_OPEN in src/metal/sky/sun.ts)

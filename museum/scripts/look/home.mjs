@@ -84,7 +84,7 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
     if (s.hour && (await p.evaluate(() => window.__museum.store.getState().hour)) !== s.hour) { console.log(`later ${s.name}: nobody can choose its hour yet`); continue }
     // a work that may be seen in the room only stays out of every picture that is shown elsewhere; and a slow machine takes longer, never coarser
     await p.evaluate(() => { const e = window.__museum.engine; e.works.forShow = true }); await size(p, SLOW ? 0.2 : 1)
-    let to = s; const stand = () => p.evaluate((at, lens, gong) => { const e = window.__museum.engine; if (at) { e.teleport(...at); e.fov = lens } if (gong === 'crown') Object.assign(e.gong, { up: true, at: e.gong.stops.length, to: e.gong.stops.length, y: e.gong.dock, v: 0, dy: 0, gate: 0, state: 'open' }) /* the gong closes the Crown's floor, as for whoever came up with it */; else if (gong) e.gong.set(gong) }, to.at, to.lens, to.gong)
+    let to = s; const stand = () => p.evaluate((at, lens, gong) => { const e = window.__museum.engine; if (at) { e.teleport(...at); e.fov = lens } if (gong === 'crown') e.gong.lift() /* the gong closes the Crown's floor, as for whoever came up with it */; else if (gong) e.gong.set(gong) }, to.at, to.lens, to.gong)
     if (!s.panel) { await stand(); await alone(p) }
     if (s.act === 'stop') { await p.waitForSelector('.ui-tour__play', { timeout: SLOW ? 240000 : 30000 }); await p.click('.ui-tour__play') } // the guide waits until all is there, or it would have looked elsewhere by then
     await wait(1500); const rest = s.act === 'film' || (await whole(p)); if (s.act !== 'film') await wait(12000) // what the program says on arrival has gone by then
