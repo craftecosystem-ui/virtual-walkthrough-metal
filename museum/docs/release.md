@@ -145,3 +145,4 @@ A visitor never stands still for a file. Each one is asked for three times; then
 7. **About eight small white dots on the petals of the great Bell,** seen from the landings and from the east deck of The Hold: small lamps of the flight up from the Market that lie outside the Bell's skin. The mend is in the commit `16c5f27a` (engine only, no archive), which joins after the small packing: mended by test, not yet seen in a picture.
 8. **High on this list: a neighbour room in the next zone is not waited for.** Its doorway is dark, and whoever walks on stands in the dark with the waiting card. Only the bells stop the feet so far.
 9. **A lighter arrival on the Market's landings:** at 20 Mbit/s the cover is reckoned to stay about 19 s longer there (four flights, about 48 MB).
+10. **Rain before the Lip's doors:** no drops fall in front of the doors of the Lip's bridges and landings, between 57.3 and about 60 m from the middle of the bell, although the sky is open there.
