@@ -15,7 +15,8 @@ export interface Flash { straight: number; sky: number }
 
 const VS = /* glsl */ `${HEAD}in vec3 position;in vec2 aS;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec2 v;void main(){v=aS;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}`
 const FS = /* glsl */ `${HEAD}in vec2 v;uniform float uLit;out vec4 o;
-void main(){float x=abs(v.x),core=(1.-smoothstep(.06,.20,x)),halo=exp(-x*5.)*(1.-smoothstep(.7,1.,x))*.20;o=vec4((vec3(.86,.92,1.)*core+vec3(.42,.55,1.)*halo)*v.y*uLit,0.);}`
+void main(){float x=abs(v.x);if(v.y<0.){float q=1.-x*x;o=vec4(vec3(.55,.66,1.)*(-v.y*q*q*uLit),0.);return;} // the cloud where the bolt goes in
+  float core=(1.-smoothstep(.06,.20,x)),halo=exp(-x*5.)*(1.-smoothstep(.7,1.,x))*.20;o=vec4((vec3(.86,.92,1.)*core+vec3(.42,.55,1.)*halo)*v.y*uLit,0.);}`
 const MOST = 420, DARK: Flash = { straight: 0, sky: 0 }
 
 /** A fifth of the flashes strike near, two fifths some way off, two fifths far: each has a thunder of its own. */
@@ -76,11 +77,12 @@ export class Storm {
     const pos = this.bolt.geometry.attributes.position as THREE.BufferAttribute, s = this.bolt.geometry.attributes.aS as THREE.BufferAttribute; let n = 0
     const dir = (a: number, e: number) => [Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)]
     const way = (a: number[], b: number[], deep: number, wild: number): number[][] => { if (!deep) return [a]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = [(a[0] + b[0]) / 2 + (Math.random() - 0.5) * l * wild, (a[1] + b[1]) / 2 + (Math.random() - 0.5) * l * wild * 0.5]; return [...way(a, m, deep - 1, wild), ...way(m, b, deep - 1, wild)] }
-    const lay = (l: number[][], wide: number, bright: number, thin: boolean) => { const across = l.map((_, i) => { const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], q = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [((b[1] - a[1]) / q) * wide, (-(b[0] - a[0]) / q) * wide] }); /* pieces share their ends, so that no bend frays */ for (let i = 0; i + 1 < l.length && n < MOST; i++) {
-      const [a, b] = [l[i], l[i + 1]], k = [i, i + 1].map((j) => bright * (thin ? 1 - j / l.length : 1)); [[a, -1, 0], [a, 1, 0], [b, 1, 1], [b, -1, 1]].forEach(([p, w, e], j) => { const c = p as number[], g = w as number, [x, y] = across[i + (e as number)], d = dir(c[0] + x * g, c[1] + y * g); pos.setXYZ(n * 4 + j, d[0], d[1], d[2]); s.setXY(n * 4 + j, g, k[e as number]) }); n++ } }
-    const wide = 0.0045 + 0.005 * near, foot = [yaw + (Math.random() - 0.5) * 0.12, -0.03], fall = [...way([yaw, top], foot, 6, 0.34), foot], main = fall.map(([a, e]) => [foot[0] + (a - foot[0]) * Math.min(1, 0.15 + Math.max(0, e - foot[1]) * 2.4), e]) /* the last of it comes down nearly upright */; lay(main, wide, 5, false)
-    for (let i = 0, m = 2 + Math.floor(Math.random() * 2); i < m; i++) { const low = i === m - 1, j = low ? 36 + Math.floor(Math.random() * 14) : 6 + Math.floor(Math.random() * 28), a = main[j], left = Math.random() < 0.5 ? -1 : 1, l = (0.12 + 0.22 * Math.random()) * (1 - j / 80), b = [a[0] + left * l * 0.8, a[1] - l]; const arm = [...way(a, b, 5, 0.5), b]; lay(arm, wide * (low ? 0.4 : 0.55), low ? 1.3 : 2.4, true)
-      if (Math.random() < 0.6) { const c = arm[8 + Math.floor(Math.random() * 14)], d = [c[0] + left * l * 0.15, c[1] - l * 0.5]; lay([...way(c, d, 3, 0.5), d], wide * 0.4, 1.4, true) } }
+    const lay = (l: number[][], wide: number, bright: number, fade: (at: number) => number) => { const across = l.map((_, i) => { const a = l[Math.max(0, i - 1)], b = l[Math.min(l.length - 1, i + 1)], q = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [((b[1] - a[1]) / q) * wide, (-(b[0] - a[0]) / q) * wide] }); /* pieces share their ends, so that no bend frays */ for (let i = 0; i + 1 < l.length && n < MOST; i++) {
+      const [a, b] = [l[i], l[i + 1]], k = [i, i + 1].map((j) => bright * fade(j / (l.length - 1))); [[a, -1, 0], [a, 1, 0], [b, 1, 1], [b, -1, 1]].forEach(([p, w, e], j) => { const c = p as number[], g = w as number, [x, y] = across[i + (e as number)], d = dir(c[0] + x * g, c[1] + y * g); pos.setXYZ(n * 4 + j, d[0], d[1], d[2]); s.setXY(n * 4 + j, g, k[e as number]) }); n++ } }
+    const wide = 0.0045 + 0.005 * near, foot = [yaw + (Math.random() - 0.5) * 0.12, -0.03], fall = [...way([yaw, top], foot, 6, 0.34), foot], main = fall.map(([a, e]) => [foot[0] + (a - foot[0]) * Math.min(1, 0.15 + Math.max(0, e - foot[1]) * 2.4), e]) /* the last of it comes down nearly upright */; lay(main, wide, 5, (q) => Math.min(1, (1 - q) / 0.12)) /* it goes out within the cloud and has no end in the air */; lay(Array.from({ length: 13 }, (_, i) => [foot[0] + (i / 6 - 1) * 0.17, foot[1] - 0.004]), 0.05, -0.42, (q) => Math.sin(Math.PI * q) ** 2)
+    const thin = (q: number) => 1 - q
+    for (let i = 0, m = 2 + Math.floor(Math.random() * 2); i < m; i++) { const low = i === m - 1, j = low ? 36 + Math.floor(Math.random() * 14) : 6 + Math.floor(Math.random() * 28), a = main[j], left = Math.random() < 0.5 ? -1 : 1, l = (0.12 + 0.22 * Math.random()) * (1 - j / 80), b = [a[0] + left * l * 0.8, a[1] - l]; const arm = [...way(a, b, 5, 0.5), b]; lay(arm, wide * (low ? 0.4 : 0.55), low ? 1.3 : 2.4, thin)
+      if (Math.random() < 0.6) { const c = arm[8 + Math.floor(Math.random() * 14)], d = [c[0] + left * l * 0.15, c[1] - l * 0.5]; lay([...way(c, d, 3, 0.5), d], wide * 0.4, 1.4, thin) } }
     pos.needsUpdate = s.needsUpdate = true; this.bolt.geometry.setDrawRange(0, n * 6)
   }
 }

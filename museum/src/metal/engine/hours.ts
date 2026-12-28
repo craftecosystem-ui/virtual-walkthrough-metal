@@ -18,8 +18,13 @@ export const MOON_WIDE = 13.5
 export const DAY_EYE = 0.8
 /** What a place shows of its light by day, beside the sky over it, and which of its skins show less. The leaves of the crown that turn their inner side to the sun (brass, thread, bronze) have three to five times the evening's light, and only narrowed is the brass gold and no cream; those with their back to it (gold, silver) have hardly more than by evening and keep it, as the deck does. */
 const LEAVES = { brass: 0.37, bronze: 0.56, thread: 0.56, copper: 0.75 }, SUNNY: Readonly<Record<string, { all: number; skins: Readonly<Record<string, number>> }>> = { crown: { all: 0.84, skins: Object.fromEntries(Object.entries(LEAVES).flatMap(([k, v]) => [[k, v], [`rim-${k}`, v]])) } }
-/** The exposure of a place, narrower by day where that place asks for it; at every other hour it is the number it was. */
-export function byDay(from: { value: number }, place: string, at: () => number, skin = ''): { value: number } { const k = SUNNY[place]?.skins[skin] ?? SUNNY[place]?.all; return k === undefined ? from : { get value() { const day = at(); return day > 0 ? from.value * (1 + (k - 1) * day) : from.value } } as { value: number } }
+/** What a place shows more of by night. The deck of the Lip has as much light as by evening, but it is dark metal and lived from the glow in the west that it mirrored: without this a visitor would walk in the dark there. */
+const MOONLIT: Readonly<Record<string, Readonly<Record<string, number>>>> = { lip: { deck: 2.2 } }
+/** The exposure of a place at its hour (x night, y day), for one of its skins; by evening it is the number it was. A skin may be cut into pieces, `deck@f0`. */
+export function shownAt(from: { value: number }, place: string, at: () => { x: number; y: number }, skin = ''): { value: number } {
+  const base = skin.split('@')[0], day = SUNNY[place]?.skins[base] ?? SUNNY[place]?.all ?? 1, night = MOONLIT[place]?.[base] ?? 1; if (day === 1 && night === 1) return from
+  return { get value() { const { x, y } = at(); return x > 0 || y > 0 ? from.value * (1 + (night - 1) * x + (day - 1) * y) : from.value } } as { value: number }
+}
 /** Seconds in which the eye closes before another hour, and opens after it. */
 const CLOSES = 0.35, OPENS = 0.7
 /** Seconds after which the hour changes even if a picture for it has not come. */
