@@ -63,6 +63,10 @@ export class Picture {
   /** Fine enough for where one will be in a moment, going on like this. Between that and `want` lies what the corners of the screen and a turn of the head may ask for. */
   soon = 0
   gate = 99
+  /** The size that its room asks for at its own door, where the room was first shown from further off with a smaller one. */
+  door = 99
+  /** How large it has to be, told once its own size is known. */
+  fit: ((w: number) => number) | null = null
   /** How far the eye is from the nearest place that shows it, metres. */
   near = 1e9
   users = 1
@@ -153,7 +157,7 @@ export class Pictures {
     return { t: await this.helpers!.texture(f!, k, lower !== undefined, () => p.rank), k }
   }
   private async unpacked(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number; mask?: Mask } | null> {
-    if (!p.known) { await this.reach(p, FIRST[p.kind]); const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels }
+    if (!p.known) { await this.reach(p, FIRST[p.kind]); const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels; if (p.fit) p.want = p.gate = p.fit(p.w) }
     const have = p.got?.length ?? 0, here = p.levels.findIndex((l) => l.at + l.size <= have), gate = p.gate < 90 ? p.aim(p.gate) : 0, want = p.top > gate ? Math.max(gate, p.aim(p.want)) : p.aim(p.want), first = here >= 0 && p.top > 90 ? p.aim(here) : 99, k = lower ?? (first < 90 && first > want && p.levels[first].at + p.levels[first].size <= have ? first : want); if (lower === undefined && k >= p.top) return null
     const last = p.levels[k], read = (b: ArrayBuffer) => new Promise<THREE.Texture>((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)), read_ = (b: ArrayBuffer) => within(READ, read(b), p.url), part = lower === undefined && k === 1 && k === gate && p.part ? this.whole_(p.part) : null; await this.reach(p, last.at + last.size); if (this.dead || !p.users) return null
     if (part) try { const { file, mask } = await withPart(p.got!, await part); if (this.dead || !p.users) return null; return { t: await read_(file), k, mask } } catch (x) { console.warn('[metal] part of the light not here', p.part, x) }

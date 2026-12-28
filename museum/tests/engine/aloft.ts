@@ -38,3 +38,11 @@ test('the cover over an arrival on the gong waits for the storey round it, the c
   Object.assign(h, { suites: [one('gong', 'gong', 'here'), one('round', 'round', 'coming'), one('field', 'field', 'away')] })
   assert.equal(h.there('gong' as ZoneId, s), true); assert.equal(h.there('gong' as ZoneId, s, true), false, 'or one would look into the open sky'); assert.deepEqual(h.awaits('gong' as ZoneId, s, true), ['round'], 'and for nothing out of sight')
 })
+test('under the cover on the gong a room further off comes as fine as it is seen from there, and its door sizes follow', () => {
+  const h = house() as unknown as { aim(): void }, cam = new THREE.PerspectiveCamera(60), pic = () => ({ want: 99, near: 1e9, round: 0, gate: 99, gateRound: 0, door: 99, known: true, w: 4096, h: 4096, files: null as object | null, plain: 0, soon: 0 }), wall = pic(), light = { ...pic(), fit: null as unknown }, e = { hidden: true, tier: 'medium', camera: cam, post: { scene: { height: 1080 } } }
+  const s = { id: 'round', info: { door: true }, state: 'coming', grain: 0.6, box: new THREE.Box3(), light, lightMetres: 0.02, pictures: [wall], points: [{ colour: [wall], metres: [2, 2], at: new Float32Array([0, 0, -40]), door: 1 }], places: [{ covers: ['round'], zones: new Set(['round']), root: { visible: false }, cubes: [], light: { uFrame: { value: new THREE.Matrix4() } } }] }
+  Object.assign(h, { suites: [s], pictures: {}, e, reserve: { low: 0, medium: 0, high: 0 }, need: { spare: 0, lead: 0 }, wasAt: { p: new THREE.Vector3(), t: 0 }, partFor: () => null })
+  set({ zone: 'gong' as ZoneId }); h.aim(); const far = wall.want; assert.ok(far >= 4, `from 40 m ${far}`); assert.equal(wall.gate, 99, 'the cover waits for no finer one'); assert.ok(wall.door < far); assert.equal(typeof light.fit, 'function')
+  s.state = 'here'; e.hidden = false; h.aim(); assert.equal(wall.want, wall.door, 'afterwards its door sizes')
+  Object.assign(wall, pic()); s.state = 'coming'; e.hidden = true; set({ zone: 'round' as ZoneId }); h.aim(); assert.ok(wall.gate < far, 'whoever begins in the room itself waits for them as before')
+})

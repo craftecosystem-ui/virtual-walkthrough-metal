@@ -203,8 +203,8 @@ export class Works {
   /** Whether a room is still without a work that has not been asked for yet. One whose file did not come once is asked for again, but the room is not closed for it a second time: it went black for a moment every quarter of a minute. */
   bare(sees: readonly P.ZoneId[]) { for (const q of this.all) if (!q.far && q.lost < 0 && sees.includes(q.slot.zone) && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
   /** Whether a work that can be seen from this place, wherever one turns, is still without its far form: in a room that is in sight, and not behind the core of the great bell. */
-  lacks(eye: Eye, zones: readonly P.ZoneId[], rooms: ReadonlySet<string> | null) {
-    for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && inView(q, { eye, zones, rooms })) return true
+  lacks(eye: Eye, zones: readonly P.ZoneId[], rooms: ReadonlySet<string> | null, least = 0) {
+    for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && inView(q, { eye, zones, rooms }) && !(least && 2 * q.radius < least * Math.hypot(q.slot.x - eye.x, q.slot.y - eye.y, q.slot.z - eye.z))) return true
     return false
   }
   /** Works that came after their room was seen, and since when they appear, ms. */

@@ -170,7 +170,8 @@ export class Engine {
   private lifted = false
   /** Whether a work that can be seen from where one stands is still missing. Finer files, and works in halls that are not in sight, are waited for by nobody. */
   private viewFrom(z: P.ZoneId): InSight { const e = this.visitor.pos, eye = { x: e.x, y: e.y + 1.62, z: e.z }, s = P.SIGHT.look(eye); return { eye, zones: s ? [...s.zones, z] : P.SEES[z], rooms: s?.rooms ?? null } }
-  private stands(z: P.ZoneId) { const { eye, zones, rooms } = this.viewFrom(z); return !this.works.lacks(eye, zones, rooms) }
+  /** From the gong a work smaller than four points of the screen is not waited for. */
+  private stands(z: P.ZoneId) { const { eye, zones, rooms } = this.viewFrom(z); return !this.works.lacks(eye, zones, rooms, z === 'gong' ? (4 * 2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.post.scene.height || 720) : 0) }
   /** What the cover over an arrival waits for. In a room that is the room; on the gong it is everything in sight, for the gong has no walls of its own. */
   private round(z: P.ZoneId) { const e = this.visitor.pos, all = z === 'gong'; return [z, all ? P.SIGHT.look({ x: e.x, y: e.y + 1.62, z: e.z }) : this.sightIn(z), all] as const }
   /** Whether one may see where one stands: the room is there with its light, and every work in sight at least in its far form. */
