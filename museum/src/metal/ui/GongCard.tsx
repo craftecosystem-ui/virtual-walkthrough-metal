@@ -6,6 +6,7 @@ import { useT, type Key } from '../i18n'
 import { stopShut } from '../sutradhar/shown'
 import { FLOORS, GONG, THE_GONG } from '../world/plan'
 import { Toggle } from './Menus'
+import { onGong } from './onGong'
 import { RIM, type FloorId } from './plan2d'
 import { getPrefs, setPrefs, usePrefs, type Prefs } from './prefs'
 import { covered, current, cut, nearest } from './session'
@@ -19,7 +20,7 @@ const fades = (p: Prefs) => p.fade ?? p.still
 
 function look(): Now {
   const p = current()?.visitor.pos; if (!p) return AWAY
-  const aboard = THE_GONG.aboard(p), r = Math.hypot(p.x, p.z), gate = !aboard && r > GONG.walkTo && r < 15.6 && Math.abs(p.x) < 3.6 ? THE_GONG.stops.find((s) => Math.abs(p.y - s.y) < 1.2) : undefined
+  const aboard = onGong(p), r = Math.hypot(p.x, p.z), gate = !aboard && r > GONG.walkTo && r < 15.6 && Math.abs(p.x) < 3.6 ? THE_GONG.stops.find((s) => Math.abs(p.y - s.y) < 1.2) : undefined
   if (!aboard && !gate) return AWAY
   return { place: aboard ? 'aboard' : 'gate', floor: (gate?.id as FloorId | undefined) ?? null, at: stopAt(THE_GONG.at), to: stopAt(THE_GONG.to), last: stopAt(THE_GONG.goal), state: THE_GONG.state, blocked: THE_GONG.state === 'closing' && THE_GONG.between(p), waits: aboard && THE_GONG.waits }
 }
@@ -31,7 +32,7 @@ function useNow(): Now {
 const deg = (a: number) => (a * 180) / Math.PI
 function strike(id: FloorId, fade: boolean): boolean {
   const e = current(), stop = THE_GONG.stops.find((s) => s.id === id); if (!e || !stop || stopShut(stop.y)) return false
-  if (!fade || !THE_GONG.aboard(e.visitor.pos)) return THE_GONG.send(id)
+  if (!fade || !onGong(e.visitor.pos)) return THE_GONG.send(id)
   tell({ k: 'gong', to: id }); cut(() => { const v = e.visitor, { x, z } = v.pos; THE_GONG.set(id); e.teleport(x, z, deg(v.yaw), deg(v.pitch), stop.y) }); return true
 }
 const middles = (list: HTMLElement) => [...list.querySelectorAll<HTMLElement>('.gc-stop')].map((e) => (e.parentElement?.offsetTop ?? 0) + e.offsetTop + e.offsetHeight / 2)
