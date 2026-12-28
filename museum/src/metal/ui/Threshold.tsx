@@ -17,11 +17,12 @@ import { startGuide } from '../tour/guide'
 const awake = () => () => {}
 function useLogos() { const on = useSyncExternalStore(awake, () => true, () => false); return on ? [setting('look', 'logo'), setting('look', 'logoSecond')] : ['', ''] }
 
-function Frame({ state = '', children, label = 'ui-entry-title' }: { state?: string; children: ReactNode; label?: string }) {
+/** `leaving`: it fades away over the museum, and nothing on it answers any more, neither to the hand nor to the keyboard. */
+function Frame({ state = '', children, label = 'ui-entry-title', leaving }: { state?: string; children: ReactNode; label?: string; leaving?: boolean }) {
   const { t } = useT(), box = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null), [one, two] = useLogos()
   useFit(box, inner)
   return (
-    <div ref={box} className={`ui-entry${state}`} data-ui role="group" aria-labelledby={label}>
+    <div ref={box} className={`ui-entry${state}`} inert={leaving || undefined} data-ui role="group" aria-labelledby={label}>
       <div className="ui-entry__motif" aria-hidden="true"><svg preserveAspectRatio="xMidYMid slice"><defs><pattern id="ui-entry-pattern" width="72" height="72" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" strokeWidth="1"><path d="M36 16l20 20-20 20-20-20zM36 26l10 10-10 10-10-10zM0-10L10 0 0 10-10 0zM72-10L82 0 72 10 62 0zM0 62l10 10L0 82l-10-10zM72 62l10 10-10 10-10-10z" /></g></pattern></defs><rect width="100%" height="100%" fill="url(#ui-entry-pattern)" /></svg></div>
       <header className="ui-entry__brand" aria-label={t('entry.presentedBy')}><img className="ui-entry__logo ui-entry__logo--dc" src={one || '/brand/dc-handicrafts.png'} width={one ? undefined : 642} height={one ? undefined : 240} alt={one ? '' : 'DC Handicrafts'} decoding="async" draggable={false} /><img className="ui-entry__logo ui-entry__logo--iit" src={two || '/brand/iit-kharagpur.svg'} width={two ? undefined : 268} height={two ? undefined : 300} alt={two ? '' : t('entry.logoIit')} decoding="async" draggable={false} /></header>
       <div ref={inner} className="ui-entry__inner">{children}</div>
@@ -35,7 +36,7 @@ export function Shell({ progress, children, leaving }: { progress: number; child
   const { t, lang, num } = useT(), pct = Math.round(progress * 100), step = progress >= 1 ? 2 : progress > 0.9 ? 1 : 0, label = t(progress >= 1 ? 'entry.step.ready' : step ? 'entry.light' : progress > 0.3 ? 'entry.works' : 'door.opening'), { still } = usePrefs(), [touch, setTouch] = useState(false), [slow, setSlow] = useState(0), open = progress >= 1
   useEffect(() => { const a = setTimeout(() => setTouch(matchMedia('(pointer: coarse)').matches), 0), b = setTimeout(() => setSlow(1), 9000), c = setTimeout(() => setSlow(2), 22000); return () => { clearTimeout(a); clearTimeout(b); clearTimeout(c) } }, [])
   return (
-    <Frame state={`${leaving ? ' is-leaving' : ''}${open ? ' is-ready' : ''}${still ? ' is-still' : ''}`}>
+    <Frame state={`${leaving ? ' is-leaving' : ''}${open ? ' is-ready' : ''}${still ? ' is-still' : ''}`} leaving={leaving}>
       <Mark turning={!still} />
       <div className="ui-kicker">{t('entry.kicker')}</div>
       <h1 id="ui-entry-title" className="ui-entry__title">{t('entry.name')}</h1>
