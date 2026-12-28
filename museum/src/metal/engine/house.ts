@@ -25,7 +25,7 @@ import { Glass } from './glass'
 import { ANEW, PASSED, SOON, entersIn, later, likely, mayFetch, settles, tight } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
 import { BEHIND, bronze, doorOf, face, faced } from './door'
-import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt } from './shut'
+import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt, type End } from './shut'
 import { levelAt } from './foot'
 import { doorway, dusk, duskOf, dusky } from './dusk'
 import { Held } from './held'
@@ -119,6 +119,11 @@ const outdoors = (d: V3, r: number): V3 => { const w = 0.5 + 0.5 * (-d[0] / Math
 export const lighting = (cap: THREE.Texture): Lighting => ({ uCap: { value: cap }, uCapAt: { value: new THREE.Vector3() }, uHull: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e3, 0, 0, 0)) }, uAxis: { value: new THREE.Vector4(0, 0, -1e3, 1e3) }, uTurn: { value: new THREE.Vector3() }, uFrame: { value: new THREE.Matrix4() } })
 
 const discIn = (l: Lighting, i: PackedRoom) => { if (i.disc) { l.uDisc = { value: new THREE.Vector4(...i.disc.at, i.disc.r) }; l.uDiscTone = { value: new THREE.Vector3(...i.disc.tone) } } }
+/** Before a bell the deck runs on past the outline of the crossing, up to 3.4 m under the open sky: the dark door stands where the bell begins, or one would walk through it and look into the clouds. */
+export function atBell(end: End, holds: (id: string, x: number, z: number) => boolean): End {
+  if (!inAir(end.to)) return end; const [x, z] = end.at, [u, w] = end.out; for (let k = 0; k <= 4; k += 0.02) if (holds(end.to, x + u * k, z + w * k)) return { ...end, at: [x + u * k, z + w * k] }
+  return end
+}
 const ROOM = new Map(P.LAYOUT.rooms.map((r) => { const out = outline(r.shape), y = r.y ?? 0; return [r.id, { id: r.id, zone: r.zone, out, holds: (x: number, z: number) => out.holds(x, z), floor: (x: number, z: number) => (typeof y === 'function' ? y(x, z) : y) }] }))
 const NOTHING: readonly string[] = []
 const INNER = [TUBE, ...P.LAYOUT.rooms.map((r) => r.id).filter((id) => id === 'round' || id.startsWith('mouth-'))]
@@ -334,9 +339,9 @@ export class House {
       if (q.pit) { put(plate(q, q.floor), faceNear(walls, [q.at[0] + q.out[1] * (q.wide / 2 + 0.8), q.floor + 0.3, q.at[1] - q.out[0] * (q.wide / 2 + 0.8)], [-q.out[0], 0, -q.out[1]]), `closed gap before ${q.to}`, 1); continue }
       const expo = this.given(p).uExpo as { value: number }, back = p.turn.clone().invert(); for (const [sheet, keep, name] of [[closet(q, q.floor), BEHIND, 'way'], [leaves(q, q.floor), 1, 'door']] as const) { const m = doorOf(sheet, back, bronze(q, q.floor, expo, s.info.expose ?? 0.5, keep), `closed ${name} to ${q.to}`); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
     }
-    const own = new Set(p.covers); for (const way of ends(P.LAYOUT.doors, own, (id) => own.has(id) || !this.built(id) || s.places.some((r) => r.covers.includes(id)), (id, x, z) => !!ROOM.get(id)?.holds(x, z))) {
-      if (!dusky(way.from, way.to, (id) => OPEN_AIR.includes(ROOM.get(id)?.zone ?? 'link') || id.startsWith('cross-'))) continue; const c = doorway(way, ROOM.get(way.from)?.floor(...way.at) ?? 0, each); if (!c) continue
-      const m = faced(duskOf(c, way.to, p.turn.clone().invert(), s.info.dusk), way, ROOM.get(way.from)?.floor(...way.at) ?? 0, p.turn, this.given(p).uExpo as { value: number }, s.info.expose ?? 0.5); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
+    const own = new Set(p.covers); const holds = (id: string, x: number, z: number) => !!ROOM.get(id)?.holds(x, z); for (const end of ends(P.LAYOUT.doors, own, (id) => own.has(id) || !this.built(id) || s.places.some((r) => r.covers.includes(id)), holds)) { const way = atBell(end, holds)
+      if (!dusky(way.from, way.to, (id) => OPEN_AIR.includes(ROOM.get(id)?.zone ?? 'link') || id.startsWith('cross-'))) continue; const c = doorway(way, ROOM.get(end.from)?.floor(...end.at) ?? 0, each); if (!c) continue
+      const m = faced(duskOf(c, way.to, p.turn.clone().invert(), s.info.dusk), way, ROOM.get(end.from)?.floor(...end.at) ?? 0, p.turn, this.given(p).uExpo as { value: number }, s.info.expose ?? 0.5); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
     }
     const { pit, sees } = s.info; if (pit !== undefined && sees?.length && !sees.some((id) => this.built(id))) { const r = P.SHAFT.r + P.SHAFT.wall; put(lid(r, pit), faceNear(walls, [r + 1, pit, 0], [0, -1, 0]), 'closed opening above', LID) }
   }
