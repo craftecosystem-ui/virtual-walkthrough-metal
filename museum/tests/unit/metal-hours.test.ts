@@ -6,6 +6,8 @@ import { shownAt, SHARED, AIR, Hours, MOON_AT, NIGHT, type Turning } from '../..
 import { HAZE } from '../../src/metal/engine/glsl'
 import { FS } from '../../src/metal/engine/sky'
 import type { Uniforms } from '../../src/metal/engine/glsl'
+import { readContent } from '../../src/metal/content/load'
+import { bundledContent } from '../../src/metal/content/seed'
 import { opensAt } from '../../src/metal/sky/sun'
 
 const house = (o: Partial<Turning> & { asked: string[] }): Turning => ({ begun: true, ready: true, turn: (h) => { o.asked.push(h) }, turned: () => { o.asked.push('shown') }, ...o })
@@ -29,9 +31,14 @@ test('a file that never comes does not hold the hour for ever, and one may turn 
 test('the lamp in the hand is reckoned only while it is carried', () => {
   const s = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.equal(s.split('uTorch.w>0.').length, 3); assert.equal(s.split('uTorch').length - 1, s.split('if(uTorch.w>0.)').length - 1 + 5)
 })
-test('every visit begins in the evening, unless a link names its hour', () => {
-  assert.equal(opensAt(), 'gold'); assert.equal(opensAt(null), 'gold'); assert.equal(opensAt('night'), 'night')
-  assert.match(readFileSync('src/metal/ui/StoneApp.tsx', 'utf8'), /openDaylight\(e, back \? 'keep' : opensAt\(readLink\(\)\.hour\)\)/)
+test('a visit begins in the evening as made, at the hour the curators set, and before both at the hour of a link', () => {
+  assert.equal(bundledContent().opening, 'gold'); assert.equal(opensAt(), 'gold'); assert.equal(opensAt(null, bundledContent().opening), 'gold')
+  assert.equal(opensAt(undefined, 'day'), 'day'); assert.equal(opensAt('night'), 'night'); assert.equal(opensAt('night', 'day'), 'night'); assert.equal(opensAt('gold', 'local'), 'gold')
+  assert.equal(opensAt(null, 'local'), null) // openDaylight takes null for the visitor's own clock
+  const pieces = bundledContent().pieces.slice(0, 1), read = (opening: unknown) => readContent({ release: 1, pieces, film: [], opening })?.opening
+  assert.equal(read('local'), 'local'); assert.equal(read('night'), 'night'); assert.equal(read(undefined), 'gold'); assert.equal(read('noon'), 'gold')
+  assert.match(readFileSync('src/metal/ui/StoneApp.tsx', 'utf8'), /openDaylight\(e, back \? 'keep' : opensAt\(readLink\(\)\.hour, content\.opening\)\)/)
+  assert.match(readFileSync('src/metal/ui/daylight.ts', 'utf8'), /\{ live: !fixed, fixed, hours: hoursOf\(new Date\(\)\), place \}/)
 })
 
 test('by day the leaves of the crown show less of their light, by night the deck of the Lip more; by evening the exposure is the number it was', () => {

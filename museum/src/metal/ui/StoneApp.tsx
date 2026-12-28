@@ -98,7 +98,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
         e.onSound = (c) => { atWork(); noise?.work(c) }
         applyFilm(KEYS, content.film); const pieces = onDays(content.pieces) as typeof content.pieces, detach = attach(e)
         const studio = connectStudio({ onContent: (c) => { applyFilm(KEYS, c.film); const l = onDays(c.pieces) as typeof c.pieces; set({ pieces: l }); e.setPieces(l) }, onShow: (id) => { if (get().phase !== 'loading') visitPiece(id) }, onFilm: (t) => { if (get().phase !== 'loading') playFrom(t) } })
-        const dusk = openDaylight(e, back ? 'keep' : opensAt(readLink().hour)); off = () => { detach(); studio.close(); dusk() }; set({ pieces }); window.__museum = handle(e) as never
+        const dusk = openDaylight(e, back ? 'keep' : opensAt(readLink().hour, content.opening)); off = () => { detach(); studio.close(); dusk() }; set({ pieces }); window.__museum = handle(e) as never
         await e.load(pieces, (n) => { if (!dead) set({ progress: n }) })
         if (dead) return
         studio.send({ stone: 'ready' })
