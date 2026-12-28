@@ -6,6 +6,7 @@
  *   node scripts/deploy/gather.mjs works <to>       fetches the works that the collection names into <to>, says which are not in any archive, and writes works.json
  * A bake that was mended without being baked anew bears a word behind its name ("form": "sewn"); its skins, its lamps and its places stay those of the bake.
  * Its panoramas may have been taken once more ("panoramas"): that archive holds only such pictures and is laid over the bake last.
+ * Its light at night and by day may lie in an archive of its own ("hours"), named <the archive>-hours.zip: hours/night/ and hours/day/, each with files named like the evening's.
  * Two rooms may share one archive of skins ("skinsOf": its name without -skins.zip); both name its digest, and it counts once.
  * No key is needed: the repository is public. What was fetched is unpacked only after its digest has been compared.
  * A bake that its own check left open and that is accepted all the same tells why ("open"). If it is not in the release, its entry also names the run it lies in
@@ -30,13 +31,13 @@ export const provenList = () => table(path.join(HERE, 'proven.json'))
 /** An archive of skins that several rooms name together is one archive, as long as they all mean the same file. */
 const once = (all) => all.filter((a, i) => !a.shared || !all.slice(0, i).some((b) => b.shared && b.zip === a.zip && b.from === a.from && b.sha256 === a.sha256)).map(({ shared: _, ...a }) => a)
 /** Every archive of the list: the release it lies in, its name and its digest. */
-export const archives = (l) => once([...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${id}-${r.bake}${r.form && r.open ? `-${r.form}-check-open` : r.open ? '-check-open' : r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${r.skinsOf ?? name}-skins.zip`, sha256: r.skins, ...(r.skinsOf && { shared: true }) }] : []), ...(r.panoramas ? [{ from: BAKED, zip: `${id}-${r.bake}-panoramas.zip`, sha256: r.panoramas }] : [])] }), ...l.works])
+export const archives = (l) => once([...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${id}-${r.bake}${r.form && r.open ? `-${r.form}-check-open` : r.open ? '-check-open' : r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${r.skinsOf ?? name}-skins.zip`, sha256: r.skins, ...(r.skinsOf && { shared: true }) }] : []), ...(r.panoramas ? [{ from: BAKED, zip: `${id}-${r.bake}-panoramas.zip`, sha256: r.panoramas }] : []), ...(r.hours ? [{ from: BAKED, zip: `${id}-${r.bake}${r.form ? `-${r.form}` : ''}-hours.zip`, sha256: r.hours }] : [])] }), ...l.works])
 
 /** What is wrong with the list itself. */
 export function faults(l) {
   const out = [], seen = new Set()
   for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+(-[a-z]+){0,2}$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`); else if ((r.run !== undefined && !Number.isSafeInteger(r.run)) || ((r.run !== undefined || r.open !== undefined) && !(r.open?.length > 20))) out.push(`${id}: a bake whose check is open tells why it is taken ("open"), and its run by number if it is not in the release ("run")`)
-  for (const [id, r] of Object.entries(l.rooms)) if (r.form !== undefined && !/^[a-z0-9]{1,12}$/.test(r.form)) out.push(`${id}: "${r.form}" is no form of a bake`); else if (r.skinsOf !== undefined && (!r.skins || !/^[a-z]+(-[a-z]+){0,2}-[0-9a-f]{7}(-[a-z0-9]{1,12})?$/.test(r.skinsOf))) out.push(`${id}: "${r.skinsOf}" is no archive of skins`)
+  for (const [id, r] of Object.entries(l.rooms)) if (r.form !== undefined && !/^[a-z0-9]{1,12}$/.test(r.form)) out.push(`${id}: "${r.form}" is no form of a bake`); else if (r.skinsOf !== undefined && (!r.skins || !/^[a-z]+(-[a-z]+){0,2}-([0-9a-f]{7}|\d{1,3})(-[a-z0-9]{1,12})?$/.test(r.skinsOf))) out.push(`${id}: "${r.skinsOf}" is no archive of skins`)
   for (const a of archives(l)) {
     const plain = a.zip.replace('-check-open', ''); if (Object.hasOwn(l.refused, plain)) out.push(`${a.zip} is REFUSED: ${l.refused[plain]}`)
     if (/-draw\.zip$/.test(a.zip)) out.push(`${a.zip} is REFUSED: an archive for drawing never goes into the museum`)
