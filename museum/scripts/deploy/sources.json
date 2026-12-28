@@ -145,7 +145,7 @@
     { "from": "metal-works-2", "zip": "finest-1.zip", "sha256": "99e070f26e5e5ddc7c1aae80072368e8d9e23dfef3ceca52c2fd27544fb4c054", "without": { "cbe043d4.full.glb": "its lighter shape is coarser than the near file; the finest file before it stays", "b5509447.full.glb": "its lighter shape is coarser than the near file; the finest file before it stays", "b56901cb.full.glb": "its lighter shape is coarser than the near file; the finest file before it stays" } }
   ],
   "names": { "si-c7c58ff8": "si-c7c58" },
-  "far": { "most": 5000, "named": { "zen20371912-env21": 6000, "si-c7c58": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "9f109d60": 10000, "12875262": 10000, "a8255220": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000, "c6cbf2bb": 10000, "b607847a": 10000, "ca42e593": 7000, "b9766d88": 10000, "de8310ea": 9000, "8dec5f5b": 7000, "82596352": 14000, "530bd21e": 9590 } },
+  "far": { "most": 5000, "named": { "zen20371912-env21": 6000, "si-c7c58": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "9f109d60": 10000, "12875262": 10000, "a8255220": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000, "c6cbf2bb": 10000, "b607847a": 10000, "ca42e593": 7000, "b9766d88": 10000, "de8310ea": 9000, "8dec5f5b": 7000, "82596352": 14000, "530bd21e": 9590, "06ac57e5": 10000, "0de8117f": 10000, "23b0ede9": 15914, "3adafd33": 10000, "68c6c5b6": 6000, "7e0d3cd8": 6000, "bd189bba": 10000, "edc60852": 10000, "ee894ccf": 10000, "fae0aaa3": 10000, "0e0651a3": 10000 } },
   "refused": {
     "body-2.zip": "withdrawn, not to be used",
     "thread-2.zip": "withdrawn, not to be used",
