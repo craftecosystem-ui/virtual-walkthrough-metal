@@ -63,7 +63,7 @@ export class Picture {
   /** Fine enough for where one will be in a moment, going on like this. Between that and `want` lies what the corners of the screen and a turn of the head may ask for. */
   soon = 0
   gate = 99
-  /** Its room is seen only from the gong, and the cover is still down: what the middle of the screen needs is enough, and the reserve for its corners comes once the cover has lifted. */
+  /** One begins on the gong, and the cover is still down: what the middle of the screen needs is enough, and the reserve for its corners comes once the cover has lifted. */
   brief = false
   /** The size that its room asks for at its own door, where the room was first shown from further off with a smaller one. */
   door = 99
