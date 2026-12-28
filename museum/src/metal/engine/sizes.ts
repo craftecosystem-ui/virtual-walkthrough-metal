@@ -9,7 +9,7 @@ export const sizeAt = (px: number, texel: number, spare = 0) => Math.max(0, Math
 /** At the corner of the picture a point of the screen covers a smaller angle than in its middle, and the nearest piece may stand there after a turn of the head: so many sizes finer it is asked for. */
 export const cornerOf = (fov: number, aspect: number) => { const t = Math.tan((fov * Math.PI) / 360); return Math.log2(1 + t * t * (1 + aspect * aspect)) }
 /** The share of that reserve by quality. */
-export const SPARE: Record<Tier, number> = { low: 0, medium: 1, high: 1 }
+export const SPARE: Record<Tier, number> = { low: 1, medium: 1, high: 1 }
 /** Metres one comes nearer before a finer size is here: so much earlier it is asked for. */
 export const leadOf = (speed: number) => Math.min(12, Math.max(0, speed) * 1.5)
 /** Nobody stands nearer to a room he cannot see yet, metres. */
