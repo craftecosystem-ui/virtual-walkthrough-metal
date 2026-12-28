@@ -44,13 +44,13 @@ export const WHOLE: Part = () => true
 /** The hull under the Lip, its two decks and its three bridges: they open together, when the plan names `hold` among what is finished. */
 const inHold = (id: string) => id.startsWith('hold-')
 const FIRST_LEVELS = new Set(['mouth', 'lamp', 'crown'])
-/** What the museum opens. A ring comes with its name in the plan, `finished: ["fire"]`; the lowest one brings its two stairs with it. */
+/** What the museum opens. A ring comes with its name in the plan, `finished: ["fire"]`; the lowest one brings its two stairs with it, and the Lip comes with its own name. */
 export const openOf = (plan: Pick<Drawn, 'rooms' | 'finished'>): Part => (id) => {
   const r = plan.rooms.find((q) => q.id === id); if (!r) return false
   if (inHold(id)) return !!plan.finished?.includes('hold')
   if (r.level === 'fire' || r.ramp?.from === 'fire') return ringDone('fire', plan)
   if (r.ramp) return true
-  if (r.level === 'lip') return false
+  if (r.level === 'lip') return !!plan.finished?.includes('lip')
   if (ringDone(r.level, plan)) return true
   return FIRST_LEVELS.has(r.level) || /^[a-z]+-(north|south)$/.test(r.id)
 }

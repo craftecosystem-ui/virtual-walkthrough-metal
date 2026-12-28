@@ -15,7 +15,7 @@
     "shaft-sky": { "bake": "458734c", "form": "2", "expose": 0, "zip": "df6bd4373f4259990408d5ba2dd0ff52ad161cae040e9429faf4378bc4cf7a1f", "skins": "2ec260c7b026a6c1700357af6fbca454b7d57458b3356dbdaaef24a562cb4973" },
     "shaft-voice": { "bake": "458734c", "form": "3", "expose": 0, "zip": "9a1a23bccd78724129c646468f0bb92c66ed1b2a4e51a7d25726631c24b73202", "skins": "fa33ce969f554d85cb35e5129a5682f23b650679b2560eb6766c6283cdb4b701" },
     "shaft-lamp": { "bake": "0ffc8b4", "expose": 0, "zip": "6bf2dd81c6bfe22ae4c8b5b7e775121af75a07d220f647bbae5e096e6b974e2f", "skins": "ebb480b08d04287de4be5a8acd363c984d7665133968ceea75125cee7c787ba9" },
-    "outside": { "bake": "2", "form": "lip", "expose": 1.35, "zip": "2fec19552d8961946a469b7429977327a249ec05bac35332e3d759b6b1034ab2", "skins": "90b93f9e9ff5c183cf0e0b00b2bed47b9b236c39da3c6e1411827fa36314343b" },
+    "outside": { "bake": "2", "form": "rims", "expose": 1.35, "zip": "601804962558e8e2957a2c6dc261515e070519bc5e62125d5e3ef14cbccae753", "skinsOf": "outside-2-wares", "skins": "9376087d2681cc551ab7ead0293bfcaad5e8051a39305fe1cbb1a05c5a704c4c" },
     "lip": { "bake": "cdc7819", "form": "ledge", "expose": 0, "zip": "0803c615a17532e3dd79cfaf6a1e44fceed4edc29004eb788ba554117f7bc222", "skins": "cb719b55934d2b9ee8f0a667947a6447cdbe3a6de9a6acf9b8fd3800b9d51f98" },
     "crossings": { "bake": "2", "expose": 0.5, "zip": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533" },
     "field": { "bake": "83907fb", "form": "doors", "expose": 0, "hullFrom": 20.8, "zip": "88fe78ff6ddfe7904973c62952c97b3d3c62de26ca9b14640dd6f1bd1494268f", "skinsOf": "field-ears-83907fb", "skins": "2a88d063861de4e337e43dc12acae2e915a3cd0e872b07265250a04904d2cf3d" },
@@ -121,6 +121,7 @@
     { "from": "metal-works-2", "zip": "round.zip", "sha256": "5d697f73fed76375a446868aacfa38c9c14d999f7f64cde7c52a1b35e054b43f" },
     { "from": "metal-works-2", "zip": "round-2.zip", "sha256": "d3301a64ab6ea8391a0d0ec3024b1f3f5e8058922f1262c183fd202514fb41a4", "without": { "a84c35cb.far.glb": "the drum is held, it is not to be shown" } },
     { "from": "metal-works-2", "zip": "near-1.zip", "sha256": "a209aa3cd69b47a9060efa49cad33be40adadf619408baf106069d58f648d944" },
+    { "from": "metal-works-2", "zip": "near-thin-2.zip", "sha256": "3138f7c4e37923f6d069816ba18b516ce37cab518b9983216af6840fb52ddd84" },
     { "from": "metal-works-2", "zip": "finest-05ba93c6.zip", "sha256": "545b76fe2ce0ec08ef3dd794b31e7e8738856b753b2b4aca56fec091ca1afc68" }
   ],
   "names": { "si-c7c58ff8": "si-c7c58" },

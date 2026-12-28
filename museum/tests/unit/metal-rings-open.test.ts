@@ -24,5 +24,9 @@ test('the gong stops at a ring that is opened so', () => {
   for (const ring of rings) { const part = openOf({ rooms: PLAN.rooms, finished: [ring] }); assert.ok(gongOf(part).stops.some((q) => q.id === ring), ring) }
 })
 test('a word that is no ring opens nothing, and the plan as it stands opens only what it names', () => {
-  assert.deepEqual([...roomsOf('lip', 'outside', 'nowhere').ids], [...none]); for (const ring of rings) if (ring !== 'lamp' && !PLAN.finished?.includes(ring)) assert.ok(!layoutOf(openOf(PLAN), gongOf(openOf(PLAN))).rooms.some((r) => r.id === `${ring}-east`), ring)
+  assert.deepEqual([...roomsOf('outside', 'nowhere').ids], [...none]); for (const ring of rings) if (ring !== 'lamp' && !PLAN.finished?.includes(ring)) assert.ok(!layoutOf(openOf(PLAN), gongOf(openOf(PLAN))).rooms.some((r) => r.id === `${ring}-east`), ring)
+})
+test('the Lip opens with its own name and brings nothing else with it', () => {
+  const lip = PLAN.rooms.filter((r) => r.level === 'lip').map((r) => r.id), on = openOf({ rooms: PLAN.rooms, finished: ['lip'] }), off = openOf({ rooms: PLAN.rooms }); assert.ok(lip.length)
+  for (const r of PLAN.rooms) assert.equal(on(r.id), lip.includes(r.id) || off(r.id), r.id); assert.ok(lip.every((id) => !off(id)))
 })
