@@ -3,6 +3,7 @@
  *   node scripts/look/home.mjs http://localhost:3000 public/brand/landing high                 every picture that has not been taken yet
  *   node scripts/look/home.mjs http://localhost:3000 public/brand/landing high f-map,f-photo   only these; `all`: every one, anew
  *   node scripts/look/home.mjs list                                                            pictures that came from a run on GitHub were looked at and copied into public/brand/landing: only the list is written anew, and what still has no picture is named
+ * A folder of its own gets the other places for a card too (`more` in landing-shots.mjs), as f-lip-2.webp and so on, to choose from. All are 1280 x 720 and without the museum's buttons.
  * Into public/brand/landing it writes app/landing/captured.json too, and the page shows a picture only when it is named there. Somebody looks at each before that.
  */
 import { told } from './without.mjs'
@@ -18,7 +19,19 @@ if (process.argv[2] === 'list') {
   listed(); const { FEATURE_GROUPS, ROOM_GROUPS } = await import('../../app/landing/cards.ts'), left = [...ROOM_GROUPS.flat().map((r) => r.room), ...FEATURE_GROUPS.flat().filter((f) => !f.hours).map((f) => f.image), 'hero-gold', 'hero-gold-tall', 'f-walk'].filter((n) => !fs.existsSync(path.join(HOME, `${n}.webp`)))
   if (left.length) console.error(`no picture yet: ${left.join(', ')}`); process.exit(left.length ? 1 : 0)
 }
-const bare = 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }'
+/** Nothing of the page but the museum itself, and the thing `over` it if one is named; the little map is drawn on a canvas too and goes with the rest. */
+const alone = (p, over) => p.evaluate((sel) => {
+  for (const c of document.querySelectorAll('canvas')) c.toggleAttribute('data-taken', c.clientWidth > innerWidth * 0.6 && !(sel && c.closest(sel)))
+  const it = sel && [...document.querySelectorAll(sel)].find((e) => e.clientWidth); it?.setAttribute('data-over', '')
+  if (!document.getElementById('alone')) { const s = document.createElement('style'); s.id = 'alone'; s.textContent = 'body * { visibility: hidden !important } canvas[data-taken], [data-over], [data-over] * { visibility: visible !important } dialog::backdrop { background: none !important; backdrop-filter: none !important }'; document.head.append(s) }
+  if (it) document.head.insertAdjacentHTML('beforeend', '<style>canvas[data-taken] { filter: brightness(.5) blur(5px) }</style>')
+}, over)
+/** The piece of the page round a thing, sixteen to nine: all of it with some air, or its upper part from edge to edge. */
+const round = (p, top) => p.evaluate((up) => { const b = document.querySelector('[data-over]').getBoundingClientRect(), w = up ? b.width + 24 : Math.max(b.width, (b.height * 16) / 9) * 1.1, h = (w * 9) / 16; return { x: b.x + b.width / 2 - w / 2, y: up ? b.y - 12 : b.y + b.height / 2 - h / 2, width: w, height: h } }, top)
+/** As large as all the pictures of the page: 1280 x 720. */
+const fitted = (p, b64) => p.evaluate(async (b) => { const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const m = await createImageBitmap(i, { resizeWidth: 1280, resizeHeight: 720, resizeQuality: 'high' }); c.getContext('2d').drawImage(m, 0, 0); return c.toDataURL('image/webp', 0.86).split(',')[1] }, b64)
+/** A passport as one has it after a morning in the museum. */
+const SEALS = ['chain', 'round', 'copper', 'bronze', 'brass', 'thread', 'gold', 'fire', 'market', 'lamps', 'game-strike', 'game-pour']
 const key = async (p, k, shift = false) => { if (shift) await p.keyboard.down('Shift'); await p.keyboard.press(k); if (shift) await p.keyboard.up('Shift') }
 /** On a machine without a graphics card (ANGLE=swiftshader, a hosted Linux runner) a picture takes seconds: while things are fetched it draws small ones, and the photograph is taken from whole ones. */
 const SLOW = process.env.ANGLE === 'swiftshader'
@@ -44,25 +57,30 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
   if (!asked(s)) continue
   const { rooms } = JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')), away = (s.built ?? []).filter((k) => !rooms[k] || rooms[k].waits)
   if (away.length) { wrong++; console.log(`WRONG ${s.name}: ${away.join(', ')} not built yet, or waiting for the first look`); continue }
-  const w = s.w ?? (s.panel ? 1440 : 1600), h = s.h ?? 900
-  const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: w, height: h }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', `--use-angle=${process.env.ANGLE ?? (process.platform === 'darwin' ? 'metal' : 'default')}`] })
+  const w = s.w ?? 1600, h = s.h ?? 900
+  const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: w, height: h, deviceScaleFactor: s.over ? 2 : 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', `--use-angle=${process.env.ANGLE ?? (process.platform === 'darwin' ? 'metal' : 'default')}`] })
   try {
     const p = await b.newPage(), [link, hash] = (s.link ?? `?room=${s.room}`).split('#'); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
+    if (s.act === 'passport') await p.evaluateOnNewDocument((l) => { try { localStorage.setItem('metal.passport.v1', JSON.stringify(Object.fromEntries(l.map((k) => [k, Date.now()])))) } catch { /* a page without a store of its own */ } }, SEALS)
     await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&hour=day&quality=${tier}&autostart&noarrival${link.replace('?', '&')}${hash ? `#${hash}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => ['entered', 'film', 'walk', 'inspect'].includes(window.__museum?.store.getState().phase), { timeout: 420000, polling: 500 })
     // a work that may be seen in the room only stays out of every picture that is shown elsewhere; and a slow machine takes longer, never coarser
     await p.evaluate(() => { const e = window.__museum.engine; e.works.forShow = true }); await size(p, SLOW ? 0.2 : 1)
-    const stand = () => p.evaluate((at, lens, gong) => { const e = window.__museum.engine; e.teleport(...at); e.fov = lens; if (gong) e.gong.set(gong) }, s.at, s.lens, s.gong)
-    if (!s.panel) { await stand(); await p.addStyleTag({ content: bare }) }
+    let to = s; const stand = () => p.evaluate((at, lens, gong) => { const e = window.__museum.engine; e.teleport(...at); e.fov = lens; if (gong) e.gong.set(gong) }, to.at, to.lens, to.gong)
+    if (!s.panel) { await stand(); await alone(p) }
     if (s.act === 'stop') { await p.waitForSelector('.ui-tour__play', { timeout: SLOW ? 240000 : 30000 }); await p.click('.ui-tour__play') } // the guide waits until all is there, or it would have looked elsewhere by then
     await wait(1500); const rest = s.act === 'film' || (await whole(p)); if (s.act !== 'film') await wait(12000) // what the program says on arrival has gone by then
     if (s.gong) { await stand(); await wait(1500); await whole(p) } // the shaft was built round an empty place
     await size(p, 1); if (s.act) await ACT[s.act](p)
     if (SLOW && !['strike', 'stop'].includes(s.act)) { await whole(p); await size(p, 1) } await frames(p); if (/^(photo|views)$/.test(s.act ?? '')) { await p.evaluate(() => { setInterval(() => dispatchEvent(new PointerEvent('pointermove')), 400) }); await wait(3000); await frames(p) }
-    const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await p.screenshot({ type: 'webp', quality: 84, encoding: 'base64' }), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && black < 0.6 && !without; if (!ok) wrong++
+    if (s.panel) { await alone(p, s.over); await wait(400); await frames(p) }
+    const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', ...(s.over ? { clip: await round(p, s.top) } : {}) }); return own ? png : fitted(p, png) }
+    const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await picture(), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && black < 0.6 && !without; if (!ok) wrong++
     // one that is wrong is kept beside the others to be looked at, never among the pictures of the page
     if (ok || path.resolve(out) !== path.resolve(HOME)) fs.writeFileSync(path.join(out, `${ok ? '' : 'wrong-'}${s.name}.webp`), Buffer.from(taken, 'base64'))
     console.log(ok ? 'ok   ' : 'WRONG', s.name, rest ? '' : 'not all of it is here', there ? '' : `nothing of ${s.works ?? s.needs}`, black < 0.6 ? '' : `${Math.round(black * 100)} % of it is black`)
+    // other places for the same card: only beside a trial, never among the pictures of the page
+    if (path.resolve(out) !== path.resolve(HOME)) for (const [k, m] of (s.more ?? []).entries()) { to = m; await size(p, SLOW ? 0.2 : 1); await stand(); await wait(1500); const all = await whole(p); await wait(1500); await size(p, 1); await whole(p); await frames(p); fs.writeFileSync(path.join(out, `${s.name}-${k + 2}.webp`), Buffer.from(await picture(), 'base64')); console.log(all ? 'more ' : 'MORE, not all of it is here', `${s.name}-${k + 2}`) }
   } catch (e) { wrong++; console.log(`WRONG ${s.name}: ${String(e.message ?? e).slice(0, 300)}`) } finally { await b.close().catch(() => {}) }
 }
 if (path.resolve(out) === path.resolve(HOME)) listed()

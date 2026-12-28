@@ -1,11 +1,12 @@
 # The pictures of the home page from packed rooms, on machines without a graphics card. Slow, but as many as one likes run at once.
 #   git push origin <commit>:refs/heads/home-pictures/<name>     from the newest rooms that were laid together on site/take-over
+#   git push origin <commit>:refs/heads/home-mac/r<run>-<name>  on a Mac with its graphics chip, in two jobs one after the other: ask for the Macs first. `r<run>` in either name is the run of "rooms"
 # Or by hand, with the number of another run of "rooms". Somebody looks at each picture before it goes into museum/public/brand/landing (museum/docs/release.md).
 name: pictures of the home page
 
 on:
   push:
-    branches: ['home-pictures/**']
+    branches: ['home-pictures/**', 'home-mac/**']
   workflow_dispatch:
     inputs:
       run: { description: 'the run of "rooms" whose rooms are photographed; empty: the newest', default: '' }
@@ -36,14 +37,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: museum/scripts
+          sparse-checkout: |
+            museum/scripts
+            museum/public/brand/landing
       - id: list
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
           WHICH: ${{ inputs.which }}
         run: |
-          node --input-type=module -e 'const { SHOTS, PANELS } = await import(`${process.cwd()}/scripts/look/landing-shots.mjs`), all = process.env.WHICH ? process.env.WHICH.split(",") : [...SHOTS, ...PANELS].map((s) => s.name), two = []; while (all.length) two.push(all.splice(0, 2).join(",")); console.log(`pairs=${JSON.stringify(two)}`)' >> "$GITHUB_OUTPUT"
+          case "$GITHUB_REF_NAME" in home-*/r[0-9]*) RUN=${RUN:-$(sed -E 's#^home-[a-z]+/r([0-9]+).*#\1#' <<< "$GITHUB_REF_NAME")};; esac
+          node --input-type=module -e 'const { readdirSync } = await import("node:fs"), { SHOTS, PANELS } = await import(`${process.cwd()}/scripts/look/landing-shots.mjs`), there = new Set(readdirSync("public/brand/landing")), all = process.env.WHICH ? process.env.WHICH.split(",") : [...SHOTS, ...PANELS].filter((s) => s.renew || !there.has(`${s.name}.webp`)).map((s) => s.name), mac = process.env.GITHUB_REF_NAME.startsWith("home-mac/"), lots = mac ? [0, 1].map((k) => all.filter((_, i) => i % 2 === k)) : Array.from({ length: Math.ceil(all.length / 2) }, (_, k) => all.slice(2 * k, 2 * k + 2)); console.log(`pairs=${JSON.stringify(lots.map((l) => l.join(",")))}`)' >> "$GITHUB_OUTPUT"
           for r in ${RUN:-$(bash scripts/deploy/patient.sh gh run list -R "$GITHUB_REPOSITORY" -w rooms -b site/take-over -L 20 --json databaseId --jq '.[].databaseId')}; do
             if bash scripts/deploy/patient.sh gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts?name=delivery" --jq '.artifacts[] | select(.expired | not) | .name' | grep -q delivery; then echo "run=$r" >> "$GITHUB_OUTPUT"; echo "rooms of run $r"; exit 0; fi
           done
@@ -51,10 +55,11 @@ jobs:
   take:
     needs: list
     name: ${{ matrix.names }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ startsWith(github.ref_name, 'home-mac/') && 'macos-15' || 'ubuntu-latest' }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
+      max-parallel: ${{ startsWith(github.ref_name, 'home-mac/') && 1 || 4 }}
       matrix:
         names: ${{ fromJSON(needs.list.outputs.pairs) }}
     steps:
@@ -67,6 +72,7 @@ jobs:
           cache: npm
           cache-dependency-path: museum/package-lock.json
       - name: room for the packed museum
+        if: runner.os == 'Linux'
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - run: npm ci
       - name: the packed rooms and works
@@ -80,7 +86,7 @@ jobs:
           cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json
           cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
           # floors that are not open to visitors yet, as in look.yml
-          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field"])]; fs.writeFileSync(f, JSON.stringify(v))'
+          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field", "lip", "hold"])]; fs.writeFileSync(f, JSON.stringify(v))'
       - name: a store on this machine, and the site built for it
         run: |
           nohup node scripts/look/store.mjs "$RUNNER_TEMP/delivery" 4100 > store.log 2>&1 &
@@ -89,13 +95,14 @@ jobs:
         env:
           S3_PUBLIC_BASE_URL: http://localhost:4100
       - run: |
-          node -e 'const f = "public/rooms/index.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); for (const [k, r] of Object.entries(v.rooms)) if (!/^(shaft|gong|mouth-up-)/.test(k)) delete r.waits; fs.writeFileSync(f, JSON.stringify(v))'
+          node -e 'const f = "public/rooms/index.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); for (const [k, r] of Object.entries(v.rooms)) if (!/^(shaft-mouth|mouth-up-)/.test(k)) delete r.waits; fs.writeFileSync(f, JSON.stringify(v))'
           nohup npm run start -- -p 3000 > start.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
           cat start.log; exit 1
       - run: node scripts/look/home.mjs http://localhost:3000 "$RUNNER_TEMP/out" high "$NAMES"
         env:
-          ANGLE: swiftshader
+          ANGLE: ${{ runner.os == 'macOS' && 'metal' || 'swiftshader' }}
+          CHROME_PATH: ${{ runner.os == 'macOS' && '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' || '/usr/bin/google-chrome' }}
           NAMES: ${{ matrix.names }}
       - if: always()
         run: tail -n 30 start.log
@@ -103,7 +110,7 @@ jobs:
         id: name
         env:
           NAMES: ${{ matrix.names }}
-        run: echo "of=${NAMES//,/_}" >> "$GITHUB_OUTPUT"
+        run: echo "of=$(cut -c1-60 <<< "${NAMES//,/_}")" >> "$GITHUB_OUTPUT"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
