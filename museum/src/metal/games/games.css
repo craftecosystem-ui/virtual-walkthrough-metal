@@ -36,3 +36,5 @@
 @media (max-width: 760px) { .gm-how { font-size: 1rem; line-height: 1.3; } .gk-shape figcaption { display: none; } .gk-shape { max-width: 270px; } .gk-end { inset: auto 0 0; min-height: 45%; z-index: 4; border-radius: 0; align-content: center; background: var(--solid); } .gk-small { display: block; } .gk-say { min-height: 2.6em; } .gm-bench__in > .gm-fact { order: 9; } }
 /* the visitor's own setting, as well as the system's */
 .gm[data-still] * { animation: none !important; transition: none !important; }
+/* on a phone the name of the step and its number share one line, so that the first tool stays in sight */
+@media (max-width: 760px) { .gk-step { grid-template-columns: 1fr auto; align-items: baseline; } .gk-step p { order: 1; } .gk-step .gm-meter { grid-column: 1 / -1; order: 2; } }

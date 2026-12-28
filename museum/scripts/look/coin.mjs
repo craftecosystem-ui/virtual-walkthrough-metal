@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { LARGE, PHONE, table, wait } from './table.mjs'
 
-const [out = 'out', tier = 'medium'] = process.argv.slice(2), { open, shot, tongues, card, say, fail, end } = await table({ id: 'coin', file: 'Coin', name: 'Coin', line: 'Strike a small coin of copper between two dies.', out, tier })
+const [out = 'out', tier = 'medium'] = process.argv.slice(2), { open, shot, tongues, card, say, fail, end } = await table({ id: 'coin', file: 'Coin', out, tier })
 const J = JSON.stringify, some = (p, n) => p.evaluate(async (n) => { game().stage.paused = false; game().stage.invalidate(); for (let i = 0; i < n; i++) await frame() }, n)
 const next = (p) => p.evaluate(async () => { const g = game(); g.stage.paused = false; g.stage.invalidate(); for (let i = 0; i < 6000 && !g.enough; i++) await frame(); const was = g.step; key('n'); while (g.go < 1) await frame(); for (let i = 0; i < 6; i++) await frame(); if (g.step === was) throw new Error(`stays at ${was}`); return g.step })
 /** Cuts until the pans hang level; `stop` halts in the middle of the first cut. */

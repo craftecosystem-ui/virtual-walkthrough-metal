@@ -25,5 +25,5 @@ test('what is struck there, and the fire, are told in words', () => {
   assert.equal(ofMoment({ k: 'chime', n: 3 }), 'chime'); assert.deepEqual(ofRoom('fire'), ['fire', 'hammer']); for (const h of HEARD) assert.ok(`heard.${h}` in en, h)
 })
 test('no text says that a part of the museum will open later, or names what does not stand in its room', () => {
-  assert.doesNotMatch(en['tour.ride'], /later/); assert.doesNotMatch(ROOMS.struck.about, /sounds/); assert.doesNotMatch(ROOMS.shield.about, /balcony/i); assert.doesNotMatch(ROOMS.hours.about, /sunlight/); assert.doesNotMatch(ROOMS.heavens.line, /globe|astrolabe/i)
+  assert.doesNotMatch(en['tour.ride'], /later/); /* only the two gongs sound in the ring of the struck, only the two great horns in that of the blown */ assert.doesNotMatch(ROOMS.struck.about, /struck here/); assert.match(ROOMS.struck.about, /one of the two gongs, and it sounds/); assert.match(ROOMS.blown.about, /one of the two great horns, and it sounds/); assert.doesNotMatch(ROOMS.shield.about, /balcony/i); assert.doesNotMatch(ROOMS.hours.about, /sunlight/); assert.doesNotMatch(ROOMS.heavens.line, /globe|astrolabe/i)
 })

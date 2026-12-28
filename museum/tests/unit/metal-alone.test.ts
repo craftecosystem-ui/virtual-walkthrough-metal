@@ -8,6 +8,7 @@ import { trianglesOf } from '../../scripts/deploy/gather.mjs'
 import { lightGrain } from '../../scripts/pieces/grain.mjs'
 import { lightOf } from '../../scripts/pieces/light.mjs'
 import { stepOf } from '../../src/metal/engine/step'
+import { bareWorks } from '../engine/bare'
 
 const src = (f: string) => fs.readFileSync(f, 'utf8'), dims = JSON.parse(src('src/metal/content/dims.json')) as Record<string, { w: number; h: number; d: number; fine: number[]; alone?: boolean }>
 test('a work that came without a file for far away is told the grain of the one that is made for it', () => {
@@ -23,6 +24,7 @@ test('the light shape is a small part of the fine one and keeps its form', async
   const fine = await new NodeIO().writeBinary(doc), light = await lightOf(fine); assert.equal(trianglesOf(Buffer.from(fine)), 80000); assert.ok(trianglesOf(light) < 5000 && trianglesOf(light) > 4, String(trianglesOf(light))); assert.ok(light.length < fine.length / 20)
   await MeshoptDecoder.ready; const back = await new NodeIO().registerExtensions([EXTMeshoptCompression, ...(await import('@gltf-transform/extensions')).KHRONOS_EXTENSIONS]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }).readBinary(light), { getBounds } = await import('@gltf-transform/core'), { min, max } = getBounds(back.getRoot().listScenes()[0]); for (const k of [0, 2]) assert.ok(Math.abs(max[k] - min[k] - 0.02) < 0.0002, `${min} ${max}`)
 })
+/** A work whose stand the packing left bare has no file that may be served, and nobody asks for one. */
 test('every file the engine will ask for is there', { skip: !fs.existsSync('public/pieces') }, () => {
-  for (const id of Object.keys(dims)) for (const s of ['', '.far', '.full']) assert.ok(fs.existsSync(`public/pieces/${id}${s}.glb`), id + s)
+  const bare = bareWorks(); for (const id of Object.keys(dims)) if (!bare.has(id)) for (const s of ['', '.far', '.full']) assert.ok(fs.existsSync(`public/pieces/${id}${s}.glb`), id + s)
 })
