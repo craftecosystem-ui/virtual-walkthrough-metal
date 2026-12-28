@@ -108,6 +108,8 @@ export const en = {
   'way.dancer': 'To the dancer',
   'way.lip': 'To the lip',
   'way.out': 'To the chain and the way out',
+  'way.nearest': 'There is no way there on foot. We go as near as we can.',
+  'way.none': 'No way leads there on foot from here. Try from another room.',
   'gong.title': 'The gong',
   'gong.alone': 'The last part the gong goes alone. The last steps lead up to the dancer.',
   'bell.strike': 'Strike the bell',
