@@ -97,7 +97,10 @@ export function homeless(room, works, stands, rooms = []) {
   const teller = (at) => rooms.filter((r) => at === r || at.startsWith(`${r}-`)).sort((a, b) => b.length - a.length)[0] ?? room.id, mine = new Set(stands.filter((s) => (room.covers ?? []).includes(s.room) && teller(s.room) === room.id).map((s) => s.id))
   return works.filter((w) => !w.held && mine.has(w.slot) && !room.stands?.[w.slot]).map((w) => `${w.id} on ${w.slot}`)
 }
+/** Stands whose height ("top", metres over the floor) the museum would pass over without a word: raise() in src/metal/world/plan.ts takes 0 to under 6. */
+export const passedOver = (room) => Object.entries(room.stands ?? {}).filter(([, s]) => !(s?.top >= 0 && s.top < 6)).map(([k, s]) => `${k} (${s?.top})`)
 function housed(id, file) {
+  const flat = passedOver(read(file)); if (flat.length) throw new Error(`${id}: the height of a stand has to be 0 or more and under 6 m, else its place is passed over: ${flat.join(', ')}`)
   const world = path.join(ROOT, 'src/metal/world'), none = homeless(read(file), read(path.join(world, 'collection.json')), read(path.join(world, 'drawn.json')).stands, Object.keys(list().rooms)), at = `${id}-${list().rooms[id].bake}.json`, there = fs.existsSync(path.join(ROOT, 'scripts/rooms/stands', at))
   if (none.length) throw new Error(`${id}: ${none.length} entered works have no place, neither in the bake nor in scripts/rooms/stands/${at}, ${there ? 'which is there' : 'which is NOT there'}: ${none.join(', ')}`)
 }
