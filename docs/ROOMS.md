@@ -18,12 +18,12 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
 | bronze | `bronze-017c8ee-group4.zip` | `2a6ebb829e66` | 2026-12-27 19:12 | 35 |  |
 | copper | `copper-6ee3cbb-pots.zip` | `7cb6bd6a6527` | 2026-12-28 04:25 | 14 |  |
-| crossings | `crossings-2-north2.zip` | `a1f1940548ed` | 2026-12-28 06:20 |  |  |
+| crossings | `crossings-2-north3.zip` | `a1f1940548ed` | 2026-12-28 06:56 |  |  |
 | crown | `crown-460a50e-warm2.zip` | `8289a1d8c6e7` | 2026-12-27 16:04 | 12 |  |
 | field | `field-83907fb-beds.zip` | `6995c7bdade7` | 2026-12-28 05:59 | 50 |  |
 | field-up-east | `field-up-east-b41f90d.zip` | `bfeaaf954348` | 2026-12-27 18:42 |  |  |
 | field-up-west | `field-up-west-b41f90d.zip` | `4294c9f6897c` | 2026-12-27 18:42 |  |  |
-| fire | `fire-caa2140-bowls2.zip` | `bef30853b3bc` | 2026-12-28 04:11 | 9 |  |
+| fire | `fire-caa2140-satin2.zip` | `37210fe4427f` | 2026-12-28 09:16 | 9 |  |
 | fire-up-east | `fire-up-east-ec5a07d.zip` | `0255932445c9` | 2026-12-27 17:17 |  |  |
 | fire-up-west | `fire-up-west-ec5a07d.zip` | `508a36b741f3` | 2026-12-27 17:17 |  |  |
 | gold | `gold-2f74940-porch2.zip` | `973055123758` | 2026-12-27 20:54 | 11 |  |
@@ -44,13 +44,13 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | lamp | `lamp-a85d468-backs.zip` | `53a30355ac0e` | 2026-12-28 00:10 | 49 |  |
 | last-steps | `last-steps-39b0b10-walls.zip` | `c5392ff788d4` | 2026-12-27 16:10 |  |  |
 | lip | `lip-cdc7819-ledge.zip` | `0803c615a175` | 2026-12-27 20:33 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
-| market | `market-3661932-halls.zip` | `3a21135a5cd1` | 2026-12-28 04:00 | 107 |  |
+| market | `market-3661932-rings.zip` | `6d39f6f7cf35` | 2026-12-28 07:31 | 107 |  |
 | market-up-east | `market-up-east-ec5a07d.zip` | `e34ce3736ed7` | 2026-12-27 17:17 |  |  |
 | market-up-west | `market-up-west-ec5a07d.zip` | `fc9da6f1684b` | 2026-12-27 17:17 |  |  |
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:53 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:53 |  |  |
 | outside | `outside-2-rims.zip` | `601804962558` | 2026-12-27 23:54 |  |  |
-| round | `round-d16d741-collars.zip` | `0e7d31c56ccb` | 2026-12-28 04:25 | 12 |  |
+| round | `round-d16d741-lathe.zip` | `dca1ebc92525` | 2026-12-28 07:44 | 12 |  |
 | shaft-body | `shaft-body-458734c-5.zip` | `0a03d51a6dfe` | 2026-12-28 03:14 |  |  |
 | shaft-field | `shaft-field-458734c-5.zip` | `f20dd0bf6cdf` | 2026-12-28 03:42 |  |  |
 | shaft-fire | `shaft-fire-89f7573-2.zip` | `031ee792f2e7` | 2026-12-27 17:00 |  |  |

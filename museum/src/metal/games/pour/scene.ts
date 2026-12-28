@@ -113,9 +113,9 @@ export class PourScene {
   }
 
   /* ---- what the hand does */
-  private moved = (e: PointerEvent) => { if (this.go < 1) return; if (this.drag) { this.tip(this.drag.tilt + (e.clientY - this.drag.y) / (this.stage.h * 0.55)); return } this.point(e); this.stage.invalidate() }
+  private moved = (e: PointerEvent) => { if (this.drag) { this.tip(this.drag.tilt + (e.clientY - this.drag.y) / (this.stage.h * 0.55)); return } if (this.go < 1) return; this.point(e); this.stage.invalidate() }
   private pressed = (e: PointerEvent) => {
-    if (e.button > 0 || this.go < 1) return; const c = this.stage.canvas; c.focus({ preventScroll: true }); c.setPointerCapture?.(e.pointerId)
+    if (e.button > 0 || (this.go < 1 && this.step !== 'pour')) return; const c = this.stage.canvas; c.focus({ preventScroll: true }); c.setPointerCapture?.(e.pointerId)
     if (this.step === 'pour') { this.drag = { y: e.clientY, tilt: this.tilt }; return } this.point(e); if (this.step === 'vents') this.setVent(); else if (this.step === 'break') this.tap(this.pieceUnder(e)); else if (this.step === 'ring') this.chime(); else { this.held = true; this.work(true) }
   }
   private lifted = () => { this.drag = null; if (this.held) { this.held = false; this.work(false) } }
@@ -133,7 +133,8 @@ export class PourScene {
   work(on: boolean) { if (on === this.working || (on && (this.go < 1 || !['wax', 'clay', 'fire', 'melt', 'cut'].includes(this.step)))) return; this.working = on; if (on && this.step === 'fire') smithy.bellows(); this.tell(); this.stage.invalidate() }
   scrape(on = !this.off) { this.off = on; this.tell(); this.stage.invalidate() }
   setVent() { if (this.step !== 'vents' || this.go < 1) return; if (R.vent(this.bell.q, this.aim)) { noise.set(); this.stale = true; this.dress(); this.tell() } this.stage.invalidate() }
-  tip(to: number) { if (this.step !== 'pour' || this.go < 1) return; this.tilt = this.bell.q.fill.over ? 0 : clamp(to); this.tell(); this.stage.invalidate() }
+  /** The hand may take hold while the crucible is still on its way; it pours when it is there. */
+  tip(to: number) { if (this.step !== 'pour') return; this.tilt = this.bell.q.fill.over ? 0 : clamp(to); this.tell(); this.stage.invalidate() }
   tap(i?: number) {
     const q = this.bell.q; if (this.step !== 'break' || this.go < 1 || R.progress(q, 'break') >= 1) return
     if (i === undefined || i < 0) { let best = 99; q.shell.forEach((on, k) => { if (!on) return; const b = Math.floor(k / R.ROUND), a = (((k % R.ROUND) + 0.5) / R.ROUND) * 360, d = Math.abs((b + 0.5) / R.BANDS - this.at) * 1.5 + R.apart(a - this.spin, 80) / 120; if (d < best) { best = d; i = k } }) }

@@ -31,7 +31,7 @@ import * as Regain from './regain'
 import { loadStoneContent } from '../content/load'
 import { brought } from './brought'
 import { applyFilm, connectStudio } from '../content/preview'
-import { hourAt, lightAt } from '../sky/sun'
+import { hourAt, lightAt, opensAt } from '../sky/sun'
 import { attach, backdrop, canGoBack, closePiece, closeStation, covered, current, cut, enter, getPage, goBack, leaveFilm, nearest, onCue, openPiece, openStation, playFilm, playFrom, readLink, setHour, setPage, toast, visitPiece } from './session'
 import { Photo, PhotoMode } from './Photo'
 import { isStaff } from '../staff/needs'
@@ -93,7 +93,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
         e.onSound = (c) => { atWork(); noise?.work(c) }
         applyFilm(KEYS, content.film); const pieces = onDays(content.pieces) as typeof content.pieces, detach = attach(e)
         const studio = connectStudio({ onContent: (c) => { applyFilm(KEYS, c.film); const l = onDays(c.pieces) as typeof c.pieces; set({ pieces: l }); e.setPieces(l) }, onShow: (id) => { if (get().phase !== 'loading') visitPiece(id) }, onFilm: (t) => { if (get().phase !== 'loading') playFrom(t) } })
-        const dusk = openDaylight(e, back ? 'keep' : readLink().hour ?? (content.opening === 'local' ? null : content.opening)); off = () => { detach(); studio.close(); dusk() }; set({ pieces }); window.__museum = handle(e) as never
+        const dusk = openDaylight(e, back ? 'keep' : opensAt(readLink().hour)); off = () => { detach(); studio.close(); dusk() }; set({ pieces }); window.__museum = handle(e) as never
         await e.load(pieces, (n) => { if (!dead) set({ progress: n }) })
         if (dead) return
         studio.send({ stone: 'ready' })

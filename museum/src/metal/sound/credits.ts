@@ -1,4 +1,5 @@
 import type { Key } from '../i18n/en'
+import { HOURS_OPEN } from '../sky/sun'
 import type { ZoneId } from '../world/base'
 
 const DOI = 'https://doi.org/10.57756/', BEATE = 'Beate Pomberger'
@@ -29,4 +30,4 @@ export const SOUND_CREDITS: SoundCredit[] = [
   { title: 'Sunday Busy Indian Market Sound', by: 'Jibanshil', from: 'Freesound', url: 'https://freesound.org/people/Jibanshil/sounds/861934/', parts: [{ of: 'Three passages', as: word('heard.market') }] },
   ...[1, 2, 3, 4].map((n): SoundCredit => ({ title: `Large Anvil & Steel Hammer ${n}`, by: 'Benboncan', from: 'Freesound', url: `https://freesound.org/people/Benboncan/sounds/${103628 + n}/`, parts: [{ of: 'One stroke', as: word('heard.hammer') }] })),
 ]
-export const MADE_HERE: Key[] = ['heard.wind', 'sound.flames', 'sound.steps']
+export const MADE_HERE: Key[] = ['heard.wind', 'sound.flames', 'sound.steps', ...(HOURS_OPEN ? (['heard.crickets'] as Key[]) : [])]

@@ -59,6 +59,22 @@ export const LOOPS = {
   wind: (r: number) => loop(r, 13.1, (c, s) => { const g = c.createGain(); wander(g.gain, 13.1 + TAIL, 1, 0.3, [2, 5, 9]); const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.8; wander(f.frequency, 13.1 + TAIL, 330, 0.35, [3, 7]); s.connect(f); const l = chain(c, s, [['lowpass', 200, 0.5], ['highpass', 80, 0.6]]), k = c.createGain(), m = c.createGain(); k.gain.value = 0.6; m.gain.value = 0.55; f.connect(k).connect(g); l.connect(m).connect(g); return g }, 0.9),
   sing: (r: number) => loop(r, 17.3, (c, s) => { const all = c.createGain(); [[3, 1, [2, 5]], [4, 0.7, [3, 7]], [4.5, 0.45, [1, 6]], [6, 0.35, [4, 9]]].forEach(([k, a, w]) => { const g = c.createGain(); wander(g.gain, 17.3 + TAIL, a as number, 0.95, w as number[]); chain(c, s, [['bandpass', SA * (k as number), 34], ['bandpass', SA * (k as number), 20]]).connect(g).connect(all) }); return all }, 0.9),
   flame: async (r: number) => { const b = await loop(r, 8.9, (c, s) => { const g = c.createGain(); wander(g.gain, 8.9 + TAIL, 1, 0.6, [23, 41, 67]); chain(c, s, [['lowpass', 380, 0.5], ['highpass', 70, 0.7]]).connect(g); return g }), d = b.getChannelData(0); for (let k = 0; k < 16; k++) { const at = Math.floor(R() * d.length), a = between(0.03, 0.16), w = between(0.0006, 0.003) * r; for (let i = 0; i < w * 6; i++) d[(at + i) % d.length] += (R() * 2 - 1) * a * Math.exp(-i / w) } return level(b, 0.07) },
+  // field crickets: three or four wing strokes to a chirp, near 4.5 kHz, several insects not quite together
+  crickets: async (r: number) => {
+    const T = 8.4, n = Math.ceil(T * r), b = new AudioBuffer({ numberOfChannels: 1, length: n, sampleRate: r }), d = b.getChannelData(0)
+    for (let q = 0; q < 4; q++) { const f = between(4150, 4900), N = Math.round(T * between(1.9, 2.6)), amp = between(0.25, 1), st = R() < 0.5 ? 3 : 4; for (let k = 0; k < N; k++) for (let p = 0; p < st; p++) { const at = Math.floor(((k + between(-0.03, 0.03)) / N) * n + p * 0.036 * r + q * 9000), m = Math.floor(0.021 * r); for (let i = 0; i < m; i++) { const u = i / m; d[(((at + i) % n) + n) % n] += Math.sin((6.28318 * f * i) / r) * Math.sin(Math.PI * u) ** 1.3 * amp * (0.6 + 0.2 * p) } } await rest() }
+    return level(b, 0.05)
+  },
+  // one field cricket by itself: three to five strokes of the wings to a chirp, each a clear tone that sinks a little; bouts of chirps with rests between them, never quite even
+  chirps: async (r: number) => {
+    const T = 19.7, n = Math.ceil(T * r), b = new AudioBuffer({ numberOfChannels: 1, length: n, sampleRate: r }), d = b.getChannelData(0), f = 4550; let at = 0.4, left = 7
+    while (at < T - 0.6) {
+      const st = R() < 0.6 ? 4 : R() < 0.5 ? 3 : 5, loud = between(0.75, 1), tone = f * between(0.992, 1.008)
+      for (let p = 0; p < st; p++) { const o = Math.floor((at + p * between(0.0345, 0.0365)) * r), m = Math.floor(between(0.017, 0.021) * r), a = loud * (0.45 + 0.55 * Math.min(1, (p + 1) / 3)); let ph = 0; for (let i = 0; i < m && o + i < n; i++) { const u = i / m; ph += (6.28318 * tone * (1.018 - 0.045 * u)) / r; d[o + i] += (Math.sin(ph) + 0.09 * Math.sin(2 * ph)) * Math.sin(Math.PI * u ** 0.7) ** 1.4 * a } }
+      at += between(0.4, 0.52); if (--left <= 0) { left = Math.round(between(4, 13)); at += between(1.1, 3.4) } await rest()
+    }
+    return level(b, 0.05)
+  },
 } satisfies Record<string, (rate: number) => Promise<AudioBuffer>>
 export type LoopId = keyof typeof LOOPS
 

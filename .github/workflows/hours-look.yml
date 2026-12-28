@@ -1,0 +1,118 @@
+# The hours of the day in the open air: types, lint and tests, the evening compared point by point with the museum before, and pictures of each hour. Free Linux machines only.
+name: hours look
+
+on:
+  push:
+    branches: ['proof/hours*']
+    paths: ['.github/workflows/hours-look.yml', 'museum/**']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: hours-look-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  GH_TOKEN: ${{ github.token }}
+  ROOMS_RUN: 52183722529
+  BEFORE: e772ec077f79876407cb9d3a6479abab48f851ac
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: museum } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: museum }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm, cache-dependency-path: museum/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - if: always()
+        run: npm run lint
+      - if: always()
+        run: npm test
+
+  # the open rooms with the light of the hours, from the run that made it (branch day-trial, metal-hours.yml), before their archives are entered
+  dress:
+    name: ${{ matrix.of.room }} at its hours
+    if: ${{ !contains(github.ref_name, 'same') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        of: [{ room: outside, run: 0 }, { room: lip, run: 0 }, { room: crossings, run: 0 }, { room: crown, run: 52199670727 }]
+    defaults: { run: { working-directory: museum } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: museum }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm, cache-dependency-path: museum/package-lock.json }
+      - run: npm ci
+      - run: |
+          gh run download "$ROOMS_RUN" -R "$GITHUB_REPOSITORY" -n "skins-$ROOM" -D node_modules/.cache/skins || true
+          gh run download "$FILES" -R "$GITHUB_REPOSITORY" -n "files-$ROOM" -D "$RUNNER_TEMP/hours"
+          npx tsx scripts/deploy/rooms.mjs one "$ROOM" "$RUNNER_TEMP/part" --hours="$RUNNER_TEMP/hours"
+        env: { PACK_HANDS: 4, ROOM: '${{ matrix.of.room }}', FILES: '${{ matrix.of.run }}', GITHUB_TOKEN: '${{ github.token }}', BASIS_DIR: '${{ github.workspace }}/museum/node_modules/.cache/skins/basis' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: 'dressed-${{ matrix.of.room }}', path: '${{ runner.temp }}/part', compression-level: 0, retention-days: 14 }
+
+  look:
+    name: ${{ matrix.of.name }}
+    needs: dress
+    if: ${{ !cancelled() && (needs.dress.result == 'success' || needs.dress.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      max-parallel: 3          # the rooms' own builds have the machines first
+      matrix:
+        # a branch with 'same' in its name compares the evenings, every other one draws the hours
+        of: ${{ fromJSON(contains(github.ref_name, 'same') && '[{"name":"same-medium-1","tier":"medium","at":"arrival,chain,back,gate"},{"name":"same-medium-2","tier":"medium","at":"mouth,crossing,lip-out"},{"name":"same-medium-3","tier":"medium","at":"lip-in,crown,crown-out"},{"name":"same-low-1","tier":"low","at":"arrival,chain,back,gate"},{"name":"same-low-2","tier":"low","at":"mouth,crossing,lip-out"},{"name":"same-low-3","tier":"low","at":"lip-in,crown,crown-out"},{"name":"same-high-1","tier":"high","at":"arrival,chain,back,gate"},{"name":"same-high-2","tier":"high","at":"mouth,crossing,lip-out"},{"name":"same-high-3","tier":"high","at":"lip-in,crown,crown-out"}]' || '[{"name":"hours-1","tier":"medium","hours":"gold,night,day","at":"arrival,chain"},{"name":"hours-2","tier":"medium","hours":"gold,night,day","at":"gate,mouth"},{"name":"hours-3","tier":"medium","hours":"gold,night,day","at":"crossing,lip-in"},{"name":"hours-4","tier":"medium","hours":"gold,night,day","at":"lip-out,crown"},{"name":"hours-5","tier":"medium","hours":"gold,night,day","at":"back,crown-out"},{"name":"storm","tier":"medium","hours":"night,day","at":"arrival,lip-out,crown,crossing","more":"flash"},{"name":"lamp","tier":"medium","hours":"night","at":"mouth,crossing","more":"lamp"}]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: museum, path: now }
+      - if: ${{ !matrix.of.hours }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: museum, path: before, ref: '${{ env.BEFORE }}' }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm, cache-dependency-path: now/museum/package-lock.json }
+      - run: cd now/museum && npm ci
+      - name: the open rooms as they were packed last
+        run: |
+          for k in outside crown crossings lip mouth-up-east mouth-up-west shaft-mouth; do gh run download "$ROOMS_RUN" -R "$GITHUB_REPOSITORY" -n "room-$k" -D "$RUNNER_TEMP/parts/room-$k" || echo "::notice::$k is not there"; done
+          [ -z "${{ matrix.of.hours }}" ] || for k in outside crown crossings lip; do rm -rf "$RUNNER_TEMP/parts/room-$k"; gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "dressed-$k" -D "$RUNNER_TEMP/parts/room-$k"; done
+          cd now/museum && node scripts/deploy/apart.mjs "$RUNNER_TEMP/parts" && node scripts/deploy/rooms.mjs join "$RUNNER_TEMP/parts" && rm -rf "$RUNNER_TEMP/parts" && df -h . | tail -1
+          node -e 'const f = "public/rooms/index.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); for (const r of Object.values(v.rooms)) delete r.waits; fs.writeFileSync(f, JSON.stringify(v))'
+      - name: both museums, with the same rooms
+        run: |
+          # the Lip is open only where the plan names it as finished, as rooms.yml does; without that one is set down on the nearest stair
+          for m in now before; do [ -d $m ] || continue; (cd $m/museum && node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "lip"])]; fs.writeFileSync(f, JSON.stringify(v))'); done
+          (cd now/museum && npm run build > build.log 2>&1 || { tail -40 build.log; exit 1; })
+          (cd now/museum && nohup npm run start -- -p 3000 > start.log 2>&1 &)
+          if [ -d before ]; then
+            cp -al now/museum/node_modules before/museum/node_modules
+            rm -rf before/museum/public/rooms before/museum/public/skins; cp -al now/museum/public/rooms now/museum/public/skins before/museum/public/; cp now/museum/src/metal/content/cases.json before/museum/src/metal/content/
+            (cd before/museum && npm run build > build.log 2>&1 || { tail -40 build.log; exit 1; })
+            (cd before/museum && nohup npm run start -- -p 3001 > start.log 2>&1 &)
+          fi
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
+          cat now/museum/start.log; exit 1
+      - if: ${{ !matrix.of.hours }}
+        env: { WIDE: 800 }
+        run: |
+          cd now/museum; o="$RUNNER_TEMP/out"
+          node scripts/look/hours.mjs draw http://localhost:3001 "$o" before gold ${{ matrix.of.tier }} ${{ matrix.of.at }} || true; node scripts/look/hours.mjs draw http://localhost:3000 "$o" now gold ${{ matrix.of.tier }} ${{ matrix.of.at }} || true
+          node scripts/look/hours.mjs same "$o" before now | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - if: ${{ matrix.of.hours }}
+        run: |
+          cd now/museum; o="$RUNNER_TEMP/out"
+          node scripts/look/hours.mjs draw http://localhost:3000 "$o" '' ${{ matrix.of.hours }} ${{ matrix.of.tier }} ${{ matrix.of.at }} ${{ matrix.of.more }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: 'hours-${{ matrix.of.name }}', path: '${{ runner.temp }}/out', if-no-files-found: ignore, retention-days: 14 }

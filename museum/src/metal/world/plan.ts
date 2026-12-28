@@ -216,3 +216,5 @@ export const isAir = (r: Room<ZoneId>) => r.h === undefined || r.zone === 'bazaa
 const LIP = /^lip-/, OPEN_AIR = /^(lip|span|stair|landing)-|^(causeway|gate|chain|start)$/
 export const LIP_WALL: Wall = { of: (id) => LIP.test(id), hides: (id) => !OPEN_AIR.test(id), from: 14 }
 export const SIGHT = sightOf<ZoneId>(MUSEUM, isAir, { r: SHAFT.r, out: SHAFT.r + SHAFT.wall, top: PLAN.floors.crown, leaf: 1, opening: 2.6, gong: THE_GONG }, LIP_WALL)
+/** The bridges of the Field and the Voice have open windows north and south, and the doors of their halls stand in one line with them. */
+SIGHT.out(['field', 'voice'].flatMap((id) => ['hall-north', 'hall-south', 'east', 'west'].map((part) => `${id}-${part}`)), ['causeway'], (x, z) => Math.abs(x) < 6.5 && Math.abs(z) > 11)

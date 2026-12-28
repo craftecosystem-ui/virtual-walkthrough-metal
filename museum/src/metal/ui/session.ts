@@ -6,7 +6,8 @@ import { Vector3 } from 'three'
 import type { Engine } from '../engine/engine'
 import { KEYS } from '../engine/film'
 import * as FILM from '../content/film'
-import { get, set, subscribe, type Hour } from '../engine/state'
+import { get, set, setWeather, subscribe, weatherOf, type Hour, type Weather } from '../engine/state'
+import { HOURS_OPEN, OPEN, openHour, openSky } from '../sky/sun'
 import type { Piece } from '../world/collection'
 import { facesNear, oursAt } from '../world/ours'
 import { MACHINE_BY_ID, thingOf, type Machine } from '../world/machines'
@@ -100,14 +101,15 @@ function travel(change: () => void, then?: () => void) { if (!engine) return; cu
 
 function walk() { const e = engine!; if (page.station) setPage({ station: null }); if (e.film.playing) e.film.stop(); if (get().phase === 'inspect') e.closePiece(); set({ phase: 'walk', caption: '' }) }
 
-export interface Link { piece?: string; station?: string; zone?: ZoneId; at?: Pose; hour?: Hour }
+export interface Link { piece?: string; station?: string; zone?: ZoneId; at?: Pose; hour?: Hour; sky?: Weather }
 export function readLink(): Link {
   const out: Link = {}, q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#\/?/, ''))
   const id = h.get('object') ?? h.get('piece') ?? q.get('piece'), z = h.get('zone') ?? q.get('room'), hr = q.get('hour')
   if (id && MACHINE_BY_ID[id]) out.station = id; else if (id) out.piece = id
   const act = h.get('do'); if (act && STATION_BY_ID[act]) out.station = act
   if (z && ZONES.some((k) => k.id === z)) out.zone = z as ZoneId
-  if (hr === 'day' || hr === 'gold' || hr === 'night') out.hour = hr
+  if (hr === 'day' || hr === 'gold' || hr === 'night') out.hour = openHour(hr)
+  const sky = q.get('sky'); if (sky === 'rain' || sky === 'storm') { const open = openSky(sky); if (open !== 'clear') out.sky = open }
   const at = (q.get('at') ?? '').split(',').map(Number)
   if (!out.piece && !out.zone && !out.station) out.at = readPose(at) ?? undefined
   // into a room that is closed, or to what is not offered now, no link leads
@@ -121,7 +123,7 @@ export function readLink(): Link {
 }
 export function enter({ arrival = true }: { arrival?: boolean } = {}) {
   const e = engine; if (!e) return
-  const l = readLink(); if (l.hour) holdHour(l.hour)
+  const l = readLink(); if (l.hour) holdHour(l.hour); if (l.sky) setWeather(l.sky)
   if (l.at || l.piece || l.zone || l.station) return cut(() => { walk(); if (l.at) e.teleport(...l.at); else if (l.piece && get().pieces.some((p) => p.id === l.piece)) { standBefore(l.piece); e.openPiece(l.piece) } else if (l.station) { standAt(l.station); if (MACHINE_BY_ID[l.station]) openStation(l.station) } else goRoom(l.zone ?? 'link') })
   if (!arrival || getPrefs().still) return cut(() => { walk(); goRoom('link') })
   setPage({ film: 'arrival', paused: false }); e.film.play(Math.min(e.film.t, 4), Math.min(ARRIVED, filmEnd()))
@@ -205,7 +207,7 @@ export function neighbours(id: string): [Piece, Piece] | null {
   const z = engine?.stood(id)?.slot.zone ?? SLOT_BY_ID[p.slot].zone, room = all.filter((x) => placesOf(x, all).some((s) => s.zone === z)), i = room.indexOf(p)
   return room.length < 2 ? null : [room[(i + room.length - 1) % room.length], room[(i + 1) % room.length]]
 }
-export function setHour(h: Hour) { holdHour(h) }
+export function setHour(h: Hour) { if (HOURS_OPEN && OPEN.includes(h)) holdHour(h) }
 
 export const detailComing = (id: string) => { const e = engine, q = e?.stood(id); return !!q && !q.full }
 
@@ -260,6 +262,7 @@ export function hereLink(): string {
   const e = engine; if (!e) return location.href
   const s = get(), v = e.visitor, deg = (r: number) => Math.round((r * 180) / Math.PI), u = new URL('/gallery', location.origin)
   if (!daylight().live) u.searchParams.set('hour', s.hour)
+  if (s.rain) u.searchParams.set('sky', weatherOf(s))
   if (s.open) u.hash = `object=${encodeURIComponent(s.open)}`; else if (page.station && MACHINE_BY_ID[page.station]) u.hash = `object=${encodeURIComponent(page.station)}`; else u.searchParams.set('at', written([v.pos.x, v.pos.z, ((deg(v.yaw) % 360) + 360) % 360, deg(v.pitch), v.pos.y]).map((n, i) => (i === 2 || i === 3 ? n : n.toFixed(1))).join(','))
   return u.href
 }

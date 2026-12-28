@@ -94,7 +94,7 @@ export class Plain {
     /* Out in the finished open air no plain room may be seen, not even through a window or a door. */ const air = OPEN_AIR.includes(zone), done = air && this.gone.has('chain'); for (const [z, m] of this.zones) m.visible = !done && (sees.includes(z) || (air && !['lamps', 'images', 'steps', 'dancer'].includes(z)))
     this.outside.visible = air || sees.includes('chain'); this.gong.position.y = THE_GONG.y; this.gong.visible = !done && sees.includes('gong') && !this.away('gong'); this.post.visible = !done && !this.away('shaft')
     for (const g of this.gates) { const open = g.id ? THE_GONG.gateAt(g.id) : THE_GONG.leaf; g.mesh.position.y = g.y - open * (GONG.rim + 0.08); g.mesh.visible = !done && open < 0.98 && sees.includes('gong') && !(g.id ? this.away('shaft') || this.tube.holds(g.y + 0.5) : this.away('gong')) }
-    const whole = this.gone.has('chain'), { hour, still } = get(), now = Date.now() / 1000; for (const m of this.shell) m.visible = !whole; for (const r of this.rings) { r.mesh.visible = !whole; if (!whole) r.mesh.quaternion.setFromAxisAngle(r.axis, r.swing.step(now, dt, hour === 'night', still) * RAD) }
+    const whole = this.gone.has('chain'), { still } = get(), now = Date.now() / 1000; for (const m of this.shell) m.visible = !whole; for (const r of this.rings) { r.mesh.visible = !whole; if (!whole) r.mesh.quaternion.setFromAxisAngle(r.axis, r.swing.step(now, dt, still) * RAD) }
   }
   dispose() { this.root.removeFromParent(); this.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } }) }
 }

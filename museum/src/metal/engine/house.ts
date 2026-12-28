@@ -18,6 +18,7 @@ import type { Engine } from './engine'
 import { tell } from './events'
 import { Flames, smallFlames } from './flames'
 import type { Uniforms } from './glsl'
+import { shownAt, type Turning as Hourly } from './hours'
 import type { Files } from './helpers'
 import { Glass } from './glass'
 import { later, mayFetch, tight } from './hold'
@@ -50,7 +51,7 @@ import { HIDDEN, UNSEEN, cornerOf, isSmall, leadOf, reserveOf, sizeAt, SMALL, SP
 import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
 import { alongOf, nearestOf, Swing, type Ring } from './rings'
-import { get, type Tier } from './state'
+import { get, type Hour, type Tier } from './state'
 import { came, fell, goOn, Patience, without } from './without'
 
 type V3 = [number, number, number]
@@ -65,6 +66,7 @@ type Move = string | { at: V3; axis: V3; degrees: number; waits?: string }
 interface Turned { covers: string | string[]; az: number; centre: [number, number] }
 interface PackedRoom {
   waits?: boolean; /** Its finest shape is only for whoever stands in it. */ alone?: boolean; /** What its doorways show while the room behind is still coming. */ dusk?: V3; outer?: Outer; polished?: Polished; wakes?: { glints: string[] }; aims?: boolean; disc?: { at: V3; r: number; tone: V3 }; crowd?: Crowd; covers: string[]; glb: string; mid?: string; distant?: string; far?: string; from?: ListInfo['from']; lists?: ListInfo['lists']; turns?: Record<string, Ring>; motion?: Moves; blocked?: Post[]; /** Beds of grain and reeds, held by their own outlines. */ planted?: Post[]; sees?: string[]; sky?: { file: string; size: number }; light?: string; captures?: Cap[]; hull?: { axis: [number, number]; profile: [number, number][] } | null
+  /** By hour and by the file of the evening: the file that takes its place. */ hours?: Partial<Record<Hour, Record<string, string>>>
   /** The great rings, a small piece of their own: whoever stands in the crown needs them and nothing else of the open air. */ rings?: Pick<PackedRoom, 'glb' | 'lists' | 'light' | 'turns'>
   gleams?: Record<string, number>; lamps?: Lamp[]; flames?: { file: string; count: number }; door?: Record<string, number | null>; lightParts?: { from: V3[]; file: string }[]; moves?: Record<string, Move>; turned?: Turned[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; pose?: number[][]; shift?: number[]; case?: number[]; open?: boolean; second?: P.Second; large?: P.Large }>; skins: Record<string, string>; bounds?: { min: V3; max: V3 }; expose?: number; above?: number; pit?: number; beams?: Beam[]; /** Lamps that light its works and nothing else. */ forWorks?: Beam[]; /** How much of one of its `beams` reaches the works, by its number: all of it where nothing is said. */ less?: Record<string, number>; apart?: boolean; named?: string; /** Of a skin: how much of each of four lamps arrives, over a box of the light picture. */ shades?: Record<string, { file: string; size: number; /** Its height, where the picture is not square. */ tall?: number; layers: number; box: [number, number, number, number]; beams: number[] }>
 }
@@ -135,6 +137,8 @@ export class House {
   private loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   private cubes = { in: painted(indoors), out: painted(outdoors) }
   private storeys: { y: number; s: Suite; p: Place }[] = []
+  private hour: Hour = 'gold'
+  readonly turning: Hourly = ((h: House) => ({ get begun() { return h.pictures.list.some((p) => p.top < 90) }, turn(hour: Hour) { h.hour = hour; h.pictures.turn() }, get ready() { return h.pictures.turnable }, turned() { h.pictures.turned() } }))(this)
   private dead = false
   private leave = new AbortController()
   private readonly next: Ahead
@@ -144,7 +148,7 @@ export class House {
 
   async open() {
     try { [this.index] = await Promise.all([json<Index>('/rooms/index.json', { signal: this.leave.signal }), this.pictures.ready]) } catch (x) { { console.warn('[metal] no list of rooms', x); goOn('/rooms/index.json', x) } }
-    this.index = { ...this.index, rooms: seen(this.index.rooms) }; this.awaited = awaitedIn(this.index.rooms); this.raw = unfinished(P.PLAN.bells.map((b) => b.id), this.index.rooms)
+    this.index = { ...this.index, rooms: seen(this.index.rooms) }; this.pictures.hourly = (base) => { for (const r of Object.values(this.index.rooms)) { const f = r.hours?.[this.hour]?.[base]; if (f) return f } return base }; this.awaited = awaitedIn(this.index.rooms); this.raw = unfinished(P.PLAN.bells.map((b) => b.id), this.index.rooms)
     const zoneOf = new Map<string, P.ZoneId>(P.LAYOUT.rooms.map((r) => [r.id, r.zone])); zoneOf.set('shaft', 'gong'); const hull = zoneOf.get('hold-bridge'); if (hull) zoneOf.set('hold-out', hull) /* the hull from outside: a piece of its own that is only looked at, no space to stand in */
     for (const [id, info] of Object.entries(this.index.rooms)) {
       const covers = info.covers?.length ? info.covers : id === GONG ? [GONG] : []; if (!covers.some((c) => zoneOf.has(c)) || !info.glb) continue
@@ -327,7 +331,7 @@ export class House {
   /** What a room can do without. */
   private async spare<T>(url: string, p: Promise<T>): Promise<T | null> { try { const v = await p; came(url); return v } catch (x) { if (!this.dead) goOn(url, x); return null } }
   /** The engine's values with the exposure of the room a part belongs to. */
-  private given(p: Place): Uniforms { return { ...this.e.u, uExpo: this.e.lights.expo([...p.zones][0], this.e.u.uExpo) } }
+  private given(p: Place, skin?: string): Uniforms { return { ...this.e.u, uExpo: shownAt(this.e.lights.expo([...p.zones][0], this.e.u.uExpo), p.id, () => this.e.hours.at, skin) } }
   /** The outer skin of a bell is a mesh of its own, lit and mirrored by the open air. */
   private airOf(s: Suite, place: Place, o: THREE.Object3D, covers: Map<string, Cover>) {
     const { outer, hull } = s.info, l: THREE.Mesh[] = []; if (!outer || !hull) return; if ('all' in outer) { o.traverse((n) => { const m = n as THREE.Mesh, c = m.isMesh && covers.get(nameOf(m)); if (c && !c.adds) m.material = this.skinOut(c, hull.axis, false) }); return } const own = (n: string | undefined, how = outer as { f0?: number; tone?: [number, number, number]; rough?: number }) => { const c = n === undefined ? undefined : covers.get(n); const [r, g, b] = how.tone ?? [1, 1, 1], t = c?.colour ? [1, 1, 1] : c?.tint; return c && t && { ...c, f0: how.f0 ?? c.f0, rough: how.rough ?? 0.475, tint: [t[0] * r, t[1] * g, t[2] * b] as Cover['tint'] } }, cover = own(outer.wears); if (!cover) return
@@ -350,7 +354,7 @@ export class House {
   }
   private dress(s: Suite, place: Place, from: THREE.Object3D, covers: Map<string, Cover>, made: Map<string, THREE.RawShaderMaterial>) {
     const floors = mirrors(this.e.tier, s.info.polished) ? s.info.polished : undefined, wakes = s.info.wakes, wake = wakes ? this.wakeOf(place) : null, o = from.clone(true), map = s.light?.held ?? { value: this.pictures.blank.light }, part = s.light?.mask ?? { value: this.pictures.whole }
-    o.traverse((n) => { n.matrixAutoUpdate = false; const m = n as THREE.Mesh; if (!m.isMesh) return; const name = nameOf(m), shake = this.shaken(s, place, m), by = s.info.motion?.parts?.find((q) => q.coals && partOf(m, q.coals.part)), key = `${name}${shake ? '~' : ''}${by ? `^${by.part}` : ''}`; let x = made.get(key); if (!x) made.set(key, (x = roomMaterial(this.given(place), this.lit(s, place, name), map, (s.info.polished?.named && s.info.polished.skins.includes(name) ? { ...(covers.get(name) ?? BLANK), named: true } : covers.get(name) ?? BLANK), part, shake && wake ? { ...shake, ...wake.u } : shake, null, null, floors?.skins.includes(name) ? { ...this.e.polish.own, ...this.ahead(s, floors) } : null, wake && wakes!.glints.includes(name) ? wake.u : null))); if (by && x.uniforms.uGlow && !place.coals.some((c) => c.glow === x.uniforms.uGlow.value)) { const glow = x.uniforms.uGlow.value as THREE.Vector3; place.coals.push({ by, glow, own: glow.clone() }) } x.userData.skin = name; m.material = x; if (s.id === VOICE) (place.waves ??= new Waves()).add(m, name); m.renderOrder = covers.get(name)?.adds ? 11 : 2; if (s.info.covers.includes('shaft')) m.layers.enable(RIDES); if (floors && !floors.rides && !floors.skins.includes(name) && !covers.get(name)?.adds) { const b = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox!); if (b.clone().applyMatrix4(m.matrixWorld).min.y < floors.y + (floors.high ?? (floors.open ? Infinity : HIGH))) m.layers.enable(LAYER) } })
+    o.traverse((n) => { n.matrixAutoUpdate = false; const m = n as THREE.Mesh; if (!m.isMesh) return; const name = nameOf(m), shake = this.shaken(s, place, m), by = s.info.motion?.parts?.find((q) => q.coals && partOf(m, q.coals.part)), key = `${name}${shake ? '~' : ''}${by ? `^${by.part}` : ''}`; let x = made.get(key); if (!x) made.set(key, (x = roomMaterial(this.given(place, name), this.lit(s, place, name), map, (s.info.polished?.named && s.info.polished.skins.includes(name) ? { ...(covers.get(name) ?? BLANK), named: true } : covers.get(name) ?? BLANK), part, shake && wake ? { ...shake, ...wake.u } : shake, null, null, floors?.skins.includes(name) ? { ...this.e.polish.own, ...this.ahead(s, floors) } : null, wake && wakes!.glints.includes(name) ? wake.u : null))); if (by && x.uniforms.uGlow && !place.coals.some((c) => c.glow === x.uniforms.uGlow.value)) { const glow = x.uniforms.uGlow.value as THREE.Vector3; place.coals.push({ by, glow, own: glow.clone() }) } x.userData.skin = name; m.material = x; if (s.id === VOICE) (place.waves ??= new Waves()).add(m, name); m.renderOrder = covers.get(name)?.adds ? 11 : 2; if (s.info.covers.includes('shaft')) m.layers.enable(RIDES); if (floors && !floors.rides && !floors.skins.includes(name) && !covers.get(name)?.adds) { const b = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox!); if (b.clone().applyMatrix4(m.matrixWorld).min.y < floors.y + (floors.high ?? (floors.open ? Infinity : HIGH))) m.layers.enable(LAYER) } })
     o.visible = false; this.airOf(s, place, o, covers); place.root.add(o); o.updateMatrixWorld(true); return o
   }
   private wakeOf(p: Place) { return (p.wake ??= { m: new Wake(), u: { uMoment: { value: new THREE.Vector4(-1, 0, 0, 0) } }, x: 1e3, z: 1e3 }) }
@@ -412,9 +416,9 @@ export class House {
     p.named = cells; p.cells = [...cells.values()]
   }
   private swing(p: Place, dt: number) {
-    const { hour, still } = get(), now = Date.now() / 1000
+    const { still } = get(), now = Date.now() / 1000
     for (const r of p.rings) {
-      const a = r.swing.step(now, dt, hour === 'night', still); if (Math.abs(a - r.at) < 1e-5) continue; r.at = a; const [x, y, z] = r.ring.at
+      const a = r.swing.step(now, dt, still); if (Math.abs(a - r.at) < 1e-5) continue; r.at = a; const [x, y, z] = r.ring.at
       r.way.makeRotationAxis(new THREE.Vector3(...r.ring.axis).normalize(), (a - r.ring.start) * RAD).premultiply(new THREE.Matrix4().makeTranslation(x, y, z)).multiply(new THREE.Matrix4().makeTranslation(-x, -y, -z)); r.back.copy(r.way).invert()
       const world = new THREE.Matrix4().copy(p.root.matrixWorld).multiply(r.way).multiply(new THREE.Matrix4().copy(p.root.matrixWorld).invert()); for (const { node, base } of r.nodes) { node.matrix.copy(world).multiply(base).premultiply(new THREE.Matrix4().copy(node.parent!.matrixWorld).invert()); node.updateMatrixWorld(true) }
     }
