@@ -35,7 +35,9 @@ function missed(look: Look, eyes: THREE.Vector3[], turns: number, tilts: number[
         if (r < R) { if (p.y > P.FLOORS.crown || p.y < 0 || (r < P.GONG.edge && (was - P.THE_GONG.y) * (p.y - P.THE_GONG.y) <= 0)) break; was = p.y; gap = 0; found++; if (!seen.rooms.has('shaft') || p.y < seen.low || p.y > seen.high) { lost.add(`shaft at ${p.y.toFixed(0)} m from ${e.toArray().map((v) => v.toFixed(1)).join()}`); break } continue }
         was = p.y; if (r < OUT + 0.6 && Math.abs(p.x) < 1.2 && STOPS.some((s) => p.y > s.y && p.y < s.y + 2.6)) { gap = 0; continue }
         if (roof && p.y >= roof.top - 0.15) break
-        const next = spaceAt(p.x, p.y, p.z), s = next?.kind === 'room' && roof && ROOM.has(next.id) && P.isAir(ROOM.get(next.id)!) && !AIRY.has(roof.id) ? null : next // the air over a bridge reaches up beside the storeys; no way leads there through their walls
+        const next = spaceAt(p.x, p.y, p.z), room = next?.kind === 'room' && roof
+        // two walls the rough model does not have: those of the storeys, beside which the air over a bridge reaches up, and the wall of the great bell between its lip and the hall
+        const s = room && ((ROOM.has(next.id) && P.isAir(ROOM.get(next.id)!) && !AIRY.has(roof.id)) || (P.LIP_WALL.of(roof.id) && P.LIP_WALL.hides(next.id))) ? null : next
         // out of a doorway into nothing: that is the rock beside it, over the low walls the rough model gives a door
         if (!s) { gap += 0.35; p.addScaledVector(d, -0.35); if (gap > 1.3 || inDoor(p)) break; continue }
         gap = 0; roof = s; if (s.kind !== 'room') continue
