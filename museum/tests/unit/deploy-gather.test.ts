@@ -75,7 +75,7 @@ test('only a room whose bake no earlier run has packed counts as new', () => {
 test('corrected places stand in place of those of the bake, but never name another stand; those that are kept belong to a bake of the list', () => {
   assert.deepEqual(toned({ skins: { a: { metal: 1, glowColour: [1, 1, 1] }, b: { metal: 0 } } }, { a: { glowColour: [0.5, 0, 0] } }).skins, { a: { metal: 1, glowColour: [0.5, 0, 0] }, b: { metal: 0 } }); assert.throws(() => toned({ skins: {} }, { a: {} }), /has not: a/)
   assert.deepEqual(replaced({ id: 'voice', stands: { a: { top: 1 } } }, { a: { top: 2 } }), { id: 'voice', stands: { a: { top: 2 } } }); assert.throws(() => replaced({ stands: { a: {} } }, { b: {} }), /other stands/)
-  const v = list().rooms, dir = new URL('../../scripts/rooms/stands/', import.meta.url); for (const f of fs.readdirSync(dir)) { const [room, bake] = f.replace('.json', '').split('-'); assert.equal(v[room].bake, bake, `${f} belongs to no bake of the list`) }
+  const v = list().rooms, dir = new URL('../../scripts/rooms/stands/', import.meta.url); for (const f of fs.readdirSync(dir)) { const name = f.replace('.json', ''), cut = name.lastIndexOf('-'); assert.equal(v[name.slice(0, cut)]?.bake, name.slice(cut + 1), `${f} belongs to no bake of the list`) }
 })
 test('the same picture of two rooms gets one address; another one that only shares the beginning of its sum keeps its own', () => {
   const skins = { a: { colour: '/skins/a-colour.11111111.ktx2', files: { colour: { w: 4, steps: [[0, '/skins/a-colour-step0.22222222.skin']] } } }, b: { colour: '/skins/b-colour.11111111.ktx2', files: { colour: { w: 4, steps: [[0, '/skins/b-colour-step0.22222222.skin']] } } } }
