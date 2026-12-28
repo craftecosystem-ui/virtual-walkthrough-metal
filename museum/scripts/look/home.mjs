@@ -39,6 +39,24 @@ const size = (p, k) => p.evaluate((n) => { const e = window.__museum.engine; e.f
 const frames = (p, n = SLOW ? 12 : 2) => p.evaluate((k) => new Promise((done) => { const f = () => (k-- ? requestAnimationFrame(f) : done()); f() }), n)
 /** Everything in sight is here, and the dark between two rooms is over. */
 const whole = (p) => p.waitForFunction(() => { const e = window.__museum?.engine; return e?.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: SLOW ? 1200000 : 420000, polling: 500 }).then(() => true, () => false)
+/** For one picture: `clear`, nobody stands nearer than so many metres; `free`, corners in the window (0 to 1) between which no ring passes before the bell, or as little as can be: of the rings' own timetable the best moment of a day is taken, and held. What it gives back puts both right again. */
+const arranged = async (p, { clear = 0, free = null }) => {
+  if (!clear && !free) return async () => {}
+  console.log('      arranged', await p.evaluate((far, shape) => {
+    const e = window.__museum.engine, c = e.camera, v = c.position.clone(), back = [], places = e.house.suites.flatMap((q) => q.places); let gone = 0, best = null
+    if (far) for (const { folk, turn } of places) { if (!folk) continue; const was = folk.crowd, people = was.people.filter((q) => { v.fromArray(q.at).applyMatrix4(turn); return Math.hypot(v.x - c.position.x, v.z - c.position.z) >= far }); gone += was.people.length - people.length; const put = (n) => { folk.crowd = n; folk.was = []; folk.word = '?' }; put({ ...was, people }); back.push(() => put(was)) }
+    if (shape) {
+      const inside = (x, y) => shape.reduce((t, [ax, ay], i) => { const [bx, by] = shape[(i + 1) % shape.length]; return ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !t : t }, false), rings = places.flatMap((q) => q.rings), now = Date.now, start = now(), way = c.matrix.clone()
+      const passes = (t) => rings.reduce((n, r) => {
+        const own = r.ring, a = new r.swing.constructor(own).step(t / 1000, 0, false), l = r.along, every = 3 * Math.max(1, Math.floor(l.length / 480)); way.makeRotationAxis(v.fromArray(own.axis).normalize(), ((a - own.start) * Math.PI) / 180)
+        for (let i = 0; i < l.length; i += every) { v.set(l[i] - own.at[0], l[i + 1] - own.at[1], l[i + 2] - own.at[2]).applyMatrix4(way); v.x += own.at[0]; v.y += own.at[1]; v.z += own.at[2]; const d = v.distanceTo(c.position); if (d > Math.hypot(c.position.x, c.position.z)) continue; v.applyMatrix4(c.matrixWorldInverse); if (v.z >= 0) continue; v.applyMatrix4(c.projectionMatrix); if (inside((v.x + 1) / 2, (1 - v.y) / 2)) n += 1 / d } return n }, 0)
+      for (let k = 0; k < 5760; k++) { const t = start + k * 15000, n = passes(t); if (!best || n < best.n - 1e-6) best = { n, t } }
+      Date.now = () => best.t; back.push(() => { Date.now = now })
+    }
+    window.__back = () => back.forEach((f) => f()); return JSON.stringify({ gone, ...(best && { crossing: +best.n.toFixed(3), at: new Date(best.t).toISOString() }) })
+  }, clear, free))
+  await wait(1500); await whole(p); await frames(p); return () => p.evaluate(() => window.__back())
+}
 /** What is done before the picture of a panel. */
 const ACT = {
   strike: async (p) => { await p.waitForSelector('.gc-strike', { timeout: SLOW ? 240000 : 20000 }); await key(p, 'KeyB'); await wait(350) },
@@ -93,13 +111,13 @@ for (const s of all) {
     await size(p, 1); if (s.act) await ACT[s.act](p, s)
     if (SLOW && !['strike', 'stop'].includes(s.act)) { await whole(p); await size(p, 1) } await frames(p); if (/^(photo|views)$/.test(s.act ?? '')) { await p.evaluate(() => { setInterval(() => dispatchEvent(new PointerEvent('pointermove')), 400) }); await wait(3000); await frames(p) }
     if (s.panel) { await alone(p, s.over); await wait(400); await frames(p) }
-    const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', captureBeyondViewport: false, ...(s.over ? { clip: await round(p, s.top) } : to.part ? { clip: { x: to.part[0] * w, y: to.part[1] * h, width: to.part[2] * w, height: to.part[2] * h } } : {}) }); return own ? png : fitted(p, png) }
-    const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await picture(), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && black < 0.6 && !without; if (!ok) wrong++
+    let right = await arranged(p, s); const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', captureBeyondViewport: false, ...(s.over ? { clip: await round(p, s.top) } : to.part ? { clip: { x: to.part[0] * w, y: to.part[1] * h, width: to.part[2] * w, height: to.part[2] * h } } : {}) }); return own ? png : fitted(p, png) }
+    const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await picture(), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && black < 0.6 && !without; if (!ok) wrong++; await right()
     // one that is wrong is kept beside the others to be looked at, never among the pictures of the page
     if (ok || path.resolve(out) !== path.resolve(HOME)) fs.writeFileSync(path.join(out, `${ok ? '' : 'wrong-'}${s.name}.webp`), Buffer.from(taken, 'base64'))
     console.log(ok ? 'ok   ' : 'WRONG', s.name, rest ? '' : 'not all of it is here', there ? '' : `nothing of ${s.works ?? s.needs}`, black < 0.6 ? '' : `${Math.round(black * 100)} % of it is black`)
     // other places for the same card: only beside a trial, never among the pictures of the page
-    if (path.resolve(out) !== path.resolve(HOME)) for (const [k, m] of (s.more ?? []).entries()) { to = m; await size(p, SLOW ? 0.2 : 1); await stand(); await wait(1500); const all = await whole(p); await wait(1500); await size(p, 1); await whole(p); await frames(p); fs.writeFileSync(path.join(out, `${s.name}-${k + 2}.webp`), Buffer.from(await picture(), 'base64')); console.log(all ? 'more ' : 'MORE, not all of it is here', `${s.name}-${k + 2}`) }
+    if (path.resolve(out) !== path.resolve(HOME)) for (const [k, m] of (s.more ?? []).entries()) { to = m; await size(p, SLOW ? 0.2 : 1); await stand(); await wait(1500); const all = await whole(p); await wait(1500); await size(p, 1); await whole(p); await frames(p); right = await arranged(p, { ...s, ...m }); fs.writeFileSync(path.join(out, `${s.name}-${k + 2}.webp`), Buffer.from(await picture(), 'base64')); await right(); console.log(all ? 'more ' : 'MORE, not all of it is here', `${s.name}-${k + 2}`) }
     if (alike) { walk = p; walked = alike } else await p.browserContext().close()
   } catch (e) { wrong++; bad = true; console.log(`WRONG ${s.name}: ${String(e.message ?? e).slice(0, 300)}`) } finally { if (bad) await fresh() }
 }

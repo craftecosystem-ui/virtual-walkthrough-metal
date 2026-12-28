@@ -4,7 +4,7 @@
  */
 
 /** `at`: x, z, the way one looks (compass), up or down, the floor. `lens`: the angle of view from top to bottom (views.json has it across: 84 there is 54 here). `room`: where the page is opened, so that this room is fetched first. `gong`: the storey where the gong stands.
- * `works`: the places on which every work must be there to see, `built`: the pieces that must be packed and open, or there is nothing to photograph yet. `more`: other places for the same card, as name-2, name-3, to choose from; they never go onto the page by themselves. `renew`: there is a picture, but an old one. */
+ * `works`: the places on which every work must be there to see, `built`: the pieces that must be packed and open, or there is nothing to photograph yet. `more`: other places for the same card, as name-2, name-3, to choose from; they never go onto the page by themselves. `renew`: there is a picture, but an old one. `clear`, `free`: nobody near, and no ring before the bell (home.mjs). */
 export const SHOTS = [
   // the first picture, wide and tall: the great bell from the first link of the chain
   { name: 'hero-gold', room: 'link', at: [0, 150, 0, 8, 0], lens: 60, w: 1920, h: 1080 }, { name: 'hero-gold-tall', room: 'link', at: [0, 150, 0, 12, 0], lens: 78, w: 900, h: 1400 },
@@ -25,7 +25,7 @@ export const SHOTS = [
   { name: 'f-sound', room: 'blown', at: [-14.4, 11.08, 260.8, 12, 29.8], lens: 58, renew: true, more: [{ at: [-14.75, 8.73, 239.3, 11, 29.8], lens: 58 }, { at: [-18.26, 7.33, 203.8, 13, 29.8], lens: 58 }, { at: [15.02, 11.68, 98.2, 11, 29.8], lens: 58 }] },
   // the large moon over the open leaves of the Crown, with the lamps on its floor; the bell from the arrival, turned so far to the left that the moon stands free. Taken once the night is open (HOURS_OPEN in src/metal/sky/sun.ts)
   { name: 'f-night', room: 'link', at: [0, 150, 340, 14, 0], lens: 54, w: 1280, h: 720, hour: 'night', built: ['outside'] },
-  { name: 'f-bell', room: 'chain', at: [0, 122, 0, 7, 0], lens: 62, hour: 'gold', built: ['outside'], again: true, more: [{ at: [1.2, 104, 356, 10, 0], lens: 64 }] },
+  { name: 'f-bell', room: 'chain', at: [1.2, 104, 356, 10, 0], lens: 64, hour: 'gold', clear: 15, free: [[0.5, 0], [0.4, 0.2], [0.33, 0.35], [0.18, 0.42], [0.3, 0.66], [0.76, 0.66], [0.91, 0.47], [0.73, 0.37], [0.67, 0.2], [0.58, 0]], built: ['outside'], again: true, more: [{ at: [0, 104, 0, 10, 0], free: [[0.42, 0], [0.33, 0.2], [0.27, 0.35], [0.1, 0.44], [0.24, 0.66], [0.76, 0.66], [0.9, 0.44], [0.73, 0.35], [0.67, 0.2], [0.58, 0]] }, { at: [0, 122, 0, 7, 0], lens: 62, free: null }] },
 ]
 /** What one sees while doing something. The museum's buttons and cards are never in these pictures; `over`: only this thing of the page lies over the room, which is dimmed behind it, and the picture is cut round it (`top`: only its upper part). `part`: only this much of the window: from the left, from the top, how wide.
  * `needs`: what has to be there, or it is no picture of it. `spare`: another try for the card of the same name, beside a trial only. */
