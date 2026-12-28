@@ -3,24 +3,24 @@ import * as THREE from 'three'
 export interface Ring { at: [number, number, number]; axis: [number, number, number]; degrees: number; swing: [number, number]; start: number }
 type Course = Pick<Ring, 'degrees' | 'swing' | 'start'>
 
-const SINCE = Date.UTC(2026, 0, 1) / 1000, CATCH_UP = 2.5, IN_LINE = 0
+const SINCE = Date.UTC(2026, 0, 1) / 1000, CATCH_UP = 2.5
 
 export function courseAt(r: Course, seconds: number): number {
   const [low, high] = r.swing, mid = (low + high) / 2, half = (high - low) / 2; if (!(half > 0) || !(r.degrees > 0)) return r.start
   const first = Math.asin(Math.max(-1, Math.min(1, (r.start - mid) / half))), turn = 2 * Math.PI; return mid + half * Math.sin(first + (((r.degrees / half) * (seconds - SINCE)) % turn))
 }
 
+/** The hour does not change the course: the light of every hour was baked with the rings where they stand in the evening. */
 export class Swing {
   at: number | null = null
   private off = 0
   private held = false
-  private night = false
   constructor(readonly ring: Course) {}
-  step(seconds: number, dt: number, night: boolean, still: boolean): number {
-    const goal = night ? IN_LINE : courseAt(this.ring, seconds)
-    if (this.at === null) { this.held = still; this.night = night; return (this.at = goal) }
-    if (still) { if (night !== this.night) this.at = goal; this.held = true; this.night = night; this.off = 0; return this.at }
-    if (this.held || night !== this.night) { this.off = this.at - goal; this.held = false; this.night = night }
+  step(seconds: number, dt: number, still: boolean): number {
+    const goal = courseAt(this.ring, seconds)
+    if (this.at === null) { this.held = still; return (this.at = goal) }
+    if (still) { this.held = true; this.off = 0; return this.at }
+    if (this.held) { this.off = this.at - goal; this.held = false }
     if (this.off) { const by = Math.min(Math.abs(this.off) * (1 - Math.exp(-dt * 0.6)), CATCH_UP * dt); this.off -= Math.sign(this.off) * by; if (Math.abs(this.off) < 1e-3) this.off = 0 }
     return (this.at = goal + this.off)
   }

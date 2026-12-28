@@ -1,0 +1,8 @@
+{
+ "outside": {"zip": "outside-2-lip.zip", "sum": "2fec19552d8961946a469b7429977327a249ec05bac35332e3d759b6b1034ab2", "skins": "outside-2-skins.zip", "skinsSum": "90b93f9e9ff5c183cf0e0b00b2bed47b9b236c39da3c6e1411827fa36314343b",
+  "shape": "near.glb", "size": 2048, "samples": 128, "sun": [292, 3, 9], "lobes": true, "expose": 1.35,
+  "views": [{"name": "arrival", "eye": [0, 1.62, 150], "at": [0, 24, 0], "wide": 84}, {"name": "chain", "eye": [0, 1.62, 128], "at": [0, 3, 60], "wide": 80}, {"name": "east", "eye": [70, 40, 110], "at": [0, 22, 20], "wide": 70}, {"name": "west", "eye": [-70, 40, 110], "at": [0, 22, 20], "wide": 70}]},
+ "crown": {"zip": "crown-460a50e-warm2.zip", "sum": "8289a1d8c6e7d65d6ec69bbd1e7bfcb290a78776ae6acaf724553233d51bedc8", "skins": "crown-460a50e-skins.zip", "skinsSum": "98f1d350976201c3e7b329ce1d7becdc406d1613bc13e95d9d08e48d30b0a1a2",
+  "shape": "room.glb", "size": 1024, "samples": 256, "sun": [285, 3, 3], "lobes": false, "expose": 0,
+  "views": [{"name": "door", "eye": [0, 66.44, 9.9], "at": [0, 67.42, 0], "wide": 78}, {"name": "outside", "eye": [-62, 86, 58], "at": [0, 68, 0], "wide": 58}, {"name": "full", "eye": [2.2, 71.6, 13.6], "at": [0, 65.7, -0.6], "wide": 70}]}
+}

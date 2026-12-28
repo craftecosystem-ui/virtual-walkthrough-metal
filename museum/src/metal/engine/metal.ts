@@ -4,6 +4,7 @@ import { MOMENT_DROPS, MOMENT_GOLD } from './wake'
 import { PANED } from './panes'
 import { POLISH } from './polish'
 import { MERGED, TEXELS } from './beams'
+import { OVER } from './wet'
 import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
 import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
@@ -12,6 +13,7 @@ import { WAVES_FS, WAVES_VS } from './waves'
 
 /** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. */
 export const DISC = `
+uniform vec4 uTorch;
 float ggx(float a,float nh){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/max(3.14159*d*d,1e-5);}
 float seen(float a,float nl,float nv){float k=a*.5+.0005;return .25/((nl*(1.-k)+k)*(nv*(1.-k)+k));}
 #ifdef DISC
@@ -121,6 +123,10 @@ vec2 under(vec3 p,vec3 n,vec3 r,float s){
   return vec2(a*(1.-c),c);
 }`
 /** A bell hangs under the lip of the great Bell: above it the lamplit hollow, behind it the lit core, round it sky and sea. Its own room was baked without them. */
+/**
+ * By night the drum of the great bell mirrors a dark sky and would be darker than by evening, though as much light falls on it. It gets back what the evening's horizon gave it: how much less the panorama of the night shines, measured in every direction (north apart, where the bell itself stands) and drawn as one soft glow round the horizon, strongest in the west. It is stronger than measured by three quarters, and toward the south by more, for the black skin of the lowest band gives back so little that only then the pictures are as bright as by evening. The sky, the chains and the works keep the night as it is.
+ */
+const DUSK = `vec3 dusk(vec3 p,vec3 d){float y=d.y-.09,r=length(p.xz);if(r<25.5||r>33.||p.y>47.||(r>26.6&&p.y<1.2))return vec3(0.);return vec3(1.2,.93,.85)*(uHours.x*exp(-y*y/.21)*(.19+.36*pow(max(-d.x,1e-4),1.42)+.12*max(d.x,0.)*max(d.x,0.)));}`
 const OPEN_AIR = `
 uniform vec3 uBell;
 const vec3 HOLLOW=vec3(.90,.46,.17),CORE=vec3(1.0,.52,.21);
@@ -173,10 +179,11 @@ ${OPEN_AIR}
 in vec3 vLit;in float vHere;
 #endif
 #if defined(FEW)||defined(OUTER)
-${HAZE}
+${HAZE}${OVER}
 #endif
 #ifdef FEW
 ${UNDER}
+${DUSK}
 #endif
 #ifdef POLISHED
 ${POLISH}
@@ -227,6 +234,9 @@ void main(){
 #ifdef SHELL
   orm.g=max(orm.g,uFlat.x);
 #endif
+#if defined(FEW)||defined(OUTER)
+  float bare_=0.;if(uCloudy>0.){bare_=over(vP);float w_=uRain*bare_;if(w_>0.){float up_=smoothstep(.15,.85,N.y);base*=1.-.30*w_*(1.-orm.b)*(.4+.6*up_);orm.g=mix(orm.g,orm.g*.42+.03,w_*(.35+.65*up_));n=normalize(mix(n,N,.55*w_*up_));}}
+#endif
   float rough=clamp(orm.g,.04,1.),metal=orm.b,open=orm.r,nv=dot(n,v);if(nv<.03){n=normalize(n+v*(.03-nv));nv=.03;}
   vec3 r=reflect(-v,n);float low=dot(r,N);if(low<0.){r=normalize(r-N*(low*1.02));low=clamp(1.+low*2.,0.,1.);}else low=1.;
   vec2 lx=dFdx(vL),ly=dFdy(vL);vec3 E=texture(uLight,vL).rgb;if(texture(uPart,vL).r<.5){vec2 z=vec2(textureSize(uLight,0));lx*=z;ly*=z;E=textureLod(uLight,vL,max(1.,.5*log2(max(max(dot(lx,lx),dot(ly,ly)),1e-9)))).rgb;}
@@ -238,6 +248,9 @@ void main(){
   E=vLit*clamp(S7/max(textureLod(uCap,soft(vP,vec3(0.,1.,0.)),7.).rgb,vec3(1e-4)),.3,2.5);
 #endif
   float wide;vec3 L=image(vP,r,rough*rough,wide);float re=sqrt(max(wide,rough*rough));
+#ifdef FEW
+  vec3 back=vec3(0.);if(uHours.x>0.){back=dusk(vP,N);S7+=back;L+=dusk(vP,r);}
+#endif
 #ifdef OUTER
   float s_=re,a_=hollow(vP,r,s_),c_=core(vP,r,s_)*(1.-a_);L=L*(1.-a_-c_)+HOLLOW*a_+CORE*c_;E=around(vP,n,S7)*mix(1.,.4,max(uBell.z,0.)*(1.-smoothstep(-.3,.1,dot(N.xz,normalize(vP.xz-uBell.xy)))));
 #ifdef SHELL
@@ -349,6 +362,9 @@ ${FOUR}
   o3+=(1.-base)*rim*more*metal;
 #endif
   if(metal<.985){float f=uFlat.w*ab.x+ab.y;vec3 bent=(textureLod(uCap,soft(vP,n),7.).rgb+discOn(vP,n))/max(S7,vec3(1e-4));
+#ifdef FEW
+  if(uHours.x>0.)bent=(textureLod(uCap,soft(vP,n),7.).rgb+discOn(vP,n)+back)/max(S7,vec3(1e-4));
+#endif
 #ifdef OUTER
   bent=vec3(1.);
 #endif
@@ -360,6 +376,11 @@ ${FOUR}
   o3+=(1.-metal)*uGleam*paned(vP,n,v,nv,rough,uFlat.w);
 #endif
   }
+#if defined(FEW)||defined(OUTER)
+  if(uStorm.z>0.)o3+=vec3(.60,.72,.96)*uStorm.z*bare_*(base*open*(.10+.42*max(dot(n,uBolt.xyz),0.)));
+#endif
+  if(uTorch.w>0.){vec3 to=(uFrame*vec4(uTorch.xyz,1.)).xyz-vP;float q=dot(to,to);vec3 D=to/sqrt(q),H=normalize(D+v),lamp=vec3(1.,.80,.56)*(uTorch.w/(1.+q)*max(dot(n,D),0.)*smoothstep(0.,.08,dot(N,D)));float al=clamp(rough*rough,.03,1.);
+    o3+=lamp*((1.-metal)*base+mix(vec3(uFlat.w),base,metal)*ggx(al,max(dot(n,H),0.))*seen(al,max(dot(n,D),1e-3),nv));}
   vec3 own=uGlow*(uCut.y>.5?max(1.016-c.a*1.032,0.):1.);
 #ifdef BALL
   own*=${ROUND};
@@ -401,6 +422,7 @@ void main(){
   c+=lit(uKey*gets.x*(uDull<1.?vC.r:vC.g),uKeyDir,v,n,nv,base,f0,f9,metal,a,more)+lit(uRim*gets.y*(uDull<1.?vC.r:vC.b),uRimDir,v,n,nv,base,f0,f9,metal,a,more);
   c+=discSpread(p,M,mat3(uFrame)*v,nv,rough)*f0*more*so;
   if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
+  if(uTorch.w>0.){vec3 l=uTorch.xyz-vW;float d2=dot(l,l);c+=lit(vec3(1.,.80,.56)*uTorch.w/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
   o=give(c);
 }`
 
