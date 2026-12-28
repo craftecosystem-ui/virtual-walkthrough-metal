@@ -17,7 +17,7 @@ for (const how of ['with', 'without']) {
     const p = await b.newPage(); p.on('pageerror', (e) => say(`${how}: ${String(e.message ?? e).slice(0, 300)}`))
     await p.evaluateOnNewDocument((line, change) => { window.__lines = 0; const was = WebGL2RenderingContext.prototype.shaderSource; WebGL2RenderingContext.prototype.shaderSource = function (s, text) { if (text.includes(line)) { window.__lines++; if (change) text = text.replaceAll(line, '1.') } return was.call(this, s, text) } }, LINE, how === 'without')
     await p.evaluateOnNewDocument((at) => { Date.now = () => at }, Date.UTC(2026, 11, 27, 6)) // the great rings turn with the clock on the wall: both ways see them at the same hour
-    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=high&autostart&noarrival&hour=day&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
+    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=high&autostart&noarrival&hour=gold&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
     await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' })
     for (const v of PLACES) {
       await p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI); await wait(1500)

@@ -16,6 +16,6 @@ export async function speakIn(l: Lang): Promise<boolean> {
   try { const next = await wordsOf(l); if (asked === l) { plain = next; now = dressed(l); stand({ lang: l }); subs.forEach((f) => f()) } return true } catch { return false }
 }
 export const langInLink = (): Lang | null => { const l = new URLSearchParams(location.search).get('lang'); return isLang(l) && tongues().some((k) => k.id === l) ? l : null }
-export { LANGS, isLang, bcp47, dirOf, filmIn } from './core'
+export { LANGS, isLang, bcp47, figured, dirOf, filmIn } from './core'
 export type { Lang, Tongue } from './core'
 export type { Key } from './en'

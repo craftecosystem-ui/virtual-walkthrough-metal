@@ -51,6 +51,8 @@ export class Stage {
   }
   /** Free width and height, for framing. */
   get open() { return { w: Math.max(80, this.w - this.inset.x), h: Math.max(80, this.h - this.inset.y) } }
+  /** On a small phone on its side the last card lies over the bench: nothing of the picture is covered. */
+  get clear() { return this.inset.x > 0 && this.w <= 760 }
   invalidate = () => { this.want = true; if (!this.raf && !this.dead && !document.hidden) this.raf = requestAnimationFrame(this.run) }
   private run = (t: number) => {
     this.raf = 0; if (this.dead || !this.ready || document.hidden || this.paused) { this.last = 0; return }

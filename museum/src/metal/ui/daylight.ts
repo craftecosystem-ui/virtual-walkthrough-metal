@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { Engine } from '../engine/engine'
 import type { Hour } from '../engine/state'
 import { placeOf, type Place } from '../sky/place'
-import { atHour, hourAt, HOURS_OPEN, hoursOf, lightAt, sunHeight } from '../sky/sun'
+import { atHour, hourAt, HOURS_OPEN, hoursOf, lightAt, openHour, sunHeight } from '../sky/sun'
 
 export interface Daylight { live: boolean; hours: number; fixed: Hour | null; place: Place }
 const KEY = 'metal.place'
@@ -12,7 +12,7 @@ const subs = new Set<() => void>(), put = (p: Partial<Daylight>) => { state = { 
 export const useDaylight = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f) } }, () => state, () => state)
 export const daylight = () => state
 const height = () => sunHeight(state.live ? new Date() : atHour(new Date(), state.hours), state.place.lat, state.place.lon)
-export function shine(slow = true) { if (!engine) return; if (!HOURS_OPEN) return engine.setHour('gold'); if (state.fixed) return engine.setHour(state.fixed); const h = height(); engine.shine(lightAt(h), hourAt(h), slow) }
+export function shine(slow = true) { if (!engine) return; if (!HOURS_OPEN) return engine.setHour('gold'); if (state.fixed) return engine.setHour(openHour(state.fixed)); const h = height(); engine.shine(lightAt(h), hourAt(h), slow) }
 export function bringBack(was: Pick<Daylight, 'live' | 'fixed' | 'hours'>) { put({ live: was.live, fixed: was.fixed, hours: was.live ? hoursOf(new Date()) : was.hours }) }
 export function openDaylight(e: Engine, fixed: Hour | null | 'keep') {
   engine = e; let place = placeOf()

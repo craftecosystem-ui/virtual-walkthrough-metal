@@ -38,3 +38,11 @@ test('works whose files do not come never keep the others from being asked for, 
     let n = 0; while (w.bare(['z']) && n < 2000) { w.stream(['z']); now += frame; n++ } clock.mock.restore(); assert.equal(n, 150, `${frame} ms a picture: still waiting after ${n} pictures`)
   }
 })
+test('a file that the store does not have is never asked for again, and the coarser one it has stands for it; one that only did not come is', async (t) => {
+  t.mock.method(console, 'warn', () => {}); let now = 1e6; t.mock.method(performance, 'now', () => now); const { goneFor, Lost } = await import('../../src/metal/engine/again'); assert.ok(goneFor(new Lost('/a', 404, '404'))); for (const x of [new Lost('/a', 503, '503'), new Lost('/a', 0, 'no net'), new Error('slow')]) assert.ok(!goneFor(x))
+  type Q = Work & { far: object | null; lost: number; gone?: Set<string>; root: { name: string; visible: boolean } }; const asked: string[] = [], r = row('medium', [0.5, 0.8, 1.1, 1.4]), w = r.w as unknown as { placed: Map<string, Q>; fetch(q: Q, l: string): void; stream(s: string[]): void; owing(): boolean }, none: Record<string, string[]> = { w0: ['far'], w1: ['full'], w2: ['near', 'full'], w3: [] }
+  for (const q of w.placed.values()) { q.far = null; q.lost = -1e9; q.state = 0; q.root.visible = true } let net = false
+  w.fetch = (q, l) => { asked.push(`${q.piece.id} ${l}`); if (!net || none[q.piece.id].includes(l)) { q.lost = now; if (net) (q.gone ??= new Set()).add(l); return } q[l] = {}; q.used = now; q.state = l === 'far' ? 1 : 2 }
+  const run = () => { for (let i = 0; i < 200; i++) { w.stream(['z']); now += 1000 } }; run(); assert.ok(asked.filter((a) => a === 'w3 far').length > 5, 'without a net it is tried again and again'); net = true; run(); asked.length = 0; run()
+  assert.deepEqual(asked, [], 'nothing is asked for any more'); const q = (k: string) => w.placed.get(k)!; assert.ok(!q('w0').far); assert.ok(q('w1').near && !q('w1').full); assert.ok(q('w2').far && !q('w2').near); assert.ok(q('w3').full); assert.equal(w.owing(), false)
+})

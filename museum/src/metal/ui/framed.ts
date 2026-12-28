@@ -8,15 +8,15 @@ import { daylight, holdHour, recall, type Daylight } from './daylight'
 import { canPhotograph, current, cut, getPage, onPage, save, saveView, setPage, toast } from './session'
 
 export const frameName = (id: string) => `frame.${id}` as Key
-let had: { light: Daylight; torch: boolean } | null = null
+let had: { light: Daylight; torch: boolean; rain: boolean; storm: boolean } | null = null
 export const framesHere = () => { const e = current(); return e ? chosen(FRAMES, setting('walks', 'photoPlaces'), (f) => f.id).filter((f) => { const at = standFor(f, get().pieces, e.obstacles()); return at && !shutAt(at[0], at[1], at[4]) }) : [] }
 export function frame(id: string) {
   const e = current(), f = FRAMES.find((q) => q.id === id), at = e && f && standFor(f, get().pieces, e.obstacles()); if (!e || !f || !at || get().phase !== 'walk') return
-  still(false); had ??= { light: daylight(), torch: get().torch }
+  still(false); had ??= { light: daylight(), torch: get().torch, rain: get().rain, storm: get().storm }
   setPage({ shoot: true, view: id, sheet: null, station: null })
-  cut(() => { if (getPage().view !== id) return; holdHour(f.hour); set({ torch: !!f.lamp }); e.teleport(...at); e.fov = lensFor(f.lens, e.camera.aspect) })
+  cut(() => { if (getPage().view !== id) return; holdHour(f.hour); set({ torch: !!f.lamp, rain: false, storm: false }); e.teleport(...at); e.fov = lensFor(f.lens, e.camera.aspect) })
 }
-export function unframe() { still(false); const e = current(), h = had; had = null; if (getPage().view) setPage({ view: null }); if (!e || !h) return; e.resize(); set({ torch: h.torch }); recall(h.light) }
+export function unframe() { still(false); const e = current(), h = had; had = null; if (getPage().view) setPage({ view: null }); if (!e || !h) return; e.resize(); set({ torch: h.torch, rain: h.rain, storm: h.storm }); recall(h.light) }
 
 export async function named(from: HTMLCanvasElement | ImageBitmap): Promise<HTMLCanvasElement> {
   const w = tr(), p = getPage().view, s = get(), what = p ? w.t(frameName(p)) : s.open ? s.pieces.filter((q) => q.id === s.open).map((q) => w.work(q).title).join() : w.room(s.zone).name, text = what && what !== SITE.shortName ? `${SITE.shortName} · ${what}` : SITE.shortName

@@ -7,6 +7,7 @@
 | Which works, whose, under which licence? | [WORKS-AND-LICENCES.md](WORKS-AND-LICENCES.md) |
 | What may a room weigh? | [BUDGETS.md](BUDGETS.md) |
 | Which room is how far, and does its metal get its light? | [ROOMS.md](ROOMS.md) |
+| How are day and night made, and what stands round each room? | [HOURS.md](HOURS.md) |
 | How is the README built? | [readme-kit/README_STYLE.md](readme-kit/README_STYLE.md) |
 
 ## Where is what

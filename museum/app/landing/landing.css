@@ -1469,6 +1469,9 @@
 .lp-foot__col a,
 .lp-foot__base a {
   align-self: flex-start;
+  min-width: 24px;
+  padding-block: 4px;
+  margin-block: -4px;
   text-decoration: none;
   transition: color 0.2s;
 }

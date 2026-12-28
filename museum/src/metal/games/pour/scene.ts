@@ -181,7 +181,7 @@ export class PourScene {
     return { p: v(0, TOP + (up ? (this.step === 'pour' ? 0.111 : 0.089) : 0.018 + S.PLINTH), 0), q }
   }
   look(now = false) {
-    const s = this.stage, wall = this.step === 'ring', under = wall && s.inset.x ? Math.min(0.42, 215 / s.h) : 0, o = SHOTS[this.step], f = 2 * Math.tan((s.camera.fov * Math.PI) / 360), d = Math.max((o.wide / f) * (s.h / s.open.w), (o.tall / f / (1 - under)) * (s.h / s.open.h)), at = v(o.at[0], o.at[1] - (under / 2) * (o.tall / (1 - under)), o.at[2]), from = v(...o.from).normalize().multiplyScalar(d).add(at)
+    const s = this.stage, wall = this.step === 'ring', under = wall && s.inset.x && !s.clear ? Math.min(0.42, 215 / s.h) : 0, o = SHOTS[this.step], f = 2 * Math.tan((s.camera.fov * Math.PI) / 360), d = Math.max((o.wide / f) * (s.h / s.open.w), (o.tall / f / (1 - under)) * (s.h / s.open.h)), at = v(o.at[0], o.at[1] - (under / 2) * (o.tall / (1 - under)), o.at[2]), from = v(...o.from).normalize().multiplyScalar(d).add(at)
     if (now || this.go >= 1) { this.eye.from.copy(from); this.eye.at.copy(at) } else { const k = ease(this.go); this.eye.from.lerpVectors(this.eyeWas.from, from, k); this.eye.at.lerpVectors(this.eyeWas.at, at, k) }
     s.camera.position.copy(this.eye.from); s.camera.lookAt(this.eye.at); this.key.position.copy(wall ? v(PEG.x - 1.35, PEG.y + 0.95, 2) : v(-0.85 + this.eye.at.x * 0.6, 2.5, 1.55)); this.key.target.position.copy(wall ? v(PEG.x, PEG.y - 0.1, 0) : v(this.eye.at.x * 0.8, 0.5, this.eye.at.z * 0.8)); const dusk = PLACE[this.step] === 'fire' ? 0.42 : this.step === 'pour' ? 0.5 : 1, k = now ? 1 : 0.08; this.key.intensity += ((wall ? 21 : 34 * dusk) - this.key.intensity) * k; this.sky.intensity += (0.75 * (wall ? 0.7 : dusk) - this.sky.intensity) * k
   }

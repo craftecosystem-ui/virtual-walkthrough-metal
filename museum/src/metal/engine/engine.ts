@@ -11,17 +11,20 @@ import type { Seen } from '../world/sight'
 import { plainId } from '../world/twins'
 import { Film } from './film'
 import { firstCorner, type Uniforms } from './glsl'
-import { APART, House } from './house'
+import { APART, House, OUT_OF_DOORS } from './house'
 import type { About } from './leaning'
 import { pick, shapeOf } from './nearby'
 import { tell } from './events'
 import type { Live, LiveMaker } from './live'
-import { Plain, theRough } from './plain'
+import { OPEN_AIR, Plain, theRough } from './plain'
 import { ownGleam } from './beams'
 import { LAYER, Polish } from './polish'
 import { Post } from './post'
 import { Ready } from './ready'
 import { Sky } from './sky'
+import { DAY_EYE, Hours } from './hours'
+import { Weather, weatherUniforms } from './weather'
+import { Marks } from './marks'
 import { Stall } from './stall'
 import { get, set, type Hour, type Tier } from './state'
 import { lastByte } from './again'
@@ -36,13 +39,20 @@ import { pressOf } from '../sutradhar/shown'
 export type { Placed } from './works'
 const V = THREE.Vector3
 export const TIERS: Record<Tier, { dpr: number; samples: number }> = { low: { dpr: 1, samples: 4 }, medium: { dpr: 1.25, samples: 4 }, high: { dpr: 2, samples: 4 } }
+/** How strong the lamp in the hand is beside what the eye is used to. */
+const TORCH = 3.2
 const EXPO: Partial<Record<P.ZoneId, number>> = { link: 1.5, chain: 1.6, cymbals: 1.9 }, INSIDE = 2.2
 const BELLS = new Set<string>(P.PLAN.bells.map((b) => b.id))
+
+/** From where rain can be seen: the open air, and the crown under its open leaves. */
+const OPEN_SKY: readonly P.ZoneId[] = [...OPEN_AIR, 'dancer']
 
 /** Milliseconds a picture from which the museum no longer moves but steps. */
 const CRAWL = 45
 /** Behind the cover the museum is drawn so seldom, ms: every picture nobody sees would take its time from what is being brought. */
 const BEHIND = 1000
+/** So long the gong waits with open gates for the storeys on its way, ms. Then it goes, and what is missing is waited for in the dark. */
+const RIDE = 20000
 
 export interface Signs { write(name: (z: P.ZoneId) => string, font: string): void; show(zones: readonly P.ZoneId[]): void; dispose(): void }
 interface Hand { piece: Placed; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
@@ -58,12 +68,15 @@ export class Engine {
   house: House
   works: Works
   readonly stall: Stall
+  readonly marks: Marks
   plain: Plain | null = null
   sky: Sky
+  readonly hours: Hours
+  readonly weather: Weather
   signs: Signs | null = null
   sight: Seen<P.ZoneId> | null = null
   private ready: Ready | null = null
-  u: Uniforms = { uTime: { value: 0 }, uExpo: { value: 1 } }
+  u: Uniforms = { uTime: { value: 0 }, uExpo: { value: 1 }, uTorch: { value: new THREE.Vector4() }, ...weatherUniforms() }
   readonly gong = P.THE_GONG
   readonly touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
   private angle = 60
@@ -110,7 +123,7 @@ export class Engine {
   constructor(public canvas: HTMLCanvasElement, public tier: Tier) {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false }); firstCorner(this.gl)
     this.gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'; this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.toneMapping = THREE.NoToneMapping; this.gl.info.autoReset = false
-    const own = ownGleam(tier, new URLSearchParams(location.search).get('gleam')); this.lone = !!own; if (own) APART.value.set(...own, APART.value.w); else this.u.uCalm = { value: 0 }; if (!own) this.u.uWide = { value: 0 }; this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.sky = new Sky(this.scene, this.u); this.house = new House(this); this.works = new Works(this); this.stall = new Stall(this); this.visitor = new Visitor(this); this.film = new Film(this)
+    const own = ownGleam(tier, new URLSearchParams(location.search).get('gleam')); this.lone = !!own; if (own) APART.value.set(...own, APART.value.w); else this.u.uCalm = { value: 0 }; if (!own) this.u.uWide = { value: 0 }; this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.hours = new Hours(this.u, tier); this.weather = new Weather(this.scene, this.gl, this.u, tier); this.sky = new Sky(this.scene, this.u, this.hours); this.house = new House(this); this.works = new Works(this); this.stall = new Stall(this); this.marks = new Marks(this); this.visitor = new Visitor(this); this.film = new Film(this)
     this.works.onMoved = () => this.settlePosts()
     this.ro = new ResizeObserver(() => { this.resize(); if (this.blank && this.seenOnce && !this.paused) this.frame(0.0001); this.blank = false }); this.ro.observe(canvas.parentElement ?? canvas); this.resize()
   }
@@ -139,7 +152,7 @@ export class Engine {
     const eye = this.visitor.upright, k = this.close, far = eye.distanceTo(k.at) > 0.25, now = performance.now()
     if (far || now - k.when > 4000) { const l = [...this.house.drawn(eye)]; k.when = now; if (far || l.length !== k.of.length || l.some((m, i) => m !== k.of[i])) { k.at.copy(eye); k.of = l; k.shape = shapeOf(pick(l, eye, 1.1)) } }
     const shape = k.shape, wall = (p: Spot3, most: number) => { at.set(...p); return Math.min(c ? c.away(at, most) : most, shape?.closestPointToPoint(at, undefined, 0, most)?.distance ?? most) }
-    const all = [...this.works.aims], own = [...this.placed.values()], c = this.visitor.body?.c, at = new THREE.Vector3()
+    const all = this.works.bodies, own = [...this.placed.values()], c = this.visitor.body?.c, at = new THREE.Vector3()
     return {
       rounds: [...own.flatMap((q) => this.floorOf(q).map((o) => ({ ...o, r: o.r / 1.15, y1: q.slot.y }))), ...this.house.furniture],
       works: all.map((q) => ({ x: q.slot.x, z: q.slot.z, r: q.radius, y0: q.slot.y, y1: q.slot.y + q.tall })),
@@ -161,6 +174,8 @@ export class Engine {
   private stood_: [number, number, number, number, number] | null = null
   private stoodAt = 0
 
+  /** When the order was given that the gong carries out with the visitor on it. */
+  private asked = 0
   get whole() {
     if (this.film.playing || this.flight) return true
     const e = this.visitor.pos, sees = this.sees(P.zoneIn(e.x, e.y + 1, e.z)); return !this.works.bare(sees) && this.house.there(P.zoneIn(e.x, e.y + 1, e.z), this.sightIn(P.zoneIn(e.x, e.y + 1, e.z)))
@@ -169,7 +184,7 @@ export class Engine {
   private cover = new Patience()
   private lifted = false
   /** Whether a work that can be seen from where one stands is still missing. Finer files, and works in halls that are not in sight, are waited for by nobody. */
-  private viewFrom(z: P.ZoneId): InSight { const e = this.visitor.pos, eye = { x: e.x, y: e.y + 1.62, z: e.z }, s = P.SIGHT.look(eye); return { eye, zones: s ? [...s.zones, z] : P.SEES[z], rooms: s?.rooms ?? null } }
+  private viewFrom(z: P.ZoneId): InSight { const e = this.visitor.pos, eye = { x: e.x, y: e.y + 1.62, z: e.z }, s = P.SIGHT.look(eye); return { eye, zones: s ? [...s.zones, z] : P.SEES[z], rooms: s ? this.house.waitedIn(s.rooms, z, s) : null, only: OUT_OF_DOORS.includes(z) ? z : null } }
   /** From the gong a work smaller than four points of the screen is not waited for. */
   private stands(z: P.ZoneId) { const { eye, zones, rooms } = this.viewFrom(z); return !this.works.lacks(eye, zones, rooms, z === 'gong' ? (4 * 2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.post.scene.height || 720) : 0) }
   /** What the cover over an arrival waits for. In a room that is the room; on the gong it is everything in sight, for the gong has no walls of its own. */
@@ -191,7 +206,7 @@ export class Engine {
   /** Whether nothing of the picture is seen: the cover is down. Then nothing has to wait its turn for the sake of a steady picture, and the museum is not drawn behind the cover more often than now and then. */
   get hidden() { return !this.eyes && this.stocked && !this.inspect && (this.post.shut <= 0 || this.post.fade <= 0) }
   private drew = 0
-  get settled() { return this.house.idle && this.house.entire && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
+  get settled() { return this.hours.settled(get().hour) && this.weather.settled(get().rain, get().storm) && this.house.idle && this.house.entire && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
   /** How much of the room around the visitor is here, 0 to 1. */
   get share() { const e = this.visitor.pos; const z = P.zoneIn(e.x, e.y + 1, e.z); return this.hidden ? this.house.share(...this.round(z)) : this.house.share(z, this.sightIn(z)) }
   /** What is seen from here, as long as it was looked for in this very zone. */
@@ -255,15 +270,16 @@ export class Engine {
     if (lack) { this.post.shut = 0; this.dark ||= t0; const long = t0 - this.dark, slow = long >= SLOW; if (long > SAY) { const share = percent(this.house.share(at, this.sightIn(at))); if (!s.bringing || s.share !== share || s.slow !== slow) set({ bringing: true, share, slow }) } } else { if (this.dark) { this.dark = 0; if (s.bringing) set({ bringing: false, share: null, slow: false }) } if (s.phase === 'walk' && step === undefined && !this.flight && t0 - this.stoodAt > 500) { const v = this.visitor; this.stoodAt = t0; this.stood_ = [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] } this.post.shut = step === undefined ? Math.min(1, this.post.shut + dt * 3) : 1 }
     this.gl.info.reset(); this.u.uTime.value = (this.u.uTime.value as number) + (s.still ? 0 : dt)
     this.gong.pace = setting('walking', 'gong')
-    { const p = this.visitor.pos, here = s.phase === 'walk'; let left = dt; while (left > 1e-6) { const k = Math.min(left, 1 / 30); this.gong.step(k, { aboard: here && this.gong.aboard(p), between: here && this.gong.between(p) }); this.step(k); left -= k } if (!dt) this.step(0) }
+    { const p = this.visitor.pos, here = s.phase === 'walk', way = here && !this.flight && this.gong.aboard(p) ? this.gong.way : null; this.house.way = way; this.house.goal = way ? this.gong.stops[this.gong.to]?.id ?? null : null; if (way) this.asked ||= t0; else this.asked = 0; const holds = !!way && t0 - this.asked < RIDE && !this.house.wayThere; let left = dt; while (left > 1e-6) { const k = Math.min(left, 1 / 30); this.gong.step(k, { aboard: here && this.gong.aboard(p), between: here && this.gong.between(p), holds }); this.step(k); left -= k } if (!dt) this.step(0) }
     if (this.gong.to !== this.bound) { if (this.bound >= 0 && !this.gong.still) tell({ k: 'gong', to: this.gong.stops[this.gong.to]?.id ?? 'dock' }); this.bound = this.gong.to }
     const c = this.camera, zone = this.inspect ? this.inspect.piece.slot.zone : this.flight ? this.flight : P.zoneOf(c.position, s.phase === 'walk' && !this.film.playing && (!this.rig || this.eyes) ? this.visitor.pos : null); set({ zone, hall: P.hallAt(zone, c.position.x, c.position.z) }); const ours = touched(); if (ours) stand({ room: zone, quality: this.tier })
     if (s.phase === 'walk' && this.gong.still && !this.gong.aboard(this.visitor.pos)) { if (zone === 'steps' && !this.gong.aloft) this.gong.send('dock'); else if (zone === 'lamps' && this.gong.aloft) this.gong.send('lamp') }
     for (const [q, k] of this.unwind) { const n = Math.abs(k) < 0.004 ? 0 : k * Math.exp(-dt * 5); this.works.turn(q, n); if (n) this.unwind.set(q, n); else this.unwind.delete(q) }
-    const target = (this.house.exposure(zone) ?? EXPO[zone] ?? INSIDE) * setting('rooms', 'exposure'); this.expo *= Math.pow(target / this.expo, step === 0 ? 1 : 1 - Math.exp(-dt * 2.2)); if (step === 0) this.post.snap = true; this.u.uExpo.value = this.expo; if (ours) this.lights.frame(this.expo, zone, this.post.wb, this.placed.values(), plainId, dt)
+    const target = (this.house.exposure(zone) ?? EXPO[zone] ?? INSIDE) * setting('rooms', 'exposure') * (this.hours.at.y > 0 && OPEN_SKY.includes(zone) ? DAY_EYE : 1); this.expo *= Math.pow(target / this.expo, step === 0 || this.hours.lid === 0 ? 1 : 1 - Math.exp(-dt * 2.2)); if (step === 0) this.post.snap = true; this.u.uExpo.value = this.expo; if (ours) this.lights.frame(this.expo, zone, this.post.wb, this.placed.values(), plainId, dt)
     this.sight = this.flight ? null : P.SIGHT.look(c.position) /* from the air everything out of doors is meant, wherever the eye goes */; const sees = this.sees(zone); if (step === undefined || this.eyes) { const dark = this.hidden || this.post.fade <= 0; this.works.stream(sees, dark ? 12 : 2, dark ? this.viewFrom(zone) : null); this.house.stream(sees, this.sight) }
-    this.works.show(sees); this.stall.show(sees); this.house.show(sees, dt, this.sight); this.sky.show(this.house.sky, dt, BELLS.has(zone)); this.plain?.show(zone, sees, dt); this.signs?.show(sees); for (const f of this.onFrame) f(dt)
-    const draw = (cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget | null) => { this.gl.setClearColor(0x020202, 1); this.gl.setRenderTarget(this.post.scene); this.gl.clear(); this.gl.render(this.scene, cam); this.post.lid = this.visitor.lid; this.post.run(to) }
+    { const pass = step ?? Math.max(1e-4, Math.min(0.05, real)); this.hours.step(s.hour, pass, this.house.turning); this.carry(pass, s.torch && s.phase !== 'film' && !this.film.playing); this.weather.step(pass, { rain: s.rain, storm: s.storm, hour: s.hour, eye: c.position, open: OPEN_SKY.some((z) => sees.includes(z)), still: s.still }) }
+    this.works.show(sees); this.stall.show(sees); this.marks.update(dt, sees); this.house.show(sees, dt, this.sight); this.sky.show(this.house.sky, dt, BELLS.has(zone)); this.plain?.show(zone, sees, dt); this.signs?.show(sees); for (const f of this.onFrame) f(dt)
+    const draw = (cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget | null) => { this.gl.setClearColor(0x020202, 1); this.gl.setRenderTarget(this.post.scene); this.gl.clear(); this.gl.render(this.scene, cam); this.post.lid = this.visitor.lid * this.hours.lid; this.post.run(to) }
     if (step === undefined && this.hidden && this.seenOnce) { if (t0 - this.drew < BEHIND) { this.gl.setRenderTarget(null); this.gl.setClearColor(0x000000, 1); this.gl.clear(); this.times.length = this.span = 0; return } this.drew = t0 }
     const floor = this.eyes ? null : this.house.floorAt(zone); if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.works.mirrored(true); this.house.mirrored(true); this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.works.mirrored(false); this.house.mirrored(false); this.sky.above.value = 0 }
     if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null)
@@ -272,6 +288,12 @@ export class Engine {
   }
   /** Close to a small work the picture begins nearer to the eye, and as it was when the eye has gone away again. */
   private lens() { const q = this.last, c = this.camera; if (!q) return; const n = nearOf(q.tall, q.radius, c.position.distanceTo(new V(q.slot.x, q.slot.y + q.tall / 2, q.slot.z))); if (Math.abs(n - c.near) > 1e-5) { c.near = n; c.updateProjectionMatrix() } if (!this.inspect && n === NEAR) this.last = null }
+  private carried = 0
+  /** The visitor's lamp, held out to the right so that raised work throws its relief. Its flame is never quite still, but for whoever wants less motion. */
+  private carry(dt: number, on: boolean) {
+    const t = this.u.uTorch.value as THREE.Vector4; this.carried += ((on ? 1 : 0) - this.carried) * (dt ? 1 - Math.exp(-dt * 6) : 1); if (this.carried < 0.004) { t.w = 0; return }
+    const e = this.camera.matrixWorld.elements, p = this.camera.position, time = this.u.uTime.value as number; t.set(p.x + e[0] * 0.75 - e[8] * 0.3, p.y - 0.05, p.z + e[2] * 0.75 - e[10] * 0.3, (this.carried * TORCH / this.expo) * (0.97 + 0.03 * Math.sin(time * 9 + 2 * Math.sin(time * 3.7))))
+  }
   private step(dt: number) { if (this.inspect) this.inspectFrame(dt); else if (this.film.playing) this.film.update(dt); else if (this.rig) this.rig(dt); else this.visitor.update(dt); this.lens() }
 
   /** One frame for a picture that is made to be shared. What a visitor photographs himself shows the room as it is. */
@@ -283,10 +305,9 @@ export class Engine {
     for (let k = 0; k < 600; k++) { const sees = this.sees(get().zone); this.works.stream(sees, 6); if (k % 10 === 0) { this.frame(1e-4); this.house.aim() } this.house.stream(sees, this.sight); const todo = this.works.bare(sees) || this.house.bare(sees, this.sight) || !this.house.idle || (near && this.works.owing()); if (!todo && this.works.idle) break; await new Promise((r) => setTimeout(r, 30)) }
   }
   teleport(x: number, z: number, yaw: number, pitch: number, y: number) {
-    this.film.stop(); if (this.gong.holds(x, z) && Math.abs(y - this.gong.y) > 0.3) { const stop = this.gong.stops.find((s) => Math.abs(s.y - y) < 0.6); if (stop) this.gong.set(stop.id) }
-    this.visitor.place(x, z, yaw, pitch, y)
+    this.film.stop(); this.visitor.jump(x, z, yaw, pitch, y)
   }
-  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.signs?.dispose(); this.works.dispose(); this.stall.dispose(); this.ready?.dispose(); this.house.dispose(); this.plain?.dispose(); this.polish.dispose(); this.sky.dispose(); this.visitor.dispose(); this.clock.dispose(); this.post.dispose(); this.gl.dispose() }
+  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.signs?.dispose(); this.works.dispose(); this.stall.dispose(); this.marks.dispose(); this.ready?.dispose(); this.house.dispose(); this.plain?.dispose(); this.polish.dispose(); this.sky.dispose(); this.hours.dispose(); this.weather.dispose(); this.visitor.dispose(); this.clock.dispose(); this.post.dispose(); this.gl.dispose() }
 }
 const breath = () => new Promise((r) => setTimeout(r, 0))
 const FIRST_SEEN: P.ZoneId[] = P.SEES.link

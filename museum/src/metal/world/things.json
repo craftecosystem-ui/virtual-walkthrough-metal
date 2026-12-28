@@ -1,0 +1,10 @@
+[
+{"id":"lip-lota","slot":"lip-10","height":0.1137,"model":"/pieces/lip-lota"},
+{"id":"lip-pot","slot":"lip-12","height":0.159,"model":"/pieces/lip-pot"},
+{"id":"lip-uruli","slot":"lip-14","height":0.0983,"model":"/pieces/lip-uruli"},
+{"id":"lip-gagar","slot":"lip-16","height":0.244,"model":"/pieces/lip-gagar"},
+{"id":"lip-hanging-bell","slot":"lip-31","height":0.4474,"model":"/pieces/lip-hanging-bell"},
+{"id":"lip-cattle-bell","slot":"lip-32","height":0.1596,"model":"/pieces/lip-cattle-bell"},
+{"id":"lip-hanging-pail","slot":"lip-33","height":0.3292,"model":"/pieces/lip-hanging-pail"},
+{"id":"lip-hanging-lamp","slot":"lip-34","height":0.3502,"model":"/pieces/lip-hanging-lamp"}
+]

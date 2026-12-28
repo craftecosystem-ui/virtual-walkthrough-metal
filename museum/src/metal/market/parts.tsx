@@ -1,7 +1,9 @@
 'use client'
 /** The bazaar's pieces of page, shared by the panel in the museum (Panel.tsx) and by /bazaar. Neither the engine nor three.js is imported here. */
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useWords } from './speak'
+import type { Lang } from '../i18n/core'
+import { linkIn } from '../i18n/link'
+import { Spoken, useWords, type Speech } from './speak'
 import type { Next } from './checkout'
 import { normalizeEnquiry, type FieldError } from './form'
 import { ALL, type Offer } from './offer'
@@ -14,15 +16,20 @@ import { listingIn, priceIn, toldIn, wishIn, type Say, type Told } from './words
 
 export type View = { at: 'browse' } | { at: 'item'; id: string } | { at: 'basket' } | { at: 'commission' }
 /** Where the parts are shown: pages have addresses, the panel changes its own view. */
-export interface Host { href: (v: View) => string; go?: (v: View) => void; /** in the museum: walk to the piece */ see?: (piece: string) => void }
-const PAGES: Host = { href: (v) => (v.at === 'item' ? `/bazaar/${v.id}` : v.at === 'browse' ? '/bazaar' : `/bazaar/${v.at}`) }
+export interface Host { href: (v: View) => string; /** any link of this site, in the language of the page */ to?: (href: string) => string; go?: (v: View) => void; /** in the museum: walk to the piece */ see?: (piece: string) => void }
+const pagesOf = (lang: Lang | null): Host => { const to = linkIn(lang); return { to, href: (v) => to(v.at === 'item' ? `/bazaar/${v.id}` : v.at === 'browse' ? '/bazaar' : `/bazaar/${v.at}`) } }
+const PAGES = pagesOf(null)
 const HostCtx = createContext<Host>(PAGES)
 export const HostProvider = HostCtx.Provider
+/** The bazaar on its own pages: its words, and links that keep the language the address asked for. */
+export function OnPage({ chosen, children, ...speech }: Speech & { chosen: Lang | null; children: ReactNode }) { const host = useMemo(() => pagesOf(chosen), [chosen]); return <Spoken {...speech}><HostCtx value={host}>{children}</HostCtx></Spoken> }
 const OfferCtx = createContext<Offer>(ALL)
 /** What there is to choose from, said once for all the parts under it. */
 export function Offers({ is, children }: { is: Offer; children: ReactNode }) { return <OfferCtx.Provider value={is}>{children}</OfferCtx.Provider> }
 export const useOffer = () => useContext(OfferCtx)
 export function useHost(): Host { return useContext(HostCtx) }
+const as = (href: string) => href
+export const useTo = () => useContext(HostCtx).to ?? as
 const useListings = (list: PublicListing[]) => { const { g } = useWords(); return useMemo(() => list.map((l) => listingIn(g, l)), [list, g]) }
 export function Go({ to, className, children, label }: { to: View; className?: string; children: ReactNode; label?: string }) {
   const h = useHost()
@@ -84,8 +91,8 @@ export function Browse({ listings: all }: { listings: PublicListing[] }) {
 /* ---- one piece */
 export function ItemView({ l: given, heading: H = 'h1' }: { l: PublicListing; heading?: 'h1' | 'h2' | 'h3' }) {
   const { w, g } = useWords(), l = useMemo(() => listingIn(g, given), [g, given]), drawn = !!l.model && !!drawnIn(l.model.src)
-  const host = useHost(), { asks, promise } = useOffer(), b = useBasket(), inside = b.items.some((i) => i.id === l.id), buy = canBuy(l.availability), [full, setFull] = useState(false), [at, setAt] = useState(0)
-  const facts: [string, ReactNode][] = [[g('market.price'), priceIn(g, l.price, l.guide)], [g('market.availability'), g(`market.state.${l.availability}`)], [g('market.time'), l.leadTime], [w.t('work.stone'), l.material], [g('market.size'), l.size], [g('market.maker'), l.maker && (host.go ? l.maker.name : <a href={`/makers/${encodeURIComponent(l.maker.id)}`}>{l.maker.name}</a>)]]
+  const host = useHost(), to = useTo(), { asks, promise } = useOffer(), b = useBasket(), inside = b.items.some((i) => i.id === l.id), buy = canBuy(l.availability), [full, setFull] = useState(false), [at, setAt] = useState(0)
+  const facts: [string, ReactNode][] = [[g('market.price'), priceIn(g, l.price, l.guide)], [g('market.availability'), g(`market.state.${l.availability}`)], [g('market.time'), l.leadTime], [w.t('work.stone'), l.material], [g('market.size'), l.size], [g('market.maker'), l.maker && (host.go ? l.maker.name : <a href={to(`/makers/${encodeURIComponent(l.maker.id)}`)}>{l.maker.name}</a>)]]
   const photo = l.photos[at], main = <Picture key={photo?.src ?? 'still'} l={l} photo={photo} eager />
   return (
     <article className="mk-item">
@@ -101,7 +108,7 @@ export function ItemView({ l: given, heading: H = 'h1' }: { l: PublicListing; he
         {!l.material && !l.size && (drawn ? <p className="mk-soft">{g('market.drawn')}</p> : l.piece && <p className="mk-soft">{g('market.unconfirmed')}</p>)}
         <p className="mk-row">
           {!asks ? null : inside ? <Go to={{ at: 'basket' }} className="mk-go">{g('market.inside')}</Go> : <button type="button" className="mk-go" onClick={() => setFull(!add(l.id))}>{buy ? g('market.add') : g('market.ask')}</button>}
-          {l.piece && l.model && (host.see ? <button type="button" className="mk-btn" onClick={() => host.see!(l.piece!)}>{w.t('guide.see')}</button> : <a className="mk-btn" href={`/gallery#object=${encodeURIComponent(l.piece)}`}>{w.t('guide.see')}</a>)}
+          {l.piece && l.model && (host.see ? <button type="button" className="mk-btn" onClick={() => host.see!(l.piece!)}>{w.t('guide.see')}</button> : <a className="mk-btn" href={to(`/gallery#object=${encodeURIComponent(l.piece)}`)}>{w.t('guide.see')}</a>)}
         </p>
         <p className="mk-soft" role="status">{full ? g('market.full', { n: LIMITS.items }) : inside ? g('market.added') : ''}</p>
         {l.guide && <p className="mk-soft">{g('market.guide')}</p>}
@@ -185,7 +192,7 @@ function Thanks({ number, next, heading: H }: { number: string; next: Next; head
       <H ref={head} tabIndex={-1}>{g('thanks.title')}</H>
       <p className="mk-lead">{g('thanks.number')}</p><p className="mk-ref">{number}</p>
       {next.kind === 'reply' && <p className="mk-lead">{g('thanks.reply')}</p>}
-      {next.kind === 'pay' && <><p className="mk-lead">{g('thanks.pay')}</p><p className="mk-row"><a className="mk-go" href={next.url} target={host.go ? '_blank' : undefined} rel="noreferrer">{g('thanks.go')}</a></p></>}
+      {next.kind === 'pay' && <><p className="mk-lead">{g('thanks.pay')}</p><p className="mk-row"><a className="mk-go" href={linkIn(g.lang === 'en' ? null : g.lang)(next.url)} target={host.go ? '_blank' : undefined} rel="noreferrer">{g('thanks.go')}</a></p></>}
       <p className="mk-row"><Go to={{ at: 'browse' }} className="mk-btn">{g('market.back')}</Go></p>
     </section>
   )

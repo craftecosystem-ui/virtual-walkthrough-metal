@@ -4,6 +4,7 @@ import { MOMENT_DROPS, MOMENT_GOLD } from './wake'
 import { PANED } from './panes'
 import { POLISH } from './polish'
 import { MERGED, TEXELS } from './beams'
+import { OVER } from './wet'
 import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
 import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
@@ -12,6 +13,7 @@ import { WAVES_FS, WAVES_VS } from './waves'
 
 /** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. */
 export const DISC = `
+uniform vec4 uTorch;
 float ggx(float a,float nh){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/max(3.14159*d*d,1e-5);}
 float seen(float a,float nl,float nv){float k=a*.5+.0005;return .25/((nl*(1.-k)+k)*(nv*(1.-k)+k));}
 #ifdef DISC
@@ -32,12 +34,12 @@ vec3 discSpread(vec3 p,vec3 n,vec3 v,float nv,float r){vec3 c=uDisc.xyz-p;float 
 `
 /** How much of its mirrored surroundings the floor of the gong gives back, and the plate on its table: red, green, blue. */
 const FLOOR_SHARE = '.70,.77,.99', PLATE_SHARE = '.56,.63,.80'
-/** The table in the middle of the gong and the pillar it rides on, in metres above the gong's floor. Only the gong has a mix of two panoramas that is told from outside (`uMix`). */
+/** The table in the middle of the gong and the pillar it rides on, in metres above the gong's floor. How far the pillar reaches is told from outside (`uPost`): it ends at the floor of the Crown, where nothing stands over the plate but the sky. Only the gong has a mix of two panoramas that is told from outside (`uMix`). */
 export const TABLE = { r: '4.38', top: '1.05', pillar: '1.5' }
 export const LOOK = `
 uniform samplerCube uCap;uniform vec3 uCapAt;uniform vec4 uHull[4];uniform vec4 uAxis;uniform vec3 uTurn;uniform mat4 uFrame;
 #ifdef TWO
-uniform samplerCube uCap2;uniform vec3 uCapAt2;uniform float uMix;
+uniform samplerCube uCap2;uniform vec3 uCapAt2;uniform float uMix;uniform float uPost;
 #ifdef THREE_
 uniform samplerCube uCap3;uniform vec3 uCapAt3;
 #endif
@@ -52,7 +54,7 @@ float way(vec3 p,vec3 r){
   float t=max(((r.y<0.?uAxis.z:uAxis.w)-p.y)/(abs(r.y)<1e-4?(r.y<0.?-1e-4:1e-4):r.y),.05);vec2 o=p.xz-uAxis.xy;float rr=dot(r.xz,r.xz),oo=dot(o,o),or=dot(o,r.xz);
   for(int i=0;i<4;i++){vec4 h=uHull[i];float R=h.x+h.z*(p.y-h.y),A=rr-h.z*h.z*r.y*r.y,B=or-h.z*R*r.y,C=oo-R*R,D=B*B-A*C,s=sqrt(max(D,0.));t=min(t,max(B<0.?(A>1e-4?(s-B)/A:1e4):(D>0.?-C/max(B+s,1e-4):1e4),.05));}
 #ifdef TWO
-  if(uMix>=0.)t=min(t,min(core(p,r,${TABLE.r},-.1,${TABLE.top}),core(p,r,${TABLE.pillar},${TABLE.top},60.)));
+  if(uMix>=0.)t=min(t,min(core(p,r,${TABLE.r},-.1,${TABLE.top}),core(p,r,${TABLE.pillar},${TABLE.top},uPost)));
 #endif
   return t;
 }
@@ -121,6 +123,10 @@ vec2 under(vec3 p,vec3 n,vec3 r,float s){
   return vec2(a*(1.-c),c);
 }`
 /** A bell hangs under the lip of the great Bell: above it the lamplit hollow, behind it the lit core, round it sky and sea. Its own room was baked without them. */
+/**
+ * By night the drum of the great bell mirrors a dark sky and would be darker than by evening, though as much light falls on it. It gets back what the evening's horizon gave it: how much less the panorama of the night shines, measured in every direction (north apart, where the bell itself stands) and drawn as one soft glow round the horizon, strongest in the west. It is stronger than measured by three quarters, and toward the south by more, for the black skin of the lowest band gives back so little that only then the pictures are as bright as by evening. The sky, the chains and the works keep the night as it is.
+ */
+const DUSK = `vec3 dusk(vec3 p,vec3 d){float y=d.y-.09,r=length(p.xz);if(r<25.5||r>33.||p.y>47.||(r>26.6&&p.y<1.2))return vec3(0.);return vec3(1.2,.93,.85)*(uHours.x*exp(-y*y/.21)*(.19+.36*pow(max(-d.x,1e-4),1.42)+.12*max(d.x,0.)*max(d.x,0.)));}`
 const OPEN_AIR = `
 uniform vec3 uBell;
 const vec3 HOLLOW=vec3(.90,.46,.17),CORE=vec3(1.0,.52,.21);
@@ -156,7 +162,10 @@ uniform ivec2 uPanes;
 ${PANED}
 #endif
 #ifdef APART
-uniform highp usampler3D uWho;uniform vec4 uApart;uniform highp sampler2D uLamps;
+uniform highp usampler3D uWho;uniform vec4 uApart;
+#endif
+#if defined(APART)||defined(PAIR)
+uniform highp sampler2D uLamps;
 float lampFall(float kind,float t,float b,float c){if(kind>.5){float f=clamp((t-c)/max(1e-4,b-c),0.,1.);return f*f*(3.-2.*f);}if(t<=0.)return 0.;return kind<-.5?t:t*max(0.,(b-sqrt(max(0.,1.-t*t))/t)*c);}
 #endif
 #ifdef MANY
@@ -173,10 +182,11 @@ ${OPEN_AIR}
 in vec3 vLit;in float vHere;
 #endif
 #if defined(FEW)||defined(OUTER)
-${HAZE}
+${HAZE}${OVER}
 #endif
 #ifdef FEW
 ${UNDER}
+${DUSK}
 #endif
 #ifdef POLISHED
 ${POLISH}
@@ -227,6 +237,9 @@ void main(){
 #ifdef SHELL
   orm.g=max(orm.g,uFlat.x);
 #endif
+#if defined(FEW)||defined(OUTER)
+  float bare_=0.;if(uCloudy>0.){bare_=over(vP);float w_=uRain*bare_;if(w_>0.){float up_=smoothstep(.15,.85,N.y);base*=1.-.30*w_*(1.-orm.b)*(.4+.6*up_);orm.g=mix(orm.g,orm.g*.42+.03,w_*(.35+.65*up_));n=normalize(mix(n,N,.55*w_*up_));}}
+#endif
   float rough=clamp(orm.g,.04,1.),metal=orm.b,open=orm.r,nv=dot(n,v);if(nv<.03){n=normalize(n+v*(.03-nv));nv=.03;}
   vec3 r=reflect(-v,n);float low=dot(r,N);if(low<0.){r=normalize(r-N*(low*1.02));low=clamp(1.+low*2.,0.,1.);}else low=1.;
   vec2 lx=dFdx(vL),ly=dFdy(vL);vec3 E=texture(uLight,vL).rgb;if(texture(uPart,vL).r<.5){vec2 z=vec2(textureSize(uLight,0));lx*=z;ly*=z;E=textureLod(uLight,vL,max(1.,.5*log2(max(max(dot(lx,lx),dot(ly,ly)),1e-9)))).rgb;}
@@ -238,6 +251,9 @@ void main(){
   E=vLit*clamp(S7/max(textureLod(uCap,soft(vP,vec3(0.,1.,0.)),7.).rgb,vec3(1e-4)),.3,2.5);
 #endif
   float wide;vec3 L=image(vP,r,rough*rough,wide);float re=sqrt(max(wide,rough*rough));
+#ifdef FEW
+  vec3 back=vec3(0.);if(uHours.x>0.){back=dusk(vP,N);S7+=back;L+=dusk(vP,r);}
+#endif
 #ifdef OUTER
   float s_=re,a_=hollow(vP,r,s_),c_=core(vP,r,s_)*(1.-a_);L=L*(1.-a_-c_)+HOLLOW*a_+CORE*c_;E=around(vP,n,S7)*mix(1.,.4,max(uBell.z,0.)*(1.-smoothstep(-.3,.1,dot(N.xz,normalize(vP.xz-uBell.xy)))));
 #ifdef SHELL
@@ -248,15 +264,27 @@ void main(){
 #if defined(FEW)||defined(APART)
   vec3 rim=vec3(0.);
 #endif
+#ifdef PAIR
+  vec3 pair=vec3(0.);
+#endif
 #ifdef BEAMS
   vec3 g=(vP-uLow)*uPer;vec4 beam=texture(uBeam,g);float s=length(beam.xyz);if(s>1e-4){vec3 D=beam.xyz/s,tone=texture(uBeamC,g).rgb;float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s*Nl*.31831;float shade=clamp(lum(E)/max(Ed,1e-4),0.,1.);vec3 lit=tone*(s*shade);straight=min(lit*(Nl*.31831),E);turned=nl/max(Nl,.15);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.35*beam.w*(.1+.9*smoothstep(.2,.45,rough))+.0004),1.);
 #ifndef APART
 #ifdef CALM
   al=min(sqrt(al*al+uWide*smoothstep(.3,.6,beam.w)),1.);
 #endif
-  F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
+  F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));
+#ifdef PAIR
+  float mine=step(81.,dot(vP.xz,vP.xz))*smoothstep(.5,.8,abs(N.z));if(mine>0.){int side=(vP.z>0.?0:8)+(N.z>0.?4:0)+(vP.x>0.?2:0);vec3 rest=beam.xyz;float all=s/max(1.-beam.w,.02),told=0.,r4=rough*rough*rough*rough+.0004;
+  for(int i=0;i<2;i++){vec4 A=texelFetch(uLamps,ivec2(side+i,0),0),B=texelFetch(uLamps,ivec2(side+i,1),0),C=texelFetch(uLamps,ivec2(side+i,2),0),S=texelFetch(uLamps,ivec2(side+i,3),0);vec3 D1=A.xyz-vP;float q=max(dot(D1,D1),.04);D1/=sqrt(q);vec3 hue=C.rgb*(mine*lampFall(A.w,-dot(D1,B.xyz),B.w,C.w)/q);float e=lum(hue),Nl1=dot(N,D1);if(e<=0.)continue;rest-=D1*e;all-=e;told+=e*max(Nl1,0.);float n1=max(dot(n,D1),0.)*smoothstep(0.,.12,Nl1),a1=min(sqrt(r4+max(.0025,max(length(S.xyz),S.w)*S.w)/q),1.);vec3 H1=normalize(D1+v);pair+=hue*(n1*ggx(a1,max(dot(n,H1),0.))*seen(a1,max(n1,1e-3),nv));}
+  shade=clamp(lum(E)/max((told+max(dot(N,rest),0.))*.31831,1e-4),0.,1.);pair*=shade;float s3=min(length(rest),max(all,0.));F=vec3(0.);if(s3>1e-4){D=normalize(rest);nl=max(dot(n,D),0.);al=min(sqrt(r4+.35*clamp(1.-s3/all,0.,1.)*(.1+.9*smoothstep(.2,.45,rough))),1.);F=tone*(s3*shade*nl*ggx(al,max(dot(n,normalize(D+v)),0.))*seen(al,nl,nv));}}
+#endif
+  }
 #ifdef CALM
   F*=mix(1.,smoothstep(.2,.3,rough),uCalm);
+#endif
+#ifdef PAIR
+  F+=pair;
 #endif
 #else
   float all=s/max(1.-beam.w,.02),whole=all,told=0.,r4=rough*rough*rough*rough+.0004;vec3 rest=beam.xyz;
@@ -349,6 +377,9 @@ ${FOUR}
   o3+=(1.-base)*rim*more*metal;
 #endif
   if(metal<.985){float f=uFlat.w*ab.x+ab.y;vec3 bent=(textureLod(uCap,soft(vP,n),7.).rgb+discOn(vP,n))/max(S7,vec3(1e-4));
+#ifdef FEW
+  if(uHours.x>0.)bent=(textureLod(uCap,soft(vP,n),7.).rgb+discOn(vP,n)+back)/max(S7,vec3(1e-4));
+#endif
 #ifdef OUTER
   bent=vec3(1.);
 #endif
@@ -360,6 +391,11 @@ ${FOUR}
   o3+=(1.-metal)*uGleam*paned(vP,n,v,nv,rough,uFlat.w);
 #endif
   }
+#if defined(FEW)||defined(OUTER)
+  if(uStorm.z>0.)o3+=vec3(.60,.72,.96)*uStorm.z*bare_*(base*open*(.10+.42*max(dot(n,uBolt.xyz),0.)));
+#endif
+  if(uTorch.w>0.){vec3 to=(uFrame*vec4(uTorch.xyz,1.)).xyz-vP;float q=dot(to,to);vec3 D=to/sqrt(q),H=normalize(D+v),lamp=vec3(1.,.80,.56)*(uTorch.w/(1.+q)*max(dot(n,D),0.)*smoothstep(0.,.08,dot(N,D)));float al=clamp(rough*rough,.03,1.);
+    o3+=lamp*((1.-metal)*base+mix(vec3(uFlat.w),base,metal)*ggx(al,max(dot(n,H),0.))*seen(al,max(dot(n,D),1e-3),nv));}
   vec3 own=uGlow*(uCut.y>.5?max(1.016-c.a*1.032,0.):1.);
 #ifdef BALL
   own*=${ROUND};
@@ -401,6 +437,7 @@ void main(){
   c+=lit(uKey*gets.x*(uDull<1.?vC.r:vC.g),uKeyDir,v,n,nv,base,f0,f9,metal,a,more)+lit(uRim*gets.y*(uDull<1.?vC.r:vC.b),uRimDir,v,n,nv,base,f0,f9,metal,a,more);
   c+=discSpread(p,M,mat3(uFrame)*v,nv,rough)*f0*more*so;
   if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
+  if(uTorch.w>0.){vec3 l=uTorch.xyz-vW;float d2=dot(l,l);c+=lit(vec3(1.,.80,.56)*uTorch.w/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
   o=give(c);
 }`
 
@@ -430,11 +467,11 @@ export const workMaterial = (u: Uniforms, s: Skin, finish: THREE.Vector4 | null 
 /** Many small things in one drawing, as they lie on the table of the bazaar: lit as a work is, but colour, roughness, metal and which of the relief pictures of `nrm` it bears are told at every point. `color`: the root of the colour and how open the point lies; `make`: roughness, metal, picture, depth of the relief. */
 const swapped = (s: string, l: readonly [string, string][]) => l.reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error(`the text of the works has no "${a}"`); return t.replaceAll(a, b) }, s)
 const TABLE_VS = swapped(WORK_VS, [['in vec4 color;', 'in vec4 color;in vec4 make;out vec3 vTone;out vec4 vMake;'], ['vC=color;', 'vC=color.aaaa;vTone=color.rgb*color.rgb;vMake=vec4(make.xy,floor(make.z*255.+.5),make.w);']])
-export const TABLE_FS = swapped(WORK_FS, [['uniform vec3 uDye;uniform vec2 uGrain;', 'in vec3 vTone;in vec4 vMake;'], ['base*=uDye;', 'base*=vTone;'], ['m.gb*=uGrain;', 'm.gb*=vMake.xy;'], ['uniform sampler2D uNrm;', 'uniform mediump sampler2DArray uNrm;'], ['vec3 t=texture(uNrm,vUv).xyz*2.-1.;', 'vec3 t=texture(uNrm,vec3(vUv,floor(vMake.z+.5))).xyz*2.-1.;t.xy*=vMake.w;'],
-  // over the table hangs the striped canopy, lit from below by its lantern, and under the wares lies the cloth: neither is in the picture of the open air that they mirror
-  ['float a=max(wide,rough*rough),re=sqrt(a);', 'float a=max(wide,rough*rough),re=sqrt(a);float band=sin((vW.z+r.z*(18.6-vW.y)/max(r.y,.2))*7.);L=mix(mix(L,vec3(.115,.069,.04)*(1.+.6*band*(1.-smoothstep(.15,.6,re))),.9*smoothstep(.22,.5,r.y)),vec3(.085,.053,.031),.85*smoothstep(.05,.4,-r.y));amb*=mix(1.,.7,smoothstep(-.2,.8,n.y));'],
+export const TABLE_FS = swapped(WORK_FS, [['uniform vec3 uDye;uniform vec2 uGrain;', 'in vec3 vTone;in vec4 vMake;'], ['base*=uDye;', 'base*=vTone;'], ['m.gb*=uGrain;', 'm.gb*=vMake.xy;'], ['uniform sampler2D uNrm;', 'uniform mediump sampler2DArray uNrm;'], ['vec3 t=texture(uNrm,vUv).xyz*2.-1.;', 'vec3 t=texture(uNrm,vec3(vUv,floor(vMake.z+.5)),vMake.z>3.5?.7:-.5).xyz*2.-1.;t.xy*=vMake.w*(vMake.z<.5?1.9:vMake.z>1.5&&vMake.z<2.5?1.4:1.);'],
+  // over the table hangs the striped canopy, lit from below by its lantern, and under the wares lies the cloth, dark close to them and ending at the edge of the board: neither is in the picture of the open air that they mirror
+  ['float a=max(wide,rough*rough),re=sqrt(a);', 'float a=max(wide,rough*rough),re=sqrt(a);float down=max(-r.y,.05),far0=(vW.y-16.4435)/down,band=sin((vW.z+r.z*(18.6-vW.y)/max(r.y,.2))*7.);vec3 toL=normalize(uLampP-vW),canopy=vec3(.15,.112,.08)*(1.+.35*band*(1.-smoothstep(.15,.6,re)))+vec3(.34,.23,.13)*pow(max(dot(r,toL),0.),14.),under=vec3(.2,.152,.106)*mix(.45,1.,smoothstep(0.,.2,far0))*mix(1.,.4,smoothstep(-62.72,-62.6,vW.x+r.x*far0));L=mix(mix(L,canopy,.9*smoothstep(.16,.5,r.y)),under,.92*smoothstep(-.02,.2+.4*re,-r.y))+vec3(.2,.13,.07)*pow(max(dot(r,uKeyDir),0.),10.);amb*=mix(1.,.7,smoothstep(-.2,.8,n.y));'],
   // the lantern under the canopy, in its own colour
-  ['vec3(1.,.82,.6)*uLampOn', 'vec3(1.,.56,.27)*uLampOn'], ['l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}', 'l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more)*vC.r;}'],
+  ['vec3(1.,.82,.6)*uLampOn', 'vec3(1.,.66,.4)*uLampOn'], ['l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}', 'l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more)*vC.r;}'],
   // what the wares take from the light on the cloth: uMap is that picture, and uLies says where it lies. A sheet of its own would come through the floor of a plate, which is a hair higher
   ['o=give(c);', 'if(vMake.z>3.5&&N.y>.7){vec2 q=(uLies.xy-vW.zx)*uLies.zw;if(q.y>0.&&q.y<1.)c*=1.-texture(uMap,q).r;}o=give(c);'], ['uniform vec4 uHas;', 'uniform vec4 uHas;uniform vec4 uLies;']])
 export const tableMaterial = (u: Uniforms, nrm: THREE.DataArrayTexture, shade: THREE.Texture, lies: THREE.Vector4) => raw(TABLE_VS, TABLE_FS, { uKeyAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uRimAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uSpan: { value: new THREE.Vector2() }, ...u, uMap: { value: shade }, uLies: { value: lies }, uNrm: { value: nrm }, uMR: { value: null }, uHas: { value: new THREE.Vector4(0, 1, 0, 1) }, uShine: { value: PLAIN_SHINE } }, { defines: { ...(u.uDisc && { DISC: '' }) }, side: THREE.DoubleSide })
@@ -463,7 +500,7 @@ export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }]
 export const WITH_AIR: readonly Kind[] = [{ few: true }, { few: true, cut: true }]
 export const kindsAt = (fire: boolean, air = false): readonly Kind[] => [...ALWAYS, ...(fire ? WITH_FIRE : []), ...(air ? WITH_AIR : [])]
 export function kindOf(s: Pick<Cover, 'colour' | 'normal' | 'orm' | 'rm' | 'cut'>, light: Record<string, unknown>): Record<string, string> {
-  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['THREE_', light.uCap3], ['BEAMS', light.uBeam && !light.uFew], ['APART', light.uWho], ['SHADED', light.uWho && light.uShade], ['FEW', light.uFew]] as const) if (on) d[name] = ''
+  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['THREE_', light.uCap3], ['BEAMS', light.uBeam && !light.uFew], ['APART', light.uWho], ['PAIR', light.uPair && !light.uWho], ['SHADED', light.uWho && light.uShade], ['FEW', light.uFew]] as const) if (on) d[name] = ''
   return d
 }
 const NO_FIRE: Uniforms = { uNear: { value: (() => { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t })() }, uNearLow: { value: new THREE.Vector3() }, uNearPer: { value: new THREE.Vector3() }, uNearTone: { value: new THREE.Vector3() } }

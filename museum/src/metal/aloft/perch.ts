@@ -6,7 +6,7 @@ export interface Perch { id: PerchId; /** whose rooms have to be here before any
 /** The outermost of the great rings, with its breadth: nearer than this no eye goes. */
 export const CLEAR = Math.max(...PLAN.orbits.map((o) => o.r)) + 4
 export const PERCHES: readonly Perch[] = [
-  { id: 'whole', zone: 'chain', mid: [0, 36, 0], far: [CLEAR, 132, 210], yaw: 38, down: [24, 40, 70] },
+  { id: 'whole', zone: 'chain', mid: [0, 36, 0], far: [CLEAR, 142, 210], yaw: 38, down: [24, 40, 70] },
   { id: 'bells', zone: 'chain', mid: [0, 22, 0], far: [CLEAR + 6, 116, 190], yaw: 24, down: [0, 1.5, 22] }, // the eight bells hang under the lip: from higher up it hides them
 ]
 export const ON_OFFER = PERCHES

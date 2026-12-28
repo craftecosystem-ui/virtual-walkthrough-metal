@@ -14,6 +14,8 @@ export type Moment =
   | { k: 'flock'; x: number; y: number; z: number }
   | { k: 'bell'; id: ZoneId; hard: number }
   | { k: 'cymbals' }
+  /** Lightning, so many metres away. power: 0 to 1; yaw: radians, 0 north, clockwise. */
+  | { k: 'flash'; away: number; power: number; yaw: number }
   /** A bell of the carillon, 1 to 8. */
   | { k: 'chime'; n: number }
   /** A gong (0, 1) or a great horn (2, 3) of the Voice; its fellow answers last. */
@@ -24,6 +26,8 @@ export type Moment =
   | { k: 'wake'; loud: number }
   /** At the door of a room that is closed at present. */
   | { k: 'shut'; zone: ZoneId }
+  /** No way leads on foot to the place that was pointed at; `nearer`: one goes as near as one can. */
+  | { k: 'noway'; nearer: boolean }
 const subs = new Set<(m: Moment) => void>()
 export const onMoment = (f: (m: Moment) => void) => { subs.add(f); return () => { subs.delete(f) } }
 export const tell = (m: Moment) => { for (const f of subs) f(m) }

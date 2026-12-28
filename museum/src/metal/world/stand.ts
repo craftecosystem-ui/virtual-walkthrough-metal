@@ -4,9 +4,11 @@ export type Foot = [x: number, z: number, along: number, across: number]
 type Place = { x: number; z: number; yaw: number; r: number }
 
 const RIM = 0.1
+/** No stand is rounder than this, metres from its middle: a long machine is not kept clear of as wide as it is long. What of it reaches further, its room tells piece by piece. */
+export const WIDEST = 3
 
 export function standOf(s: Place, radius: number, foot: Foot | null): { along: number; across: number } {
-  const side = Math.max(s.r, Math.min(radius * 1.12, s.r * 1.9)) / 1.09, long = foot ? Math.abs(foot[0]) + foot[2] + RIM : 0
+  const side = Math.max(s.r, Math.min(Math.min(WIDEST, radius) * 1.12, s.r * 1.9)) / 1.09, long = foot ? Math.abs(foot[0]) + foot[2] + RIM : 0
   if (long <= side) return { along: side, across: side }
   return { along: long, across: Math.max(s.r / 1.09, Math.min(side, Math.abs(foot![1]) + foot![3] + RIM * 2)) }
 }

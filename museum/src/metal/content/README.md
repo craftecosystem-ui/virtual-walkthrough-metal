@@ -31,7 +31,7 @@ interface StoneContent {
 }
 ```
 
-- `hourFor(content.opening)` (`check.ts`) turns `'local'` into the visitor's own hour.
+- `opening` is read and kept, but it does not choose the hour of a visit: every visit begins in the evening (`opensAt` in `sky/sun.ts`). Only a link that names an hour begins at that hour; day, night and the visitor's own clock are a choice in the settings.
 - `applyFilm(KEYS, content.film)` (`preview.ts`) hands the film to the renderer.
 - `connectStudio({ onContent, onShow, onFilm })` (`preview.ts`) lets the studio frame the gallery and send unsaved edits. Send
   `{ stone: 'ready' }` once the museum can be drawn. Messages count only from the same origin and the framing window.

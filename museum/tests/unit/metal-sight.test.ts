@@ -100,6 +100,10 @@ test('on the ride the Round stays until the table has passed its petals', () => 
 test('a window its maker names is seen through, both ways, and only then', () => {
   const s = sightOf(lay(P.LAYOUT), P.isAir); assert.ok(!s.from('field-up-west').has('chain')); s.also(['field-up-west'], ['chain', 'lip-west']); assert.ok(s.from('field-up-west').has('chain') && s.from('field-up-west').has('lip-west') && s.from('chain').has('field-up-west'))
 })
+test('through the door and the open window behind it the halls of the Field and the Voice see the great hall, and only from in front of them', () => {
+  P.THE_GONG.set('mouth'); const sees = (id: 'field' | 'voice', x: number, z: number) => P.SIGHT.look({ x, y: P.FLOORS[id] + EYE, z })!.rooms.has('causeway')
+  for (const id of ['field', 'voice'] as const) { for (const z of [-21.4, 21.4]) assert.ok(sees(id, 0.4, z), `${id} at ${z}`); assert.ok(!sees(id, 18, 0) && !sees(id, -18, 0), id) }
+})
 test('outside every room nothing is claimed', () => { assert.equal(P.SIGHT.look({ x: 160, y: 40, z: -150 }), null) })
 test('broken on purpose: a door left out of the reckoning is caught by the rays', () => {
   const doors = P.LAYOUT.doors.filter((d: Door) => !(d.a === 'round' && d.b === 'mouth-north')), tube: Tube = { r: R, out: OUT, top: P.FLOORS.crown, leaf: 1, opening: 2.6, gong: P.THE_GONG }, less = sightOf(lay({ ...P.LAYOUT, doors }), P.isAir, tube)

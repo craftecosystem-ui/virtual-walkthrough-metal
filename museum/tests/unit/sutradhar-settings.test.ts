@@ -91,7 +91,7 @@ it('gives one work another surface and leaves the program of all others alone', 
 
 it('puts sky and contrast into the programs only when they are set', () => {
   hold([row('sky.sun', 0.5), row('sky.sunset', 0), row('sky.clouds', 0.6), row('sky.wind', 3), row('quality.grade', 1.1)])
-  const sky = skied(SKY_FS); for (const t of ['mix(1.,0.5000,pow(a,64.))', 'mix(1.,0.0000,skySide(d)', 'uTime*0.006000', 'float v=skyCloud(', '\no=give(c);}']) assert.ok(sky.includes(t), t)
+  const sky = skied(SKY_FS); for (const t of ['mix(1.,0.5000,pow(a,64.))', 'mix(1.,0.0000,(1.-uHours.x)*skySide(d)', 'uTime*0.006000', 'float v=skyCloud(', '\no=give(c);}']) assert.ok(sky.includes(t), t)
   // what is put in keeps the brackets even, so that the program still ends where it ended
   const depth = (t: string) => [...t].reduce((n, c) => n + +(c === '{') - +(c === '}'), 0) * 1000 + [...t].reduce((n, c) => n + +(c === '(') - +(c === ')'), 0)
   assert.equal(depth(SKY_FS), 0); assert.equal(depth(sky), 0); assert.equal(depth(graded(FILM, 'high')), 0); assert.match(graded(FILM, 'high'), /1\.1000/)

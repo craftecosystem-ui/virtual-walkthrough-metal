@@ -1,7 +1,17 @@
 export type Hour = 'day' | 'gold' | 'night'
 export interface Light { height: number }
-export const HOURS_OPEN = false
-export const hourAt = (el: number): Hour => (!HOURS_OPEN ? 'gold' : el > 21 ? 'day' : el > -5 ? 'gold' : 'night')
+export type Weather = 'clear' | 'rain' | 'storm'
+/** The hours and the weather one may choose. One is added when its pictures have been seen at every open place, in Low, Medium and High; until then it can be reached only by the looks of scripts/look. */
+export const OPEN: readonly Hour[] = ['day', 'gold', 'night']
+export const SKIES: readonly Weather[] = ['clear', 'rain', 'storm']
+/** Whether there is anything to choose at all. */
+export const HOURS_OPEN = OPEN.length > 1 || SKIES.length > 1
+/** The hour itself where it is open, and the evening in its place where it is not. */
+export const openHour = (h: Hour, open = OPEN): Hour => (open.includes(h) ? h : 'gold')
+/** Every visit begins in the evening. Only a link that names an hour begins at that hour; day and night are a choice in the settings. */
+export const opensAt = (link?: Hour | null): Hour => link ?? 'gold'
+export const openSky = (w: Weather, open = SKIES): Weather => (open.includes(w) ? w : w === 'storm' && open.includes('rain') ? 'rain' : 'clear')
+export const hourAt = (el: number, open = OPEN): Hour => openHour(el > 21 ? 'day' : el > -5 ? 'gold' : 'night', open)
 export const lightAt = (el: number): Light => ({ height: el })
 
 const RAD = Math.PI / 180

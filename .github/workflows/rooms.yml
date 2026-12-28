@@ -11,6 +11,9 @@ on:
       only:
         description: 'only these rooms, with a space between them (empty: every room of the list); they are packed and laid together, and nothing is looked at'
         default: ''
+      again:
+        description: 'a small repeat: with commas, the only rooms that are looked at after it, on Medium and High. All rooms are laid together and tested as always'
+        default: ''
       whole:
         description: 'pack every room anew, also those that are the same as in an earlier run'
         type: boolean
@@ -302,10 +305,18 @@ jobs:
 
   look:
     needs: lay
-    if: ${{ !cancelled() && needs.lay.result == 'success' && !inputs.only }}
+    if: ${{ !cancelled() && needs.lay.result == 'success' && !inputs.only && !inputs.again }}
     uses: ./.github/workflows/look.yml
     with:
       run: ${{ github.run_id }}
-      # the rooms that changed since the last look come first, on Medium and High; the others after them, and what may be drawn on Linux beside them
-      changed: hold-*,outside,crown,field,fire,body,sky,bronze,copper,iron,market,thread,crossings,round,lip,voice,lamp
-      parts: '["views-changed-1-4", "views-changed-2-4", "views-changed-3-4", "views-changed-4-4", "own-changed-1-2", "own-changed-2-2", "views-same-1-2", "views-same-2-2", "opens", "linux-own-same-1-4", "linux-own-same-2-4", "linux-own-same-3-4", "linux-own-same-4-4"]'
+      # the rooms no early look has drawn with these files, on Medium and High and once with their own bake; of all others, whose files have the same sums as in the run
+      # that scripts/look/early.json names (scripts/deploy/same.mjs tells), one view a hall, every gate, and the views that are new
+      changed: lip,outside,round
+      parts: '["views-changed-1-1", "own-changed-1-1", "own-sample-1-2", "own-sample-2-2", "opens"]'
+
+  # after a small repeat: what was drawn of the other rooms still counts, for their files have the same sums (scripts/deploy/same.mjs tells which)
+  look-again:
+    needs: lay
+    if: ${{ !cancelled() && needs.lay.result == 'success' && !inputs.only && inputs.again }}
+    uses: ./.github/workflows/look.yml
+    with: { run: '${{ github.run_id }}', changed: '${{ inputs.again }}', parts: '["views-changed-1-1", "own-changed-1-1"]' }

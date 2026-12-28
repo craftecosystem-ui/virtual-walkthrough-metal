@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Tier } from './state'
 
 interface Held { __webglTexture?: WebGLTexture }
 /** Pictures that lie on the card unpressed, with all their sizes: four bytes a point. */
@@ -29,4 +30,15 @@ export function fewer(by: THREE.WebGLRenderer, t: THREE.Texture, k: number, move
   s.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.deleteFramebuffer(from); s.unbindTexture()
   if (!good) { gl.deleteTexture(to); return 0 }
   moved.set(old, to); gl.deleteTexture(old); held.__webglTexture = to; t.userData.lies = { width: w, height: h }; return k
+}
+
+/** The longest side below High of the pictures that say how a work shines, in points. One of 8192 takes 358 MB on the card, one of this 89. */
+const LONG = 4096
+/** Lays the pictures of a file on the card and notes how large they lie there. Below High one that is longer than LONG gives up its largest size before the next is laid; a card that cannot copy it keeps it whole. `fine`: colour and relief, whose points one still sees through the lens from nearby; they stay as they came. Pictures of one source are one on the card, so they are laid together. */
+export function lay(by: THREE.WebGLRenderer, maps: Iterable<THREE.Texture>, tier: Tier, fine: ReadonlySet<THREE.Texture> = new Set()) {
+  const groups = new Map<unknown, THREE.Texture[]>(); for (const t of maps) { const l = groups.get(t.source); if (l) l.push(t); else groups.set(t.source, [t]) }
+  for (const l of groups.values()) {
+    for (const t of l) { by.initTexture(t); const { width, height } = t.image as { width: number; height: number }; t.userData.lies = { width, height } }
+    const moved = new Map<WebGLTexture, WebGLTexture>(); if (tier !== 'high' && !l.some((t) => fine.has(t))) for (const t of l) if (Math.max(t.userData.lies.width, t.userData.lies.height) > LONG) fewer(by, t, 1, moved)
+  }
 }

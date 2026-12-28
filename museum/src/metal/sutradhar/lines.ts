@@ -157,6 +157,7 @@ export const SETTINGS = {
   games: { name: 'Games', heading: 'Games', fields: {
     passport: yes('The passport and its seals', true),
     stamps: list('Seals of the passport', [...ROOMS, ...PLAYED], 'all'),
+    trail: yes('Trail for families and schools', true),
   } },
   map: { name: 'Map', heading: 'Map', fields: {
     open: one('Map at the start', 'wide', [['wide', 'Open on wide screens'], ['open', 'Open'], ['closed', 'Closed']]),
@@ -166,7 +167,7 @@ export const SETTINGS = {
     colours: bare('colour', 'Colour of the rooms on the map', 'as made'),
     here: bare('colour', 'Colour of the visitor on the map', 'as made'),
     span: num('How much the small map shows', 1, [0.6, 1.8, 0.05], { help: `Above 1 more, and smaller. ${TIMES}` }),
-    menu: list('Entries of the side panel, and their order', [['works', 'Works'], ['kept', 'Your favourites'], ['closer', 'Look closely'], ['todo', 'Things to do'], ['passport', 'Your passport'], ['guide', 'Guided tour'], ['aloft', 'Seen from above'], ['film', 'The film'], ['india', 'The gate'], ['plan', 'The whole plan'], ['games', 'Games'], ['quality', 'Picture quality'], ['map', 'Kind of map'], ['sound', 'Sound'], ['moments', 'Moments'], ['photo', 'Take a photograph'], ['card', 'A card to send'], ['view', 'Save the view'], ['link', 'A link to this place'], ['live', 'Visits together'], ['book', 'Guest book'], ['account', 'Account'], ['headset', 'Headset'], ['exhibitions', 'Other exhibitions']], 'all', 'Help always stays.'),
+    menu: list('Entries of the side panel, and their order', [['works', 'Works'], ['kept', 'Your favourites'], ['closer', 'Look closely'], ['todo', 'Things to do'], ['passport', 'Your passport'], ['guide', 'Guided tour'], ['aloft', 'Seen from above'], ['trail', 'The trail'], ['film', 'The film'], ['india', 'The gate'], ['plan', 'The whole plan'], ['games', 'Games'], ['quality', 'Picture quality'], ['map', 'Kind of map'], ['sound', 'Sound'], ['moments', 'Moments'], ['photo', 'Take a photograph'], ['card', 'A card to send'], ['view', 'Save the view'], ['link', 'A link to this place'], ['live', 'Visits together'], ['book', 'Guest book'], ['account', 'Account'], ['headset', 'Headset'], ['exhibitions', 'Other exhibitions']], 'all', 'Help always stays.'),
     side: yes('The side panel', true, 'Off: its button goes; what is in the toolbar stays.'),
     hints: yes('Hints after entering', true),
   } },

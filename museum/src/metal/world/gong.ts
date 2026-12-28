@@ -20,6 +20,8 @@ export class Gong implements Mover {
   to: number
   /** An order that came while it was under way or its gates were opening: it goes there next. */
   after: number | null = null
+  /** An order is taken, but it stands with open gates until its way is ready for whoever rides. */
+  waits = false
   constructor(readonly stops: readonly Stop[], readonly form: GongForm, start = 0, readonly dock: number | null = null) { this.at = this.to = start; this.y = stops[start].y }
 
   private high(k: number) { return k === this.stops.length ? this.dock! : this.stops[k].y }
@@ -27,6 +29,10 @@ export class Gong implements Mover {
   get still() { return this.state === 'open' && this.to === this.at }
   isOpen(id: string) { return this.state === 'open' && this.gate > 0.8 && this.stops[this.at]?.id === id }
   gateAt(id: string) { return this.state !== 'moving' && this.stops[this.at]?.id === id ? this.gate : 0 }
+  /** How far its own two gates are down, 0 to 1. Under the Crown it is a piece of the floor, and gates standing on it would hide the Crown: they go down over the last way up. Nobody is on it then. */
+  get leaf() { const up = this.dock === null ? 0 : Math.max(0, Math.min(1, 1 - (this.dock - this.y) / 1.5)); return this.state === 'moving' || this.aloft ? up : this.gate }
+  /** Between which heights it goes now, or null while it has no order. */
+  get way(): [number, number] | null { if (this.to === this.at) return null; const to = this.high(this.to); return [Math.min(this.y, to), Math.max(this.y, to)] }
   /** Where it will stand when all orders are carried out. */
   get goal() { return this.after ?? this.to }
   /** No order is lost: one that comes under way is carried out as soon as the gates have opened. False only for a floor where it does not stop. */
@@ -36,14 +42,17 @@ export class Gong implements Mover {
     this.after = null; this.to = k; return true
   }
   set(id: string) { const k = this.stops.findIndex((s) => s.id === id); if (k < 0) return; this.at = this.to = k; this.after = null; this.dy = 0; this.y = this.stops[k].y; this.v = 0; this.gate = 1; this.state = 'open' }
+  /** At once under the Crown, for whoever is set down up there: its place in the floor would be an open hole meanwhile. */
+  lift() { if (this.dock === null) return; this.at = this.to = this.stops.length; this.after = null; this.y = this.dock; this.v = this.dy = this.gate = 0; this.state = 'open' }
 
   holds(x: number, z: number) { const q = Math.hypot(x, z); return q > this.form.hole && q < this.form.edge }
   aboard(p: { x: number; y: number; z: number }) { return Math.hypot(p.x, p.z) < this.form.edge && p.y > this.y - 0.6 && p.y < this.y + 3 }
   between(p: { x: number; y: number; z: number }) { const q = Math.hypot(p.x, p.z), s = this.stops[this.at]; return !!s && Math.abs(p.y - s.y) < 1.4 && q > this.form.walkTo - 0.25 && q < SILL.wall + 0.3 && Math.abs(p.x) < GATE_WIDE / 2 + 0.4 }
 
-  step(dt: number, who: { aboard: boolean; between: boolean }) {
-    this.dy = 0; const y0 = this.y
-    if (this.state === 'open') { if (this.to !== this.at) { if (this.to === this.stops.length && who.aboard) { this.to = this.at; return } this.state = 'closing' } else return }
+  /** `holds`: a storey on its way is not there yet, so it does not leave. */
+  step(dt: number, who: { aboard: boolean; between: boolean; holds?: boolean }) {
+    this.dy = 0; this.waits = false; const y0 = this.y
+    if (this.state === 'open') { if (this.to !== this.at) { if (this.to === this.stops.length && who.aboard) { this.to = this.at; return } if (who.holds) { this.waits = true; return } this.state = 'closing' } else return }
     if (this.state === 'closing') { if (who.between) { this.gate = Math.min(1, this.gate + dt / GATE); return } if (this.to === this.stops.length && who.aboard) { this.to = this.at; this.state = 'opening'; return } this.gate = Math.max(0, this.gate - dt / GATE); if (this.gate === 0) { this.state = 'moving'; this.v = 0 } return }
     if (this.state === 'opening') { if (this.aloft) { this.state = 'open'; this.gate = 0 } else { this.gate = Math.min(1, this.gate + dt / GATE); if (this.gate === 1) this.state = 'open' } if (this.state === 'open' && this.after !== null) { this.to = this.after; this.after = null } return }
     const FAST = 3.2 * this.pace, GAIN = 0.8 * this.pace, goal = this.high(this.to), left = goal - this.y, way = Math.sign(left), stop = (this.v * this.v) / (2 * GAIN)

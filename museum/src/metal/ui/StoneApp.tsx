@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Engine } from '../engine/engine'
 import { get, set, subscribe, useStone, type Tier } from '../engine/state'
 import { bcp47, dirOf, dress, speakIn, langInLink, tr, useT } from '../i18n'
@@ -14,7 +14,7 @@ import { Closer } from '../closer/Closer'
 import { Film } from './Film'
 import { GuideCard } from '../tour/GuideCard'
 import { guiding, holdGuide, lastStop, nextStop, startGuide, stopGuide } from '../tour/guide'
-import { Hint, Hop, Hud, NewSeal, Prompt, RoomSeals, Stick, usePage } from './Hud'
+import { Hint, Hop, Hud, MarkFinds, NewSeal, Prompt, RoomSeals, Stick, usePage } from './Hud'
 import { Carillon } from './Carillon'
 import { VoiceCard } from './VoiceCard'
 import { Aloft } from '../aloft/Aloft'
@@ -33,7 +33,7 @@ import * as Regain from './regain'
 import { loadStoneContent } from '../content/load'
 import { brought } from './brought'
 import { applyFilm, connectStudio } from '../content/preview'
-import { hourAt, lightAt } from '../sky/sun'
+import { hourAt, HOURS_OPEN, lightAt, opensAt } from '../sky/sun'
 import { attach, backdrop, canGoBack, closePiece, closeStation, covered, current, cut, enter, getPage, goBack, leaveFilm, nearest, onCue, openPiece, openStation, playFilm, playFrom, readLink, setHour, setPage, toast, visitPiece } from './session'
 import { Photo, PhotoMode } from './Photo'
 import { isStaff } from '../staff/needs'
@@ -42,13 +42,16 @@ import { atWork } from './sound'
 import { capture, frame, framesHere, still } from './framed'
 import { Drawers, Modals } from './Sheets'
 import { HeadsetSection, useHeadset } from '../xr/Headset'
+import { TrailWatch } from '../trail/TrailSheet'
 import { StationPanel } from './StationPanel'
 import { openSound, type Sound } from './sound'
 import { Applying, Threshold, Trouble } from './Threshold'
 
+const onNet = (f: () => void) => { addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f) } }
 function Bringing() {
+  const net = useSyncExternalStore(onNet, () => navigator.onLine, () => true)
   const on = useStone((s) => s.bringing), share = useStone((s) => s.share), slow = useStone((s) => s.slow), at = useStone((s) => s.zone), { t, room, num } = useT(), k = (share ?? 0) / 100
-  return <div className="st-bringing">{on && <div className="st-coming ui-panel"><p role="status"><b>{room(at).name}</b><span>{slow ? t('room.share', { n: share ?? 0 }) : t('room.coming')}</span></p><span className="st-coming__k" aria-hidden="true">{num(share ?? 0)}%</span>{slow && <button type="button" className="ui-atmos__chip" onClick={() => { if (guiding()) stopGuide(); goBack() }}>{t(canGoBack() ? 'room.back' : 'room.entrance')}</button>}<i aria-hidden="true" style={{ transform: `scaleX(${k})` }} /></div>}</div>
+  return <div className="st-bringing">{on && <div className="st-coming ui-panel"><p role="status"><b>{room(at).name}</b><span>{!net ? t('live.lost') : slow ? t('room.share', { n: share ?? 0 }) : t('room.coming')}</span></p><span className="st-coming__k" aria-hidden="true">{num(share ?? 0)}%</span>{slow && <button type="button" className="ui-atmos__chip" onClick={() => { if (guiding()) stopGuide(); goBack() }}>{t(canGoBack() ? 'room.back' : 'room.entrance')}</button>}<i aria-hidden="true" style={{ transform: `scaleX(${k})` }} /></div>}</div>
 }
 type Handle = { gl?: unknown; store: { getState: () => Record<string, unknown>; setState: typeof set; subscribe: typeof subscribe }; teleport: (x: number, z: number, yaw?: number, pitch?: number, y?: number) => void; engine?: Engine; sky?: (el: number) => void }
 const handle = (e: Engine): Handle => ({
@@ -95,7 +98,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
         e.onSound = (c) => { atWork(); noise?.work(c) }
         applyFilm(KEYS, content.film); const pieces = onDays(content.pieces) as typeof content.pieces, detach = attach(e)
         const studio = connectStudio({ onContent: (c) => { applyFilm(KEYS, c.film); const l = onDays(c.pieces) as typeof c.pieces; set({ pieces: l }); e.setPieces(l) }, onShow: (id) => { if (get().phase !== 'loading') visitPiece(id) }, onFilm: (t) => { if (get().phase !== 'loading') playFrom(t) } })
-        const dusk = openDaylight(e, back ? 'keep' : readLink().hour ?? (content.opening === 'local' ? null : content.opening)); off = () => { detach(); studio.close(); dusk() }; set({ pieces }); window.__museum = handle(e) as never
+        const dusk = openDaylight(e, back ? 'keep' : opensAt(readLink().hour)); off = () => { detach(); studio.close(); dusk() }; set({ pieces }); window.__museum = handle(e) as never
         await e.load(pieces, (n) => { if (!dead) set({ progress: n }) })
         if (dead) return
         studio.send({ stone: 'ready' })
@@ -123,7 +126,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     return () => { gone = true; shut?.() }
   }, [company, prefs.company, here, tier, round])
   const headset = useHeadset()
-  useEffect(() => onMoment((m) => { if (m.k === 'shut') toast(tr().t('room.closed', { room: tr().room(m.zone).name })) }), [])
+  useEffect(() => onMoment((m) => { if (m.k === 'noway') toast(tr().t(m.nearer ? 'way.nearest' : 'way.none'), 4200); if (m.k === 'shut') toast(tr().t('room.closed', { room: tr().room(m.zone).name })) }), [])
   useEffect(() => { set({ still: prefs.still, sense: prefs.sense, buzz: prefs.buzz }) }, [prefs.still, prefs.sense, prefs.buzz])
   useEffect(() => {
     if (forced) return
@@ -172,6 +175,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     else if (k === 'escape') closeStation()
     else if (k === 'e') { const n = nearest(); if (n) { if ('piece' in n) openPiece(n.piece); else openStation(n.station) } }
     else if (k === 'v') { if (!ev.repeat && matchMedia('(pointer: fine)').matches) e?.visitor.hold(!get().held) }
+    else if (k === 'f') { if (HOURS_OPEN) set({ torch: !get().torch }) }
     else if (k === '1') setHour('day'); else if (k === '2') setHour('gold'); else if (k === '3') setHour('night')
     else if (k === 'm') { if (ev.shiftKey) setPage({ sheet: 'map' }); else setPrefs({ plan: !planShown(getPrefs().plan) }) } else if (k === 'l') setPage({ sheet: 'works', kept: false }); else if (k === 's' && ev.shiftKey && isStaff(getDesk().user?.role)) setPage({ sheet: 'staff' }); else if (k === 'u') lift(); else if (k === 't') setPage({ sheet: 'todo' }); else if (k === 'k') { if (offered('passport')) setPage({ sheet: 'passport' }) } else if (k === 'g') { if (getDesk().online && offered('book')) setPage({ sheet: 'book' }) } else if (k === 'p') { if (offered('photo')) setPage({ shoot: true }) } else if (k === '?' || k === 'h') setPage({ sheet: 'options' })
   }, [])
@@ -202,7 +206,8 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
           {page.shoot && <PhotoMode />}
           {again ? <Applying lost={again === 'lost'} /> : (door || outside) && <Threshold leaving={!outside} />}
         </div>
-        {!hush && inside && offered('passport') && <RoomSeals />}
+        {!hush && inside && offered('passport') && <><RoomSeals />{!page.aloft && <MarkFinds />}</>}
+        {inside && !hush && offered('trail') && <TrailWatch />}
         {inside && !page.shoot && prefs.heard && <Heard />}
         <Modals sheet={page.sheet} live={<>{headset && <HeadsetSection />}{company && <LiveSection />}</>} />
         {company && inside && <LiveWatch />}

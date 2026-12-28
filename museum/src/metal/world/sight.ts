@@ -50,6 +50,9 @@ export function sightOf<Z extends string>(g: Ground<Z>, air: (r: Room<Z>) => boo
   const pits: { covers: readonly string[]; top: number; sees: readonly string[] }[] = []
   /** Rooms under the shaft, open to it up to the height `top`. They are seen down the shaft where nothing closes it: from its edge, or from the gong when it is no higher than the mouth. From inside them one looks up the shaft and into the rooms of `sees`. */
   function pit(covers: readonly string[], top: number, sees: readonly string[] = []) { pits.push({ covers, top, sees }); last = null }
+  const windows: { rooms: readonly string[]; sees: readonly string[]; at: (x: number, z: number) => boolean }[] = []
+  /** An open window beyond the next door: whoever stands in `rooms` where `at` holds looks straight through both, out and down to `sees`. One way only: from down there nobody looks up into the hall. */
+  function out(rooms: readonly string[], sees: readonly string[], at: (x: number, z: number) => boolean) { windows.push({ rooms, sees, at }); last = null }
   function walk(id: string, chain: readonly Seg[], path: readonly string[], seen: Set<string>, level: number | null) {
     seen.add(id); if (id === GONG) seen.add(TUBE)
     for (const d of by.get(id) ?? []) {
@@ -97,10 +100,11 @@ export function sightOf<Z extends string>(g: Ground<Z>, air: (r: Room<Z>) => boo
     const under = tube ? pits.find((q) => ids.some((id) => q.covers.includes(id))) : undefined; if (under) for (const id of [TUBE, ...under.sees]) seen.add(id)
     if (tube && (inside || seen.has(TUBE))) { seen.add(TUBE); [low, high] = reach(e); if (under && !inside) { const r = Math.hypot(e.x, e.z); low = -Infinity; high = Math.max(high, e.y + (Math.max(0, under.top - e.y) / (r - tube.out)) * (r + tube.r) + MARGIN) } for (const q of pits) if ((low < q.top && !(tube.gong.y > q.top + 3 && tube.gong.y < e.y)) || beside(e, q.top)) for (const id of q.covers) seen.add(id); if (high > tube.top - 1.5) seen.add('crown'); if (tube.gong.y + TALL < low || tube.gong.y - 1 > high) seen.delete(GONG); else seen.add(GONG) }
     if (tube && seen.has('crown') && tube.gong.y > tube.top - 8) { seen.add(GONG).add(TUBE); low = Math.min(low, tube.gong.y - TALL); high = Math.max(high, tube.top) }
+    for (const q of windows) if (q.at(e.x, e.z) && ids.some((id) => q.rooms.includes(id))) for (const id of q.sees) seen.add(id)
     if (walled(e, ids)) for (const id of [...seen]) if (wall!.hides(id)) seen.delete(id)
     return { rooms: seen, zones: zoneOf(seen), low, high }
   }
-  return { from, look, standing, also, pit, open }
+  return { from, look, standing, also, pit, out, open }
 }
 export type Sight<Z extends string = string> = ReturnType<typeof sightOf<Z>>
 

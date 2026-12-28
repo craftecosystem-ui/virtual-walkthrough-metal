@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import { test, type TestContext } from 'node:test'
+import * as THREE from 'three'
+import { House } from '../../src/metal/engine/house'
+import { cornerOf } from '../../src/metal/engine/sizes'
+import { set } from '../../src/metal/engine/state'
+import { SEES, type ZoneId } from '../../src/metal/world/plan'
+import type { Seen } from '../../src/metal/world/sight'
+
+const MB = 1048576, ZONE = 'copper' as ZoneId, NEXT = SEES[ZONE].find((z) => z !== ZONE)!, SIGHT = { rooms: new Set(['own']), zones: [ZONE], low: -99, high: 99 } as unknown as Seen
+interface Part { id: string; state: string; size: number; seen: number; out?: unknown; places: object[] }
+interface Inside { stream(z: readonly ZoneId[], s: Seen | null): void; way: [number, number] | null; most: number }
+/** A visitor in a room of `own` MB; rooms of the next zone, none of them in sight, stand so many metres off. */
+function museum(c: TestContext, own: number, rooms: readonly (readonly [string, number, number])[], limit = 1000) {
+  let t = 1e6; c.mock.method(performance, 'now', () => t); set({ zone: ZONE })
+  const part = (id: string, zone: ZoneId, away: number, size: number, state: string): Part => ({ id, state, size: size * MB, seen: t, info: { glb: id, covers: [id] }, freed: 0, lost: -1e9, got: 0, solid: 0, pictures: [], box: new THREE.Box3(new THREE.Vector3(away, 0, -5), new THREE.Vector3(away + 10, 5, 5)), places: [{ zones: new Set([zone]), covers: [id], root: new THREE.Group(), light: { uFrame: { value: new THREE.Matrix4() } } }] }) as unknown as Part
+  const l = [part('own', ZONE, -5, own, 'here'), ...rooms.map(([id, away, size]) => part(id, NEXT, away, size, 'away'))], begun: [string, number][] = [], thrown: string[] = [], camera = new THREE.PerspectiveCamera(60), h = Object.create(House.prototype) as Inside
+  Object.assign(h, { raw: new Set(), suites: l, awaited: new Map(), calls: 0, way: null, goal: null, e: { hidden: false, unseen: false, tier: 'medium', camera, plain: null, post: { fade: 1 } }, pictures: { stream: () => {}, trim: () => {}, weight: 0 }, next: { want: () => {} }, stands: () => {}, clear: (s: Part) => { thrown.push(s.id); s.state = 'away' }, bring: (s: Part) => { begun.push([s.id, t]); s.state = 'coming' } })
+  for (const [k, get] of [['held', () => l.reduce((n, s) => n + (s.state === 'here' ? s.size : 0), 0)], ['most', () => limit * MB], ['outdoors', () => false], ['small', () => false], ['count', () => l.filter((s) => s.state === 'coming').length]] as const) Object.defineProperty(h, k, { get, configurable: true })
+  const stand = (seconds: number) => { for (let i = 0; i < seconds * 10; i++) { t += 100; l[0].seen = t; h.stream(SEES[ZONE], SIGHT); if (i % 10 === 9) for (const s of l) if (s.state === 'coming') { s.state = 'here'; s.seen = t } } }
+  return { h, l, begun, thrown, camera, stand, now: () => t }
+}
+
+test('standing still, nothing is fetched after rest, however much is held: no room is thrown out and asked for again from the same place', (c) => {
+  for (let own = 400; own <= 1000; own += 20) for (const rooms of [[['a', 40, 100]], [['a', 40, 100], ['b', 45, 60], ['c', 50, 140]], [['a', 12, 100], ['b', 25, 80], ['c', 60, 120]]] as const) {
+    const m = museum(c, own, rooms); m.stand(100); const n = m.begun.length; m.stand(240); assert.equal(m.begun.length, n, `${own} MB of its own, ${rooms.length} rooms: ${m.begun.slice(n, n + 6).map(([id]) => id).join(' ')} came again`)
+    for (const [id] of rooms) assert.ok(m.begun.filter(([k]) => k === id).length <= 1, `${own} MB of its own: ${id} came more than once`)
+  }
+})
+test('there is place enough: every room of the next zone still comes ahead of the visitor', (c) => { const m = museum(c, 400, [['a', 12, 100], ['b', 40, 100], ['c', 60, 100]]); m.stand(60); assert.deepEqual(m.begun.map(([id]) => id), ['a', 'b', 'c']); assert.deepEqual(m.thrown, []) })
+test('the room next to the visitor comes ahead as before, and one passed long ago makes place for it', (c) => {
+  const m = museum(c, 760, [['passed', 60, 100], ['next', 8, 80]]); m.l[1].state = 'here'; m.stand(40); assert.ok(m.begun.some(([id]) => id === 'next')); m.stand(200); assert.equal(m.l[2].state, 'here'); assert.deepEqual(m.thrown, ['passed']); assert.equal(m.begun.length, 1)
+})
+test('one that was thrown out comes again ahead once the visitor has gone some steps and it fits, at once when it is seen, and for a ride', (c) => {
+  const start = () => { const m = museum(c, 860, [['a', 40, 100]]); m.l[1].state = 'here'; m.stand(60); assert.equal(m.l[1].state, 'away'); m.stand(60); assert.deepEqual(m.begun, []); return m }
+  { const m = start(); m.l[0].size = 500 * MB; m.stand(30); assert.deepEqual(m.begun, [], 'from the same place it is not asked for'); m.camera.position.x = 6; m.stand(5); assert.equal(m.begun.length, 1) }
+  { const m = start(); (SIGHT.rooms as Set<string>).add('a'); m.stand(2); (SIGHT.rooms as Set<string>).delete('a'); assert.equal(m.begun.length, 1, 'seen') }
+  { const m = start(); m.l[0].size = 500 * MB; Object.assign(m.h, { way: [0, 1], goal: 'a' }); (m.l[1] as unknown as { info: { covers: string[] } }).info.covers = ['a-hall-south']; m.stand(2); assert.equal(m.begun.length, 1, 'the goal of a ride') }
+})
+test('on Low the reserve for the corners of the screen is given up once and does not come back while one stands still', (c) => {
+  const run = (spare: number) => {
+    let t = 1e6, turns = 0; c.mock.method(performance, 'now', () => t); const camera = new THREE.PerspectiveCamera(60, 16 / 9), h = Object.create(House.prototype) as { pace(): void; need: { spare: number }; now: number }, most = 2900 * MB, rest = 2100 * MB
+    Object.assign(h, { e: { tier: 'low', camera, u: null }, small: false, reserve: { low: 1, medium: 1, high: 1 }, now: rest, roomy: 1, need: { spare: 0, lead: 0, works: 0 }, wasAt: { p: new THREE.Vector3(), t } }); Object.defineProperty(h, 'most', { value: most }); let was = -1
+    const go = (n: number) => { for (let i = 0; i < n; i++) { t += 160; h.pace(); if (was >= 0 && (h.need.spare > 0) !== was > 0) turns++; was = h.need.spare; h.now += Math.sign((h.need.spare > 0 ? rest + spare * MB : rest) - h.now) * 5 * MB } }
+    go(8000); const stood = turns; camera.position.x = 6; go(400); return { stood, moved: turns - stood }
+  }
+  assert.ok(cornerOf(60, 16 / 9) > 0); assert.equal(run(400).stood, 0, 'there is place for it'); assert.equal(run(900).stood, 1); assert.ok(run(900).moved >= 1, 'after some steps it is tried again')
+})

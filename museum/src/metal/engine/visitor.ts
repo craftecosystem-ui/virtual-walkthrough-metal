@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { EYE, groundY, MUSEUM, parted, THE_GONG, zoneIn, type ZoneId } from '../world/plan'
+import { EYE, groundY, MUSEUM, parted, dockFor, raiseFor, THE_GONG, zoneIn, type ZoneId } from '../world/plan'
 import { thingOf } from '../world/machines'
 import { Stroll, Way, type Route, type Spot } from '../world/way'
 import { Body, HARD, type Ask } from '../world/body'
@@ -199,10 +199,10 @@ export class Visitor {
     if (t.search) {
       const t0 = performance.now(); let r = t.search.next(); while (!r.done && performance.now() - t0 < THINK) r = t.search.next()
       if (!r.done) return; t.search = null; const way = r.value
-      if (!way) { t.walk = new Stroll([t.to], p); t.blind = true }
+      if (!way) { if (!t.quiet && !t.told) { buzz('no'); tell({ k: 'noway', nearer: true }) } t.walk = new Stroll([t.to], p); t.blind = true }
       else {
         const end = way.path[way.path.length - 1], off = (q: Spot) => Math.hypot(q.x - t.to.x, q.z - t.to.z) + Math.abs(q.y - t.to.y)
-        if (!way.whole && !t.tries && !t.quiet) { if (!t.told) { if (t.hit && t.n) this.marks?.no(t.hit, t.n); buzz('no') } if (off(p) - off(end) < 0.6) return this.halt() }
+        if (!way.whole && !t.tries && !t.quiet) { const nearer = off(p) - off(end) >= 0.6; if (!t.told) { if (t.hit && t.n) this.marks?.no(t.hit, t.n); buzz('no'); tell({ k: 'noway', nearer }) } if (!nearer) return this.halt() }
         if (!t.quiet && (!way.whole || Math.hypot(end.x - t.to.x, end.z - t.to.z) > 0.05)) this.marks?.shift(end); t.walk = new Stroll(way.path, p)
       }
     }
@@ -215,13 +215,16 @@ export class Visitor {
     if (is === 'there' && (!t.face || Math.abs(around(t.face.yaw - this.yaw)) < 0.03)) { const then = t.then; this.halt(); then?.() }
   }
   /** Every way of being set down ends here, and nobody is set down where no room is built. */
-  place(...pose: Pose) {
-    const [x, z, yaw, pitch, y] = settled(pose, this.e.obstacles())
+  place(...pose: Pose) { this.land(pose, raiseFor) }
+  /** By the map, a link, the tour, or in beginning: the picture is dark meanwhile, and the gong comes along to that storey. */
+  jump(...pose: Pose) { this.land(pose, dockFor) }
+  private land(pose: Pose, gong: typeof dockFor) {
+    const [x, z, yaw, pitch, y] = settled(pose, this.e.obstacles()); gong(x, y, z)
     this.yaw = (yaw * Math.PI) / 180; this.pitch = (pitch * Math.PI) / 180; this.halt(); this.lean2 = this.near = 1; this.rise(); this.dip = this.dipV = this.lean = this.down = 0; this.lid = 1; this.glide = null; this.eye = setting('walking', 'eyes'); this.inside = null
     if (this.body) { this.body.place(x, y, z); this.pos.copy(this.body.p) } else this.pos.set(x, y, z)
     this.update(0)
   }
-  goTo(z: ZoneId) { if (z === 'gong' && !THE_GONG.still) THE_GONG.set('mouth'); const [x, q, yaw, pitch, y] = arriveAt(z, this.e.obstacles()); this.place(x, q, yaw, pitch, z === 'gong' ? THE_GONG.y : y) }
+  goTo(z: ZoneId) { if (z === 'gong' && (!THE_GONG.still || THE_GONG.aloft)) THE_GONG.set('mouth'); const [x, q, yaw, pitch, y] = arriveAt(z, this.e.obstacles()); this.jump(x, q, yaw, pitch, z === 'gong' ? THE_GONG.y : y) }
   /** A room that is closed at present is not entered: one stays where one was, and is told why. */
   private bar(b: Body) {
     const z = zoneIn(b.p.x, b.p.y + 1, b.p.z); const shut = shutAt(b.p.x, b.p.z, b.p.y); if (!shut || !this.inside || (this.loose && z === this.inside)) { this.inside = z; this.loose = shut; this.open.copy(b.p); return }
