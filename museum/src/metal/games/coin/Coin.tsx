@@ -2,7 +2,7 @@
 /** Coin: a blank of copper, trimmed, softened and struck between two dies. */
 import { useCallback, useEffect, useState, type KeyboardEvent as Stroke, type MouseEvent as Click, type PointerEvent as Press, type ReactNode } from 'react'
 import { best, score } from '../kit'
-import { Table, useScene, useWords, type GameProps } from '../ui'
+import { Steady, Table, useScene, useWords, type GameProps } from '../ui'
 import { DESIGNS, DIE, judge, marks, STEPS, type Heat, type Step } from './rules'
 import { CoinScene, type View } from './scene'
 import { sayCoin, type CoinKey, type Said } from './words'
@@ -37,13 +37,13 @@ export default function Coin({ onDone }: GameProps) {
   const step = s?.step ?? 'trim', n = STEPS.indexOf(step), hold = (on: boolean) => scene?.work(on), [fact, ...pages] = FACTS[step]
   const press = { onPointerDown: (e: Press<HTMLButtonElement>) => { e.currentTarget.setPointerCapture?.(e.pointerId); hold(true) }, onPointerUp: () => hold(false), onPointerCancel: () => hold(false), onKeyDown: (e: Stroke) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); hold(true) } }, onKeyUp: (e: Stroke) => { if (e.key === ' ' || e.key === 'Enter') hold(false) }, onClick: (e: Click) => { if (e.detail === 0) { hold(true); setTimeout(() => hold(false), 1150) } } }
   const Hold = ({ k }: { k: string }) => <button type="button" className="st-btn st-btn--lit gk-blow" disabled={!s || s.busy || s.full} {...press}>{k}</button>
-  const say = (glow: string, k: CoinKey, low = false) => <div role="status" className="gk-say" style={low ? { minHeight: 0 } : undefined} lang={t.lang}><p className="gk-heat" data-glow={glow}><i aria-hidden="true" />{t(k)}</p></div>
+  const say = (glow: string, k: CoinKey, all: CoinKey[], low = false) => <div role="status" className="gk-say" style={low ? { minHeight: 0 } : undefined} lang={t.lang}><p className="gk-heat" data-glow={glow}><i aria-hidden="true" /><Steady all={all.map((a) => t(a))}>{t(k)}</Steady></p></div>
   return (
-    <Table host={host} scene={scene} keys={keys} trouble={trouble} again={again} how={<span lang={t.lang}>{t(step === 'trim' && s && s.weight !== 'heavy' ? `coin.${s.weight}` : `coin.how.${step}`)}</span>}
+    <Table host={host} scene={scene} keys={keys} trouble={trouble} again={again} how={<span lang={t.lang}>{t(step === 'trim' && s && s.weight !== 'heavy' ? `coin.${s.weight}` : `coin.how.${step}`)}</span>} hows={step === 'trim' ? (['coin.how.trim', 'coin.right', 'coin.light'] as const).map((k) => <span key={k} lang={t.lang}>{t(k)}</span>) : undefined}
       foot={s && !s.done && <button type="button" className={`st-btn${s.enough ? ' st-btn--lit' : ''}`} disabled={!s.enough || s.busy} onClick={() => scene?.next()}>{g('strike.next')}</button>}
       bench={s && <>
         <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: n + 1, all: STEPS.length })}</p>{step === 'cool' ? <h4>{g('strike.cool')}</h4> : <h4 lang={t.lang}>{t(step === 'look' ? 'coin.end' : `coin.step.${step}`)}</h4>}{(step === 'heat' || step === 'strike') && <div className="gm-meter" role="progressbar" aria-label={t(step === 'heat' ? 'coin.how.heat' : 'coin.lift')} aria-valuenow={Math.round(s.far * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${s.far})` }} /></div>}</div>
-        {step === 'trim' && say(s.weight === 'right' ? 'yellow' : 'red', `coin.${s.weight}`)}{step === 'heat' && say(DOT[s.heat], `coin.${s.heat}`)}{step === 'strike' && <Level s={s} label={t('coin.level')}>{say(s.straight ? 'yellow' : 'red', s.straight ? 'coin.straight' : 'coin.leans', true)}</Level>}
+        {step === 'trim' && say(s.weight === 'right' ? 'yellow' : 'red', `coin.${s.weight}`, ['coin.heavy', 'coin.right', 'coin.light'])}{step === 'heat' && say(DOT[s.heat], `coin.${s.heat}`, ['coin.cold', 'coin.warm', 'coin.ready', 'coin.hot'])}{step === 'strike' && <Level s={s} label={t('coin.level')}>{say(s.straight ? 'yellow' : 'red', s.straight ? 'coin.straight' : 'coin.leans', ['coin.straight', 'coin.leans'], true)}</Level>}
         {!s.done && <div className="gm-row gk-do" lang={t.lang}>
           {step === 'trim' && <>{Hold({ k: t('coin.cut') })}<button type="button" className="st-btn" disabled={s.busy} onClick={() => scene?.again()}>{t('coin.other')}</button></>}
           {step === 'heat' && Hold({ k: g('strike.blow') })}{step === 'strike' && Hold({ k: t('coin.lift') })}

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { drawn, faults, list, partsOf, provenList, unproven, type Proven } from '../../scripts/deploy/gather.mjs'
+import { drawn, faults, list, partsOf, provenList, things, unproven, type Proven } from '../../scripts/deploy/gather.mjs'
 import { shownOnly } from '../../scripts/deploy/rooms.mjs'
 import { entered } from '../../scripts/look/prove.mjs'
 import { bareStands } from '../../src/metal/world/bare'
@@ -12,7 +12,7 @@ import { bareStands } from '../../src/metal/world/bare'
 const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')), A = 'a'.repeat(64), B = 'b'.repeat(64)
 const line: Proven = { id: 'one', stand: 'iron-1', from: 'metal-works-2', zip: 'iron-1-draw.zip', sha256: A, files: { 'one.glb': A, 'one.far.glb': B }, run: 5, looked: true }, pieces = [{ id: 'one', slot: 'iron-1' }]
 
-test('every work that is served out of an archive for drawing is proven, and nothing refused is among them', () => assert.deepEqual(unproven(provenList(), read('src/metal/world/collection.json'), read('scripts/pieces/refused.json')), []))
+test('every work that is served out of an archive for drawing is proven, and nothing refused is among them', () => assert.deepEqual(unproven(provenList(), [...read('src/metal/world/collection.json'), ...things()], read('scripts/pieces/refused.json')), []))
 test('a line without a look, a run, a sum, its stand or its archive counts for nothing', () => {
   assert.deepEqual(unproven([line], pieces), []); const no = (v: object, why: RegExp) => assert.match(unproven([{ ...line, ...v } as Proven], pieces).join(), why)
   no({ looked: false }, /nobody has looked/); no({ run: 0 }, /run/); no({ files: { 'one.far.glb': A } }, /near file/); no({ files: { 'one.glb': 'x' } }, /no sum/); no({ files: { 'one.glb': A, 'two.glb': A } }, /two\.glb/); no({ stand: 'iron-2' }, /iron-1/); no({ id: 'two', files: { 'two.glb': A } }, /does not name/); no({ sha256: '' }, /digest/); no({ zip: '../a.zip' }, /archive/)

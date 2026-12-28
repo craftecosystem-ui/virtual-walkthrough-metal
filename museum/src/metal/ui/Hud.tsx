@@ -5,6 +5,9 @@ import { set, useStone } from '../engine/state'
 import { useT, type Key } from '../i18n'
 import { setting } from '../sutradhar/lines'
 import { offered, pressOf } from '../sutradhar/shown'
+import { foundMarks, findMark, onMarks } from '../games/marks'
+import { onMoment } from '../engine/events'
+import { MARKS } from '../world/marks'
 import { thingOf } from '../world/machines'
 import { IconCamera, IconClose, IconFullscreen, IconFullscreenExit, IconHelp, IconInfo, IconMap, IconMore, IconReset, IconSoundOff, IconSoundOn, IconTour } from './icons'
 import { Keys } from './Frame'
@@ -12,7 +15,7 @@ import { useClearOfJump, useHintHeight, useNameBox } from './column'
 import { AccountMenu, AtmosphereMenu, LanguageMenu, QualityMenu } from './Menus'
 import { onStamp, SEALS, stamp } from './passport'
 import { planShown, setPrefs, usePrefs } from './prefs'
-import { Seal } from './Seal'
+import { MarkSign, Seal } from './Seal'
 import { current, facing, getPage, leaveFilm, modal, nearest, onPage, openPiece, oursHere, openStation, playFilm, setPage, stationHere, visitRoom } from './session'
 import { IconFilm, IconMouse, IconPanel, IconPassport, IconPeople, IconTodo, IconVR } from './stoneIcons'
 import { enterHeadset } from '../xr/Headset'
@@ -22,7 +25,7 @@ export const usePage = () => useSyncExternalStore(onPage, getPage, getPage)
 export const coarse = () => matchMedia('(pointer: coarse)').matches
 
 function RoomName() {
-  const id = useStone((s) => s.zone), hall = useStone((s) => s.hall), { room, t } = useT(), z = room(id), line = hall ? t(`hall.${hall}` as Key) : z.line, ref = useRef<HTMLDivElement>(null); useNameBox(ref)
+  const at = useStone((s) => s.zone), hall = useStone((s) => s.hall), { aloft } = usePage(), { room, t } = useT(), id = aloft ?? at, z = aloft ? { name: t('aloft.title'), line: t(`aloft.${aloft}`) } : room(at), line = hall && !aloft ? t(`hall.${hall}` as Key) : z.line, ref = useRef<HTMLDivElement>(null); useNameBox(ref)
   return <div ref={ref} className="ui-hud__title st-where" role="status"><p className="st-where__name" key={id}>{z.name}</p><p className="st-where__line" key={line}>{line}</p></div>
 }
 
@@ -100,7 +103,7 @@ export function Prompt() {
   const ref = useRef<HTMLButtonElement>(null); useClearOfJump(ref, !!show)
   if (ours && !s) return <div role="status" className="st-prompt"><p className="ui-prompt ui-panel is-visible st-ours"><span className="ui-prompt__title">{t(ours)}</span></p></div>
   return (
-    <div role="status" className="st-prompt">{show && <button ref={ref} type="button" className="ui-prompt ui-panel is-visible" aria-keyshortcuts="E Enter" onClick={show.go}>
+    <div role="status" className="st-prompt">{show && <button ref={ref} type="button" className="ui-prompt ui-panel is-visible" data-tap={(touch && show.act === press) || undefined} aria-keyshortcuts="E Enter" onClick={show.go}>
       <span className="ui-prompt__mark" aria-hidden="true">{show.icon}</span><span className="ui-prompt__title" lang={show.lang}>{show.title}</span>
       {(show.act || !touch) && <><span className="ui-prompt__sep" aria-hidden="true">·</span><span className="ui-prompt__action">{show.act ? <>{show.act}{!touch && <kbd className="ui-kbd">E</kbd>}</> : <Keys text={t('prompt.press')} />}</span></>}
     </button>}</div>
@@ -152,9 +155,19 @@ export function Stick() {
 }
 
 export function RoomSeals() {
-  const zone = useStone((s) => s.zone), on = useStone((s) => s.phase === 'walk' || s.phase === 'inspect')
+  const { aloft } = usePage(), zone = useStone((s) => s.zone), on = useStone((s) => s.phase === 'walk' || s.phase === 'inspect') && !aloft // seen from the air is not having been there
   useEffect(() => { if (!on) return; const k = setTimeout(() => stamp(zone), 4000); return () => clearTimeout(k) }, [zone, on])
   return null
+}
+/** Founders' marks: a word when one is close, and how many there are once one is found. */
+export function MarkFinds() {
+  const [got, setGot] = useState<{ n: number; id: string } | null>(null), [close, setClose] = useState(false), { t } = useT(), walking = useStone((s) => s.phase === 'walk')
+  useEffect(() => { const m = current()?.marks; if (m) m.found = foundMarks(); return onMarks(() => { const w = current()?.marks; if (w && !foundMarks().length) w.found = [] }) }, [walking])
+  useEffect(() => onMoment((m) => { if (m.k === 'mark' && findMark(m.id)) setGot({ n: foundMarks().length, id: m.id }) }), [])
+  useEffect(() => { if (!got) return; const k = setTimeout(() => setGot(null), 5200); return () => clearTimeout(k) }, [got])
+  useEffect(() => { if (!walking) return; const k = setInterval(() => setClose((current()?.marks.near ?? Infinity) < 9), 400); return () => { clearInterval(k); setClose(false) } }, [walking])
+  const mark = got && MARKS.find((m) => m.id === got.id)
+  return <div className="st-markline" role="status">{mark ? <p key={mark.id}><MarkSign lines={mark.lines} /><span>{got.n === MARKS.length ? t('mark.all') : t('mark.found', { n: got.n, all: MARKS.length })}</span></p> : close && walking ? <p className="st-markline__near">{t('mark.near')}</p> : null}</div>
 }
 export function NewSeal() {
   const [ids, setIds] = useState<string[]>([]), { t, room, station } = useT(), id = ids[0]

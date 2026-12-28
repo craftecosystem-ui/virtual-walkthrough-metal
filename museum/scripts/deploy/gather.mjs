@@ -28,6 +28,8 @@ const table = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 export const list = () => table(path.join(HERE, 'sources.json'))
 /** The works that may be served out of an archive for drawing: each was drawn by the engine, somebody looked at the picture, and its files are told by their sums (scripts/look/prove.mjs writes the lines). */
 export const provenList = () => table(path.join(HERE, 'proven.json'))
+/** What was modelled for this museum and stands on places of the plan as works do: the packing takes its files the same way. */
+export const things = () => table(path.join(META, 'world/things.json'))
 
 /** What makers laid beside the archives later, by kind: scripts/rooms/<kind>/<room>-<bake>.json. */
 const LATER = { stands: 'places of its works', beams: 'list of its lamps', skins: 'tone of its skins' }
@@ -184,7 +186,7 @@ export async function works(to) {
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'works-')), last = new Map()
   try {
     for (const [k, a] of l.works.entries()) { const at = path.join(hold, String(k)); await fetched(a, at); for (const f of kept(a, fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')))) last.set(called(path.basename(f), l.names), path.join(at, f)) }
-    const pieces = table(path.join(META, 'world/collection.json')), proven = provenList(), no = unproven(proven, pieces, table(path.join(HERE, '../pieces/refused.json'))); if (no.length) throw new Error(no.join('\n'))
+    const pieces = [...table(path.join(META, 'world/collection.json')), ...things()], proven = provenList(), no = unproven(proven, pieces, table(path.join(HERE, '../pieces/refused.json'))); if (no.length) throw new Error(no.join('\n'))
     const parts = partsOf(proven); for (const p of proven) for (const k of ['.far.glb', '.glb', '.full.glb', '.rest.glb']) last.delete(p.id + k)
     for (const [k, a] of [...new Map(parts.map((p) => [p.zip, p])).values()].entries()) { const at = path.join(hold, `proven-${k}`); await fetched(a, at); const there = Object.fromEntries(fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')).map((f) => [path.basename(f), path.join(at, f)])); for (const p of parts.filter((q) => q.zip === a.zip)) { for (const [n, file] of drawn(p, there)) last.set(n, file) } }
     const dims = table(path.join(META, 'content/dims.json'))

@@ -7,7 +7,6 @@ import { clean, FieldError, LISTING_ID, normalizeEnquiry } from '../../metal/mar
 import { buyRefusal, normalizeListing, pieceRefusal, problems, saysIvory } from '../../metal/market/rules'
 import { seedListings } from '../../metal/market/seed'
 import { modelOf, wareOf } from '../../metal/market/wares'
-import { inEnglish, type MarketKey, type Vars } from '../../metal/market/words'
 import { ENQUIRY_STATES, labelOf, LIMITS, minorDigits, PURPOSES, TALL, wishText, type Enquiry, type EnquiryState, type Listing, type PublicListing, type Purpose } from '../../metal/market/types'
 import { SITE } from '../../site'
 import { type Actor, audit } from '../audit'
@@ -23,13 +22,12 @@ import { settingIn } from '../../metal/sutradhar/lines'
 import { bazaarAsks, bazaarOpen, offerFor } from '../../metal/sutradhar/pages'
 import type { Row as SetRow } from '../../metal/sutradhar/reach'
 import { pageValues } from '../sutradhar'
+import { tell } from '../tell'
 import { createRateLimiter, decodeParam, fail, HttpError, inList, isRecord } from '../util'
 
 interface Row { id: string; draft: unknown; live: unknown; archived: number; sort: number; updated_at: string; updated_by: string | null; published_at: string | null }
 
 const asField = <T>(fn: () => T): T => { try { return fn() } catch (e) { if (e instanceof FieldError) throw new HttpError(400, e.message, { field: e.field, ...(e.key ? { key: e.key, vars: e.vars } : {}) }); throw e } }
-/** Refused with a sentence the panel can say in the visitor's language. */
-const tell = (status: number, key: MarketKey, { vars, ...o }: { field?: string; gone?: string[]; vars?: Vars } = {}): never => { throw new HttpError(status, inEnglish(key, vars), { ...o, key, ...(vars ? { vars } : {}) }) }
 const stampAfter = (prev?: string | null) => new Date(Math.max(Date.now(), prev ? Date.parse(prev) + 1 : 0)).toISOString()
 
 const seeded = new WeakMap<Db, Map<string, Promise<void>>>()

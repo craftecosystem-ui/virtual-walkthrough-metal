@@ -15,7 +15,7 @@ html[dir='rtl'] .st [lang|='en'], [dir='rtl'].st-tongue [lang|='en'] { direction
 html[dir='rtl'] .st :is(.st-plain[lang|='en'], .st-plain [lang|='en']) { text-align: left; } html:is(:lang(ur), :lang(ks)) .st .st-plain .ui-info__text { line-height: 1.4; }
 /* the dot before a work in the list of the map stands where the lines begin */
 html[dir='rtl'] .st .mm-list button[lang|='en'] { direction: rtl; unicode-bidi: plaintext; text-align: right; }
-html[dir='rtl'] :is(input[type='email'], input[type='password'], input[type='url'], input[type='tel']) { direction: ltr; text-align: right; }
+:is(html[dir='rtl'], [dir='rtl'].st-tongue) :is(input[type='email'], input[type='password'], input[type='url'], input[type='tel']) { direction: ltr; text-align: right; }
 
 /* turns round */
 html[dir='rtl'] .ui-switch.is-on .ui-switch__knob, html[dir='rtl'] .st-switch input:checked + span::after { transform: translateX(-16px); }

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { api, ApiError, type Comment } from '../../museum/api/client'
-import { bcp47, useT, type Key } from '../i18n'
+import { figured, useT, type Key } from '../i18n'
 import { setting } from '../sutradhar/lines'
 import { signOut, useDesk } from './desk'
 import { Drawer } from './Drawer'
@@ -34,7 +34,7 @@ export function Thread({ work }: { work?: string }) {
       </form> : <p><button type="button" className="st-btn" onClick={() => setPage({ sheet: 'account' })}>{t('book.signin')}</button></p>}
       <p role="status" className="st-book__said">{said && t(said)}</p>
       {list === null ? <p className="st-hint">{t('book.loading')}</p> : list.length === 0 ? <p className="st-hint">{t('book.empty')}</p>
-        : <ol>{list.map((c) => <li key={c.id}><p>{c.body}</p><small>{c.displayName || t('live.visitor')}, <time dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleDateString(bcp47(lang), { day: 'numeric', month: 'long', year: 'numeric' })}</time></small></li>)}</ol>}
+        : <ol>{list.map((c) => <li key={c.id}><p>{c.body}</p><small>{c.displayName || t('live.visitor')}, <time dateTime={c.createdAt}>{new Date(c.createdAt).toLocaleDateString(figured(lang), { day: 'numeric', month: 'long', year: 'numeric' })}</time></small></li>)}</ol>}
     </div>
   )
 }

@@ -2,7 +2,7 @@
 /** Strike: a plain iron hook, from the fire to the wall. */
 import { useCallback, useEffect, useState } from 'react'
 import { best, score } from '../kit'
-import { Table, useScene, useWords, type GameProps } from '../ui'
+import { Steady, Table, useScene, useWords, type GameProps } from '../ui'
 import type { GameKey } from '../words'
 import { Bar, type Outline } from './bar'
 import { holds, judge, marks, model, STEPS, type Step } from './rules'
@@ -27,16 +27,19 @@ export default function Strike({ onDone }: GameProps) {
     return true
   }, [scene])
   const n = v ? STEPS.indexOf(v.step) : 0, fire = v?.place === 'fire', anvil = v?.place === 'anvil', forging = !!v && n < 4, fact = FACTS[v ? (fire ? 'fire' : v.step) : 'fire'], hold = (on: boolean) => scene?.blow(on)
+  // what asks the visitor to do something else stands over the tools, in the place of the heat, whose colour stays beside it; that place is always as high as the longest
+  const can = fire ? ['burning'] as const : v?.step === 'punch' ? ['cold', 'over', 'done'] as const : ['cold', 'thin'] as const, told = can.find((k) => k === v?.said)
   return (
     <Table host={host} scene={scene} keys={keys} trouble={trouble} again={again} how={!v || fire ? g('strike.how.fire') : g(`strike.how.${v.step}`)}
       foot={v && !v.done && <button type="button" className={`st-btn${v.enough ? ' st-btn--lit' : ''}`} disabled={!v.enough || v.busy} onClick={() => scene?.next()}>{g('strike.next')}</button>}
       bench={v && <>
         <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: n + 1, all: STEPS.length })}</p><h4>{g(`strike.${v.step}`)}</h4>{forging && <div className="gm-meter" role="progressbar" aria-label={g(`strike.${v.step}`)} aria-valuenow={Math.round(v.far * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${v.far})` }} /></div>}</div>
-        {forging && <div role="status" className="gk-say"><p className="gk-heat" data-glow={v.glow}><i aria-hidden="true" />{g(`strike.${v.glow}`)}</p><p className="gm-soft">{v.said ? g(`strike.said.${v.said}`) : v.enough ? g('strike.enough') : ''}</p></div>}
+        {forging && <div role="status" className="gk-say gk-told"><p className="gk-heat" data-glow={v.glow}><i aria-hidden="true" /><Steady all={[...(['black', 'dull', 'red', 'orange', 'yellow', 'white'] as const).map((k) => g(`strike.${k}`)), ...can.map((k) => g(`strike.said.${k}`))]}>{told ? g(`strike.said.${told}`) : g(`strike.${v.glow}`)}</Steady></p></div>}
         {forging && <div className="gm-row gk-do">
           {fire ? <><button type="button" className="st-btn gk-blow" aria-pressed={v.blowing} disabled={v.busy} onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); hold(true) }} onPointerUp={() => hold(false)} onPointerCancel={() => hold(false)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(true) } }} onKeyUp={() => hold(false)} onClick={(e) => { if (e.detail === 0) { hold(true); setTimeout(() => hold(false), 1600) } }}>{g('strike.blow')}</button><button type="button" className={`st-btn${v.ready ? ' st-btn--lit' : ''}`} disabled={v.busy} onClick={() => scene?.carry()}>{g('strike.out')}</button></>
             : anvil && <><button type="button" className="st-btn st-btn--lit" disabled={v.busy} onClick={() => scene?.strike()}>{g('strike.hit')}</button>{v.step === 'draw' && <button type="button" className="st-btn" disabled={v.busy} aria-pressed={v.turned} onClick={() => scene?.turn()}>{g('strike.turn')}</button>}{v.step === 'punch' && <button type="button" className={`st-btn${v.over ? ' st-btn--lit' : ''}`} disabled={v.busy || !v.over} onClick={() => scene?.turn()}>{g('strike.over')}</button>}<button type="button" className="st-btn" disabled={v.busy} onClick={() => scene?.carry()}>{g('strike.back')}</button></>}
         </div>}
+        {forging && <p role="status" className="gm-soft"><Steady all={[g('strike.said.good'), g('strike.said.stiff'), g('strike.enough')]}>{v.said && !told ? g(`strike.said.${v.said}`) : v.enough ? g('strike.enough') : ''}</Steady></p>}
         <Shape now={v.shape} label={g('strike.shape')} />
         {forging && <label className="gk-ease"><input type="checkbox" checked={ease} onChange={(e) => setEase(e.target.checked)} /><span>{g('strike.ease')}</span></label>}
         <p className="gm-fact">{g(fact[0])} <a href={fact[1][1]} target="_blank" rel="noreferrer">{g('game.source')}: <span lang="en">{fact[1][0]}</span></a></p>

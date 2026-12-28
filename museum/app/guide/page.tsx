@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
-import { bcp47, dirOf, isLang, langsOffered, load } from '../../src/metal/i18n/core'
-import '../../src/metal/i18n/fonts.css'
+import { bcp47, dirOf, langsOffered } from '../../src/metal/i18n/core'
+import { alternates, spoken, titled, type Search } from '../../src/metal/i18n/page'
 import { roomsFor, stationsFor } from '../../src/metal/sutradhar/pages'
-import { pageValues } from '../../src/server/sutradhar'
 import { bookIn } from '../../src/metal/i18n/labels'
 import { creditParts, licenceUrl, onView, sourceLink } from '../../src/metal/ui/content'
 import { LabelText } from '../../src/metal/ui/LabelText'
@@ -11,20 +10,20 @@ import { placesOf } from '../../src/metal/world/twins'
 import { standing } from '../built'
 import { counted } from '../number'
 import { publishedContent } from '../content'
-import { SITE } from '../../src/site'
 import { Foot, Head } from '../Frame'
 import { PrintButton } from './PrintButton'
 
-export const metadata: Metadata = { title: 'The museum as a page', description: `Every room and every work of ${SITE.name}, to read, search or print. No 3D needed.`, alternates: { languages: { en: '/guide', hi: '/guide?lang=hi', bn: '/guide?lang=bn' } } }
+type Props = { searchParams: Search }
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> { const { w, rows } = await spoken(searchParams); return { title: titled(w, w.t('guide.title')), description: w.t('guide.lead'), alternates: alternates('/guide', rows) } }
 export const dynamic = 'force-dynamic'
 
-export default async function GuidePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { lang: q } = await searchParams, lang = isLang(q) ? q : 'en', rows = await pageValues(), w = await load(lang, rows), { t } = w, to = lang === 'en' ? '' : `?lang=${lang}`
+export default async function GuidePage({ searchParams }: Props) {
+  const s = await spoken(searchParams), { w, lang, rows } = s, { t } = w, to = lang === 'en' ? '' : `?lang=${lang}`
   const { pieces: all, texts } = await publishedContent(), pieces = standing(onView(all)), book = await bookIn(lang), rooms = roomsFor(rows)
   return (
-    <div className="pg">
-      <Head w={w} />
-      <main id="main" className="pg-doc st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
+    <div className="pg st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
+      <Head s={s} />
+      <main id="main" className="pg-doc">
         <header><h1>{t('guide.title')}</h1><p className="pg-lead">{(lang === 'en' && texts?.intro) || t('guide.lead')} {t('guide.count', { works: counted(pieces).works, rooms: rooms.length })}</p>
           <p className="pg-row pg-noprint"><PrintButton label={t('guide.print')} />{langsOffered(rows).filter((l) => l.id !== lang).map((l) => <a key={l.id} href={l.id === 'en' ? '/guide' : `/guide?lang=${l.id}`} lang={l.id} hrefLang={l.id} className="st-native">{l.native}</a>)}</p>
           {w.draft && <p className="pg-small">{t('guide.labels')}</p>}
@@ -48,7 +47,7 @@ export default async function GuidePage({ searchParams }: { searchParams: Promis
         })}
         <section aria-labelledby="h-how"><h2 id="h-how">{t('guide.how')}</h2><p>{t('guide.how.text')}</p></section>
       </main>
-      <Foot w={w} />
+      <Foot s={s} />
     </div>
   )
 }

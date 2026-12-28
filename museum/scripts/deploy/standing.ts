@@ -11,6 +11,7 @@ import { openRooms, worksIn } from '../../app/landing/rooms'
 import { NAMES } from '../../src/metal/world/base'
 import { bareStands } from '../../src/metal/world/bare'
 import { PIECES } from '../../src/metal/world/collection'
+import { THINGS } from '../../src/metal/world/things'
 import { FIRST, FLOORS, LAYOUT, PLAN, SLOTS } from '../../src/metal/world/plan'
 import { coveredBy, fileless, openHeights, phantoms, uncovered, type Packed } from './gaps'
 
@@ -29,7 +30,7 @@ const shut = [...coveredBy(rooms)].filter((id) => PLAN.rooms.some((r) => r.id ==
 const files = (JSON.parse(fs.readFileSync(process.argv[3] ?? 'scripts/deploy/works.json', 'utf8')) as { files: Record<string, string> }).files, bare = new Set(Object.values(rooms).flatMap((r) => bareStands(r.stands, r.covers ?? [])))
 const named = worksIn(PIECES.filter((p) => known.has(p.slot) && !bare.has(p.slot)), openRooms(rooms, new Set(Object.keys(NAMES)))), there = PIECES.filter((p) => files[`${p.model.replace(/^\/pieces\//, '')}.glb`]), has = new Set(there.map((p) => p.id)), inPage = new Set(named.map((p) => p.id))
 const over = named.filter((p) => !has.has(p.id)), under = there.filter((p) => !inPage.has(p.id))
-const ghosts = phantoms(rooms, PIECES), unmade = fileless(PIECES, files); console.log(`${ghosts.length} works named by a room and not entered, ${unmade.length} entered and without a file`)
+const entered = [...PIECES, ...THINGS], ghosts = phantoms(rooms, entered), unmade = fileless(entered, files); console.log(`${ghosts.length} works named by a room and not entered, ${unmade.length} entered and without a file`)
 for (const g of ghosts) console.log(`::error::${g.work} on ${g.slot}: the packed ${g.room} names it, but the collection does not have it there, so its shadow would lie under nothing`); for (const p of unmade) console.log(`::error::${p.id} on ${p.slot}: it is entered and has no file`)
 const sum = counted(named)
 console.log(`the home page names ${sum.works} works and ${sum.nature} natural pieces, ${named.length} on show; ${there.length} have a file; hidden: ${PIECES.filter((p) => !inPage.has(p.id)).map((p) => `${p.id} (${p.slot})`).join(', ') || 'none'}`)

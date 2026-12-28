@@ -1,6 +1,6 @@
 import type { Piece } from '../world/collection'
 import { SLOT_BY_ID } from '../world/plan'
-import { bcp47, ENGLISH, tongue, type Lang, type Tongue } from '../i18n/core'
+import { figured, ENGLISH, tongue, type Lang, type Tongue } from '../i18n/core'
 import { inOpenRooms, inOrder } from '../sutradhar/shown'
 
 const EN = tongue('en', ENGLISH)
@@ -16,7 +16,7 @@ export function creditParts(p: Pick<Piece, 'credit' | 'license'>): [before: stri
   return [`${p.credit.replace(/\.$/, '')}, `, p.license, '.']
 }
 export const creditLine = (p: Pick<Piece, 'credit' | 'license'>) => creditParts(p).join('')
-export const metres = (m: number, l: Lang = 'en') => (m < 1 ? Math.round(m * 100) : m).toLocaleString(bcp47(l), { style: 'unit', unit: m < 1 ? 'centimeter' : 'meter', maximumFractionDigits: 2 })
+export const metres = (m: number, l: Lang = 'en') => (m < 1 ? Math.round(m * 100) : m).toLocaleString(figured(l), { style: 'unit', unit: m < 1 ? 'centimeter' : 'meter', maximumFractionDigits: 2 })
 export function scaleNote(p: Piece, w: Tongue = EN): string {
   if (!p.real) return w.t('work.size.unknown', { shown: metres(p.height, w.lang) })
   const k = p.height / p.real

@@ -30,10 +30,10 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:37 |  |  |
 | hold-bridge | `hold-bridge-bbae72c-forks.zip` | `4e5344b6905b` | 2026-12-28 04:05 |  |  |
 | hold-east | `hold-east-4a9dd8d.zip` | `cf3c7661c343` | 2026-12-28 02:13 |  |  |
-| hold-engine | `hold-engine-2a8a625-2.zip` | `2dd0abf36e36` | 2026-12-28 06:40 |  |  |
-| hold-hand | `hold-hand-5cbf358-1.zip` | `d2e036618dfc` | 2026-12-28 06:27 |  |  |
+| hold-engine | `hold-engine-2a8a625-7.zip` | `141f006d1304` | 2026-12-28 10:13 |  |  |
+| hold-hand | `hold-hand-5cbf358-7.zip` | `9fbb4deb8cb8` | 2026-12-28 12:13 |  |  |
 | hold-out | `hold-out-ec9c7fb-check-open.zip` | `391490285049` | 2026-12-28 02:05 |  |  |
-| hold-quiet | `hold-quiet-af1c0b7-2.zip` | `1e5a37ddce95` | 2026-12-28 06:41 |  |  |
+| hold-quiet | `hold-quiet-af1c0b7-11.zip` | `613d29dc5e99` | 2026-12-28 12:40 |  |  |
 | hold-steam | `hold-steam-24cdd7c-7.zip` | `8265a7cf4f26` | 2026-12-28 09:18 |  |  |
 | hold-water | `hold-water-1815847-4.zip` | `3183c6125768` | 2026-12-28 09:15 |  |  |
 | hold-west | `hold-west-fd9d50a.zip` | `ed1c1c5d94d2` | 2026-12-28 02:45 |  |  |
@@ -49,7 +49,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | market-up-west | `market-up-west-ec5a07d.zip` | `fc9da6f1684b` | 2026-12-27 17:17 |  |  |
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:53 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:53 |  |  |
-| outside | `outside-2-rims.zip` | `601804962558` | 2026-12-27 23:54 |  |  |
+| outside | `outside-2-round3.zip` | `6fca92265c2c` | 2026-12-28 05:37 |  |  |
 | round | `round-d16d741-lathe.zip` | `dca1ebc92525` | 2026-12-28 07:44 | 12 |  |
 | shaft-body | `shaft-body-458734c-5.zip` | `0a03d51a6dfe` | 2026-12-28 03:14 |  |  |
 | shaft-field | `shaft-field-458734c-5.zip` | `f20dd0bf6cdf` | 2026-12-28 03:42 |  |  |
