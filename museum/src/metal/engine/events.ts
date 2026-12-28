@@ -26,6 +26,8 @@ export type Moment =
   | { k: 'wake'; loud: number }
   /** At the door of a room that is closed at present. */
   | { k: 'shut'; zone: ZoneId }
+  /** No way leads on foot to the place that was pointed at; `nearer`: one goes as near as one can. */
+  | { k: 'noway'; nearer: boolean }
 const subs = new Set<(m: Moment) => void>()
 export const onMoment = (f: (m: Moment) => void) => { subs.add(f); return () => { subs.delete(f) } }
 export const tell = (m: Moment) => { for (const f of subs) f(m) }

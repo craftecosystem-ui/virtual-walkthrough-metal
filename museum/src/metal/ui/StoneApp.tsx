@@ -121,7 +121,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     return () => { gone = true; shut?.() }
   }, [company, prefs.company, here, tier, round])
   const headset = useHeadset()
-  useEffect(() => onMoment((m) => { if (m.k === 'shut') toast(tr().t('room.closed', { room: tr().room(m.zone).name })) }), [])
+  useEffect(() => onMoment((m) => { if (m.k === 'noway') toast(tr().t(m.nearer ? 'way.nearest' : 'way.none'), 4200); if (m.k === 'shut') toast(tr().t('room.closed', { room: tr().room(m.zone).name })) }), [])
   useEffect(() => { set({ still: prefs.still, sense: prefs.sense, buzz: prefs.buzz }) }, [prefs.still, prefs.sense, prefs.buzz])
   useEffect(() => {
     if (forced) return
