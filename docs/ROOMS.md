@@ -20,7 +20,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | copper | `copper-6ee3cbb-pots.zip` | `7cb6bd6a6527` | 2026-12-28 04:25 | 14 |  |
 | crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:21 |  |  |
 | crown | `crown-460a50e-warm2.zip` | `8289a1d8c6e7` | 2026-12-27 16:04 | 12 |  |
-| field | `field-83907fb-doors.zip` | `88fe78ff6ddf` | 2026-12-27 22:07 | 50 |  |
+| field | `field-83907fb-beds.zip` | `6995c7bdade7` | 2026-12-28 05:59 | 50 |  |
 | field-up-east | `field-up-east-b41f90d.zip` | `bfeaaf954348` | 2026-12-27 18:42 |  |  |
 | field-up-west | `field-up-west-b41f90d.zip` | `4294c9f6897c` | 2026-12-27 18:42 |  |  |
 | fire | `fire-caa2140-bowls2.zip` | `bef30853b3bc` | 2026-12-28 04:11 | 9 |  |
