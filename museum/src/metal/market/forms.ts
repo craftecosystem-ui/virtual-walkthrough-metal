@@ -63,7 +63,7 @@ export function skin(kind: How, seed = 11 + kind.length, n = 512): THREE.DataTex
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = V((at(x - 1, y) - at(x + 1, y)) * k, (at(x, y - 1) - at(x, y + 1)) * k, 1).normalize(), i = (y * n + x) * 4; d[i] = (v.x * 0.5 + 0.5) * 255; d[i + 1] = (v.y * 0.5 + 0.5) * 255; d[i + 2] = (v.z * 0.5 + 0.5) * 255; d[i + 3] = 255 }
   const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t
 }
-const COLOUR = { brass: [0xd8a94c, 0.24], copper: [0xc9774f, 0.27], bronze: [0xc29a5e, 0.22], iron: [0x4b4a4b, 0.52], dark: [0x5e4326, 0.5] } as const
+const COLOUR = { brass: [0xd8a94c, 0.24], copper: [0xc9774f, 0.27], bronze: [0xc29a5e, 0.22], iron: [0x4b4a4b, 0.52], tin: [0xc9c7c0, 0.3], dark: [0x5e4326, 0.5] } as const
 function metal(c: keyof typeof COLOUR, how: How, deep = 0.35): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({ userData: { how, deep }, color: COLOUR[c][0], roughness: COLOUR[c][1], metalness: 1, normalMap: skin(how), normalScale: new THREE.Vector2(deep, deep), side: THREE.DoubleSide })
 }
@@ -76,7 +76,7 @@ const FORMS: Record<Ware, () => THREE.Object3D[]> = {
   },
   // the great pot for water, sunk and joined at the shoulder, with two rings to carry it by
   pot: () => {
-    const m = metal('copper', 'beaten', 0.5), s = metal('copper', 'turned', 0.12), b = metal('brass', 'turned', 0.12), out: THREE.Object3D[] = [turned([[0, 0.003], [0.07, 0.003], [0.098, 0.014], [0.128, 0.05], [0.146, 0.1], [0.148, 0.128], [0.148, 0.128], [0.1492, 0.1305], [0.148, 0.133], [0.148, 0.133], [0.14, 0.168], [0.112, 0.204], [0.078, 0.224], [0.066, 0.231]], m, { scale: 0.17 }), turned([[0.066, 0.231], [0.0655, 0.243], [0.07, 0.259], [0.083, 0.271], [0.0925, 0.274], [0.0945, 0.2765], [0.0925, 0.2788], [0.082, 0.2765], [0.068, 0.263], [0.0632, 0.244], [0.0645, 0.23], [0.11, 0.2], [0.137, 0.166], [0.144, 0.12], [0.12, 0.05], [0, 0.01]], s)]
+    const m = metal('copper', 'beaten', 0.5), s = metal('copper', 'turned', 0.12), b = metal('brass', 'turned', 0.12), out: THREE.Object3D[] = [turned([[0, 0.003], [0.07, 0.003], [0.098, 0.014], [0.128, 0.05], [0.146, 0.1], [0.148, 0.128], [0.148, 0.128], [0.1492, 0.1305], [0.148, 0.133], [0.148, 0.133], [0.1474, 0.143], [0.1392, 0.17], [0.112, 0.204], [0.078, 0.224], [0.066, 0.231]], m, { scale: 0.17 }), turned([[0.066, 0.231], [0.0655, 0.243], [0.07, 0.259], [0.083, 0.271], [0.0925, 0.274], [0.0945, 0.2765], [0.0925, 0.2788], [0.082, 0.2765], [0.068, 0.263], [0.0632, 0.244], [0.0645, 0.23], [0.11, 0.2], [0.137, 0.166], [0.144, 0.12], [0.12, 0.05], [0, 0.01]], s)]
     out.push(ring(b, 0.0675, 0.0024, 0.2335))
     for (const k of [-1, 1]) { const h = rod([V(k * 0.121, 0.203, -0.028), V(k * 0.142, 0.217, -0.024), V(k * 0.157, 0.219, 0), V(k * 0.142, 0.217, 0.024), V(k * 0.121, 0.203, 0.028)], 0.0044, b); out.push(h); for (const z of [-0.028, 0.028]) { const q = bead(b, 0.0085, k * 0.1155, 0.2015, z, 0.55); q.rotation.z = -k * 0.75; out.push(q) } }
     return out
@@ -96,9 +96,10 @@ const FORMS: Record<Ware, () => THREE.Object3D[]> = {
     for (const [i, a] of [-2.45, -1.57, -0.69].entries()) { const g = new THREE.Group(), R = i === 1 ? 0.041 : 0.038; g.add(turned([[0, 0.001], [R * 0.45, 0.001], [R * 0.45, 0.001], [R * 0.5, 0], [R * 0.54, 0.0025], [R * 0.75, 0.007], [R * 0.95, 0.018], [R * 1.02, 0.032], [R * 1.04, 0.0365], [R * 1.02, 0.0378], [R * 0.985, 0.036], [R * 0.9, 0.018], [R * 0.66, 0.0082], [0, 0.0058]], s), ring(s, R * 1.0, 0.0006, 0.0285)); g.position.set(Math.cos(a) * 0.082, 0.0034, Math.sin(a) * 0.082); out.push(g) }
     const all = new THREE.Group(); all.add(...out); all.rotation.x = 0.42; return [all]
   },
+  // tinned inside
   tumbler: () => {
-    const m = metal('copper', 'beaten', 0.55), s = metal('copper', 'turned', 0.12)
-    return [turned([[0, 0.002], [0.024, 0.002], [0.024, 0.002], [0.0265, 0], [0.028, 0.002], [0.0285, 0.006], [0.0295, 0.03], [0.0325, 0.07], [0.0355, 0.098]], m, { scale: 0.1 }), turned([[0.0355, 0.098], [0.0365, 0.1], [0.0362, 0.1022], [0.0368, 0.104], [0.0385, 0.111], [0.0398, 0.1155], [0.0392, 0.117], [0.0378, 0.1155], [0.034, 0.096], [0.031, 0.07], [0.0275, 0.03], [0.0262, 0.008], [0, 0.006]], s), ring(s, 0.0364, 0.0013, 0.0995), ring(s, 0.0371, 0.0011, 0.1045)]
+    const m = metal('copper', 'beaten', 0.55), s = metal('copper', 'turned', 0.12), t = metal('tin', 'turned', 0.1)
+    return [turned([[0, 0.002], [0.024, 0.002], [0.024, 0.002], [0.0265, 0], [0.028, 0.002], [0.0285, 0.006], [0.0295, 0.03], [0.0325, 0.07], [0.0355, 0.098]], m, { scale: 0.1 }), turned([[0.0355, 0.098], [0.0365, 0.1], [0.0362, 0.1022], [0.0368, 0.104], [0.0385, 0.111], [0.0398, 0.1155], [0.0392, 0.117], [0.0378, 0.1155]], s), turned([[0.0378, 0.1155], [0.034, 0.096], [0.031, 0.07], [0.0275, 0.03], [0.0262, 0.008], [0, 0.006]], t), ring(s, 0.0364, 0.0013, 0.0995), ring(s, 0.0371, 0.0011, 0.1045)]
   },
   mortar: () => {
     const m = metal('bronze', 'turned', 0.2), out: THREE.Object3D[] = [turned([[0, 0.003], [0.036, 0.003], [0.036, 0.003], [0.046, 0], [0.051, 0.004], [0.05, 0.011], [0.041, 0.018], [0.037, 0.026], [0.037, 0.026], [0.04, 0.0275], [0.04, 0.0305], [0.038, 0.032], [0.038, 0.032], [0.045, 0.05], [0.0495, 0.075], [0.053, 0.094], [0.059, 0.1], [0.0635, 0.103], [0.0635, 0.107], [0.058, 0.109], [0.051, 0.106], [0.0445, 0.09], [0.039, 0.06], [0.026, 0.037], [0, 0.031]], m)]

@@ -4,6 +4,7 @@ import type { Ware } from '../market/wares'
 import * as P from '../world/plan'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
+import { lanterns } from './lantern'
 import { tableMaterial } from './metal'
 
 /** What scripts/market/table.ts wrote: where each ware lies, two drawings of the whole table, and what the wares take from the light on the cloth. */
@@ -16,11 +17,14 @@ const SLOT = { id: 'bazaar-table', room: 'stair-west', zone: 'bazaar', x: BOARD.
 /** What falls on the board, in the units of the stored light, as the bake has it there (outside-2: 0.118, 0.084, 0.069 on the board, 0.060, 0.041, 0.034 on its front): the lantern under the canopy; the rest is the sky. From the front comes the great lamp of the bell, as strong as its 1700 W are at 17.9 m. `LANTERN.power`: its share at the middle of the board, and half as much again, so that the cloth is not darker than the wood beside it. */
 const LANTERN = { at: [-62.6, 18.155, BOARD.z], power: 1.35 } as const, FRONT = { from: [0.945, 0.328, 0], light: [0.42, 0.25, 0.11] } as const
 
+/** Half numbers as they lie in the file. three.js's own class for them takes plain numbers and would read the bits as such: the skins then lie a thousand times too fine, and no mark of the hammer is seen. */
+const halves = (a: Uint16Array) => new THREE.Float16BufferAttribute(Array.from(a, THREE.DataUtils.fromHalfFloat), 2)
+
 export function read(b: ArrayBuffer): { head: Head; near: THREE.BufferGeometry; far: THREE.BufferGeometry; shade: Uint8Array<ArrayBuffer> } {
   const long = new DataView(b).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, long))) as Head; let at = 4 + long
   const take = <T,>(K: { new (b: ArrayBuffer, at: number, n: number): T; BYTES_PER_ELEMENT: number }, n: number) => { const v = new K(b, at, n); at += Math.ceil((n * K.BYTES_PER_ELEMENT) / 4) * 4; return v }
   const drawing = ({ points: n, triangles }: Head['near']) => {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(take(Float32Array, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(take(Int8Array, n * 4), 4, true)); g.setAttribute('uv', new THREE.Float16BufferAttribute(take(Uint16Array, n * 2), 2)); g.setAttribute('color', new THREE.BufferAttribute(take(Uint8Array, n * 4), 4, true)); g.setAttribute('make', new THREE.BufferAttribute(take(Uint8Array, n * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(take(Uint16Array, triangles * 3), 1)); return g
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(take(Float32Array, n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(take(Int8Array, n * 4), 4, true)); g.setAttribute('uv', halves(take(Uint16Array, n * 2))); g.setAttribute('color', new THREE.BufferAttribute(take(Uint8Array, n * 4), 4, true)); g.setAttribute('make', new THREE.BufferAttribute(take(Uint8Array, n * 4), 4, true)); g.setIndex(new THREE.BufferAttribute(take(Uint16Array, triangles * 3), 1)); return g
   }
   const near = drawing(head.near), far = drawing(head.far); return { head, near, far, shade: take(Uint8Array, head.shade.w * head.shade.h) as Uint8Array<ArrayBuffer> }
 }
@@ -39,6 +43,7 @@ async function pictures(): Promise<THREE.DataArrayTexture> {
 export class Stall {
   private state: 'away' | 'coming' | 'here' | 'lost' = 'away'
   private parts: { near: THREE.Mesh; far: THREE.Mesh } | null = null
+  private glass: ReturnType<typeof lanterns> | null = null
   private boxes: { ware: Ware; box: THREE.Box3 }[] = []
   private dead = false
   constructor(private e: Engine) {}
@@ -46,7 +51,7 @@ export class Stall {
   show(sees: readonly P.ZoneId[]) {
     const c = this.e.camera.position, d = Math.hypot(c.x - BOARD.x, c.y - BOARD.y, c.z - BOARD.z), on = sees.includes('bazaar') && d < SIGHT && this.e.house.ready(SLOT)
     if (on && this.state === 'away') void this.bring()
-    const p = this.parts; if (!p) return; const near = d < NEAR + (p.near.visible ? 0.5 : 0); p.near.visible = on && near; p.far.visible = on && !near
+    const p = this.parts; if (!p) return; const near = d < NEAR + (p.near.visible ? 0.5 : 0); p.near.visible = on && near; p.far.visible = on && !near; this.glass?.show(c, on)
   }
   private async bring() {
     this.state = 'coming'
@@ -57,8 +62,8 @@ export class Stall {
       const map = new THREE.DataTexture(shade, head.shade.w, head.shade.h, THREE.RedFormat); map.unpackAlignment = 1; map.minFilter = map.magFilter = THREE.LinearFilter; map.needsUpdate = true
       const m = tableMaterial(u, nrm, map, new THREE.Vector4(BOARD.z + CLOTH.half, BOARD.x - 0.012, 1 / (2 * CLOTH.half), 1 / (head.shade.h * head.shade.cell)))
       const parts = { near: new THREE.Mesh(near, m), far: new THREE.Mesh(far, m) }; for (const [k, o] of Object.entries(parts)) { o.name = `stall ${k}`; o.matrixAutoUpdate = false }
-      const all = new THREE.Group(); all.name = 'stall'; all.add(...Object.values(parts)); await this.e.gl.compileAsync(all, this.e.camera, this.e.scene).catch(() => {}); this.parts = parts; if (this.dead) { this.dispose(); return }
-      this.boxes = head.boxes.map((q) => ({ ware: q.ware, box: new THREE.Box3(new THREE.Vector3(...q.min), new THREE.Vector3(...q.max)).expandByScalar(0.012) })); for (const o of Object.values(parts)) o.visible = false; this.e.scene.add(all); this.state = 'here'
+      const all = new THREE.Group(); all.name = 'stall'; all.add(...Object.values(parts)); this.glass = lanterns(u); all.add(this.glass.mesh); await this.e.gl.compileAsync(all, this.e.camera, this.e.scene).catch(() => {}); this.parts = parts; if (this.dead) { this.dispose(); return }
+      this.boxes = head.boxes.map((q) => ({ ware: q.ware, box: new THREE.Box3(new THREE.Vector3(...q.min), new THREE.Vector3(...q.max)).expandByScalar(0.012) })); for (const o of [...Object.values(parts), this.glass.mesh]) o.visible = false; this.e.scene.add(all); this.state = 'here'
     } catch (x) { this.state = 'lost'; if (!this.dead) console.warn('[metal] the table of the bazaar is not here', x) }
   }
   /** The ware on the line of sight, and how far away it is. The smaller of two that both lie on it is meant: it stands before the larger one. */
@@ -69,6 +74,6 @@ export class Stall {
   }
   dispose() {
     this.dead = true; const p = this.parts; if (!p) return; this.parts = null; for (const o of Object.values(p)) { o.geometry.dispose(); o.removeFromParent() }
-    const m = p.near.material as THREE.RawShaderMaterial; (m.uniforms.uNrm.value as THREE.Texture).dispose(); (m.uniforms.uMap.value as THREE.Texture).dispose(); m.dispose()
+    const m = p.near.material as THREE.RawShaderMaterial; (m.uniforms.uNrm.value as THREE.Texture).dispose(); (m.uniforms.uMap.value as THREE.Texture).dispose(); m.dispose(); const l = this.glass?.mesh; if (l) { this.glass = null; l.geometry.dispose(); (l.material as THREE.Material).dispose(); l.removeFromParent() }
   }
 }
