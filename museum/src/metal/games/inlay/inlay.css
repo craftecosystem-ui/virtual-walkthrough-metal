@@ -4,3 +4,5 @@
 .gi-deep { display: grid; gap: 5px; } .gi-deep .gm-meter { position: relative; overflow: visible; } .gi-deep .gm-meter b { position: absolute; inset-block: -4px; inset-inline-start: var(--holds); width: 2px; background: var(--text); }
 .gi-warn { color: var(--lamp); font-weight: 500; } .gi-say { min-height: 2.7em; }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 520.02px) { .gi-say { min-height: 1.35em; } .gi-say:empty { display: none; } }
+/* on an upright phone the bench is full in these steps and stands still anyway: there the empty line gives its room to the choice of the pace */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 520.02px) { .gm-bench__in:has(.gi-pace) .gi-say [aria-hidden] { display: none; } .gm-bench__in:has(.gi-pace) .gi-say:has(.gm-steady > :first-child:empty) { display: none; } }

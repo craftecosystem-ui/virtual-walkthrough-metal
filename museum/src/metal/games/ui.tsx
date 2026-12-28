@@ -1,6 +1,6 @@
 'use client'
 /** The frame a game is drawn in: the picture, the bench of tools beside it, a line on how to play, and a pause. After the games of the stone museum. */
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { still, type Stage } from './kit'
 import { keyIn, PRESS, type Keys } from './keys'
 import { useT, type Lang } from '../i18n'
@@ -35,9 +35,22 @@ export function useKeys(keys: Keys | undefined, off = false) {
   }, [off])
 }
 
-export function Table({ host, scene, how, keys, bench, children, trouble, again, foot, untimed }: { host: RefObject<HTMLDivElement | null>; scene: { stage: Stage } | null; how: ReactNode; keys?: Keys; bench: ReactNode; children?: ReactNode; trouble?: boolean; again?: () => void; /** always visible at the foot of the bench */ foot?: ReactNode; /** what waits while the game rests, in the game's own words */ untimed?: ReactNode }) {
+/** A click counts only for the button the finger went down on. When a button is let go and the words above it change, the bench moves, and the browser gives the click to whatever button has slid under the finger. Keys and reading aids, which press without a finger, are not touched. */
+function useFinger() {
+  const last = useRef<{ on: Element | null; up: number } | null>(null), over = (e: { target: EventTarget }) => (e.target as Element).closest('button')
+  return {
+    onPointerDownCapture: (e: PointerEvent) => { last.current = { on: over(e), up: -Infinity } },
+    onPointerUpCapture: (e: PointerEvent) => { if (last.current) last.current.up = e.timeStamp },
+    onClickCapture: (e: MouseEvent) => { const l = last.current, b = over(e); last.current = null; if (l && b && e.detail > 0 && b !== l.on && e.timeStamp - l.up < 600) { e.preventDefault(); e.stopPropagation() } },
+  }
+}
+
+/** Words that change while a finger works keep the room of the longest that can stand there, so that the buttons under them stay where they are. */
+export const Steady = ({ children, all }: { children: ReactNode; all: ReactNode[] }) => <span className="gm-steady"><span>{children}</span>{all.map((x, i) => <span key={i} aria-hidden="true">{x}</span>)}</span>
+
+export function Table({ host, scene, how, hows, keys, bench, children, trouble, again, foot, untimed }: { host: RefObject<HTMLDivElement | null>; scene: { stage: Stage } | null; how: ReactNode; /** all that can stand there in this step, when it changes under the finger */ hows?: ReactNode[]; keys?: Keys; bench: ReactNode; children?: ReactNode; trouble?: boolean; again?: () => void; /** always visible at the foot of the bench */ foot?: ReactNode; /** what waits while the game rests, in the game's own words */ untimed?: ReactNode }) {
   const { w, g } = useWords(), side = useRef<HTMLElement>(null), [rest, setRest] = useState(false), go = useRef<HTMLButtonElement>(null)
-  useKeys(keys, rest)
+  const finger = useFinger(); useKeys(keys, rest)
   useEffect(() => { scene?.stage.pause(rest); if (rest) go.current?.focus() }, [scene, rest])
   useEffect(() => { // the bench covers part of the picture
     const el = side.current; if (!el || !scene) return
@@ -45,12 +58,12 @@ export function Table({ host, scene, how, keys, bench, children, trouble, again,
     const ro = new ResizeObserver(f); ro.observe(el); f(); return () => ro.disconnect()
   }, [scene])
   return (
-    <div className="gm" lang={g.lang} data-still={still() || undefined}>
+    <div className="gm" lang={g.lang} data-still={still() || undefined} {...finger}>
       <div className="gm-stage" ref={host} />
       {children}
       {!scene && !trouble && <div className="gm-ready" lang={w.lang} role="progressbar" aria-label={w.t('station.loading')}><p>{w.t('station.loading')}</p><i /></div>}
       <aside className="gm-bench" ref={side} aria-label={g('game.tools')}>
-        <div className="gm-bench__in"><p className="gm-how">{how}</p>{bench}</div>
+        <div className="gm-bench__in"><p className="gm-how">{hows ? <Steady all={hows}>{how}</Steady> : how}</p>{bench}</div>
         <div className="gm-foot">{foot}<button type="button" className="st-btn" lang={w.lang} onClick={() => setRest(true)}>{w.t('shared.pause')}</button></div>
       </aside>
       {rest && <div className="gm-rest" role="group" aria-label={g('game.paused')}><div><h3>{g('game.resting')}</h3><p>{how}</p><p>{untimed ?? g('game.untimed')}</p><button ref={go} type="button" className="st-go" onClick={() => { setRest(false); scene?.stage.canvas.focus({ preventScroll: true }) }}>{g('game.on')}</button></div></div>}
