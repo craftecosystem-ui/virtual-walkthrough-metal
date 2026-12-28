@@ -67,7 +67,8 @@ const dark = (p, png) => p.evaluate(async (b) => { const i = new Image(); i.src 
 /** One browser for all, for a new one builds every shader again; and the rooms are walked through in one page, as a visitor would, where that shows the same. After a mistake both are new. */
 let b = null, walk = null, walked = ''
 const fresh = async () => { await b?.close().catch(() => {}); b = walk = null }
-for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
+const all = [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]; if (only) all.sort((x, y) => only.indexOf(x.name) - only.indexOf(y.name)) // asked for by name: in the order of asking
+for (const s of all) {
   if (!asked(s)) continue
   if (s.hour === 'night' && !/const OPEN\b[^=]*= \[[^\]]*'night'/.test(fs.readFileSync('src/metal/sky/sun.ts', 'utf8'))) { console.log(`left out: ${s.name}, the night is not open yet`); continue }
   const { rooms } = JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')), away = (s.built ?? []).filter((k) => !rooms[k] || rooms[k].waits)
