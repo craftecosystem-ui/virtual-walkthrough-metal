@@ -16,6 +16,6 @@
 @media (pointer: coarse) { .gw-holes button, .gw-do .st-btn { min-height: 44px; } }
 /* The bench stands on the right in every script: the card lies under the leaf in both directions of writing */
 @media (min-width: 761px) { [dir='rtl'] .gw-end { inset-inline: auto; left: calc((100% - min(330px, 38vw)) / 2); right: auto; transform: translateX(-50%); } }
-/* On a low screen the hint and the title give way and stand under the row of holes, so that nothing lies over a button; in Malayalam, whose tools take three rows, from 760 px of height down */
-@media (max-width: 760px) and (max-height: 700px) { .gm-bench__in:has(.gw-holes) { gap: 5px; padding-top: 6px; } .gm-bench__in:has(.gw-holes) > :is(.gm-how, .gk-step) { order: 5; } }
-@media (max-width: 760px) and (max-height: 760px) { .gm:lang(ml) .gm-bench__in:has(.gw-holes) { gap: 5px; padding-top: 6px; } .gm:lang(ml) .gm-bench__in:has(.gw-holes) > :is(.gm-how, .gk-step) { order: 5; } }
+/* On a low screen the hint gives way and stands under the row of holes, the step stays over the tools, so that nothing lies over a button; in Malayalam, whose tools take three rows, from 760 px of height down */
+@media (max-width: 760px) and (max-height: 700px) { .gm-bench__in:has(.gw-holes) { gap: 5px; padding-top: 6px; } .gm-bench__in:has(.gw-holes) > .gm-how { order: 5; } }
+@media (max-width: 760px) and (max-height: 760px) { .gm:lang(ml) .gm-bench__in:has(.gw-holes) { gap: 5px; padding-top: 6px; } .gm:lang(ml) .gm-bench__in:has(.gw-holes) > .gm-how { order: 5; } }
