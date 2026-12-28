@@ -2,7 +2,7 @@
   "what": "The only place where a new bake of a room or a new archive of works is entered. Rooms: release metal-baked, <room>-<bake>.zip and <room>-<bake>-skins.zip. Works: a later archive lies over an earlier one, file by file, in the order of this list. The digests are those of the archives (sha256).",
   "rooms": {
     "bidri": { "bake": "abd9947", "form": "lists", "expose": 0, "zip": "01973901ae201eb7a37106b6d07ed416d32b6e919fdd2c3e2610d75fb9a9a5d0", "skins": "57cd077b73c3b0a2e781e67016800e245a250ce791f53ef8346f19960637429f" },
-    "body": { "bake": "70b60ac", "form": "backs", "expose": 0, "zip": "036b13642b42aecbd3bbea1a62509cf0cfc04d726c66035ce0c82d3a33551501", "skinsOf": "body-18a7c43", "skins": "4d99ad1f4e18d83e3a569e29ac2b7a4b64f42200a4b701223016d5d9f0c8f8cb" },
+    "body": { "bake": "70b60ac", "form": "wash", "expose": 0, "zip": "a18f189871afd38c5fd6ec84df4a2eb08d8ce1ad47cc75867536c1ce5c74b407", "skinsOf": "body-18a7c43", "skins": "4d99ad1f4e18d83e3a569e29ac2b7a4b64f42200a4b701223016d5d9f0c8f8cb" },
     "brass": { "bake": "aa2724c", "form": "group2", "expose": 0, "zip": "63486078b50bd38ab35d0f146207e4502309cd4d38ad20bc1047fa110d1b3c46", "skins": "1cf3e288dc155275fc9b4be84221cc98465091ced0039cab512ded64842064a4" },
     "bronze": { "bake": "017c8ee", "places": true, "form": "group4", "expose": 0, "zip": "2a6ebb829e66686ba5a0f662b3e96b20b955ed07d1ecb2fdacb55414beda20c7", "skins": "541d723223d3afb78246e1271556412a51e5b41f3d474a5cd2c381dc15326a20" },
     "copper": { "bake": "6ee3cbb", "form": "pots", "expose": 0, "zip": "7cb6bd6a65273de0dd33ebd716deb5a17d60348e1b616e4565ae79723fa3d9fe", "skins": "12fb3a32235dbff76d6df18d5b7f9654b52e149deb577f82e02f8b593997d156" },
