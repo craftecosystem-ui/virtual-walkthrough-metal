@@ -65,6 +65,17 @@
   margin: 1.5mm 0 2mm;
   font: 500 15pt/1.1 'Cormorant Garamond', Georgia, serif;
 }
+.qr-page:not(:lang(en)),
+.qr-page:not(:lang(en)) :is(.qr-tool, .guide-btn) {
+  font-family: var(--read);
+}
+.qr-page:not(:lang(en)) .qr-label__title {
+  font-family: var(--cut);
+  line-height: 1.4;
+}
+.qr-page:not(:lang(en)) .qr-label__kicker {
+  letter-spacing: 0;
+}
 .qr-page--large .qr-label__title {
   font-size: 26pt;
 }

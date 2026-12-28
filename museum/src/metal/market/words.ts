@@ -1,5 +1,5 @@
 /** The bazaar's words outside a component, and prices, sizes and wishes in the visitor's language. English first; a language that lacks a line shows the English one. */
-import { fill, numberIn, type Lang, type Vars } from '../i18n/core'
+import { fill, numberIn, type Key, type Lang, type Vars } from '../i18n/core'
 import { market } from './said/en'
 import { languageOf } from '../i18n/languages'
 import { minorDigits, type Price, type PublicListing, type Wish } from './types'
@@ -14,8 +14,11 @@ export const ENGLISH = sayIn('en', null)
 export const inEnglish = (key: MarketKey, vars?: Vars) => ENGLISH(key, vars)
 export const isMarketKey = (k: unknown): k is MarketKey => typeof k === 'string' && Object.hasOwn(market, k)
 
+/** The words of the museum that the bazaar's parts use beside their own. A test keeps this list whole. */
+export const LENT: readonly Key[] = ['work.stone', 'lamp.turnLeft', 'lamp.turnRight', 'guide.see', 'account.email']
+
 /** The title of a drawn ware in the visitor's language; a title the studio wrote itself stays as it is. */
-const titleIn = (g: Say, title: string) => { const w = WARE_IDS.find((x) => market[`ware.${x}`] === title); return w ? g(`ware.${w}`) : title }
+export const titleIn = (g: Say, title: string) => { const w = WARE_IDS.find((x) => market[`ware.${x}`] === title); return w ? g(`ware.${w}`) : title }
 /** What went wrong: a sentence of ours by its key, or the words as they came. */
 export interface Told { message: string; key?: string; vars?: Vars }
 export const toldIn = (g: Say, { message, key, vars }: Told): string => (isMarketKey(key) ? g(key, vars && typeof vars.title === 'string' ? { ...vars, title: titleIn(g, vars.title) } : vars) : message)

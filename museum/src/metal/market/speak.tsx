@@ -1,12 +1,20 @@
 'use client'
-/** Which language the bazaar speaks: English on its own pages, the visitor's inside the museum. */
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { useT, type Lang } from '../i18n'
+/** Which language the bazaar speaks: that of the address on its own pages, the visitor's inside the museum. */
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useT, type Lang, type Tongue } from '../i18n'
+import { ENGLISH as MUSEUM, tongue } from '../i18n/core'
 import { SAID } from './said'
 import { ENGLISH, sayIn, type MarketKey, type Say } from './words'
 
 const Ctx = createContext<Say>(ENGLISH)
-export const useWords = () => ({ w: useT(), g: useContext(Ctx) })
+const Lent = createContext<Tongue | null>(null)
+export const useWords = () => { const w = useT(); return { w: useContext(Lent) ?? w, g: useContext(Ctx) } }
+export interface Speech { lang: Lang; own: Partial<Record<MarketKey, string>> | null; /** of the museum's words the few that the parts use */ lent: Record<string, string> }
+/** The words come with the page, so that it is in the right language from the first letter. */
+export function Spoken({ lang, own, lent, children }: Speech & { children: ReactNode }) {
+  const w = useMemo(() => tongue(lang, { ...MUSEUM, text: { ...MUSEUM.text, ...lent } }), [lang, lent]), g = useMemo(() => sayIn(lang, own), [lang, own])
+  return <Lent value={w}><Ctx value={g}>{children}</Ctx></Lent>
+}
 /** Nothing is shown until the words are there, so that no English flashes by; without them it speaks English. */
 export function Speaks({ wait, children }: { wait: ReactNode; children: ReactNode }) {
   const { lang } = useT(), [own, setOwn] = useState<{ lang: Lang; say: Say } | null>(null)
