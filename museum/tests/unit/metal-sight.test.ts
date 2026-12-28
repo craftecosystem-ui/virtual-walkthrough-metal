@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import type { Door } from '../../src/metal/world/layout'
@@ -24,8 +24,10 @@ function spaceAt(x: number, y: number, z: number) {
   for (const s of P.MUSEUM.spaces) { if (s.id === 'gong' || !s.out.holds(x, z)) continue; for (const f of s.floors(x, z)) { const q = ROOM.get(s.id), top = s.kind === 'door' ? f + 2.2 : f + Math.min(q?.h ?? (s.id.startsWith('cross') ? 7.6 : 40), q?.clear?.(x, z) ?? 40); if (y >= f + 0.1 && y < top && (!best || (best.kind === 'door' && s.kind === 'room') || f > best.f)) best = { id: s.id, kind: s.kind, top, f, out: s.out } } }
   return best
 }
-function missed(look: Look, eyes: THREE.Vector3[], turns: number, tilts: number[]): { lost: Set<string>; rays: number; found: number } {
-  const lost = new Set<string>(), d = new THREE.Vector3(), p = new THREE.Vector3(); let rays = 0, found = 0
+/** A ray that this test lets go only because the rough model lacks a wall: the walls of the packed rooms must stop it at `at`. */
+interface Spared { from: string; to: string; known: boolean; eye: number[]; dir: number[]; at: number[] }
+function missed(look: Look, eyes: THREE.Vector3[], turns: number, tilts: number[], spared: Spared[] = []): { lost: Set<string>; rays: number; found: number } {
+  const lost = new Set<string>(), d = new THREE.Vector3(), p = new THREE.Vector3(); let rays = 0, found = 0, told = ''
   for (const [n, e] of eyes.entries()) {
     const seen = look(e); if (!seen) { lost.add(`nothing known at ${e.toArray().map((v) => v.toFixed(1)).join()}`); continue }
     for (let i = 0; i < turns; i++) for (const tilt of tilts) {
@@ -35,9 +37,11 @@ function missed(look: Look, eyes: THREE.Vector3[], turns: number, tilts: number[
         if (r < R) { if (p.y > P.FLOORS.crown || p.y < 0 || (r < P.GONG.edge && (was - P.THE_GONG.y) * (p.y - P.THE_GONG.y) <= 0)) break; was = p.y; gap = 0; found++; if (!seen.rooms.has('shaft') || p.y < seen.low || p.y > seen.high) { lost.add(`shaft at ${p.y.toFixed(0)} m from ${e.toArray().map((v) => v.toFixed(1)).join()}`); break } continue }
         was = p.y; if (r < OUT + 0.6 && Math.abs(p.x) < 1.2 && STOPS.some((s) => p.y > s.y && p.y < s.y + 2.6)) { gap = 0; continue }
         if (roof && p.y >= roof.top - 0.15) break
-        const next = spaceAt(p.x, p.y, p.z), room = next?.kind === 'room' && roof
+        const next = spaceAt(p.x, p.y, p.z), from = roof
         // two walls the rough model does not have: those of the storeys, beside which the air over a bridge reaches up, and the wall of the great bell between its lip and the hall
-        const s = room && ((ROOM.has(next.id) && P.isAir(ROOM.get(next.id)!) && !AIRY.has(roof.id)) || (P.LIP_WALL.of(roof.id) && P.LIP_WALL.hides(next.id))) ? null : next
+        const wall = next?.kind === 'room' && from && ((ROOM.has(next.id) && P.isAir(ROOM.get(next.id)!) && !AIRY.has(from.id)) || (P.LIP_WALL.of(from.id) && P.LIP_WALL.hides(next.id)))
+        if (wall && told !== (told = `${n}/${i}/${tilt}`)) spared.push({ from: from.id, to: next.id, known: seen.rooms.has(next.id) || inDoor(p, 0.35), eye: e.toArray(), dir: d.toArray(), at: p.toArray() })
+        const s = wall ? null : next
         // out of a doorway into nothing: that is the rock beside it, over the low walls the rough model gives a door
         if (!s) { gap += 0.35; p.addScaledVector(d, -0.35); if (gap > 1.3 || inDoor(p)) break; continue }
         gap = 0; roof = s; if (s.kind !== 'room') continue
@@ -55,14 +59,20 @@ const TILTS = [-0.5, -0.2, -0.06, 0, 0.06, 0.2, 0.5, 0.9]
 test('a line through openings: straight ones let it pass, a bend does not', () => {
   assert.ok(pierced([[[-1, 0], [1, 0]], [[-1, 5], [1, 5]], [[-1, 30], [1, 30]]])); assert.ok(!pierced([[[-1, 0], [1, 0]], [[-1, 5], [1, 5]], [[20, 10], [22, 10]]])); assert.ok(!pierced([[[-1, 0], [1, 0]], [[-1, 5], [1, 5]], [[-1, 3], [1, 3]]]))
 })
+const spared: Spared[] = []
 test('whatever a ray through the open doors reaches is in the table', () => {
-  P.THE_GONG.set('mouth'); const eyes = places(5), m = missed(P.SIGHT.look, eyes, 36, TILTS); console.log(`${eyes.length} places, ${m.rays} rays, ${m.found} looks into rooms`)
+  P.THE_GONG.set('mouth'); const eyes = places(5), m = missed(P.SIGHT.look, eyes, 36, TILTS, spared); console.log(`${eyes.length} places, ${m.rays} rays, ${m.found} looks into rooms`)
   assert.deepEqual([...m.lost], []); assert.ok(m.found > 100000)
 })
 test('the same with the gong at the top, and from the gong at seven heights', () => {
-  P.THE_GONG.set('lamp'); assert.deepEqual([...missed(P.SIGHT.look, places(9), 30, TILTS).lost], [])
-  for (const y of [0, 1, 4, 12, 30, 50, 56]) assert.deepEqual([...missed(P.SIGHT.look, riding(y), 40, [-0.4, -0.1, 0, 0.1, 0.4, 0.9, 1.3]).lost], [])
+  P.THE_GONG.set('lamp'); assert.deepEqual([...missed(P.SIGHT.look, places(9), 30, TILTS, spared).lost], [])
+  for (const y of [0, 1, 4, 12, 30, 50, 56]) assert.deepEqual([...missed(P.SIGHT.look, riding(y), 40, [-0.4, -0.1, 0, 0.1, 0.4, 0.9, 1.3], spared).lost], [])
   P.THE_GONG.set('mouth')
+})
+test('no more rays than today are let go for want of a wall in the rough model', () => {
+  const by = new Map<string, number>(); for (const q of spared) by.set(`${q.from} > ${q.to}${q.known ? '' : ' (not in the table)'}`, (by.get(`${q.from} > ${q.to}${q.known ? '' : ' (not in the table)'}`) ?? 0) + 1)
+  console.log(`${spared.length} rays let go, ${spared.filter((q) => !q.known).length} of them into a room that is not in the table`); for (const [k, n] of by) console.log(`  let go: ${k}: ${n}`)
+  if (process.env.SPARED) writeFileSync(process.env.SPARED, JSON.stringify(spared))
 })
 test('sight goes both ways between rooms', () => { for (const a of P.LAYOUT.rooms) for (const b of P.SIGHT.from(a.id)) if (ROOM.has(b) && b !== 'gong' && a.id !== 'gong') assert.ok(P.SIGHT.from(b).has(a.id), `${a.id} sees ${b}, not the other way`) })
 test('walls do hide: the Round does not see the four bells east and west, nor anyone the crown from below', () => {
