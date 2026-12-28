@@ -5,6 +5,7 @@ import '../../src/metal/i18n/fonts.css'
 import { TYPEFACES } from '../../src/metal/i18n/typefaces'
 import { pageValues } from '../../src/server/sutradhar'
 import { MADE_HERE, SOUND_CREDITS } from '../../src/metal/sound/credits'
+import { HOURS_OPEN } from '../../src/metal/sky/sun'
 import { creditParts, licenceUrl, onView, sourceLink } from '../../src/metal/ui/content'
 import { Say } from '../../src/metal/ui/LabelText'
 import { publishedContent } from '../content'
@@ -35,7 +36,7 @@ export default async function CreditsPage({ searchParams }: { searchParams: Prom
           <p>{t('credits.sounds.things')}</p>
           <p>{t('credits.sounds.made', { names: MADE_HERE.map((k) => t(k)).join(', ') })}</p></section>
         <section aria-labelledby="c-tools"><h2 id="c-tools">{t('credits.software')}</h2>
-          <ul className="pg-credits" lang="en">{TOOLS.map(([title, by, url, licence]) => <li key={title}><a href={url}>{title}</a><span>{by}</span><span>{licence}</span></li>)}<li><a href="https://github.com/datameet/maps/tree/master/Country">Outline of India</a><span>OpenStreetMap contributors, through DataMeet. Simplified.</span><span><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a></span></li></ul></section>
+          <ul className="pg-credits" lang="en">{TOOLS.map(([title, by, url, licence]) => <li key={title}><a href={url}>{title}</a><span>{by}</span><span>{licence}</span></li>)}<li><a href="https://github.com/datameet/maps/tree/master/Country">Outline of India</a><span>OpenStreetMap contributors, through DataMeet. Simplified.</span><span><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a></span></li>{HOURS_OPEN && <li><a href="https://svs.gsfc.nasa.gov/4720">CGI Moon Kit, the face of the moon</a><span>NASA's Scientific Visualization Studio. Made smaller.</span><span>Free of rights</span></li>}</ul></section>
       </main>
       <Foot w={w} />
     </div>

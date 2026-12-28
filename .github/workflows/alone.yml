@@ -95,7 +95,7 @@ jobs:
         env:
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: ${{ matrix.only != 'forms' }}
-        run: node scripts/look/alone.mjs "${ADDRESS:-http://localhost:3000/gallery?lang=en&noanalytics&nolive&quality=low&autostart&noarrival&hour=day&room=copper}" "$RUNNER_TEMP/out" "$ONLY" "$HIDE"
+        run: node scripts/look/alone.mjs "${ADDRESS:-http://localhost:3000/gallery?lang=en&noanalytics&nolive&quality=low&autostart&noarrival&hour=gold&room=copper}" "$RUNNER_TEMP/out" "$ONLY" "$HIDE"
         env:
           ADDRESS: ${{ matrix.address }}
           ONLY: ${{ matrix.only }}

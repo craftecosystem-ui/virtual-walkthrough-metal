@@ -45,5 +45,5 @@
   "crown": { "polished": { "skins": ["floor", "trayband"], "y": 64.82, "named": true } },
   "body": { "polished": { "skins": ["b-floor"], "y": 40.4 } },
   "lamp": { "polished": { "skins": ["l-floor"], "y": 56, "high": 9, "lamps": true } },
-  "bidri": { "polished": { "skins": ["floor"], "y": 0, "open": [35.292, -14.618, 11.4] }, "outer": { "accepted": true, "of": "satin", "wears": "satin", "tone": [0.55, 0.9, 1.6], "walls": { "of": ["dome0", "dome1", "dome2", "dome3", "cap"], "wears": "satin" }, "f0": 0.008 } }
+  "bidri": { "polished": { "skins": ["floor"], "y": 0, "open": [35.292, -14.618, 11.4] }, "outer": { "accepted": true, "of": "satin", "wears": "satin", "tone": [0.55, 0.9, 1.6], "walls": { "of": ["dome0", "dome1", "dome2", "dome3", "cap"], "wears": "satin" }, "f0": 0.04 } }
 }

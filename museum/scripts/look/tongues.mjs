@@ -26,7 +26,7 @@ try {
   for (const l of LANGS) await page(l, PHONE, `phone-${l}`, true)
   await page('ur', WIDE, 'wide-ur', true)
   for (const [l, view, how] of [['ur', WIDE, 'wide'], ['ur', PHONE, 'phone'], ['sa', PHONE, 'phone'], ['sat', PHONE, 'phone']]) try {
-    await p.setViewport(view); await p.goto(`${base}/gallery?lang=${l}&noanalytics&nolive&quality=low&autostart&noarrival&hour=day&room=copper`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 }); await wait(9000)
+    await p.setViewport(view); await p.goto(`${base}/gallery?lang=${l}&noanalytics&nolive&quality=low&autostart&noarrival&hour=gold&room=copper`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 }); await wait(9000)
     const shot = async (n) => { said(`in-${how}-${l}-${n}`, await p.evaluate(over)); await p.screenshot({ path: path.join(out, `in-${how}-${l}-${n}.jpg`), type: 'jpeg', quality: 80 }) }; await shot('walk')
     for (const [n, k, shift] of [['map', 'KeyM', true], ['works', 'KeyL', false], ['help', 'KeyH', false]]) { if (shift) await p.keyboard.down('Shift'); await p.keyboard.press(k); if (shift) await p.keyboard.up('Shift'); await wait(2500); if (!(await p.$('[role="dialog"], dialog[open]'))) { wrong++; console.log(`WRONG in-${how}-${l}: no ${n} opens`) } await shot(n); await p.keyboard.press('Escape'); await wait(800) }
   } catch (e) { wrong++; console.log(`WRONG in-${how}-${l}: ${String(e.message ?? e).slice(0, 300)}`) }

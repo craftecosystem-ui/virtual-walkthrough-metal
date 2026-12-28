@@ -34,8 +34,8 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | hold-hand | `hold-hand-5cbf358-1.zip` | `d2e036618dfc` | 2026-12-28 06:27 |  |  |
 | hold-out | `hold-out-ec9c7fb-check-open.zip` | `391490285049` | 2026-12-28 02:05 |  |  |
 | hold-quiet | `hold-quiet-af1c0b7-2.zip` | `1e5a37ddce95` | 2026-12-28 06:41 |  |  |
-| hold-steam | `hold-steam-24cdd7c-4.zip` | `0ed945ad1339` | 2026-12-28 06:39 |  |  |
-| hold-water | `hold-water-1815847-1.zip` | `ee48467f0a96` | 2026-12-28 06:27 |  |  |
+| hold-steam | `hold-steam-24cdd7c-7.zip` | `8265a7cf4f26` | 2026-12-28 09:18 |  |  |
+| hold-water | `hold-water-1815847-4.zip` | `3183c6125768` | 2026-12-28 09:15 |  |  |
 | hold-west | `hold-west-fd9d50a.zip` | `ed1c1c5d94d2` | 2026-12-28 02:45 |  |  |
 | house | `house-6e36c45-halls2.zip` | `38d99d8dd512` | 2026-12-28 04:04 | 48 |  |
 | house-up-east | `house-up-east-7861554.zip` | `d1a4a0e85564` | 2026-12-27 23:25 |  |  |

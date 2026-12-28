@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import * as THREE from 'three'
 import { wideOf } from '../../src/metal/engine/panes'
 import { below, mirrors, OPENED, POLISH, SHARE } from '../../src/metal/engine/polish'
-import { THE_GONG, zoneOf } from '../../src/metal/world/plan'
+import { FLOORS, GONG, POST, THE_GONG, zoneOf } from '../../src/metal/world/plan'
 
 const GONG_R = 7.6
 
@@ -58,4 +58,9 @@ test('the floor of the gong mirrors its table and pillar, and not the wall behin
   /* as `core` in metal.ts reckons it */ const core = (p: number[], r: number[], R: number, low: number, top: number) => { const a = r[0] ** 2 + r[2] ** 2, b = p[0] * r[0] + p[2] * r[2], c = p[0] ** 2 + p[2] ** 2 - R * R, d = b * b - a * c; if (c < 0.02 || b >= 0 || d <= 0 || a < 1e-6) return 1e4; const t = (-b - Math.sqrt(d)) / a, y = p[1] + r[1] * t; return y > low && y < top ? Math.max(t, 0.05) : 1e4 }
   const m = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.ok(m.includes('core(p,r,${TABLE.r},-.1,${TABLE.top})') && m.includes('c<.02||b>=0.||d<=0.||a<1e-6'))
   assert.ok(Math.abs(core([0, 0, 6.4], [0, 0.1, -1], 4.4, -0.1, 1.05) - 2) < 1e-9, 'the side of the table'); assert.equal(core([0, 0, 6.4], [0, 1, -1], 4.4, -0.1, 1.05), 1e4, 'over the table'); assert.equal(core([0, 0, 6.4], [0, 0.1, 1], 4.4, -0.1, 1.05), 1e4, 'away from it'); assert.equal(core([0, 1.05, 3], [0, 0.1, -1], 4.4, -0.1, 1.05), 1e4, 'on the table')
+})
+test('the pillar over the plate ends where it really ends: under the open sky of the Crown the plate mirrors none', () => {
+  const m = readFileSync('src/metal/engine/metal.ts', 'utf8'), h = readFileSync('src/metal/engine/house.ts', 'utf8'), over = (y: number) => POST.head - y - GONG.tableHigh
+  assert.ok(m.includes('core(p,r,${TABLE.pillar},${TABLE.top},uPost)') && m.includes('uniform float uPost;')); assert.ok(h.includes('uPost.value = P.POST.head - y'))
+  assert.equal(POST.head, FLOORS.crown); assert.ok(over(THE_GONG.dock!) < 0.05, 'in the Crown'); for (const s of THE_GONG.stops) assert.ok(over(s.y) > 7, `at ${s.id} it stands high over the plate`)
 })
