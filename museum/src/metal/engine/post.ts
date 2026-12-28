@@ -51,6 +51,8 @@ export class Post {
     const b = new Uint8Array(await bytes(FILM_AT)); if (b.length !== 48 ** 3 * 4) throw new Error('film size')
     this.table.image.data = b; this.table.needsUpdate = true
   }
+  /** Bytes of the pictures one looks through: the picture itself with its samples and their depth, and the glow. */
+  get weight() { const { width: w, height: h } = this.scene, k = this.samples > 0 ? this.samples : 0; return w * h * (8 + 4 + k * 12) + this.glow.reduce((n, g) => n + g.width * g.height * 8, 0) }
   size(w: number, h: number) { const r = (x: number) => Math.max(4, Math.round(x)); w = r(w); h = r(h); this.scene.setSize(w, h); this.glow.forEach((m, i) => m.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))) }
   private draw(m: THREE.RawShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.quad.material = m; this.gl.setRenderTarget(to); this.gl.render(this.s, this.cam) }
   run(to: THREE.WebGLRenderTarget | null = null, still: THREE.Texture | null = null) {

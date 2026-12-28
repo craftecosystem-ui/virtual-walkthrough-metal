@@ -5,7 +5,7 @@ export const stepsOf = (f: Files): [level: number, file: string][] => f.steps ??
 interface Level { data: Uint8Array; width: number; height: number }
 interface Made { kind: string; levels: Level[]; took: [number, number] }
 interface Answer extends Partial<Made> { up?: boolean; can?: boolean; n?: number; bad?: string }
-interface Job { n: number; files: string[]; ok: (m: Made) => void; no: (e: Error) => void }
+interface Job { n: number; files: string[]; /** No size wider than this is made. */ most?: number; /** Only to make room: every picture that somebody waits for goes before it. */ later?: boolean; ok: (m: Made) => void; no: (e: Error) => void }
 interface Helper { worker: Worker | null; job: Job | null; up: boolean; bell?: ReturnType<typeof setTimeout> }
 
 const START = '/helpers/skin.js', PATIENCE = 5000
@@ -44,12 +44,12 @@ export class Helpers {
     const j = h.job; h.job = null; h.up = false; clearTimeout(h.bell); h.worker?.terminate(); h.worker = null; j?.no(new Error(why))
     if (this.anew++ < ANEW) this.begin(h, i); else if (this.all.every((x) => !x.worker)) { for (const q of this.line) q.no(new Error(why)); this.line = [] }
   }
-  private next(h: Helper) { if (!h.up || h.job || !h.worker) return; const j = this.line.shift(); if (!j) return; h.job = j; h.bell = setTimeout(() => this.fail(h, this.all.indexOf(h) + 1, `${j.files[0]} took too long`), LONG); h.worker.postMessage({ n: j.n, files: j.files.map((f) => new URL(f, location.href).href) }) }
+  private next(h: Helper) { if (!h.up || h.job || !h.worker) return; const j = this.line.find((q) => !q.later) ?? this.line[0]; if (!j) return; this.line.splice(this.line.indexOf(j), 1); h.job = j; h.bell = setTimeout(() => this.fail(h, this.all.indexOf(h) + 1, `${j.files[0]} took too long`), LONG); h.worker.postMessage({ n: j.n, files: j.files.map((f) => new URL(f, location.href).href), most: j.most }) }
 
-  make(files: string[]) { return new Promise<Made>((ok, no) => { if (this.all.every((h) => !h.worker)) { no(new Error('no helper is left')); return } this.line.push({ n: this.count++, files, ok, no }); for (const h of this.all) this.next(h) }) }
+  make(files: string[], most?: number, later = false) { return new Promise<Made>((ok, no) => { if (this.all.every((h) => !h.worker)) { no(new Error('no helper is left')); return } this.line.push({ n: this.count++, files, most, later, ok, no }); for (const h of this.all) this.next(h) }) }
 
-  async texture(f: Files, level: number) {
-    const m = await this.make(stepsOf(f).filter(([k]) => k >= level).map(([, x]) => x)), colour = m.kind === 'colour'
+  async texture(f: Files, level: number, later = false) {
+    const all = stepsOf(f), own = all.filter(([k]) => k >= level), m = await this.make((own.length ? own : [all[0]]).map(([, x]) => x), Math.max(1, f.w >> level), later), colour = m.kind === 'colour'
     const t = new THREE.CompressedTexture(m.levels as unknown as ImageData[], m.levels[0].width, m.levels[0].height, colour ? THREE.RGBA_BPTC_Format : THREE.RED_GREEN_RGTC2_Format)
     t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true
     return t

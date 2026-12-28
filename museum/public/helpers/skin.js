@@ -150,11 +150,12 @@ if (typeof importScripts === 'function') {
   const grey = (rgba, into) => { for (let i = 0, j = 0; j < into.length; i += 4, j++) into[j] = rgba[i]; return into }
   const layers = (part) => { const all = []; let w = part.w, h = part.h, y = 0; for (;;) { all.push({ w, h, y }); if (part.one || (w === 1 && h === 1)) break; y += h; w = Math.max(1, w >> 1); h = Math.max(1, h >> 1) } return all }
 
-  const make = async (file, map) => {
+  const make = async (file, map, most) => {
     const all = []
     for (const part of map.parts) {
+      const wanted = layers(part).filter((l) => !most || l.w <= most); if (!wanted.length) continue
       const bits = await Promise.all(part.pictures.map(([at, size]) => picture(new Uint8Array(file, at, size))))
-      for (const l of layers(part)) {
+      for (const l of wanted) {
         const wide = Math.ceil(l.w / 4), high = Math.ceil(l.h / 4), out = new Uint8Array(wide * high * 16), words = new Uint32Array(out.buffer)
         for (let y = 0; y < l.h; y += ROWS) {
           const n = Math.min(ROWS, l.h - y), first = strip(bits[0], 0, l.y + y, l.w, n)
@@ -187,7 +188,7 @@ if (typeof importScripts === 'function') {
       let levels = [], kind = ''
       for (const f of files) {
         const long = new DataView(f).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(f, 4, long)))
-        kind = head.kind; levels.push(...await make(f, { kind, parts: head.parts.map((p) => ({ ...p, pictures: p.pictures.map(([a, s]) => [a + 4 + long, s]) })) }))
+        kind = head.kind; levels.push(...await make(f, { kind, parts: head.parts.map((p) => ({ ...p, pictures: p.pictures.map(([a, s]) => [a + 4 + long, s]) })) }, data.most))
       }
       levels = levels.sort((a, b) => b.width * b.height - a.width * a.height)
       postMessage({ n: data.n, kind, levels, took: [t1 - t, performance.now() - t1] }, levels.map((x) => x.data.buffer))

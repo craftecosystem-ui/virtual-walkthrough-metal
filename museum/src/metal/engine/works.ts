@@ -23,6 +23,9 @@ import { footMesh, footOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
 import { get, type Tier } from './state'
+import { fewer, weightOf } from './fewer'
+import { bytesOf } from './keys/warm'
+import { sizeAt, spreadOf } from './sizes'
 import { came, fell } from './without'
 import heavy from '../content/heavy.json'
 import { finest, lossOf, over, stepOf, together, USUAL, type Lod } from './step'
@@ -31,7 +34,8 @@ const V = THREE.Vector3
 export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
-export interface Placed { /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
+interface Fold { maps: { t: THREE.Texture; spread: number }[]; /** Metres behind one point of the screen from which on the shape looks as with its whole pictures. */ fit: number; loose: number }
+export interface Placed { /** The pictures of its far shape. */ fold?: Fold; /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
@@ -46,6 +50,20 @@ const dot = (...v: number[]) => { const t = new THREE.DataTexture(new Uint8Array
 /** Width, height and depth by the real points of a work, as it lies. */
 const realSize = (pose: number[][], points: readonly (readonly number[])[]) => pose.map((m) => { const h = points.map((p) => m[0] * p[0] + m[1] * p[1] + m[2] * p[2]); return Math.max(...h) - Math.min(...h) })
 
+/** Bytes of a shape on the card: its points and its pictures. */
+const picturesOf = (m: THREE.Mesh) => { const u = (m.material as THREE.RawShaderMaterial).uniforms ?? {}; return ['uMap', 'uNrm', 'uMR', 'uHue', 'uForce'].flatMap((k) => (u[k]?.value ? [u[k].value as THREE.Texture] : [])) }
+const weigh = (o: THREE.Object3D) => { const all = new Set<THREE.Texture>(); o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) for (const t of picturesOf(m)) all.add(t) }); return bytesOf(o) + [...all].reduce((n, t) => n + weightOf(t), 0) }
+/** How coarsely each picture of a shape lies on it where it is stretched most. */
+function spreadsOf(o: THREE.Object3D, maps: ReadonlySet<THREE.Texture>): Fold['maps'] {
+  const by = new Map<THREE.Texture, number>(), v = new V()
+  o.traverse((n) => {
+    const m = n as THREE.Mesh, uv = m.isMesh ? m.geometry.getAttribute('uv') : null; if (!uv) return; const all = picturesOf(m).filter((t) => maps.has(t)); if (!all.length) return
+    const p = m.geometry.getAttribute('position'), at = new Float32Array(p.count * 3), on = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).toArray(at, i * 3); on[i * 2] = uv.getX(i); on[i * 2 + 1] = uv.getY(i) }
+    const s = spreadOf(at, on, m.geometry.index?.array ?? null); for (const t of all) by.set(t, Math.max(by.get(t) ?? 0, s))
+  })
+  return [...by].map(([t, spread]) => ({ t, spread }))
+}
+
 export class Works {
   readonly placed = new Map<string, Placed>()
   /** Enlargements of works. They are drawn and loaded as works are, but no list, count or card knows them. */
@@ -57,6 +75,7 @@ export class Works {
   get aims(): Iterable<Placed> { return this.all }
   private loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   private busy = 0
+  private turn_ = 0
   private dead = false
   private leave = new AbortController()
   onMoved: () => void = () => {}
@@ -184,6 +203,7 @@ export class Works {
     for (const q of this.all) {
       if (q.state === 3 || now - q.lost < LOST || !this.near(q, sees)) continue; const d = this.apart(q)
       if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 200) + (q.lost < 0 ? 0 : AGAIN); if (s < bs) { bs = s; best = q; want = 'far' } continue }
+      if (!q.near && !q.full && this.folded(q)) { const s = d * 0.5 + 2; if (s < bs) { bs = s; best = q; want = 'far' } }
       const l = due(q, d); if (l !== 'far') q.used = now; if (l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + 4; if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
     }
     if (best) void this.fetch(best, want)
@@ -199,7 +219,21 @@ export class Works {
   private full(): Placed[] { const l = together([...this.finest(this.placed), ...this.finest(this.large)], (q) => this.apart(q), (q) => (heavy as Record<string, number>)[plainId(q.piece.id)] ?? USUAL, this.first, REACH[this.e.tier].keepFull * USUAL); this.first = l[0] ?? null; return l }
   /** Whether a work is seen without the file it should have. */
   owing() { const now = performance.now(), due = this.due(); return [...this.placed.values()].some((q) => { if (!q.root.visible || now - q.lost <= LOST) return false; const l = due(q); return l !== 'far' && !q[l] && !(l === 'near' && q.full) }) }
-  private tidy(sees: readonly P.ZoneId[]) { this.lighten(sees, this.placed); this.lighten(sees, this.large) }
+  /** All that lies on the card for the works, bytes. */
+  get weight() { let n = 0; for (const q of this.all) for (const o of [q.far, q.near, q.full, q.rest]) if (o) n += (o.userData.weight ??= weigh(o)) as number; return n }
+  /** Metres of a work behind one point of the screen, at its nearest point; with what the visitor walks until a finer size is here. */
+  private behindPoint(q: Placed) { const half = Math.hypot(q.radius, q.tall / 2), H = this.e.post.scene.height || 720; return (Math.max(0.3, this.apart(q) - half - this.e.house.need.lead) * 2 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / H }
+  /** Gives up the sizes of the far pictures of a work that are too fine to be seen from here. They are copied on the card, so nothing changes in the picture. */
+  private foldUp(q: Placed) {
+    const f = q.fold; if (!f || !q.far) return; const px = this.behindPoint(q) / q.root.scale.x, { spare } = this.e.house.need, moved = new Map<WebGLTexture, WebGLTexture>(); let did = false
+    for (const { t, spread } of f.maps) { if (!(spread > 0)) continue; const { width, height } = (t.userData.lies ?? t.image) as { width: number; height: number }, texel = spread / Math.max(width, height), k = fewer(this.e.gl, t, Math.min(sizeAt(px, texel, spare), Math.max(0, Math.floor(Math.log2(Math.min(width, height) / 32)))), moved); if (k) { did = true; f.fit = Math.max(f.fit, texel * 2 ** (k + spare)) } }
+    if (did) q.far.userData.weight = undefined
+  }
+  /** Whether the far shape is seen from so near by now that its pictures have to come again in a larger size. */
+  private folded(q: Placed) { return !!q.fold && q.fold.fit > 0 && this.behindPoint(q) / q.root.scale.x < q.fold.fit }
+  private tidy(sees: readonly P.ZoneId[]) {
+    if (this.e.house.full && this.turn_++ % 30 === 0) { let best: Placed | null = null, far = 0; for (const q of this.all) if (q.fold && q.far && q.state !== 3) { const d = this.behindPoint(q) / q.root.scale.x / Math.max(q.fold.fit, 1e-5); if (d > 3 && d > far) { far = d; best = q } } if (best) this.foldUp(best) }
+ this.lighten(sees, this.placed); this.lighten(sees, this.large) }
   /** Works and enlargements each keep their own nearest in full, so that neither takes the finest step from the other. */
   private lighten(sees: readonly P.ZoneId[], of: Map<string, Placed>) {
     const T = REACH[this.e.tier], now = performance.now(), all = [...of.values()].filter((q) => q.state !== 3 && this.e.held !== q), old = (l: Lod, keep: number) => all.filter((q) => q[l]).sort((a, b) => this.apart(a) - this.apart(b)).slice(keep)
@@ -220,11 +254,13 @@ export class Works {
         if (isGlass(std)) { m.material = workGlass(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), own: ownOf(std), tone: new THREE.Vector4(std.color.r, std.color.g, std.color.b, std.opacity) }); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
         m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish); std.dispose(); bb.expandByObject(m)
       })
+      for (const t of maps) { const i = t.image as { width: number; height: number }; t.userData.lies = { width: i.width, height: i.height } }
+      const fold: Fold | undefined = l === 'far' ? { maps: spreadsOf(scene, maps), fit: 0, loose: 0 } : undefined
       for (const t of maps) (t.source.data as { close?: () => void } | null)?.close?.()
       await within(READ, this.e.gl.compileAsync(scene, this.e.camera, this.e.scene), 'a program').catch(() => {}); if (gone()) { this.free(scene); return }
       if (!table[plainId(q.piece.id)]) { this.size(q, bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z); this.turn(q, 0); this.lay(); this.onMoved() }
       await this.support(q, gone); if (gone()) { this.free(scene); return }
-      if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); came(this.url(q, l)); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
+      if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; if (fold) { q.fold = fold; this.foldUp(q) } q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); came(this.url(q, l)); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
     } catch (x) { if (!this.dead) { console.warn('[metal] work not here', q.piece.id, l, x); fell(this.url(q, l), x) } q.state = prev; q.lost = performance.now() } finally { this.busy-- }
   }
   get idle() { return !this.busy }
