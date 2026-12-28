@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { captionAt, FILM_STOPS, filmAt, linesOf } from '../content/film'
 import type { FilmStop } from '../content/types'
+import { openHour } from '../sky/sun'
 import { arrival } from '../world/before'
 import type { Engine } from './engine'
 import { get, set, type Hour } from './state'
@@ -24,8 +25,8 @@ export class Film {
   update(dt: number) {
     this.t = Math.min(this.end, this.t + dt); const c = this.e.camera, l = new THREE.Vector3(), i = this.at(this.t, c.position, l)
     c.up.set(0, 1, 0); c.lookAt(l); c.updateMatrixWorld()
-    let hr: Hour = 'day'; for (let k = 0; k <= i; k++) if (KEYS[k].hour) hr = KEYS[k].hour!
-    if (this.hours && hr !== this.hour) { this.hour = hr; if (get().hour !== hr) this.e.setHour(hr) }
+    let hr: Hour | null = null /* a film that names no hour is shown at the one the visitor has */; for (let k = 0; k <= i; k++) if (KEYS[k].hour) hr = KEYS[k].hour!
+    if (this.hours && hr && hr !== this.hour) { this.hour = hr; this.e.setHour(openHour(hr)) }
     set({ caption: captionAt(linesOf(KEYS), this.t), filmT: this.t / KEYS[KEYS.length - 1].t })
     if (this.t >= this.end) { const f = this.then; this.leave(); f?.() }
   }
