@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react'
 import { get } from '../engine/state'
 import { useT } from '../i18n'
+import { useTourHeight } from '../ui/column'
 import { usePage } from '../ui/Hud'
 import { IconClose, IconInfo, IconNarration, IconNext, IconPause, IconPlay, IconPrev } from '../ui/icons'
 import { planShown, setPrefs, usePrefs } from '../ui/prefs'
@@ -11,12 +12,12 @@ import { againGuide, goOn, heed, holdGuide, lastStop, nextStop, stopGuide } from
 import { recordingAt, wordsAt } from './stops'
 
 export function GuideCard() {
-  const { guide: g, sheet } = usePage(), prefs = usePrefs(), w = useT(), { t } = w, aloud = prefs.voice && prefs.sound, was = useRef(aloud)
+  const { guide: g, sheet } = usePage(), prefs = usePrefs(), w = useT(), { t } = w, aloud = prefs.voice && prefs.sound, was = useRef(aloud), box = useRef<HTMLElement>(null); useTourHeight(box, !!g)
   useEffect(() => { if (was.current !== aloud) { was.current = aloud; heed() } }, [aloud])
   if (!g) return null
   const { title, text, langs } = wordsAt(g.place, w, get().pieces), place = w.room(g.place.zone).name, walking = g.stage === 'walk' && !g.held, done = g.stage === 'done', { piece } = g.place, { machine } = g.place.stop
   return (
-    <section className={`ui-tour ui-panel st-guide${planShown(prefs.plan) ? ' has-map' : ''}${sheet ? ' has-panel' : ''}`} aria-label={t('walk.title')} data-stage={g.stage} data-held={g.held ?? undefined}>
+    <section ref={box} className={`ui-tour ui-panel st-guide${planShown(prefs.plan) ? ' has-map' : ''}${sheet ? ' has-panel' : ''}`} aria-label={t('walk.title')} data-stage={g.stage} data-held={g.held ?? undefined}>
       <div className="ui-tour__top"><span className="ui-kicker">{t('walk.stop', { i: g.i + 1, n: g.n })}<span className="ui-tour__place"> · {place}</span></span>
         <button type="button" className="ui-icon-btn ui-tour__exit" aria-label={t('walk.end')} data-tip={`${t('walk.end')} · Esc`} onClick={stopGuide}><IconClose /></button></div>
       <div className="ui-tour__content" aria-live="polite" key={done ? 'done' : g.i}>

@@ -20,11 +20,11 @@
   .sk[data-told] { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding-inline-start: 14px; } .sk[data-told] .gc-strike { grid-area: 1 / 2 / span 2; }
 }
 @media (max-width: 640px) and (max-height: 820px) {
-  .sk { bottom: calc(var(--edge) + var(--safe-b) + 232px); } .sk[data-told] { width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r)); }
+  .sk { bottom: calc(var(--edge) + var(--safe-b) + max(232px, var(--map-h, 0px) + 6px)); } .sk[data-told] { width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r)); } .sk[data-told] .gc-strike { align-self: end; }
   .st:has(.sk) .ui-prompt { flex-wrap: wrap; row-gap: 2px; border-radius: 20px; max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r) - 116px); } .st:has(.sk) .ui-prompt__title { flex: 1 1 calc(100% - 32px); } .st:has(.sk) .ui-prompt__sep { display: none; } .st:has(.sk) .ui-prompt__action { margin-inline-start: 32px; } .st:has(.sk[data-told]) .ui-prompt { visibility: hidden; }
 }
 /* on a tall upright phone the card stays whole: the label beside it says only the name of the work, and makes room while the bell tells its note. */
-@media (max-width: 640px) and (min-height: 821px) { .sk { top: calc(50% - 24px); } .st:has(.sk) .ui-prompt[data-tap] :is(.ui-prompt__sep, .ui-prompt__action) { display: none; } .st:has(.sk[data-told]) .ui-prompt { visibility: hidden; } }
+@media (max-width: 640px) and (min-height: 821px) { .sk { top: calc(50% - 24px); } .sk:not([data-told]) header p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .st:has(.sk) .ui-prompt[data-tap] :is(.ui-prompt__sep, .ui-prompt__action) { display: none; } .st:has(.sk[data-told]) .ui-prompt { visibility: hidden; } }
 /* across, the note opens downward as well, over the label's place, and leaves out the name it says anyway: the disc stays under the finger, and the card below the toolbar. */
 @media (min-width: 641px) and (max-height: 560px) and (pointer: coarse) {
   .sk { inset-inline-end: calc(var(--edge) + var(--safe-r) + var(--stick) - 4px); bottom: calc(var(--edge) + var(--safe-b) + 118px); }
@@ -32,3 +32,4 @@
   .sk[data-told] h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .st:has(.sk[data-told]) .ui-prompt { visibility: hidden; }
 }
 @media (min-width: 641px) and (min-height: 561px) and (max-height: 740px) and (pointer: coarse) { .sk { inset-inline-end: calc(var(--edge) + var(--safe-r) + var(--stick) - 4px); } }
+@media (min-width: 641px) and (min-height: 741px) and (max-height: 940px) and (pointer: coarse) { .sk { top: auto; translate: none; bottom: calc(var(--edge) + var(--safe-b) + 250px); } }
