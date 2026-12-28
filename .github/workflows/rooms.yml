@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'only these rooms, with a space between them (empty: every room of the list)'
+        description: 'only these rooms, with a space between them (empty: every room of the list); they are packed and laid together, and nothing is looked at'
         default: ''
       whole:
         description: 'pack every room anew, also those that are the same as in an earlier run'
@@ -92,7 +92,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ROOM: ${{ matrix.of.room }}
         run: |
-          for r in $(for b in "$GITHUB_REF_NAME" site/pack-6 site/pack-5 site/pack-4 site/pack-3 site/pack-2 site/take-over; do gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$b" -L 15 --json databaseId --jq '.[].databaseId'; done); do
+          for r in $(for b in "$GITHUB_REF_NAME" site/hold-light site/pack-6 site/pack-5 site/pack-4 site/pack-3 site/pack-2 site/take-over; do gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$b" -L 15 --json databaseId --jq '.[].databaseId'; done); do
             if gh run download "$r" -R "$GITHUB_REPOSITORY" -n "skins-$ROOM" -D node_modules/.cache/skins; then echo "pictures from run $r"; break; fi
           done
       - run: npx tsx scripts/deploy/rooms.mjs share "$ROOM" "$RUNNER_TEMP/share" "$SHARE"
@@ -145,7 +145,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for r in $(for b in "$GITHUB_REF_NAME" site/pack-6 site/pack-5 site/pack-4 site/pack-3 site/pack-2 site/take-over; do gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$b" -L 15 --json databaseId --jq '.[].databaseId'; done); do
+          for r in $(for b in "$GITHUB_REF_NAME" site/hold-light site/pack-6 site/pack-5 site/pack-4 site/pack-3 site/pack-2 site/take-over; do gh run list -R "$GITHUB_REPOSITORY" -w rooms -b "$b" -L 15 --json databaseId --jq '.[].databaseId'; done); do
             if gh run download "$r" -R "$GITHUB_REPOSITORY" -n "skins-${{ matrix.room }}" -D node_modules/.cache/skins; then echo "pictures from run $r"; break; fi
           done
       - if: ${{ !fromJSON(needs.list.outputs.carried)[matrix.room] }}
@@ -227,7 +227,7 @@ jobs:
   standing:
     name: every proven work stands
     needs: lay
-    if: ${{ !cancelled() && needs.lay.result == 'success' }}
+    if: ${{ !cancelled() && needs.lay.result == 'success' && !inputs.only }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -253,7 +253,7 @@ jobs:
   files:
     name: the tests on the packed files
     needs: lay
-    if: ${{ !cancelled() && needs.lay.result == 'success' }}
+    if: ${{ !cancelled() && needs.lay.result == 'success' && !inputs.only }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -291,7 +291,7 @@ jobs:
 
   look:
     needs: lay
-    if: ${{ !cancelled() && needs.lay.result == 'success' }}
+    if: ${{ !cancelled() && needs.lay.result == 'success' && !inputs.only }}
     uses: ./.github/workflows/look.yml
     with:
       run: ${{ github.run_id }}
