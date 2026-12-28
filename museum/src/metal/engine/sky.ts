@@ -33,6 +33,8 @@ o=give(c);}`
 export class Sky {
   readonly mesh: THREE.Mesh
   private on: THREE.IUniform = { value: 0 }
+  /** The sky's picture and how much of it is shown, for glass that looks at it. */
+  get seen(): Uniforms { return { uSky: this.map, uSkyOn: this.on } }
   private map: THREE.IUniform<THREE.Texture | null> = { value: null }
   /** 1 while a floor mirrors the sky: no mirrored ray goes down, and what lies under the horizon would only be drawn into its blur. */
   readonly above: THREE.IUniform<number> = { value: 0 }
