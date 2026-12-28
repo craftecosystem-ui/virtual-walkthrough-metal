@@ -26,6 +26,8 @@ export class Stage {
   lost: () => void = () => {}
   /** What the scene is drawn into before it reaches the page; the programs are made for it. */
   into: THREE.WebGLRenderTarget | null = null
+  /** Things that change their material in a later step, with that material: it hangs on nothing yet and would not be found. */
+  later: [THREE.Mesh, THREE.Material][] = []
   /** Nothing is drawn or moved before the things of every step are ready. */
   ready = false
   paint = () => this.renderer.render(this.scene, this.camera)
@@ -64,8 +66,9 @@ export class Stage {
   }
   /** Before the game begins: the card builds the programs of all things of all steps side by side, then everything is drawn once, unseen, so that no step begins with a halt. `--ready` tells how far it is. */
   async prepare() {
-    const r = this.renderer, tell = (n: number) => this.host.parentElement?.style.setProperty('--ready', n.toFixed(2)), end = performance.now() + 12000
+    const r = this.renderer, tell = (n: number) => this.host.parentElement?.style.setProperty('--ready', n.toFixed(2)), end = performance.now() + 12000, more = this.later.map(([m, x]) => { const k = new THREE.Mesh(m.geometry, x); k.castShadow = m.castShadow; k.receiveShadow = m.receiveShadow; return k })
     try {
+      if (more.length) this.scene.add(...more)
       r.setRenderTarget(this.into); const all = [...r.compile(this.scene, this.camera)]; r.setRenderTarget(null)
       const open = () => all.filter((m) => { const p = (r.properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram; return p && !p.isReady() }).length
       for (let n = open(); n && performance.now() < end && !this.dead; n = open()) { tell(0.9 * (1 - n / all.length)); await new Promise((f) => setTimeout(f, 30)) }
@@ -74,7 +77,7 @@ export class Stage {
       // a lamp that is out stays out: with another number of lamps every program would be another one
       this.scene.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); o.visible = (o as THREE.Light).isLight ? seen.has(o) : true; o.frustumCulled = false })
       try { this.paint() } finally { for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f } }
-    } finally { tell(1); this.ready = true; if (!this.dead) { this.paint(); this.invalidate() } }
+    } finally { this.scene.remove(...more); tell(1); this.ready = true; if (!this.dead) { this.paint(); this.invalidate() } }
   }
   pause(on: boolean) { this.paused = on; if (!on) this.invalidate() }
   /** Where a pointer is, -1 to 1, y up. */
