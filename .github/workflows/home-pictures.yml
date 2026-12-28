@@ -1,6 +1,6 @@
 # The pictures of the home page from packed rooms, on machines without a graphics card. Slow, but as many as one likes run at once.
 #   git push origin <commit>:refs/heads/home-pictures/<name>     from the newest rooms that were laid together on site/take-over
-#   git push origin <commit>:refs/heads/home-mac/r<run>-<name>  on a Mac with its graphics chip, in two jobs side by side: ask for the Macs first. `r<run>` in either name is the run of "rooms"
+#   git push origin <commit>:refs/heads/home-mac/r<run>-<name>  on a Mac with its graphics chip, in two jobs side by side: ask for the Macs first. `r<run>` in either name is the run of "rooms"; on a Mac it may still be laying them together, for up to 25 minutes
 # Or by hand, with the number of another run of "rooms". Somebody looks at each picture before it goes into museum/public/brand/landing (museum/docs/release.md).
 name: pictures of the home page
 
@@ -48,6 +48,8 @@ jobs:
         run: |
           case "$GITHUB_REF_NAME" in home-*/r[0-9]*) RUN=${RUN:-$(sed -E 's#^home-[a-z]+/r([0-9]+).*#\1#' <<< "$GITHUB_REF_NAME")};; esac
           node --input-type=module -e 'const { readdirSync } = await import("node:fs"), { SHOTS, PANELS } = await import(`${process.cwd()}/scripts/look/landing-shots.mjs`), there = new Set(readdirSync("public/brand/landing")), all = process.env.WHICH ? process.env.WHICH.split(",") : [...SHOTS, ...PANELS].filter((s) => s.renew || !there.has(`${s.name}.webp`)).map((s) => s.name), mac = process.env.GITHUB_REF_NAME.startsWith("home-mac/"), lots = mac ? [0, 1].map((k) => all.filter((_, i) => i % 2 === k)) : Array.from({ length: Math.ceil(all.length / 2) }, (_, k) => all.slice(2 * k, 2 * k + 2)); console.log(`pairs=${JSON.stringify(lots.map((l) => l.join(",")))}`)' >> "$GITHUB_OUTPUT"
+          # a packing that is named and not laid yet: the Macs are asked for now and wait for it themselves
+          case "$GITHUB_REF_NAME" in home-mac/r[0-9]*) echo "run=$RUN" >> "$GITHUB_OUTPUT"; echo "rooms of run $RUN, laid or not"; exit 0;; esac
           for r in ${RUN:-$(bash scripts/deploy/patient.sh gh run list -R "$GITHUB_REPOSITORY" -w rooms -b site/take-over -L 20 --json databaseId --jq '.[].databaseId')}; do
             if bash scripts/deploy/patient.sh gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/artifacts?name=delivery" --jq '.artifacts[] | select(.expired | not) | .name' | grep -q delivery; then echo "run=$r" >> "$GITHUB_OUTPUT"; echo "rooms of run $r"; exit 0; fi
           done
@@ -56,7 +58,7 @@ jobs:
     needs: list
     name: ${{ matrix.names }}
     runs-on: ${{ startsWith(github.ref_name, 'home-mac/') && 'macos-15' || 'ubuntu-latest' }}
-    timeout-minutes: ${{ startsWith(github.ref_name, 'home-mac/') && 60 || 120 }}
+    timeout-minutes: ${{ startsWith(github.ref_name, 'home-mac/') && 85 || 120 }}
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -75,6 +77,22 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - run: npm ci
+      - name: wait until the rooms are laid together
+        if: startsWith(github.ref_name, 'home-mac/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ needs.list.outputs.run }}
+        run: |
+          was=
+          for i in $(seq 1 26); do
+            there=$(bash scripts/deploy/patient.sh gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts?per_page=100" --paginate --jq '.artifacts[] | select(.expired | not) | .name' | grep -cxE 'kept|delivery' || true)
+            [ "$there" -ge 2 ] && { echo "laid together"; exit 0; }
+            state=$(bash scripts/deploy/patient.sh gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq .status)
+            [ "$state" = completed ] && [ "$was" = completed ] && { echo "::error::run $RUN of rooms has ended without its rooms"; exit 1; }
+            was=$state
+            [ "$i" = 26 ] || { echo "minute $i: not laid yet"; sleep 60; }
+          done
+          echo "::error::run $RUN of rooms was not laid after 25 minutes"; exit 1
       - name: the packed rooms and works
         env:
           GH_TOKEN: ${{ github.token }}
