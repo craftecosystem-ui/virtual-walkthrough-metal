@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { House } from '../../src/metal/engine/house'
-import { firstIn, grounded, inward, MOUTHS } from '../../src/metal/engine/inward'
+import { MOUTHS, byTheStairs, firstIn, grounded, inward } from '../../src/metal/engine/inward'
 import { look } from '../../src/metal/engine/sight'
 import { set } from '../../src/metal/engine/state'
 import * as P from '../../src/metal/world/plan'
@@ -13,12 +13,12 @@ interface Part { id: string; state: string; far?: Part; box: THREE.Box3; since?:
 interface Inside { there(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): boolean; awaits(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): string[]; stream(z: readonly P.ZoneId[], s: Seen | null): void }
 const HOME = new Map(P.LAYOUT.rooms.map((r) => [r.id as string, r.zone as string])), EIGHT = P.PLAN.bells.map((b) => b.id as string)
 const PACKED: [string, string[]][] = [['outside', ['causeway', 'gate', 'chain', 'start', 'stair-west', 'stair-east']], ['crossings', [0, 1, 2, 3, 4, 5, 6, 7].map((k) => `cross-${k}`)], ...EIGHT.map((id): [string, string[]] => [id, [id]]), ['round', ['round']], ['gong', ['gong']], ...['fire', 'house', 'market', 'field', 'voice', 'body', 'sky', 'lamp'].map((f): [string, string[]] => [f, ['hall-north', 'hall-south', 'east', 'west'].map((q) => `${f}-${q}`)]), ['lip', ['lip-east', 'lip-west', 'span-north', 'span-south', 'landing-west', 'landing-east']], ['crown', ['crown']], ['last-steps', ['lamp-up-east', 'lamp-up-east-high', 'crown-south']], ...['mouth', 'fire', 'house', 'market', 'field', 'voice', 'body', 'sky'].flatMap((f): [string, string[]][] => [[`${f}-up-west`, [`${f}-up-west`, `${f}-south`]], [`${f}-up-east`, [`${f}-up-east`, `${f}-north`]]])]
-const STOREYS: [string, number, number][] = [['fire', -8.99, -7.99], ['mouth', -10.63, 7.89], ['house', 7.89, 15.09], ['market', 14.78, 20.49], ['field', 20.18, 29.49]]
-const museum = () => {
+const STOREYS: [string, number, number][] = [['fire', -8.99, -7.99], ['mouth', -10.63, 7.89], ['house', 7.89, 15.09], ['market', 14.78, 20.49], ['field', 20.18, 29.49]], ALL: typeof STOREYS = [...STOREYS, ['voice', 29.18, 40.29], ['body', 39.78, 45.84], ['sky', 45.69, 55.44], ['lamp', 54.69, 64.8]]
+const museum = (storeys = STOREYS) => {
   const l: Part[] = [], begun: string[] = [], e = { hidden: false, unseen: false, tier: 'low', plain: { cover: () => {} }, camera: new THREE.PerspectiveCamera(60, 16 / 9), post: { fade: 1 } }
   const one = (id: string, covers: string[], box: THREE.Box3, far?: Part) => { const s = { id, far, state: 'away', seen: 0, info: { covers, glb: `/rooms/${id}.glb`, ...(EIGHT.includes(id) && { outer: { accepted: true } }) }, freed: 0, lost: -1e9, got: 0, solid: 0, pictures: [], box, places: [{ zones: new Set(covers.map((c) => (c === 'shaft' ? 'gong' : HOME.get(c)))), covers: far ? [] : covers, root: new THREE.Group(), light: { uFrame: { value: new THREE.Matrix4() } } }] } as unknown as Part; l.push(s); return s }
   for (const [id, covers] of PACKED) { const at = P.LAYOUT.rooms.filter((r) => covers.includes(r.id)); assert.equal(at.length, covers.length, id); const s = one(id, covers, new THREE.Box3()); if (EIGHT.includes(id)) one(`${id}-far`, covers, s.box, s).state = 'here' }
-  for (const [id, low, high] of STOREYS) { const box = new THREE.Box3(new THREE.Vector3(-11, low, -11), new THREE.Vector3(11, high, 11)), s = one(`shaft-${id}`, ['shaft'], box); one(`shaft-${id}-far`, ['shaft'], box, s) }
+  for (const [id, low, high] of storeys) { const box = new THREE.Box3(new THREE.Vector3(-11, low, -11), new THREE.Vector3(11, high, 11)), s = one(`shaft-${id}`, ['shaft'], box); one(`shaft-${id}-far`, ['shaft'], box, s) }
   const h = Object.create(House.prototype) as Inside; Object.assign(h, { doors: { asks: '' }, raw: new Set(), suites: l, e, awaited: new Map(), calls: 0, going: new THREE.Vector3(), pictures: { stream: () => {}, trim: () => {}, weight: 0 }, next: { want: () => {} }, way: null, goal: null, bring: (s: Part) => { begun.push(s.id); s.state = 'coming'; s.since = performance.now() } })
   for (const [k, v] of [['held', 1e9], ['most', 3e9], ['small', false]] as const) Object.defineProperty(h, k, { value: v }); Object.defineProperty(h, 'count', { get: () => l.filter((s) => s.state === 'coming').length })
   const by = (id: string) => l.find((q) => q.id === id)!; by('outside').state = 'here'
@@ -29,7 +29,7 @@ const museum = () => {
 test('in the small room before the hall nobody is put into the dark for the landings of the storeys over it, only for that room itself', () => {
   P.dockFor(0, 0, 19.6)
   for (const [s, mouth, own] of [[1, 'mouth-south', 'mouth-up-west'], [-1, 'mouth-north', 'mouth-up-east']] as const) for (const z of [25.9, 25.5, 24, 23.5, 22.5]) {
-    const m = museum(), { zone, sight } = m.at(0, s * z); assert.equal(zone, 'treasury', `${z}`); assert.deepEqual(m.h.awaits(zone, sight), [own], `${mouth} ${z}`); m.by(own).state = 'here'; assert.ok(m.h.there(zone, sight))
+    const m = museum(), { zone, sight } = m.at(0, s * z); m.by('crossings').state = 'here'; assert.equal(zone, 'treasury', `${z}`); assert.deepEqual(m.h.awaits(zone, sight), [own], `${mouth} ${z}`); m.by(own).state = 'here'; assert.ok(m.h.there(zone, sight))
   }
 })
 test('a cover over an arrival there still waits as before, and where nothing closes one room against the other one waits for all in sight', () => {
@@ -72,4 +72,12 @@ test('from every flight and landing where a bridge or the lip is seen through a 
   let places = 0; for (let y = 1; y < 60; y += 0.8) for (let a = 0; a < 360; a += 4) { const x = 24 * Math.sin((a * Math.PI) / 180), z = -24 * Math.cos((a * Math.PI) / 180), f = P.groundY(x, z, y); if (Math.abs(f - y) > 0.8) continue
     const s = look({ x, y: f + P.EYE, z }); if (!s || ![...s.rooms].some((id) => /^(span|lip|cross)-/.test(id))) continue; assert.ok(s.rooms.has('chain'), `${x.toFixed(1)} ${f.toFixed(1)} ${z.toFixed(1)}: ${[...s.rooms]}`); places++ }
   assert.ok(places > 100, `${places}`)
+})
+test('on a flight the light forms of the storeys next to it are asked for beside the room that is coming, before the landing where one looks into the shaft', () => {
+  let places = 0; for (const [f, floor] of [['mouth', 8.6], ['house', 15.4], ['market', 20.8], ['field', 29.8], ['voice', 40.4], ['body', 46.4], ['sky', 56]] as const) for (const id of [`${f}-up-east`, `${f}-up-west`]) {
+    const line = P.LAYOUT.rooms.find((r) => r.id === id)!.line!, p = line.filter((q) => q.y < floor - 2.5).sort((a, b) => b.y - a.y)[0], eye = { x: p.x, y: p.y + P.EYE, z: p.z }, zone = P.zoneIn(p.x, p.y + 1, p.z) as P.ZoneId, sight = look(eye)!; assert.ok(!sight.rooms.has('shaft'), id)
+    const m = museum(ALL); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z); m.by('bidri').state = 'coming'; for (let k = 0; k < 90; k++) { m.h.stream(sight.zones, sight); if (k % 30 === 29) for (const s of m.l) if (s.far && s.state === 'coming') s.state = 'here' }
+    const next = ALL.find(([, low, high]) => low <= floor + 0.5 && high > floor + 0.5)![0]; assert.ok(m.begun.includes(`shaft-${next}-far`), `${id} at ${p.y.toFixed(1)}: ${m.begun}`); assert.ok(!m.begun.includes(`shaft-${next}`), 'the storey itself waits until it is seen'); places++
+  }
+  assert.ok(places === 14, `${places}`); const s = { low: 29, top: 40, light: true }; assert.equal(byTheStairs('treasury', 25, s), 14); assert.equal(byTheStairs('treasury', 35, s), 10); for (const q of [byTheStairs('treasury', 12, s), byTheStairs('round', 35, s), byTheStairs('treasury', 1.6, s), byTheStairs('treasury', 35, { ...s, light: false })]) assert.equal(q, null)
 })

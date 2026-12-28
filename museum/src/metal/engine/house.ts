@@ -26,7 +26,7 @@ import { evenOf } from './even'
 import { lampsFirst } from './within'
 import { amongPetals, bladesLast } from './blades'
 import { Glass } from './glass'
-import { around, firstIn, grounded, inHall, inward } from './inward'
+import { around, byTheStairs, firstIn, grounded, inHall, inward } from './inward'
 import { ANEW, PASSED, SOON, entersIn, later, likely, mayFetch, settles, tight } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
 import { BEHIND, bronze, doorOf, face, banded, faced } from './door'
@@ -647,8 +647,10 @@ export class House {
   /** The rooms the visitor stands in. Reckoned once for each place: every room is asked about in every picture. */
   private get standing() { const { x, y, z } = this.e.camera.position, was = this.on_; return was && was.x === x && was.y === y && was.z === z ? was.ids : (this.on_ = { x, y, z, ids: P.SIGHT.standing({ x, y, z }) }).ids }
   private on_: { x: number; y: number; z: number; ids: readonly string[] } | null = null
+  /** The light form of a storey of the shaft next to the flight the visitor is on. */
+  private besideStairs(s: Suite) { return s.far && inShaft(s.far) && !this.way && !s.far.box.isEmpty() ? byTheStairs(get().zone, this.e.camera.position.y, { low: s.far.box.min.y, top: s.far.box.max.y, light: true }) : null }
   /** On the way into the hall: what of it comes beside all else, and in which order. Its first pictures go before finer sizes of the rooms one has passed: behind those they stood for ten seconds, and the hall was dark at its door. */
-  private early(s: Suite) { if (s.of || this.way) return null; const own = s.far ?? s, eye = this.e.camera.position; return firstIn(inward(get().zone, eye), own.places.flatMap((p) => p.covers), inShaft(own) ? { low: own.box.min.y, top: own.box.max.y, light: !!s.far } : null, inHall(eye)) }
+  private early(s: Suite) { if (s.of || this.way) return null; const own = s.far ?? s, eye = this.e.camera.position, beside = this.besideStairs(s); return beside !== null ? beside : firstIn(inward(get().zone, eye), own.places.flatMap((p) => p.covers), inShaft(own) ? { low: own.box.min.y, top: own.box.max.y, light: !!s.far } : null, inHall(eye)) }
   /** Whether the light form of a storey of the shaft is enough for whoever steps onto the gong: it stands there already, and the storey itself comes behind it. Not for the storey round the visitor. A ride waits for its storeys before it begins (`wayThere`), and needs no dark for that. */
   private lightDoes(s: Suite) { return inShaft(s) && !s.far && !s.box.isEmpty() && !around({ low: s.box.min.y, top: s.box.max.y }, this.e.camera.position.y - P.EYE) && this.suites.some((q) => q.far === s && q.state === 'here') }
   /** What a suite is reckoned at before it is here. The light form of a bell has the archive's figure for the whole bell beside it, which is not meant. */
@@ -699,7 +701,7 @@ export class House {
     const now = performance.now(), here = get().zone, tube = inTube(sight); this.pictures.quick = this.e.unseen; this.pictures.stream(this.e.hidden || this.e.post.fade <= 0 ? 10 : 6); this.waiting(now)
     // giving back goes on while rooms load: on a ride something always does, and all that was passed would stay
     const later_ = this.count > 0 && (this.calls++ % (this.e.hidden ? 5 : 30) > 0 || spares()); if (later_ && this.calls % 6) return
-    const most = this.most, ahead = (s: Suite) => s.far && inShaft(s.far) ? !tube : s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
+    const most = this.most, ahead = (s: Suite) => s.far && inShaft(s.far) ? !tube && this.besideStairs(s) === null : s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
     let held = (this.now = this.held); this.full = held > most * SPARING; if (this.way) for (const s of this.suites) if (s.state === 'here' && (this.onWay(s) || this.bound(s))) s.seen = now; this.over = held >= most * (this.over ? 0.9 : 1); if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
     if (this.full) this.pictures.trim(Math.max(0, most * SPARING - (held - this.pictures.weight)), this.over || !!this.way && tight(held, most)); if (later_) return
     const promised = this.suites.reduce((n, s) => n + (s.state === 'coming' ? Math.max(0, this.cost(s) - s.solid - s.pictures.reduce((k, p) => k + p.bytes, 0)) : 0), 0)
@@ -754,7 +756,7 @@ export class House {
   }
   show(sees: readonly P.ZoneId[], dt: number, sight: Seen | null = null) {
     if (++this.turnWord % 10 === 0) this.aim(); this.pictures.step(dt); this.lend(); this.tall.value = this.e.post.scene.height || 720
-    const eye = this.e.camera.position, gong = P.THE_GONG, docked = gong.aloft && gong.still, now = performance.now(), own = this.suites.some((s) => s.id === GONG && s.state === 'here'), hall = get().zone === 'dancer', calm = get().still, local = new THREE.Vector3(); this.inside = this.within(eye); if (inTube(sight)) for (const s of this.suites) if (s.far && inShaft(s.far)) s.seen = now // it stays loaded wherever the shaft can be seen
+    const eye = this.e.camera.position, gong = P.THE_GONG, docked = gong.aloft && gong.still, now = performance.now(), own = this.suites.some((s) => s.id === GONG && s.state === 'here'), hall = get().zone === 'dancer', calm = get().still, local = new THREE.Vector3(); this.inside = this.within(eye); for (const s of this.suites) if (s.far && inShaft(s.far) && (inTube(sight) || this.besideStairs(s) !== null)) s.seen = now // it stays loaded wherever the shaft can be seen, or will be at the top of the flight
     for (const s of this.suites) for (const p of s.places) {
       const on = s.state === 'here' && this.seen(s, p, sees, sight); const was = p.hid; p.hid = on && this.behind(s, eye); p.root.visible = on && !p.hid; if (on) s.seen = now; if (!on) { p.air.rest(); continue } if (p.root.visible && p.deep && this.turnWord % 10 === 0) sparing(p.deep, eye)
       this.swing(p, dt); this.pick(s, p, was && !p.hid); if (p.outer.length && s.info.hull) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); const n = beneath(s.info.hull, local.x, local.y, local.z) ? 0 : Infinity; for (const m of p.outer) m.geometry.setDrawRange(0, n) } if (p.through) { const out = !p.covers.includes(this.home) && outOfDrum(eye.x, eye.y, eye.z); for (const t of p.through) t.g.setDrawRange(0, out ? t.within : Infinity); if (p.lampsIn && p.flames) (p.flames.geometry as THREE.InstancedBufferGeometry).instanceCount = p.lampsIn[out ? 0 : 1] } if (p.blades) { const among = amongPetals(eye.x, eye.y, eye.z); for (const t of p.blades) t.g.setDrawRange(0, among ? t.within : Infinity) } if (p.folk) { const c = this.e.camera; this.view.setFromProjectionMatrix(this.seenBy.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); p.folk.step(local.copy(eye), reach(this.e.post.scene.height || 720, c.fov), this.view) } if (!calm) for (const m of p.motion) m.tick(this.e.u.uTime.value as number); for (const c of p.coals) c.glow.copy(c.own).multiplyScalar(calm ? 1 : glowOf(c.by, this.e.u.uTime.value as number)); if (p.shake) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); if (calm) p.air.rest(); else { p.air.step(local.x, local.y, local.z, dt); p.shake.uTime.value += dt } p.air.write(p.shake.uVisitor.value, local.x, local.y, local.z) } if (p.sparks) p.sparks.visible = !calm; if (p.flames) { p.flames.visible = true; if (s.id === 'outside') for (const f of p.flames.children) f.visible = !this.inside } p.glass?.step(this.e.held?.slot.id ?? null, dt); for (const t of p.tray) t.visible = docked && !own

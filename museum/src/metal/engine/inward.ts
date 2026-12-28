@@ -20,6 +20,10 @@ export function firstIn(mouth: string | null, covers: readonly string[], storey:
   if (storey) return storey.top < 0 ? (storey.light ? 90 : null) : storey.light ? 10 + storey.top : around(storey, 0) ? 100 : inside ? 200 + storey.top : null
   return covers.includes(mouth) ? 0 : covers.includes('round') ? 1 : covers.includes('gong') ? 2 : null
 }
+/** On the flights the light forms of the storeys next to the visitor come beside the rooms: at the top one looks through the landing and the hall into the shaft, and its arch was black there until the storey had come. The nearest first; null for all others, on the ground floor (`firstIn`) and outside the stairs. `y`: how high the eye is. */
+export function byTheStairs(zone: string, y: number, storey: Storey): number | null {
+  if (!storey.light || !STAIRS.includes(zone) || y <= FLOOR[1]) return null; const off = Math.max(storey.low - y, y - storey.top, 0); return off < 8 ? 10 + off : null
+}
 /** Whether this storey stands round somebody on a floor so high, metres. */
 export const around = (s: { low: number; top: number }, floor: number) => s.low <= floor + 0.5 && s.top > floor + 0.5
 /** Whether the visitor is past the outer door of the hall. */
