@@ -237,7 +237,7 @@ jobs:
 
   # a job of its own: it goes red without holding up the looks
   standing:
-    name: every proven work stands
+    name: every proven work stands, and nothing is left rough
     needs: lay
     if: ${{ !cancelled() && needs.lay.result == 'success' && !inputs.only }}
     runs-on: ubuntu-latest
