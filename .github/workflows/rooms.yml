@@ -246,7 +246,7 @@ jobs:
           path: ${{ runner.temp }}/kept
       # the plan leaves out the stands of storeys that are not open yet: here all are asked
       - run: |
-          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field", "lip"])]; fs.writeFileSync(f, JSON.stringify(v))'
+          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field", "lip", "hold"])]; fs.writeFileSync(f, JSON.stringify(v))'
           node_modules/.bin/tsx scripts/deploy/standing.ts "$RUNNER_TEMP/kept/index.json"
 
   # what the unit tests can only ask where the packed files lie: a red one means that this packing must not go out
@@ -279,7 +279,7 @@ jobs:
           cp "$RUNNER_TEMP/kept/index.json" public/rooms/index.json
           cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json
           cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
-          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field", "lip"])]; fs.writeFileSync(f, JSON.stringify(v))'
+          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field", "lip", "hold"])]; fs.writeFileSync(f, JSON.stringify(v))'
       # every test that reads the packed files; none of them may be passed over here
       - run: |
           l=$(grep -lE 'public/' tests/unit/*.test.ts | grep -vE 'deploy-pieces|new-version|gone|sutradhar-door|landing')
