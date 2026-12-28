@@ -11,7 +11,7 @@ import { COVERED, GREY, WEATHER } from './wet'
 
 export type Outlook = 'open' | 'tinted'
 const HOLD = { evening: 'tinted' } as const
-export const OUTLOOK: Readonly<Record<string, Readonly<Record<string, Outlook>>>> = { 'last-steps': { evening: 'open' }, 'hold-engine': HOLD, 'hold-hand': HOLD, 'hold-quiet': HOLD, 'hold-steam': HOLD, 'hold-water': HOLD }
+export const OUTLOOK: Readonly<Record<string, Readonly<Record<string, Outlook>>>> = { 'last-steps': { evening: 'open' }, voice: { 'v-cool': 'open' } /* over the outer doors of both halls */, 'hold-engine': HOLD, 'hold-hand': HOLD, 'hold-quiet': HOLD, 'hold-steam': HOLD, 'hold-water': HOLD }
 export const outlookOf = (room: string, skin: string): Outlook | undefined => OUTLOOK[room]?.[skin]
 
 const VS = `${HEAD}in vec3 position;in vec3 normal;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vP;out vec3 vN;

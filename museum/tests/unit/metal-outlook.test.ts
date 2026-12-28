@@ -13,8 +13,8 @@ const pane = (nx: number, nz: number) => { const g = new THREE.BufferGeometry();
 
 test('every pane called evening is thought of: it follows the sky, or it is no window', () => {
   const none = ['iron', 'sky'] /* warm punched holes, and the thin line under the vault */, all = Object.entries(index.rooms).filter(([, r]) => r.skins?.evening).map(([k]) => k).sort()
-  assert.deepEqual(all, [...Object.keys(OUTLOOK), ...none].sort()); for (const [room, skins] of Object.entries(OUTLOOK)) for (const skin of Object.keys(skins)) assert.ok(index.skins[index.rooms[room].skins![skin]].glowColour, `${room} ${skin} shines`)
-  assert.equal(outlookOf('last-steps', 'evening'), 'open'); assert.equal(outlookOf('last-steps', 'stone'), undefined); assert.equal(outlookOf('iron', 'evening'), undefined); assert.equal(outlookOf('sky', 'evening'), undefined)
+  assert.deepEqual(all, [...Object.keys(OUTLOOK).filter((k) => OUTLOOK[k].evening), ...none].sort()); for (const [room, skins] of Object.entries(OUTLOOK)) for (const skin of Object.keys(skins)) assert.ok(index.skins[index.rooms[room].skins![skin]].glowColour, `${room} ${skin} shines`)
+  assert.equal(outlookOf('last-steps', 'evening'), 'open'); assert.equal(outlookOf('voice', 'v-cool'), 'open'); assert.equal(outlookOf('last-steps', 'stone'), undefined); assert.equal(outlookOf('iron', 'evening'), undefined); assert.equal(outlookOf('sky', 'evening'), undefined)
 })
 test('a clear evening leaves the painted glass of The Hold as it was made, to the last number', () => { assert.equal(glowAt(own, [0, -1], { x: 0, y: 0 }, 0, calm, bolt), own) })
 test('its glow is dark and cool by night, a little brighter towards the moon, pale and blue by day, grey under clouds, and a flash lights it', () => {
