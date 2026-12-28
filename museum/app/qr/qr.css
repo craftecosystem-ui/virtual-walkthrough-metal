@@ -75,6 +75,7 @@
 }
 /* Nastaliq climbs far above its line */
 .qr-page:is(:lang(ur), :lang(ks)) .qr-label__title {
+  margin-top: 4mm;
   line-height: 2.1;
 }
 .qr-page:not(:lang(en)) .qr-label__kicker {
