@@ -148,7 +148,7 @@ export class Engine {
     const eye = this.visitor.upright, k = this.close, far = eye.distanceTo(k.at) > 0.25, now = performance.now()
     if (far || now - k.when > 4000) { const l = [...this.house.drawn(eye)]; k.when = now; if (far || l.length !== k.of.length || l.some((m, i) => m !== k.of[i])) { k.at.copy(eye); k.of = l; k.shape = shapeOf(pick(l, eye, 1.1)) } }
     const shape = k.shape, wall = (p: Spot3, most: number) => { at.set(...p); return Math.min(c ? c.away(at, most) : most, shape?.closestPointToPoint(at, undefined, 0, most)?.distance ?? most) }
-    const all = [...this.works.aims], own = [...this.placed.values()], c = this.visitor.body?.c, at = new THREE.Vector3()
+    const all = this.works.bodies, own = [...this.placed.values()], c = this.visitor.body?.c, at = new THREE.Vector3()
     return {
       rounds: [...own.flatMap((q) => this.floorOf(q).map((o) => ({ ...o, r: o.r / 1.15, y1: q.slot.y }))), ...this.house.furniture],
       works: all.map((q) => ({ x: q.slot.x, z: q.slot.z, r: q.radius, y0: q.slot.y, y1: q.slot.y + q.tall })),

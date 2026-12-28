@@ -8,6 +8,7 @@ import * as P from '../world/plan'
 import type { Piece } from '../world/collection'
 import { behindCore } from '../world/behind'
 import { BESIDE } from '../world/beside'
+import { THINGS, asPiece, isThing } from '../world/things'
 import { BELOW, blocksOf, larger, layOut, propOf, roomOver, underOf } from '../world/cases'
 import { RESTS } from '../world/rests'
 import { rounds, standOf } from '../world/stand'
@@ -77,7 +78,9 @@ export class Works {
   /** All that is drawn. */
   private get all() { return [...this.placed.values(), ...this.large.values()] }
   /** All that a click through a case may mean; an enlargement means the work it was made from. */
-  get aims(): Iterable<Placed> { return this.all }
+  get aims(): Iterable<Placed> { return this.all.filter((q) => !isThing(q.piece.id)) }
+  /** All that has a body, also what is no work: an eye that leans in keeps clear of it. */
+  get bodies(): readonly Placed[] { return this.all }
   private loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   private busy = 0
   private turn_ = 0
@@ -125,6 +128,11 @@ export class Works {
       keep.add(id); let q = this.large.get(id); if (q && (q.piece.model !== pc.model || q.finish !== work.finish)) { this.drop(q); q = undefined }
       if (!q) { q = this.made(pc, slot, work.finish); q.fine = q.fine.map((v) => v * b.scale) as Placed['fine']; q.root.name = id; this.large.set(id, q) }
       q.piece = pc; q.slot = slot; if (d) this.size(q, d.w, d.h, d.d); this.turn(q, 0)
+    }
+    for (const t of THINGS) {
+      const slot = P.SLOT_BY_ID[t.slot], s = table[t.id]; if (!slot || slot.bare || [...this.placed.values()].some((q) => q.slot.id === t.slot)) continue
+      keep.add(t.id); let q = this.large.get(t.id); if (!q) { q = this.made(asPiece(t), slot, finishOf(t.id)); this.large.set(t.id, q) }
+      q.slot = slot; if (s) this.size(q, s.w, s.h, s.d); this.turn(q, 0)
     }
     for (const f of BESIDE.feet ?? []) { const id = `${f.of}_`, q = this.placed.get(f.of); this.unprop(id); if (q) this.props.set(id, this.prop(q, q.slot, [underOf(f, q.slot)])) }
     for (const [id, q] of this.large) if (!keep.has(id)) { this.drop(q); this.large.delete(id); this.unprop(id) }
