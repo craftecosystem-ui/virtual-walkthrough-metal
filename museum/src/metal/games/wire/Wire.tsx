@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { useT, type Lang } from '../../i18n'
 import { best, score } from '../kit'
-import { Table, useScene, useWords, type GameProps } from '../ui'
+import { Steady, Table, useScene, useWords, type GameProps } from '../ui'
 import { GOOD, HOLES, judge, lieOf, marks, ROD, STEPS, type Finding } from './rules'
 import { WireScene, type View } from './scene'
 import { sayIn, type Say, type WireKey, type WireWords } from './words'
@@ -19,6 +19,8 @@ function useSay(): Say {
 /** What each step teaches, and the page it was read on (sources.md has the words of the page). */
 export const FACTS = { point: ['wire.fact.point', BREPOHL], draw: ['wire.fact.draw', BREPOHL], length: ['wire.fact.length', VOLUME], fire: ['wire.fact.fire', WOODING], twist: ['wire.fact.twist', HORNSTEIN], flatten: ['wire.fact.twist', HORNSTEIN], fill: ['wire.fact.leaf', CUTTACK], solder: ['wire.fact.leaf', CUTTACK] } as const satisfies Record<string, readonly [WireKey, readonly [name: string, page: string]]>
 const FAULT: Partial<Record<Finding, WireKey>> = { 'thread.stout': 'wire.find.stout', 'snaps.some': 'wire.find.snaps', 'pull.stops': 'wire.find.stops', 'fire.melted': 'wire.find.melted', 'twist.loose': 'wire.find.twist', 'flat.uneven': 'wire.find.uneven', 'fill.loose': 'wire.find.loose', 'fill.crowded': 'wire.find.crowded' }
+/** All that can stand on the line of the state at each place, how the wire feels and what has just happened: the longest keeps its room, so that the tools under it stay where the finger is. */
+const CAN: Record<View['place'], WireKey[]> = { pin: ['wire.said.turn'], plate: ['wire.soft', 'wire.firm', 'wire.hard', 'wire.said.blunt', 'wire.said.snap', 'wire.said.frame'], coal: ['wire.red', 'wire.bright', 'wire.said.melted'], light: ['wire.said.melted'], twist: ['wire.soft', 'wire.firm', 'wire.hard', 'wire.said.broke'], block: [], pad: ['wire.said.loose', 'wire.said.crowded'] }
 const SAYS = { turn: 'wire.said.turn', blunt: 'wire.said.blunt', snap: 'wire.said.snap', stuck: 'wire.said.snap', frame: 'wire.said.frame', melted: 'wire.said.melted', lost: 'wire.said.melted', broke: 'wire.said.broke', loose: 'wire.said.loose', crowded: 'wire.said.crowded' } as const satisfies Partial<Record<NonNullable<View['said']>, WireKey>>
 const metres = (mm: number) => { const m = mm / 1000; return m < 1 ? Math.round(m * 100) / 100 : Math.round(m * 10) / 10 }
 /** The thread at one fifth of its true length, laid to and fro, and its thickness beside that of the rod, both sixteen times as large. */
@@ -55,15 +57,14 @@ export default function Wire({ onDone }: GameProps) {
   const how: WireKey = !v ? 'wire.how.point' : fire ? 'wire.how.fire' : `wire.how.${v.step}`, fact = FACTS[!v ? 'point' : v.done ? 'length' : fire ? 'fire' : v.step === 'draw' && v.d < 1.5 && v.hole % 2 ? 'length' : v.step], size = v ? s('wire.size', { mm: Math.round(v.d * 100) / 100, m: metres(v.l) }) : ''
   const far = !v ? 0 : v.step === 'point' ? v.pointed : v.step === 'draw' ? (fire ? v.soft : (HOLES.indexOf(v.d as (typeof HOLES)[number]) + 1) / HOLES.length) : fire ? v.soft : v.step === 'twist' ? Math.min(1, v.twist) : v.step === 'flatten' ? v.flat : v.step === 'fill' ? v.fill.filter((f) => lieOf(f) === 'full').length / v.fill.length : v.joined / v.fill.length
   const heat = v && p === 'coal' ? (v.glow === 'bright' || v.glow === 'melting' ? 'bright' : v.glow === 'red' ? 'red' : v.glow === 'dark' ? 'dark' : null) : null, scale = 1.25
+  const dot = !v ? null : p === 'coal' ? (fire || heat === 'bright' ? heat : null) : p === 'plate' || p === 'twist' ? v.feel : null
   return (
     <Table host={host} scene={scene} keys={keys} trouble={trouble} again={again} how={<span lang={s.lang}>{s(v?.done ? 'wire.end' : how)}</span>}
       foot={v && !v.done && <button type="button" className={`st-btn${v.enough ? ' st-btn--lit' : ''}`} disabled={!v.enough || v.busy} onClick={() => scene?.next()}>{g('strike.next')}</button>}
       bench={v && <>
         {v.done && <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: STEPS.length, all: STEPS.length })}</p></div>}
         {!v.done && <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: n + 1, all: STEPS.length })}</p><h4 lang={s.lang}>{s(`wire.${v.step}`)}</h4><div className="gm-meter" role="progressbar" aria-label={s(`wire.${v.step}`)} aria-valuenow={Math.round(far * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${far})` }} /></div></div>}
-        {!v.done && <div role="status" className="gk-say" lang={s.lang}>
-          {p === 'coal' ? heat && (fire || heat === 'bright') && <p className="gw-feel" data-feel={heat}><i aria-hidden="true" />{heat === 'dark' ? '' : s(`wire.${heat}`)}</p> : (p === 'plate' || p === 'twist') && <p className="gw-feel" data-feel={v.feel}><i aria-hidden="true" />{s(`wire.${v.feel}`)}</p>}
-          <p className="gm-soft">{v.said && v.said in SAYS ? s(SAYS[v.said as keyof typeof SAYS]) : ''}</p></div>}
+        {!v.done && CAN[v.place].length > 0 && <div role="status" className="gk-say" lang={s.lang}><p className="gw-feel" data-feel={dot ?? 'dark'}>{p !== 'pin' && p !== 'pad' && <i aria-hidden="true" style={dot ? undefined : { visibility: 'hidden' }} />}<Steady all={CAN[v.place].map((k) => s(k))}>{v.said && v.said in SAYS ? s(SAYS[v.said as keyof typeof SAYS]) : dot && dot !== 'dark' ? s(`wire.${dot}`) : ''}</Steady></p></div>}
         {p === 'plate' && <figure className="gw-pull" style={{ margin: 0 }}><div className="gw-field" role="meter" aria-label={s('wire.meter')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((v.pull / v.bears) * 100)}><span data-runs style={{ transform: `translateX(${(v.need / scale) * 100}%)` }} /><span data-breaks style={{ transform: `scaleX(${Math.max(0, 1 - v.bears / scale)})` }} /><span data-hand style={{ left: `${Math.min(1, v.pull / scale) * 100}%` }} /></div><figcaption lang={s.lang}>{s('wire.meter')}</figcaption></figure>}
         {!v.done && <div className="gm-row gw-do" lang={s.lang}>
           {p === 'pin' && <><button type="button" className="st-btn st-btn--lit gw-hold" disabled={v.busy || v.enough} onClick={() => scene?.strike()}>{s('wire.file')}</button><button type="button" lang={g.lang} className={`st-btn${v.said === 'turn' ? ' st-btn--lit' : ''}`} disabled={v.busy} onClick={() => scene?.turn()}>{g('strike.turn')}</button></>}
