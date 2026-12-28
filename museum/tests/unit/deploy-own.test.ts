@@ -29,7 +29,7 @@ test('a release is closed only when the store holds what came from the laptop, w
   const real = globalThis.fetch, asked: string[] = []; let there: Record<string, Buffer> = { 'a.glb': glb('all'), 'b.glb': glb('mine') }
   globalThis.fetch = (async (u: string, how?: RequestInit) => { const n = String(u).split('/').pop()!, b = there[n]; asked.push(`${how?.method ?? 'GET'} ${n}`); return b ? new Response(how?.method === 'HEAD' ? null : new Uint8Array(b), { headers: { 'content-length': String(b.length) } }) : new Response(null, { status: 404 }) }) as typeof fetch
   try {
-    assert.deepEqual(await unseen(public_, 'https://store', r, works), []); assert.deepEqual(asked.sort(), ['GET b.glb', 'HEAD a.glb'])
+    assert.deepEqual(await unseen(public_, 'https://store', r, works), []); assert.deepEqual(asked.sort(), ['GET a.glb', 'GET b.glb'])
     there = { ...there, 'b.glb': glb('else') }; assert.match((await unseen(public_, 'https://store', r, works)).join(), /b\.glb: another file/) // of the same size
     delete there['b.glb']; assert.match((await unseen(public_, 'https://store', r, works)).join(), /b\.glb: 404; it comes from the laptop/)
   } finally { globalThis.fetch = real }

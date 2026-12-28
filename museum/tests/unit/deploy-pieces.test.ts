@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFile, spawnSync } from 'node:child_process'
+import { execFile, spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -14,9 +14,9 @@ const SCRIPT = path.resolve('scripts/deploy/pieces.mjs'), sha = (b: Buffer | str
 const glb = (word: string) => { const b = Buffer.alloc(24); b.write('glTF'); b.writeUInt32LE(2, 4); b.writeUInt32LE(24, 8); b.write(word, 12); return b }
 
 /** A small museum: one room with one skin, and one work in two steps. */
-function museum(word = 'one') {
+function museum(word = 'one', skin = Buffer.from('skin')) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'store-')), put = (f: string, b: Buffer) => { const at = path.join(dir, 'delivery', f); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, b) }
-  const room = glb(word), skin = Buffer.from('skin'), url = `/rooms/copper/room.${sha(room).slice(0, 8)}.glb`, own = `/skins/copper-low.${sha(skin).slice(0, 8)}.skin`, works: Works = { files: { 'a.1987.far.glb': sha(glb('far')), 'a.glb': sha(glb('near')) } }, index = { rooms: { copper: { glb: url, skins: { low: 'low' } } }, skins: { low: { files: { colour: { steps: [[0, own]] } } } } }
+  const room = glb(word), url = `/rooms/copper/room.${sha(room).slice(0, 8)}.glb`, own = `/skins/copper-low.${sha(skin).slice(0, 8)}.skin`, works: Works = { files: { 'a.1987.far.glb': sha(glb('far')), 'a.glb': sha(glb('near')) } }, index = { rooms: { copper: { glb: url, skins: { low: 'low' } } }, skins: { low: { files: { colour: { steps: [[0, own]] } } } } }
   put(url, room); put(own, skin); put('pieces/a.1987.far.glb', glb('far')); put('pieces/a.glb', glb('near'))
   for (const [f, v] of [['public/rooms/index.json', index], ['scripts/deploy/works.json', works], ['scripts/deploy/sources.json', { rooms: index.rooms }]] as const) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), JSON.stringify(v)) }
   return { dir, delivery: path.join(dir, 'delivery'), index, works, r: release(index, works), away: () => fs.rmSync(dir, { recursive: true, force: true }) }
@@ -50,16 +50,31 @@ test('a build asks the store for its own release, and stops when it is not there
 })
 
 const AWS = spawnSync('aws', ['--version']).status === 0
-/** The real copies against a bucket on this machine that, like the real one, refuses a name that is taken when it is asked to. */
-async function bucket(m: ReturnType<typeof museum>, held: Map<string, Buffer>, more: Record<string, string> = {}, ...args: string[]) {
-  const s3 = http.createServer((q, r) => { const all: Buffer[] = []; q.on('data', (b: Buffer) => all.push(b)); q.on('end', () => {
-    const p = decodeURIComponent((q.url ?? '').split('?')[0]); if (p.startsWith('/cdn/')) { const b = held.get(p.slice(5)); r.statusCode = b ? 200 : 404; if (b) r.setHeader('content-length', b.length); return r.end(q.method === 'HEAD' ? undefined : b) }
-    const k = p.replace(/^\/b\//, ''); if (q.method !== 'PUT') { r.statusCode = 405; return r.end() } if (q.headers['if-none-match'] === '*' && held.has(k)) { r.statusCode = 412; return r.end('<?xml version="1.0"?><Error><Code>PreconditionFailed</Code><Message>taken</Message></Error>') }
-    let b: Buffer = Buffer.concat(all); if (/aws-chunked/.test(String(q.headers['content-encoding'])) || /STREAMING/.test(String(q.headers['x-amz-content-sha256']))) { const at = b.indexOf('\r\n'), n = parseInt(b.toString('latin1', 0, at), 16); b = b.subarray(at + 2, at + 2 + n) } held.set(k, Buffer.from(b)); r.setHeader('ETag', '"e"'); r.end()
+/** What a stand-in of the bucket was asked: names it wrote, names it refused because they are taken, and what happens at each part of a large file. */
+interface Seen { wrote: string[]; taken: string[]; part?: (held: Map<string, Buffer>) => void }
+/** What lies in a body that comes in signed pieces. */
+function plain(b: Buffer, q: http.IncomingMessage) {
+  if (!/aws-chunked/.test(String(q.headers['content-encoding'])) && !/STREAMING/.test(String(q.headers['x-amz-content-sha256']))) return b
+  const out: Buffer[] = []; for (let k = 0; ; ) { const at = b.indexOf('\r\n', k), n = parseInt(b.toString('latin1', k, at), 16); if (!n) return Buffer.concat(out); out.push(b.subarray(at + 2, at + 2 + n)); k = at + 4 + n }
+}
+/** A bucket on this machine that, like the real one, refuses a name that is taken when it is asked to, at the end of a file in parts as well. A file is there only when it is whole. */
+async function standIn(held: Map<string, Buffer>, seen: Seen = { wrote: [], taken: [] }) {
+  const parts = new Map<string, Buffer>(), s3 = http.createServer((q, r) => { const all: Buffer[] = []; q.on('error', () => {}); q.on('data', (b: Buffer) => all.push(b)); q.on('end', () => {
+    const u = new URL(q.url ?? '', 'http://s'), p = decodeURIComponent(u.pathname); if (p.startsWith('/cdn/')) { const b = held.get(p.slice(5)); r.statusCode = b ? 200 : 404; if (b) r.setHeader('content-length', b.length); return r.end(q.method === 'HEAD' ? undefined : b) }
+    const k = p.replace(/^\/b\//, ''), no = u.searchParams.get('partNumber'), id = u.searchParams.get('uploadId'), xml = (t: string, status = 200) => { r.statusCode = status; r.setHeader('content-type', 'application/xml'); r.end(`<?xml version="1.0"?>${t}`) }
+    const keep = (b: Buffer) => { if (q.headers['if-none-match'] === '*' && held.has(k)) { seen.taken.push(k); xml('<Error><Code>PreconditionFailed</Code><Message>taken</Message></Error>', 412); return false } held.set(k, b); seen.wrote.push(k); return true }
+    if (q.method === 'POST' && u.searchParams.has('uploads')) return xml(`<InitiateMultipartUploadResult><Bucket>b</Bucket><Key>${k}</Key><UploadId>${parts.size}-${Date.now()}</UploadId></InitiateMultipartUploadResult>`)
+    if (q.method === 'PUT' && id) { parts.set(`${id} ${no}`, Buffer.from(plain(Buffer.concat(all), q))); seen.part?.(held); r.setHeader('ETag', `"${no}"`); return r.end() }
+    if (q.method === 'POST' && id) { const own = [...parts].filter(([n]) => n.startsWith(`${id} `)).sort(([a], [b]) => Number(a.split(' ')[1]) - Number(b.split(' ')[1])).map(([, b]) => b); if (keep(Buffer.concat(own))) xml(`<CompleteMultipartUploadResult><Bucket>b</Bucket><Key>${k}</Key><ETag>"e"</ETag></CompleteMultipartUploadResult>`); return }
+    if (q.method === 'DELETE' && id) { r.statusCode = 204; return r.end() }
+    if (q.method !== 'PUT') { r.statusCode = 405; return r.end() }
+    if (keep(Buffer.from(plain(Buffer.concat(all), q)))) { r.setHeader('ETag', '"e"'); r.end() }
   }) })
   await new Promise<void>((f) => s3.listen(0, '127.0.0.1', f)); const at = `http://127.0.0.1:${(s3.address() as AddressInfo).port}`
-  try { return await run(m.dir, { AWS_ENDPOINT_URL: at, AWS_ACCESS_KEY_ID: 'x', AWS_SECRET_ACCESS_KEY: 'x', AWS_REGION: 'us-east-1', AWS_EC2_METADATA_DISABLED: 'true', S3_BUCKET: 'b', S3_PUBLIC_BASE_URL: `${at}/cdn`, ...more }, 'send', m.delivery, ...args) } finally { s3.close() }
+  return { close: () => { s3.closeAllConnections(); s3.close() }, env: { AWS_ENDPOINT_URL: at, AWS_ACCESS_KEY_ID: 'x', AWS_SECRET_ACCESS_KEY: 'x', AWS_REGION: 'us-east-1', AWS_EC2_METADATA_DISABLED: 'true', S3_BUCKET: 'b', S3_PUBLIC_BASE_URL: `${at}/cdn` } }
 }
+/** The real copies against the stand-in. */
+async function bucket(m: ReturnType<typeof museum>, held: Map<string, Buffer>, more: Record<string, string> = {}, ...args: string[]) { const s = await standIn(held); try { return await run(m.dir, { ...s.env, ...more }, 'send', m.delivery, ...args) } finally { s.close() } }
 test('two versions lie side by side in the store, and what was there stays as it was', { skip: AWS ? false : 'no aws command here' }, async () => {
   const a = museum(), b = museum('two'), held = new Map<string, Buffer>([['stone/x', Buffer.from('stone')]]); try {
     const first = await bucket(a, held); assert.equal(first.code, 0, first.said); const before = new Map(held), second = await bucket(b, held); assert.equal(second.code, 0, second.said)
@@ -73,6 +88,19 @@ test('a file under the same name but of another size leaves the release unfinish
     const none = new Map<string, Buffer>(); for (const p of ['stone/', '', 'metal/../stone/', 'metal']) assert.notEqual((await bucket(m, none, { S3_PREFIX: p })).code, 0, p)
     fs.writeFileSync(path.join(m.dir, 'scripts/deploy/works.json'), JSON.stringify({ ...m.works, missing: [{ id: 'z' }] })); assert.match((await bucket(m, none)).said, /1 works of the collection are in no archive: z/); assert.equal(none.size, 0); assert.equal((await bucket(m, none, {}, '--incomplete')).code, 0)
   } finally { m.away() }
+})
+test('a run that was cut off in the middle of a large file is started again and ends green: what lies there is passed over and never written twice', { skip: AWS && process.platform !== 'win32' ? false : 'no aws command here, or no way to end it with all it started' }, async () => {
+  const big = Buffer.alloc(20 * 1048576, 'metal'), m = museum('one', big), held = new Map<string, Buffer>(), seen: Seen = { wrote: [], taken: [] }, room = `metal/files${m.r.rooms.find((u) => u.startsWith('/rooms/'))}`, skin = `metal/files${m.r.rooms.find((u) => u.startsWith('/skins/'))}`, mark = `metal/complete/${m.r.name}.txt`, s = await standIn(held, seen); try {
+    // the first run: ended from outside with everything it started, as when the time of the job is up, while the large file is on its way
+    const how = await new Promise<string | null>((f) => { const c = spawn(process.execPath, [SCRIPT, 'send', m.delivery], { cwd: m.dir, detached: true, stdio: 'ignore', env: { ...process.env, S3_PREFIX: 'metal/', DELIVERY: '', ...s.env } }); seen.part = () => { seen.part = undefined; process.kill(-c.pid!, 'SIGKILL') }; c.on('exit', (_, signal) => f(signal)) })
+    assert.equal(how, 'SIGKILL'); assert.ok(held.has(room), 'the room was there before'); assert.ok(!held.has(skin), 'half a file is no file'); assert.ok(!held.has(mark))
+    const again = await run(m.dir, s.env, 'send', m.delivery); assert.equal(again.code, 0, again.said); assert.ok(seen.taken.includes(room), 'the room was offered again and passed over'); assert.equal(String(held.get(mark)), '4'); assert.ok(held.get(skin)!.equals(big))
+    // all lies there and only the last word is missing: the large file too is passed over
+    held.delete(mark); seen.taken.length = 0; const third = await run(m.dir, s.env, 'send', m.delivery); assert.equal(third.code, 0, third.said); assert.ok(seen.taken.includes(skin)); assert.equal(String(held.get(mark)), '4')
+    for (const k of [room, skin, ...m.r.works.map((n) => `metal/works/${m.r.set}/${n}`)]) assert.equal(seen.wrote.filter((n) => n === k).length, 1, `${k} was written once`)
+    // a name that is taken by another file of the same size is found out, and the release stays unfinished
+    held.delete(mark); const other = Buffer.from(big); other[9] ^= 1; held.set(skin, other); const wrong = await run(m.dir, s.env, 'send', m.delivery); assert.notEqual(wrong.code, 0); assert.match(wrong.said, /another file than the one that was packed/); assert.ok(!held.has(mark)); assert.ok(held.get(skin)!.equals(other), 'and nothing is written over')
+  } finally { s.close(); m.away() }
 })
 test('names with a hash lead to the store, the index of the rooms does not', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'config-')), was = process.cwd(); fs.writeFileSync(path.join(dir, 'assets.json'), JSON.stringify({ files: 'https://s/metal/files', works: 'https://s/metal/works/0' }))

@@ -31,7 +31,8 @@ jobs:
     # site/release holds the commit that is to open: its files lie in the store before main moves, so that the site can be built at once
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/site/release'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 12 GB there and back. A run that breaks off is started again: what lies in the store is passed over, and at the end every file is read back
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -73,10 +73,19 @@ async function lacking(base, r) {
   if (!base) return 'S3_PUBLIC_BASE_URL is not set'
   const a = await answer(`${base}/metal/complete/${r.name}.txt`); if (typeof a === 'string') return `the store ${a}`; const n = (await a.text()).trim(); return !a.ok ? `the store answers ${a.status} for complete/${r.name}.txt` : n === String(r.count) ? '' : `the store counts ${n.slice(0, 20)} files, this commit asks for ${r.count}`
 }
-/** Every file as a visitor gets it: there, and of the right size. What came from the laptop lies in no folder here, so it is fetched whole, and has to have exactly the sum that works.json tells. */
+/** The sum of a file as a visitor gets it, read to its end; a line that breaks off on the way is tried again. Why not, if it cannot be read. */
+async function summed(url) {
+  let why = ''
+  for (let k = 0; k < 3; k++) { const a = await answer(url); if (typeof a === 'string') return { why: a }; if (!a.ok) return { why: String(a.status) }; try { const h = createHash('sha256'); if (a.body) for await (const b of a.body) h.update(b); return { sum: h.digest('hex') } } catch { why = 'the line breaks off' } }
+  return { why }
+}
+/** Every file as a visitor gets it: fetched whole, and with exactly the sum of the one that was packed. So it does not matter which run brought it: after a run that broke off, the next one passes over the names that are taken (--no-overwrite), and here each of them is read as well. */
 export async function unseen(dir, base, r, works) {
-  const away = works.unpublished ?? {}
-  const line = [...r.rooms.map((u) => u.slice(1)), ...r.works.map((n) => `pieces/${n}`)], bad = []; await Promise.all(Array.from({ length: 16 }, async () => { for (let f; (f = line.pop()); ) { const own = f.startsWith('pieces/') && f.slice(7) in away; const a = await answer(`${base}/metal/${placeOf(f, r.set)}`, own ? undefined : { method: 'HEAD' }), size = own ? 0 : fs.statSync(path.join(dir, f)).size; if (typeof a === 'string' || !a.ok) bad.push(`${f}: ${typeof a === 'string' ? a : a.status}${own ? '; it comes from the laptop, with "own"' : ''}`); else if (own) { if (sha(Buffer.from(await a.arrayBuffer())) !== works.files[f.slice(7)]) bad.push(`${f}: another file than works.json says`) } else if (Number(a.headers.get('content-length')) !== size) bad.push(`${f}: ${a.headers.get('content-length')} bytes, not ${size}`) } })); return bad
+  const away = works.unpublished ?? {}, line = [...r.rooms.map((u) => u.slice(1)), ...r.works.map((n) => `pieces/${n}`)], bad = []
+  await Promise.all(Array.from({ length: 16 }, async () => { for (let f; (f = line.pop()); ) {
+    const work = f.startsWith('pieces/') ? f.slice(7) : '', { sum, why } = await summed(`${base}/metal/${placeOf(f, r.set)}`), want = work ? works.files[work] : sha(fs.readFileSync(path.join(dir, f)))
+    if (!sum) bad.push(`${f}: ${why}${work in away ? '; it comes from the laptop, with "own"' : ''}`); else if (sum !== want) bad.push(`${f}: another file than ${work ? 'works.json says' : 'the one that was packed'}`)
+  } })); return bad
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -95,7 +104,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const bad = faults(dir, r, works); if (bad.length) throw new Error(bad.slice(0, 60).join('\n'))
     const why = await lacking(base, r); if (!why) console.log(`release ${r.name}: already in the store`); else if (/counts/.test(why)) throw new Error(`REFUSED: release ${r.name} is closed, and ${why}`)
     else {
-      copies(dir, S3_BUCKET, r.set, false); const no = await unseen(dir, base, r, works); if (no.length) throw new Error(`sent, but not all of it can be seen; the release stays unfinished:\n${no.slice(0, 40).join('\n')}`)
+      copies(dir, S3_BUCKET, r.set, false); console.log(`sent; now each of the ${r.count} files is read back`); const no = await unseen(dir, base, r, works); if (no.length) throw new Error(`sent, but not all of it can be seen; the release stays unfinished:\n${no.slice(0, 40).join('\n')}`)
       fs.writeFileSync('complete.txt', String(r.count)); try { copy('complete.txt', `s3://${S3_BUCKET}/metal/complete/${r.name}.txt`, [], false) } finally { fs.rmSync('complete.txt') }
       console.log(`release ${r.name}: ${r.count} files are in the store`)
     }
