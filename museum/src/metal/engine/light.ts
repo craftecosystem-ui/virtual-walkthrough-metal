@@ -12,6 +12,8 @@ export type Kind = 'light' | 'cap' | 'skin'
 export type Source = string | Files
 interface Level { at: number; size: number; full: number }
 const ID = [0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a], ROW = 24, HEAD = 80
+/** So many pictures more may be under way at once when they are too coarse right beside the visitor. */
+const MORE = 4
 const FIRST: Record<Kind, number> = { skin: 96 << 10, light: 64 << 10, cap: 256 << 10 }
 
 const whole = (n: DataView, at: number) => n.getUint32(at, true) + n.getUint32(at + 4, true) * 2 ** 32
@@ -95,8 +97,12 @@ export class Picture {
   /** What it waits for under the cover on the gong. */
   get first() { return this.aim(Math.max(this.want, this.plain)) }
   get short() { return this.top > 90 || this.top > this.aim(this.gate) }
-  /** Its place in the queue, the smallest first: what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
-  get rank() { return (this.urgent && this.short ? 0 : this.behind ? 1e7 : this.nearly ? 2e7 : 3e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
+  /** The museum is seen just now, and not hidden by the dark or the cover. */
+  shown = false
+  /** Too coarse for the eye and right beside the visitor, who sees it. */
+  get beside() { return this.shown && this.near < BESIDE && this.want < 90 && this.behind }
+  /** Its place in the queue, the smallest first: what is too coarse right beside the visitor, then what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
+  get rank() { return (this.beside ? -1e7 : this.urgent && this.short ? 0 : this.behind ? 1e7 : this.nearly ? 2e7 : 3e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
   /** What is asked for next beside the way: only the reserve is left after it. */
   get nearly() { return this.aim(Math.max(this.want, this.soon)) < this.top }
   get behind() { return !this.known || this.aim(Math.max(this.want, this.plain)) < this.top }
@@ -188,11 +194,13 @@ export class Pictures {
   walks = false
   stream(most = 6) {
     // those already under way count too: they may still stand in the line of the helpers
+    for (const p of this.all.values()) p.shown = !this.quick
     if (this.helpers) { let on = false; for (const p of this.all.values()) if (p.near < BESIDE && p.want < 90 && !p.failed && p.behind) { on = true; break } this.helpers.pressed = on }
     if (this.quick && this.helpers) most = Math.max(most, this.helpers.most + 2)
-    if (this.busy >= most) return
-    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
-    for (const p of list) { if (p.brief && !p.short && !p.behind) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.behind ? most : most / 2)) return; void this.bring(p) }
+    // what is too coarse beside the visitor does not wait until the pictures of another room have left a place free
+    const most_ = most + MORE; if (this.busy >= most_) return
+    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.beside) - Number(a.beside) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
+    for (const p of list) { if (p.brief && !p.short && !p.behind) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.beside ? most_ : p.behind ? most : most / 2)) return; void this.bring(p) }
   }
   trim(most: number) {
     if (this.less > 1 || this.weight <= most) return; const now = performance.now(); let best: Picture | null = null, to = 0, gain = 0
