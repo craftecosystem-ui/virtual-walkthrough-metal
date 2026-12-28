@@ -29,7 +29,9 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | gold | `gold-2f74940-porch2.zip` | `973055123758` | 2026-12-27 20:53 | 11 |  |
 | gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
 | hold-east | `hold-east-4a9dd8d.zip` | `cf3c7661c343` | 2026-12-28 02:13 |  |  |
+| hold-hand | `hold-hand-5cbf358-held2.zip` | `91277781064d` | 2026-12-28 02:09 |  |  |
 | hold-out | `hold-out-ec9c7fb-check-open.zip` | `391490285049` | 2026-12-28 02:05 |  |  |
+| hold-quiet | `hold-quiet-bfca5a4-held2.zip` | `02300a004393` | 2026-12-28 02:09 |  |  |
 | hold-west | `hold-west-fd9d50a.zip` | `ed1c1c5d94d2` | 2026-12-28 02:45 |  |  |
 | house | `house-6e36c45-halls.zip` | `06b2b4ce4145` | 2026-12-28 00:36 | 48 |  |
 | house-up-east | `house-up-east-7861554.zip` | `d1a4a0e85564` | 2026-12-27 23:25 |  |  |
