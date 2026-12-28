@@ -14,7 +14,7 @@ export const SHOTS = [
   { name: 'f-india', room: 'cymbals', at: [3.2, 58, 270, 14, 0], lens: 72, h: 1000 }, { name: 'f-gong', room: 'link', at: [4.2, 7.4, 346.2, 32.16, 40.4], lens: 58, h: 1000, gong: 'body', built: ['shaft-body', 'shaft-sky', 'shaft-lamp'] },
   { name: 'f-lip', room: 'carillon', at: [60.46, -12.3, 171, 4, 15.4], lens: 52, h: 1000, built: ['lip'] }, { name: 'f-coins', room: 'counter', at: [7.442, -19.041, 21.4, -29, 15.4], lens: 40, h: 1000, works: 'market-counter-maurya-' }, { name: 'f-headset', room: 'copper', at: [-11.183, 36.301, 174, -3.6, 0], lens: 80, h: 1000 },
   { name: 'f-bell', room: 'link', at: [0, 150, 0, 6, 0], lens: 60, h: 1000, again: true },
-  { name: 'f-night', room: 'dancer', at: [0, 9.3, 339, 12, 64.82], lens: 54, w: 1280, h: 720, hour: 'night', gong: 'dock', built: ['crown', 'outside'] },
+  { name: 'f-night', room: 'link', at: [0, 150, 340, 14, 0], lens: 54, w: 1280, h: 720, hour: 'night', built: ['outside'] },
 ]
 /** With the museum's own panels over the picture: what one sees while doing it. `needs`: what has to be there, or it is no picture of it. */
 export const PANELS = [
