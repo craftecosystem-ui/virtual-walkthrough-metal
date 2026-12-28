@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
+import { takes } from '../../src/metal/engine/fewer'
 import { REACH, Works } from '../../src/metal/engine/works'
 
 interface Work { piece: { id: string }; fine: number[]; near: object | null; full: object | null; state: number; used: number; [more: string]: unknown }
@@ -50,4 +51,25 @@ test('a file that takes for ever to come costs no other work its near file, and 
   let now = 1e6; const clock = t.mock.method(performance, 'now', () => now), r = row('low', [2, 2.4, 2.8], [0, 1, 2]); for (const q of r.w.placed.values()) Object.assign(q, { near: {}, state: 2, used: now })
   Object.assign(r.w, { busy: 9 }); for (let i = 0; i < 40; i++) { now += 1000; r.run(1) } assert.equal(r.freed(), 0); assert.deepEqual(r.asked, [])
   r.w.e.camera.position.x = 60; for (let i = 0; i < 25; i++) { now += 1000; r.run(1) } clock.mock.restore(); assert.equal(r.freed(), 3)
+})
+test('the last finest file goes four seconds after nobody stands before its work any more, once the near one is here', (t) => {
+  let now = 1e6; t.mock.method(performance, 'now', () => now); const r = row('low', [0.5]); (r.w.e as unknown as { house: { full: boolean } }).house.full = true; r.run(20); assert.deepEqual(r.full(), ['w0']); r.w.e.camera.position.x = -4; for (let i = 0; i < 30; i++) { r.w.stream(['z']); now += 100 } assert.deepEqual(r.full(), ['w0'], 'three seconds'); for (let i = 0; i < 30; i++) { r.w.stream(['z']); now += 100 } assert.deepEqual(r.full(), []); assert.ok(r.w.placed.get('w0')!.near)
+})
+test('a finest file for which there is no room is not asked for again until there is, and its near file stands; in the hand it comes all the same', () => {
+  const r = row('low', [0.5]), q = r.w.placed.get('w0')!, e = r.w.e as unknown as { house: { room: number }; held: unknown }; q.big = 5e8; Object.assign(e.house, { room: 1e8, held: 2.94e9, most: 3.04e9 })
+  r.run(40); assert.deepEqual(r.asked, ['w0 near']); assert.ok(q.near && !q.full); e.house.room = 6e8; r.run(5); assert.deepEqual(r.asked, ['w0 near', 'w0 full'])
+  const s = row('low', [0.5]), k = s.w.placed.get('w0')!, h = s.w.e as unknown as typeof e; k.big = 5e8; Object.assign(h.house, { room: 1e8, held: 2.7e9, most: 2.8e9 }); s.run(5); h.held = k; s.run(5); assert.ok(k.full, 'in the hand')
+})
+const MB = 1048576, picture = (w: number) => { const t = new THREE.Texture({ width: w, height: w }); t.generateMipmaps = true; return t }
+test('what a finest file will take on the card is reckoned as it is laid there: the armour 512 MB, the bronze statue 853 below High', () => {
+  const sum = (sizes: [number, boolean][], tier: 'low' | 'high') => { const l = sizes.map(([w, f]) => [picture(w), f] as const); return Math.round(takes(l.map(([t]) => t), tier, new Set(l.filter(([, f]) => f).map(([t]) => t))) / MB) }
+  assert.equal(sum(Array.from({ length: 6 }, (_, i) => [4096, i % 3 !== 2]), 'low'), 512); const statue: [number, boolean][] = [[8192, true], [8192, true], [8192, false], [8192, false]]; assert.equal(sum(statue, 'low'), 853); assert.equal(sum(statue, 'high'), 1365)
+})
+test('the armour passed by on Low comes in full only under the limit; in the hand others give way first, then rooms, and only past 3,170 MB its near file stays', () => {
+  for (const tier of ['low', 'medium', 'high'] as const) {
+    const r = row(tier, [0.5, 9]), [q, o] = [...r.w.placed.values()], e = r.w.e as unknown as { held: unknown; house: { held: number; most: number; room: number; roomFor(b: number): void } }, w = r.w as unknown as { fits(q: unknown, b: number): boolean; free(): void }; let rooms = 0, held = 2600 * MB
+    Object.assign(q, { near: {}, state: 2 }); Object.assign(o, { near: {}, full: {}, state: 2 }); w.free = () => { held -= 200 * MB }; Object.defineProperties(e.house, { held: { get: () => held }, most: { value: 2900 * MB }, room: { get: () => 2900 * MB - held } }); e.house.roomFor = (b) => { while (held + b > 2900 * MB && rooms < 2) { rooms++; held -= 100 * MB } }
+    if (tier === 'high') { assert.ok(w.fits(q, 512 * MB)); continue } assert.equal(w.fits(q, 512 * MB), false, 'passed by'); assert.ok(o.full && !rooms, 'nothing goes for it'); assert.ok(w.fits(q, 250 * MB))
+    e.held = q; assert.ok(w.fits(q, 512 * MB)); assert.equal(o.full, null, 'the finest file of the other went'); assert.equal(rooms, 1); held = 2700 * MB; assert.equal(w.fits(q, 853 * MB), false, 'even then too much'); held = 2500 * MB; rooms = 9; assert.ok(w.fits(q, 660 * MB), 'up to 3,170')
+  }
 })

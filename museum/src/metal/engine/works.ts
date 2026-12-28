@@ -25,7 +25,7 @@ import { footMesh, footOf, lidsOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
 import { get, type Tier } from './state'
-import { fewer, lay, weightOf } from './fewer'
+import { fewer, lay, takes, weightOf } from './fewer'
 import { bytesOf } from './keys/warm'
 import { sizeAt, spreadOf } from './sizes'
 import { came, fell } from './without'
@@ -37,8 +37,8 @@ export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
 interface Fold { maps: { t: THREE.Texture; spread: number }[]; /** Metres behind one point of the screen from which on the shape looks as with its whole pictures. */ fit: number; loose: number }
-export interface Placed { /** The pictures of its far shape. */ fold?: Fold; /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; /** Since when a file of it is on its way. */ since?: number; /** Files of it that the store does not have: nobody asks for them again. */ gone?: Set<Lod>; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
-const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* ms: no room and no cover is held for one work longer than this once its file has been asked for. Unpacking has been seen to hang, and then a room stood dark until the emergency limit */ HOLDS = 15000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, /* so many far forms are on their way together */ TOGETHER = 4, /* metres: what one stands right before gets its finer file at once */ BEFORE = 4, SIGHT = 95, TALLEST = 0.7
+export interface Placed { /** The pictures of its far shape. */ fold?: Fold; /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; /** Since when a file of it is on its way. */ since?: number; /** When it was last one of those that should have their finest file. */ wished?: number; /** What its finest file takes on the card, bytes, once it is known that there was no room for it. */ big?: number; /** Files of it that the store does not have: nobody asks for them again. */ gone?: Set<Lod>; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
+const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* ms: no room and no cover is held for one work longer than this once its file has been asked for. Unpacking has been seen to hang, and then a room stood dark until the emergency limit */ HOLDS = 15000, /* bytes: so much may be held in all for the finest file of a work in the hand, below High */ IN_HAND = 3170 * 1048576, /* ms: so long a finest file outlasts the wish for it, then the near one is enough again */ LASTS = 4000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, /* so many far forms are on their way together */ TOGETHER = 4, /* metres: what one stands right before gets its finer file at once */ BEFORE = 4, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
 const METAL: Record<string, [rough: number, metal: number]> = { '29da1ea9': [0.38, 1], ea455bf6: [0.38, 1] }
@@ -231,14 +231,22 @@ export class Works {
       if (view?.only && q.slot.zone !== view.only && !inView(q, view)) continue
       if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 30) + (q.lost < 0 ? 0 : AGAIN) + (view && !inView(q, view) ? 1000 : 0); if (s < bs) { bs = s; best = q; want = 'far' } continue }
       if (!far && !q.near && !q.full && this.folded(q)) { const s = d * 0.5 + 2; if (s < bs) { bs = s; best = q; want = 'far' } }
-      const l = this.instead(q, due(q, d)); if (l !== 'far') q.used = now; if (far || l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + (d < BEFORE ? 4 : 60); if (s < bs) { bs = s; best = q; want = q.near || l === 'near' || q.gone?.has('near') ? l : 'near' }
+      const l = this.instead(q, due(q, d)); if (l !== 'far') q.used = now; if (far || l === 'far' || q[l] || (l === 'near' && q.full && now - (q.wished ?? now) < LASTS)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + (d < BEFORE ? 4 : 60); if (s < bs) { bs = s; best = q; want = q.near || l === 'near' || q.gone?.has('near') ? l : 'near' }
     }
     if (best) void this.fetch(best, want); return !!best
   }
   /** The works of one kind that may have their finest file now. One in the hand has it besides. */
   private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full' && !q.gone?.has('full') && !q.gone?.has('far'), (q) => this.apart(q)) }
   /** The file each work should have now: what it wants, unless others nearer to the eye have all the places for finest files. */
-  due() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); return l === 'full' && this.e.held !== q && !may.has(q) ? 'near' : l } }
+  due() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); return l === 'full' && ((this.e.held !== q && !may.has(q)) || this.tooMuch(q)) ? 'near' : l } }
+  /** Bytes that may still be laid on the card for the finest file of this work. One in the hand may go further, High has no such limit. */
+  private roomOf(q: Placed) { const h = this.e.house; if (this.e.tier === 'high' || h.room === undefined) return Infinity; return this.e.held === q ? IN_HAND - h.held : h.room }
+  /** For the work in the hand: the finest files of others go first, then rooms that are not needed here. */
+  private makeWay(q: Placed, bytes: number) { const h = this.e.house; if (this.e.tier === 'high') return; for (const o of this.all) if (o !== q && o.full && o.near && o.state !== 3 && h.held + bytes > h.most) { this.free(o.full); o.full = null; o.state = 2 } h.roomFor(bytes) }
+  /** Whether the finest file may be laid on the card, now that its bytes are known. */
+  private fits(q: Placed, bytes: number) { q.big = bytes; if (this.e.held === q) this.makeWay(q, bytes); return !this.tooMuch(q) }
+  /** Its finest file would be too much: the near one stands until there is room, or until one takes the work in the hand. */
+  private tooMuch(q: Placed) { return !q.full && (q.big ?? 0) > this.roomOf(q) }
   private first: Placed | null = null
   /** The files of this picture; its mirror asks for the same. */
   private shares: (q: Placed, d?: number) => Lod = () => 'far'
@@ -280,6 +288,7 @@ export class Works {
   private lighten(sees: readonly P.ZoneId[], of: Map<string, Placed>) {
     const T = REACH[this.e.tier], now = performance.now(), all = [...of.values()].filter((q) => q.state !== 3 && this.e.held !== q), old = (l: Lod, keep: number) => all.filter((q) => q[l]).sort((a, b) => this.apart(a) - this.apart(b)).slice(keep)
     for (const q of over(all.filter((k) => k.full), T.keepFull, this.finest(of), (k) => this.apart(k))) if (this.wants(q) !== 'full' || q.near) { this.free(q.full!); q.full = null }
+    /* where memory is short the last finest file goes too when nobody stands before its work any more: some take 500 MB, and one stayed through the whole Hold */ const may = new Set(this.full()); if (this.e.held) this.e.held.wished = now; for (const q of all) { if (may.has(q)) q.wished = now; else if (q.full && q.near && this.e.house.full && now - (q.wished ??= now) > LASTS) { this.free(q.full); q.full = null } }
     /* a work that should have its near file keeps it, also while all turns are taken and nobody asks for the next: else on a slow line it would go and come for ever */ let due: ReturnType<Works['due']> | undefined; const asked = (q: Placed) => this.near(q, sees) && this.instead(q, (due ??= this.due())(q)) !== 'far'
     for (const q of old('near', T.keepNear)) if (now - q.used > 1500 && !asked(q)) { this.free(q.near!); q.near = null }
     for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000 && !asked(q)) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > (this.e.house.over ? 20000 : 60000)) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
@@ -297,6 +306,7 @@ export class Works {
         if (isGlass(std)) { m.material = workGlass(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), own: ownOf(std), tone: new THREE.Vector4(std.color.r, std.color.g, std.color.b, std.opacity) }); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
         m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish, OUTER_SIDE.has(plainId(q.piece.id))); std.dispose(); bb.expandByObject(m)
       })
+      if (l === 'full' && q.near && !this.fits(q, bytesOf(scene) + takes(maps, this.e.tier, fine))) { came(this.url(q, l)); for (const t of maps) (t.source.data as { close?: () => void } | null)?.close?.(); this.free(scene); q.state = prev; return }
       lay(this.e.gl, maps, this.e.tier, fine)
       const fold: Fold | undefined = l === 'far' ? { maps: spreadsOf(scene, maps), fit: 0, loose: 0 } : undefined
       for (const t of maps) (t.source.data as { close?: () => void } | null)?.close?.()

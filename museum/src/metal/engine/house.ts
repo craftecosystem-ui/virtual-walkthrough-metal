@@ -712,7 +712,7 @@ export class House {
     // giving back goes on while rooms load: on a ride something always does, and all that was passed would stay
     const later_ = this.count > 0 && (this.calls++ % (this.e.hidden ? 5 : 30) > 0 || spares()); if (later_ && this.calls % 6) return
     const most = this.most, ahead = (s: Suite) => s.far && inShaft(s.far) ? !tube && this.besideStairs(s) === null : s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
-    let held = (this.now = this.held); this.full = held > most * SPARING; if (this.way) for (const s of this.suites) if (s.state === 'here' && (this.onWay(s) || this.bound(s))) s.seen = now; this.over = held >= most * (this.over ? 0.9 : 1); if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
+    let held = (this.now = this.held); this.full = held > most * SPARING; if (this.way) for (const s of this.suites) if (s.state === 'here' && (this.onWay(s) || this.bound(s))) s.seen = now; this.over = held >= most * (this.over ? 0.9 : 1); if (tight(held, most)) { this.makeRoom(held, now, sight); held = this.held }
     if (this.full) this.pictures.trim(Math.max(0, most * SPARING - (held - this.pictures.weight)), this.over || !!this.way && tight(held, most)); if (later_) return
     const promised = this.suites.reduce((n, s) => n + (s.state === 'coming' ? Math.max(0, this.cost(s) - s.solid - s.pictures.reduce((k, p) => k + p.bytes, 0)) : 0), 0)
     const feet = this.covered ? [] : grounded(here, () => this.standing) ?? []
@@ -749,14 +749,21 @@ export class House {
   /** Whether more is held than should be. Then what was passed goes sooner, and also while other rooms load. */
   over = false
   /** The room that was seen longest ago goes, or pictures finer than anybody can see them from here. One at a time. */
-  private makeRoom(held: number, now: number) {
-    const hard = this.over || !!this.way, old = this.count && !hard ? undefined : this.suites.filter((s) => s.state === 'here' && !(this.farBell(s) && (this.toBells || s.far!.state === 'here')) && now - s.seen > (hard ? 6000 : 25000) && (s.places.every((p) => this.away(s, p) > (hard ? PASSED.hard : PASSED.soft)) || (s.far?.state === 'here' && !inShaft(s.far))) && this.spared(s)).sort((a, b) => a.seen - b.seen)[0]; if (old) { for (const p of old.places) this.stands(old, p, false); this.clear(old); old.freed = held - this.held; old.out = this.e.camera.position.clone() }
+  private makeRoom(held: number, now: number, sight: Seen | null = this.e.sight ?? null, hand = false): boolean {
+    // what is needed here may have been out of sight for a while: thrown out it would be asked for again at once, and the view go dark for it
+    const wanted = (s: Suite) => !this.way && !!sight && this.needed(s, get().zone, sight)
+    const hard = hand || this.over || !!this.way, old = this.count && !hard ? undefined : this.suites.filter((s) => s.state === 'here' && !(this.farBell(s) && (this.toBells || s.far!.state === 'here')) && now - s.seen > (hard ? 6000 : 25000) && (s.places.every((p) => this.away(s, p) > (hard ? PASSED.hard : PASSED.soft)) || (s.far?.state === 'here' && !inShaft(s.far))) && this.spared(s) && !wanted(s)).sort((a, b) => a.seen - b.seen)[0]; if (old) { for (const p of old.places) this.stands(old, p, false); this.clear(old); old.freed = held - this.held; old.out = this.e.camera.position.clone() }
+    return !!old
   }
+  /** Makes room for what is taken into the hand, before it is laid on the card: rooms go that are not needed here, one after the other, until it fits or none is left. */
+  roomFor(bytes: number) { while (this.held + bytes > this.most && this.makeRoom(this.held, performance.now(), undefined, true)); }
   /** A storey of the shaft goes only when its light far form is here to stand in for it, or will not come at all; so does a bell, wherever one is. */
   private spared(s: Suite) { const f = this.suites.find((q) => q.far === s); if (!inShaft(s) && !(f && this.farBell(f))) return true; return !f || f.state === 'here' || !!f.gave }
   private get solid() { return this.suites.reduce((n, s) => n + s.solid, 0) }
   /** All that the museum holds, bytes, by kind: on the graphics card, and what lies here still packed. */
   get kinds() { const p = this.pictures; return { rooms: p.weight, shapes: this.solid, lamps: this.suites.reduce((n, s) => n + s.grids.reduce((k, g) => k + sizeOf3(g.vector) + sizeOf3(g.colour), 0) + Object.values(s.shades ?? {}).reduce((k, q) => k + sizeOf3(q.uShade.value), 0), 0), works: this.e.works.weight, targets: this.e.post.weight, packed: p.packed + this.next.weight } }
+  /** Bytes that may still come before it is too much. */
+  get room() { return this.most - this.held }
   get held() { return Object.values(this.kinds).reduce((n, k) => n + k, 0) }
   private turnWord = 0
   private view = new THREE.Frustum()

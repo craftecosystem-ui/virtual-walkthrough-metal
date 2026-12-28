@@ -34,6 +34,11 @@ export function fewer(by: THREE.WebGLRenderer, t: THREE.Texture, k: number, move
 
 /** The longest side below High of the pictures that say how a work shines, in points. One of 8192 takes 358 MB on the card, one of this 89. */
 const LONG = 4096
+/** What `lay` will take on the card for these pictures, bytes. */
+export function takes(maps: Iterable<THREE.Texture>, tier: Tier, fine: ReadonlySet<THREE.Texture> = new Set()): number {
+  const groups = new Map<unknown, THREE.Texture[]>(); for (const t of maps) { const l = groups.get(t.source); if (l) l.push(t); else groups.set(t.source, [t]) }
+  return [...groups.values()].reduce((n, l) => { const { width, height } = l[0].image as { width: number; height: number }; return n + weightOf(l[0]) / (tier !== 'high' && !l.some((t) => fine.has(t)) && Math.max(width, height) > LONG ? 4 : 1) }, 0)
+}
 /** Lays the pictures of a file on the card and notes how large they lie there. Below High one that is longer than LONG gives up its largest size before the next is laid; a card that cannot copy it keeps it whole. `fine`: colour and relief, whose points one still sees through the lens from nearby; they stay as they came. Pictures of one source are one on the card, so they are laid together. */
 export function lay(by: THREE.WebGLRenderer, maps: Iterable<THREE.Texture>, tier: Tier, fine: ReadonlySet<THREE.Texture> = new Set()) {
   const groups = new Map<unknown, THREE.Texture[]>(); for (const t of maps) { const l = groups.get(t.source); if (l) l.push(t); else groups.set(t.source, [t]) }
