@@ -25,7 +25,7 @@ export const usePage = () => useSyncExternalStore(onPage, getPage, getPage)
 export const coarse = () => matchMedia('(pointer: coarse)').matches
 
 function RoomName() {
-  const id = useStone((s) => s.zone), hall = useStone((s) => s.hall), { room, t } = useT(), z = room(id), line = hall ? t(`hall.${hall}` as Key) : z.line, ref = useRef<HTMLDivElement>(null); useNameBox(ref)
+  const at = useStone((s) => s.zone), hall = useStone((s) => s.hall), { aloft } = usePage(), { room, t } = useT(), id = aloft ?? at, z = aloft ? { name: t('aloft.title'), line: t(`aloft.${aloft}`) } : room(at), line = hall && !aloft ? t(`hall.${hall}` as Key) : z.line, ref = useRef<HTMLDivElement>(null); useNameBox(ref)
   return <div ref={ref} className="ui-hud__title st-where" role="status"><p className="st-where__name" key={id}>{z.name}</p><p className="st-where__line" key={line}>{line}</p></div>
 }
 
@@ -155,7 +155,7 @@ export function Stick() {
 }
 
 export function RoomSeals() {
-  const zone = useStone((s) => s.zone), on = useStone((s) => s.phase === 'walk' || s.phase === 'inspect')
+  const { aloft } = usePage(), zone = useStone((s) => s.zone), on = useStone((s) => s.phase === 'walk' || s.phase === 'inspect') && !aloft // seen from the air is not having been there
   useEffect(() => { if (!on) return; const k = setTimeout(() => stamp(zone), 4000); return () => clearTimeout(k) }, [zone, on])
   return null
 }

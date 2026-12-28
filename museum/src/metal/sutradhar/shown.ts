@@ -60,6 +60,7 @@ const WHEN: Partial<Record<string, () => boolean>> = {
   trail: () => setting('games', 'trail'),
   guide: () => setting('walks', 'on'),
   film: () => setting('walks', 'film'),
+  aloft: () => setting('walks', 'aloft'),
   photo: () => setting('visitors', 'photo'),
   card: () => setting('visitors', 'share'),
   link: () => setting('visitors', 'share'),

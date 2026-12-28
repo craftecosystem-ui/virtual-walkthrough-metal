@@ -21,6 +21,7 @@ import { getPrefs } from './prefs'
 import type { Cue } from '../sound'
 import { tr } from '../i18n'
 import type { Guide } from '../tour/guide'
+import type { PerchId } from '../aloft/perch'
 import { coverOf, percent } from '../engine/cover'
 
 let engine: Engine | null = null
@@ -32,8 +33,8 @@ export const ARRIVED = (FILM as { ARRIVED?: number }).ARRIVED ?? 24
 export type Sheet = 'menu' | 'live' | 'trail' | 'staff' | 'map' | 'works' | 'todo' | 'passport' | 'book' | 'account' | 'options' | null
 export interface Shot { stage: 'preparing' | 'tracing' | 'stopping' | 'done'; k: number; url: string; room: string; name: string }
 export interface Card { url: string; name: string; title: string; link: string; blob: Blob }
-export interface Page { sheet: Sheet; film: 'arrival' | 'tour' | null; paused: boolean; toast: string; photo: Shot | null; near: string | null; station: string | null; card: Card | null; shoot: boolean; kept: boolean; guide: Guide | null; closer: boolean; view: string | null; live: { k: number } | null }
-let page: Page = { view: null, live: null, closer: false, guide: null, shoot: false, kept: false, sheet: null, film: null, paused: false, toast: '', photo: null, near: null, station: null, card: null }
+export interface Page { sheet: Sheet; film: 'arrival' | 'tour' | null; paused: boolean; toast: string; photo: Shot | null; near: string | null; station: string | null; card: Card | null; shoot: boolean; kept: boolean; guide: Guide | null; closer: boolean; view: string | null; live: { k: number } | null; /** The place in the air one has been lifted to (src/metal/aloft). */ aloft: PerchId | null }
+let page: Page = { aloft: null, view: null, live: null, closer: false, guide: null, shoot: false, kept: false, sheet: null, film: null, paused: false, toast: '', photo: null, near: null, station: null, card: null }
 export const modal = (s: Sheet) => s === 'map' || s === 'options' || s === 'account'
 export const covered = () => modal(page.sheet) || !!(page.photo || page.card)
 const subs = new Set<() => void>()
@@ -62,8 +63,8 @@ export function attach(e: Engine) {
   }
   let was = get()
   const off = subscribe(() => { const s = get(); if (s.open !== was.open) { cue(s.open ? 'inspect-open' : 'inspect-close'); if (s.open && pressOf(s.open) === 'closer') setPage({ closer: true }) }
-     if (page.closer && s.phase !== 'inspect') setPage({ closer: false }); if (s.hour !== was.hour && s.phase !== 'loading') cue('hour'); was = s; if (e.film.hours && !e.film.playing) { e.film.hours = false; shine() } if (page.film && get().phase !== 'film') setPage({ film: null, paused: false }) })
-  return () => { off(); shutter?.abort(); closePhoto(); cancelAnimationFrame(fading); pending = null; dark = 0; before = null; if (engine === e) engine = null; setPage({ view: null, live: null, closer: false, guide: null, shoot: false, film: null, sheet: null, paused: false, station: null, near: null }) }
+     if (page.closer && s.phase !== 'inspect') setPage({ closer: false }); if (page.aloft && s.phase !== 'walk') land(); if (s.hour !== was.hour && s.phase !== 'loading') cue('hour'); was = s; if (e.film.hours && !e.film.playing) { e.film.hours = false; shine() } if (page.film && get().phase !== 'film') setPage({ film: null, paused: false }) })
+  return () => { off(); shutter?.abort(); closePhoto(); cancelAnimationFrame(fading); pending = null; dark = 0; before = null; if (engine === e) engine = null; setPage({ aloft: null, view: null, live: null, closer: false, guide: null, shoot: false, film: null, sheet: null, paused: false, station: null, near: null }) }
 }
 export function backdrop() { engine?.film.play(0, filmEnd()); set({ phase: 'ready' }) }
 
@@ -99,7 +100,9 @@ export const canGoBack = () => (dark ? before : engine?.stoodWhole) != null
 export function goBack() { const e = engine; if (!e || (!dark && !e.stoodWhole)) return; const at = dark ? before : e.stoodWhole; cut(() => { walk(); if (at) e.teleport(...at); else goRoom('link') }) }
 function travel(change: () => void, then?: () => void) { if (!engine) return; cut(() => { walk(); change(); then?.() }) }
 
-function walk() { const e = engine!; if (page.station) setPage({ station: null }); if (e.film.playing) e.film.stop(); if (get().phase === 'inspect') e.closePiece(); set({ phase: 'walk', caption: '' }) }
+/** Down from the air, wherever one goes next. */
+function land() { const e = engine; if (page.aloft) setPage({ aloft: null }); if (e?.flight) { e.flight = null; e.rig = null; e.post.snap = true } }
+function walk() { const e = engine!; land(); if (page.station) setPage({ station: null }); if (e.film.playing) e.film.stop(); if (get().phase === 'inspect') e.closePiece(); set({ phase: 'walk', caption: '' }) }
 
 export interface Link { piece?: string; station?: string; zone?: ZoneId; at?: Pose; hour?: Hour; sky?: Weather }
 export function readLink(): Link {

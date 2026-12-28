@@ -282,3 +282,6 @@ html.a11y-large .st-sheet__in { zoom: 1.2; max-height: calc(min(860px, 100dvh - 
   .st:not(:has(.gc, .ca)) .ui-prompt { bottom: calc(var(--edge) + var(--safe-b) + 8px); }
   .st:has(.ui-map:not([hidden]) .ui-map__card) .ui-prompt.is-visible { --clear: calc(var(--edge) + var(--safe-l) + min(350px, max(27vw, min(250px, 34vw))) + 14px); max-width: calc(100vw - var(--clear) - var(--edge) - var(--safe-r) - var(--stick)); }
 }
+.st-games .ui-favs__thumb .st-seal { width: 30px; height: 30px; } .st-games .ui-favs__label { font-size: 12px; line-height: 1.35; letter-spacing: 0; text-transform: none; }
+/* on a phone the way down stands in a row of its own, never cut off at the edge */
+@media (max-width: 640px) { .st-aloft__bar { flex-wrap: wrap; justify-content: center; width: max-content; } .st-aloft__bar button { flex: 1 0 auto; max-width: 100%; } .st-aloft__bar .st-aloft__down { flex-basis: 100%; margin-inline-start: 0; } }

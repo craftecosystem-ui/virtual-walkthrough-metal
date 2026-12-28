@@ -17,6 +17,8 @@ import { guiding, holdGuide, lastStop, nextStop, startGuide, stopGuide } from '.
 import { Hint, Hop, Hud, MarkFinds, NewSeal, Prompt, RoomSeals, Stick, usePage } from './Hud'
 import { Carillon } from './Carillon'
 import { VoiceCard } from './VoiceCard'
+import { Aloft } from '../aloft/Aloft'
+import { lift } from '../aloft/lift'
 import { GongCard } from './GongCard'
 import { Strike } from './Strike'
 import { Inspect, nextPiece } from './Inspect'
@@ -175,7 +177,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     else if (k === 'v') { if (!ev.repeat && matchMedia('(pointer: fine)').matches) e?.visitor.hold(!get().held) }
     else if (k === 'f') { if (HOURS_OPEN) set({ torch: !get().torch }) }
     else if (k === '1') setHour('day'); else if (k === '2') setHour('gold'); else if (k === '3') setHour('night')
-    else if (k === 'm') { if (ev.shiftKey) setPage({ sheet: 'map' }); else setPrefs({ plan: !planShown(getPrefs().plan) }) } else if (k === 'l') setPage({ sheet: 'works', kept: false }); else if (k === 's' && ev.shiftKey && isStaff(getDesk().user?.role)) setPage({ sheet: 'staff' }); else if (k === 't') setPage({ sheet: 'todo' }); else if (k === 'k') { if (offered('passport')) setPage({ sheet: 'passport' }) } else if (k === 'g') { if (getDesk().online && offered('book')) setPage({ sheet: 'book' }) } else if (k === 'p') { if (offered('photo')) setPage({ shoot: true }) } else if (k === '?' || k === 'h') setPage({ sheet: 'options' })
+    else if (k === 'm') { if (ev.shiftKey) setPage({ sheet: 'map' }); else setPrefs({ plan: !planShown(getPrefs().plan) }) } else if (k === 'l') setPage({ sheet: 'works', kept: false }); else if (k === 's' && ev.shiftKey && isStaff(getDesk().user?.role)) setPage({ sheet: 'staff' }); else if (k === 'u') lift(); else if (k === 't') setPage({ sheet: 'todo' }); else if (k === 'k') { if (offered('passport')) setPage({ sheet: 'passport' }) } else if (k === 'g') { if (getDesk().online && offered('book')) setPage({ sheet: 'book' }) } else if (k === 'p') { if (offered('photo')) setPage({ shoot: true }) } else if (k === '?' || k === 'h') setPage({ sheet: 'options' })
   }, [])
   useEffect(() => { document.addEventListener('keydown', keys); return () => document.removeEventListener('keydown', keys) }, [keys])
 
@@ -192,8 +194,9 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
         <div className={`ui-root${page.shoot ? ' is-photo' : page.closer ? ' is-closer' : ''}`} data-ui onClick={(e) => { if (e.detail && (e.target as Element).closest('.ui-hud__actions > .ui-icon-btn, .ui-hud__fold > .ui-icon-btn, .ui-map')) host.current?.querySelector('canvas')?.focus({ preventScroll: true }) }}>
           {(inside || (phase === 'film' && page.film === 'tour')) && <Hud hush={hush} company={company} />}
           {inside && <MapCard yields={phase === 'inspect' || !!page.station || !!page.sheet} />}
+          {phase === 'walk' && page.aloft && <Aloft />}
           {phase === 'walk' && !page.station && page.guide && <GuideCard />}
-          {phase === 'walk' && !page.station && <>{!page.guide && <Prompt />}{!page.guide && !page.shoot && <><GongCard /><Strike /><Carillon /><VoiceCard /></>}{!page.photo && !page.guide && <Hint />}{touch && <>{setting('walking', 'touch') && <Stick />}{setting('walking', 'jump') && <Hop />}</>}</>}
+          {phase === 'walk' && !page.station && !page.aloft && <>{!page.guide && <Prompt />}{!page.guide && !page.shoot && <><GongCard /><Strike /><Carillon /><VoiceCard /></>}{!page.photo && !page.guide && <Hint />}{touch && <>{setting('walking', 'touch') && <Stick />}{setting('walking', 'jump') && <Hop />}</>}</>}
           {phase === 'walk' && page.station && <StationPanel id={page.station} />}
           {phase === 'inspect' && <Inspect />}
           {phase === 'inspect' && page.closer && <Closer />}
@@ -203,7 +206,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
           {page.shoot && <PhotoMode />}
           {again ? <Applying lost={again === 'lost'} /> : (door || outside) && <Threshold leaving={!outside} />}
         </div>
-        {!hush && inside && offered('passport') && <><RoomSeals /><MarkFinds /></>}
+        {!hush && inside && offered('passport') && <><RoomSeals />{!page.aloft && <MarkFinds />}</>}
         {inside && !hush && offered('trail') && <TrailWatch />}
         {inside && !page.shoot && prefs.heard && <Heard />}
         <Modals sheet={page.sheet} live={<>{headset && <HeadsetSection />}{company && <LiveSection />}</>} />
