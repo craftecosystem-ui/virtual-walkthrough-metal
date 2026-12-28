@@ -36,5 +36,5 @@ test('the long machines leave the way open: with every work of the Hold in its p
   const by = new Map(STANDS.map((s) => [s.id, s])), l = bundledPieces().flatMap((p) => { const s = by.get(p.slot), d = dimsOf(p); return s && d ? [{ s, half: (Math.max(d.w, d.d) * p.height) / d.h / 2, tall: p.height }] : [] }), wide = l.filter((q) => q.half > WIDEST)
   assert.ok(wide.length >= 3, `${wide.length} long machines`); for (const q of wide) assert.deepEqual(standOf({ ...q.s, yaw: 0 }, q.half, null), standOf({ ...q.s, yaw: 0 }, WIDEST, null), `${q.s.id} is kept clear of as wide as it is long`)
   const r = robot(OPEN); r.c.posts = l.flatMap((q) => rounds({ ...q.s, yaw: 0 }, standOf({ ...q.s, yaw: 0 }, q.half, null)).map((o) => ({ ...o, y0: q.s.floor - 0.2, y1: q.s.floor + q.tall }))); r.b.place(-34.71, 0, -34.71)
-  for (const [x, z] of [[-43.19, -32.32], [-30.56, -49.58], [0, -48.33], [30.56, -49.58], [43.19, -32.32], [34.71, -34.71]]) assert.equal(r.go({ x, y: 0, z }), ''); assert.equal(r.b.lost, 0)
+  for (const [x, z] of [[-43.19, -32.32], [-30.56, -49.58], [0, -48.33], [30.56, -49.58], [46.9, -31.5], [34.71, -34.71]]) assert.equal(r.go({ x, y: 0, z }), ''); assert.equal(r.b.lost, 0)
 })
