@@ -36,5 +36,5 @@ export function spreadOf(at: ArrayLike<number>, uv: ArrayLike<number>, index: Ar
 /** MB that a small machine holds before rooms ahead are left unfetched and the reserve is given up: a phone, or one whose browser says it has 4 GB or less, which its graphics chip shares. */
 export const SMALL = 1600
 export const isSmall = (o: { memory?: number; coarse: boolean; short: number }) => (o.memory !== undefined && o.memory <= 4) || (o.coarse && o.short < 900)
-/** The reserve on a small machine: there while there is room, and gone before the ceiling. Between the two marks it stays as it was, so that sizes do not come and go. What the middle of the picture needs is never touched. */
-export const reserveOf = (whole: number, small: boolean, held: number, most: number, had: boolean) => (!small || held < most * (had ? 0.95 : 0.75) ? whole : 0)
+/** The reserve on a small machine: there while there is room, and gone before the ceiling. Between the two marks it stays as it was, so that sizes do not come and go; and once given up it is not tried again from the same place (`moved`), for it may be larger than what lies between the marks. What the middle of the picture needs is never touched. */
+export const reserveOf = (whole: number, small: boolean, held: number, most: number, had: boolean, moved = true) => (!small || (held < most * (had ? 0.95 : 0.75) && (had || moved)) ? whole : 0)
