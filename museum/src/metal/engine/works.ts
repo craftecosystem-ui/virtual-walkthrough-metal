@@ -66,8 +66,8 @@ function spreadsOf(o: THREE.Object3D, maps: ReadonlySet<THREE.Texture>): Fold['m
 }
 
 interface Eye { x: number; y: number; z: number }
-/** What is seen from one place, wherever one turns: `rooms` null means every room of those zones. */
-export interface InSight { eye: Eye; zones: readonly P.ZoneId[]; rooms: ReadonlySet<string> | null }
+/** What is seen from one place, wherever one turns: `rooms` null means every room of those zones. `only`: whoever begins in the open air, in this zone; until the cover lifts nothing else is fetched. */
+export interface InSight { eye: Eye; zones: readonly P.ZoneId[]; rooms: ReadonlySet<string> | null; only?: P.ZoneId | null }
 const inView = (q: Placed, { eye, zones, rooms }: InSight) => zones.includes(q.slot.zone) && (!rooms || rooms.has(q.slot.room)) && Math.hypot(q.slot.x - eye.x, q.slot.z - eye.z) < SIGHT && !(q.slot.y < 6 && q.slot.y > -1 && behindCore(eye, q.slot.x, q.slot.z, q.radius + 1))
 export class Works {
   readonly placed = new Map<string, Placed>()
@@ -220,6 +220,7 @@ export class Works {
     for (const q of this.all) {
       if (q.state === 3 || now - q.lost < LOST || !(this.near(q, sees) || (view && inView(q, view)))) continue; const d = this.apart(q)
       if (!q.far && q.gone?.has('far')) continue
+      if (view?.only && q.slot.zone !== view.only && !inView(q, view)) continue
       if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 30) + (q.lost < 0 ? 0 : AGAIN) + (view && !inView(q, view) ? 1000 : 0); if (s < bs) { bs = s; best = q; want = 'far' } continue }
       if (!far && !q.near && !q.full && this.folded(q)) { const s = d * 0.5 + 2; if (s < bs) { bs = s; best = q; want = 'far' } }
       const l = this.instead(q, due(q, d)); if (l !== 'far') q.used = now; if (far || l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + (d < BEFORE ? 4 : 60); if (s < bs) { bs = s; best = q; want = q.near || l === 'near' || q.gone?.has('near') ? l : 'near' }

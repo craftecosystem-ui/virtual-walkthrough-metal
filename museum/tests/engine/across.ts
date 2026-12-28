@@ -41,7 +41,7 @@ test('from every place one arrives in the cover lifts, and in the open air every
 })
 test('at the entrance: the four small bells in front and the Lip stand there when the cover lifts; what lies behind them or flat on the ground does not hold it, and comes next, before any near room', () => {
   for (const at of ['link', 'chain']) {
-    const m = museum(), { zone, eye, sight } = arrive(ARRIVALS.find(([n]) => n === at)!); m.e.camera.position.copy(eye); loads(m, zone, sight); const far = m.begun.filter((id) => id.endsWith('-far')).map((id) => id.slice(0, -4)); assert.deepEqual([...far].sort(), ['bronze', 'copper', 'gold', 'lip', 'silver'], at); for (const id of far) assert.equal(m.by(`${id}-far`).state, 'here', id)
+    const m = museum(), { zone, eye, sight } = arrive(ARRIVALS.find(([n]) => n === at)!); m.e.camera.position.copy(eye); loads(m, zone, sight); const far = m.begun.filter((id) => id.endsWith('-far')).map((id) => id.slice(0, -4)); assert.deepEqual([...far].sort(), ['bronze', 'copper', 'gold', 'lip', 'silver'], at); assert.deepEqual(m.begun.filter((id) => !id.endsWith('-far')), ['outside'], `${at}: nothing near beside it`); for (const id of far) assert.equal(m.by(`${id}-far`).state, 'here', id)
     m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; m.begun.length = 0; for (let i = 0; i < 40 && m.begun.length < 6; i++) { m.h.stream(P.SEES[zone], sight); for (const s of m.l) if (s.state === 'coming') s.state = 'here' } assert.ok(m.begun.slice(0, 5).every((id) => id.endsWith('-far')), m.begun.join(' '))
   }
   const m = museum(), { zone, eye, sight } = arrive(ARRIVALS.find(([n]) => n === 'chain')!); m.e.camera.position.copy(eye); loads(m, zone, sight); for (const s of m.l) if (s.far && !/^shaft/.test(s.id)) s.state = 'here'
