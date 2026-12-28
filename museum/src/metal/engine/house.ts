@@ -452,7 +452,7 @@ export class House {
         p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(p.root, this.e.tier === 'high')]; if (p.waves) p.root.add(p.waves.early)
       }
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
-      mark('dressed'); this.aim(); for (let i = 0; i < (s.info.door ? 4800 : 900) && !this.dead && s.pictures.some((p) => p.short && !p.failed); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.stream(8) }
+      mark('dressed'); this.aim(); for (let i = 0; i < 4800 && !this.dead && s.pictures.some((p) => p.short && !p.failed); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.quick = this.e.unseen; this.pictures.stream(8) }
       mark('pictures'); await this.whole(s); if (this.dead) return; mark('place')
       this.lend(); for (const p of s.places) await oneByOne(patient(this.e.gl), p.root, this.e.camera, this.e.scene, () => this.turn(), () => this.dead, recipe, () => this.e.hidden); if (this.dead) return
       mark('programs'); for (const m of this.e.fresh(s.places.map((p) => p.root))) { this.e.drawOnce(m); await this.turn(); if (this.dead) return }
@@ -516,6 +516,7 @@ export class House {
   }
   aim() {
     this.pace(); const { spare, lead } = this.need
+    { const at = get().zone; for (const s of this.suites) for (const p of s.pictures) p.urgent = false; for (const s of this.suites) if (s.state === 'coming' && s.places.some((p) => p.zones.has(at))) for (const p of s.pictures) p.urgent = true }
     const c = this.e.camera, H = this.e.post.scene.height || 720, k = (2 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / H, eye = new THREE.Vector3(), here = get().zone
     for (const s of this.suites) {
       if (!s.pictures.length) continue; const early = s.state === 'coming' && !!s.info.door, step = (d: number, m: number) => sizeAt(d * k, m, -0.2); const inside = s.places.some((p) => p.zones.has(here)); let least = 1e9
@@ -559,7 +560,7 @@ export class House {
   /** What is fetched first. From the crown the only way goes down into the bell, so the open air is not fetched there in advance either: its rings are enough. */
   private rank(s: Suite, p: Place, sees: readonly P.ZoneId[], sight: Seen | null, here: P.ZoneId) { if (here === 'dancer' && s.id === 'outside' && !this.seen(s, p, sees, sight)) return Infinity; const near = p.zones.has(here); return (near && (!sight || this.seen(s, p, sees, sight)) ? -100 : this.seen(s, p, sees, sight) ? 0 : near || [...p.zones].some((z) => P.SEES[here].includes(z)) ? 300 : 1000) + this.away(s, p) }
   stream(sees: readonly P.ZoneId[], sight: Seen | null = null) {
-    const now = performance.now(), here = get().zone; this.pictures.quick = this.e.hidden; this.pictures.stream(this.e.hidden || this.e.post.fade <= 0 ? 10 : 6); if (this.count && (this.calls++ % (this.e.hidden ? 5 : 30) || spares())) return
+    const now = performance.now(), here = get().zone; this.pictures.quick = this.e.unseen; this.pictures.stream(this.e.hidden || this.e.post.fade <= 0 ? 10 : 6); if (this.count && (this.calls++ % (this.e.hidden ? 5 : 30) || spares())) return
     const most = this.most, ahead = (s: Suite) => s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
     let held = (this.now = this.held); this.full = held > most * SPARING; if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
     if (this.full) this.pictures.trim(Math.max(0, most * SPARING - (held - this.pictures.weight)))

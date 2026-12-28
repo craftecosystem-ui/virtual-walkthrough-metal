@@ -69,6 +69,8 @@ export class Picture {
   loose = 0
   round = 0
   gateRound = 0
+  /** The room one stands in waits for it. */
+  urgent = false
   readonly url: string
   readonly files: Files | null
   readonly steps: number[]
@@ -107,7 +109,11 @@ export class Pictures {
   private leave = new AbortController()
   private line: Promise<unknown> = Promise.resolve()
   /** Nothing is seen just now: the pictures go to the card one straight after the other, and not one with each picture of the screen. */
-  quick = false
+  get quick() { return this.quick_ }
+  set quick(on: boolean) { this.quick_ = on; if (this.helpers) this.helpers.hurry = on }
+  private quick_ = false
+  /** What the helpers did: pictures made, seconds of fetching and of making. */
+  get took() { return this.helpers?.took ?? null }
   sent = 0
   private helpers: Helpers | null = null
   readonly ready: Promise<void>
@@ -163,8 +169,9 @@ export class Pictures {
   step(dt: number) { for (const p of this.all.values()) if (p.open > 0) { p.open = Math.max(0, p.open - dt * 2.5); this.soften(p) } }
 
   stream(most = 6) {
+    if (this.quick && this.helpers) most = Math.max(most, this.helpers.most + 2)
     if (this.busy >= most) return
-    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(a.known) - Number(b.known) || Number(b.behind) - Number(a.behind) || a.near - b.near)
+    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || Number(b.behind) - Number(a.behind) || a.near - b.near)
     for (const p of list) { if (this.busy >= (p.behind ? most : most / 2)) return; void this.bring(p) }
   }
   trim(most: number) {
