@@ -192,7 +192,7 @@ export class House {
     const l = lighting(this.cubes.in), h = s.info.hull, caps = s.info.captures ?? [], pair = caps[pairOf(caps)], rides = s.id === GONG; (l.uFrame.value as THREE.Matrix4).copy(turn).invert(); if (caps[0]) (l.uCapAt.value as THREE.Vector3).set(...caps[0].at)
     discIn(l, s.info); if (caps[0]?.turns) (l.uTurn.value as THREE.Vector3).set(...caps[0].turns, 1)
     if (h?.profile) { const p = h.profile, n = p.length; (l.uAxis.value as THREE.Vector4).set(h.axis[0], h.axis[1], ...heightsOf(p)); for (let i = 0; i < 4 && i + 1 < n; i++) { const [r0, y0] = p[i], [r1, y1] = p[i + 1]; (l.uHull.value as THREE.Vector4[])[i].set(r0, y0, (r1 - r0) / Math.max(1e-3, y1 - y0), 0) } }
-    if (pair || rides) { l.uCap2 = { value: this.cubes.in }; l.uCapAt2 = { value: new THREE.Vector3(...(pair ?? caps[0] ?? { at: [0, 0, 1] as V3 }).at) }; l.uMix = { value: rides ? 0 : -1 } }
+    if (pair || rides) { l.uCap2 = { value: this.cubes.in }; l.uCapAt2 = { value: new THREE.Vector3(...(pair ?? caps[0] ?? { at: [0, 0, 1] as V3 }).at) }; l.uMix = { value: rides ? 0 : -1 }; l.uPost = { value: 0 } }
     const third = rides ? undefined : caps[thirdOf(caps)]; if (third) { l.uCap3 = { value: this.cubes.in }; l.uCapAt3 = { value: new THREE.Vector3(...third.at) } }
     return l
   }
@@ -200,7 +200,7 @@ export class House {
   private lit(s: Suite, p: Place, skin: string): Lighting { const l = this.lit_(s, p, skin), q = s.shades?.[skin]; return q ? { ...l, ...q } : l }
   private lit_(s: Suite, p: Place, skin: string): Lighting {
     const k = capOf(s.info.captures ?? [], skin); if (!k) return p.light; let l = p.others.get(k); if (l) return l
-    l = { ...p.light, uCap: { value: this.cubes.in }, uCapAt: { value: new THREE.Vector3() }, uTurn: { value: new THREE.Vector3() } }; for (const n of ['uCap2', 'uCapAt2', 'uMix', 'uCap3', 'uCapAt3']) delete l[n]; if (s.info.captures![k].far) { const { uHull, uAxis } = lighting(this.cubes.in); Object.assign(l, { uHull, uAxis }) }
+    l = { ...p.light, uCap: { value: this.cubes.in }, uCapAt: { value: new THREE.Vector3() }, uTurn: { value: new THREE.Vector3() } }; for (const n of ['uCap2', 'uCapAt2', 'uMix', 'uPost', 'uCap3', 'uCapAt3']) delete l[n]; if (s.info.captures![k].far) { const { uHull, uAxis } = lighting(this.cubes.in); Object.assign(l, { uHull, uAxis }) }
     p.others.set(k, l); return l
   }
   /** Works that mirror a picture taken at their own stand. What lies close by has its place on a narrow drum round the stand and on the stand itself. */
@@ -248,10 +248,10 @@ export class House {
   /** The gong mirrors the storey it is at, and on the way the two it is between. Where one of them has not come yet its own panorama stands in, never that of a storey further off. */
   private ride(p: Place) {
     const y = P.THE_GONG.y, m = p.root.matrix.elements; if (Math.abs(m[13] - y) > 1e-5) { p.root.matrix.copy(p.turn).premultiply(new THREE.Matrix4().makeTranslation(0, y, 0)); p.root.updateMatrixWorld(true); (p.light.uFrame.value as THREE.Matrix4).copy(p.root.matrix).invert() }
-    const { uCap, uCapAt, uCap2, uCapAt2, uMix } = p.light, own = p.capAt ??= (uCapAt.value as THREE.Vector3).clone(); if (!uCap2) return
+    const { uCap, uCapAt, uCap2, uCapAt2, uMix, uPost } = p.light, own = p.capAt ??= (uCapAt.value as THREE.Vector3).clone(); if (!uCap2) return
     const of = (stop: number) => { for (const q of this.storeys) for (const [k, c] of (q.s.info.captures ?? []).entries()) if (c.at[1] > stop && c.at[1] < stop + 2) { const cube = this.cube(q.p, k); if (cube) return { cube, at: new THREE.Vector3(c.at[0], c.at[1] - y, c.at[2]) } } return { cube: this.cube(p) ?? this.cubes.in, at: own } }
     const [a, b, k] = between(P.THE_GONG.stops, y), from = of(a.y), to = b === a ? from : of(b.y)
-    uCap.value = from.cube; (uCapAt.value as THREE.Vector3).copy(from.at); uCap2.value = to.cube; (uCapAt2.value as THREE.Vector3).copy(to.at); uMix.value = k * k * (3 - 2 * k)
+    uCap.value = from.cube; (uCapAt.value as THREE.Vector3).copy(from.at); uCap2.value = to.cube; (uCapAt2.value as THREE.Vector3).copy(to.at); uMix.value = k * k * (3 - 2 * k); uPost.value = P.POST.head - y
   }
 
   private picture(s: Suite, source: Source, kind: 'light' | 'cap' | 'skin') { const p = this.pictures.take(source, kind); s.pictures.push(p); return p }
