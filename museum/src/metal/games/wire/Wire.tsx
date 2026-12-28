@@ -1,6 +1,6 @@
 'use client'
 /** Draw the wire: a rod of silver or gold through the holes of a drawplate, twisted, beaten flat, and wound into a small leaf. */
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import { useT, type Lang } from '../../i18n'
 import { best, score } from '../kit'
 import { Table, useScene, useWords, type GameProps } from '../ui'
@@ -30,6 +30,12 @@ function Size({ v, label }: { v: View; label: string }) {
 function Hold({ scene, on, off, children, lit = true }: { scene: WireScene | null; on: boolean; off?: boolean; children: ReactNode; lit?: boolean }) {
   const h = (b: boolean) => scene?.hold(b)
   return <button type="button" className={`st-btn gw-hold${lit ? ' st-btn--lit' : ''}`} aria-pressed={on} disabled={off} onPointerDown={(e) => { if (e.button > 0) return; e.currentTarget.setPointerCapture?.(e.pointerId); h(true) }} onPointerUp={() => h(false)} onPointerCancel={() => h(false)} onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) h(true); if (e.key === ' ' || e.key === 'Enter') e.preventDefault() }} onKeyUp={() => h(false)} onBlur={() => h(false)} onClick={(e) => { if (e.detail === 0) { h(true); setTimeout(() => h(false), 1300) } }}>{children}</button>
+}
+/** A touch beside the holes, or between them, is meant for the nearest one. */
+const beside = (e: MouseEvent<HTMLDivElement>) => {
+  if (e.target !== e.currentTarget) return; let best = 1e9, near: HTMLButtonElement | null = null
+  for (const b of e.currentTarget.querySelectorAll('button')) { const r = b.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (d < best) { best = d; near = b } }
+  near?.click()
 }
 export default function Wire({ onDone }: GameProps) {
   const { g, w } = useWords(), s = useSay(), { host, scene, trouble, again } = useScene((h) => new WireScene(h, s('wire.canvas'))), [v, setV] = useState<View | null>(null), [ease, setEase] = useState(false), [top, setTop] = useState<number>()
@@ -70,14 +76,14 @@ export default function Wire({ onDone }: GameProps) {
           {p === 'block' && <button type="button" lang={g.lang} className="st-btn st-btn--lit gw-hold" disabled={v.busy} onClick={() => scene?.strike()}>{g('strike.hit')}</button>}
           {p === 'pad' && <><Hold scene={scene} on={v.holding} off={v.busy || lieOf(v.fill[v.cell]) === 'crowded'}>{s('wire.wind')}</Hold><button type="button" className={`st-btn${v.said === 'crowded' ? ' st-btn--lit' : ''}`} disabled={v.busy || v.fill[v.cell] === 0} onClick={() => scene?.takeOut()}>{s('wire.out')}</button></>}
         </div>}
-        {p === 'plate' && <div className="gw-holes" role="group" aria-label={s('wire.draw')}>{HOLES.map((h, k) => <button key={h} type="button" aria-pressed={k === v.hole} data-past={h >= v.d || undefined} disabled={v.busy || v.holding || h >= v.d} title={`${w.num(h)} mm`} onClick={() => scene?.choose(k)}>{w.num(k + 1)}</button>)}</div>}
+        {p === 'plate' && <div className="gw-holes" role="group" aria-label={s('wire.draw')} onClick={beside}>{HOLES.map((h, k) => <button key={h} type="button" aria-pressed={k === v.hole} data-past={h >= v.d || undefined} disabled={v.busy || v.holding || h >= v.d} title={`${w.num(h)} mm`} onClick={() => scene?.choose(k)}>{w.num(k + 1)}</button>)}</div>}
         {(v.step === 'fill' || v.step === 'solder') && !v.done && <div className="gw-dots" aria-hidden="true">{v.fill.map((f, i) => <i key={i} data-lie={lieOf(f)} data-now={(p === 'pad' && i === v.cell) || undefined} />)}</div>}
         {p === 'pin' && scene?.untouched && <div className="gm-choice" lang={s.lang}>{(['silver', 'gold'] as const).map((m) => <button key={m} type="button" aria-pressed={v.metal === m} onClick={() => scene.choice(m)}>{s(`wire.${m}`)}</button>)}</div>}
         {(wire || p === 'pin' || v.done) && <Size v={v} label={size} />}
         {p === 'plate' && <label className="gk-ease" lang={s.lang}><input type="checkbox" checked={ease} onChange={(e) => setEase(e.target.checked)} /><span>{s('wire.ease')}</span></label>}
         <p className="gm-fact" lang={s.lang}>{s(fact[0])} <a href={fact[1][1]} target="_blank" rel="noreferrer"><span lang={g.lang}>{g('game.source')}</span>: <span lang="en">{fact[1][0]}</span></a></p>
       </>}>
-      {done && scene && v && <div className="gm-card gk-end gw-end" role="status" ref={(e) => { if (e) scene.covered(e) }}><h3><span lang={s.lang} style={{ font: 'inherit', color: 'inherit' }}>{s('wire.end')}</span> <span className="gm-num">{g('strike.marks', { n: sum })}</span></h3><p lang={s.lang}>{s('wire.end.text', { cm: ROD.l / 10, m: metres(v.l), mm: Math.round(v.d * 100) / 100 })} <b>{found.every((f) => GOOD.test(f)) ? s('wire.find.good') : found.map((f) => FAULT[f]).filter((k) => k !== undefined).map((k) => s(k)).join(' ')}</b></p>{top !== undefined && top > sum && <p className="gm-soft">{g('strike.best', { n: top })}</p>}
+      {done && scene && v && <div className="gm-card gk-end gw-end" role="status" ref={(e) => { if (e) scene.covered(e) }}><h3><span lang={s.lang} style={{ font: 'inherit', color: 'inherit' }}>{s('wire.end')}</span> <span className="gm-num">{g('strike.marks', { n: sum })}</span></h3><p lang={s.lang}>{s('wire.end.text', { cm: ROD.l / 10, m: metres(v.l), mm: Math.round(v.d * 100) / 100 })} <b>{found.every((f) => GOOD.test(f)) ? s('wire.find.good') : found.map((f) => FAULT[f]).filter((k) => k !== undefined).map((k) => s(k)).join(' ')}</b></p>{top !== undefined && top > sum && <p className="gm-soft">{g('strike.best', { n: top })}</p>}<p className="gm-soft gk-small" lang={s.lang}>{s('wire.fact.length')}</p>
         <div className="gm-row"><button type="button" className="st-btn" onClick={() => void scene.save()}>{g('game.save')}</button><button type="button" className="st-btn st-btn--lit" onClick={() => scene.again()}>{g('strike.again')}</button></div></div>}
     </Table>
   )
