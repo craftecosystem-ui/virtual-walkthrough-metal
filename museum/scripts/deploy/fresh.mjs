@@ -6,6 +6,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { list } from './gather.mjs'
+import { patient } from './patient.mjs'
 
 /** `runs`: the lists of earlier runs, each with the names of what the run kept. A room was packed there if its packed room is kept and the bake was the same. */
 export const fresh = (rooms, now, runs) => rooms.filter((r) => !runs.some((x) => x.kept.includes(`room-${r}`) && x.rooms?.[r]?.bake === now.rooms[r].bake))
@@ -15,8 +16,8 @@ export const shared = (rooms, n) => rooms.flatMap((room) => Array.from({ length:
 const HOME = ['site/hold-light', 'site/pack-7', 'site/pack-6', 'site/pack-5', 'site/pack-4', 'site/pack-3', 'site/pack-2', 'site/take-over']
 async function earlier() {
   const { GITHUB_REPOSITORY: repo, GITHUB_REF_NAME: branch, GITHUB_TOKEN: token } = process.env, base = `https://api.github.com/repos/${repo}`
-  const get = async (at, accept = 'application/vnd.github+json') => { const r = await fetch(base + at, { headers: { authorization: `Bearer ${token}`, accept } }); if (!r.ok) throw new Error(`${at.split('?')[0]}: ${r.status}`); return r.json() }
-  const runs = (await Promise.all([...new Set([branch, ...HOME])].map((b) => get(`/actions/workflows/rooms.yml/runs?branch=${encodeURIComponent(b)}&per_page=12`)))).flatMap((x) => x.workflow_runs), out = []
+  const get = async (at, accept = 'application/vnd.github+json') => { const r = await patient(base + at, { headers: { authorization: `Bearer ${token}`, accept } }); if (!r.ok) throw new Error(`${at.split('?')[0]}: ${r.status}`); return r.json() }
+  const runs = (await Promise.all([...new Set([branch, ...HOME])].map((b) => get(`/actions/workflows/rooms.yml/runs?branch=${encodeURIComponent(b)}&per_page=${b === branch ? 8 : 4}`)))).flatMap((x) => x.workflow_runs), out = []
   for (const r of runs) { const { artifacts } = await get(`/actions/runs/${r.id}/artifacts?per_page=100`), kept = artifacts.filter((a) => !a.expired).map((a) => a.name); if (kept.some((k) => k.startsWith('room-'))) out.push({ kept, rooms: (await get(`/contents/museum/scripts/deploy/sources.json?ref=${r.head_sha}`, 'application/vnd.github.raw+json')).rooms }) }
   return out
 }
