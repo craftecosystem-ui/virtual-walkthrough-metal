@@ -49,7 +49,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | market-up-west | `market-up-west-ec5a07d.zip` | `fc9da6f1684b` | 2026-12-27 17:17 |  |  |
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:53 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:53 |  |  |
-| outside | `outside-2-round3.zip` | `6fca92265c2c` | 2026-12-28 05:37 |  |  |
+| outside | `outside-2-rails.zip` | `28dfc5e5af23` | 2026-12-28 17:45 |  |  |
 | round | `round-d16d741-lathe.zip` | `dca1ebc92525` | 2026-12-28 07:44 | 12 |  |
 | shaft-body | `shaft-body-458734c-5.zip` | `0a03d51a6dfe` | 2026-12-28 03:14 |  |  |
 | shaft-field | `shaft-field-458734c-5.zip` | `f20dd0bf6cdf` | 2026-12-28 03:42 |  |  |
