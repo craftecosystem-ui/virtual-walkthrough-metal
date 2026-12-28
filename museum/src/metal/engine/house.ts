@@ -516,7 +516,7 @@ export class House {
   }
   aim() {
     this.pace(); const { spare, lead } = this.need
-    { const at = get().zone; for (const s of this.suites) for (const p of s.pictures) p.urgent = false; for (const s of this.suites) if (s.state === 'coming' && s.places.some((p) => p.zones.has(at))) for (const p of s.pictures) p.urgent = true }
+    { const at = get().zone, all = this.e.hidden; for (const s of this.suites) for (const p of s.pictures) p.urgent = false; for (const s of this.suites) if (s.state === 'coming' && (s.places.some((p) => p.zones.has(at)) || (all && this.needed(s, at, this.e.sight)))) for (const p of s.pictures) p.urgent = true }
     const c = this.e.camera, H = this.e.post.scene.height || 720, k = (2 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / H, eye = new THREE.Vector3(), here = get().zone
     for (const s of this.suites) {
       if (!s.pictures.length) continue; const early = s.state === 'coming' && !!s.info.door, step = (d: number, m: number) => sizeAt(d * k, m, -0.2); const inside = s.places.some((p) => p.zones.has(here)); let least = 1e9; /** What nobody sees yet comes after everything in sight. */ const seen = s.places.some((p) => p.root.visible || !!p.hid) ? 0 : HIDDEN
@@ -565,9 +565,10 @@ export class House {
     let held = (this.now = this.held); this.full = held > most * SPARING; if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
     if (this.full) this.pictures.trim(Math.max(0, most * SPARING - (held - this.pictures.weight)))
     const wait = later(this.suites, (s) => s.places.flatMap((p) => p.covers), (s) => Math.min(...s.places.map((p) => this.away(s, p))), (s) => s.places.some((p) => this.seen(s, p, sees, sight)))
-    const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > (s.gave ? 60000 : 15000) && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) })).filter((x) => x.k < 1030).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited), needs = (s: Suite) => s.places.some((p) => p.zones.has(here) && this.seen(s, p, sees, sight))
+    const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > (s.gave ? 60000 : 15000) && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) })).filter((x) => x.k < 1030).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited), needs = (s: Suite) => s.places.some((p) => p.zones.has(here) && this.seen(s, p, sees, sight)) || this.needed(s, here, sight)
     // whoever stands in the dark does not wait until another room is done: the one around him begins beside it
-    if (this.count === 1 && this.e.hidden && next && needs(next.s) && !this.suites.some((s) => s.state === 'coming' && needs(s))) { void this.bring(next.s); return }
+    // and of several rooms in sight, as on the gong, some come side by side
+    if (this.count && this.e.hidden && next && needs(next.s)) { const own = this.suites.filter((s) => s.state === 'coming' && needs(s)).length; if (own < (this.small ? 2 : 3) && this.count <= own + 1) { void this.bring(next.s); return } }
     if (this.count) { this.next.want((next ? [next, ...due.filter((x) => x !== next)] : due).flatMap(({ s }) => [...listsOf(s.info).filter((_, k, l) => k !== laterOf(l)).map((l) => l.file), ...(s.info.crowd ? [s.info.crowd.file] : [])])); return } if (next) { void this.bring(next.s); return }
     this.next.want([])
   }
