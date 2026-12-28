@@ -37,8 +37,8 @@ export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
 interface Fold { maps: { t: THREE.Texture; spread: number }[]; /** Metres behind one point of the screen from which on the shape looks as with its whole pictures. */ fit: number; loose: number }
-export interface Placed { /** The pictures of its far shape. */ fold?: Fold; /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; /** Files of it that the store does not have: nobody asks for them again. */ gone?: Set<Lod>; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
-const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, /* so many far forms are on their way together */ TOGETHER = 4, /* metres: what one stands right before gets its finer file at once */ BEFORE = 4, SIGHT = 95, TALLEST = 0.7
+export interface Placed { /** The pictures of its far shape. */ fold?: Fold; /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; /** Since when a file of it is on its way. */ since?: number; /** Files of it that the store does not have: nobody asks for them again. */ gone?: Set<Lod>; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
+const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* ms: no room and no cover is held for one work longer than this once its file has been asked for. Unpacking has been seen to hang, and then a room stood dark until the emergency limit */ HOLDS = 15000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, /* so many far forms are on their way together */ TOGETHER = 4, /* metres: what one stands right before gets its finer file at once */ BEFORE = 4, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
 const METAL: Record<string, [rough: number, metal: number]> = { '29da1ea9': [0.38, 1], ea455bf6: [0.38, 1] }
@@ -212,7 +212,7 @@ export class Works {
   bare(sees: readonly P.ZoneId[]) { for (const q of this.all) if (!q.far && q.lost < 0 && sees.includes(q.slot.zone) && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
   /** Whether a work that can be seen from this place, wherever one turns, is still without its far form: in a room that is in sight, and not behind the core of the great bell. */
   lacks(eye: Eye, zones: readonly P.ZoneId[], rooms: ReadonlySet<string> | null, least = 0) {
-    for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && inView(q, { eye, zones, rooms }) && !(least && 2 * q.radius < least * Math.hypot(q.slot.x - eye.x, q.slot.y - eye.y, q.slot.z - eye.z))) return true
+    const now = performance.now(); for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && !(q.state === 3 && now - (q.since ?? now) > HOLDS) && inView(q, { eye, zones, rooms }) && !(least && 2 * q.radius < least * Math.hypot(q.slot.x - eye.x, q.slot.y - eye.y, q.slot.z - eye.z))) return true
     return false
   }
   /** Works that came after their room was seen, and since when they appear, ms. */
@@ -220,7 +220,7 @@ export class Works {
   private appearing(now: number) { for (const [q, t] of this.coming) { const k = q.far ? (now - t) / APPEARS : 1; if (q.far) appear(q.far, k); if (k >= 1) this.coming.delete(q) } }
   /** `view`: what the cover waits for. Its works go before all others, however near those are. */
   stream(sees: readonly P.ZoneId[], most = 2, view: InSight | null = null) {
-    this.tidy(sees); const dark = most > 2; while (this.busy < (dark ? most : TOGETHER) && this.next(sees, dark || this.e.house.dim || this.busy >= most, view) && dark) { /* behind the cover as many are asked for at once as may be on their way: one with each picture is too slow where a picture takes seconds */ }
+    this.tidy(sees); const dark = most > 2; while (this.busy < (dark ? most : TOGETHER) && this.next(sees, dark || this.busy >= most, view) && dark) { /* behind the cover as many are asked for at once as may be on their way: one with each picture is too slow where a picture takes seconds */ }
   }
   /** Asks for the next file: far forms first, those of the rooms in sight and then of the ones that come next, so that all of a room's works stand there before one enters it. Finer files come behind them, but for what one stands right before. `far`: only far forms. */
   private next(sees: readonly P.ZoneId[], far = false, view: InSight | null = null) {
@@ -286,7 +286,7 @@ export class Works {
   }
   url(q: Placed, l: Lod) { const m = q.piece.model; return m.endsWith('.glb') ? m : `${m}${l === 'near' ? '' : '.' + l}.glb` }
   async fetch(q: Placed, l: Lod) {
-    this.busy++; const prev = q.state; q.state = 3
+    this.busy++; const prev = q.state; q.state = 3; q.since = performance.now()
     try {
       const { scene } = await parsed(this.loader, this.url(q, l), { signal: this.leave.signal }), gone = () => this.dead || !this.all.includes(q); if (gone()) return
       const maps = new Set<THREE.Texture>(), fine = new Set<THREE.Texture>(), bb = new THREE.Box3(); scene.updateMatrixWorld(true)

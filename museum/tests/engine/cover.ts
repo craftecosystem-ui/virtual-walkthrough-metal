@@ -51,3 +51,8 @@ test('the visitor\'s own lamp follows the light a work has: gentle on a dark bro
   assert.deepEqual([0, 7.3, 13.9, 46, 347, 1e4].map((k) => of(k)), [2, 4.3, 6, 10.9, 16, 16]); assert.deepEqual(['Silver', 'Silver, gilding', 'Nickel silver', 'Tin'].map((m) => of(46, m)), [4, 4, 4, 4])
   assert.deepEqual(['Gold, silver', 'Brass, silver', 'Zinc alloy, silver', 'Steel'].map((m) => of(46, m)), [10.9, 10.9, 10.9, 10.9], 'the black of Bidri is no pale metal'); assert.equal(of(2, 'Silver'), of(2, 'Bronze'))
 })
+test('a work whose file never opens holds neither a room nor a cover longer than fifteen seconds; one that has not been asked for yet is waited for', async (c) => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; let t = 1000; c.mock.method(performance, 'now', () => t); const { Works } = await import('../../src/metal/engine/works'), w = Object.create(Works.prototype) as { lacks(eye: object, zones: string[], rooms: null): boolean }
+  const q = { far: null, near: null, full: null, lost: -1e9, state: 0, since: undefined as number | undefined, radius: 0.3, slot: { zone: 'gold', room: 'gold', x: 1, y: 9, z: 1 } }; Object.defineProperty(w, 'all', { value: [q] }); const lacks = () => w.lacks({ x: 0, y: 9, z: 0 }, ['gold'], null)
+  t = 60000; assert.ok(lacks(), 'not asked for yet'); q.state = 3; q.since = t; assert.ok(lacks()); t += 14900; assert.ok(lacks()); t += 200; assert.ok(!lacks())
+})
