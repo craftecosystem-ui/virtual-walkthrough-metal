@@ -48,7 +48,7 @@ export class Marks {
       this.b.setXY(i, 1, 0.25 + 0.95 * Math.min(1, Math.max(0, (16 - d) / 13)))
       const up = m.at[1] - p.y, off = Math.hypot(p.x - m.at[0], p.z - m.at[2]); if (!walking || s.zone !== m.zone || up < -1 || up > 2.4) return // not through a wall, nor from another storey
       this.near = Math.min(this.near, off)
-      if (off < REACH) { this.taken.add(m.id); this.going.set(i, 0); tell({ k: 'mark', id: m.id }) }
+      if (off < (m.reach ?? REACH)) { this.taken.add(m.id); this.going.set(i, 0); tell({ k: 'mark', id: m.id }) }
     })
     this.b.needsUpdate = true
   }
