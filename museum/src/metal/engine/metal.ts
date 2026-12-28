@@ -145,7 +145,7 @@ export const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out 
 #if defined(BEAMS)||defined(FEW)
 uniform sampler3D uBeam;uniform sampler3D uBeamC;uniform vec3 uLow;uniform vec3 uPer;
 #ifdef CALM
-uniform float uCalm;
+uniform float uCalm;uniform float uWide;
 #endif
 #endif
 #ifdef SHADED
@@ -251,6 +251,9 @@ void main(){
 #ifdef BEAMS
   vec3 g=(vP-uLow)*uPer;vec4 beam=texture(uBeam,g);float s=length(beam.xyz);if(s>1e-4){vec3 D=beam.xyz/s,tone=texture(uBeamC,g).rgb;float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s*Nl*.31831;float shade=clamp(lum(E)/max(Ed,1e-4),0.,1.);vec3 lit=tone*(s*shade);straight=min(lit*(Nl*.31831),E);turned=nl/max(Nl,.15);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.35*beam.w*(.1+.9*smoothstep(.2,.45,rough))+.0004),1.);
 #ifndef APART
+#ifdef CALM
+  al=min(sqrt(al*al+uWide*smoothstep(.3,.6,beam.w)),1.);
+#endif
   F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
 #ifdef CALM
   F*=mix(1.,smoothstep(.2,.3,rough),uCalm);
