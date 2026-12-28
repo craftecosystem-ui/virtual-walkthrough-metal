@@ -283,8 +283,7 @@ export class Engine {
     for (let k = 0; k < 600; k++) { const sees = this.sees(get().zone); this.works.stream(sees, 6); if (k % 10 === 0) { this.frame(1e-4); this.house.aim() } this.house.stream(sees, this.sight); const todo = this.works.bare(sees) || this.house.bare(sees, this.sight) || !this.house.idle || (near && this.works.owing()); if (!todo && this.works.idle) break; await new Promise((r) => setTimeout(r, 30)) }
   }
   teleport(x: number, z: number, yaw: number, pitch: number, y: number) {
-    this.film.stop(); if (this.gong.holds(x, z) && Math.abs(y - this.gong.y) > 0.3) { const stop = this.gong.stops.find((s) => Math.abs(s.y - y) < 0.6); if (stop) this.gong.set(stop.id) }
-    this.visitor.place(x, z, yaw, pitch, y)
+    this.film.stop(); this.visitor.jump(x, z, yaw, pitch, y)
   }
   dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.signs?.dispose(); this.works.dispose(); this.stall.dispose(); this.ready?.dispose(); this.house.dispose(); this.plain?.dispose(); this.polish.dispose(); this.sky.dispose(); this.visitor.dispose(); this.clock.dispose(); this.post.dispose(); this.gl.dispose() }
 }

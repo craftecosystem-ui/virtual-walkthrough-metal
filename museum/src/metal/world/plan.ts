@@ -116,6 +116,14 @@ const HALLS = PLAN.rooms.filter((r) => inHold(r.id) && !r.id.startsWith('hold-br
 /** The Hold is one place with one name; what stands in the part of it one has entered is told under the name. */
 export const hallAt = (zone: ZoneId, x: number, z: number): string | null => (zone === 'hold' ? (HALLS.find((h) => h.out.holds(x, z))?.id ?? null) : null)
 export const zoneOf = (eye: { x: number; y: number; z: number }, feet: { x: number; y: number; z: number } | null): ZoneId => (feet ? zoneIn(feet.x, feet.y + 0.2, feet.z) : zoneIn(eye.x, eye.y, eye.z))
+const crowned = (x: number, y: number, z: number) => ['dancer', 'steps'].includes(zoneIn(x, y + 0.2, z))
+/** Who is set down in the Crown or on the last steps finds the gong up there, as who walks up does: its place in that floor would be an open hole. */
+export const raiseFor = (x: number, y: number, z: number, gong = THE_GONG) => { if (crowned(x, y, z) && !(gong.aloft && gong.still)) gong.lift() }
+/** Who comes by a jump, under the dark cover, finds the gong with its gate open at the storey of that place, and no open shaft anywhere. Who stands on it already keeps it where it is. */
+export const dockFor = (x: number, y: number, z: number, gong = THE_GONG) => {
+  if (crowned(x, y, z)) return raiseFor(x, y, z, gong); const stop = gong.stops.reduce((b, s) => (s.y <= y + 0.9 && s.y > b.y ? s : b), gong.stops[0])
+  if (!(gong.still && gong.isOpen(stop.id)) && !(gong.aboard({ x, y, z }) && (gong.still || Math.abs(stop.y - y) > 0.6))) gong.set(stop.id)
+}
 export const FLIGHTS: Place[][] = []
 
 export interface Zone { id: ZoneId; name: string; line: string; arrive: [x: number, z: number, yaw: number]; floor: number }

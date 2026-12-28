@@ -36,6 +36,8 @@ export class Gong implements Mover {
     this.after = null; this.to = k; return true
   }
   set(id: string) { const k = this.stops.findIndex((s) => s.id === id); if (k < 0) return; this.at = this.to = k; this.after = null; this.dy = 0; this.y = this.stops[k].y; this.v = 0; this.gate = 1; this.state = 'open' }
+  /** At once under the Crown, for whoever is set down up there: its place in the floor would be an open hole meanwhile. */
+  lift() { if (this.dock === null) return; this.at = this.to = this.stops.length; this.after = null; this.y = this.dock; this.v = this.dy = this.gate = 0; this.state = 'open' }
 
   holds(x: number, z: number) { const q = Math.hypot(x, z); return q > this.form.hole && q < this.form.edge }
   aboard(p: { x: number; y: number; z: number }) { return Math.hypot(p.x, p.z) < this.form.edge && p.y > this.y - 0.6 && p.y < this.y + 3 }
