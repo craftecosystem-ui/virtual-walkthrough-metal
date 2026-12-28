@@ -115,6 +115,10 @@ test('the pictures of a light form on its way are waited for like those of the r
   Object.assign(m.h, { enters: () => Infinity }); const light = of('gold-far'), other = of('hold-steam'); h.hasten(); assert.equal(light.urgent, true); assert.equal(other.urgent, false)
   const coarse = { top: 3, short: true, failed: 0 }; assert.equal(h.waitsFor(m.by('gold-far'), coarse), false); assert.equal(h.waitsFor(m.by('gold'), coarse), true); assert.equal(h.waitsFor(m.by('gold-far'), { top: 99, short: true, failed: 0 }), true)
 })
+test('what the cover waits for begins before all that is merely in sight, though it is out of sight itself', () => {
+  const y = 0, x = 20.33, z = 20.33; P.dockFor(x, y, z); const zone = P.zoneIn(x, y + 1, z) as P.ZoneId, sight = P.SIGHT.look({ x, y: y + 1.62, z })!, m = museum(); set({ zone }); m.e.camera.position.set(x, y + 1.62, z); shows(m, 180); assert.ok(!sight.rooms.has('round'))
+  const waited = new Set(m.h.awaits(zone, sight, false, true)); assert.ok(waited.has('round')); loads(m, zone, sight); const last = Math.max(...[...waited].map((q) => m.begun.indexOf(q))), idle = m.begun.slice(0, last).filter((q) => !waited.has(q)); assert.deepEqual(idle, [], `${m.begun}`)
+})
 test('whoever is set down before a bell looking away from it has it behind the back when the cover lifts', () => {
   const y = 0, x = 20.33, z = 20.33; P.dockFor(x, y, z); const zone = P.zoneIn(x, y + 1, z) as P.ZoneId, sight = P.SIGHT.look({ x, y: y + 1.62, z })!, m = museum(); set({ zone }); m.e.camera.position.set(x, y + 1.62, z); const g = P.PLAN.bells.find((b) => b.id === 'gold')!; shows(m, (Math.atan2(x - g.centre[0], -(z - g.centre[1])) * 180) / Math.PI); assert.ok(!middle(m, 'gold'))
   loads(m, zone, sight); assert.equal(m.by('gold-far').state, 'here'); assert.ok(m.begun.filter((q) => BELLS.has(q.slice(0, -4))).length < 6, `${m.begun}`)
