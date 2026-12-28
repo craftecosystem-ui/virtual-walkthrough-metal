@@ -48,15 +48,15 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:53 |  |  |
 | outside | `outside-2-rims.zip` | `601804962558` | 2026-12-27 23:54 |  |  |
 | round | `round-d16d741-collars.zip` | `0e7d31c56ccb` | 2026-12-28 04:25 | 12 |  |
-| shaft-body | `shaft-body-458734c-3.zip` | `0ba0de6b755f` | 2026-12-27 16:58 |  |  |
-| shaft-field | `shaft-field-458734c-3.zip` | `593da0c4226f` | 2026-12-27 16:57 |  |  |
+| shaft-body | `shaft-body-458734c-5.zip` | `0a03d51a6dfe` | 2026-12-28 03:14 |  |  |
+| shaft-field | `shaft-field-458734c-5.zip` | `f20dd0bf6cdf` | 2026-12-28 03:42 |  |  |
 | shaft-fire | `shaft-fire-89f7573-2.zip` | `031ee792f2e7` | 2026-12-27 17:00 |  |  |
-| shaft-house | `shaft-house-458734c-2.zip` | `13726b95551c` | 2026-12-27 19:06 |  |  |
-| shaft-lamp | `shaft-lamp-0ffc8b4.zip` | `6bf2dd81c6bf` | 2026-12-27 21:48 |  |  |
-| shaft-market | `shaft-market-458734c-3.zip` | `2a03bc9e14ef` | 2026-12-27 16:58 |  |  |
-| shaft-mouth | `shaft-mouth-dd117a6-3.zip` | `5cc84aa32b8a` | 2026-12-27 14:45 |  |  |
-| shaft-sky | `shaft-sky-458734c-2.zip` | `df6bd4373f42` | 2026-12-27 17:50 |  |  |
-| shaft-voice | `shaft-voice-458734c-3.zip` | `9a1a23bccd78` | 2026-12-27 20:56 |  |  |
+| shaft-house | `shaft-house-458734c-4.zip` | `83bbd5d3aab9` | 2026-12-28 03:48 |  |  |
+| shaft-lamp | `shaft-lamp-0ffc8b4-2.zip` | `aab5831db033` | 2026-12-28 03:34 |  |  |
+| shaft-market | `shaft-market-458734c-5.zip` | `a6fa0c4170ce` | 2026-12-28 04:00 |  |  |
+| shaft-mouth | `shaft-mouth-dd117a6-4.zip` | `1b610e04eee9` | 2026-12-28 04:56 |  |  |
+| shaft-sky | `shaft-sky-458734c-4.zip` | `9e6dbfd5d3f7` | 2026-12-28 04:18 |  |  |
+| shaft-voice | `shaft-voice-458734c-4.zip` | `054a083b17ae` | 2026-12-28 03:57 |  |  |
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
 | sky | `sky-d30fb7a-check-open.zip` | `9df72ff4ef68` | 2026-12-27 21:13 | 31 |  |
 | sky-up-east | `sky-up-east-7861554.zip` | `0eff6889ae69` | 2026-12-27 23:25 |  |  |
