@@ -110,7 +110,7 @@ export class Engine {
   constructor(public canvas: HTMLCanvasElement, public tier: Tier) {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false }); firstCorner(this.gl)
     this.gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'; this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.toneMapping = THREE.NoToneMapping; this.gl.info.autoReset = false
-    const own = ownGleam(tier, new URLSearchParams(location.search).get('gleam')); this.lone = !!own; if (own) APART.value.set(...own, APART.value.w); else this.u.uCalm = { value: 0 }; this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.sky = new Sky(this.scene, this.u); this.house = new House(this); this.works = new Works(this); this.stall = new Stall(this); this.visitor = new Visitor(this); this.film = new Film(this)
+    const own = ownGleam(tier, new URLSearchParams(location.search).get('gleam')); this.lone = !!own; if (own) APART.value.set(...own, APART.value.w); else this.u.uCalm = { value: 0 }; if (!own) this.u.uWide = { value: 0 }; this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.sky = new Sky(this.scene, this.u); this.house = new House(this); this.works = new Works(this); this.stall = new Stall(this); this.visitor = new Visitor(this); this.film = new Film(this)
     this.works.onMoved = () => this.settlePosts()
     this.ro = new ResizeObserver(() => { this.resize(); if (this.blank && this.seenOnce && !this.paused) this.frame(0.0001); this.blank = false }); this.ro.observe(canvas.parentElement ?? canvas); this.resize()
   }
