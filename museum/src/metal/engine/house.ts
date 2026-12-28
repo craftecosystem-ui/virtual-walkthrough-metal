@@ -87,6 +87,8 @@ interface Suite { /** The grid without the wide lamps, for the floor that gleams
 
 const RAD = Math.PI / 180, FACE: ((s: number, t: number) => V3)[] = [(s, t) => [1, -t, -s], (s, t) => [-1, -t, s], (s, t) => [s, 1, t], (s, t) => [s, -1, -t], (s, t) => [s, -t, 1], (s, t) => [-s, -t, -1]]
 const SHARP: Record<Tier, number> = { low: 4, medium: 8, high: 8 }
+/** The room of the open air that holds the hull of the great bell. */
+const HULL = 'chain'
 export const OUT_OF_DOORS: readonly P.ZoneId[] = ['link', 'chain', 'cymbals', 'carillon', 'bazaar']
 
 function painted(colour: (d: V3, rough: number) => V3, size = 32) {
@@ -684,7 +686,9 @@ export class House {
   /** Whether the room of a zone is all here. One that failed to come is not here either: it is asked for again, and nobody sees its plain walls meanwhile. */
   there(zone: P.ZoneId, sight: Seen | null = null, all = false, tube = false) { return this.suites.every((s) => s.state === 'here' || !this.needed(s, zone, sight, all, tube)) }
   /** Of a zone, what can be seen from where one stands. The clock waits for these pieces and for no others: `stream` leaves flights of stairs that are out of sight for later, and throws out what nobody has seen for a while, so whoever waited for them would wait for ever. `all`: everything in sight, whatever zone it belongs to. The gong has railings and no walls: the storeys round it are its walls, and without them one would look into the open sky. `tube`: a cover over a start or a jump waits for every storey of the shaft in sight as well, at least in its light far form; on the gong, where it waits for the storeys themselves, only for one that will not come. And in the open air it waits for all that one sees across it, the small bells, the crossings, the Lip and the Hold, in the same light form. Who rides waits as well for the room into which the shaft is open where the plate is just now: its storey has no wall there. */
-  private needed(s: Suite, zone: P.ZoneId, sight: Seen | null, all = false, tube = false): boolean { if (s.far) return tube && !s.gave && (inShaft(s.far) ? !all || !!s.far.gave : OUT_OF_DOORS.includes(zone) && this.standsOut(s.far)) && s.places.some((p) => this.seen(s, p, P.SEES[zone], sight)); const ride = !all && zone === GONG && !!sight && wallless(s.info, this.e.camera.position.y); return !s.gave && s.places.some((p) => all || ride ? this.seen(s, p, (sight?.zones as readonly P.ZoneId[] | undefined) ?? P.SEES[zone], sight) : this.seen(s, p, [zone], null) && (!sight || this.seen(s, p, [zone], sight))) }
+  /** The great bell's own hull and its rings, for whoever arrives on the Lip or on the Hold's decks: they belong to the open air by the chain, but they stand over every open place, and without them one would see their plain walls. */
+  private overhead(s: Suite, zone: P.ZoneId, sight: Seen | null) { return (OUT_OF_DOORS.includes(zone) || zone === 'hold') && (s.of ?? s).places.some((p) => p.covers.includes(HULL)) && !!sight?.rooms.has(HULL) }
+  private needed(s: Suite, zone: P.ZoneId, sight: Seen | null, all = false, tube = false): boolean { if (tube && !s.far && !s.gave && this.overhead(s, zone, sight)) return true; if (s.far) return tube && !s.gave && (inShaft(s.far) ? !all || !!s.far.gave : OUT_OF_DOORS.includes(zone) && this.standsOut(s.far)) && s.places.some((p) => this.seen(s, p, P.SEES[zone], sight)); const ride = !all && zone === GONG && !!sight && wallless(s.info, this.e.camera.position.y); return !s.gave && s.places.some((p) => all || ride ? this.seen(s, p, (sight?.zones as readonly P.ZoneId[] | undefined) ?? P.SEES[zone], sight) : this.seen(s, p, [zone], null) && (!sight || this.seen(s, p, [zone], sight))) }
   /** The rooms that are still waited for. */
   awaits(zone: P.ZoneId, sight: Seen | null = null, all = false, tube = false) { return this.suites.filter((s) => s.state !== 'here' && this.needed(s, zone, sight, all, tube)).map((s) => s.id) }
   /** How much of it is here, 0 to 1. */
