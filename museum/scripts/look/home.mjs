@@ -69,7 +69,7 @@ let b = null, walk = null, walked = ''
 const fresh = async () => { await b?.close().catch(() => {}); b = walk = null }
 for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
   if (!asked(s)) continue
-  if (s.hour === 'night' && !/HOURS_OPEN = true/.test(fs.readFileSync('src/metal/sky/sun.ts', 'utf8'))) { console.log(`left out: ${s.name}, the night is not open yet`); continue }
+  if (s.hour === 'night' && !/const OPEN\b[^=]*= \[[^\]]*'night'/.test(fs.readFileSync('src/metal/sky/sun.ts', 'utf8'))) { console.log(`left out: ${s.name}, the night is not open yet`); continue }
   const { rooms } = JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')), away = (s.built ?? []).filter((k) => !rooms[k] || rooms[k].waits)
   if (away.length) { wrong++; console.log(`WRONG ${s.name}: ${away.join(', ')} not built yet, or waiting for the first look`); continue }
   const w = s.w ?? 1600, h = s.h ?? 900
