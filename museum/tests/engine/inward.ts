@@ -68,3 +68,8 @@ test('at every door of the museum, on both sides of it, the view waits on foot f
   }
   assert.ok(places > 300, `${places}`); assert.ok(spared > 60, `${spared}`)
 })
+test('from every flight and landing where a bridge or the lip is seen through a door, the wall of the great bell is seen too: it is drawn with the open air, and without it the sky stood there', () => {
+  let places = 0; for (let y = 1; y < 60; y += 0.8) for (let a = 0; a < 360; a += 4) { const x = 24 * Math.sin((a * Math.PI) / 180), z = -24 * Math.cos((a * Math.PI) / 180), f = P.groundY(x, z, y); if (Math.abs(f - y) > 0.8) continue
+    const s = look({ x, y: f + P.EYE, z }); if (!s || ![...s.rooms].some((id) => /^(span|lip|cross)-/.test(id))) continue; assert.ok(s.rooms.has('chain'), `${x.toFixed(1)} ${f.toFixed(1)} ${z.toFixed(1)}: ${[...s.rooms]}`); places++ }
+  assert.ok(places > 100, `${places}`)
+})

@@ -18,8 +18,13 @@ export function upTo(e: Eye, floor: number, edge: Edge): number {
 /** The gates stand north and south. Who stands beside their line in a room next to the hall sees them through no door. */
 const before = (e: Eye) => Math.abs(e.x) < 1.2 * (Math.abs(e.z) - SHAFT.r)
 
-/** What is seen from `e`. The table of the plan takes every gate for lower than its arch is drawn, so that a storey over it was lacking and the sky stood in its place. */
-export function look(e: Eye): Seen<ZoneId> | null {
+/** The archive of the open air holds the wall of the great bell too, in whose thickness the ways from the landings to the lip and to the bridges run. The table of the plan knows only its floors, and from a flight it named the bridge behind a landing's door but not that wall: there stood the sky. */
+const WALL = 'chain', STAIRS: readonly unknown[] = ['treasury', 'drawers'], OUT_THERE = /^(span|lip|landing|cross)-/
+const walled = (s: Seen<ZoneId>, on: readonly string[]): Seen<ZoneId> => { if (!on.some((id) => STAIRS.includes(zoneOfRoom(id))) || s.rooms.has(WALL) || ![...s.rooms].some((id) => OUT_THERE.test(id))) return s; const z = zoneOfRoom(WALL); return { ...s, rooms: new Set([...s.rooms, WALL]), zones: z && !s.zones.includes(z) ? [...s.zones, z] : s.zones } }
+/** What is seen from `e`. */
+export function look(e: Eye): Seen<ZoneId> | null { const s = lookUp(e); return s && walled(s, SIGHT.standing(e)) }
+/** The table of the plan takes every gate for lower than its arch is drawn, so that a storey over it was lacking and the sky stood in its place. */
+function lookUp(e: Eye): Seen<ZoneId> | null {
   const s = SIGHT.look(e), r = Math.hypot(e.x, e.z); if (!s || !s.rooms.has(TUBE) || r < OUT + 0.3 || r > HALLS) return s
   const stop = THE_GONG.stops.reduce((b, q) => (q.y <= e.y + 0.9 && q.y > b.y ? q : b), THE_GONG.stops[0]), wide = SIGHT.standing(e).includes('round') ? EDGES[stop.id] : undefined; if (!wide && !before(e)) return s
   const high = upTo(e, stop.y, wide ?? ARCH); if (!(high > s.high)) return s
