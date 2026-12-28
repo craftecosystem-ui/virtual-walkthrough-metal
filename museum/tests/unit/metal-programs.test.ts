@@ -4,6 +4,8 @@ import { test } from 'node:test'
 import { pairOf, type Cap } from '../../src/metal/engine/caps'
 import { lampsOnly, type Beam } from '../../src/metal/engine/beams'
 import { ALWAYS, kindOf, kindsAt, roomMaterial, type Cover, type Lighting } from '../../src/metal/engine/metal'
+import { freshOf } from '../../src/metal/engine/fresh'
+import { recipe } from '../../src/metal/engine/keys/warm'
 import * as THREE from 'three'
 import { airDone, LAYOUT, ringDone } from '../../src/metal/world/plan'
 
@@ -15,11 +17,19 @@ const every = () => [0, 0.5].flatMap((cut) => [null, [1, 1, 1] as [number, numbe
 const unready = (kinds: Kinds) => [...new Set(every().map(({ c, l }) => names(kinds(c, l))))].filter((k) => !ready.has(k))
 
 test('six programs serve every room, and all six are built behind the loading page', () => { assert.equal(ready.size, 6); assert.deepEqual(unready(kindOf), []) })
-test('the packed rooms need nothing else', () => {
+/** Kinds that only some rooms have. They are not built behind the loading page: each comes with its room, before it is seen. */
+const WITH_ROOM = new Set(['BEAMS COLOUR NORMAL ORM RM TWO', 'BEAMS COLOUR CUT NORMAL ORM RM TWO', 'COLOUR FEW NORMAL ORM RM TWO', 'BEAMS NORMAL ORM RM TWO'])
+test('the packed rooms need nothing else but the kinds that come with their room', () => {
   const at = 'public/rooms/index.json'; if (!fs.existsSync(at)) return
   const { rooms, skins } = JSON.parse(fs.readFileSync(at, 'utf8')) as { rooms: Record<string, { covers?: string[]; skins: Record<string, string>; beams?: Beam[]; captures?: Cap[] }>; skins: Record<string, { cut?: number; files?: Record<string, unknown> }> }, used = new Set<string>(), walked = new Set(LAYOUT.rooms.map((r) => r.id)), lacks: string[] = []
-  for (const [id, r] of Object.entries(rooms)) for (const k of Object.values(r.skins)) { const there = built(kindsAt(ringDone('fire') || !(r.covers ?? [id]).some((c) => walked.has(c) || c === 'shaft' || c === 'gong'), airDone() || id === 'outside')), s = skins[k], f = s.files ?? {}, need = names(kindOf({ colour: f.colour ? held : null, normal: f.normal ? held : null, orm: f.rm ? held : null, rm: !!f.rm, cut: s.cut ?? 0 }, { uCap2: pairOf(r.captures ?? []) > 0 || id === 'gong' ? 1 : undefined, uBeam: r.beams?.length ? 1 : undefined, uFew: lampsOnly(r.beams) ? 1 : undefined })); used.add(need); if (!there.has(need)) lacks.push(`${id}: ${need}`) }
+  for (const [id, r] of Object.entries(rooms)) for (const k of Object.values(r.skins)) { const there = built(kindsAt(ringDone('fire') || !(r.covers ?? [id]).some((c) => walked.has(c) || c === 'shaft' || c === 'gong'), airDone() || id === 'outside')), s = skins[k], f = s.files ?? {}, need = names(kindOf({ colour: f.colour ? held : null, normal: f.normal ? held : null, orm: f.rm ? held : null, rm: !!f.rm, cut: s.cut ?? 0 }, { uCap2: pairOf(r.captures ?? []) > 0 || id === 'gong' ? 1 : undefined, uBeam: r.beams?.length ? 1 : undefined, uFew: lampsOnly(r.beams) ? 1 : undefined })); used.add(need); if (!there.has(need) && !WITH_ROOM.has(need)) lacks.push(`${id}: ${need}`) }
   console.log(`${used.size} programs for ${Object.keys(rooms).length} packed rooms`); assert.deepEqual([...new Set(lacks)], [])
+})
+test('whatever programs a room has, hidden pieces too, are built and drawn once before the room is shown', () => {
+  const s = fs.readFileSync('src/metal/engine/house.ts', 'utf8'), at = (x: string) => { const i = s.indexOf(x); assert.ok(i > 0 && s.indexOf(x, i + 1) < 0, x); return i }
+  const built = at('for (const p of s.places) await oneByOne(patient(this.e.gl), p.root,'), drawn = at('for (const m of this.e.fresh(s.places.map((p) => p.root))) { this.e.drawOnce(m); await picture()'), shown = at("s.state = 'here'; s.gave = false"); assert.ok(built < drawn && drawn < shown)
+  const kind = (defines: Record<string, string>) => new THREE.Mesh(new THREE.BufferGeometry(), new THREE.RawShaderMaterial({ defines })), root = new THREE.Group(), bars = new THREE.Group(), a = kind({ TWO: '' }), b = kind({ TWO: '', BEAMS: '', CUT: '' }); bars.visible = false; root.add(a, bars); bars.add(b, kind({ TWO: '', BEAMS: '', CUT: '' }))
+  assert.deepEqual(freshOf([root], new Set([recipe(a.material)])), [b], 'what is hidden until the first strike is made ready with the rest, once')
 })
 test('the program of the lowest floor is built up front only when that floor is open', () => {
   assert.equal(built(kindsAt(false)).size, 6); assert.equal(built(kindsAt(true)).size, 7); assert.match(fs.readFileSync('src/metal/engine/ready.ts', 'utf8'), /of kindsAt\(ringDone\('fire'\), airDone\(\)\)/); assert.equal(built(kindsAt(false, true)).size, 8)
