@@ -16,7 +16,7 @@ export function awaitedIn(rooms: Readonly<Record<string, { moves?: Readonly<Reco
 export const under = (above: number | undefined, y: number) => above !== undefined && y <= above
 
 /** A picture is good enough to take the place of a stand-in when it is there and at most one step coarser than the eye asks from where it is: two points of the screen to one of the picture. Where the eye asks for nothing, any step will do. */
-export const usable = (p: { top: number; want: number; aim(k: number): number }) => p.top <= 90 && (p.want > 90 || p.top <= p.aim(p.want + 1))
+export const usable = (p: { top: number; want: number; brief?: boolean; first?: number; aim(k: number): number }) => p.top <= 90 && (p.want > 90 || p.top <= (p.brief ? p.first! : p.aim(p.want + 1)))
 
 /** The room to fetch next, from a list with the nearest first. A room that others stand in for lets them go first, unless the visitor is already in it. A holder that is not in the list, because it is here or failed just now, holds up nobody. */
 export function standFirst<T extends { k: number; s: { id: string } }>(list: readonly T[], awaited: ReadonlyMap<string, ReadonlySet<string>>): T | undefined {

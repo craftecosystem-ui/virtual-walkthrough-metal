@@ -22,8 +22,9 @@ test('a flight comes with the landings at its ends, as the archives have it, and
 })
 test('the clock waits for nothing that the house leaves for later: both ask with the same sight', () => {
   const read = (f: string) => readFileSync(new URL(`../../src/metal/engine/${f}.ts`, import.meta.url), 'utf8'), house = read('house'), engine = read('engine')
-  assert.match(house, /private needed\(.*this\.seen\(s, p, \[zone\], sight\)/); assert.match(house, /there\(zone: P\.ZoneId, sight.*!this\.needed\(s, zone, sight\)/); assert.match(engine, /this\.house\.stream\(sees, this\.sight\)/)
-  assert.equal((engine.match(/house\.(there|share)\(/g) ?? []).length, (engine.match(/house\.(there|share)\([^;]*?this\.sightIn\(/g) ?? []).length)
+  assert.match(house, /private needed\(.*this\.seen\(s, p, \[zone\], sight\)/); assert.match(house, /there\(zone: P\.ZoneId, sight.*!this\.needed\(s, zone, sight, all, tube\)/); // that this holds on the gong too, where the cover asks for all that is in sight, is tried on the house itself in tests/engine/aloft.ts
+  assert.match(engine, /this\.house\.stream\(sees, this\.sight\)/)
+  assert.equal((engine.match(/house\.(there|share)\(/g) ?? []).length, (engine.match(/house\.(there|share)\((?:\.\.\.this\.round\(|[^;]*?this\.sightIn\()/g) ?? []).length)
 })
 test('wherever one stands, whatever the clock waits for is among what is fetched', () => {
   const rooms = LAYOUT.rooms.filter((r) => r.id !== 'gong' && PLAN.rooms.some((q) => q.id === r.id)), wanted = (eye: readonly number[], asks: (q: Part, zone: string, seen: ReadonlySet<string>) => boolean) => {

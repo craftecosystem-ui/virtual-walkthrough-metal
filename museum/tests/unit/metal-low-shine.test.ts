@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { calmOf, gather, sparksOf, type Beam } from '../../src/metal/engine/beams'
+import { calmOf, gather, opposed, sparksOf, type Beam } from '../../src/metal/engine/beams'
 import { ROOM_FS, roomMaterial, type Cover } from '../../src/metal/engine/metal'
 import type { Uniforms } from '../../src/metal/engine/glsl'
 import drawn from '../../src/metal/world/drawn.json'
@@ -21,11 +21,24 @@ const off = (room: string, rough: number, narrow: (r: number) => number) => {
   }
   return sum / n
 }
-const now = (r: number) => 0.1 + 0.9 * step(0.2, 0.45, r)
+const now = (r: number) => 0.1 + 0.9 * step(0.2, 0.45, r), sides = (w: number) => step(0.3, 0.6, w)
 test('a polished table on Low is nearer to its lamps than with one wide haze', () => {
   for (const room of ['crown-460a50e', 'silver-d561fb5', 'market-3661932']) { const wide = off(room, 0.12, () => 1), narrow = off(room, 0.12, now); assert.ok(narrow < wide * 0.85, `${room}: ${narrow.toFixed(3)} against ${wide.toFixed(3)}`) }
 })
 test('rough metal keeps the width that its lamps give it', () => { assert.equal(now(0.45), 1); assert.ok(ROOM_FS.includes('.35*beam.w*(.1+.9*smoothstep(.2,.45,rough))'), 'written out: dull() is nothing in a room without a round lamp') })
+test('lamps above and below a wall do not light it from the front, and lamps on one side keep the highlight they had', () => {
+  const at: V = [-13.76, 3.5, -15.99], n: V = [0.63, -0.2, 0.75], lamps = sparksOf((JSON.parse(readFileSync('scripts/rooms/beams/round-d16d741.json', 'utf8')) as (Beam & { gleam?: boolean })[]).filter((b) => b.gleam !== false)), dot = (a: V, b: V) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  const shine = (a: number, l: V, v: V) => { const h = l.map((c, i) => c + v[i]) as V, nl = dot(n, l); return nl <= 0 ? 0 : nl * ggx(a, dot(n, h) / Math.hypot(...h)) * seen(a, nl, dot(n, v)) }
+  const g = gather(lamps, ...at), s = Math.hypot(...g.v), w = 1 - s / g.all, m = g.v.map((c) => c / s) as V; assert.ok(w > 0.4, `spread ${w}`)
+  for (const rough of [0.3, 0.4]) {
+    const r4 = rough ** 4 + 0.0004; let single = 0, before = 0, after = 0
+    for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12, to = [Math.cos(a) * 9 - at[0], 2.7 - at[1], Math.sin(a) * 9 - at[2]], q = Math.hypot(...to), v = to.map((c) => c / q) as V; if (dot(n, v) < 0.1) continue; for (const k of lamps) { const o = gather([k], ...at); if (o.all) single += o.all * shine(Math.min(1, Math.sqrt(r4 + k.wide / 100)), o.v.map((c) => c / o.all) as V, v) } const al = r4 + 0.35 * w * now(rough); before += s * shine(Math.sqrt(al), m, v); after += s * shine(Math.min(1, Math.sqrt(al + sides(w))), m, v) }
+    assert.ok(before > 2 * single, `rough ${rough}: ${before / single} times before`); assert.ok(after - single < 0.5 * (before - single), `rough ${rough}: ${before / single} before, ${after / single} after`)
+  }
+  assert.equal(sides(0.3), 0)
+  assert.ok(ROOM_FS.includes('#ifndef APART\n#ifdef CALM\n  al=min(sqrt(al*al+uWide*smoothstep(.3,.6,beam.w)),1.);\n#endif\n  F=lit*'), 'not on the high step, and not where lamps are shown singly')
+  assert.ok(opposed('gong') && opposed('round') && !opposed('market')); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /uWide: \{ value: opposed\(s\.id\) \? 1 : 0 \}/)
+})
 test('a mirror leaves the shared highlight out only where named lamps are not shown singly', () => {
   assert.equal(calmOf(true, false), 1); assert.equal(calmOf(true, true), 0); assert.equal(calmOf(false, false), 0)
   assert.ok(ROOM_FS.includes('#ifdef CALM\n  F*=mix(1.,smoothstep(.2,.3,rough),uCalm);\n#endif')); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /uCalm: \{ value: calmOf\(!!s\.info\.apart, whole\) \}/)
