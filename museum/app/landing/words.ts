@@ -56,7 +56,7 @@ const en: PageWords = {
     photo: ['Photographs worth keeping', 'Hold still and the light is traced again from exactly where you stand, bounce by bounce.'],
   },
   visit: {
-    eyebrow: 'Plan your visit', title: 'Come in your own way', best: 'Best on a laptop or desktop, with headphones. The picture adapts to the device.', alt: 'In the Brass Bell, with the small plan in the corner',
+    eyebrow: 'Plan your visit', title: 'Come in your own way', best: 'Best on a laptop or desktop, with headphones. The picture adapts to the device.', alt: 'The Round',
     steps: [
       ['Open it', 'It runs in any modern browser, on a laptop, tablet or phone. Nothing to install.'],
       ['Look and walk', 'Drag to look round, and click the floor to walk there. W A S D or the arrow keys walk, Shift runs, Space jumps. On a phone, use the ring and drag.'],
