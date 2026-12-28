@@ -59,7 +59,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: ${{ startsWith(github.ref_name, 'home-mac/') && 1 || 4 }}
+      max-parallel: ${{ startsWith(github.ref_name, 'home-mac/') && 1 || 2 }}
       matrix:
         names: ${{ fromJSON(needs.list.outputs.pairs) }}
     steps:

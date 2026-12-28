@@ -7,13 +7,13 @@
  * `works`: the places on which every work must be there to see, `built`: the pieces that must be packed and open, or there is nothing to photograph yet. `more`: other places for the same card, as name-2, name-3, to choose from; they never go onto the page by themselves. `renew`: there is a picture, but an old one. */
 export const SHOTS = [
   // the first picture, wide and tall: the great bell from the first link of the chain
-  { name: 'hero-gold', room: 'link', at: [0, 150, 0, 6, 0], lens: 60, w: 1920, h: 1080 }, { name: 'hero-gold-tall', room: 'link', at: [0, 150, 0, 12, 0], lens: 78, w: 900, h: 1400 },
+  { name: 'hero-gold', room: 'link', at: [0, 150, 0, 8, 0], lens: 60, w: 1920, h: 1080 }, { name: 'hero-gold-tall', room: 'link', at: [0, 150, 0, 12, 0], lens: 78, w: 900, h: 1400 },
   // rooms
-  { name: 'outside', room: 'chain', at: [0, 128, 0, 5, 0], lens: 64, more: [{ at: [0, 90, 0, 7, 0], lens: 62 }, { at: [0, 44, 0, 8, 0], lens: 54 }] },
+  { name: 'outside', room: 'chain', at: [0, 90, 0, 7, 0], lens: 62 },
   { name: 'hold', room: 'hold', at: [0, -29.2, 0, 2.1, 0], lens: 46, built: ['hold-bridge', 'hold-engine'], more: [{ at: [0, -34, 0, -4, 0], lens: 64 }, { at: [-0.014, -52.1, 359.22, -2, 0], lens: 54 }] },
-  { name: 'lip', room: 'bazaar', at: [-32.66, 53.29, 68, -10, 15.4], lens: 50, built: ['lip'], more: [{ at: [-31.59, 54.74, 39.18, -12, 15.4], lens: 40 }, { at: [57.5, -23, 332.3, -3, 15.4], lens: 54 }] },
+  { name: 'lip', room: 'carillon', at: [57.5, -23, 332.3, -3, 15.4], lens: 54, built: ['lip'], more: [{ at: [55.99, 23.19, 112.5, -6, 15.4], lens: 40 }, { at: [-55.99, 23.19, 247.5, -12, 15.4], lens: 44 }] },
   { name: 'round', room: 'round', at: [0, 17.6, 77, 4, 0], lens: 54, more: [{ at: [0, 17.6, 60, 4, 0], lens: 54 }, { at: [-13.5, 10.5, 330, 4, 0], lens: 54 }] },
-  { name: 'field', room: 'blade', at: [15.78, -4.53, 267.42, 1.59, 20.8], lens: 57, more: [{ at: [16.44, -8.74, 164.9, -3.3, 20.8], lens: 54 }, { at: [-15.377, 8.458, 60, -14, 20.8], lens: 34 }] },
+  { name: 'field', room: 'blade', at: [15.78, -4.53, 267.42, 1.59, 20.8], lens: 57 },
   // places to look for, and the headset's view at the height of the eyes
   { name: 'f-india', room: 'cymbals', at: [3.2, 58, 270, 14, 0], lens: 72, more: [{ at: [3.2, 58, 270, 14, 0], lens: 54 }] },
   { name: 'f-gong', room: 'link', at: [4.2, 7.4, 346.2, 32.16, 40.4], lens: 58, gong: 'body', built: ['shaft-body', 'shaft-sky', 'shaft-lamp'], more: [{ at: [0, 7.6, 180, 0, 15.4], lens: 54, gong: 'market' }] },
