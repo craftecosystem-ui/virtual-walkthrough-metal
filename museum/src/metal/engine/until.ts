@@ -33,6 +33,10 @@ export function onlyFarther<T>(steps: readonly (readonly T[])[], near: number, s
 
 /** How much of a room is here, 0 to 1. Its shapes come first and tell which pictures it needs, so they count for a third. */
 export const shareOf = (r: { files: number; got: number; pictures: number; held: number }) => (r.files ? r.got / r.files : 1) / 3 + (r.pictures ? ((r.held / r.pictures) * 2) / 3 : 0)
+/** The same with the work that comes after the files, for a room on its way: its lamps, its dress, and its shapes made ready for the card one by one. On a slow computer that takes longer than the files, and whoever waits has to see that it goes on. `made`: how much of that work is done, 0 to 1. */
+export const comingOf = (files: number, made: number) => files * 0.8 + Math.min(1, made) * 0.2
+/** How much of that work is done: what is ready before the pictures are here, then the programs, then the first drawing of each shape. */
+export const MADE = { lamps: 0.1, dressed: 0.2, programs: 0.5 }
 
 /** The open air holds a bed of embers and tall flames under the great bell, for whoever looks from outside. Within the core they give way to the true Fire as soon as it is shown, and in the shaft below the Round always: there they would lie over the plate of the gong, even if the Fire never came. */
 export const bedGoes = (eye: { x: number; y?: number; z: number }, shown: boolean) => { const r = Math.hypot(eye.x, eye.z); return (shown && r < 26) || (eye.y !== undefined && eye.y < 0 && r < SHAFT.r + SHAFT.wall) }

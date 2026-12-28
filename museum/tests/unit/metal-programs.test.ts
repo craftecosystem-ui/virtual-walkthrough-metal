@@ -27,7 +27,7 @@ test('the packed rooms need nothing else but the kinds that come with their room
 })
 test('whatever programs a room has, hidden pieces too, are built and drawn once before the room is shown', () => {
   const s = fs.readFileSync('src/metal/engine/house.ts', 'utf8'), at = (x: string) => { const i = s.indexOf(x); assert.ok(i > 0 && s.indexOf(x, i + 1) < 0, x); return i }
-  const built = at('for (const p of s.places) await oneByOne(patient(this.e.gl), p.root,'), drawn = at('for (const m of this.e.fresh(s.places.map((p) => p.root))) { this.lend(); this.e.drawOnce(m); await this.turn(s)'), shown = at("s.state = 'here'; s.gave = false"); assert.ok(built < drawn && drawn < shown)
+  const built = at('for (const p of s.places) await oneByOne(patient(this.e.gl), p.root,'), drawn = at('const drawn = this.e.fresh(s.places.map((p) => p.root)); for (const [i, m] of drawn.entries()) { this.lend(); this.e.drawOnce(m);'), shown = at("s.state = 'here'; s.gave = false"); assert.ok(built < drawn && drawn < shown)
   const kind = (defines: Record<string, string>) => new THREE.Mesh(new THREE.BufferGeometry(), new THREE.RawShaderMaterial({ defines })), root = new THREE.Group(), bars = new THREE.Group(), a = kind({ TWO: '' }), b = kind({ TWO: '', BEAMS: '', CUT: '' }); bars.visible = false; root.add(a, bars); bars.add(b, kind({ TWO: '', BEAMS: '', CUT: '' }))
   assert.deepEqual(freshOf([root], new Set([recipe(a.material)])), [b], 'what is hidden until the first strike is made ready with the rest, once')
 })
