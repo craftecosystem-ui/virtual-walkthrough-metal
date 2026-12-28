@@ -209,6 +209,7 @@ export class YardScene {
     const leaking = this.leak && !calm && this.level >= top - 0.01 && this.poured < 1.5; if (leaking && Math.random() < dt * 60) { const p = this.spotOf(this.leak!.u, this.leak!.s, 2).applyMatrix4(this.work.matrixWorld), o = v(p.x, 0, p.z).normalize(); this.falling.add(p, [o.x * (0.09 + Math.random() * 0.09), 0.02, o.z * (0.09 + Math.random() * 0.09)], 1); noise.rice() }
     this.falling.run(dt, (x, z, yy, i) => { const d = Math.hypot(x, z); if (d < 0.036 && yy < y + 0.012 && yy > BOARD + 0.004) return null; return d < 0.071 ? BOARD + 0.0012 + (i % 5) * 0.0003 : 0.0012 }); return this.poured < 1.6
   }
-  save() { return this.stage.save('bowl') }
+  /** The picture to keep has the whole width to itself: no bench stands beside it. */
+  save() { const s = this.stage, was = s.inset; s.inset = { x: 0, y: 0 }; s.fit(); this.look(true); const kept = s.save('thread-bowl'); s.inset = was; s.fit(); this.look(true); return kept }
   dispose() { if (latest === this) latest = null; noise.hush(); const c = this.stage.canvas; c.removeEventListener('pointermove', this.moved); c.removeEventListener('pointerdown', this.pressed); for (const k of ['pointerup', 'pointercancel'] as const) c.removeEventListener(k, this.lifted); c.removeEventListener('wheel', this.wheel); drop(this.stage.scene); this.glow.dispose(); this.l.dispose(); this.w.dispose(); this.stage.dispose() }
 }

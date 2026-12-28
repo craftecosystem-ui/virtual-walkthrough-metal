@@ -18,10 +18,7 @@ import { StationPanel } from './src/metal/ui/StationPanel'
 import { set } from './src/metal/engine/state'
 import * as rules from './src/metal/games/wire/rules'
 import { bcp47, speakIn } from './src/metal/i18n'
-import { dirOf, ENGLISH, LANGS } from './src/metal/i18n/core'
-import { STATION_BY_ID } from './src/metal/world/plan'
-const line = 'Draw a rod of silver to a long thread and wind a small leaf from it.'
-Object.assign(STATION_BY_ID, { 'game-wire': { ...STATION_BY_ID['game-strike'], id: 'game-wire', name: 'Draw the wire', line } }); Object.assign(ENGLISH.stations, { 'game-wire': { name: 'Draw the wire', line } })
+import { dirOf, LANGS } from './src/metal/i18n/core'
 import { running } from './src/metal/games/wire/scene'
 set({ tier: '${tier}' } as never)
 Object.assign(window, { game: running, rules, langs: LANGS.map((l) => l.id), speak: async (l) => { await speakIn(l); document.documentElement.lang = bcp47(l); document.documentElement.dir = dirOf(l) } })
@@ -58,25 +55,26 @@ const holes = async (p, when) => {
       const r = await p.evaluate(() => { const foot = document.querySelector('.gm-foot').getBoundingClientRect().top, top = document.querySelector('.gm-bench__in').getBoundingClientRect().top, row = [...document.querySelectorAll('.gw-holes button')].map((b) => b.getBoundingClientRect()), first = row[0].top, all = [...document.querySelectorAll('.gw-do button')].map((b) => b.getBoundingClientRect().bottom); return { n: row.length, cut: Math.max(...row.map((b) => b.bottom)) - foot, high: top - first, tools: Math.max(...all) - first, share: foot && (innerHeight - top) / innerHeight } })
       if (r.n !== 12 || r.cut > 0 || r.high > 0) cut.push(`${l} ${r.cut.toFixed(1)}`); if (r.tools > 0.5) tools.push(`${l} ${r.tools.toFixed(0)}`); share.push(r.share)
     }
-    say(`the row of holes, ${when}, ${w} by ${h}, ${langs.length} languages: cut in ${cut.length ? cut.join(', ') : 'none'}; over the tools in ${tools.length ? tools.join(', ') : 'none'}; the bench takes ${Math.round(Math.min(...share) * 100)} to ${Math.round(Math.max(...share) * 100)} of 100`); if (cut.length) { bad++ }
+    say(`the row of holes, ${when}, ${w} by ${h}, ${langs.length} languages: cut in ${cut.length ? cut.join(', ') : 'none'}; over the tools in ${tools.length ? tools.join(', ') : 'none'}; the bench takes ${Math.round(Math.min(...share) * 100)} to ${Math.round(Math.max(...share) * 100)} of 100`); if (cut.length || tools.length) { bad++ }
   }
   await p.evaluate(() => speak('en')); await p.setViewport(SMALL); await wait(200); await p.evaluate(() => game().stage.pause(false))
 }
 /** The leaf small, as it was drawn before and as it is now: two pictures three times enlarged, and how much its points flicker while it turns a little; the measure is the same leaf drawn eight times finer. */
 const small = async (p, name) => {
   const r = await p.evaluate(async () => {
-    const g = game(), s = g.stage, was = s.inset, cardWas = g.card, turn = g.leaf.rotation.y, wires = []; s.paused = true; g.card = null; s.inset = { x: 0, y: 0 }; s.paint = window.real; g.leaf.traverse((o) => { if (o.material?.customProgramCacheKey?.().startsWith('wire-') && !wires.includes(o.material)) wires.push(o.material) })
+    const g = game(), s = g.stage, was = s.inset, cardWas = g.card, turn = g.leaf.rotation.y, wires = [], tubes = []; s.paused = true; g.card = null; s.inset = { x: 0, y: 0 }; s.paint = window.real; g.leaf.traverse((o) => { if (o.material?.customProgramCacheKey?.().startsWith('wire-') && !wires.includes(o.material)) wires.push(o.material); if (o.material?.customProgramCacheKey?.().startsWith('wire-')) tubes.push(o.geometry) }); const turnOver = () => tubes.forEach((q) => { const a = q.index.array; for (let i = 0; i < a.length; i += 3) { const k = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = k } q.index.needsUpdate = true })
     const swap = (t, a, b) => { if (!t.includes(a)) throw new Error(`not in the shader: ${a.slice(0, 60)}`); return t.replace(a, b) }, now = wires.map((m) => [m.onBeforeCompile, m.customProgramCacheKey])
-    const before = () => wires.forEach((m, i) => { const [make, key] = now[i]; m.onBeforeCompile = (x) => { make(x); x.vertexShader = swap(x.vertexShader, 'more = .5 *', 'more = 0. *'); let f = x.fragmentShader; f = swap(f, 'smoothstep(.6, 1.5, fwidth', 'smoothstep(.5, 1.9, fwidth'); f = swap(f, 'close = 1. - smoothstep(.05, .2, fwidth(vU.y))', 'close = 1.'); f = swap(f, 'mix(.84, .3', 'mix(1., .3'); f = swap(f, '(1. - close) * (1. - smoothstep(.4', '0. * (1. - smoothstep(.4'); f = f.replace(/\{ vec3 ax = dFdx.*?\} \/\//, 'material.roughness = min(1., max(material.roughness, .62 * length(fwidth(normal)))); //'); x.fragmentShader = f }; m.customProgramCacheKey = () => `before-${key.call(m)}`; m.needsUpdate = true })
+    const before = () => wires.forEach((m, i) => { const [make, key] = now[i]; m.onBeforeCompile = (x) => { make(x); x.vertexShader = swap(x.vertexShader, 'more = .5 *', 'more = 0. *'); let f = x.fragmentShader; f = swap(f, 'smoothstep(.6, 1.5, fwidth', 'smoothstep(.5, 1.9, fwidth'); f = swap(f, 'close = 1. - smoothstep(.05, .2, fwidth(vU.y))', 'close = 1.'); f = swap(f, 'mix(.84, .3', 'mix(1., .3'); f = swap(f, '(1. - close) * (1. - smoothstep(.4', '0. * (1. - smoothstep(.4'); f = swap(f, 'mix(1., .58,', 'mix(1., 1.,'); f = f.replace(/\{ vec3 ax = dFdx.*?\} \/\//, 'material.roughness = min(1., max(material.roughness, .62 * length(fwidth(normal)))); //'); x.fragmentShader = f }; m.customProgramCacheKey = () => `before-${key.call(m)}`; m.needsUpdate = true })
     const after = () => wires.forEach((m, i) => { [m.onBeforeCompile, m.customProgramCacheKey] = now[i]; m.needsUpdate = true })
     const W = 260, H = 300, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = W; c.height = H; x.imageSmoothingQuality = 'high'
     const size = (k) => { s.w = W; s.h = H; s.renderer.setPixelRatio(k); s.renderer.setSize(W, H, false); s.camera.aspect = W / H; s.camera.clearViewOffset(); s.camera.updateProjectionMatrix(); s.resized(); g.look(true) }
     const film = () => { const l = []; for (let i = 0; i < 9; i++) { g.leaf.rotation.y = turn + i * 0.006; s.paint(); let from = s.canvas, w = from.width; while (w > W * 2) { const q = document.createElement('canvas'); q.width = w / 2; q.height = (w / 2) * (H / W); q.getContext('2d').drawImage(from, 0, 0, q.width, q.height); from = q; w /= 2 } x.drawImage(from, 0, 0, W, H); l.push(x.getImageData(0, 0, W, H).data) } return l }
     const flicker = (l) => { let sum = 0, n = 0; for (let i = 1; i < l.length - 1; i++) for (let k = 0; k < l[i].length; k += 4) { const a = l[i - 1][k + 1], b = l[i][k + 1], d = l[i + 1][k + 1]; if (Math.max(a, b, d) < 95) continue; sum += Math.abs(2 * b - a - d); n++ } return Math.round((sum / n) * 100) / 100 }
+    const lit = (d) => { let n = 0; for (let k = 0; k < d.length; k += 4) n += Math.max(0, d[k + 1] - 70); return Math.round(n / 1000) }
     const large = (d) => { x.putImageData(new ImageData(d, W, H), 0, 0); const q = document.createElement('canvas'); q.width = W * 3; q.height = H * 3; const y = q.getContext('2d'); y.imageSmoothingEnabled = false; y.drawImage(c, 0, 0, W * 3, H * 3); return q.toDataURL('image/png') }
-    size(1); before(); const a = film(); after(); const b = film(); size(8); const f = film(); const out = { before: large(a[4]), after: large(b[4]), fine: large(f[4]), flicker: { before: flicker(a), after: flicker(b), fine: flicker(f) } }
+    size(1); before(); turnOver(); const a = film(); after(); turnOver(); const b = film(); size(8); const f = film(); const out = { before: large(a[4]), after: large(b[4]), fine: large(f[4]), flicker: { before: flicker(a), after: flicker(b), fine: flicker(f) }, lit: { before: lit(a[4]), after: lit(b[4]), fine: lit(f[4]) } }
     g.leaf.rotation.y = turn; s.paint = () => {}; s.inset = was; g.card = cardWas; s.renderer.setPixelRatio(1); s.fit(); s.pause(false); return out
-  }); for (const k of ['before', 'after', 'fine']) fs.writeFileSync(path.join(out, `${name}-${k}.png`), Buffer.from(r[k].split(',')[1], 'base64')); say(`the small leaf flickers: ${JSON.stringify(r.flicker)}`)
+  }); for (const k of ['before', 'after', 'fine']) fs.writeFileSync(path.join(out, `${name}-${k}.png`), Buffer.from(r[k].split(',')[1], 'base64')); say(`the small leaf flickers: ${JSON.stringify(r.flicker)}, its light: ${JSON.stringify(r.lit)}`); if (r.flicker.after > r.flicker.before || r.lit.after < r.lit.fine * 0.7 || r.lit.after > r.lit.fine * 1.6) { bad++; say('the thin silver is not as it should be') }
 }
 /** The scene alone, 1280 by 720, for the card on the opening page. */
 /** The picture a visitor saves, caught on its way to the disk. */

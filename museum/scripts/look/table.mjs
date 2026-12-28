@@ -8,8 +8,8 @@ import pp from 'puppeteer-core'
 export const wait = (ms) => new Promise((f) => setTimeout(f, ms))
 export const LARGE = { width: 1440, height: 900, deviceScaleFactor: 1 }, PHONE = { width: 390, height: 844, deviceScaleFactor: 2 }
 const SMALL = { width: 900, height: 560, deviceScaleFactor: 1 }
-/** `id` is the folder of the game, `file` its component, `name` and `line` what the head of the dialog says. */
-export async function table({ id, file, name, line, out, tier }) {
+/** `id` is the folder of the game, `file` its component. The head of the dialog says the name of its station, in the language that is spoken. */
+export async function table({ id, file, out, tier }) {
   const mac = process.platform === 'darwin', site = path.join(out, 'page'); fs.mkdirSync(site, { recursive: true })
   const css = [...fs.readFileSync('app/layout.tsx', 'utf8').matchAll(/^import '([^']+\.css)'/gm)].map((m) => (m[1].startsWith('.') ? `import ${JSON.stringify(path.posix.join('./app', m[1]).replace(/^(?!\.)/, './'))}` : `import '${m[1]}'`)).join('\n')
   await build({ stdin: { resolveDir: process.cwd(), loader: 'tsx', contents: `${css}
@@ -22,11 +22,11 @@ import Game from './src/metal/games/${id}/${file}'
 import * as rules from './src/metal/games/${id}/rules'
 import { running } from './src/metal/games/${id}/scene'
 import { set } from './src/metal/engine/state'
-import { bcp47, speakIn } from './src/metal/i18n'
+import { bcp47, speakIn, useT } from './src/metal/i18n'
 import { dirOf } from './src/metal/i18n/core'
 set({ tier: '${tier}' } as never)
 Object.assign(window, { game: running, rules, speak: async (l) => { await speakIn(l); document.documentElement.lang = bcp47(l); document.documentElement.dir = dirOf(l) } })
-function Over() { const ref = useRef<HTMLDialogElement>(null); useEffect(() => { if (!ref.current!.open) ref.current!.showModal() }, []); return <dialog ref={ref} data-ui data-station className="st-station st-station--over"><header className="ui-info__head st-station__head"><div className="ui-kicker">Trial</div><h2 className="ui-info__title">${name}</h2><p>${line}</p></header><div className="st-station__in"><Game onDone={() => { (window as never as { done: number }).done = 1 }} /></div></dialog> }
+function Over() { const w = useT().station('game-${id}'), ref = useRef<HTMLDialogElement>(null); useEffect(() => { if (!ref.current!.open) ref.current!.showModal() }, []); return <dialog ref={ref} data-ui data-station className="st-station st-station--over"><header className="ui-info__head st-station__head"><div className="ui-kicker">Trial</div><h2 className="ui-info__title">{w.name}</h2><p>{w.line}</p></header><div className="st-station__in"><Game onDone={() => { (window as never as { done: number }).done = 1 }} /></div></dialog> }
 createRoot(document.getElementById('root')!).render(<div className="st"><Over /></div>)` }, bundle: true, format: 'esm', splitting: true, outdir: site, entryNames: 'page', jsx: 'automatic', target: 'es2022', loader: { '.woff2': 'file', '.woff': 'file', '.svg': 'file', '.jpg': 'file', '.webp': 'file' }, define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' }, external: ['/fonts/*'], logLevel: 'warning' })
   fs.writeFileSync(path.join(site, 'index.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="page.css"><div id="root"></div><script type="module" src="page.js"></script></html>')
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff2': 'font/woff2' }, server = http.createServer((q, r) => { const u = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = [path.join(site, u === '/' ? 'index.html' : u), path.join('public', u)].find((k) => fs.existsSync(k) && fs.statSync(k).isFile()); if (!f) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r) }); await new Promise((f) => server.listen(4200, f))

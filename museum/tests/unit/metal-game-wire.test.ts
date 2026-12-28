@@ -1,4 +1,6 @@
 /** The game at the drawplate: the metal is kept, one hole after another goes, a skipped one hardly, hard wire breaks, the flame softens and melts, and from every state there is a way on. */
+import { Vector3 } from 'three'
+import { Cord } from '../../src/metal/games/wire/shapes'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as L from '../../src/metal/games/wire/leaf'
@@ -94,3 +96,8 @@ test('every language of the museum has every line, in its own script, with the s
   }
 })
 test('a language that is not there yet speaks English, and says so', () => { const s = sayIn('ur', null); assert.equal(s.lang, 'en'); assert.equal(s('wire.size', { mm: 0.39, m: 4.2 }), '0.39 mm thick, 4.2 m long'); assert.equal(sayIn('ur', saidIn('ur')).lang, 'ur') })
+
+test('a wire shows its outer side: its faces look the way its surface does', () => {
+  const c = new Cord(); c.set([[0, 0, 0], [0.01, 0, 0], [0.02, 0.004, 0]], { up: new Vector3(0, 0, 1), half: () => [0.0002, 0.0002], caps: false }); const g = c.geometry, ix = g.index!, p = g.attributes.position, n = g.attributes.normal, at = (k: number) => new Vector3().fromBufferAttribute(p, k)
+  for (let i = 0; i < g.drawRange.count; i += 3) { const [a, b, d] = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)], face = at(b).sub(at(a)).cross(at(d).sub(at(a))); assert.ok(face.dot(new Vector3().fromBufferAttribute(n, a)) > 0, `face ${i / 3} looks inwards`) }
+})

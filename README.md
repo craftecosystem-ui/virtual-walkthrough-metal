@@ -281,6 +281,7 @@ As of 26 December 2026:
 | Market, Field, the crossings between the bells | an earlier version is baked; many works in it are still plain stand-ins |
 | Round, shaft with the gong, outside, the ways in the wall | in work, nothing baked here yet |
 | The lip | planned and drawn |
+| In the walking museum | two walks with a guide, a short one of about five minutes and a long one through every open room (106 stops, about 55 minutes, once all are open), which can be left and taken up again; eight games at the benches; a stall of the Bazaar. The words of 22 languages are drafts until people who speak them have read them |
 | The walking museum | being built and tuned, not in this repository and not open yet |
 
 <picture>
