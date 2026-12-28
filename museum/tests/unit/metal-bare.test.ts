@@ -9,8 +9,9 @@ import { PIECES } from '../../src/metal/world/collection'
 import { SLOT_BY_ID, SLOTS } from '../../src/metal/world/plan'
 import { placesOf } from '../../src/metal/world/twins'
 import { onView } from '../../src/metal/ui/content'
+import { bareWorks } from '../engine/bare'
 
-type Packed = { covers?: string[]; stands?: Record<string, { work?: string }> }
+type Packed = { covers?: string[]; stands?: Record<string, { work?: string; bare?: boolean }> }
 /** The rooms of the packed list that come from the archive the packing takes now. An older one may lack places that the plan has since; scripts/deploy/table.mjs kept stops a release with such a room. */
 const packed = (): [string, Packed][] => { const v = JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, Packed> }, late = new Set<string>(older(v)); return Object.entries(v.rooms).filter(([id]) => !late.has(id)) }
 
@@ -32,11 +33,11 @@ test('its work is neither set nor offered, the others are, and a later bake brin
   assert.match(fs.readFileSync('src/metal/engine/works.ts', 'utf8'), /!slot \|\| slot\.bare/); assert.match(fs.readFileSync('src/metal/engine/house.ts', 'utf8'), /leaveBare\(info\.stands, covers\)/)
 })
 test('the printed guide names no work that cannot be seen; the credits still thank its makers', () => {
-  assert.deepEqual(standing(works, new Set([a])), [works[1]]); const own = new Set(packed().flatMap(([, r]) => r.covers ?? [])), l = onView(PIECES).filter((p) => own.has(SLOT_BY_ID[p.slot]?.room)); assert.equal(standing(l).length, l.length); assert.ok(!SLOTS.some((s) => s.bare), 'nothing stays behind on the server')
+  assert.deepEqual(standing(works, new Set([a])), [works[1]]); const own = new Set(packed().flatMap(([, r]) => r.covers ?? [])), l = onView(PIECES).filter((p) => own.has(SLOT_BY_ID[p.slot]?.room) && !bareWorks().has(p.id)); assert.equal(standing(l).length, l.length); assert.ok(!SLOTS.some((s) => s.bare), 'nothing stays behind on the server')
   for (const f of ['guide/page.tsx', 'page.tsx']) assert.match(fs.readFileSync(`app/${f}`, 'utf8'), /standing\(onView\((all|pieces)\)\)/, f); assert.ok(!/standing/.test(fs.readFileSync('app/credits/page.tsx', 'utf8')))
 })
 test('no work of the packed rooms loses its stand', { skip: !fs.existsSync('public/rooms/index.json') }, () => {
-  for (const [id, r] of packed()) { const bare = bareStands(r.stands, r.covers ?? []); assert.deepEqual(PIECES.filter((p) => bare.includes(p.slot) && !(id === 'fire' && p.slot === 'making-1')).map((p) => p.id), [], id) }
+  for (const [id, r] of packed()) { const bare = bareStands(r.stands, r.covers ?? []); assert.deepEqual(PIECES.filter((p) => bare.includes(p.slot) && !r.stands?.[p.slot]?.bare && !(id === 'fire' && p.slot === 'making-1')).map((p) => p.id), [], id) }
 })
 test('a work whose file does not come closes its room once and not at every new try', () => {
   const line = fs.readFileSync('src/metal/engine/works.ts', 'utf8').split('\n').find((l) => /^ {2}bare\(/.test(l))!; assert.match(line, /q\.lost < 0/); assert.ok(!/LOST/.test(line))

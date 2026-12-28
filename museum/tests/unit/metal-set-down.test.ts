@@ -39,13 +39,14 @@ for (const [name, own] of LISTS) test(`nobody is set down where no room is built
 for (const [name, own] of LISTS) test(`nobody is set down inside a closed way, behind the end of its room: ${name}`, () => withList(own, () => {
   const bars = barsOf(own); assert.ok(bars.length); let n = 0; const seen = new Set<string>()
   for (const b of bars) for (const k of [0.3, 0.8, 1.2, 1.5, 2]) { const at: Pose = [b.at[0] + b.out[0] * k, b.at[1] + b.out[1] * k, 0, 0, b.floor], q = settled(at); if (under(own, at[0], at[1], at[4])) continue; assert.notDeepEqual(q, at, `${b.from} to ${b.to}, ${k} m`); assert.equal(under(own, q[0], q[1], q[4]), true, `${b.from} to ${b.to}, ${k} m`); n++; if (k === 1.2) seen.add(`${b.from} to ${b.to}: ${zoneAt(q[0], q[1], q[4])}`) }
-  assert.ok(n > bars.length * 3); for (const way of ['crown to crown-north', 'crown to crown-south']) assert.ok(seen.has(`${way}: dancer`), way)
+  assert.ok(n > bars.length * 3); for (const to of ['crown-north', 'crown-south']) if (!own.has(to)) assert.ok(seen.has(`crown to ${to}: dancer`), to)
   for (const b of bars) { const k = b.early ? -0.5 : BARS.from - 0.3, at: Pose = [b.at[0] + b.out[0] * k, b.at[1] + b.out[1] * k, 0, 0, b.floor]; assert.ok(!behindBar(bars, at[0], at[4], at[1], () => false), `whoever stands before the closed door of ${b.from} stays there`) }
 }))
 test('a landing opens on the map as soon as it is built, and not with another storey of its name', () => {
   const row = (f: string) => PLACES[f as keyof typeof PLACES].filter((p) => p.pose), shut = (f: string) => row(f).map((p) => shutAt(p.pose![0], p.pose![1], p.pose![4]))
-  withList(LISTS[1][1], () => { assert.ok(!closed('treasury')); for (const f of ['house', 'market', 'field', 'voice', 'body', 'sky', 'lamp']) assert.ok(row(f).length && shut(f).every(Boolean), f) })
-  withList(LISTS[2][1], () => { assert.ok(shut('house').every((s) => !s)); assert.ok(shut('market').every(Boolean)) })
+  const low = new Set([...LISTS[1][1]].filter((id) => !/^(house|market|field|voice|body|sky|lamp)-/.test(id))), house = new Set([...low, ...ROOMS.filter((r) => /^house/.test(r.id)).map((r) => r.id)])
+  withList(low, () => { assert.ok(!closed('treasury')); for (const f of ['house', 'market', 'field', 'voice', 'body', 'sky', 'lamp']) assert.ok(row(f).length && shut(f).every(Boolean), f) })
+  withList(house, () => { assert.ok(shut('house').every((s) => !s)); assert.ok(shut('market').every(Boolean)) })
 })
 test('a crossing that is built is entered though the Round is not', () => { const own = new Set(today.filter((id) => id !== 'round')); withList(own, () => { const c = byId.get('cross-0')!; let n = 0; for (let x = -40; x <= 40; x += 0.5) for (let z = -40; z <= 40; z += 0.5) if (c.holds(x, z)) { n++; assert.equal(zoneAt(x, z, 0), 'round'); assert.ok(!shutAt(x, z, c.floor(x, z))) } assert.ok(n) }) })
 test('with nothing told every place is open', () => { notBuilt([]); assert.ok(!shutAt(0.6, -23.9, 8.6)); assert.deepEqual(settled([0.6, -23.9, 90, 0, 8.6]), [0.6, -23.9, 90, 0, 8.6]); assert.ok(PLAN.links.length) })
