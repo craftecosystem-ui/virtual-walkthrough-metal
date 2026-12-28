@@ -224,6 +224,10 @@ export class Pictures {
 
   /** The visitor walks: the reserve, the largest pictures of all, comes one by one, and only when nothing else is under way. */
   walks = false
+  /** What the line is kept for. 'ahead': the hall one walks to has no form yet, so nothing finer goes before it, but for what is plainly blurred at one's feet. 'dark': nobody sees anything, and the line carries only what the view waits for, as long as there is something of it to fetch. */
+  only: 'ahead' | 'dark' | null = null
+  /** Whether this may be fetched now. `waited`: something the view waits for lacks its first size. */
+  private may(p: Picture, waited: boolean) { return !this.only || (this.only === 'ahead' ? p.short || p.blurred : p.short && (p.urgent || p.ahead || !waited)) }
   stream(most = 6) {
     // those already under way count too: they may still stand in the line of the helpers
     for (const p of this.all.values()) p.shown = !this.quick
@@ -232,7 +236,8 @@ export class Pictures {
     // what is too coarse beside the visitor does not wait until the pictures of another room have left a place free
     const most_ = most + MORE; if (this.busy >= most_) return
     const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.blurred) - Number(a.blurred) || Number(b.ahead && b.short) - Number(a.ahead && a.short) || Number(b.blurs) - Number(a.blurs) || Number(b.beside || b.finishing) - Number(a.beside || a.finishing) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
-    for (const p of list) { if (p.brief && !p.short && p.top <= p.first) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.blurs || p.beside || (p.ahead && p.short) ? most_ : p.behind || p.finishing ? most : most / 2)) return; void this.bring(p) }
+    const waited = this.only === 'dark' && [...this.all.values()].some((p) => p.short && p.want < 90 && (p.urgent || p.ahead) && !p.failed)
+    for (const p of list) { if (!this.may(p, waited)) continue; if (p.brief && !p.short && p.top <= p.first) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.blurs || p.beside || (p.ahead && p.short) ? most_ : p.behind || p.finishing ? most : most / 2)) return; void this.bring(p) }
   }
   /** `soon`: more is held than should be, so several go side by side, and sooner after the visitor has passed. */
   trim(most: number, soon = false) {

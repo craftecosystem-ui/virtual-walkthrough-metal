@@ -18,7 +18,7 @@ export interface Storey { low: number; top: number; light: boolean }
 export function firstIn(mouth: string | null, covers: readonly string[], storey: Storey | null, inside = false): number | null {
   if (mouth === null) return null
   if (storey) return storey.top < 0 ? (storey.light ? 90 : null) : storey.light ? 10 + storey.top : around(storey, 0) ? 100 : inside ? 200 + storey.top : null
-  return covers.includes(mouth) ? 0 : covers.includes('round') ? 1 : covers.includes('gong') ? 2 : null
+  /* the bridge before the hall's door is reached first */ return covers.some((c) => c.startsWith('cross-')) ? -1 : covers.includes(mouth) ? 0 : covers.includes('round') ? 1 : covers.includes('gong') ? 2 : null
 }
 /** On the flights the light forms of the storeys next to the visitor come beside the rooms: at the top one looks through the landing and the hall into the shaft, and its arch was black there until the storey had come. The nearest first; null for all others, on the ground floor (`firstIn`) and outside the stairs. `y`: how high the eye is. */
 export function byTheStairs(zone: string, y: number, storey: Storey): number | null {

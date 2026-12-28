@@ -26,7 +26,7 @@ import { evenOf } from './even'
 import { lampsFirst } from './within'
 import { amongPetals, bladesLast } from './blades'
 import { Glass } from './glass'
-import { around, byTheStairs, enclosed, firstIn, grounded, inHall, inward } from './inward'
+import { byTheStairs, enclosed, firstIn, grounded, inHall, inward } from './inward'
 import { ANEW, PASSED, SOON, entersIn, later, likely, mayFetch, settles, tight } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
 import { BEHIND, bronze, doorOf, face, banded, faced } from './door'
@@ -594,7 +594,7 @@ export class House {
   /** Whether the visitor has gone some way from a place where something was given up. */
   private gone(from: THREE.Vector3 | null | undefined) { return !from || from.distanceTo(this.e.camera.position) > ANEW }
   /** Whose pictures are waited for. Only the first room on the way goes before what is too coarse beside the visitor: when it is here, the one behind it waits its turn, or the floor at one's feet would stay blurred meanwhile. The light forms of the bells are waited for wherever they are: among what nobody sees yet they stood in the queue for twenty seconds behind all that a walk asks for. */
-  private hasten() { const at = get().zone, all = this.e.hidden; for (const s of this.suites) for (const p of s.pictures) p.urgent = p.ahead = false; if (this.suites.every((s) => s.state !== 'coming')) return; const soon = this.suites.filter((s) => s.state !== 'away').map((s) => [s, this.enters(s)] as const), first = Math.min(...soon.map(([, t]) => t || Infinity)); for (const [s, t] of soon) if (s.state === 'coming' && t < SOON.begins) for (const p of s.pictures) { p.urgent = true; p.ahead = t < SOON.first && t <= first } for (const s of this.suites) if (s.state === 'coming' && (this.standIn(s) || this.early(s) !== null || s.places.some((p) => p.zones.has(at)) || (all && this.needed(s, at, this.e.sight, at === 'gong', true)))) for (const p of s.pictures) { p.urgent = true; if (this.early(s) !== null) p.ahead = true } }
+  private hasten() { const at = get().zone, all = this.e.hidden, feet = all ? [] : grounded(at, () => this.standing) ?? [], dim = this.dim; for (const s of this.suites) for (const p of s.pictures) p.urgent = p.ahead = false; if (this.suites.every((s) => s.state !== 'coming')) return; const soon = this.suites.filter((s) => s.state !== 'away').map((s) => [s, this.enters(s)] as const), first = Math.min(...soon.map(([, t]) => t || Infinity)); for (const [s, t] of soon) if (s.state === 'coming' && t < SOON.begins) for (const p of s.pictures) { p.urgent = true; p.ahead = t < SOON.first && t <= first } for (const s of this.suites) if (s.state === 'coming' && (this.standIn(s) || this.early(s) !== null || s.places.some((p) => p.zones.has(at)) || this.underfoot(s, feet) || (all && this.needed(s, at, this.e.sight, at === 'gong', true)))) for (const p of s.pictures) { p.urgent = true; if ((this.early(s) ?? 100) < 100 || this.underfoot(s, feet) || (dim && this.needed(s, at, this.e.sight))) p.ahead = true } }
   aim() {
     this.pace(); const { spare, lead } = this.need; this.pictures.walks = lead > 0.3
     this.hasten()
@@ -649,12 +649,16 @@ export class House {
   private underfoot(s: Suite, floor: readonly string[]) { return !s.far && s.places.some((p) => p.covers.some((c) => c.startsWith('cross-') && floor.includes(c))) }
   private get standing() { const { x, y, z } = this.e.camera.position, was = this.on_; return was && was.x === x && was.y === y && was.z === z ? was.ids : (this.on_ = { x, y, z, ids: P.SIGHT.standing({ x, y, z }) }).ids }
   private on_: { x: number; y: number; z: number; ids: readonly string[] } | null = null
+  /** The view is dark round somebody on foot. */
+  get dim() { return !this.e.hidden && this.e.post.shut === 0 }
+  /** Something of the hall one walks to, or stands in, has no form yet: the small room, the hall, the gong or the light form of a storey. */
+  private get hallAhead() { return !this.e.hidden && inward(get().zone, this.e.camera.position) !== null && this.suites.some((s) => { if (s.state === 'here' || s.gave) return false; const k = this.early(s); return k !== null && k < 100 }) }
   /** The light form of a storey of the shaft next to the flight the visitor is on. */
   private besideStairs(s: Suite) { return s.far && inShaft(s.far) && !this.way && !s.far.box.isEmpty() ? byTheStairs(get().zone, this.e.camera.position.y, { low: s.far.box.min.y, top: s.far.box.max.y, light: true }) : null }
   /** On the way into the hall: what of it comes beside all else, and in which order. Its first pictures go before finer sizes of the rooms one has passed: behind those they stood for ten seconds, and the hall was dark at its door. */
   private early(s: Suite) { if (s.of || this.way) return null; const own = s.far ?? s, eye = this.e.camera.position, beside = this.besideStairs(s); return beside !== null ? beside : firstIn(inward(get().zone, eye), own.places.flatMap((p) => p.covers), inShaft(own) ? { low: own.box.min.y, top: own.box.max.y, light: !!s.far } : null, inHall(eye)) }
-  /** Whether the light form of a storey of the shaft is enough for whoever steps onto the gong: it stands there already, and the storey itself comes behind it. Not for the storey round the visitor. A ride waits for its storeys before it begins (`wayThere`), and needs no dark for that. */
-  private lightDoes(s: Suite) { return inShaft(s) && !s.far && !s.box.isEmpty() && !around({ low: s.box.min.y, top: s.box.max.y }, this.e.camera.position.y - P.EYE) && this.suites.some((q) => q.far === s && q.state === 'here') }
+  /** Whether the light form of a storey of the shaft is enough for whoever steps onto the gong: it stands there already, and the storey itself comes behind it. For the storey round the visitor too: on a slow line one stood in the dark for a minute for it. A ride waits for its storeys before it begins (`wayThere`), and needs no dark for that. */
+  private lightDoes(s: Suite) { return inShaft(s) && !s.far && this.suites.some((q) => q.far === s && q.state === 'here') }
   /** What a suite is reckoned at before it is here. The light form of a bell has the archive's figure for the whole bell beside it, which is not meant. */
   private cost(s: Suite) { return s.freed || (this.farBell(s) ? LIGHT_BELL : likely(s.info.bytes?.first)) }
   private get outdoors() { return OUT_OF_DOORS.includes(get().zone) }
@@ -700,7 +704,7 @@ export class House {
   /** Under the cover on the gong: what lies in the direction of the first look comes first, metres added to the others. */
   private aside(s: Suite) { if (!this.fromGong(s) || s.box.isEmpty()) return 0; const p = s.places[0], c = this.e.camera, to = s.box.getCenter(new THREE.Vector3()).applyMatrix4(p.root.matrixWorld).sub(c.position); return to.lengthSq() < 1 ? 0 : 10 * (1 - to.normalize().dot(c.getWorldDirection(new THREE.Vector3()))) }
   stream(sees: readonly P.ZoneId[], sight: Seen | null = null) {
-    const now = performance.now(), here = get().zone, tube = inTube(sight); this.pictures.quick = this.e.unseen; this.pictures.stream(this.e.hidden || this.e.post.fade <= 0 ? 10 : 6); this.waiting(now)
+    const now = performance.now(), here = get().zone, tube = inTube(sight); const line = this.dim ? 'dark' : this.hallAhead ? 'ahead' : null; this.pictures.only = line; this.pictures.quick = this.e.unseen; this.pictures.stream(this.e.hidden || this.e.post.fade <= 0 ? 10 : 6); this.waiting(now)
     // giving back goes on while rooms load: on a ride something always does, and all that was passed would stay
     const later_ = this.count > 0 && (this.calls++ % (this.e.hidden ? 5 : 30) > 0 || spares()); if (later_ && this.calls % 6) return
     const most = this.most, ahead = (s: Suite) => s.far && inShaft(s.far) ? !tube && this.besideStairs(s) === null : s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
@@ -718,7 +722,7 @@ export class House {
     // so does what the hall needs, two at a time, once those have begun and nothing is lacking that stands in the open air
     const bells = this.suites.some((s) => s.state === 'coming' && this.farBell(s)) /* a bell seen from a flight goes before the storeys, which are seen only at its top */
     const inner = this.e.hidden || lights.length > lane || all.some((x) => x.s.far && !inShaft(x.s.far) && !this.standIn(x.s)) ? [] : all.map(({ s }) => ({ s, k: this.early(s) })).filter((x): x is { s: Suite; k: number } => x.k !== null && !(bells && this.besideStairs(x.s) !== null)).sort((a, b) => a.k - b.k); for (const { s } of inner.slice(0, Math.max(0, (this.small ? 1 : 2) - this.suites.filter((q) => q.state === 'coming' && this.early(q) !== null).length))) void this.bring(s)
-    const due = this.e.hidden ? all : all.filter((x) => x.s.state === 'away' && !this.standIn(x.s) && this.early(x.s) === null && (lights.length <= lane || needs(x.s) || this.onWay(x.s) || this.enters(x.s) === 0)), busy = this.e.hidden ? this.count : this.suites.filter((s) => s.state === 'coming' && !this.standIn(s) && this.early(s) === null).length, next = standFirst(due, this.awaited)
+    const due = this.e.hidden ? all : all.filter((x) => x.s.state === 'away' && !this.standIn(x.s) && this.early(x.s) === null && (lights.length <= lane || needs(x.s) || this.onWay(x.s) || this.enters(x.s) === 0) && (!line || needs(x.s) || this.onWay(x.s) || this.underfoot(x.s, feet) || this.enters(x.s) < SOON.begins)), busy = this.e.hidden ? this.count : this.suites.filter((s) => s.state === 'coming' && !this.standIn(s) && this.early(s) === null).length, next = standFirst(due, this.awaited)
     // the bridge in whose doorway somebody stands in the dark waits for no turn at all
     { const x = due.find((q) => this.underfoot(q.s, feet)); if (x) { void this.bring(x.s); return } }
     // whoever stands in the dark does not wait until another room is done: the one around him begins beside it
