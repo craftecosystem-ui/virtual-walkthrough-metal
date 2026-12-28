@@ -38,9 +38,9 @@ test('another packer, other packages, another plan of the walls: every room is p
   assert.deepEqual(with_('src/metal/world/drawn.json', json((v: { profile: unknown[] }) => { v.profile.pop() })), [])
 })
 test('a storey that opens changes no packed room', () => { assert.deepEqual(with_('src/metal/world/drawn.json', json((v: { finished?: string[] }) => { v.finished = ['x'] })), rooms); assert.equal(codePrint(copy), codePrint(HERE)); assert.equal(readBy(HERE, 'nothing'), undefined) })
-test('the change of the light of the flights reaches the sixteen flights and no other room, and only from the packer before it to the one after it', () => {
-  const [n] = NARROW, f = 'scripts/rooms/pack.mjs', at = path.join(copy, f), now = fs.readFileSync(at, 'utf8'), flights = rooms.filter((r) => n.reaches.test(r)); assert.equal(flights.length, 16)
-  const was = now.replace(/ {2}\/\/ the coarser shapes of a flight[^\n]*\n {2}if \(room\.alone\)[^\n]*\n/, ''); assert.notEqual(was, now)
+test('the change of the light of the flights and the outside reaches these seventeen and no other room, and only from the packer before it to the one after it', () => {
+  const [n] = NARROW, f = 'scripts/rooms/pack.mjs', at = path.join(copy, f), now = fs.readFileSync(at, 'utf8'), flights = rooms.filter((r) => n.reaches.test(r)); assert.equal(flights.length, 17)
+  const was = now.replace(/ {2}\/\/ the other shapes of a flight[^\n]*\n {2}if \(room\.alone[^\n]*\n/, ''); assert.notEqual(was, now)
   try {
     fs.writeFileSync(at, was); assert.equal(codePrint(copy), n.was); assert.equal(codePrint(HERE), n.now); assert.deepEqual(sameRooms(copy, HERE, rooms), but(...flights)); assert.deepEqual(sameRooms(HERE, copy, rooms), [])
     fs.writeFileSync(at, `${was}\n// x`); assert.deepEqual(sameRooms(copy, HERE, rooms), [])
