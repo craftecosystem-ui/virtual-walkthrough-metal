@@ -98,6 +98,8 @@ export class Pictures {
   private dead = false
   private leave = new AbortController()
   private line: Promise<unknown> = Promise.resolve()
+  /** Nothing is seen just now: the pictures go to the card one straight after the other, and not one with each picture of the screen. */
+  quick = false
   sent = 0
   private helpers: Helpers | null = null
   readonly ready: Promise<void>
@@ -140,7 +142,7 @@ export class Pictures {
     try {
       const got = await (p.files ? this.made(p, lower) : this.unpacked(p, lower)); if (!got) return; const { t, k } = got, mask = (got as { mask?: Mask }).mask; if (this.dead || !p.users) { t.dispose(); return }
       t.wrapS = wrapOf(p.kind); t.wrapT = upwards(p.kind, p.once); t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter
-      await (this.line = this.line.then(next)); if (this.dead || !p.users) { t.dispose(); return }
+      await (this.line = this.line.then(() => (this.quick ? new Promise<void>((r) => setTimeout(r, 0)) : next()))); if (this.dead || !p.users) { t.dispose(); return }
       this.gl.initTexture(t); this.lighten(t); const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
       p.failed = 0; came(p.url)
     } catch (x) { p.failed = performance.now(); if (!this.dead) { console.warn('[metal] picture not here', p.url, x); fell(p.url, x) } } finally { p.busy = false; this.busy-- }
