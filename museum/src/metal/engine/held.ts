@@ -4,8 +4,9 @@ import { LAYOUT, PLAN, zoneIn } from '../world/plan'
 import { LONG } from './dusk'
 import { Patience } from './without'
 
+interface Spot { x: number; y: number; z: number }
 interface Gate extends Bar { to: string }
-const STEP = 0.05, /** So far before the outline of the bell, where its closed door stands, the bar begins: the feet stop 1.2 m before the door, so that it is seen as a door, metres. */ BEFORE = 0.8, /** So far from the middle of a gate one still leans against it. */ NEAR = 3, /** Who was stopped so short a time ago is still being stopped, ms. */ JUST = 500
+const STEP = 0.05, /** So far before the outline of the bell, where its closed door stands, the bar begins: the feet stop 1.2 m before the door, so that it is seen as a door, metres. */ BEFORE = 0.6, /** So far from the middle of a gate one still leans against it. */ NEAR = 3, /** Who was stopped so short a time ago is still being stopped, ms. */ JUST = 500
 const BELLS = new Map(LAYOUT.rooms.filter((r) => PLAN.bells.some((b) => b.id === r.id)).map((r) => [r.id as string, outline(r.shape)]))
 /** Where the feet stop on the ways to the bells: a little before the closed door, and in any case before the place at which the visitor would count as being in the bell, and so would stand in the dark while it is not here. */
 export function gatesOf(doors: readonly { a: string; b: string; p: readonly number[]; q: readonly number[]; w: number }[], bells: readonly string[], zone: (x: number, y: number, z: number) => string = zoneIn, holds = (id: string, x: number, z: number) => !!BELLS.get(id)?.holds(x, z)): Gate[] {
@@ -46,6 +47,9 @@ export class Held extends Barred {
   shut(id: string) { return this.closed.get(id) ?? false }
   /** Whether the visitor waited long enough before it: then it does not grow dark in there for the same wait once more. */
   waited(id: string) { return this.free.has(id) }
+  /** For all that moves without feet, the camera of the film and the leap with a headset: whether one gets from a place to another, or a closed door is between them. Whoever is turned away has asked, and the waiting has begun. */
+  lets(from: Spot, to: Spot) { const id = this.behind(to); if (!id || this.behind(from) === id) return true; this.asked = id; return false }
+  private behind(p: Spot) { const id = zoneIn(p.x, p.y + 0.2, p.z); return this.shut(id) && !this.free.has(id) ? id : null }
   /** Whether somebody leans against a closed door just now. */
   get stops() { return this.now - this.last_ < JUST }
   shove(p: { x: number; y: number; z: number }, lo: number, hi: number, r: number) {

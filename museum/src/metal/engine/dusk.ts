@@ -27,6 +27,12 @@ export function doorway(end: End, floor: number, each: Parameters<typeof opening
   const w = half, high = top, low = free ? -0.02 : -UNDER, p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * BACK, floor + y, at[1] + out[0] * x + out[1] * BACK]
   return [...p(-w, low), ...p(w, low), ...p(w, high), ...p(-w, high)]
 }
+/** The way into a bell: it has no frame, for the bell hangs over its gallery, and one goes in under its rim between the two ends of the railing. Measured on all sixteen ways: the gap is 2.5 m wide and the rim hangs 2.15 m over the deck, half a metre to a metre behind the edge of the gallery. The door fills this gap and nothing more. */
+export const GAP = { half: 1.25, high: 2.16, back: 0.3 }
+export function underRim({ at, out }: End, floor: number): number[] {
+  const p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * GAP.back, floor + y, at[1] + out[0] * x + out[1] * GAP.back]
+  return [...p(-GAP.half, -0.02), ...p(GAP.half, -0.02), ...p(GAP.half, GAP.high), ...p(-GAP.half, GAP.high)]
+}
 export function duskOf(corners: number[], to: string, turned: THREE.Matrix4, tone: readonly [number, number, number] = [0.006, 0.005, 0.004]): THREE.Mesh {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.applyMatrix4(turned); g.computeBoundingSphere()
   const m = new THREE.Mesh(g, raw(`${HEAD}in vec3 position;uniform mat4 modelViewMatrix,projectionMatrix;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, `${HEAD}uniform float uDusk;uniform vec3 uTone;out vec4 o;void main(){o=vec4(uTone*uDusk,uDusk);}`, { uDusk: { value: 1 }, uTone: { value: new THREE.Vector3(...tone) } }, { transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide }))

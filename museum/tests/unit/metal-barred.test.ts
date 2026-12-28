@@ -35,7 +35,7 @@ test('a room that is not built is offered nowhere, a built one stays offered', (
   assert.ok(!closed('gold') && !anyClosed()); const all = stationsShown().length
   try { notBuilt(l); assert.ok(closed('gold') && anyClosed() && !closed('copper')); assert.ok(roomsShown().every((z) => !l.includes(z.id))); assert.ok(stationsShown().every((s) => !l.includes(s.zone)) && stationsShown().length <= all) } finally { notBuilt([]) }
 })
-test('the engine puts up the bars and names what is not built', () => { const h = readFileSync('src/metal/engine/house.ts', 'utf8'); assert.match(h, /this\.barred\.bars = this\.ways\(/); assert.match(h, /notBuilt\(unbuilt\(P\.ZONES/); assert.match(readFileSync('src/metal/engine/engine.ts', 'utf8'), /collider\.movers = \[this\.gong, this\.house\.barred\]/) })
+test('the engine puts up the bars and names what is not built', () => { const h = readFileSync('src/metal/engine/house.ts', 'utf8'); assert.match(h, /this\.barred\.bars = this\.ways\(/); assert.match(h, /notBuilt\(unbuilt\(P\.ZONES/); assert.match(readFileSync('src/metal/engine/engine.ts', 'utf8'), /collider\.movers = \[this\.gong, this\.house\.barred, this\.house\.doors\]/) })
 test('a bell that is not built has no door in the open air, and whoever walks against a closed way is told its name', () => {
   assert.ok(PLAN.bells.length === 8 && PLAN.bells.every((b) => inAir(b.id)) && !inAir('mouth-north') && !inAir('gong'))
   const h = readFileSync('src/metal/engine/house.ts', 'utf8'); assert.match(h, /pit: inAir\(q\.to\) \|\|/); assert.match(h, /touched = \(to\) => tell\(\{ k: 'shut'/)

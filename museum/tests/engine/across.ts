@@ -14,6 +14,7 @@ interface Part { id: string; state: string; far?: Part; gave?: boolean; seen: nu
 interface Inside { there(z: P.ZoneId, s: Seen, all?: boolean, tube?: boolean): boolean; awaits(z: P.ZoneId, s: Seen, all?: boolean, tube?: boolean): string[]; stream(z: readonly P.ZoneId[], s: Seen): void; seen(s: Part, p: object, z: readonly P.ZoneId[], q: Seen): boolean; stands(s: Part, p: object, on: boolean): void }
 type Info = Parameters<typeof acrossAir>[0]
 const BELLS = new Set<string>(P.PLAN.bells.map((b) => b.id)), kin = (id: string) => (id.startsWith('cross-') ? 'crossings' : /^(lip|span|landing)-/.test(id) ? 'lip' : ['causeway', 'gate', 'chain', 'start', 'stair-west', 'stair-east'].includes(id) ? 'outside' : /-up-/.test(id) || id.startsWith('hold-') ? id : id.split('-')[0])
+const TO_BELLS = new Set(['treasury', 'drawers'])
 const HOME = new Map(P.LAYOUT.rooms.map((r) => [r.id, r.zone as string]))
 const museum = () => {
   const by = new Map<string, string[]>(); for (const r of P.LAYOUT.rooms) by.set(kin(r.id), [...(by.get(kin(r.id)) ?? []), r.id]); const l: Part[] = [], covered: [string, boolean][] = []
@@ -34,7 +35,7 @@ test('from every place one arrives in the cover lifts, and in the open air every
   assert.ok(ARRIVALS.length > 30, `${ARRIVALS.length}`); let open = 0
   for (const a of ARRIVALS) {
     const m = museum(), { zone, eye, sight } = arrive(a); m.e.camera.position.copy(eye); loads(m, zone, sight); assert.deepEqual(m.h.awaits(zone, sight, zone === 'gong', true), [], a[0])
-    if (!OUT_OF_DOORS.includes(zone)) { if (zone !== 'gong') assert.deepEqual(m.begun.filter((id) => id.endsWith('-far')), [], `${a[0]}: behind a shut door nothing is waited for`); continue }
+    if (!OUT_OF_DOORS.includes(zone)) { const far = m.begun.filter((id) => id.endsWith('-far')).map((id) => id.slice(0, -4)); if (zone === 'round' || BELLS.has(zone)) assert.deepEqual([...BELLS].filter((q) => q !== zone && m.by(q)?.state !== 'here' && m.by(`${q}-far`)?.state !== 'here'), [], `${a[0]}: a bridge ends in the clouds`); else if (zone !== 'gong') assert.deepEqual(far.filter((q) => !(TO_BELLS.has(zone) && BELLS.has(q))), [], `${a[0]}: behind a shut door nothing is waited for`); continue }
     const across = m.l.filter((s) => s.far && s.far.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))); if (across.length) open++; const gone = across.filter((s) => s.state !== 'here' && s.far!.state !== 'here' && (m.h as unknown as { standsOut(q: Part): boolean }).standsOut(s.far!)); assert.deepEqual(gone.map((s) => s.id), [], `${a[0]}: one would see the sky there`)
     const near = m.begun.filter((id) => !id.endsWith('-far') && id !== 'outside' && !m.l.find((s) => s.id === id)!.places.some((p) => (p as unknown as { zones: Set<string> }).zones.has(zone))); assert.deepEqual(near, [], `${a[0]}: begun before the picture is whole`)
   } assert.ok(open >= 2, `${open} places in the open air`)
@@ -68,4 +69,14 @@ test('at the entrance no work holds the cover whose room is not drawn yet; elsew
 })
 test('how much of a bell one sees past the nearer ones', () => {
   const core = { x: 0, z: 0, r: 25 }, eye = { x: 0, y: 1.62, z: 150 }; assert.equal(openTo(eye, { x: 14.6, z: 35.3, r: 12 }, [core]), 1, 'nearer than the core'); assert.equal(openTo(eye, { x: 14.6, z: -35.3, r: 12 }, [core]), 0); const half = openTo(eye, { x: 28, z: -35, r: 12 }, [core]); assert.ok(half > 0.1 && half < 0.9, `${half}`); assert.equal(openTo({ x: 14, y: 1.6, z: 35 }, { x: 14.6, z: 35.3, r: 12 }, [core]), 1, 'who stands in it')
+})
+test('on the bridges and in the bells every bell is there at least in its light form, before any near one, and stays; if the bell itself never comes its closed door opens onto that form', () => {
+  for (const zone of ['round', 'copper', 'treasury'] as P.ZoneId[]) {
+    const m = museum(), a = arrive(ARRIVALS.find(([n]) => n === zone)!); m.e.camera.position.copy(a.eye); m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; for (const s of m.l) if (s.places.some((p) => (p as unknown as { zones: Set<string> }).zones.has(zone))) s.state = 'here'
+    for (let i = 0; i < 400; i++) { m.h.stream(P.SEES[zone], a.sight); if (i % 3 === 2) for (const s of m.l) if (s.state === 'coming') s.state = 'here' }
+    const shown = [...BELLS].filter((b) => b !== zone), at = (id: string) => m.begun.indexOf(id); for (const b of shown) { assert.ok(at(`${b}-far`) >= 0, `${zone}: ${b}`); if (at(b) >= 0 && zone !== 'treasury') assert.ok(at(`${b}-far`) < at(b), `${zone}: ${b} begins with its light form`) }
+    const h = m.h as unknown as { makeRoom(held: number, now: number): void; over: boolean; opens(id: string): boolean; doors: object; spared(s: Part): boolean }; h.over = true; h.spared = () => true; for (let i = 0; i < 60; i++) h.makeRoom(0, performance.now() + 1e6); for (const b of shown) assert.equal(m.by(`${b}-far`).state, 'here', `${zone}: ${b} is kept`)
+    const [b] = shown, near = m.by(b); near.state = 'coming'; near.places[0].covers = [b]; let shut = true, waited = false; h.doors = { shut: () => shut, waited: () => waited }
+    assert.equal(h.opens(b), false); waited = true; assert.equal(h.opens(b), true, 'it will not come'); m.by(`${b}-far`).state = 'away'; assert.equal(h.opens(b), false, 'never onto the sky'); near.state = 'here'; waited = false; assert.equal(h.opens(b), false, 'its works are missing'); shut = false; assert.equal(h.opens(b), true)
+  }
 })

@@ -185,7 +185,7 @@ export class Visitor {
   }
   private stand(at: Pose | null, id: string, then: () => void, now: () => void) {
     if (!at) return now(); const [x, z, yaw, pitch, y] = at
-    if (get().still) { this.place(...at); return now() }
+    if (get().still && this.e.house.doors.lets(this.pos, { x, y, z })) { this.place(...at); return now() }
     this.set({ to: { x, y, z }, face: { yaw: (yaw * Math.PI) / 180, pitch: (pitch * Math.PI) / 180 }, then, id })
   }
   walkTo(to: Spot) { const p = this.body?.p; if (!p) return; const on = this.trip?.quiet ? this.trip.walk?.time ?? 0 : 0; this.trip = { to, hit: null, n: null, search: null, walk: new Stroll([to], p, on), blind: false, face: null, then: null, id: '', tries: 1, quiet: true, told: false } }
