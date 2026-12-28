@@ -10,7 +10,7 @@ import type { Seen } from '../../src/metal/world/sight'
 import { openTo } from '../../src/metal/world/behind'
 
 /* The rooms of the plan as they are packed: a bell, the crossings, the Lip, the Hold and the air outside, each with the parts it covers; what one sees across the air has its light far form beside it. */
-interface Part { id: string; state: string; far?: Part; gave?: boolean; seen: number; places: { covers: string[]; root: THREE.Object3D }[] }
+interface Part { id: string; state: string; box?: THREE.Box3; far?: Part; gave?: boolean; seen: number; places: { covers: string[]; root: THREE.Object3D }[] }
 interface Inside { there(z: P.ZoneId, s: Seen, all?: boolean, tube?: boolean): boolean; awaits(z: P.ZoneId, s: Seen, all?: boolean, tube?: boolean): string[]; stream(z: readonly P.ZoneId[], s: Seen): void; seen(s: Part, p: object, z: readonly P.ZoneId[], q: Seen): boolean; stands(s: Part, p: object, on: boolean): void }
 type Info = Parameters<typeof acrossAir>[0]
 const BELLS = new Set<string>(P.PLAN.bells.map((b) => b.id)), kin = (id: string) => (id.startsWith('cross-') ? 'crossings' : /^(lip|span|landing)-/.test(id) ? 'lip' : ['causeway', 'gate', 'chain', 'start', 'stair-west', 'stair-east'].includes(id) ? 'outside' : /-up-/.test(id) || id.startsWith('hold-') ? id : id.split('-')[0])
@@ -101,7 +101,22 @@ test('with the memory full a bell gives up its near form only when its light for
   h.way = [0, 16]; h.goal = 'mouth'; h.over = true; const clear = () => { for (let i = 0; i < 60; i++) h.makeRoom(held, performance.now() + 1e6) }; clear(); for (const b of BELLS) assert.equal(m.by(b).state, 'here', `${b} stays without its light form`)
   for (let i = 0; i < 900; i++) { m.h.stream(P.SEES.gong, a.sight); if (i % 3 === 2) for (const s of m.l) if (s.state === 'coming') s.state = 'here' }
   for (const b of BELLS) assert.equal(m.by(`${b}-far`).state, 'here', `${b}: its light form came`); clear(); for (const b of BELLS) assert.equal(m.by(b).state, 'away', `${b} may go now`)
-  h.way = null; h.goal = null; m.e.camera.position.y = 40; m.by('gold').state = 'here'; m.by('gold-far').state = 'away'; clear(); assert.equal(m.by('gold').state, 'away', 'far above the bridges nothing holds it')
+  h.way = null; h.goal = null; m.e.camera.position.y = 40; m.by('gold').state = 'here'; m.by('gold-far').state = 'away'; clear(); assert.equal(m.by('gold').state, 'here', 'nowhere without its light form'); m.by('gold-far').state = 'here'; clear(); assert.equal(m.by('gold').state, 'away'); clear(); assert.equal(m.by('gold-far').state, 'away', 'far above the bridges that form goes too, after the bell')
+})
+
+test('on foot a closed door never stands on the bridge without its bell: while neither form is here and the bell is in the picture it is dark, by the rules of every wait', () => {
+  const m = museum(), a = arrive(ARRIVALS.find(([n]) => n === 'round')!); m.e.camera.position.copy(a.eye); shows(m, a.yaw); m.e.unseen = false; const b = m.h.awaits(a.zone, a.sight, false, true).find((q) => BELLS.has(q.slice(0, -4)))!.slice(0, -4); m.e.unseen = true; loads(m, a.zone, a.sight); m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; assert.ok(m.h.there(a.zone, a.sight))
+  m.by(b).state = 'away'; m.by(`${b}-far`).state = 'away'; assert.equal(m.h.there(a.zone, a.sight), false); assert.deepEqual(m.h.awaits(a.zone, a.sight), [`${b}-far`])
+  m.by(b).state = 'here'; assert.ok(m.h.there(a.zone, a.sight), 'the bell itself'); m.by(b).state = 'coming'; m.by(`${b}-far`).state = 'here'; assert.ok(m.h.there(a.zone, a.sight), 'its light form'); m.by(`${b}-far`).state = 'away'; m.by(`${b}-far`).gave = true; assert.ok(m.h.there(a.zone, a.sight), 'one that will not come holds nobody')
+  m.by(`${b}-far`).gave = false; for (const q of BELLS) if (q !== b) m.by(`${q}-far`).state = 'here'; shows(m, a.yaw + 180); assert.ok(m.h.there(a.zone, a.sight), 'nor one behind the back')
+})
+test('whoever is set down before a bell looking away from it has it behind the back when the cover lifts', () => {
+  const y = 0, x = 20.33, z = 20.33; P.dockFor(x, y, z); const zone = P.zoneIn(x, y + 1, z) as P.ZoneId, sight = P.SIGHT.look({ x, y: y + 1.62, z })!, m = museum(); set({ zone }); m.e.camera.position.set(x, y + 1.62, z); const g = P.PLAN.bells.find((b) => b.id === 'gold')!; shows(m, (Math.atan2(x - g.centre[0], -(z - g.centre[1])) * 180) / Math.PI); assert.ok(!middle(m, 'gold'))
+  loads(m, zone, sight); assert.equal(m.by('gold-far').state, 'here'); assert.ok(m.begun.filter((q) => BELLS.has(q.slice(0, -4))).length < 6, `${m.begun}`)
+})
+test('the eight light forms begin side by side as soon as the visitor has chosen the ride to the bridges, before any hall out of sight, and before anything goes', () => {
+  const m = museum(), a = arrive(ARRIVALS.find(([n]) => n === 'gong')!), h = m.h as unknown as { way: readonly [number, number] | null; goal: string | null }; m.e.camera.position.copy(a.eye); m.e.camera.position.y = 12; m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; set({ zone: 'gong' as P.ZoneId }); for (const s of m.l) s.box = new THREE.Box3(new THREE.Vector3(60, 0, 60), new THREE.Vector3(70, 5, 70))
+  h.way = [0, 16]; h.goal = 'mouth'; m.h.stream(P.SEES.gong, a.sight); assert.equal(m.begun.filter((q) => BELLS.has(q.slice(0, -4))).length, 4, `${m.begun}`); for (let i = 0; i < 90; i++) { if (i % 3 === 2) for (const s of m.l) if (s.state === 'coming') s.state = 'here'; m.h.stream(P.SEES.gong, a.sight) } assert.equal(new Set(m.begun.filter((q) => BELLS.has(q.slice(0, -4)))).size, 8, `${m.begun}`)
 })
 
 test('whoever is set down on a bridge does not go into the dark at the first step: the cover has waited for the hall behind the gate, which was out of sight', () => {
