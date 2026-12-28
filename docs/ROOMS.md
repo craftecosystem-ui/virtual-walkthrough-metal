@@ -17,13 +17,13 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | body-up-west | `body-up-west-b41f90d.zip` | `e68731cc9aff` | 2026-12-27 18:42 |  |  |
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
 | bronze | `bronze-017c8ee-group4.zip` | `2a6ebb829e66` | 2026-12-27 19:12 | 35 |  |
-| copper | `copper-6ee3cbb-group.zip` | `4c687097a85e` | 2026-12-27 12:49 | 14 |  |
+| copper | `copper-6ee3cbb-pots.zip` | `7cb6bd6a6527` | 2026-12-28 04:25 | 14 |  |
 | crossings | `crossings-2-north.zip` | `a1f1940548ed` | 2026-12-27 19:00 |  |  |
 | crown | `crown-460a50e-warm2.zip` | `8289a1d8c6e7` | 2026-12-27 16:04 | 12 |  |
 | field | `field-83907fb-doors.zip` | `88fe78ff6ddf` | 2026-12-27 22:07 | 50 |  |
 | field-up-east | `field-up-east-b41f90d.zip` | `bfeaaf954348` | 2026-12-27 18:42 |  |  |
 | field-up-west | `field-up-west-b41f90d.zip` | `4294c9f6897c` | 2026-12-27 18:42 |  |  |
-| fire | `fire-caa2140-mould.zip` | `53096b09852c` | 2026-12-28 02:07 | 9 |  |
+| fire | `fire-caa2140-bowls2.zip` | `bef30853b3bc` | 2026-12-28 04:11 | 9 |  |
 | fire-up-east | `fire-up-east-ec5a07d.zip` | `0255932445c9` | 2026-12-27 17:17 |  |  |
 | fire-up-west | `fire-up-west-ec5a07d.zip` | `508a36b741f3` | 2026-12-27 17:17 |  |  |
 | gold | `gold-2f74940-porch2.zip` | `973055123758` | 2026-12-27 20:54 | 11 |  |
@@ -48,7 +48,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:53 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:53 |  |  |
 | outside | `outside-2-rims.zip` | `601804962558` | 2026-12-27 23:54 |  |  |
-| round | `round-d16d741-frames.zip` | `e7eb37585ebd` | 2026-12-28 01:13 | 12 |  |
+| round | `round-d16d741-collars.zip` | `0e7d31c56ccb` | 2026-12-28 04:25 | 12 |  |
 | shaft-body | `shaft-body-458734c-3.zip` | `0ba0de6b755f` | 2026-12-27 16:58 |  |  |
 | shaft-field | `shaft-field-458734c-3.zip` | `593da0c4226f` | 2026-12-27 16:57 |  |  |
 | shaft-fire | `shaft-fire-89f7573-2.zip` | `031ee792f2e7` | 2026-12-27 17:00 |  |  |

@@ -47,7 +47,7 @@ function Shelves({ station, onClose, asked }: { station: Station; onClose: () =>
             : !listings ? <p className="mk-none" role="status">{g('market.loading')}</p>
             : view.at === 'basket' ? <BasketView listings={listings} heading="h3" />
             : item ? <ItemView key={item.id} l={item} heading="h3" />
-            : <>{offer.asks && <p className="mk-lead mk-panel__say">{offer.promise === PROMISE ? g('market.promise') : offer.promise}</p>}<Browse listings={listings} /></>}
+            : <>{offer.asks && <p className="mk-lead mk-panel__say">{offer.promise === PROMISE ? g('market.promise') : offer.promise}</p>}<p className="mk-lead mk-panel__say">{g('market.others')}</p><Browse listings={listings} /></>}
         </div>
       </dialog>
     </Offers></HostProvider>

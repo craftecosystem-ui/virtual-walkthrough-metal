@@ -8,6 +8,7 @@ import { plainId } from '../world/twins'
 import { sounderOn, SOUNDERS } from '../world/voice'
 import { struck } from './carillon'
 import { ringDue } from './voice'
+import type { Ware } from '../market/wares'
 import type { Engine } from './engine'
 import { HEAD } from './glsl'
 
@@ -15,6 +16,7 @@ const V = THREE.Vector3
 export type Aim =
   | { k: 'work'; id: string; far: boolean }
   | { k: 'station'; id: string }
+  | { k: 'ware'; ware: Ware }
   | { k: 'gong' }
   | { k: 'chime'; n: number }
   | { k: 'sounder'; i: number }
@@ -36,6 +38,8 @@ export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
     const dx = q.slot.x - o.x, dz = q.slot.z - o.z, l = Math.hypot(d.x, d.z) || 1, off = Math.abs(dx * d.z - dz * d.x) / l, along = (dx * d.x + dz * d.z) / l, far = off > q.radius * 1.5 + 0.3 || along < 0
     if (far ? true : Math.hypot(dx, dz) - q.radius * 1.3 < wall * l + 0.3) return { k: 'work', id: plainId(q.piece.id), far }
   }
+  // the wares lie on a table whose rough form in the body of the museum reaches over them
+  const ware = stationsShown().some((s) => s.id === 'market') ? e.stall.aim(ray.ray) : null; if (ware && ware.t < wall + 1.3) return { k: 'ware', ware: ware.ware }
   let best = Math.min(wall + 0.05, DEEP), hit: Aim | null = null
   if (g && g.t < best) { best = g.t; hit = { k: 'work', id: plainId(g.q.piece.id), far: false } }
   for (const s of e.placed.values()) { if (pressOf(plainId(s.piece.id)) === 'none') continue; const y = groundY(s.slot.x, s.slot.z, s.slot.y); for (const f of e.floorOf(s)) { const t = cylinder(o, d, f.x, f.z, f.r / 1.15, y, s.slot.y); if (t < best) { best = t; hit = { k: 'work', id: plainId(s.piece.id), far: false } } } }

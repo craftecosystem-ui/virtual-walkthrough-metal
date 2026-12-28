@@ -13,6 +13,7 @@ import { beforeStation, beforeWork, type Pose } from '../world/before'
 import { strikeBell } from './carillon'
 import { strikeVoice } from './voice'
 import { aimAt, FloorMarks, type Aim } from './walkto'
+import type { Ware } from '../market/wares'
 import { get, set, subscribe } from './state'
 import type { Placed } from './works'
 import { setting } from '../sutradhar/lines'
@@ -56,6 +57,7 @@ export class Visitor {
   private leant: Placed | null = null
   private near = 1
   onStation: (id: string) => void = () => {}
+  onWare: (w: Ware) => void = () => {}
   onGong: () => void = () => {}
   onBeside: () => void = () => {}
   private opened = 0
@@ -143,12 +145,13 @@ export class Visitor {
   private point(a: Aim | null) {
     const was = this.over; this.aim = a; if (this.over && this.over !== was) set({ near: this.over })
     const swims = !!this.body && this.body.wet !== 'dry', floor = a?.k === 'floor' && (!a.wet || swims) && setting('walking', 'click') ? a : null
-    this.marks?.hover(floor && floor.p, floor?.n); if (this.mouse && !this.drag) this.e.canvas.style.cursor = a?.k === 'work' || a?.k === 'station' || a?.k === 'gong' || a?.k === 'chime' || a?.k === 'sounder' ? 'pointer' : floor ? 'default' : 'grab'
+    this.marks?.hover(floor && floor.p, floor?.n); if (this.mouse && !this.drag) this.e.canvas.style.cursor = a?.k === 'work' || a?.k === 'station' || a?.k === 'ware' || a?.k === 'gong' || a?.k === 'chime' || a?.k === 'sounder' ? 'pointer' : floor ? 'default' : 'grab'
   }
 
   private click(n: THREE.Vector2) {
     const a = aimAt(this.e, n); if (!a) return
     if (a.k === 'work') { if (a.far) this.e.openPiece(a.id); else this.approach(a.id) } else if (a.k === 'station') this.approachStation(a.id)
+    else if (a.k === 'ware') this.approachWare(a.ware)
     else if (a.k === 'gong') this.onGong()
     else if (a.k === 'chime') strikeBell(a.n)
     else if (a.k === 'sounder') strikeVoice(a.i, get().still)
@@ -173,6 +176,12 @@ export class Visitor {
     const s = thingOf(id); if (!s) return; const open = () => { buzz('work'); this.onStation(id) }, near = (r: number) => Math.hypot(s.x - this.pos.x, s.z - this.pos.z) - s.r < r && !parted(this.pos, s)
     if (this.trip?.id === id || near(REACH)) return open()
     this.stand(beforeStation(this.e.obstacles(), id), id, () => { if (near(5)) open() }, open)
+  }
+  /** A ware on the table of the bazaar: the way goes to the table, and the panel opens with that ware. */
+  approachWare(w: Ware) {
+    const s = thingOf('market'); if (!s) return; const open = () => { buzz('work'); this.onWare(w) }, near = (r: number) => Math.hypot(s.x - this.pos.x, s.z - this.pos.z) - s.r < r && !parted(this.pos, s), id = `ware ${w}`
+    if (this.trip?.id === id || near(REACH)) return open()
+    this.stand(beforeStation(this.e.obstacles(), 'market'), id, () => { if (near(5)) open() }, open)
   }
   private stand(at: Pose | null, id: string, then: () => void, now: () => void) {
     if (!at) return now(); const [x, z, yaw, pitch, y] = at
