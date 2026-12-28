@@ -14,3 +14,6 @@ test('beside the carillon the figures play the bells, and only elsewhere choose 
   const card = fs.readFileSync('src/metal/ui/Carillon.tsx', 'utf8'), app = fs.readFileSync('src/metal/ui/StoneApp.tsx', 'utf8')
   assert.match(card, /addEventListener\('keydown', f, true\)/); assert.match(card, /e\.preventDefault\(\); e\.stopPropagation\(\)/); assert.match(app, /document\.addEventListener\('keydown', keys\)/)
 })
+test('the film turns no hour that it does not name, and none that is not open', () => {
+  const film = fs.readFileSync('src/metal/engine/film.ts', 'utf8'); assert.match(film, /let hr: Hour \| null = null/); assert.match(film, /if \(this\.hours && hr && hr !== this\.hour\)/); assert.match(film, /setHour\(openHour\(hr\)\)/)
+})

@@ -8,6 +8,7 @@ import { moreToCome, openFeatures, openRooms, packedAs, wayInto, worksIn } from 
 import { ENGLISH_PAGE, pageWords, relaid, SAID } from '../../app/landing/words'
 // @ts-expect-error a plain script
 import { PANELS, SHOTS } from '../../scripts/look/landing-shots.mjs'
+import { HOURS_OPEN } from '../../src/metal/sky/sun'
 // @ts-expect-error a plain script
 import { faults as faultsOf } from '../../scripts/languages/faults.mjs'
 import type { Lang } from '../../src/metal/i18n/core'
@@ -48,7 +49,7 @@ test('the Hold has one card, though it is packed in parts, and it shows those th
 })
 test('a feature is shown only with its picture, and only while its rooms are open', () => {
   const ids = (r: Parameters<typeof openFeatures>[0], have: (n: string) => boolean = () => true) => openFeatures(r, all, have).flat().map((f) => f.id)
-  assert.ok(ids(PACKED).includes('bell') && !ids(PACKED).includes('games') && !ids(PACKED).includes('gong') && !ids(PACKED).includes('night')); assert.ok(!ids({}).includes('bell') && ids({}).includes('sound')); assert.deepEqual(ids(PACKED, (n) => n === 'f-sound'), ['sound'])
+  assert.ok(ids(PACKED).includes('bell') && !ids(PACKED).includes('games') && !ids(PACKED).includes('gong')); assert.equal(ids(PACKED).includes('night'), HOURS_OPEN); assert.ok(!ids({}).includes('bell') && ids({}).includes('sound')); assert.deepEqual(ids(PACKED, (n) => n === 'f-sound'), ['sound'])
 })
 test('every row of cards is full from two cards on, however many rooms are open', () => {
   for (let n = 2; n < 25; n++) { assert.equal((n + broadRooms(n)) % 4, 0, `${n} rooms`); assert.equal((2 * n + broadFeatures(n)) % 6, 0, `${n} features`) }
