@@ -476,6 +476,8 @@ export class House {
     for (const c of p.cells) { const k = standing(c.id === 'fire' && this.inside ? -2 : over || low || p.hid ? c.from.length - 1 : choose(c.from, c.ring ? nearestOf(c.ring.along, q.copy(eye).applyMatrix4(c.ring.back)) : c.box ? c.box.distanceToPoint(eye) : s.info.alone && !p.covers.includes(this.home) ? besideIt(c.from, this.away(s, p), far) : this.away(s, p), fresh ? -1 : Math.max(-1, c.at), far), s.late); if (k === c.at) continue; c.at = k; c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === k })) }
   }
 
+  /** Whether a room on its way still waits for a picture. The light form of a bell takes the first size that comes, which is as fine as it asks for: the bell itself may want the same picture finer, and that is no reason to wait. */
+  private waitsFor(s: Suite, p: Picture) { return !p.failed && (this.farBell(s) ? p.top > 90 : p.short) }
   private awaited: ReadonlyMap<string, ReadonlySet<string>> = new Map()
   /** A room that others stand in for takes their place only with its pictures. Meanwhile other rooms may come, and under the cover, where rooms come side by side, it waits for none of them. Who goes down into it ends the waiting. */
   private async whole(s: Suite) {
@@ -514,7 +516,7 @@ export class House {
         p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(p.root, this.e.tier === 'high')]; if (p.waves) p.root.add(p.waves.early)
       }
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
-      mark('dressed'); this.aim(); for (let i = 0; i < 4800 && !this.dead && s.pictures.some((p) => p.short && !p.failed); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.quick = this.e.unseen; this.pictures.stream(8) }
+      mark('dressed'); this.aim(); for (let i = 0; i < 4800 && !this.dead && s.pictures.some((p) => this.waitsFor(s, p)); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.quick = this.e.unseen; this.pictures.stream(8) }
       mark('pictures'); await this.whole(s); if (this.dead) return; mark('place')
       this.lend(); for (const p of s.places) await oneByOne(patient(this.e.gl), p.root, this.e.camera, this.e.scene, () => this.turn(s), () => this.dead, recipe, () => this.e.hidden); if (this.dead) return
       mark('programs'); for (const m of this.e.fresh(s.places.map((p) => p.root))) { this.lend(); this.e.drawOnce(m); await this.turn(s); if (this.dead) return }
@@ -588,8 +590,8 @@ export class House {
   }
   /** Whether the visitor has gone some way from a place where something was given up. */
   private gone(from: THREE.Vector3 | null | undefined) { return !from || from.distanceTo(this.e.camera.position) > ANEW }
-  /** Whose pictures are waited for. Only the first room on the way goes before what is too coarse beside the visitor: when it is here, the one behind it waits its turn, or the floor at one's feet would stay blurred meanwhile. */
-  private hasten() { const at = get().zone, all = this.e.hidden; for (const s of this.suites) for (const p of s.pictures) p.urgent = p.ahead = false; if (this.suites.every((s) => s.state !== 'coming')) return; const soon = this.suites.filter((s) => s.state !== 'away').map((s) => [s, this.enters(s)] as const), first = Math.min(...soon.map(([, t]) => t || Infinity)); for (const [s, t] of soon) if (s.state === 'coming' && t < SOON.begins) for (const p of s.pictures) { p.urgent = true; p.ahead = t < SOON.first && t <= first } for (const s of this.suites) if (s.state === 'coming' && (s.places.some((p) => p.zones.has(at)) || (all && this.needed(s, at, this.e.sight, at === 'gong', true)))) for (const p of s.pictures) p.urgent = true }
+  /** Whose pictures are waited for. Only the first room on the way goes before what is too coarse beside the visitor: when it is here, the one behind it waits its turn, or the floor at one's feet would stay blurred meanwhile. The light forms of the bells are waited for wherever they are: among what nobody sees yet they stood in the queue for twenty seconds behind all that a walk asks for. */
+  private hasten() { const at = get().zone, all = this.e.hidden; for (const s of this.suites) for (const p of s.pictures) p.urgent = p.ahead = false; if (this.suites.every((s) => s.state !== 'coming')) return; const soon = this.suites.filter((s) => s.state !== 'away').map((s) => [s, this.enters(s)] as const), first = Math.min(...soon.map(([, t]) => t || Infinity)); for (const [s, t] of soon) if (s.state === 'coming' && t < SOON.begins) for (const p of s.pictures) { p.urgent = true; p.ahead = t < SOON.first && t <= first } for (const s of this.suites) if (s.state === 'coming' && (this.standIn(s) || s.places.some((p) => p.zones.has(at)) || (all && this.needed(s, at, this.e.sight, at === 'gong', true)))) for (const p of s.pictures) p.urgent = true }
   aim() {
     this.pace(); const { spare, lead } = this.need; this.pictures.walks = lead > 0.3
     this.hasten()

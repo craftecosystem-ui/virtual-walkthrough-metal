@@ -110,6 +110,11 @@ test('on foot a closed door never stands on the bridge without its bell: while n
   m.by(b).state = 'here'; assert.ok(m.h.there(a.zone, a.sight), 'the bell itself'); m.by(b).state = 'coming'; m.by(`${b}-far`).state = 'here'; assert.ok(m.h.there(a.zone, a.sight), 'its light form'); m.by(`${b}-far`).state = 'away'; m.by(`${b}-far`).gave = true; assert.ok(m.h.there(a.zone, a.sight), 'one that will not come holds nobody')
   m.by(`${b}-far`).gave = false; for (const q of BELLS) if (q !== b) m.by(`${q}-far`).state = 'here'; shows(m, a.yaw + 180); assert.ok(m.h.there(a.zone, a.sight), 'nor one behind the back')
 })
+test('the pictures of a light form on its way are waited for like those of the room one stands in, and its first size is enough', () => {
+  const m = museum(), a = arrive(ARRIVALS.find(([n]) => n === 'round')!), h = m.h as unknown as { hasten(): void; waitsFor(s: Part, p: object): boolean }; m.e.camera.position.copy(a.eye); m.e.hidden = m.e.unseen = false; const of = (id: string) => { const s = m.by(id) as unknown as { pictures: { urgent?: boolean }[]; state: string }; s.state = 'coming'; s.pictures = [{}]; return s.pictures[0] }
+  Object.assign(m.h, { enters: () => Infinity }); const light = of('gold-far'), other = of('hold-steam'); h.hasten(); assert.equal(light.urgent, true); assert.equal(other.urgent, false)
+  const coarse = { top: 3, short: true, failed: 0 }; assert.equal(h.waitsFor(m.by('gold-far'), coarse), false); assert.equal(h.waitsFor(m.by('gold'), coarse), true); assert.equal(h.waitsFor(m.by('gold-far'), { top: 99, short: true, failed: 0 }), true)
+})
 test('whoever is set down before a bell looking away from it has it behind the back when the cover lifts', () => {
   const y = 0, x = 20.33, z = 20.33; P.dockFor(x, y, z); const zone = P.zoneIn(x, y + 1, z) as P.ZoneId, sight = P.SIGHT.look({ x, y: y + 1.62, z })!, m = museum(); set({ zone }); m.e.camera.position.set(x, y + 1.62, z); const g = P.PLAN.bells.find((b) => b.id === 'gold')!; shows(m, (Math.atan2(x - g.centre[0], -(z - g.centre[1])) * 180) / Math.PI); assert.ok(!middle(m, 'gold'))
   loads(m, zone, sight); assert.equal(m.by('gold-far').state, 'here'); assert.ok(m.begun.filter((q) => BELLS.has(q.slice(0, -4))).length < 6, `${m.begun}`)

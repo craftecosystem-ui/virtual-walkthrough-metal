@@ -15,7 +15,7 @@ test('wherever one stands, two flights come ahead of time, the nearest, and no h
 })
 test('a flight that can be seen is never left out', () => { const l = later(all, covers, away([0, 30, 0]), (q) => q.id.startsWith('voice-')); assert.ok(parts.filter((q) => q.id.startsWith('voice-')).every((q) => !l.has(q))); assert.equal(later(all, covers, away([0, 30, 0]), () => true).size, 0) })
 test('an archive that holds a hall as well as its stairs is no flight', () => assert.equal(later([1, 2, 3, 4], () => ['house-east', 'house-up-east'], (q) => q, () => false).size, 0))
-test('the house asks this before it fetches a room', () => assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /!wait\.has\(s\) && now - s\.lost > \(s\.gave \? 60000 : 15000\) && mayFetch\(/))
+test('the house asks this before it fetches a room', () => assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /!wait\.has\(s\) && now - s\.lost > \(s\.gave \? 60000 : 15000\) && \(this\.standIn\(s\) \|\| mayFetch\(/))
 test('a flight comes with the landings at its ends, as the archives have it, and is still a flight', () => {
   const l = [['voice-up-west', 'voice-south'], ['sky-up-east', 'sky-north', 'lamp-north'], ['mouth-up-east', 'mouth-north'], ['voice-east', 'voice-west'], ['house-east', 'house-north']]
   assert.deepEqual([...later(l.map((_, i) => i), (i) => l[i], (i) => i, () => false)], [2]); for (const c of l.flat()) assert.ok(PLAN.rooms.some((r) => r.id === c), c)
