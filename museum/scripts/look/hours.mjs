@@ -8,6 +8,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
 import sharp from 'sharp'
+import { unasked } from './unasked.mjs'
 
 const PLACES = [
   { name: 'arrival', x: 0, z: 150, y: 0, yaw: 352, pitch: 14, fov: 84 }, { name: 'chain', x: 0, z: 128, y: 0, yaw: 0, pitch: 2, fov: 80 }, { name: 'back', x: 0, z: 128, y: 0, yaw: 150, pitch: -4, fov: 80 }, { name: 'gate', x: 0, z: 74, y: 0, yaw: 0, pitch: 12, fov: 84 },
@@ -23,6 +24,7 @@ if (what === 'draw') {
   try {
     const p = await b.newPage(); p.on('pageerror', (e) => { wrong++; say(`WRONG ${String(e.message ?? e).slice(0, 400)}`) }); p.on('console', (m) => { if (/KHR_parallel_shader_compile/.test(m.text())) return; if (/THREE\.WebGL|shader|GL_INVALID|picture not here|room not here/i.test(m.text())) { wrong++; say(`WRONG page: ${m.text().slice(0, 1200)}`) } })
     await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await p.evaluateOnNewDocument((at) => { Date.now = () => at }, Date.UTC(2026, 11, 27, 12))
+    await unasked(p, 'the page', () => wrong++, say)
     await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=gold&room=start`, { waitUntil: 'domcontentloaded', timeout: 180000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 900000, polling: 1000 }); say('entered')
     await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' }); await p.evaluate((lamp) => { const e = window.__museum.engine; e.gl.debug.checkShaderErrors = true; e.fixedScale = true; e.scale = 1; e.resize(); if (lamp) window.__museum.store.setState?.({ torch: true }) }, more === 'lamp')
     await p.evaluate((calm) => { const m = window.__museum, e = m.engine; e.works.bare = () => false; Object.defineProperty(e.works, 'idle', { get: () => true }); /* the works have no files here, and a place without them stays dark */ if (!calm) return; m.store.setState({ still: true }); setInterval(() => { for (const s of e.house.suites) for (const q of s.places) for (const c of q.cells) if (c.ring) c.ring.swing.step = () => 12 }, 200) }, !!word)

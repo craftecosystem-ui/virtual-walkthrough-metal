@@ -10,6 +10,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
 import { PANELS, SHOTS } from './landing-shots.mjs'
+import { unasked } from './unasked.mjs'
 
 const [base = 'http://localhost:3000', out = 'out', tier = 'high', which = ''] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; if (process.argv[2] !== 'list') fs.mkdirSync(out, { recursive: true })
 const only = which && which !== 'all' ? which.split(',') : null, HOME = 'public/brand/landing', asked = (s) => (only ? only.includes(s.name) : which === 'all' || (!s.again && !fs.existsSync(path.join(HOME, `${s.name}.webp`))))
@@ -48,6 +49,7 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
   const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: w, height: h }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', `--use-angle=${process.env.ANGLE ?? (process.platform === 'darwin' ? 'metal' : 'default')}`] })
   try {
     const p = await b.newPage(), [link, hash] = (s.link ?? `?room=${s.room}`).split('#'); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
+    await unasked(p, s.name, () => wrong++)
     await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&hour=${s.hour ?? 'gold'}&quality=${tier}&autostart&noarrival${link.replace('?', '&')}${hash ? `#${hash}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => ['entered', 'film', 'walk', 'inspect'].includes(window.__museum?.store.getState().phase), { timeout: 420000, polling: 500 })
     if (s.hour && (await p.evaluate(() => window.__museum.store.getState().hour)) !== s.hour) { console.log(`later ${s.name}: nobody can choose its hour yet`); continue }

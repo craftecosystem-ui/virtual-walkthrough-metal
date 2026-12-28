@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
 import sharp from 'sharp'
+import { unasked } from './unasked.mjs'
 
 const [base = 'http://localhost:3000', out = 'out', tier = 'medium', rooms = 'copper', store = ''] = process.argv.slice(2), wrong = [], errors = new Set(), mac = process.platform === 'darwin'
 /** Works that are in no archive yet: known, and told once at the beginning; not an error of the page. */
@@ -41,7 +42,7 @@ let way; for (const w of WAYS) { way = await open(w); if (await holds(way)) brea
 if (!way) { console.error('the graphics were lost in every way'); process.exit(1) }
 const browser = way.b; say(way.name === WAYS[0][0], `the pictures are taken ${way.name}`)
 try {
-  const p = await browser.newPage(); let where = ''
+  const p = await browser.newPage(); let where = ''; await unasked(p, 'the way in', () => wrong.push('it began again'))
   await p.evaluateOnNewDocument(LOST); p.on('pageerror', (e) => errors.add(`${where}: ${String(e.message ?? e).slice(0, 300)}`)); p.on('response', (r) => { if (r.status() >= 400 && !known(r.url())) errors.add(`${where}: ${r.status()} ${new URL(r.url()).pathname}`) })
   p.on('console', (m) => { const t = m.text(); if (known(t)) return; if (/\[metal\]|INVALID_|shader/i.test(t) || (m.type() === 'error' && !/Failed to load resource/.test(t))) errors.add(`${where}: ${t.slice(0, 300)}`) })
   /** One picture as a visitor sees it, and whether there is something to see in it. */
@@ -72,7 +73,7 @@ try {
   const bad = await p.evaluate(() => { const g = window.__museum?.engine.gl; return (g?.info.programs ?? []).filter((q) => q.diagnostics && !q.diagnostics.runnable).map((q) => q.name) }); say(!bad.length, 'every shader compiles', bad.join(' '))
   /* A walk once round the Fire at 1.3 m a second, all that is fetched on it: as a computer, and as a telephone, which reads KTX2 level by level because no helper unpacks for it. */
   if (rooms.split(',').includes('fire') && store) for (const phone of [false, true]) {
-    where = phone ? 'walk on a telephone' : 'walk on a computer'; const q = await browser.newPage(); q.on('pageerror', (e) => errors.add(`${where}: ${String(e.message ?? e).slice(0, 300)}`)); await q.setCacheEnabled(false); await p.goto('about:blank'); await fetched()
+    where = phone ? 'walk on a telephone' : 'walk on a computer'; const q = await browser.newPage(); q.on('pageerror', (e) => errors.add(`${where}: ${String(e.message ?? e).slice(0, 300)}`)); await unasked(q, where, () => wrong.push('it began again')); await q.setCacheEnabled(false); await p.goto('about:blank'); await fetched()
     if (phone) { await q.setViewport({ width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true }); await q.evaluateOnNewDocument(() => { const f = WebGL2RenderingContext.prototype.getExtension; WebGL2RenderingContext.prototype.getExtension = function (n) { return /bptc|rgtc|s3tc/i.test(n) ? null : f.call(this, n) } }) }
     await q.goto(`${base}/gallery?lang=en&noanalytics&nolive${phone ? '' : `&quality=${tier}`}&autostart&noarrival&hour=gold&room=fire`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     if (!(await q.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 }).then(() => true, () => false))) { say(false, `${where}: the museum opens`); continue }

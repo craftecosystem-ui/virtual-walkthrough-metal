@@ -13,6 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import sharp from 'sharp'
+import { unasked } from './unasked.mjs'
 
 const W = 1280, H = 720, REPO = process.env.GITHUB_REPOSITORY ?? 'craftecosystem-ui/virtual-walkthrough-metal', ROOT = new URL('../../', import.meta.url), wait = (ms) => new Promise((f) => setTimeout(f, ms))
 const json = (f) => JSON.parse(fs.readFileSync(new URL(f, ROOT), 'utf8'))
@@ -59,6 +60,7 @@ async function draw(base, drawn, out) {
     const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
     try {
       const p = await b.newPage(); p.on('pageerror', (e) => { wrong++; console.log(`WRONG ${id}: ${String(e.message ?? e).slice(0, 300)}`) })
+      await unasked(p, id, () => wrong++)
       await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=high&autostart&noarrival&hour=gold&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => ['entered', 'walk'].includes(window.__museum?.store.getState().phase), { timeout: 420000, polling: 500 })
       await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' })
       for (const s of shots) {

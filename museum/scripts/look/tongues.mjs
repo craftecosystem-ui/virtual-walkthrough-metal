@@ -6,6 +6,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
+import { unasked } from './unasked.mjs'
 
 const [base = 'http://localhost:3000', out = 'out'] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)), PHONE = { width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, WIDE = { width: 1280, height: 800, deviceScaleFactor: 1 }; let wrong = 0; fs.mkdirSync(out, { recursive: true })
 const LANGS = [...fs.readFileSync(new URL('../../src/metal/i18n/languages.ts', import.meta.url), 'utf8').matchAll(/\{ id: '([a-z]+)'/g)].map((m) => m[1])
@@ -23,6 +24,7 @@ const said = (what, v) => { const ok = !v.out.length; if (!ok) wrong++; console.
 const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`] })
 try {
   const p = await b.newPage(), page = async (l, view, name, whole) => { await p.setViewport(view); await p.goto(`${base}/?lang=${l}`, { waitUntil: 'load', timeout: 120000 }); await wait(1200); said(name, await p.evaluate(over)); await p.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 80, fullPage: whole }) }
+  await unasked(p, 'the page', () => wrong++)
   for (const l of LANGS) await page(l, PHONE, `phone-${l}`, true)
   await page('ur', WIDE, 'wide-ur', true)
   for (const [l, view, how] of [['ur', WIDE, 'wide'], ['ur', PHONE, 'phone'], ['sa', PHONE, 'phone'], ['sat', PHONE, 'phone']]) try {

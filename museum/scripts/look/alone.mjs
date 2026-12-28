@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
+import { unasked } from './unasked.mjs'
 
 const [address, out, only = '', hide = ''] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)), mac = process.platform === 'darwin'; fs.mkdirSync(out, { recursive: true })
 const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 300000, defaultViewport: { width: 960, height: 540, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--enable-logging=stderr', `--use-angle=${mac ? 'metal' : 'default'}`] })
@@ -23,6 +24,7 @@ await p.evaluateOnNewDocument((hide) => {
   addEventListener('webglcontextlost', (e) => { L.lost ??= [Math.round(performance.now()), e.statusMessage] }, true)
 }, hide)
 if (only) { await p.setRequestInterception(true); p.on('request', (r) => { if (new URL(r.url()).pathname !== '/rooms/index.json') return r.continue(); const v = JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')); v.rooms = Object.fromEntries(Object.entries(v.rooms).filter(([k]) => only.split(',').includes(k))); r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(v) }) }) }
+await unasked(p, 'alone', () => { process.exitCode = 1 })
 const start = Date.now(); let last = '', still = 0, lost = null; await p.goto(address, { waitUntil: 'domcontentloaded', timeout: 120000 })
 while (Date.now() - start < 300000 && still < 30) {
   const s = await p.evaluate(() => { const m = window.__museum, e = m?.engine, g = e?.gl?.getContext?.(), x = g?.getExtension('WEBGL_debug_renderer_info'), l = window.__given; return { ...l, last: l.last.slice(-40), phase: m?.store.getState().phase, zone: m?.store.getState().zone, card: x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '', rooms: e?.house?.suites?.map((q) => `${q.id} ${q.state}`), idle: e?.house ? !!e.house.idle : m?.store.getState().phase === 'entered' } }).catch(() => null)

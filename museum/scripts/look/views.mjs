@@ -13,6 +13,7 @@ import path from 'node:path'
 import pp from 'puppeteer-core'
 import { MOST, tooMany } from './heavy.mjs'
 import { sampleOf, shareOf, sideOf } from './share.mjs'
+import { unasked } from './unasked.mjs'
 
 const [base = 'http://localhost:3000', out = 'out', tier = 'medium', only = '', gleam = ''] = process.argv.slice(2), W = 1280, H = 800, wait = (ms) => new Promise((f) => setTimeout(f, ms))
 // the shaft comes in pieces, one for each storey: a piece that is not packed yet has no picture
@@ -65,6 +66,7 @@ for (const room of rooms) {
   const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: W, height: H, deviceScaleFactor: +(process.env.SHARP ?? 2) }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] })
   try {
     const p = await b.newPage(), first = all.find((v) => v.room === room); p.on('pageerror', (e) => { wrong++; console.log(`WRONG ${room}: ${String(e.message ?? e).slice(0, 300)}`) })
+    await unasked(p, room, () => wrong++)
     await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=gold${gleam ? `&gleam=${gleam}` : ''}&room=${['house', 'voice', 'body', 'lamp', 'crown', 'sky', 'market', 'crossings', 'outside', 'lip'].includes(room) || room.startsWith('hold-') || first.gong ? 'link' : room}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
     p.on('console', (m) => { if (/shader|program|GLSL/i.test(m.text())) { wrong++; console.log(`WRONG ${room}: ${m.text().slice(0, 1500)}`) } }); await p.evaluate(() => { window.__museum.engine.gl.debug.checkShaderErrors = true })

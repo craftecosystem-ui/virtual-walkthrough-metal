@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
 import sharp from 'sharp'
+import { unasked } from './unasked.mjs'
 
 const [base = 'http://localhost:3000', out = 'out'] = process.argv.slice(2), W = 1280, H = 800, wait = (ms) => new Promise((f) => setTimeout(f, ms)), LINE = '(.1+.9*smoothstep(.2,.45,rough))'
 const PLACES = [{ name: 'arrival', room: 'outside', x: 0, z: 150, y: 0, yaw: 0, pitch: 4, fov: 84 }, { name: 'south-crossing', room: 'crossings', x: 0, z: 29.3, y: 0, yaw: 0, pitch: 4, fov: 84 }]
@@ -17,6 +18,7 @@ for (const how of ['with', 'without']) {
     const p = await b.newPage(); p.on('pageerror', (e) => say(`${how}: ${String(e.message ?? e).slice(0, 300)}`))
     await p.evaluateOnNewDocument((line, change) => { window.__lines = 0; const was = WebGL2RenderingContext.prototype.shaderSource; WebGL2RenderingContext.prototype.shaderSource = function (s, text) { if (text.includes(line)) { window.__lines++; if (change) text = text.replaceAll(line, '1.') } return was.call(this, s, text) } }, LINE, how === 'without')
     await p.evaluateOnNewDocument((at) => { Date.now = () => at }, Date.UTC(2026, 11, 27, 6)) // the great rings turn with the clock on the wall: both ways see them at the same hour
+    await unasked(p, how, () => wrong++)
     await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=high&autostart&noarrival&hour=gold&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 }); await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
     await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' })
     for (const v of PLACES) {

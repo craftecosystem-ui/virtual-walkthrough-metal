@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
 import { BEASTS } from '../../src/metal/trail/beasts.ts'
+import { unasked } from './unasked.mjs'
 
 const [base = 'http://localhost:3000', out = 'out', part = 'panel'] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)), SLOW = process.env.ANGLE === 'swiftshader', LONG = SLOW ? 600000 : 120000, names = Object.keys(BEASTS), lang = process.env.LANGUAGE_OF ?? 'en'; fs.mkdirSync(out, { recursive: true })
 const say = (ok, what, more = '') => { console.log(ok ? 'ok   ' : 'WRONG', what, more); if (!ok) throw new Error(what) }
@@ -23,6 +24,7 @@ try {
   const both = async (n) => { for (const [k, width, height] of [['phone', 390, 844], ['desk', 1440, 900]]) { await p.setViewport({ width, height }); await wait(1500); await shot(`${n}-${k}`); const over = await p.evaluate(() => [...document.querySelectorAll('.st-trail, .st-trail *, [data-entry="trail"]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < -1 || r.right > innerWidth + 1) }).length); say(!over, `${n} fits: ${k}`) } }
   const panel = async () => { await press('.ui-hud [data-panel]'); say(await until(() => !!document.querySelector('[data-entry="trail"]'), 60000), 'the trail is in the side panel', await text('[data-entry="trail"]')); await p.evaluate(() => document.querySelector('[data-entry="trail"]').scrollIntoView({ block: 'center' })) }
   const sheet = async () => { await panel(); await press('[data-entry="trail"]'); say(await until((n) => document.querySelectorAll('.st-trail li').length === n, 60000, names.length), 'a clue for each', await text('.st-pass__n')) }
+  await unasked(p, part, () => { process.exitCode = 1 })
   await p.goto(`${base}/gallery?lang=${lang}&noanalytics&nolive&hour=day&quality=low&autostart&noarrival`, { waitUntil: 'domcontentloaded', timeout: 120000 })
   say(await until(() => ['entered', 'walk'].includes(window.__museum?.store.getState().phase), LONG), 'one is in the museum'); await scale(SLOW ? 0.2 : 1); console.log('NOTE  the first room is whole:', await whole(240000))
   if (part === 'panel') {
