@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { levels, weighed } from '../../scripts/deploy/count.mjs'
 import { archives, called, compared, faults, kept, list, sorted, wanted, beside, unclaimed } from '../../scripts/deploy/gather.mjs'
 import { misplaced } from '../../scripts/deploy/layout.mjs'
-import { broken, files, homeless, joined, lampsIn, mirroredOnly, replaced, shared as onceOnly, toned } from '../../scripts/deploy/rooms.mjs'
+import { broken, files, homeless, joined, lampsIn, mirroredOnly, passedOver, replaced, shared as onceOnly, toned } from '../../scripts/deploy/rooms.mjs'
 import { fresh, shared } from '../../scripts/deploy/fresh.mjs'
 import { WORK_FILE } from '../../scripts/deploy/pieces.mjs'
 import { mine } from '../../scripts/rooms/shares.mjs'
@@ -122,7 +122,13 @@ test('a file of places, lamps or tones that no entered bake asks for stops the p
   const l = unclaimed({ rooms }, { stands: ['hold-hand-5cbf358-held2.json'], beams: ['brass-0000000.json'], skins: ['moon-1234567.json'] }).join('\n')
   assert.match(l, /stands\/hold-hand-5cbf358-held2\.json .*looked for is hold-hand-5cbf358\.json/); assert.match(l, /beams\/brass-0000000\.json .*looked for is brass-aa2724c\.json/); assert.match(l, /skins\/moon-1234567\.json .*no room of that name/); assert.match(l, /hold-hand: its works need their places, and .*hold-hand-5cbf358\.json is not there/)
 })
+test('a stand whose height the museum would pass over is named', () => {
+  assert.deepEqual(passedOver({ stands: { a: { top: 0 }, b: { top: 5.99 }, c: { top: -0.02 }, d: { top: 6 }, e: {} } }), ['c (-0.02)', 'd (6)', 'e (undefined)']); assert.deepEqual(passedOver({}), [])
+  assert.match(fs.readFileSync('src/metal/world/plan.ts', 'utf8'), /!\(top >= 0 && top < 6\)\) return/) // the same bounds as there
+})
 test('a work that is entered for a stand which its room does not tell is named', () => {
   const stands = [{ id: 'a-1', room: 'a' }, { id: 'a-2', room: 'a' }, { id: 'b-1', room: 'b' }], works = [{ id: 'x', slot: 'a-1' }, { id: 'y', slot: 'a-2' }, { id: 'z', slot: 'b-1' }, { id: 'h', slot: 'a-2', held: true }]
   assert.deepEqual(homeless({ covers: ['a'], stands: { 'a-1': {} } }, works, stands), ['y on a-2']); assert.deepEqual(homeless({ covers: ['a'], stands: { 1: {}, 2: {} } }, works, stands), ['x on a-1', 'y on a-2'])
+  // the Outside covers the ring of the Lip, whose own archive tells the places
+  const ring = [{ id: 'lip-1', room: 'lip-east' }], w = [{ id: 'x', slot: 'lip-1' }], at = { covers: ['gate', 'lip-east'], stands: {} }; assert.deepEqual(homeless({ id: 'outside', ...at }, w, ring, ['outside', 'lip']), []); assert.deepEqual(homeless({ id: 'lip', ...at }, w, ring, ['outside', 'lip']), ['x on lip-1']); assert.deepEqual(homeless({ id: 'outside', ...at }, w, ring, ['outside']), ['x on lip-1'])
 })

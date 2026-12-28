@@ -1,4 +1,5 @@
 import { MOMENTS, type MomentId } from '../world/moments'
+import { openWare } from '../market/ask'
 import { placesOf, plainId } from '../world/twins'
 import { daylight, holdHour, shine } from './daylight'
 import { Vector3 } from 'three'
@@ -47,7 +48,7 @@ export const cue = (c: Cue) => { if (getPrefs().sound) noise?.(c) }
 
 let idle = 0
 export function attach(e: Engine) {
-  engine = e; e.visitor.onStation = openStation; e.visitor.onBeside = () => { if (!page.shoot) closePiece() }
+  engine = e; e.visitor.onStation = openStation; e.visitor.onWare = openWare; e.visitor.onBeside = () => { if (!page.shoot) closePiece() }
   const step = e.film.update.bind(e.film); let clock = 0
   e.film.update = (dt) => {
     if (get().phase === 'ready') { idle += dt; e.film.t = 1.6 - 1.6 * Math.cos(idle * 0.09); return step(0) }
@@ -70,9 +71,9 @@ const brought = () => { dark = 0; if (get().bringing || get().share !== null) se
 export function cut(change: () => void) {
   const e = engine; if (!e) return
   shutter?.abort()
-  if (!pending && !dark) { const v = e.visitor; before = (get().phase === 'walk' || get().phase === 'inspect') && !e.film.playing && e.whole ? [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] : null }
+  if (!pending && !dark) { const v = e.visitor; before = (get().phase === 'walk' || get().phase === 'inspect') && !e.film.playing && e.fitToSee ? [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] : null }
   // in a tab that is not seen nothing is drawn: the change comes at once, and the cover lies over it when the tab is seen again
-  if (document.hidden) { cancelAnimationFrame(fading); pending = null; change(); if (e.whole) { brought(); e.post.fade = 1; return } dark = performance.now(); began = dark - 240; e.post.fade = 0; fading = requestAnimationFrame(lift(e)); return }
+  if (document.hidden) { cancelAnimationFrame(fading); pending = null; change(); if (e.fitToSee) { brought(); e.post.fade = 1; return } dark = performance.now(); began = dark - 240; e.post.fade = 0; fading = requestAnimationFrame(lift(e)); return }
   if (pending) { pending = change; return }
   cancelAnimationFrame(fading); pending = change; began = performance.now() - (1 - e.post.fade) * 240
   lift(e)()
@@ -82,7 +83,7 @@ function lift(e: Engine) {
     const t = (performance.now() - began) / 240
     if (t >= 1 && pending) { const f = pending; pending = null; f(); dark = performance.now() }
     if (t >= 1 && dark) {
-      const c = coverOf(e.whole, performance.now() - dark, e.coverEnded())
+      const c = coverOf(e.fitToSee, performance.now() - dark, e.coverEnded(performance.now() - dark))
       if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const share = percent(e.share), s = get(); if (!s.bringing || s.share !== share || s.slow !== c.tells) set({ bringing: true, share, slow: c.tells }) } fading = requestAnimationFrame(run); return }
       brought()
     }
