@@ -27,7 +27,7 @@ const alone = (p, over) => p.evaluate((sel) => {
   if (it) document.head.insertAdjacentHTML('beforeend', '<style>canvas[data-taken] { filter: brightness(.5) blur(5px) }</style>')
 }, over)
 /** The piece of the page round a thing, sixteen to nine: all of it with some air, or its upper part from edge to edge. */
-const round = (p, top) => p.evaluate((up) => { const b = document.querySelector('[data-over]').getBoundingClientRect(), w = up ? b.width + 24 : Math.max(b.width, (b.height * 16) / 9) * 1.1, h = (w * 9) / 16; return { x: b.x + b.width / 2 - w / 2, y: up ? b.y - 12 : b.y + b.height / 2 - h / 2, width: w, height: h } }, top)
+const round = (p, top) => p.evaluate((up) => { const b = document.querySelector('[data-over]').getBoundingClientRect(), w = up ? b.width + 24 : Math.max(b.width, (b.height * 16) / 9) * 1.1, h = (w * 9) / 16, k = Math.min(1, innerWidth / w, innerHeight / h), W = w * k, H = h * k, inside = (v, most) => Math.min(Math.max(0, v), most); /* never beyond the window: there the browser would lay the page out anew */ return { x: inside(b.x + b.width / 2 - W / 2, innerWidth - W), y: inside(up ? b.y - 12 : b.y + b.height / 2 - H / 2, innerHeight - H), width: W, height: H } }, top)
 /** As large as all the pictures of the page: 1280 x 720. */
 const fitted = (p, b64) => p.evaluate(async (b) => { const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const m = await createImageBitmap(i, { resizeWidth: 1280, resizeHeight: 720, resizeQuality: 'high' }); c.getContext('2d').drawImage(m, 0, 0); return c.toDataURL('image/webp', 0.86).split(',')[1] }, b64)
 /** A passport as one has it after a morning in the museum. */
@@ -38,7 +38,7 @@ const SLOW = process.env.ANGLE === 'swiftshader'
 const size = (p, k) => p.evaluate((n) => { const e = window.__museum.engine; e.fixedScale = true; e.scale = n; e.fit() }, k)
 const frames = (p, n = SLOW ? 12 : 2) => p.evaluate((k) => new Promise((done) => { const f = () => (k-- ? requestAnimationFrame(f) : done()); f() }), n)
 /** Everything in sight is here, and the dark between two rooms is over. */
-const whole = (p) => p.waitForFunction(() => { const e = window.__museum?.engine; return e?.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: SLOW ? 1200000 : 240000, polling: 500 }).then(() => true, () => false)
+const whole = (p) => p.waitForFunction(() => { const e = window.__museum?.engine; return e?.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: SLOW ? 1200000 : 420000, polling: 500 }).then(() => true, () => false)
 /** What is done before the picture of a panel. */
 const ACT = {
   strike: async (p) => { await p.waitForSelector('.gc-strike', { timeout: SLOW ? 240000 : 20000 }); await key(p, 'KeyB'); await wait(350) },
@@ -67,7 +67,7 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
   let bad = false
   try {
     const alike = !s.panel && !s.gong && !s.act && !SLOW ? `${w}x${h} ${s.hour ?? 'day'}` : '', again = !!alike && walk && walked === alike; if (walk && !again) { await walk.browserContext().close(); walk = null }
-    const p = again ? walk : await (await b.createBrowserContext()).newPage(), [link, hash] = (s.link ?? `?room=${s.room}`).split('#'); await p.setViewport({ width: w, height: h, deviceScaleFactor: s.over ? 2 : 1 }); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
+    const p = again ? walk : await (await b.createBrowserContext()).newPage(), [link, hash] = (s.link ?? `?room=${s.room}`).split('#'); await p.setViewport({ width: w, height: h, deviceScaleFactor: s.over || s.part ? 2 : 1 }); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
     if (s.act === 'passport') await p.evaluateOnNewDocument((l) => { try { localStorage.setItem('metal.passport.v1', JSON.stringify(Object.fromEntries(l.map((k) => [k, Date.now()])))) } catch { /* a page without a store of its own */ } }, SEALS)
     if (!again) await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&hour=${s.hour ?? 'day'}&quality=${tier}&autostart&noarrival${link.replace('?', '&')}${hash ? `#${hash}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => ['entered', 'film', 'walk', 'inspect'].includes(window.__museum?.store.getState().phase), { timeout: 420000, polling: 500 })
@@ -81,7 +81,7 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
     await size(p, 1); if (s.act) await ACT[s.act](p)
     if (SLOW && !['strike', 'stop'].includes(s.act)) { await whole(p); await size(p, 1) } await frames(p); if (/^(photo|views)$/.test(s.act ?? '')) { await p.evaluate(() => { setInterval(() => dispatchEvent(new PointerEvent('pointermove')), 400) }); await wait(3000); await frames(p) }
     if (s.panel) { await alone(p, s.over); await wait(400); await frames(p) }
-    const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', ...(s.over ? { clip: await round(p, s.top) } : {}) }); return own ? png : fitted(p, png) }
+    const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', captureBeyondViewport: false, ...(s.over ? { clip: await round(p, s.top) } : s.part ? { clip: { x: s.part[0] * w, y: s.part[1] * h, width: s.part[2] * w, height: s.part[2] * h } } : {}) }); return own ? png : fitted(p, png) }
     const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await picture(), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && black < 0.6 && !without; if (!ok) wrong++
     // one that is wrong is kept beside the others to be looked at, never among the pictures of the page
     if (ok || path.resolve(out) !== path.resolve(HOME)) fs.writeFileSync(path.join(out, `${ok ? '' : 'wrong-'}${s.name}.webp`), Buffer.from(taken, 'base64'))
