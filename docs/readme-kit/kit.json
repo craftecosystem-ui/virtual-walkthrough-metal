@@ -3,13 +3,13 @@
     "eyebrow": "DC Handicrafts · IIT Kharagpur",
     "name": "The Great Bell, a museum of metal",
     "titleWrap": 17,
-    "tagline": "A museum shaped as one great bell above the clouds: eight bells say what metal is, seven rings say what it is for. In building.",
+    "tagline": "A museum shaped as one great bell above the clouds: eight bells say what metal is, seven rings say what it is for.",
     "chips": ["Plan as data", "Blender 5.2", "Python", "glTF", "GitHub Actions"],
     "motifCaption": "fire · bells · rings · dancer",
-    "label": "The Great Bell, a museum of metal: one great bell above the clouds, with eight bells for the metals and seven rings for their uses, in building"
+    "label": "The Great Bell, a museum of metal: one great bell above the clouds, with eight bells for the metals and seven rings for their uses"
   },
   "cards": {
-    "label": "What the museum will hold: the arrival, eight bells, seven rings, the fire, the crown and the works",
+    "label": "What the museum holds: the arrival, eight bells, seven rings, the fire, the crown and the works",
     "columns": 3,
     "items": [
       { "icon": "compass", "tag": "Arrive", "title": "A bridge of great links", "body": "From a round in the clouds over the Chain to the Cymbals, a gate of two brass discs." },
@@ -41,14 +41,14 @@
     ]
   },
   "timeline": {
-    "label": "The museum so far: the plan on 24 December, first versions of the rooms on 25 December, the light of seventeen rooms finished on 26 December, all of them now being tuned in the program, then the last rooms and the opening",
+    "label": "How the museum was made: the plan on 24 December, first versions of the rooms on 25 December, the light of seventeen rooms finished on 26 December, the last rooms and the last packing on 28 December, the opening on 29 December 2026",
     "items": [
       { "date": "24 Dec", "title": "The plan", "sub": "Eleven levels, tested" },
       { "date": "25 Dec", "title": "First rooms", "sub": "Baked, not yet final" },
       { "date": "26 Dec", "title": "Seventeen rooms", "sub": "Light finished" },
-      { "date": "Now", "title": "Tuning", "sub": "Rooms in the program", "now": true },
-      { "date": "Next", "title": "The last rooms", "sub": "Round, the lip" },
-      { "date": "Later", "title": "The opening", "sub": "Program on main" }
+      { "date": "27 Dec", "title": "The last rooms", "sub": "The Hold, the lip" },
+      { "date": "28 Dec", "title": "The last packing", "sub": "671 works on show" },
+      { "date": "29 Dec", "title": "The opening", "sub": "Program on main", "now": true }
     ]
   },
   "divider": { "label": "Section divider" },

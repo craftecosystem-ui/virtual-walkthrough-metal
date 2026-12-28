@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/hero-dark.svg">
-  <img src="docs/readme-kit/assets/hero-light.svg" width="100%" alt="The Great Bell, a museum of metal: one great bell above the clouds, with eight bells for the metals and seven rings for their uses, in building">
+  <img src="docs/readme-kit/assets/hero-light.svg" width="100%" alt="The Great Bell, a museum of metal: one great bell above the clouds, with eight bells for the metals and seven rings for their uses">
 </picture>
 
 <p align="center">
@@ -15,19 +15,18 @@
   <img src="https://img.shields.io/badge/Shapes-Python_3.13-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Shapes: Python 3.13">
   <img src="https://img.shields.io/badge/Light-Blender_5.2-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Light: Blender 5.2">
   <img src="https://img.shields.io/badge/Rooms-glTF-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Rooms: glTF">
-  <img src="https://img.shields.io/badge/Status-in_building-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Status: in building">
+  <img src="https://img.shields.io/badge/Opening-29_December_2026-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Opening: 29 December 2026">
   <a href="https://github.com/craftecosystem-ui/virtual-walkthrough-metal/actions/workflows/readme-check.yml"><img src="https://github.com/craftecosystem-ui/virtual-walkthrough-metal/actions/workflows/readme-check.yml/badge.svg?branch=main" alt="README check status"></a>
 </p>
 
 The Great Bell is a virtual museum of metal: one bell as tall as a tower, hung above the clouds, with a hall for each
 metal under its lip and a ring for each use of metal inside its wall. This repository holds the plan of that
 building as data, the scripts that shape its rooms, the workflow that lights, checks and draws them, and the program
-in which one walks through them, still on a branch of its own: [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum).
+in which one walks through them, in [`museum/`](museum).
 
 > [!IMPORTANT]
-> The museum is **in building** and not open yet. The program is built in public on the branch
-> [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum) and comes to `main` with the release. Seventeen rooms have
-> their light finished and are now being tuned in it. See [Status](#status-of-the-rooms) for each of them.
+> The museum opens on **29 December 2026** at [great-bell.vercel.app](https://great-bell.vercel.app), with all its rooms and 671 works:
+> 665 made by people, and 6 pieces that nature made. See [Status](#status-of-the-rooms).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/stats-dark.svg">
@@ -47,7 +46,7 @@ the post and stops at every ring.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/cards-dark.svg">
-  <img src="docs/readme-kit/assets/cards-light.svg" width="100%" alt="What the museum will hold: the arrival, eight bells, seven rings, the fire, the crown and the works">
+  <img src="docs/readme-kit/assets/cards-light.svg" width="100%" alt="What the museum holds: the arrival, eight bells, seven rings, the fire, the crown and the works">
 </picture>
 
 ![Section through the Great Bell from south to north: the chain bridge on the left, the bells under the lip, seven rings one over the other round the shaft, the dancer at the top and the fire below](docs/images/section.jpg)
@@ -100,7 +99,7 @@ idea, each with its page, are in [`PRECEDENTS.md`](outbox/9/design/PRECEDENTS.md
 
 ![The Gold Bell from the door: a dome of beaten gold with red niches, three great collars of twisted gold wire that carry the works in pendants, and a crown under a pavilion of wire in the middle](outbox/9/scenes/rooms/gold/pictures/entry-29.jpg)
 
-*The Gold Bell from the door, drawn in Blender. In the program it is still being tuned.*
+*The Gold Bell from the door, drawn in Blender.*
 
 No work stands on a post here. Each group hangs from one collar of twisted wire, 2.5 m high, and lies in one of its
 pendants: the furniture is itself a piece of goldsmith's work. That idea now leads the other rooms.
@@ -225,8 +224,8 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 
 <!-- works:readme -->
 
-The list has **568 works** from 135 named holders: 293 under CC0 1.0, 271 under CC BY 4.0 and 4 marked as public domain by their museum.
-Most come from the Cleveland Museum of Art (73), the Minneapolis Institute of Art (35) and the Jagiellonian University Museum, Collegium Maius (32).
+The museum shows **671 works**: 665 made by people and 6 pieces of ore, native metal and meteorite, which nature made.
+312 are under CC0 1.0 and 354 under CC BY 4.0, 4 are marked as public domain by their museum, and 1 is shown by permission of its owner.
 
 <!-- /works:readme -->
 
@@ -270,20 +269,19 @@ All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/timeline-dark.svg">
-  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="The museum so far: the plan on 24 December, first versions of the rooms on 25 December, the light of seventeen rooms finished on 26 December, all of them now being tuned in the program, then the last rooms and the opening">
+  <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="How the museum was made: the plan on 24 December, first versions of the rooms on 25 December, the light of seventeen rooms finished on 26 December, the last rooms and the last packing on 28 December, the opening on 29 December 2026">
 </picture>
 
-As of 26 December 2026:
+As of 29 December 2026:
 
 | Part | State |
 |---|---|
-| Plan of all eleven levels | complete, tested by `check.mjs`; places of works still move while rooms are made |
-| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, Market, Field, Sky, the Fire, Voice, Body, Lamp, the Dancer in the crown | **light finished**, with real works; now being tuned in the program |
-| The crossings between the bells | an earlier version is baked |
-| Round, shaft with the gong, outside, the ways in the wall | in work, nothing baked here yet |
-| The lip | planned and drawn |
-| In the walking museum | two walks with a guide, a short one of about five minutes and a long one through every open room (106 stops, about 55 minutes, once all are open), which can be left and taken up again; eight games at the benches; a stall of the Bazaar. The words of 22 languages are drafts until people who speak them have read them |
-| The museum's program | being built and tuned in public on [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum); comes to `main` with the release, not open yet |
+| Plan of all eleven levels | complete, tested by `check.mjs` |
+| Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, Market, Field, Sky, the Fire, Voice, Body, Lamp, the Dancer in the crown | **finished**, with real works |
+| The Round, the shaft with the gong, The Hold, the lip with its bazaar and carillon | **finished** |
+| The crossings between the bells, the stairs in the wall, the bell from outside | **finished** |
+| In the museum | two walks with a guide, a short one of about five minutes and a long one through every open room (107 stops, about 55 minutes), which can be left and taken up again; eight games at the benches; a stall of the Bazaar. The words of 22 languages are drafts until people who speak them have read them |
+| The museum's program | in [`museum/`](museum); what is left for after the opening stands in [release.md](museum/docs/release.md#after-the-release) |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/footer-dark.svg">

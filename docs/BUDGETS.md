@@ -50,7 +50,7 @@ The number of lamps is not limited: the museum melts all of them into one grid w
 
 <!-- works:weight -->
 
-| Shape of a work | Triangles on average | All works together |
+| Shape of a work | Triangles on average | The 568 works of the design list together |
 |---|---:|---:|
 | From afar | 4,177 | 101 MB |
 | From near | 80,453 | 1,287 MB |

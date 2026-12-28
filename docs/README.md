@@ -19,7 +19,7 @@
 | `.github/workflows/metal-skins.yml` | keeps the pictures of a room's skins beside its bake |
 | `.github/workflows/metal-panoramas.yml` | draws the panoramas of a kept bake again under another sky |
 | `.github/workflows/readme-check.yml` | checks README, `docs/` and their pictures |
-| `museum/` | the museum's program. On `main` only its settings for the host; the whole of it is on the branch [`site/take-over`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/tree/site/take-over/museum) until the release |
+| `museum/` | the museum's program, its tests, and the scripts that pack, look at and release it ([release.md](../museum/docs/release.md)) |
 | `outbox/9/design/` | the plan as data, its tests and drawings, the list of works, the design papers ([index](../outbox/9/design/README.md)) |
 | `outbox/9/home/` | the pictures and words of the rooms' cards on the home page, and the list of pictures still to be taken |
 | `outbox/9/scenes/rooms/` | one folder for each room, and the shared `tools/` |
@@ -51,7 +51,7 @@ are not here, so they do not run as they lie; the rooms do not need them. What r
 |---|---|
 | `main` | what is valid now |
 | `rooms/9` | the same, as the meeting point of the rooms |
-| `site/take-over` | the museum's program, built in public; comes to `main` with the release |
+| `site/take-over` | where the museum's program was built until its opening |
 | `rooms/9-<name>` | a maker's work on one room; a push with a changed `job.json` starts the workflow |
 
 No licence has been chosen yet, so all rights are reserved, on every branch. The works keep their own licences.
