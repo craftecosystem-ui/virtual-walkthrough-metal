@@ -240,5 +240,6 @@
   { "room": "hold-water", "name": "from-quiet", "x": -21.843, "z": -54.245, "y": 0, "yaw": 92.65, "pitch": -2, "fov": 80 },
   { "room": "hold-water", "name": "from-engine", "x": -8.258, "z": -54.781, "y": 0, "yaw": 261.92, "pitch": -2, "fov": 80 },
   { "room": "hold-west", "name": "from-bridge", "x": -38.111, "z": -36.795, "y": 0, "yaw": 246.47, "pitch": -2, "fov": 80 },
-  { "room": "hold-west", "name": "from-quiet", "x": -34.472, "z": -44.899, "y": 0, "yaw": 209.73, "pitch": -2, "fov": 80 }
+  { "room": "hold-west", "name": "from-quiet", "x": -34.472, "z": -44.899, "y": 0, "yaw": 209.73, "pitch": -2, "fov": 80 },
+  { "room": "field", "name": "through-south", "x": 0.4, "z": 21.4, "y": 20.8, "yaw": 180, "pitch": -2, "fov": 80 }
 ]
