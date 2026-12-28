@@ -32,7 +32,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | house-up-east | `house-up-east-7861554.zip` | `d1a4a0e85564` | 2026-12-27 23:25 |  |  |
 | house-up-west | `house-up-west-7861554.zip` | `b3b026aeb46d` | 2026-12-27 23:25 |  |  |
 | iron | `iron-2007665-blade.zip` | `f253bf53b19d` | 2026-12-27 18:02 | 14 |  |
-| lamp | `lamp-a85d468-group.zip` | `da358e7d3742` | 2026-12-27 17:52 | 49 |  |
+| lamp | `lamp-a85d468-backs.zip` | `53a30355ac0e` | 2026-12-28 00:09 | 49 |  |
 | last-steps | `last-steps-39b0b10-walls.zip` | `c5392ff788d4` | 2026-12-27 16:10 |  |  |
 | lip | `lip-cdc7819-ledge.zip` | `0803c615a175` | 2026-12-27 20:32 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
@@ -42,7 +42,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
 | outside | `outside-2-rims.zip` | `601804962558` | 2026-12-27 23:52 |  |  |
-| round | `round-d16d741-beds.zip` | `4e0872d55e59` | 2026-12-27 18:14 | 12 |  |
+| round | `round-d16d741-frames.zip` | `e7eb37585ebd` | 2026-12-28 01:13 | 12 |  |
 | shaft-body | `shaft-body-458734c-3.zip` | `0ba0de6b755f` | 2026-12-27 16:58 |  |  |
 | shaft-field | `shaft-field-458734c-3.zip` | `593da0c4226f` | 2026-12-27 16:57 |  |  |
 | shaft-fire | `shaft-fire-89f7573-2.zip` | `031ee792f2e7` | 2026-12-27 17:00 |  |  |

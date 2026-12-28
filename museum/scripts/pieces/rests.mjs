@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url'
 // node scripts/pieces/rests.mjs [sources.json ...]   checks the supports of the works: src/metal/world/rests.json against public/pieces/<id>.rest.glb, and that no support of a delivery is left out
 const about = (b) => { if (b.length < 20 || b.toString('latin1', 0, 4) !== 'glTF' || b.readUInt32LE(8) !== b.length) return null; try { return JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))) } catch { return null } }
 
-/** All that is wrong with the supports; empty when all is well. `read` gives the bytes of a file, or null when it is not there. */
-export function restFaults(rests, pieces, files, read) {
+/** All that is wrong with the supports; empty when all is well. `read` gives the bytes of a file, or null when it is not there. A support that lies in an archive although the room holds the work (held.json) is never asked for and does no harm. */
+export function restFaults(rests, pieces, files, read, held = HELD) {
   const out = [], by = new Map(pieces.map((p) => [p.id, p])), known = new Set(rests)
   if (known.size < rests.length) out.push('a support is listed twice')
-  for (const f of files) if (f.endsWith('.rest.glb') && !known.has(f.slice(0, -9))) out.push(`${f}: there, but not in rests.json`)
+  for (const f of files) if (f.endsWith('.rest.glb') && !known.has(f.slice(0, -9)) && !held[f.slice(0, -9)]) out.push(`${f}: there, but not in rests.json`)
   for (const id of known) {
     const p = by.get(id); if (!p) { out.push(`${id}: a support for a work that is not in the collection`); continue }
     if (!(p.own?.shift?.[1] > 0)) out.push(`${id}: has a support but is not raised (own.shift)`)
