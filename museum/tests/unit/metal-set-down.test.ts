@@ -52,3 +52,7 @@ test('a crossing that is built is entered though the Round is not', () => { cons
 test('with nothing told every place is open', () => { notBuilt([]); assert.ok(!shutAt(0.6, -23.9, 8.6)); assert.deepEqual(settled([0.6, -23.9, 90, 0, 8.6]), [0.6, -23.9, 90, 0, 8.6]); assert.ok(PLAN.links.length) })
 test('the engine asks the same question as these tests, with nothing before it', () => assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /\(x, z, y\) => \(behindBar\(this\.barred\.bars, x, y, z, \(u, v, w\) => this\.floored\(u, v, w\)\) \? false : builtAt\(ROOM\.values\(\), \(id\) => this\.built\(id\), x, z, y\)\)/))
 test('a link into the air beside the Bell leads to the nearest place that is built', () => withList(LISTS[1][1], () => { for (const at of [[-38, 43, 0, 0, 15.4], [38, 43, 0, 0, 15.4], [0, 66, 0, 0, 15.4], [0, 27, 0, 0, 30]] as Pose[]) { const q = settled(at); assert.equal(under(LISTS[1][1], q[0], q[1], q[4]), true, String(at)) } }))
+test('the doorway between the two halves of the Lip holds whoever is set down in it, and leads elsewhere while the Lip is not built', () => {
+  const at: Pose = [0, 61, 0, 0, 15.4], all = LISTS[1][1], less = new Set([...all].filter((id) => !/^(lip|span|landing)-/.test(id))); assert.ok(all.has('lip-east') && all.has('lip-west'))
+  withList(all, () => assert.deepEqual(settled(at), at)); withList(less, () => { const q = settled(at); assert.notDeepEqual(q, at); assert.equal(under(less, q[0], q[1], q[4]), true) })
+})

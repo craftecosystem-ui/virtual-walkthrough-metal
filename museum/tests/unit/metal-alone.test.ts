@@ -9,6 +9,7 @@ import { lightGrain } from '../../scripts/pieces/grain.mjs'
 import { lightOf } from '../../scripts/pieces/light.mjs'
 import { stepOf } from '../../src/metal/engine/step'
 import { bareWorks } from '../engine/bare'
+import { notChecked, ownFile } from '../engine/own'
 
 const src = (f: string) => fs.readFileSync(f, 'utf8'), dims = JSON.parse(src('src/metal/content/dims.json')) as Record<string, { w: number; h: number; d: number; fine: number[]; alone?: boolean }>
 test('a work that came without a file for far away is told the grain of the one that is made for it', () => {
@@ -28,3 +29,4 @@ test('the light shape is a small part of the fine one and keeps its form', async
 test('every file the engine will ask for is there', { skip: !fs.existsSync('public/pieces') }, () => {
   const bare = bareWorks(), laptop = new Set(unpublished().map((w) => w.id)); for (const id of Object.keys(dims)) if (!bare.has(id) && !laptop.has(id)) for (const s of ['', '.far', '.full']) assert.ok(fs.existsSync(`public/pieces/${id}${s}.glb`), id + s)
 })
+test('the same for the works shown by permission', { skip: notChecked }, () => { for (const w of unpublished()) for (const s of ['', '.far', '.full']) assert.ok(ownFile(w.id, `${w.id}${s}.glb`), w.id + s) })

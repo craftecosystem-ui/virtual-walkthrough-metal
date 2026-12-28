@@ -23,6 +23,6 @@ test('a passage goes only when both its spaces are away, by drawing or by a stan
 })
 
 test('nothing rough is left on the way from the arrival to the gate', () => {
-  const gone = new Set(Object.values(index.rooms).flatMap((r) => r.covers)), left = parts.filter((p) => !hidden(p.of, gone) && lies(p.places, -14, 14, 50, 160)).map((p) => p.id)
+  const gone = new Set(['outside', 'lip'].flatMap((id) => index.rooms[id]!.covers)), left = parts.filter((p) => !hidden(p.of, gone) && lies(p.places, -14, 14, 50, 160)).map((p) => p.id)
   assert.deepEqual(left, [])
 })
