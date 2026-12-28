@@ -11,7 +11,7 @@ The evening is the hour every room was baked in. Another hour is made from it: t
 | Outside | `outside-2-rims.zip` (baked on `outside-2-wares`, which has the same light coordinates and light) | the eight inner bells, the seven rings | sky 1, two soft lights (222°, 40° high; 112°, 7° high), sun 292°, 3° high, 9° wide | The Hold: hull, decks, bridges |
 | Lip | `lip-cdc7819-ledge.zip` | the outside | its painted clouds (`sky-1.npy`) at 2.55, sun 292°, 3° high, 9° wide | The Hold |
 | Crown | `crown-460a50e-warm2.zip` | the great bell up to 67.2 m, without its closed shoulder; the rings; the thread petal is pierced | sky 1, sun 285°, 3° high, 3° wide | nothing |
-| Crossings | `crossings-2.zip` | the eight inner bells and the core | sky 1, sun 285°, 7° high, 3° wide | the outside; The Hold |
+| Crossings | `crossings-2-north2.zip` | the eight inner bells and the core | sky 1, sun 285°, 7° high, 3° wide | the outside; The Hold |
 | The Hold: `hold-bridge`, `hold-east`, `hold-west` | `hold-bridge-bbae72c.zip`, `hold-east-4a9dd8d.zip`, `hold-west-fd9d50a.zip` | the hull, the other decks and bridges, the works on the deck, a stand-in for the Lip, the inner bells and the core (simple shapes), a sea of clouds 46 m below | sky 1.516, sun 285°, 7° high, 3° wide, 0.758 strong | the outside |
 
 The eight inner bells are the far shapes of the archives in force on 27 December 2026: `copper-6ee3cbb-group`, `bronze-017c8ee-group4`, `brass-aa2724c-group2`, `thread-7bdfe11-calm-check-open`, `iron-2007665-blade`, `bidri-abd9947-lists`, `silver-d561fb5-group`, `gold-2f74940`. The crossings were baked with simpler stand-ins for them. That they stood round the outside too is concluded from its stored light: without them the evening's sky alone is brighter than what is stored on 8.6 % of the core, with them on none of it. The newest script of that bake that is kept does not name them.
@@ -31,6 +31,10 @@ Each open room has one more archive, `<room>-<bake>[-<form>]-hours.zip`, with a 
 - **Night** is as bright as the evening, in the colour of the moon. The lamps stay as they are, so floors, ways and works lose no light.
 - **Day** is what the lamps give, with the sky and the sun of the day added.
 - **The panoramas** take their shapes from the evening's picture, with the light those shapes have at the hour, and their sky from the hour itself. Round the great bell the evening's pictures also hold three soft lights that its metals mirror: 222°, 40° high; 112°, 7° high; 131°, 8° high. At night they stay, in the moon's colour.
+- **The drum of the great bell** mirrors the evening's glow at the horizon, which the night does not have. By night the engine gives it a glow of the same strength in a warm colour (`DUSK` in `museum/src/metal/engine/metal.ts`); its brightness at five places then lies within 10 % of the evening's.
+- **By day the air is clear and the eye narrower.** 85 % of the evening's haze is gone (`CLEAR_DAY` in `glsl.ts`), and the open air is shown at 0.8 of the exposure (`DAY_EYE` in `hours.ts`), the crown darker again (`SUNNY`), so that gold stays gold.
+- **High on the drum at the crossings** the evening's panorama mirrors blue sky where the great bell now hangs. What is bluer than red there takes the colour of the bell's hollow at the same brightness (`under_bell` in `caps.py`, branch `day-trial`). It is 1 to 2 % of each picture.
+- **Lightning** lights the sky alike just above and just below the horizon, and by day rain fills the air less than half as thickly, so that the great bell is seen through it (`wet.ts`).
 - **The packer refuses an hour** in which a lamp or a soft light of the evening's panorama is missing (`museum/scripts/rooms/hourly.mjs`).
 
 ## How it is tested
