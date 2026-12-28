@@ -36,7 +36,7 @@ export const archives = (l) => once([...Object.entries(l.rooms).flatMap(([id, r]
 export function faults(l) {
   const out = [], seen = new Set()
   for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+(-[a-z]+){0,2}$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`); else if ((r.run !== undefined && !Number.isSafeInteger(r.run)) || ((r.run !== undefined || r.open !== undefined) && !(r.open?.length > 20))) out.push(`${id}: a bake whose check is open tells why it is taken ("open"), and its run by number if it is not in the release ("run")`)
-  for (const [id, r] of Object.entries(l.rooms)) if (r.form !== undefined && !/^[a-z0-9]{1,12}$/.test(r.form)) out.push(`${id}: "${r.form}" is no form of a bake`); else if (r.skinsOf !== undefined && (!r.skins || !/^[a-z]+(-[a-z]+){0,2}-[0-9a-f]{7}(-[a-z0-9]{1,12})?$/.test(r.skinsOf))) out.push(`${id}: "${r.skinsOf}" is no archive of skins`)
+  for (const [id, r] of Object.entries(l.rooms)) if (r.form !== undefined && !/^[a-z0-9]{1,12}$/.test(r.form)) out.push(`${id}: "${r.form}" is no form of a bake`); else if (r.skinsOf !== undefined && (!r.skins || !/^[a-z]+(-[a-z]+){0,2}-([0-9a-f]{7}|\d{1,3})(-[a-z0-9]{1,12})?$/.test(r.skinsOf))) out.push(`${id}: "${r.skinsOf}" is no archive of skins`)
   for (const a of archives(l)) {
     const plain = a.zip.replace('-check-open', ''); if (Object.hasOwn(l.refused, plain)) out.push(`${a.zip} is REFUSED: ${l.refused[plain]}`)
     if (/-draw\.zip$/.test(a.zip)) out.push(`${a.zip} is REFUSED: an archive for drawing never goes into the museum`)
