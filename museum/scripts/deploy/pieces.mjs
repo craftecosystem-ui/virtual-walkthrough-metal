@@ -31,6 +31,8 @@ export function release(index, works) {
   const rooms = [...files(index)].sort(), own = Object.entries(works.files).sort(([a], [b]) => (a < b ? -1 : 1)), set = sha(own.map((x) => x.join(' ')).join('\n')).slice(0, 12)
   return { rooms, works: own.map(([n]) => n), set, name: sha([set, JSON.stringify(index.rooms), JSON.stringify(index.skins), ...rooms].join('\n')).slice(0, 12), count: rooms.length + own.length }
 }
+/** Works that this release holds no far form of: the page does not show them and never asks for them (src/metal/content/waiting.json). */
+export const waiting = (works) => (works.missing ?? []).filter((m) => m.no.includes('.far.glb')).map((m) => m.id).sort()
 /** The rooms of the index that have no bake in the list: an entry counts only when its bake is there. */
 export const unbaked = (index, entered) => Object.keys(index.rooms).filter((id) => !entered[id])
 /** Why this command must not be run, or nothing. */
@@ -102,6 +104,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const l = Object.entries(works.unpublished ?? {}), bad = ownFaults(dir, works); if (bad.length) throw new Error(bad.join('\n')); if (!(await lacking(base, r))) throw new Error(`release ${r.name} is closed already`)
     for (const [n] of l) { const at = `${base}/metal/${placeOf(`pieces/${n}`, r.set)}`, a = await answer(at, { method: 'HEAD' }); if (typeof a === 'string') throw new Error(`${n}: the store ${a}`); if (!a.ok) copy(path.join(dir, n), `s3://${S3_BUCKET}/metal/works/${r.set}/${n}`, ['--content-type', TYPES.glb], false); const b = await answer(at); if (typeof b === 'string' || !b.ok || sha(Buffer.from(await b.arrayBuffer())) !== works.files[n]) throw new Error(`${n}: sent, but another file is seen there`); console.log(`${n}: in the store`) }
   } else if (what === 'there' || what === 'build') {
+    if (what === 'build') fs.writeFileSync('src/metal/content/waiting.json', `${JSON.stringify(waiting(works))}\n`)
     const why = await lacking(base, r)
     if (!why) { if (what === 'build') fs.writeFileSync('assets.json', JSON.stringify({ files: `${base}/metal/files`, works: `${base}/metal/works/${r.set}` })); console.log(`rooms and works: from the store, release ${r.name}`) }
     else if (what === 'build' && process.env.DELIVERY === 'inside') { fs.rmSync('assets.json', { force: true }); console.log(`rooms and works: from public/, as asked (${why})`) }

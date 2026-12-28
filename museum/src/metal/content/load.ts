@@ -2,6 +2,7 @@ import { isOpening, isShown, normalizeFilm, normalizePiece } from './check'
 import { bundledContent } from './seed'
 import type { StoneContent, StonePiece } from './types'
 import { cleanRows } from '../sutradhar/lines'
+import { arrived } from './waiting'
 
 export interface LoadOptions {
   exhibition?: string
@@ -14,7 +15,7 @@ export interface LoadOptions {
 export function readContent(v: unknown): StoneContent | null {
   const c = v as Partial<StoneContent> | null
   if (!c || typeof c !== 'object' || !Array.isArray(c.pieces) || typeof c.release !== 'number') return null
-  const pieces = c.pieces.flatMap((p): StonePiece[] => { try { const q = normalizePiece(p); return isShown(q) && q.model && q.slot && (c.source === 'draft' || (q.license && q.credit)) ? [q] : [] } catch { return [] } })
+  const pieces = c.pieces.flatMap((p): StonePiece[] => { try { const q = normalizePiece(p); return isShown(q) && arrived(q) && q.model && q.slot && (c.source === 'draft' || (q.license && q.credit)) ? [q] : [] } catch { return [] } })
   if (!pieces.length) return null
   const base = bundledContent()
   let film = base.film

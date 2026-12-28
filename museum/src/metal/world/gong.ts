@@ -27,6 +27,8 @@ export class Gong implements Mover {
   get still() { return this.state === 'open' && this.to === this.at }
   isOpen(id: string) { return this.state === 'open' && this.gate > 0.8 && this.stops[this.at]?.id === id }
   gateAt(id: string) { return this.state !== 'moving' && this.stops[this.at]?.id === id ? this.gate : 0 }
+  /** How far its own two gates are down, 0 to 1. Under the Crown it is a piece of the floor, and gates standing on it would hide the Crown: they go down over the last way up. Nobody is on it then. */
+  get leaf() { const up = this.dock === null ? 0 : Math.max(0, Math.min(1, 1 - (this.dock - this.y) / 1.5)); return this.state === 'moving' || this.aloft ? up : this.gate }
   /** Where it will stand when all orders are carried out. */
   get goal() { return this.after ?? this.to }
   /** No order is lost: one that comes under way is carried out as soon as the gates have opened. False only for a floor where it does not stop. */

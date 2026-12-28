@@ -21,6 +21,9 @@ const met = (): [string, G][] => ['below', 'under way', 'opening its gates', 'wi
 const crown = (x: number, y: number, z: number) => ['dancer', 'steps'].includes(zoneIn(x, y + 0.2, z)), STOREYS = gongOf(WHOLE).stops, storey = (y: number) => STOREYS.filter((s) => s.y <= y + 0.9).sort((a, b) => b.y - a.y)[0] ?? STOREYS[0]
 const look = (g: G, x: number, y: number, z: number) => { const l = layoutOf(WHOLE, g); return sightOf(lay(l), () => false, { r: PLAN.shaft.r, out: PLAN.shaft.r + PLAN.shaft.wall, top: PLAN.floors.crown, leaf: 1, opening: 2.6, gong: g }).look({ x, y: y + 1.6, z }) }
 
+/** The gates that go along with the gong are 1.38 m high, as they are drawn: whether they end below the floor of the Crown. */
+const under = (g: G) => g.leaf === 1 || g.y + 1.38 * (1 - g.leaf) < FLOORS.crown
+
 test('who is set down in the Crown finds the gong there and no hole in its floor, by a jump or by a step', () => {
   assert.equal(zoneIn(cx, cy + 0.2, cz), 'dancer'); assert.ok(!look(gongOf(WHOLE), cx, cy, cz)?.rooms.has('gong'), 'so it was: the gong far below, the hole open')
   for (const by of [raiseFor, dockFor]) for (const [how, g] of met()) {
@@ -34,7 +37,7 @@ test('every way of arriving, on every storey, ends with the gong docked there an
   const reached = new Set<string>(); assert.ok(all.length > 800)
   for (const [what, [x, z, , , y]] of all) for (const [how, g] of met()) {
     dockFor(x, y, z, g); assert.ok(g.still && g.after === null && g.dy === 0 && g.v === 0, `${what}, the gong ${how}`)
-    if (crown(x, y, z)) { assert.ok(g.aloft, what); reached.add('crown') } else { const s = storey(y); assert.ok(g.isOpen(s.id), `${what}, the gong ${how}: it stands at ${g.y}`); reached.add(s.id) }
+    if (crown(x, y, z)) { assert.ok(g.aloft, what); assert.ok(under(g), `${what}: a gate stands on the floor of the Crown`); reached.add('crown') } else { const s = storey(y); assert.ok(g.isOpen(s.id), `${what}, the gong ${how}: it stands at ${g.y}`); reached.add(s.id) }
   }
   { const g = gongOf(WHOLE); g.set('house'); g.send('sky'); dockFor(0, FLOORS.house, 16, g); run(g, 5); assert.ok(g.isOpen('house'), 'one just struck does not leave from before the visitor') }
   assert.deepEqual([...reached].sort(), [...STOREYS.map((s) => s.id), 'crown'].sort())
@@ -50,4 +53,10 @@ test('who stands on the gong keeps it, also half way', () => {
 })
 test('every jump goes that way, and nothing sounds: the gong is set, not sent', () => {
   const visitor = readFileSync('src/metal/engine/visitor.ts', 'utf8'), engine = readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.match(visitor, /jump\(\.\.\.pose: Pose\) \{ this\.land\(pose, dockFor\) \}/); assert.match(visitor, /goTo\(z: ZoneId\).*this\.jump\(/); assert.match(engine, /teleport\([^)]*\) \{\s+this\.film\.stop\(\); this\.visitor\.jump\(/); assert.match(engine, /this\.bound >= 0 && !this\.gong\.still\) tell/)
+})
+
+test('under the Crown its own gates lie in the floor, and on the way they go up and down without a leap; anywhere else they stand while it moves', () => {
+  const g = gongOf(WHOLE), idle = { aboard: false, between: false }; g.set('lamp'); assert.equal(g.leaf, 1); g.send('dock'); let was = g.leaf, low = 1, leap = 0; const go = () => { for (let i = 0; i < 3000 && !(g.still && i > 2); i++) { g.step(1 / 60, idle); leap = Math.max(leap, Math.abs(g.leaf - was)); was = g.leaf; low = Math.min(low, was); assert.ok(under(g), `at ${g.y} a gate stands above the floor of the Crown`) } }
+  go(); assert.ok(g.aloft); assert.equal(g.leaf, 1); assert.equal(low, 0); assert.ok(leap < 0.06, `${leap}`); low = 1; g.send('sky'); go(); assert.ok(!g.aloft && g.leaf === 1); assert.equal(low, 0); assert.ok(leap < 0.06, `${leap}`); g.lift(); assert.equal(g.leaf, 1); for (const at of STOREYS) for (const [how, q] of met()) { q.set(at.id); q.send('dock'); for (let i = 0; i < 3000; i++) { q.step(1 / 30, idle); assert.ok(under(q), `${at.id}, ${how}`) } assert.ok(q.aloft); q.send(at.id); for (let i = 0; i < 1200; i++) { q.step(1 / 30, idle); assert.ok(under(q), `down to ${at.id}`) } }
+  g.set('sky'); g.send('field'); let seen = 0; for (let i = 0; i < 3000 && !(g.still && i > 2); i++) { g.step(1 / 60, idle); if (g.state === 'moving') { seen++; assert.equal(g.leaf, 0) } } assert.ok(seen > 100)
 })
