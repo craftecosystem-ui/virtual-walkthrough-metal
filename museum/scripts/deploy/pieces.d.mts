@@ -4,6 +4,7 @@ export interface Release { rooms: string[]; works: string[]; set: string; name: 
 export function release(index: { rooms: object; skins: object }, works: Works): Release
 export function unbaked(index: { rooms: object }, entered: object): string[]
 export function refused(command: readonly string[]): string
+export function unseen(dir: string, base: string, r: Release, works: Works): Promise<string[]>
 export function placeOf(file: string, set: string): string
 export function faults(dir: string, r: Release, works: Works): string[]
 export const WORK_FILE: RegExp

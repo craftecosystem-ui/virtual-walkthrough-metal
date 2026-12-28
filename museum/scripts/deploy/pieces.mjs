@@ -71,9 +71,10 @@ async function lacking(base, r) {
   if (!base) return 'S3_PUBLIC_BASE_URL is not set'
   const a = await answer(`${base}/metal/complete/${r.name}.txt`); if (typeof a === 'string') return `the store ${a}`; const n = (await a.text()).trim(); return !a.ok ? `the store answers ${a.status} for complete/${r.name}.txt` : n === String(r.count) ? '' : `the store counts ${n.slice(0, 20)} files, this commit asks for ${r.count}`
 }
-/** Every file as a visitor gets it: there, and of the right size. */
-async function unseen(dir, base, r, away = {}) {
-  const line = [...r.rooms.map((u) => u.slice(1)), ...r.works.map((n) => `pieces/${n}`)], bad = []; await Promise.all(Array.from({ length: 16 }, async () => { for (let f; (f = line.pop()); ) { const a = await answer(`${base}/metal/${placeOf(f, r.set)}`, { method: 'HEAD' }), size = away[f.slice(7)] ?? fs.statSync(path.join(dir, f)).size; if (typeof a === 'string' || !a.ok) bad.push(`${f}: ${typeof a === 'string' ? a : a.status}`); else if (Number(a.headers.get('content-length')) !== size) bad.push(`${f}: ${a.headers.get('content-length')} bytes, not ${size}`) } })); return bad
+/** Every file as a visitor gets it: there, and of the right size. What came from the laptop lies in no folder here, so it is fetched whole, and has to have exactly the sum that works.json tells. */
+export async function unseen(dir, base, r, works) {
+  const away = works.unpublished ?? {}
+  const line = [...r.rooms.map((u) => u.slice(1)), ...r.works.map((n) => `pieces/${n}`)], bad = []; await Promise.all(Array.from({ length: 16 }, async () => { for (let f; (f = line.pop()); ) { const own = f.startsWith('pieces/') && f.slice(7) in away; const a = await answer(`${base}/metal/${placeOf(f, r.set)}`, own ? undefined : { method: 'HEAD' }), size = own ? 0 : fs.statSync(path.join(dir, f)).size; if (typeof a === 'string' || !a.ok) bad.push(`${f}: ${typeof a === 'string' ? a : a.status}${own ? '; it comes from the laptop, with "own"' : ''}`); else if (own) { if (sha(Buffer.from(await a.arrayBuffer())) !== works.files[f.slice(7)]) bad.push(`${f}: another file than works.json says`) } else if (Number(a.headers.get('content-length')) !== size) bad.push(`${f}: ${a.headers.get('content-length')} bytes, not ${size}`) } })); return bad
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -84,7 +85,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const bad = faults(dir, r, works), sent = new Map(), size = [...r.rooms, ...r.works.map((n) => `/pieces/${n}`)].reduce((n, f) => n + (fs.existsSync(path.join(dir, f)) ? fs.statSync(path.join(dir, f)).size : 0), 0)
     for (const text of copies(dir, 'dry-run', r.set, true)) for (const m of text.matchAll(/^\(dryrun\) upload: .* to s3:\/\/dry-run\/metal\/(\S+)\s*$/gm)) sent.set(m[1], (sent.get(m[1]) ?? 0) + 1)
     const want = [...r.rooms.map((u) => placeOf(u.slice(1), r.set)), ...r.works.filter((n) => !works.unpublished?.[n]).map((n) => placeOf(`pieces/${n}`, r.set))]; for (const f of want) if (sent.get(f) !== 1) bad.push(`${f}: would be sent ${sent.get(f) ?? 0} times`); if (sent.size !== want.length) bad.push(`${sent.size} would be sent, asked for are ${want.length}`)
-    console.log(`release ${r.name}: ${r.rooms.length} files of ${Object.keys(index.rooms).length} rooms and ${r.works.length} of works (set ${r.set}), ${(size / 1e6).toFixed(0)} MB; ${sent.size} would be sent, nothing was`); if (works.missing?.length) console.log(`note: ${works.missing.length} works of the collection are in no archive`); if (works.unpublished) console.log(`note: ${Object.keys(works.unpublished).join(', ')}: shown by permission, sent by hand with "own"`)
+    console.log(`release ${r.name}: ${r.rooms.length} files of ${Object.keys(index.rooms).length} rooms and ${r.works.length} of works (set ${r.set}), ${(size / 1e6).toFixed(0)} MB; ${sent.size} would be sent, nothing was`); if (works.missing?.length) console.log(`note: ${works.missing.length} works of the collection are in no archive`); if (works.unpublished) console.log(`note: ${Object.keys(works.unpublished).join(', ')}: comes from the laptop (with "own", before "send")`)
     if (bad.length) { console.error(bad.slice(0, 60).join('\n')); process.exit(1) }
   } else if (what === 'send' && dir) {
     if (S3_PREFIX !== 'metal/' || !S3_BUCKET || !base) throw new Error('S3_BUCKET, S3_PUBLIC_BASE_URL and S3_PREFIX=metal/ are needed: other museums share this bucket')
@@ -92,7 +93,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const bad = faults(dir, r, works); if (bad.length) throw new Error(bad.slice(0, 60).join('\n'))
     const why = await lacking(base, r); if (!why) console.log(`release ${r.name}: already in the store`); else if (/counts/.test(why)) throw new Error(`REFUSED: release ${r.name} is closed, and ${why}`)
     else {
-      copies(dir, S3_BUCKET, r.set, false); const no = await unseen(dir, base, r, works.unpublished); if (no.length) throw new Error(`sent, but not all of it can be seen; the release stays unfinished:\n${no.slice(0, 40).join('\n')}`)
+      copies(dir, S3_BUCKET, r.set, false); const no = await unseen(dir, base, r, works); if (no.length) throw new Error(`sent, but not all of it can be seen; the release stays unfinished:\n${no.slice(0, 40).join('\n')}`)
       fs.writeFileSync('complete.txt', String(r.count)); try { copy('complete.txt', `s3://${S3_BUCKET}/metal/complete/${r.name}.txt`, [], false) } finally { fs.rmSync('complete.txt') }
       console.log(`release ${r.name}: ${r.count} files are in the store`)
     }
