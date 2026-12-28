@@ -92,13 +92,13 @@ export function replaced(room, stands) {
 }
 function corrected(id, file) { const at = path.join(ROOT, 'scripts/rooms/stands', `${id}-${list().rooms[id].bake}.json`); if (fs.existsSync(at)) { fs.writeFileSync(file, JSON.stringify(replaced(read(file), read(at)))); console.log(`${id}: the places of its works are the corrected ones`) } }
 
-/** The works that are entered for a stand of this room which neither the bake nor its corrected places tell: they would not be shown, and nobody would say so. */
-export function homeless(room, works, stands) {
-  const mine = new Set(stands.filter((s) => (room.covers ?? []).includes(s.room)).map((s) => s.id))
+/** The works that are entered for a stand of this room which neither the bake nor its corrected places tell: they would not be shown, and nobody would say so. Two rooms may cover one space, as the Outside covers the ring of the Lip: the places are told by the entered one (`rooms`) whose name the space bears. */
+export function homeless(room, works, stands, rooms = []) {
+  const teller = (at) => rooms.filter((r) => at === r || at.startsWith(`${r}-`)).sort((a, b) => b.length - a.length)[0] ?? room.id, mine = new Set(stands.filter((s) => (room.covers ?? []).includes(s.room) && teller(s.room) === room.id).map((s) => s.id))
   return works.filter((w) => !w.held && mine.has(w.slot) && !room.stands?.[w.slot]).map((w) => `${w.id} on ${w.slot}`)
 }
 function housed(id, file) {
-  const world = path.join(ROOT, 'src/metal/world'), none = homeless(read(file), read(path.join(world, 'collection.json')), read(path.join(world, 'drawn.json')).stands), at = `${id}-${list().rooms[id].bake}.json`, there = fs.existsSync(path.join(ROOT, 'scripts/rooms/stands', at))
+  const world = path.join(ROOT, 'src/metal/world'), none = homeless(read(file), read(path.join(world, 'collection.json')), read(path.join(world, 'drawn.json')).stands, Object.keys(list().rooms)), at = `${id}-${list().rooms[id].bake}.json`, there = fs.existsSync(path.join(ROOT, 'scripts/rooms/stands', at))
   if (none.length) throw new Error(`${id}: ${none.length} entered works have no place, neither in the bake nor in scripts/rooms/stands/${at}, ${there ? 'which is there' : 'which is NOT there'}: ${none.join(', ')}`)
 }
 

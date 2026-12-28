@@ -10,7 +10,7 @@ export function worksOnly(beams: readonly { gleam?: boolean; works?: boolean | n
 export function lessFor(beams: readonly { gleam?: boolean; works?: boolean | number }[]): Record<string, number> | undefined
 export function joined(parts: readonly Part[]): { index: { rooms: Record<string, object>; skins: Record<string, unknown> }; wrong: string[] }
 export function replaced<T extends { stands?: object }>(room: T, stands: Record<string, object>): T & { stands: Record<string, object> }
-export function homeless(room: { covers?: readonly string[]; stands?: Record<string, object> }, works: readonly { id: string; slot: string; held?: unknown }[], stands: readonly { id: string; room: string }[]): string[]
+export function homeless(room: { id?: string; covers?: readonly string[]; stands?: Record<string, object> }, works: readonly { id: string; slot: string; held?: unknown }[], stands: readonly { id: string; room: string }[], rooms?: readonly string[]): string[]
 export function toned<T extends { skins?: Record<string, object> }>(room: T, skins: Record<string, object>): T & { skins: Record<string, object> }
 export function shared<T extends object>(skins: T, same: (a: string, b: string) => boolean): { skins: T; to: Map<string, string> }
 export function shownOnly<R extends { waits?: boolean; stands?: Record<string, { bare?: boolean; second?: unknown }> }>(rooms: Record<string, R>, pieces: readonly { id: string; slot: string; model: string }[], files: Record<string, string>): { rooms: Record<string, R>; told: string[] }

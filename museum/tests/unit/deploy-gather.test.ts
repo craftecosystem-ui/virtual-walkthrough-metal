@@ -125,4 +125,6 @@ test('a file of places, lamps or tones that no entered bake asks for stops the p
 test('a work that is entered for a stand which its room does not tell is named', () => {
   const stands = [{ id: 'a-1', room: 'a' }, { id: 'a-2', room: 'a' }, { id: 'b-1', room: 'b' }], works = [{ id: 'x', slot: 'a-1' }, { id: 'y', slot: 'a-2' }, { id: 'z', slot: 'b-1' }, { id: 'h', slot: 'a-2', held: true }]
   assert.deepEqual(homeless({ covers: ['a'], stands: { 'a-1': {} } }, works, stands), ['y on a-2']); assert.deepEqual(homeless({ covers: ['a'], stands: { 1: {}, 2: {} } }, works, stands), ['x on a-1', 'y on a-2'])
+  // the Outside covers the ring of the Lip, whose own archive tells the places
+  const ring = [{ id: 'lip-1', room: 'lip-east' }], w = [{ id: 'x', slot: 'lip-1' }], at = { covers: ['gate', 'lip-east'], stands: {} }; assert.deepEqual(homeless({ id: 'outside', ...at }, w, ring, ['outside', 'lip']), []); assert.deepEqual(homeless({ id: 'lip', ...at }, w, ring, ['outside', 'lip']), ['x on lip-1']); assert.deepEqual(homeless({ id: 'outside', ...at }, w, ring, ['outside']), ['x on lip-1'])
 })
