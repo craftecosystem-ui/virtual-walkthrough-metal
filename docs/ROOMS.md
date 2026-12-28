@@ -40,7 +40,7 @@ The shaft of the Lamp, and the flights of the Sky and the House are still being 
 | market-up-west | `market-up-west-ec5a07d.zip` | `fc9da6f1684b` | 2026-12-27 17:17 |  |  |
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
 | mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
-| outside | `outside-2-lip.zip` | `2fec19552d89` | 2026-12-27 13:54 |  |  |
+| outside | `outside-2-rims.zip` | `601804962558` | 2026-12-27 23:52 |  |  |
 | round | `round-d16d741-beds.zip` | `4e0872d55e59` | 2026-12-27 18:14 | 12 |  |
 | shaft-body | `shaft-body-458734c-3.zip` | `0ba0de6b755f` | 2026-12-27 16:58 |  |  |
 | shaft-field | `shaft-field-458734c-3.zip` | `593da0c4226f` | 2026-12-27 16:57 |  |  |
