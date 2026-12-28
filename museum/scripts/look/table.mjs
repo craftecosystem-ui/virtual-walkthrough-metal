@@ -34,7 +34,7 @@ createRoot(document.getElementById('root')!).render(<div className="st"><Over />
   const log = [], start = Date.now(), faults = [], say = (s) => { log.push(s); console.log(s) }; let bad = 0
   const open = async (query = '') => {
     const p = await b.newPage(); p.on('console', (m) => { if (['error', 'warn'].includes(m.type()) && !/Failed to load|GPU stall|GroupMarker/.test(m.text())) { faults.push(m.text()); say(`page: ${m.text().slice(0, 1500)}`) } }); p.on('pageerror', (e) => { faults.push(String(e)); say(`page: ${String(e.stack ?? e).slice(0, 900)}`) })
-    await p.setViewport(SMALL); if (query === 'still') await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await p.goto('http://localhost:4200/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.game?.(), { timeout: 120000 })
+    await p.setViewport(SMALL); if (query === 'still') await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]); await p.goto('http://localhost:4200/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.game?.()?.stage?.ready, { timeout: 120000 })
     // this machine draws slowly: between the pictures the game runs without being drawn
     await p.evaluate(() => { const s = game().stage; window.real = s.paint; s.paint = () => {}; window.frame = () => new Promise(requestAnimationFrame); window.key = (k, up = true) => { dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); if (up) dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true })) } }); return p
   }

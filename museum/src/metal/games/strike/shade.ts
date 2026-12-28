@@ -106,5 +106,6 @@ export function bloom(stage: Stage) {
     for (let i = n - 1; i > 0; i--) pass(grow, down[i].texture, down[i].width, down[i].height, down[i - 1])
     r.autoClear = auto; last.uniforms.uTime.value = time; pass(last, main.texture, size.x, size.y, null)
   }
+  stage.into = main
   return { fit, paint, dispose: () => { main.dispose(); down.forEach((t) => t.dispose()); box.dispose();[shrink, grow, last].forEach((m) => m.dispose()) } }
 }

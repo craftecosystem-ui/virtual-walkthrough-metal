@@ -24,6 +24,10 @@ export class Stage {
   tick: (dt: number) => boolean | void = () => false
   resized: () => void = () => {}
   lost: () => void = () => {}
+  /** What the scene is drawn into before it reaches the page; the programs are made for it. */
+  into: THREE.WebGLRenderTarget | null = null
+  /** Nothing is drawn or moved before the things of every step are ready. */
+  ready = false
   paint = () => this.renderer.render(this.scene, this.camera)
   /** Frames handed to the graphics card and not finished: never more than two, or a slow card falls seconds behind the hand. */
   private flying: WebGLSync[] = []; private slow = 0; private seen = 0; private scale = 1; private top = 1
@@ -47,7 +51,7 @@ export class Stage {
   get open() { return { w: Math.max(80, this.w - this.inset.x), h: Math.max(80, this.h - this.inset.y) } }
   invalidate = () => { this.want = true; if (!this.raf && !this.dead && !document.hidden) this.raf = requestAnimationFrame(this.run) }
   private run = (t: number) => {
-    this.raf = 0; if (this.dead || document.hidden || this.paused) { this.last = 0; return }
+    this.raf = 0; if (this.dead || !this.ready || document.hidden || this.paused) { this.last = 0; return }
     const gl = this.renderer.getContext() as WebGL2RenderingContext
     while (this.flying.length && gl.getSyncParameter(this.flying[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(this.flying.shift()!)
     if (this.flying.length > 1) { this.slow += 1; this.raf = requestAnimationFrame(this.run); return }
@@ -57,6 +61,20 @@ export class Stage {
     // a card that cannot keep up gets fewer pixels, in small steps
     if (++this.seen >= 40) { if (this.slow > 30 && this.scale > 0.6) { this.scale *= 0.86; this.renderer.setPixelRatio(this.top * this.scale); this.renderer.setSize(this.w, this.h, false); this.resized() } this.seen = this.slow = 0 }
     if (this.want) this.raf = requestAnimationFrame(this.run); else this.last = 0
+  }
+  /** Before the game begins: the card builds the programs of all things of all steps side by side, then everything is drawn once, unseen, so that no step begins with a halt. `--ready` tells how far it is. */
+  async prepare() {
+    const r = this.renderer, tell = (n: number) => this.host.parentElement?.style.setProperty('--ready', n.toFixed(2)), end = performance.now() + 12000
+    try {
+      r.setRenderTarget(this.into); const all = [...r.compile(this.scene, this.camera)]; r.setRenderTarget(null)
+      const open = () => all.filter((m) => { const p = (r.properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram; return p && !p.isReady() }).length
+      for (let n = open(); n && performance.now() < end && !this.dead; n = open()) { tell(0.9 * (1 - n / all.length)); await new Promise((f) => setTimeout(f, 30)) }
+      if (this.dead) return
+      const seen = new Set<THREE.Object3D>(), was: [THREE.Object3D, boolean, boolean][] = []; this.scene.traverseVisible((o) => void seen.add(o))
+      // a lamp that is out stays out: with another number of lamps every program would be another one
+      this.scene.traverse((o) => { was.push([o, o.visible, o.frustumCulled]); o.visible = (o as THREE.Light).isLight ? seen.has(o) : true; o.frustumCulled = false })
+      try { this.paint() } finally { for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f } }
+    } finally { tell(1); this.ready = true; if (!this.dead) { this.paint(); this.invalidate() } }
   }
   pause(on: boolean) { this.paused = on; if (!on) this.invalidate() }
   /** Where a pointer is, -1 to 1, y up. */

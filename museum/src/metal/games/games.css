@@ -40,3 +40,5 @@
 @media (max-width: 760px) { .gk-step { grid-template-columns: 1fr auto; align-items: baseline; } .gk-step p { order: 1; } .gk-step .gm-meter { grid-column: 1 / -1; order: 2; } }
 /* the cross that shuts the game is as large under a finger as the other buttons, and stays where it was */
 @media (pointer: coarse) { .st-station:has(.gm) .ui-info__close { width: 44px; height: 44px; margin: -2px; } }
+/* While the things of all steps are made ready; whoever waits less than half a second does not see it */
+.gm-ready { position: absolute; z-index: 4; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; background: #14100d; color: #f3ebdf; opacity: 0; animation: gm-ready .2s .5s forwards; } .gm-ready i { width: 180px; height: 3px; border-radius: 2px; background: linear-gradient(currentColor, currentColor) 0 / calc(var(--ready, 0) * 100%) 100% no-repeat, rgb(243 235 223 / .22); } @keyframes gm-ready { to { opacity: 1; } }
