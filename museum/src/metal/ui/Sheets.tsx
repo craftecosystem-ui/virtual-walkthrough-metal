@@ -3,6 +3,7 @@ import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { useStone } from '../engine/state'
 import { useT } from '../i18n'
 import { machinesShown, roomsShown } from '../sutradhar/shown'
+import { TrailSheet } from '../trail/TrailSheet'
 import { placesOf } from '../world/twins'
 import { AccountSheet } from './Account'
 import { onView } from './content'
@@ -52,6 +53,7 @@ export function Drawers({ sheet, company }: { sheet: Sheet; company: boolean }) 
     case 'passport': return <PassportSheet />
     case 'book': return <BookSheet />
     case 'live': return <LiveDrawer />
+    case 'trail': return <TrailSheet />
     case 'staff': return <Suspense fallback={null}><StaffSheet /></Suspense>
     default: return null
   }

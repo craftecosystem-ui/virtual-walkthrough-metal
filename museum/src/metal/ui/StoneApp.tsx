@@ -40,6 +40,7 @@ import { atWork } from './sound'
 import { capture, frame, framesHere, still } from './framed'
 import { Drawers, Modals } from './Sheets'
 import { HeadsetSection, useHeadset } from '../xr/Headset'
+import { TrailWatch } from '../trail/TrailSheet'
 import { StationPanel } from './StationPanel'
 import { openSound, type Sound } from './sound'
 import { Applying, Threshold, Trouble } from './Threshold'
@@ -200,6 +201,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
           {again ? <Applying lost={again === 'lost'} /> : (door || outside) && <Threshold leaving={!outside} />}
         </div>
         {!hush && inside && offered('passport') && <RoomSeals />}
+        {inside && !hush && offered('trail') && <TrailWatch />}
         {inside && !page.shoot && prefs.heard && <Heard />}
         <Modals sheet={page.sheet} live={<>{headset && <HeadsetSection />}{company && <LiveSection />}</>} />
         {company && inside && <LiveWatch />}

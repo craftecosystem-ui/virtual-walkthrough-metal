@@ -9,6 +9,7 @@ import { chosen, offered, roomsShown } from '../sutradhar/shown'
 import { setting } from '../sutradhar/lines'
 import { leftAt, LONG, longOpen, minutesOf } from '../tour/long'
 import { walksOffered } from '../tour/walks'
+import { present, useTrail } from '../trail/trail'
 import { MOMENTS } from '../world/moments'
 import { enterHeadset } from '../xr/Headset'
 import { startGuide } from '../tour/guide'
@@ -21,10 +22,10 @@ import { IconBook, IconCamera, IconCube, IconHeart, IconHelp, IconMap, IconTour,
 import { AtmospherePart, LampPart, MapPart, MomentsPart, QualityPart, SoundPart } from './Menus'
 import { earned, sealsShown } from './passport'
 import { copyLink, lookClosely, playFilm, saveView, setPage, visitRoom, type Sheet } from './session'
-import { IconFilm, IconLens, IconLink, IconPassport, IconPeople, IconPicture, IconPin, IconTodo, IconVR, IconWorks } from './stoneIcons'
+import { IconFilm, IconLens, IconLink, IconPassport, IconPaw, IconPeople, IconPicture, IconPin, IconTodo, IconVR, IconWorks } from './stoneIcons'
 import { useStamps } from './Todo'
 
-interface Now { online: boolean; user: boolean; company: boolean; touring: boolean; kept: number; seals: number; near: boolean; staff: boolean; expos: boolean }
+interface Now { online: boolean; user: boolean; company: boolean; touring: boolean; kept: number; seals: number; near: boolean; /** found of all, while the family trail is on */ trail: string; /** whether any of its animals can be found today */ animals: boolean; staff: boolean; expos: boolean }
 interface Entry { id: string; in: Key; name: Key; icon?: ComponentType; key?: string; note?: (n: Now) => string | number; go?: () => void; body?: ComponentType; when?: (n: Now) => boolean }
 const open = (sheet: Sheet) => () => setPage({ sheet, kept: false }), away = (f: () => void) => () => { setPage({ sheet: null }); f() }
 export const ENTRIES: Entry[] = [
@@ -35,6 +36,7 @@ export const ENTRIES: Entry[] = [
   { id: 'todo', in: 'panel.see', name: 'todo.title', icon: IconTodo, key: 'T', go: open('todo') },
   { id: 'passport', in: 'panel.see', name: 'pass.title', icon: IconPassport, key: 'K', note: (n) => `${n.seals}/${sealsShown().length}`, go: open('passport') },
   { id: 'guide', in: 'panel.see', name: 'walk.title', icon: IconTour, go: away(() => startGuide()) },
+  { id: 'trail', in: 'panel.see', name: 'trail.title', icon: IconPaw, note: (n) => n.trail, go: open('trail'), when: (n) => n.animals },
   { id: 'film', in: 'panel.see', name: 'hud.film', icon: IconFilm, go: away(playFilm) },
   { id: 'india', in: 'panel.see', name: 'panel.india', icon: IconPin, go: () => visitRoom('cymbals') },
   { id: 'plan', in: 'panel.see', name: 'map.full', icon: IconMap, key: 'Shift M', go: open('map') },
@@ -75,8 +77,9 @@ function ExhibitionsPart() {
   return <ul className="ui-favs">{list.map((e) => <li key={e.id} className="ui-favs__item"><a className="ui-favs__main st-work" href={e.path} aria-current={e.path === here ? 'page' : undefined}><span className="ui-favs__text">{e.subtitle && <span className="ui-favs__label">{e.subtitle}</span>}<span className="ui-favs__title">{e.title}</span></span></a></li>)}</ul>
 }
 export function MenuDrawer({ company }: { company: boolean }) {
-  const { t, room, num, figures, lang } = useT(), zone = useStone((s) => s.zone), { online, user, kept } = useDesk(), v = useLive(), near = useStone((s) => !!s.near && s.phase === 'walk')
-  const now: Now = { online: !!online, user: !!user, company, touring: touring(v), kept: kept.size, seals: earned(useStamps()), near, staff: isStaff(user?.role), expos: useExhibitions().length > 1 }
+  const { t, room, num, figures, lang } = useT(), zone = useStone((s) => s.zone), { online, user, kept } = useDesk(), v = useLive(), trail = useTrail(), near = useStone((s) => !!s.near && s.phase === 'walk')
+  const all = present(useStone((s) => s.pieces))
+  const now: Now = { online: !!online, user: !!user, company, touring: touring(v), kept: kept.size, seals: earned(useStamps()), near, trail: trail.on ? `${all.filter((b) => trail.found.includes(b)).length}/${all.length}` : '', animals: all.length > 0, staff: isStaff(user?.role), expos: useExhibitions().length > 1 }
   const parts = new Map<Key, Entry[]>(); for (const e of entries()) if (!e.when || e.when(now)) parts.set(e.in, [...(parts.get(e.in) ?? []), e])
   const rooms = <section key="rooms" className="st-part" aria-labelledby="st-p-rooms"><h3 id="st-p-rooms" className="ui-kicker">{t('pass.rooms')}</h3><ul className="ui-favs">{roomsShown().map((z, i) => <Row key={z.id} id={`room-${z.id}`} mark={num(i + 1, { minimumIntegerDigits: 2 })} title={room(z.id).name} current={zone === z.id} label={zone === z.id ? t('plan.here') : undefined} onClick={() => visitRoom(z.id)} />)}</ul></section>
   const pieces = useStone((q) => q.pieces), long = useMemo(() => longOpen(pieces), [pieces]), left = leftAt(long)
