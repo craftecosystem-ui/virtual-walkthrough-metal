@@ -37,7 +37,7 @@ export default function Chase({ onDone }: GameProps) {
   const stiff = v && !v.done && <div className="gc-stiff" data-high={v.stiff > 0.55 || undefined}><span className="gm-soft">{r('chase.stiff')}</span><div className="gm-meter" role="meter" aria-label={r('chase.stiff')} aria-valuenow={Math.round(v.stiff * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${v.stiff})` }} /></div></div>
   const pick = v && (v.step === 'line' && !v.begun ? <div className="gm-choice">{(['flower', 'leaf'] as Motif[]).map((m) => <button key={m} type="button" aria-pressed={v.motif === m} onClick={() => scene?.choose(m)}>{r(`chase.${m}`)}</button>)}</div> : TOOLS[v.step].length > 1 && <div className="gm-choice">{TOOLS[v.step].map((t) => <button key={t} type="button" aria-pressed={v.tool === t} disabled={v.busy} onClick={() => scene?.take(t)}>{r(`chase.${t}`)}</button>)}</div>)
   return (
-    <Table host={host} scene={scene} untimed={r('chase.untimed')} keys={keys} trouble={trouble} again={again} how={!v ? r('chase.how.line') : v.step === 'show' ? r('chase.fact.line') : r(`chase.how.${v.step}`)}
+    <Table host={host} scene={scene} untimed={r('chase.untimed')} keys={keys} trouble={trouble} again={again} how={!v ? r('chase.how.line') : v.step === 'show' ? r('chase.front') : r(`chase.how.${v.step}`)}
       foot={v && !v.done && <button type="button" className={`st-btn${v.enough ? ' st-btn--lit' : ''}`} disabled={!v.enough || v.busy} onClick={() => scene?.next()}>{g('strike.next')}</button>}
       bench={v && <>
         {!v.done && <div className="gm-row gk-do gc-do"><button type="button" className="st-btn st-btn--lit gc-hold" data-hold="tap" disabled={v.busy} {...held((on) => scene?.hold(on))}>{r('chase.tap')}</button><button type="button" className="st-btn gc-hold" data-hold="warm" aria-pressed={v.warming} disabled={v.busy} {...held((on) => scene?.warm(on))}>{r('chase.warm')}</button><button type="button" className="st-btn" disabled={v.busy} onClick={() => scene?.soften()}>{r('chase.soften')}</button></div>}
@@ -45,7 +45,7 @@ export default function Chase({ onDone }: GameProps) {
         {!phone && <>{pick}{now}{stiff}</>}
         {v.step === 'raise' && scene && <Front scene={scene} view={v} label={r('chase.front')} />}
         <p className="gm-soft gm-num">{g('strike.tally', { heats: v.tally.heats, blows: v.tally.taps })}</p>
-        {fact && <p className="gm-fact">{v.step !== 'show' && `${r(fact[0])} `}<a href={fact[1][1]} target="_blank" rel="noreferrer">{g('game.source')}: <span lang="en">{fact[1][0]}</span></a></p>}
+        {fact && <p className="gm-fact">{r(fact[0])} <a href={fact[1][1]} target="_blank" rel="noreferrer">{g('game.source')}: <span lang="en">{fact[1][0]}</span></a></p>}
       </>}>
       {phone && now && <div className="gc-over">{now}{stiff}</div>}{phone && pick && <div className="gc-pick">{pick}</div>}
       {done && scene && <div className="gm-card gk-end" role="status"><h3>{r('chase.show')} <span className="gm-num">{g('strike.marks', { n: sum })}</span></h3><p>{found.length ? found.map((f) => r(`chase.find.${f}`)).join(' ') : r('chase.find.good')}</p>{top !== undefined && top > sum && <p className="gm-soft">{g('strike.best', { n: top })}</p>}

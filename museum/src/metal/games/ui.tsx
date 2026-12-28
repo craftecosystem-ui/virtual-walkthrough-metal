@@ -19,9 +19,9 @@ export function useWords() {
 export function useScene<T extends { stage: Stage; dispose: () => void }>(make: (host: HTMLElement) => T): { host: RefObject<HTMLDivElement | null>; scene: T | null; trouble: boolean; again: () => void } {
   const host = useRef<HTMLDivElement>(null), [scene, set] = useState<T | null>(null), [trouble, setTrouble] = useState(false), [round, setRound] = useState(0), maker = useRef(make)
   useEffect(() => {
-    let s: T | null = null
-    try { s = maker.current(host.current!); s.stage.lost = () => setTrouble(true); set(s) } catch (e) { console.error('[metal] game', e); setTrouble(true) }
-    return () => { s?.dispose(); set(null) }
+    let s: T | null = null, on = true
+    try { s = maker.current(host.current!); s.stage.lost = () => setTrouble(true); const it = s, go = () => { if (on) set(it) }; it.stage.prepare().then(go, (e) => { console.error('[metal] game', e); go() }) } catch (e) { console.error('[metal] game', e); setTrouble(true) }
+    return () => { on = false; s?.dispose(); set(null) }
   }, [round])
   return { host, scene, trouble, again: useCallback(() => { setTrouble(false); setRound((n) => n + 1) }, []) }
 }
@@ -48,6 +48,7 @@ export function Table({ host, scene, how, keys, bench, children, trouble, again,
     <div className="gm" lang={g.lang} data-still={still() || undefined}>
       <div className="gm-stage" ref={host} />
       {children}
+      {!scene && !trouble && <div className="gm-ready" lang={w.lang} role="progressbar" aria-label={w.t('station.loading')}><p>{w.t('station.loading')}</p><i /></div>}
       <aside className="gm-bench" ref={side} aria-label={g('game.tools')}>
         <div className="gm-bench__in"><p className="gm-how">{how}</p>{bench}</div>
         <div className="gm-foot">{foot}<button type="button" className="st-btn" lang={w.lang} onClick={() => setRest(true)}>{w.t('shared.pause')}</button></div>
