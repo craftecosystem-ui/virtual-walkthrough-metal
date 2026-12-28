@@ -53,6 +53,7 @@ export default function Wire({ onDone }: GameProps) {
     <Table host={host} scene={scene} keys={keys} trouble={trouble} again={again} how={<span lang={s.lang}>{s(v?.done ? 'wire.end' : how)}</span>}
       foot={v && !v.done && <button type="button" className={`st-btn${v.enough ? ' st-btn--lit' : ''}`} disabled={!v.enough || v.busy} onClick={() => scene?.next()}>{g('strike.next')}</button>}
       bench={v && <>
+        {v.done && <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: STEPS.length, all: STEPS.length })}</p></div>}
         {!v.done && <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: n + 1, all: STEPS.length })}</p><h4 lang={s.lang}>{s(`wire.${v.step}`)}</h4><div className="gm-meter" role="progressbar" aria-label={s(`wire.${v.step}`)} aria-valuenow={Math.round(far * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${far})` }} /></div></div>}
         {!v.done && <div role="status" className="gk-say" lang={s.lang}>
           {p === 'coal' ? heat && (fire || heat === 'bright') && <p className="gw-feel" data-feel={heat}><i aria-hidden="true" />{heat === 'dark' ? '' : s(`wire.${heat}`)}</p> : (p === 'plate' || p === 'twist') && <p className="gw-feel" data-feel={v.feel}><i aria-hidden="true" />{s(`wire.${v.feel}`)}</p>}

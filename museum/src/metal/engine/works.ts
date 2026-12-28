@@ -1,3 +1,4 @@
+import { appear, APPEARS } from './appear'
 import { finishOf, KEY_LIGHT, RIM_LIGHT } from '../sutradhar/light'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -32,7 +33,7 @@ export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
 export interface Placed { /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
-const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, SIGHT = 95, TALLEST = 0.7
+const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, /* so many far forms are on their way together */ TOGETHER = 4, /* metres: what one stands right before gets its finer file at once */ BEFORE = 4, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
 const METAL: Record<string, [rough: number, metal: number]> = { '29da1ea9': [0.38, 1], ea455bf6: [0.38, 1] }
@@ -46,6 +47,10 @@ const dot = (...v: number[]) => { const t = new THREE.DataTexture(new Uint8Array
 /** Width, height and depth by the real points of a work, as it lies. */
 const realSize = (pose: number[][], points: readonly (readonly number[])[]) => pose.map((m) => { const h = points.map((p) => m[0] * p[0] + m[1] * p[1] + m[2] * p[2]); return Math.max(...h) - Math.min(...h) })
 
+interface Eye { x: number; y: number; z: number }
+/** What is seen from one place, wherever one turns: `rooms` null means every room of those zones. */
+export interface InSight { eye: Eye; zones: readonly P.ZoneId[]; rooms: ReadonlySet<string> | null }
+const inView = (q: Placed, { eye, zones, rooms }: InSight) => zones.includes(q.slot.zone) && (!rooms || rooms.has(q.slot.room)) && Math.hypot(q.slot.x - eye.x, q.slot.z - eye.z) < SIGHT && !(q.slot.y < 6 && q.slot.y > -1 && behindCore(eye, q.slot.x, q.slot.z, q.radius + 1))
 export class Works {
   readonly placed = new Map<string, Placed>()
   /** Enlargements of works. They are drawn and loaded as works are, but no list, count or card knows them. */
@@ -169,7 +174,7 @@ export class Works {
   /** Whether the room of a work is packed but not here: still on its way, or given back. Its works would hang black in the air before the sky; they come with their room. One in the hand stays. */
   private roomless(q: Placed) { const h = this.e.house; return this.e.held !== q && h.shows(q.slot.room) && !h.ready(q.slot) }
   show(sees: readonly P.ZoneId[], all = false) {
-    const p = this.e.camera.position, away = this.forShow || this.e.film.playing, due = (this.shares = this.due())
+    const p = this.e.camera.position, away = this.forShow || this.e.film.playing, due = (this.shares = this.due()); this.appearing(performance.now())
     for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); const on = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT && !(away && roomOnly(q.piece.id)) && !this.roomless(q); q.hid = on && this.behind(q); q.root.visible = on && !q.hid; if (q.root.visible) { this.present(q, due(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
     for (const [id, m] of this.props) m.visible = !!(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))?.root.visible
   }
@@ -178,15 +183,27 @@ export class Works {
   get settled() { let n = 0; for (const q of this.all) if (q.far || q.lost >= 0) n++; return n }
   /** Whether a room is still without a work that has not been asked for yet. One whose file did not come once is asked for again, but the room is not closed for it a second time: it went black for a moment every quarter of a minute. */
   bare(sees: readonly P.ZoneId[]) { for (const q of this.all) if (!q.far && q.lost < 0 && sees.includes(q.slot.zone) && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
-  stream(sees: readonly P.ZoneId[], most = 2) {
-    this.tidy(sees); if (this.busy >= most) return
+  /** Whether a work that can be seen from this place, wherever one turns, is still without its far form: in a room that is in sight, and not behind the core of the great bell. */
+  lacks(eye: Eye, zones: readonly P.ZoneId[], rooms: ReadonlySet<string> | null) {
+    for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && inView(q, { eye, zones, rooms })) return true
+    return false
+  }
+  /** Works that came after their room was seen, and since when they appear, ms. */
+  private coming = new Map<Placed, number>()
+  private appearing(now: number) { for (const [q, t] of this.coming) { const k = q.far ? (now - t) / APPEARS : 1; if (q.far) appear(q.far, k); if (k >= 1) this.coming.delete(q) } }
+  /** `view`: what the cover waits for. Its works go before all others, however near those are. */
+  stream(sees: readonly P.ZoneId[], most = 2, view: InSight | null = null) {
+    this.tidy(sees); const dark = most > 2; while (this.busy < (dark ? most : TOGETHER) && this.next(sees, dark || this.busy >= most, view) && dark) { /* behind the cover as many are asked for at once as may be on their way: one with each picture is too slow where a picture takes seconds */ }
+  }
+  /** Asks for the next file: far forms first, those of the rooms in sight and then of the ones that come next, so that all of a room's works stand there before one enters it. Finer files come behind them, but for what one stands right before. `far`: only far forms. */
+  private next(sees: readonly P.ZoneId[], far = false, view: InSight | null = null) {
     const now = performance.now(), due = this.due(); let best: Placed | null = null, bs = 1e9, want: Lod = 'far'
     for (const q of this.all) {
-      if (q.state === 3 || now - q.lost < LOST || !this.near(q, sees)) continue; const d = this.apart(q)
-      if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 200) + (q.lost < 0 ? 0 : AGAIN); if (s < bs) { bs = s; best = q; want = 'far' } continue }
-      const l = due(q, d); if (l !== 'far') q.used = now; if (l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + 4; if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
+      if (q.state === 3 || now - q.lost < LOST || !(this.near(q, sees) || (view && inView(q, view)))) continue; const d = this.apart(q)
+      if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 30) + (q.lost < 0 ? 0 : AGAIN) + (view && !inView(q, view) ? 1000 : 0); if (s < bs) { bs = s; best = q; want = 'far' } continue }
+      const l = due(q, d); if (l !== 'far') q.used = now; if (far || l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + (d < BEFORE ? 4 : 60); if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
     }
-    if (best) void this.fetch(best, want)
+    if (best) void this.fetch(best, want); return !!best
   }
   /** The works of one kind that may have their finest file now. One in the hand has it besides. */
   private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full', (q) => this.apart(q)) }
@@ -224,10 +241,11 @@ export class Works {
       await within(READ, this.e.gl.compileAsync(scene, this.e.camera, this.e.scene), 'a program').catch(() => {}); if (gone()) { this.free(scene); return }
       if (!table[plainId(q.piece.id)]) { this.size(q, bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z); this.turn(q, 0); this.lay(); this.onMoved() }
       await this.support(q, gone); if (gone()) { this.free(scene); return }
+      if (l === 'far' && prev === 0 && q.root.parent && this.e.shows) { appear(scene, 0); this.coming.set(q, performance.now()) }
       if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); came(this.url(q, l)); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
     } catch (x) { if (!this.dead) { console.warn('[metal] work not here', q.piece.id, l, x); fell(this.url(q, l), x) } q.state = prev; q.lost = performance.now() } finally { this.busy-- }
   }
-  get idle() { return !this.busy }
+  get idle() { return !this.busy && !this.coming.size }
   async furnish(list: Placed[], onProgress: (k: number) => void) { let i = 0, done = 0; const one = async () => { while (i < list.length && !this.dead) { const q = list[i++]; if (!q.far && q.state !== 3) await this.fetch(q, 'far'); onProgress(++done / list.length) } }; await Promise.all([one(), one(), one(), one()]) }
 
   floorOf(q: Placed) { const s = q.slot, y0 = P.groundY(s.x, s.z, s.y) - 0.2, y1 = s.y + q.tall; return rounds(s, standOf(s, q.radius, q.foot)).map((o) => ({ ...o, y0, y1 })) }

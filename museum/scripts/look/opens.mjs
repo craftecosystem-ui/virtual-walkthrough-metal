@@ -4,6 +4,7 @@
  *   node scripts/look/opens.mjs http://localhost:3000 out medium copper,brass,fire [http://localhost:4100]
  * With the last word, the store of scripts/look/store.mjs, it also says how much was fetched on the way into each room.
  */
+import { LAPTOP, MISSING } from './without.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
@@ -11,8 +12,8 @@ import sharp from 'sharp'
 
 const [base = 'http://localhost:3000', out = 'out', tier = 'medium', rooms = 'copper', store = ''] = process.argv.slice(2), wrong = [], errors = new Set(), mac = process.platform === 'darwin'
 /** Works that are in no archive yet: known, and told once at the beginning; not an error of the page. */
-const missing = fs.existsSync('scripts/deploy/works.json') ? (JSON.parse(fs.readFileSync('scripts/deploy/works.json', 'utf8')).missing ?? []).map((m) => m.id) : [], known = (t) => missing.some((id) => t.includes(`/pieces/${id}.`) || t.includes(`/${id}.`) || t.includes(`work not here ${id} `))
-if (missing.length) console.log(`${missing.length} works of the collection have no file yet: ${missing.join(' ')}`)
+const known = (t) => MISSING.some((id) => t.includes(`/pieces/${id}.`) || t.includes(`/${id}.`) || t.includes(`work not here ${id} `))
+const bare = MISSING.filter((id) => !LAPTOP.includes(id)); if (bare.length) console.log(`${bare.length} works of the collection have no file yet: ${bare.join(' ')}`); if (LAPTOP.length) console.log(`${LAPTOP.join(' ')}: comes from the laptop, not shown here`)
 const say = (ok, what, more = '') => { console.log(ok ? 'ok   ' : 'WRONG', what, more); if (!ok) wrong.push(what) }, wait = (ms) => new Promise((f) => setTimeout(f, ms)); fs.mkdirSync(out, { recursive: true })
 const fetched = async () => { if (!store) return ''; const l = await (await fetch(`${store}/asked`)).json(), no = l.filter(([u, s]) => s === 404 && !known(u)); if (no.length) say(false, 'every file is in the store', no.slice(0, 5).map(([u]) => u).join(' ')); const by = {}; for (const [u, , n] of l) { const k = u.split('/')[1]; by[k] = (by[k] ?? 0) + n } return `fetched ${Object.entries(by).map(([k, n]) => `${k} ${(n / 1e6).toFixed(1)} MB`).join(', ') || 'nothing'}` }
 /** What was fetched, by room: shapes and light, and skins. */
