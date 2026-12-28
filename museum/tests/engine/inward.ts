@@ -135,3 +135,12 @@ test('a full memory: what was passed goes, for a work in the hand too, but never
   const k = n.h as unknown as { roomFor(b: number): void; held: number; over: boolean }, MB = 1048576; (n.h as unknown as { e: { sight: Seen | null } }).e.sight = sight; Object.assign(k, plain, { over: false }); Object.defineProperty(k, 'held', { get: () => n.l.filter((s) => s.state === 'here').length * 60 * MB }); Object.defineProperty(k, 'most', { value: n.l.length * 60 * MB })
   k.roomFor(150 * MB); assert.equal(n.l.filter((s) => s.state === 'away').length, 3, 'three rooms make room for what is taken into the hand, no more'); k.roomFor(1e12); for (const q of named) assert.equal(n.by(q.id).state, 'here', `${q.id}, for the hand`)
 })
+test('what was thrown out for want of memory while one stood there is not asked for again from the same place, unless it is seen or needed; five metres on it is', () => {
+  P.dockFor(0, 0, 19.6); for (const moved of [false, true]) {
+    const m = museum(ALL), { zone, sight } = m.at(0, 28); for (const s of m.l) s.state = 'here'; const g = m.h as unknown as { seen(s: Part, p: object, z: readonly P.ZoneId[], s2: Seen | null): boolean; early(s: Part): number | null; needed(s: Part, z: string, s2: Seen, all: boolean, tube: boolean): boolean }
+    const unseen = m.l.filter((s) => !(s as unknown as { places: object[] }).places.some((p) => g.seen(s, p, P.SEES[zone], sight)) && !g.needed(s, zone, sight!, false, true) && g.early(s) === null); const own = unseen.find((s) => !s.id.endsWith('-far'))!; assert.ok(own); (own as unknown as { places: { zones: Set<string> }[] }).places[0].zones.add(zone); const seen = m.l.find((s) => g.needed(s, zone, sight!, false, true) && !s.id.endsWith('-far'))!; assert.ok(seen)
+    for (const s of [own, seen]) { s.state = 'away'; (s as unknown as { out: THREE.Vector3 }).out = m.e.camera.position.clone().add(new THREE.Vector3(moved ? 6 : 0, 0, 0)) }
+    for (let i = 0; i < 400; i++) { m.h.stream(P.SEES[zone], sight); if (i % 3 === 2) for (const s of m.l) if (s.state === 'coming') s.state = 'here' }
+    assert.ok(m.begun.includes(seen.id), 'what is needed comes back at once'); assert.equal(m.begun.includes(own.id), moved, `${own.id}, ${moved ? 'after six metres' : 'from the same place'}`)
+  }
+})
