@@ -52,6 +52,9 @@ const OPEN_SKY: readonly P.ZoneId[] = [...OPEN_AIR, 'dancer']
 const CRAWL = 45
 /** Behind the cover the museum is drawn so seldom, ms: every picture nobody sees would take its time from what is being brought. */
 const BEHIND = 1000
+/** How much stronger the visitor's own lamp is held to a work the more light that work has already: beside the strong lamps over the gold a small one was not to be seen, and over a dark bronze the same lamp would burn it pale. Silver and the other pale metals throw most of it back and would burn white: they get less. `material`: the first metal it names is the one most of the work is made of. Measured on four works. */
+export const besideOwn = (own: number, material = '') => Math.min(PALE.test(material) ? 4 : 16, Math.max(2, 1.6 * Math.sqrt(own)))
+const PALE = /^(nickel silver|silver|tin|pewter|platinum|palladium|alumini?um|chrom|nickel)\b/i
 /** So long the gong waits with open gates for the storeys on its way, ms. Then it goes, and what is missing is waited for in the dark. */
 const RIDE = 20000
 
@@ -239,7 +242,7 @@ export class Engine {
     c.position.lerp(at, 1 - Math.exp(-dt * 6)); c.up.set(0, 1, 0); c.lookAt(mid); c.updateMatrixWorld()
     const u = q.uniforms; if (!i.on) { u.uLampOn.value = 0; return }
     const R = new V(1, 0, 0).applyQuaternion(c.quaternion), F = new V(0, 0, 1).applyQuaternion(c.quaternion), r = Math.max(h, q.radius * 2) * 0.62
-    u.uLampOn.value = 4 * r * r + 2; (u.uLampP.value as THREE.Vector3).copy(mid).addScaledVector(R, i.lamp.x * r * 2.1).add(new V(0, i.lamp.y * r * 2.1, 0)).addScaledVector(F, r * (1.25 - Math.min(0.95, i.lamp.length() * 0.75)))
+    u.uLampOn.value = (4 * r * r + 2) * besideOwn((u.uKey.value as THREE.Vector3).length(), q.piece.material); (u.uLampP.value as THREE.Vector3).copy(mid).addScaledVector(R, i.lamp.x * r * 2.1).add(new V(0, i.lamp.y * r * 2.1, 0)).addScaledVector(F, r * (1.25 - Math.min(0.95, i.lamp.length() * 0.75)))
   }
 
   resize() {

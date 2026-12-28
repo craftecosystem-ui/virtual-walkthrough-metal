@@ -46,3 +46,8 @@ test('a room that has just opened does not go dark again for a work two rooms aw
   holds(work('round')); assert.equal(e.fitToSee, false); assert.equal(e.lacking('round'), true, 'one in sight still holds it'); holds(work('round', { far: {} })); assert.equal(e.lacking('round'), false)
 })
 test('the frame asks for this and not for every work of the zone', async () => { const s = (await import('node:fs')).readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.match(s, /const waits = [^;]*\(this\.lacking\(at\) \|\|/); assert.ok(!/const waits = [^;]*works\.bare/.test(s)) })
+test('the visitor\'s own lamp follows the light a work has: gentle on a dark bronze, strong beside the lamps over the gold, and never so strong that silver burns white', async () => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { besideOwn } = await import('../../src/metal/engine/engine'), of = (own: number, material?: string) => Math.round(besideOwn(own, material) * 10) / 10
+  assert.deepEqual([0, 7.3, 13.9, 46, 347, 1e4].map((k) => of(k)), [2, 4.3, 6, 10.9, 16, 16]); assert.deepEqual(['Silver', 'Silver, gilding', 'Nickel silver', 'Tin'].map((m) => of(46, m)), [4, 4, 4, 4])
+  assert.deepEqual(['Gold, silver', 'Brass, silver', 'Zinc alloy, silver', 'Steel'].map((m) => of(46, m)), [10.9, 10.9, 10.9, 10.9], 'the black of Bidri is no pale metal'); assert.equal(of(2, 'Silver'), of(2, 'Bronze'))
+})
