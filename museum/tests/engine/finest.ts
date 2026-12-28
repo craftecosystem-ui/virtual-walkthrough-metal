@@ -31,3 +31,10 @@ test('a finest file that is left over in a work that no longer needs it takes no
   const r = row('medium', [0.5, 0.8, 1.1], [0]); Object.assign(r.w.placed.get('w0')!, { near: {}, full: {} }); r.run(40)
   assert.equal(r.asked.length, new Set(r.asked).size); assert.deepEqual(r.full(), ['w1', 'w2'])
 })
+test('works whose files do not come never keep the others from being asked for, however slow the machine: the cover would wait for these for ever', (t) => {
+  for (const frame of [100, 3000, 9000]) { // milliseconds from one picture to the next; each picture starts one file
+    let now = 1e6; const clock = t.mock.method(performance, 'now', () => now), r = row('medium', Array.from({ length: 150 }, (_, i) => 3 + i * 0.2)), w = r.w as unknown as { placed: Map<string, { far: object | null; lost: number; state: number }>; fetch(q: { lost: number }): void; stream(s: string[]): void; bare(s: string[]): boolean }
+    for (const q of w.placed.values()) { q.far = null; q.lost = -1e9; q.state = 0 } w.fetch = (q) => { q.lost = now }
+    let n = 0; while (w.bare(['z']) && n < 2000) { w.stream(['z']); now += frame; n++ } clock.mock.restore(); assert.equal(n, 150, `${frame} ms a picture: still waiting after ${n} pictures`)
+  }
+})
