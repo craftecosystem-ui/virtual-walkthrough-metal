@@ -24,7 +24,7 @@ import { Ready } from './ready'
 import { Sky } from './sky'
 import { get, set, type Hour, type Tier } from './state'
 import { lastByte } from './again'
-import { goOn, Patience, without } from './without'
+import { goOn, MOST, Patience, without } from './without'
 import { Visitor } from './visitor'
 import { percent, SAY, SLOW } from './cover'
 import { Works, type Placed } from './works'
@@ -40,6 +40,8 @@ const BELLS = new Set<string>(P.PLAN.bells.map((b) => b.id))
 
 /** Milliseconds a picture from which the museum no longer moves but steps. */
 const CRAWL = 45
+/** Metres: only works so near to where one stands are waited for in the dark. The others appear softly, the nearest first. */
+const BESIDE = 6
 
 export interface Signs { write(name: (z: P.ZoneId) => string, font: string): void; show(zones: readonly P.ZoneId[]): void; dispose(): void }
 interface Hand { piece: Placed; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
@@ -164,9 +166,16 @@ export class Engine {
   /** Whether nothing that is seen from here is still to come: between two rooms that are brought one after the other the house rests for a moment and is not done. The pictures of the looks wait for it. */
   private cover = new Patience()
   private lifted = false
-  /** Whether nothing more comes of what the cover over a jump waits for. It waits for all that is seen, the clock only for the zone one stands in: so each has its own patience. */
-  coverEnded(): boolean {
-    const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z), ended = this.cover.ended(!this.whole, z, this.house.share(z, this.sightIn(z)) + this.works.settled, lastByte(), performance.now())
+  /** Whether one may see where one stands: the room is there with its light, and the works beside one. */
+  get fitToSee() {
+    if (this.film.playing || this.flight) return true
+    const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z); return this.house.there(z, this.sightIn(z)) && !this.works.bare(this.sees(z), BESIDE, e)
+  }
+  /** Whether the visitor sees the museum just now. */
+  get shows() { return this.seenOnce && this.post.fade > 0 && this.post.shut > 0 }
+  /** Whether nothing more comes of what the cover over a jump waits for. `waited`: ms since it fell. That clock is never set back, whatever still comes: after two minutes the cover lifts. A room that is still on its way then stays behind the engine's own dark. */
+  coverEnded(waited = 0): boolean {
+    const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z), still = !this.fitToSee, ended = this.cover.ended(still, z, this.house.share(z, this.sightIn(z)) + this.works.settled, lastByte(), performance.now()) || (still && waited > MOST)
     if (ended && !this.lifted) goOn(`the view from ${z}`, `nothing more came of ${this.house.awaits(z, this.sightIn(z)).join(', ') || 'its works'}`); return (this.lifted = ended)
   }
   get settled() { return this.house.idle && this.house.entire && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
@@ -229,7 +238,7 @@ export class Engine {
   frame(step?: number) {
     if (this.paused && step === undefined) { this.clock.update(); return }
     this.clock.update(); const real = this.clock.getDelta(), t0 = performance.now(), s = get(), at = this.flight || s.zone
-    const waits = this.stocked && step === undefined && !this.film.playing && (this.works.bare([at]) || !this.house.there(at, this.sightIn(at))), ended = this.patience.ended(waits, at, waits ? this.house.share(at, this.sightIn(at)) : 1, lastByte(), t0), lack = waits && !ended; if (ended && !this.over) goOn(`the rest of ${at}`, `nothing more came of ${this.house.awaits(at, this.sightIn(at)).join(', ') || 'its works'}`); this.over = ended; const dt = step ?? (lack ? 0 : Math.min(0.05, real))
+    const waits = this.stocked && step === undefined && !this.film.playing && (!this.house.there(at, this.sightIn(at)) || (this.dark > 0 && this.works.bare([at], BESIDE))), ended = this.patience.ended(waits, at, waits ? this.house.share(at, this.sightIn(at)) : 1, lastByte(), t0), lack = waits && !ended; if (ended && !this.over) goOn(`the rest of ${at}`, `nothing more came of ${this.house.awaits(at, this.sightIn(at)).join(', ') || 'its works'}`); this.over = ended; const dt = step ?? (lack ? 0 : Math.min(0.05, real))
     if (lack) { this.post.shut = 0; this.dark ||= t0; const long = t0 - this.dark, slow = long >= SLOW; if (long > SAY) { const share = percent(this.house.share(at, this.sightIn(at))); if (!s.bringing || s.share !== share || s.slow !== slow) set({ bringing: true, share, slow }) } } else { if (this.dark) { this.dark = 0; if (s.bringing) set({ bringing: false, share: null, slow: false }) } if (s.phase === 'walk' && step === undefined && !this.flight && t0 - this.stoodAt > 500) { const v = this.visitor; this.stoodAt = t0; this.stood_ = [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] } this.post.shut = step === undefined ? Math.min(1, this.post.shut + dt * 3) : 1 }
     this.gl.info.reset(); this.u.uTime.value = (this.u.uTime.value as number) + (s.still ? 0 : dt)
     this.gong.pace = setting('walking', 'gong')
