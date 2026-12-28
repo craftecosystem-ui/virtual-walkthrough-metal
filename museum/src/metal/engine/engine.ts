@@ -22,7 +22,7 @@ import { LAYER, Polish } from './polish'
 import { Post } from './post'
 import { Ready } from './ready'
 import { Sky } from './sky'
-import { Hours } from './hours'
+import { DAY_EYE, Hours } from './hours'
 import { Weather, weatherUniforms } from './weather'
 import { get, set, type Hour, type Tier } from './state'
 import { lastByte } from './again'
@@ -257,7 +257,7 @@ export class Engine {
     const c = this.camera, zone = this.inspect ? this.inspect.piece.slot.zone : this.flight ? this.flight : P.zoneOf(c.position, s.phase === 'walk' && !this.film.playing && (!this.rig || this.eyes) ? this.visitor.pos : null); set({ zone, hall: P.hallAt(zone, c.position.x, c.position.z) }); const ours = touched(); if (ours) stand({ room: zone, quality: this.tier })
     if (s.phase === 'walk' && this.gong.still && !this.gong.aboard(this.visitor.pos)) { if (zone === 'steps' && !this.gong.aloft) this.gong.send('dock'); else if (zone === 'lamps' && this.gong.aloft) this.gong.send('lamp') }
     for (const [q, k] of this.unwind) { const n = Math.abs(k) < 0.004 ? 0 : k * Math.exp(-dt * 5); this.works.turn(q, n); if (n) this.unwind.set(q, n); else this.unwind.delete(q) }
-    const target = (this.house.exposure(zone) ?? EXPO[zone] ?? INSIDE) * setting('rooms', 'exposure'); this.expo *= Math.pow(target / this.expo, step === 0 ? 1 : 1 - Math.exp(-dt * 2.2)); if (step === 0) this.post.snap = true; this.u.uExpo.value = this.expo; if (ours) this.lights.frame(this.expo, zone, this.post.wb, this.placed.values(), plainId, dt)
+    const target = (this.house.exposure(zone) ?? EXPO[zone] ?? INSIDE) * setting('rooms', 'exposure') * (this.hours.at.y > 0 && OPEN_SKY.includes(zone) ? DAY_EYE : 1); this.expo *= Math.pow(target / this.expo, step === 0 || this.hours.lid === 0 ? 1 : 1 - Math.exp(-dt * 2.2)); if (step === 0) this.post.snap = true; this.u.uExpo.value = this.expo; if (ours) this.lights.frame(this.expo, zone, this.post.wb, this.placed.values(), plainId, dt)
     this.sight = P.SIGHT.look(c.position); const sees = this.sees(zone); if (step === undefined || this.eyes) { const dark = this.post.fade <= 0; this.works.stream(sees, dark ? 12 : 2, dark ? this.viewFrom(zone) : null); this.house.stream(sees, this.sight) }
     { const pass = step ?? Math.max(1e-4, Math.min(0.05, real)); this.hours.step(s.hour, pass, this.house.turning); this.carry(pass, s.torch && s.phase !== 'film' && !this.film.playing); this.weather.step(pass, { rain: s.rain, storm: s.storm, hour: s.hour, eye: c.position, open: OPEN_SKY.some((z) => sees.includes(z)), still: s.still }) }
     this.works.show(sees); this.house.show(sees, dt, this.sight); this.sky.show(this.house.sky, dt, BELLS.has(zone)); this.plain?.show(zone, sees, dt); this.signs?.show(sees); for (const f of this.onFrame) f(dt)

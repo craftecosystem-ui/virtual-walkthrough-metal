@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { AIR, Hours, MOON_AT, NIGHT, type Turning } from '../../src/metal/engine/hours'
+import { byDay, AIR, Hours, MOON_AT, NIGHT, type Turning } from '../../src/metal/engine/hours'
 import { HAZE } from '../../src/metal/engine/glsl'
 import { FS } from '../../src/metal/engine/sky'
 import type { Uniforms } from '../../src/metal/engine/glsl'
@@ -32,4 +32,10 @@ test('the lamp in the hand is reckoned only while it is carried', () => {
 test('every visit begins in the evening, unless a link names its hour', () => {
   assert.equal(opensAt(), 'gold'); assert.equal(opensAt(null), 'gold'); assert.equal(opensAt('night'), 'night')
   assert.match(readFileSync('src/metal/ui/StoneApp.tsx', 'utf8'), /openDaylight\(e, back \? 'keep' : opensAt\(readLink\(\)\.hour\)\)/)
+})
+
+test('by day the leaves of the crown show less of their light; at every other hour the exposure is the number it was', () => {
+  const from = { value: 1.4142135 }; let day = 0; const crown = byDay(from, 'crown', () => day)
+  assert.equal(crown.value, from.value); assert.equal(byDay(from, 'outside', () => 1), from)
+  day = 1; assert.ok(crown.value < 0.6 * from.value); from.value = 1; assert.ok(Math.abs(crown.value - 0.56) < 1e-9)
 })

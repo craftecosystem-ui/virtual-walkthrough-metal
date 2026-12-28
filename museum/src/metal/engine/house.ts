@@ -18,7 +18,7 @@ import type { Engine } from './engine'
 import { tell } from './events'
 import { Flames, smallFlames } from './flames'
 import type { Uniforms } from './glsl'
-import type { Turning as Hourly } from './hours'
+import { byDay, type Turning as Hourly } from './hours'
 import type { Files } from './helpers'
 import { Glass } from './glass'
 import { later, mayFetch, tight } from './hold'
@@ -318,7 +318,7 @@ export class House {
   /** What a room can do without. */
   private async spare<T>(url: string, p: Promise<T>): Promise<T | null> { try { const v = await p; came(url); return v } catch (x) { if (!this.dead) goOn(url, x); return null } }
   /** The engine's values with the exposure of the room a part belongs to. */
-  private given(p: Place): Uniforms { return { ...this.e.u, uExpo: this.e.lights.expo([...p.zones][0], this.e.u.uExpo) } }
+  private given(p: Place): Uniforms { return { ...this.e.u, uExpo: byDay(this.e.lights.expo([...p.zones][0], this.e.u.uExpo), p.id, () => this.e.hours.at.y) } }
   /** The outer skin of a bell is a mesh of its own, lit and mirrored by the open air. */
   private airOf(s: Suite, place: Place, o: THREE.Object3D, covers: Map<string, Cover>) {
     const { outer, hull } = s.info, l: THREE.Mesh[] = []; if (!outer || !hull) return; if ('all' in outer) { o.traverse((n) => { const m = n as THREE.Mesh, c = m.isMesh && covers.get(nameOf(m)); if (c && !c.adds) m.material = this.skinOut(c, hull.axis, false) }); return } const own = (n: string | undefined, how = outer as { f0?: number; tone?: [number, number, number]; rough?: number }) => { const c = n === undefined ? undefined : covers.get(n); const [r, g, b] = how.tone ?? [1, 1, 1], t = c?.colour ? [1, 1, 1] : c?.tint; return c && t && { ...c, f0: how.f0 ?? c.f0, rough: how.rough ?? 0.475, tint: [t[0] * r, t[1] * g, t[2] * b] as Cover['tint'] } }, cover = own(outer.wears); if (!cover) return

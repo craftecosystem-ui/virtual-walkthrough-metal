@@ -14,6 +14,12 @@ export const MOON_AT = at(332, 27)
 export const DAY_AT = at(140, 42)
 /** Its width in degrees. The real one is half a degree wide. */
 export const MOON_WIDE = 13.5
+/** By day the eye is a little narrower wherever the sky is seen. */
+export const DAY_EYE = 0.8
+/** What a place shows of its light by day, beside the sky over it. The leaves of the crown stand in the full sun, and only so are they gold and no cream. */
+const SUNNY: Readonly<Record<string, number>> = { crown: 0.56 }
+/** The exposure of a place, narrower by day where that place asks for it; at every other hour it is the number it was. */
+export function byDay(from: { value: number }, place: string, at: () => number): { value: number } { const k = SUNNY[place]; return k === undefined ? from : { get value() { const day = at(); return day > 0 ? from.value * (1 + (k - 1) * day) : from.value } } as { value: number } }
 /** Seconds in which the eye closes before another hour, and opens after it. */
 const CLOSES = 0.35, OPENS = 0.7
 /** Seconds after which the hour changes even if a picture for it has not come. */

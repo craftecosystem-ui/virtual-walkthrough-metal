@@ -123,6 +123,10 @@ vec2 under(vec3 p,vec3 n,vec3 r,float s){
   return vec2(a*(1.-c),c);
 }`
 /** A bell hangs under the lip of the great Bell: above it the lamplit hollow, behind it the lit core, round it sky and sea. Its own room was baked without them. */
+/**
+ * By night the drum of the great bell mirrors a dark sky and would be darker than by evening, though as much light falls on it. It gets back what the evening's horizon gave it: how much less the panorama of the night shines, measured in every direction (north apart, where the bell itself stands) and drawn as one soft glow round the horizon, strongest in the west. It is stronger than measured by three quarters, and toward the south by more, for the black skin of the lowest band gives back so little that only then the pictures are as bright as by evening. The sky, the chains and the works keep the night as it is.
+ */
+const DUSK = `vec3 dusk(vec3 p,vec3 d){float y=d.y-.09,r=length(p.xz);if(r<25.5||r>33.||p.y>47.||(r>26.6&&p.y<1.2))return vec3(0.);return vec3(1.2,.93,.85)*(uHours.x*exp(-y*y/.21)*(.19+.36*pow(max(-d.x,1e-4),1.42)+.12*max(d.x,0.)*max(d.x,0.)));}`
 const OPEN_AIR = `
 uniform vec3 uBell;
 const vec3 HOLLOW=vec3(.90,.46,.17),CORE=vec3(1.0,.52,.21);
@@ -179,6 +183,7 @@ ${HAZE}${OVER}
 #endif
 #ifdef FEW
 ${UNDER}
+${DUSK}
 #endif
 #ifdef POLISHED
 ${POLISH}
@@ -243,6 +248,9 @@ void main(){
   E=vLit*clamp(S7/max(textureLod(uCap,soft(vP,vec3(0.,1.,0.)),7.).rgb,vec3(1e-4)),.3,2.5);
 #endif
   float wide;vec3 L=image(vP,r,rough*rough,wide);float re=sqrt(max(wide,rough*rough));
+#ifdef FEW
+  vec3 back=vec3(0.);if(uHours.x>0.){back=dusk(vP,N);S7+=back;L+=dusk(vP,r);}
+#endif
 #ifdef OUTER
   float s_=re,a_=hollow(vP,r,s_),c_=core(vP,r,s_)*(1.-a_);L=L*(1.-a_-c_)+HOLLOW*a_+CORE*c_;E=around(vP,n,S7)*mix(1.,.4,max(uBell.z,0.)*(1.-smoothstep(-.3,.1,dot(N.xz,normalize(vP.xz-uBell.xy)))));
 #ifdef SHELL
@@ -351,6 +359,9 @@ ${FOUR}
   o3+=(1.-base)*rim*more*metal;
 #endif
   if(metal<.985){float f=uFlat.w*ab.x+ab.y;vec3 bent=(textureLod(uCap,soft(vP,n),7.).rgb+discOn(vP,n))/max(S7,vec3(1e-4));
+#ifdef FEW
+  if(uHours.x>0.)bent=(textureLod(uCap,soft(vP,n),7.).rgb+discOn(vP,n)+back)/max(S7,vec3(1e-4));
+#endif
 #ifdef OUTER
   bent=vec3(1.);
 #endif
