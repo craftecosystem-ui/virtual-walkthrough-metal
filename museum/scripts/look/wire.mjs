@@ -47,6 +47,7 @@ const shot = async (p, name, size = LARGE) => {
 const tongues = async (p, name, l = ['ur', 'hi']) => { for (const k of [...l, 'en']) { await p.evaluate(async (k) => { game().stage.paused = true; await speak(k) }, k); await wait(700); await p.evaluate(async () => { await document.fonts.ready }); if (k !== 'en') { if (['ur', 'hi', 'bn', 'ta'].includes(k)) await shot(p, `${name}-${k}`); await shot(p, `${name}-${k}-phone`, PHONE) } } }
 /** On phones, in every language: is the whole row of holes above the foot of the bench, and are the tools in sight? */
 const holes = async (p, when) => {
+  const near = [], least = [99, 99, 99]
   await p.evaluate(() => { game().stage.paused = true }); const langs = await p.evaluate(() => langs)
   for (const [w, h] of [[390, 844], [360, 740], [360, 640]]) {
     await p.setViewport({ width: w, height: h, deviceScaleFactor: 1 }); const cut = [], tools = [], share = []
@@ -54,9 +55,12 @@ const holes = async (p, when) => {
       await p.evaluate(async (l) => { await speak(l); await document.fonts.ready }, l); await wait(180)
       const r = await p.evaluate(() => { const foot = document.querySelector('.gm-foot').getBoundingClientRect().top, top = document.querySelector('.gm-bench__in').getBoundingClientRect().top, row = [...document.querySelectorAll('.gw-holes button')].map((b) => b.getBoundingClientRect()), first = row[0].top, all = [...document.querySelectorAll('.gw-do button')].map((b) => b.getBoundingClientRect().bottom); return { n: row.length, cut: Math.max(...row.map((b) => b.bottom)) - foot, high: top - first, tools: Math.max(...all) - first, share: foot && (innerHeight - top) / innerHeight } })
       if (r.n !== 12 || r.cut > 0 || r.high > 0) cut.push(`${l} ${r.cut.toFixed(1)}`); if (r.tools > 0.5) tools.push(`${l} ${r.tools.toFixed(0)}`); share.push(r.share)
+      const q = await p.evaluate(() => { const box = (s) => [...document.querySelectorAll(s)].map((b) => b.getBoundingClientRect()), row = box('.gw-holes button'), all = box('.gw-do button'); return { gap: row[0].top - Math.max(...all.map((b) => b.bottom)), size: [row[0].width, row[0].height, Math.min(...all.map((b) => b.height))] } })
+      if (q.gap < 6) near.push(`${l} ${w}x${h} ${q.gap.toFixed(0)}`); q.size.forEach((x, i) => { least[i] = h > 700 ? Math.min(least[i], x) : least[i] })
     }
     say(`the row of holes, ${when}, ${w} by ${h}, ${langs.length} languages: cut in ${cut.length ? cut.join(', ') : 'none'}; over the tools in ${tools.length ? tools.join(', ') : 'none'}; the bench takes ${Math.round(Math.min(...share) * 100)} to ${Math.round(Math.max(...share) * 100)} of 100`); if (cut.length || tools.length) { bad++ }
   }
+  say(`on the taller phones a hole is at least ${least[0].toFixed(0)} by ${least[1].toFixed(0)}, a tool ${least[2].toFixed(0)} high; less than 6 between tools and holes: ${near.join(', ') || 'nowhere'}`); if (Math.min(...least) < 43.5) { bad++ }
   await p.evaluate(() => speak('en')); await p.setViewport(SMALL); await wait(200); await p.evaluate(() => game().stage.pause(false))
 }
 /** The leaf small, as it was drawn before and as it is now: two pictures three times enlarged, and how much its points flicker while it turns a little; the measure is the same leaf drawn eight times finer. */
