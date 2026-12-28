@@ -22,13 +22,13 @@ import { startGuide } from '../tour/guide'
 const DESK: [Key, Key | null, string[]][] = [
   ['keys.look', 'help.drag', []], ['keys.walk', null, ['W', 'A', 'S', 'D', '↑', '↓']], ['help.turn', null, ['←', '→']], ['help.run', null, ['Shift']], ['keys.jump', null, ['Space']], ['bell.strike', null, ['B']],
   ['help.mouseLook', null, ['V']], ['help.walkTo', 'help.clickFloor', []], ['help.details', 'help.clickWork', []], ['help.lean', 'help.wheel', []], ['help.nearby', null, ['E', 'Enter']], ['walk.keys', null, ['Space', '[', ']']], ['help.workKeys', null, ['←', '→', '+', '−', 'N']], ['closer.key', null, ['C']], ['help.lamp', null, ['F']],
-  ['keys.hour', null, ['1', '2', '3']], ['help.map', null, ['M']], ['map.full', null, ['Shift', 'M']], ['help.worksTodo', null, ['L', 'T']], ['help.passBook', null, ['K', 'G']], ['help.photo', null, ['P']], ['frame.key', null, ['[', ']']], ['live.trace.key', null, ['R']], ['help.tab', null, ['Tab']], ['sheet.close', null, ['Esc']],
+  ['keys.hour', null, ['1', '2', '3']], ['torch.carry', null, ['F']], ['help.map', null, ['M']], ['map.full', null, ['Shift', 'M']], ['help.worksTodo', null, ['L', 'T']], ['help.passBook', null, ['K', 'G']], ['help.photo', null, ['P']], ['frame.key', null, ['[', ']']], ['live.trace.key', null, ['R']], ['help.tab', null, ['Tab']], ['sheet.close', null, ['Esc']],
 ]
 const STAFF: (typeof DESK)[number] = ['staff.title', null, ['Shift', 'S']], EXPOS: (typeof DESK)[number] = ['expo.title', 'panel.title', []]
 const TOUCH: [Key, Key][] = [['keys.look', 'help.dragFinger'], ['keys.walk', 'help.joystick'], ['help.walkTo', 'help.tapFloor'], ['keys.jump', 'help.jumpButton'], ['help.details', 'help.tapWork'], ['help.lean', 'help.pinch'], ['help.travel', 'help.tapRoom'], ['walk.title', 'help.routeButton'], ['bar.film', 'help.filmButton']]
 /** What is not offered has no key and no button. */
 const WITH: Partial<Record<Key, () => boolean>> = {
-  'keys.jump': () => setting('walking', 'jump'), 'help.walkTo': () => setting('walking', 'click'), 'walk.keys': () => offered('guide'), 'walk.title': () => offered('guide'), 'keys.hour': () => HOURS_OPEN,
+  'keys.jump': () => setting('walking', 'jump'), 'help.walkTo': () => setting('walking', 'click'), 'walk.keys': () => offered('guide'), 'walk.title': () => offered('guide'), 'keys.hour': () => HOURS_OPEN, 'torch.carry': () => HOURS_OPEN,
   'help.photo': () => offered('photo'), 'frame.key': () => offered('photo'), 'live.trace.key': () => offered('photo'), 'bar.film': () => offered('film'), 'expo.title': () => setting('map', 'side'),
 }
 /** Two of a row's keys stand for two things; the row goes when both do. */
