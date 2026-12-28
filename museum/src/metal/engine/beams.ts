@@ -177,9 +177,6 @@ export async function gridSliced(rest: () => Promise<unknown>, over: () => boole
 export const ownGleam = (tier: string, asked: string | null = null): V3 | null => asked === 'one' ? null : asked === 'own' || tier === 'high' ? [DRAWN, 2, 2] : null
 /** The hall about the gong has lamps above and below its wall. Their mean direction points at the visitor, where no lamp is. */
 export const opposed = (room: string) => room === 'gong' || room === 'round'
-/** Skins whose roughness is drawn together where all lamps share one highlight: round the first number, to the second's part of its spread. That highlight is wide on rough metal and narrow on smooth, so on a skin with both side by side the smooth spots miss it and stand there as dark patches. Where every lamp has its own (High) nothing changes. */
-const EVENED: Record<string, readonly [number, number]> = { 'fire/castgold': [0.38, 0.25] }
-export const evenOf = (room: string, skin: string) => EVENED[`${room}/${skin.split('@')[0]}`]
 /** Skins of which each piece shows two lamps singly on the middle step, though the rest of its room shares one highlight; the shared one keeps all others. Written out for every side a piece can have: before or behind the axis of the shaft, turned away from it or towards it, left or right. So a lamp belongs to the piece and not to the visitor, and nothing changes while one walks. The leaves and the worn silver beside the gates were flat and brown without. */
 export const PAIRS: Readonly<Record<string, { skins: readonly string[]; at: readonly (readonly [V3, V3])[] }>> = { 'shaft-mouth': { skins: ['shaft-reveal'], at: [
   [[-8.409, -6.55, -19.07], [10.92, -3, -18.914]], [[-8.409, -6.55, -19.07], [10.92, -3, -18.914]], [[-2.437, 0.97, 13.329], [-14.039, -3, 16.73]], [[2.437, 0.97, 13.329], [10.92, -3, 18.914]],
