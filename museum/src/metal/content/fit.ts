@@ -1,10 +1,11 @@
-import { flood, type Disc } from '../world/layout'
+import type { Disc } from '../world/layout'
 import { outline, roomLeft } from '../world/outline'
-import { groundY, LAYOUT, MUSEUM, PLANNED, SLOTS, SLOT_BY_ID, ZONES, type Slot } from '../world/plan'
+import { groundY, LAYOUT, PLANNED, SLOTS, SLOT_BY_ID, type Slot } from '../world/plan'
 import { rounds, standOf, WIDEST, type Foot } from '../world/stand'
 import { placesOf } from '../world/twins'
 import { faultsIn, MOST, roomOver, type Held, type Size3 } from '../world/cases'
 import { besideAt } from '../world/beside'
+import { asBuilt, atHome } from './built'
 import casesJson from './cases.json'
 import dimsJson from './dims.json'
 import type { Dims, Problem, StonePiece } from './types'
@@ -64,39 +65,31 @@ function inCase(p: Placed, others: readonly Placed[]): string[] {
   return [...new Set(faultsIn(c, all, besideAt(p.slot)).filter((f) => f.id === p.id).map((f) => f.text))]
 }
 
-export function checkFit(p: Placed, others: readonly Placed[]): Problem[] {
+/** Between two works that both stand as the building was made nothing is looked for. */
+export function checkFit(p: Placed, against: readonly Placed[]): Problem[] {
   const out: Problem[] = [], add = (level: Problem['level'], field: string, message: string) => out.push({ level, on: p.id, field, message }), s = SLOT_BY_ID[p.slot]
   if (!s) { if (!PLANNED.has(p.slot)) add('block', 'slot', p.slot ? `“${p.slot}” is not a place in this building.` : 'Choose where it stands.'); return out }
-  if (!caseOf(p.slot) && !(open(p.slot) && others.filter((o) => o.id !== p.id && o.slot === p.slot).length < 2)) for (const o of others) if (o.id !== p.id && o.slot === p.slot) add('block', 'slot', `“${o.title}” already stands here.`)
-  for (const text of inCase(p, others)) add('block', 'slot', `In the case: ${text}.`)
+  const made = asBuilt(p), home = atHome(p), others = made ? against.filter((o) => !asBuilt(o)) : against
+  if (!caseOf(p.slot) && !(open(p.slot) && against.filter((o) => o.id !== p.id && o.slot === p.slot).length < 2)) for (const o of others) if (o.id !== p.id && o.slot === p.slot && !(home && atHome(o))) add('block', 'slot', `“${o.title}” already stands here.`)
+  if (!made || others.some((o) => o.slot === p.slot)) for (const text of inCase(p, against)) add('block', 'slot', `In the case: ${text}.`)
   const top = ceilingAt(s) - s.y - p.height
-  if (top < 0.05) add('block', 'height', `Too tall here: the ceiling leaves ${m(Math.max(0, ceilingAt(s) - s.y - 0.05))}.`)
+  if (top < 0.05 && !made) add('block', 'height', `Too tall here: the ceiling leaves ${m(Math.max(0, ceilingAt(s) - s.y - 0.05))}.`)
   else if (top < 0.35) add('warn', 'height', `Only ${m(top)} left above it.`)
   const f = footprint(p, s)
   if (!f) { add('block', 'model', 'The size of this model is unknown. Upload it again.'); return out }
   const wall = wallRoom(s, f)
-  if (wall < -0.12) add('block', 'height', `It goes ${m(-wall)} into the wall. Make it smaller, turn it, or choose another place.`)
+  // what stood so close when the building was made may stay as close, but come no closer
+  const was = home && footprint(home, s)
+  if (wall < -0.12 && !made && !(was && wall > wallRoom(s, was) - 0.02)) add('block', 'height', `It goes ${m(-wall)} into the wall. Make it smaller, turn it, or choose another place.`)
   const foot = footOf(p), st = standUnder(p, s), over = foot ? Math.max(Math.abs(foot[0]) + foot[2] - st.along, Math.abs(foot[1]) + foot[3] - st.across) : f.r > s.r * 1.9 ? f.r - st.along : 0
   if (over > 0.02) add('warn', 'height', `Wider than its stand can be, so its edges hang ${m(over)} in the air.`)
   for (const o of others) {
     const t = SLOT_BY_ID[o.slot], g = t && o.id !== p.id && o.slot !== p.slot && t.zone === s.zone ? footprint(o, t) : null
-    if (g && boxGap(s, f, t.x, t.z, g.ex, g.ez) < 0.05) add('block', 'height', `It touches “${o.title}”.`)
+    if (!g) continue
+    const gap = boxGap(s, f, t.x, t.z, g.ex, g.ez), then = gap < 0.05 && was && atHome(o), old = then && footprint(then, t)
+    if (gap < 0.05 && !(old && gap > boxGap(s, was!, t.x, t.z, old.ex, old.ez) - 0.02)) add('block', 'height', `It touches “${o.title}”.`)
   }
   return out
 }
 
 export const freeSlots = (pieces: readonly Pick<StonePiece, 'slot'>[]) => { const used = new Set(pieces.map((p) => p.slot)); return [...SLOTS.filter((s) => !used.has(s.id)), ...SLOTS.filter((s) => used.has(s.id) && hasPlace(s.id, pieces))] }
-
-export function unreachable(pieces: readonly Placed[], also: Disc[] = []): { rooms: string[]; pieces: string[] } {
-  const near = walkFrom([...also, ...pieces.flatMap((p) => (SLOT_BY_ID[p.slot] ? obstacles(p, SLOT_BY_ID[p.slot]) : []))])
-  empty ??= walkFrom([])
-  const shut = (x: number, z: number, y: number) => empty!(x, z, 1, y) && !near(x, z, 1, y)
-  return {
-    rooms: ZONES.filter((z) => shut(z.arrive[0], z.arrive[1], z.floor)).map((z) => z.name),
-    pieces: pieces.filter((p) => { const s = SLOT_BY_ID[p.slot]; return s && !obstacles(p, s).some((o) => near(o.x, o.z, o.r + 3, groundY(s.x, s.z, s.y))) }).map((p) => p.id),
-  }
-}
-
-type Near = (x: number, z: number, r: number, y: number) => boolean
-let empty: Near | undefined
-const walkFrom = (obs: Disc[]): Near => { const { arrive: [x, z], floor } = ZONES[0]; return flood(MUSEUM, [{ x, y: groundY(x, z, floor), z }], 0.5, obs).near }

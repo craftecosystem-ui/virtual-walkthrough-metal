@@ -4,7 +4,9 @@ import { isOwn } from '../world/cases'
 import { BY_PERMISSION, PIECES } from '../world/collection'
 import { NEAR } from '../world/layout'
 import { groundY, PLANNED } from '../world/plan'
-import { checkFit, unreachable } from './fit'
+import { sameMetal } from './built'
+import { checkFit } from './fit'
+import { shutOff } from './ways'
 import { LICENSES, type Dims, type FilmStop, type Hour, type OpeningHour, type Problem, type StonePiece } from './types'
 
 export class FieldError extends Error {
@@ -110,7 +112,7 @@ export function checkRecord(p: StonePiece): Problem[] {
     if (!p.source) out.push(block(p.id, 'source', 'A work shown by permission needs a link to the page of its owner.'))
   } else if (BY_PERMISSION.includes(p.id)) out.push(block(p.id, 'license', 'The owner allowed only this museum to show it. It has no other licence.'))
   if (p.license === 'CC0' && !p.source) out.push(warn(p.id, 'source', 'Add a link to the original, so others can find it.'))
-  if (NOT_METAL.test(p.material)) out.push(block(p.id, 'material', `“${p.material}” is not metal, so it cannot be shown here.`))
+  if (NOT_METAL.test(p.material) && !sameMetal(p)) out.push(block(p.id, 'material', `“${p.material}” is not metal, so it cannot be shown here.`))
   if (heldModels.has(p.model)) { const why = holdReason(p); if (why) out.push(block(p.id, why.field, why.message)) }
   if (p.license === 'Workshop' && (p.place || p.date || p.material) && !p.confirmed) out.push(warn(p.id, 'confirmed', 'The label states facts nobody has confirmed yet.'))
   if (!p.text) out.push(warn(p.id, 'text', 'It has no story.'))
@@ -126,7 +128,7 @@ export function checkContent(c: { pieces: readonly StonePiece[]; film: readonly 
   if (!shown.length) out.push(block('collection', 'pieces', 'Nothing would be on show.'))
   try { normalizeFilm(c.film) } catch (e) { out.push(block('film', e instanceof FieldError ? e.field : '', (e as Error).message)) }
   if (opts.routes !== false) {
-    const u = unreachable(shown)
+    const u = shutOff(shown)
     for (const r of u.rooms) out.push(block('route', 'slot', `Visitors could no longer walk to ${r}.`))
     for (const id of u.pieces) out.push(block(id, 'slot', 'Visitors could not get close to it.'))
   }
