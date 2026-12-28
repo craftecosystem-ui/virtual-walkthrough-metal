@@ -12,7 +12,7 @@ import { againTrail, BEASTS, present, startTrail, stopTrail, told, useTrail, typ
 const clue = (id: Beast) => `trail.${id}` as Key
 export function TrailSheet() {
   const { on, found } = useTrail(), pieces = useStone((s) => s.pieces), { t, room, work, reads } = useT(), all = present(pieces), n = all.filter((id) => found.includes(id)).length, [told, setTold] = useState<readonly Beast[]>([])
-  if (!on) return <Drawer title={t('trail.title')}><p>{t('trail.lead', { n: all.length })}</p><p className="st-row"><button type="button" className="st-btn st-btn--lit" onClick={startTrail}>{t(n ? 'trail.resume' : 'trail.start')}</button></p></Drawer>
+  if (!on) return <Drawer title={t('trail.title')}><p>{t('trail.lead', { n: all.length })}</p><p className="st-row st-pass__end"><button type="button" className="st-btn st-btn--lit" onClick={startTrail}>{t(n ? 'trail.resume' : 'trail.start')}</button></p></Drawer>
   return (
     <Drawer title={t('trail.title')}>
       <p>{t(n === all.length ? 'trail.full' : 'trail.how')}</p><p className="st-pass__n" role="status">{t('trail.count', { n, all: all.length })}</p>
