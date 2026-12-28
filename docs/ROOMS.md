@@ -41,8 +41,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | lamp | `lamp-a85d468-backs.zip` | `53a30355ac0e` | 2026-12-28 00:10 | 49 |  |
 | last-steps | `last-steps-39b0b10-walls.zip` | `c5392ff788d4` | 2026-12-27 16:10 |  |  |
 | lip | `lip-cdc7819-ledge.zip` | `0803c615a175` | 2026-12-27 20:33 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
-| market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
-| market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
+| market | `market-3661932-halls.zip` | `3a21135a5cd1` | 2026-12-28 04:00 | 87 |  |
 | market-up-east | `market-up-east-ec5a07d.zip` | `e34ce3736ed7` | 2026-12-27 17:17 |  |  |
 | market-up-west | `market-up-west-ec5a07d.zip` | `fc9da6f1684b` | 2026-12-27 17:17 |  |  |
 | mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:53 |  |  |
