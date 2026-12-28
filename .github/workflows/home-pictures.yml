@@ -1,6 +1,6 @@
 # The pictures of the home page from packed rooms, on machines without a graphics card. Slow, but as many as one likes run at once.
 #   git push origin <commit>:refs/heads/home-pictures/<name>     from the newest rooms that were laid together on site/take-over
-#   git push origin <commit>:refs/heads/home-mac/r<run>-<name>  on a Mac with its graphics chip, in two jobs one after the other: ask for the Macs first. `r<run>` in either name is the run of "rooms"
+#   git push origin <commit>:refs/heads/home-mac/r<run>-<name>  on a Mac with its graphics chip, in two jobs side by side: ask for the Macs first. `r<run>` in either name is the run of "rooms"
 # Or by hand, with the number of another run of "rooms". Somebody looks at each picture before it goes into museum/public/brand/landing (museum/docs/release.md).
 name: pictures of the home page
 
@@ -56,10 +56,10 @@ jobs:
     needs: list
     name: ${{ matrix.names }}
     runs-on: ${{ startsWith(github.ref_name, 'home-mac/') && 'macos-15' || 'ubuntu-latest' }}
-    timeout-minutes: ${{ startsWith(github.ref_name, 'home-mac/') && 40 || 120 }}
+    timeout-minutes: ${{ startsWith(github.ref_name, 'home-mac/') && 60 || 120 }}
     strategy:
       fail-fast: false
-      max-parallel: ${{ startsWith(github.ref_name, 'home-mac/') && 1 || 2 }}
+      max-parallel: 2
       matrix:
         names: ${{ fromJSON(needs.list.outputs.pairs) }}
     steps:
