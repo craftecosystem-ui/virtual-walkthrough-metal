@@ -19,7 +19,7 @@ test('the list that is committed is sound, and holds none of the two archives th
   const v = list(); assert.deepEqual(faults(v), []); assert.match(faults({ ...v, rooms: { brass: { ...v.rooms.brass, expose: undefined as never } } }).join(), /exposure is not told/); assert.equal(v.rooms.brass.expose, 0); assert.deepEqual(Object.keys(v.refused), ['body-2.zip', 'thread-2.zip', 'house-1817e17.zip']); assert.ok(archives(v).length > 70); assert.deepEqual(archives(v).filter((a) => /^crossings-/.test(a.zip)).map((a) => a.zip), ['crossings-2.zip', 'crossings-2-hours.zip']) // a bake may bring its skins with it
 })
 test('the light of the other hours is an archive of its own, bound to the form of the bake it was made from', () => {
-  const v = l(); Object.assign(v.rooms.brass, { form: 'lit', hours: D }); assert.deepEqual(faults(v), []); assert.ok(archives(v).some((a) => a.zip === 'brass-fc594d2-lit-hours.zip' && a.from === 'metal-baked')); assert.ok(!archives(l()).some((a) => /hours/.test(a.zip)))
+  const v = l(); Object.assign(v.rooms.brass, { form: 'lit', hours: D }); assert.match(faults(v).join(), /brass: .* stands in no pair/); Object.assign(v, { pairs: { [D]: 'b'.repeat(64) } }); assert.match(faults(v).join(), /was made for the archive bbbbbbbb, and entered is aaaaaaaa/); Object.assign(v, { pairs: { [D]: D } }); assert.deepEqual(faults(v), []); assert.ok(archives(v).some((a) => a.zip === 'brass-fc594d2-lit-hours.zip' && a.from === 'metal-baked')); assert.ok(!archives(l()).some((a) => /hours/.test(a.zip)))
   assert.equal(misplaced('brass', 'brass-fc594d2-lit-hours.zip', ['rooms/brass/hours/night/light.npy']), null); assert.match(misplaced('brass', 'brass-fc594d2-lit-hours.zip', ['light.npy'])!, /outside every folder/)
 })
 test('an archive that was withdrawn is refused by its name', () => {
@@ -75,7 +75,7 @@ test('only a room whose bake no earlier run has packed counts as new', () => {
 test('corrected places stand in place of those of the bake, but never name another stand; those that are kept belong to a bake of the list', () => {
   assert.deepEqual(toned({ skins: { a: { metal: 1, glowColour: [1, 1, 1] }, b: { metal: 0 } } }, { a: { glowColour: [0.5, 0, 0] } }).skins, { a: { metal: 1, glowColour: [0.5, 0, 0] }, b: { metal: 0 } }); assert.throws(() => toned({ skins: {} }, { a: {} }), /has not: a/)
   assert.deepEqual(replaced({ id: 'voice', stands: { a: { top: 1 } } }, { a: { top: 2 } }), { id: 'voice', stands: { a: { top: 2 } } }); assert.throws(() => replaced({ stands: { a: {} } }, { b: {} }), /other stands/)
-  const v = list().rooms, dir = new URL('../../scripts/rooms/stands/', import.meta.url); for (const f of fs.readdirSync(dir)) { const [room, bake] = f.replace('.json', '').split('-'); assert.equal(v[room].bake, bake, `${f} belongs to no bake of the list`) }
+  const v = list().rooms, dir = new URL('../../scripts/rooms/stands/', import.meta.url); for (const f of fs.readdirSync(dir)) { const name = f.replace('.json', ''), cut = name.lastIndexOf('-'); assert.equal(v[name.slice(0, cut)]?.bake, name.slice(cut + 1), `${f} belongs to no bake of the list`) }
 })
 test('the same picture of two rooms gets one address; another one that only shares the beginning of its sum keeps its own', () => {
   const skins = { a: { colour: '/skins/a-colour.11111111.ktx2', files: { colour: { w: 4, steps: [[0, '/skins/a-colour-step0.22222222.skin']] } } }, b: { colour: '/skins/b-colour.11111111.ktx2', files: { colour: { w: 4, steps: [[0, '/skins/b-colour-step0.22222222.skin']] } } } }
