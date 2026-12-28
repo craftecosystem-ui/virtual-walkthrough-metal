@@ -802,11 +802,11 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   struck: {
     line: 'Music that is struck',
-    about: 'The east half of the fourth ring, the highest of the rings inside. Bells and gongs stand along a waving wall.',
+    about: 'The east half of the fourth ring, the highest of the rings inside. Bells and gongs stand along a waving wall. Click one of the two gongs, and it sounds.',
   },
   blown: {
     line: 'Music that is blown',
-    about: 'The west half of the fourth ring. Horns and other instruments that are blown stand along a waving wall, under a vault that opens like a horn.',
+    about: 'The west half of the fourth ring. Horns and other instruments that are blown stand along a waving wall, under a vault that opens like a horn. Click one of the two great horns, and it sounds.',
   },
   necklace: {
     line: 'What is worn',
