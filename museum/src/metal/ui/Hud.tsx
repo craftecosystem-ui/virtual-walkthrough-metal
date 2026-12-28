@@ -30,9 +30,9 @@ function RoomName() {
 }
 
 function useFullscreen() {
-  const [can] = useState(() => !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false), [on, setOn] = useState(() => !!document.fullscreenElement)
+  const [can, setCan] = useState(() => !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false), [on, setOn] = useState(() => !!document.fullscreenElement)
   useEffect(() => { const f = () => setOn(!!document.fullscreenElement); document.addEventListener('fullscreenchange', f); return () => document.removeEventListener('fullscreenchange', f) }, [])
-  return { can, on, turn: () => { if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); else void document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}) } }
+  return { can, on, turn: () => { if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); else void document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => setCan(false)) /* a browser that refuses it gets no button that does nothing */ } }
 }
 function useFold() {
   const [open, setOpen] = useState(false), ref = useRef<HTMLDivElement>(null)

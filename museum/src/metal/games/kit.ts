@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { SITE } from '../../site'
 import { get } from '../engine/state'
 import { getPrefs } from '../ui/prefs'
+import { fewer, sharpest } from './sharp'
 
 /** With motion reduced nothing flies, drifts or swings: things arrive. */
 export const still = () => get().still || getPrefs().still
@@ -37,7 +38,7 @@ export class Stage {
   constructor(private host: HTMLElement, o: { shadows?: boolean; dpr?: number; label: string }) {
     const c = this.canvas; c.tabIndex = 0; c.className = 'gm-canvas'; c.setAttribute('role', 'application'); c.setAttribute('aria-label', o.label); host.append(c)
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas: c, antialias: false, powerPreference: 'high-performance' }))
-    this.top = Math.min(devicePixelRatio || 1, this.low ? 1.25 : (o.dpr ?? 1.75)); r.setPixelRatio(this.top); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1
+    this.top = sharpest(devicePixelRatio, this.low, o.dpr); r.setPixelRatio(this.top); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1
     if (o.shadows) { r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap }
     c.addEventListener('webglcontextlost', this.gone); c.addEventListener('contextmenu', this.menu); c.addEventListener('touchmove', this.menu, { passive: false }) /* a drag here is the game's alone: read as a flick, it makes the browser swallow the tap that follows at once */; document.addEventListener('visibilitychange', this.invalidate)
     this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(host); this.fit()
@@ -62,8 +63,8 @@ export class Stage {
     const dt = this.last ? Math.min(0.05, (t - this.last) / 1000) : 1 / 60; this.last = t; this.want = false
     if (this.tick(dt)) this.want = true
     this.paint(); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (f) this.flying.push(f); gl.flush()
-    // a card that cannot keep up gets fewer pixels, in small steps
-    if (++this.seen >= 40) { if (this.slow > 30 && this.scale > 0.6) { this.scale *= 0.86; this.renderer.setPixelRatio(this.top * this.scale); this.renderer.setSize(this.w, this.h, false); this.resized() } this.seen = this.slow = 0 }
+    // a card that cannot keep up gets fewer pixels, in small steps, down to one for each of the page
+    if (++this.seen >= 40) { const now = this.top * this.scale, less = fewer(now, this.top); if (this.slow > 30 && less < now) { this.scale = less / this.top; this.renderer.setPixelRatio(less); this.renderer.setSize(this.w, this.h, false); this.resized() } this.seen = this.slow = 0 }
     if (this.want) this.raf = requestAnimationFrame(this.run); else this.last = 0
   }
   /** Before the game begins: the card builds the programs of all things of all steps side by side, then everything is drawn once, unseen, so that no step begins with a halt. `--ready` tells how far it is. */

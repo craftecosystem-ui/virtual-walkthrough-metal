@@ -42,7 +42,7 @@ function along(mid: number[], y: number) {
 }
 
 function Card({ now }: { now: Now }) {
-  const { t } = useT(), prefs = usePrefs(), fade = fades(prefs), disc = useRef<HTMLSpanElement>(null), list = useRef<HTMLDivElement>(null), [asked, ask] = useState<FloorId | null>(null), [hits, setHits] = useState(0), [open, unfold] = useState(false)
+  const { t } = useT(), prefs = usePrefs(), fade = fades(prefs), disc = useRef<HTMLSpanElement>(null), list = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), [asked, ask] = useState<FloorId | null>(null), [hits, setHits] = useState(0), [open, unfold] = useState(false)
   const { place, floor, at, to, last, state, blocked, waits } = now, aboard = place === 'aboard', still = state === 'open' && at === to, /** It stands on a floor and has no order. */ free = at === last && state !== 'moving', next = STOPS[STOPS.indexOf(at!) - 1] ?? STOPS.find((id) => id !== at) ?? null
   const goal = aboard ? (asked && asked !== last ? asked : free ? next : last) : floor, can = goal !== null && goal !== last
   const go = useCallback(() => { if (can && goal && strike(goal, fades(getPrefs()))) { setHits((n) => n + 1); ask(null); unfold(false) } }, [can, goal])
@@ -53,6 +53,8 @@ function Card({ now }: { now: Now }) {
     const tick = () => { raf = requestAnimationFrame(tick); if (THE_GONG.y !== y) { y = THE_GONG.y; d.style.transform = `translateY(${along(mid, y).toFixed(2)}px)` } }
     tick(); return () => { cancelAnimationFrame(raf); sized.disconnect() }
   }, [])
+  /* in a low window the floors scroll: the one that is meant stands in the middle, also when the card has just opened */
+  useEffect(() => { const b = box.current; if (!b) return; const to = () => { const on = list.current?.querySelector<HTMLElement>(`[data-stop="${goal ?? at}"]`); if (on && b.scrollHeight > b.clientHeight) b.scrollTop += on.getBoundingClientRect().top + on.offsetHeight / 2 - b.getBoundingClientRect().top - b.clientHeight / 2 }; to(); const sized = new ResizeObserver(to); sized.observe(b); return () => sized.disconnect() }, [goal, at])
   useEffect(() => { const v = current()?.visitor; if (!v) return; v.onGong = go; return () => { v.onGong = () => {} } }, [go])
   useEffect(() => {
     const f = (e: globalThis.KeyboardEvent) => {
@@ -68,7 +70,7 @@ function Card({ now }: { now: Now }) {
   return (
     <section className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} data-told={asked || undefined} data-open={open || undefined} aria-label={t('gong.title')}>
       <header><h2>{t('gong.title')}</h2><p role="status">{says}</p>{aboard && <button type="button" className="gc-open" aria-expanded={open} aria-controls="gc-stops" aria-label={`${t('gong.where')} ${name(goal)}`} onClick={() => unfold(!open)}>{open ? t('gong.where') : name(goal)}</button>}</header>
-      <div ref={list} id="gc-stops" className="gc-stops" role="radiogroup" aria-label={t('gong.stops')} onKeyDown={step}>
+      <div className="gc-list" ref={box}><div ref={list} id="gc-stops" className="gc-stops" role="radiogroup" aria-label={t('gong.stops')} onKeyDown={step}>
         <span className="gc-post" aria-hidden="true" />
         <div className="gc-run gc-run--crown"><p className="gc-stop"><i aria-hidden="true" /><span>{name('crown')}</span></p><small>{t('gong.crown')}</small></div>
         {RUNS.map((run) => (
@@ -80,7 +82,7 @@ function Card({ now }: { now: Now }) {
           </div>
         ))}
         <span ref={disc} className="gc-disc" aria-hidden="true" />
-      </div>
+      </div></div>
       {(aboard || at !== floor || !still) && <button type="button" className="gc-strike" aria-keyshortcuts="E Enter" disabled={!can} onClick={go}><span key={hits} className="gc-wave" data-hit={hits > 0 || undefined} aria-hidden="true" /><b>{t(aboard || !can ? 'gong.strike' : 'gong.call')}</b>{can && <kbd className="ui-kbd" aria-hidden="true">E</kbd>}</button>}
       <label className="gc-fade"><input type="checkbox" role="switch" checked={fade} onChange={(e) => setPrefs({ fade: e.target.checked })} /><span aria-hidden="true" /><span>{t('gong.fade')}</span></label>
     </section>
