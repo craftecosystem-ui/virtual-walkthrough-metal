@@ -52,7 +52,7 @@ test('a narrow lamp that aims at the middle of a tall work gives its foot and it
 })
 test('the shader finds the names of every cell where the table holds them', () => {
   const box = new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(9, 4, 6)), [X, Y, Z] = cellsIn(box).cells, a = apartOf([lamp(2, 3, 2), lamp(7, 3, 4)], box)!, { width, height, depth } = a.who.image as unknown as { width: number; height: number; depth: number }
-  const s = ROOM_FS.match(/textureSize\(uWho,0\)\/ivec3\((\d+),1,1\)\);ivec3 own3=ivec3\(cell\)\*ivec3\((\d+),1,1\);uvec4 who\[(\d+)\]/); assert.ok(s); const [part, step, reads] = s.slice(1).map(Number)
+  const s = ROOM_FS.match(/textureSize\(uWho,0\)\/ivec3\((\d+),1,1\)\);ivec3 own3=ivec3\(cell\)\*ivec3\((\d+),1,1\);/); assert.ok(s); const [part, step] = s.slice(1).map(Number), at = [...ROOM_FS.matchAll(/texelFetch\(uWho,own3(?:\+ivec3\((\d+),0,0\))?,0\)/g)].map((m) => +(m[1] ?? 0)), reads = at.length; assert.deepEqual(at, Array.from({ length: reads }, (_, i) => i))
   assert.deepEqual([height, depth], [Y, Z]); assert.equal(reads, width / X)
   for (let c = 0; c < X; c++) assert.equal(Math.floor(((c + 0.5) / X) * (width / part)) * step, c * (width / X), `cell ${c}`)
 })

@@ -7,7 +7,6 @@ One line for each room that is packed. It is brought up to date with every room 
 The rooms as `museum/scripts/deploy/sources.json` names them. This table is written by `node scripts/deploy/table.mjs write` in `museum/`, and a test compares the two.
 "Works entered" have a place and a label; a visitor sees a work only when its files are proven as well (`museum/scripts/deploy/proven.json`).
 A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed until its pictures are accepted. None waits now.
-The shaft of the Lamp, and the flights of the Sky and the House are still being made.
 
 <!-- table of the packing: scripts/deploy/table.mjs -->
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
@@ -29,7 +28,9 @@ The shaft of the Lamp, and the flights of the Sky and the House are still being 
 | fire-up-west | `fire-up-west-ec5a07d.zip` | `508a36b741f3` | 2026-12-27 17:17 |  |  |
 | gold | `gold-2f74940-porch2.zip` | `973055123758` | 2026-12-27 20:53 | 11 |  |
 | gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
-| house | `house-6e36c45-north2.zip` | `f8b41449ef65` | 2026-12-27 12:36 | 48 |  |
+| house | `house-6e36c45-halls.zip` | `06b2b4ce4145` | 2026-12-28 00:36 | 48 |  |
+| house-up-east | `house-up-east-7861554.zip` | `d1a4a0e85564` | 2026-12-27 23:25 |  |  |
+| house-up-west | `house-up-west-7861554.zip` | `b3b026aeb46d` | 2026-12-27 23:25 |  |  |
 | iron | `iron-2007665-blade.zip` | `f253bf53b19d` | 2026-12-27 18:02 | 14 |  |
 | lamp | `lamp-a85d468-backs.zip` | `53a30355ac0e` | 2026-12-28 00:09 | 49 |  |
 | last-steps | `last-steps-39b0b10-walls.zip` | `c5392ff788d4` | 2026-12-27 16:10 |  |  |
@@ -53,6 +54,8 @@ The shaft of the Lamp, and the flights of the Sky and the House are still being 
 | shaft-voice | `shaft-voice-458734c-3.zip` | `9a1a23bccd78` | 2026-12-27 20:56 |  |  |
 | silver | `silver-d561fb5-group.zip` | `eb1a08595e97` | 2026-12-27 13:26 | 23 |  |
 | sky | `sky-d30fb7a-check-open.zip` | `9df72ff4ef68` | 2026-12-27 21:13 | 31 |  |
+| sky-up-east | `sky-up-east-7861554.zip` | `0eff6889ae69` | 2026-12-27 23:25 |  |  |
+| sky-up-west | `sky-up-west-7861554.zip` | `90875977f8b9` | 2026-12-27 23:25 |  |  |
 | thread | `thread-7bdfe11-calm-check-open.zip` | `746af95df368` | 2026-12-27 18:02 | 15 |  |
 | voice | `voice-8fb80bb-backs.zip` | `8b52916e0ee6` | 2026-12-27 21:52 | 48 |  |
 | voice-up-east | `voice-up-east-b41f90d.zip` | `c04edc59350a` | 2026-12-27 18:42 |  |  |

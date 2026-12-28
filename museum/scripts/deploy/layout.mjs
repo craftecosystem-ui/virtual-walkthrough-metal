@@ -9,9 +9,9 @@ export function namesIn(tail, at) {
   for (let i = 0; i < n; i++) { if (v.getUint32(k, true) !== 0x02014b50) throw new Error('has a broken list of names'); const long = v.getUint16(k + 28, true); out.push(new TextDecoder().decode(tail.subarray(k + 46, k + 46 + long))); k += 46 + long + v.getUint16(k + 30, true) + v.getUint16(k + 32, true) }
   return out
 }
-/** What is wrong with where the files lie. The archive of a room holds a folder with the name of the room and in it room.json; skins and panoramas may add to it, and none has files outside every folder. */
+/** What is wrong with where the files lie. The archive of a room holds a folder with the name of the room and in it room.json; skins, panoramas and the other hours may add to it, and none has files outside every folder. */
 export function misplaced(id, zip, names) {
-  const files = names.filter((n) => !n.endsWith('/')), whole = !/-(skins|panoramas)\.zip$/.test(zip), top = files.filter((n) => !n.includes('/'))
+  const files = names.filter((n) => !n.endsWith('/')), whole = !/-(skins|panoramas|hours)\.zip$/.test(zip), top = files.filter((n) => !n.includes('/'))
   if (whole && !files.includes(`${id}/room.json`) && !files.includes(`rooms/${id}/room.json`)) { const is = files.find((n) => /(^|\/)room\.json$/.test(n)); return `${zip}: room.json has to lie at ${id}/room.json, ${is ? `it lies at ${is}` : 'and there is none'}` }
   return top.length ? `${zip}: these files lie outside every folder and would be lost: ${top.slice(0, 4).join(', ')}` : null
 }
