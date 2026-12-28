@@ -1,6 +1,6 @@
-/** The rooms a part of the look is for: "changed" in its name, those of the list; "same", all others; neither, all. A name in the list that ends in * stands for every room that begins so. */
+/** The rooms a part of the look is for: "changed" in its name, those of the list; "same" or "sample", all others; none of them, all. A name in the list that ends in * stands for every room that begins so. */
 export function sideOf(views, of = '', changed = '') {
-  const want = /\b(changed|same)\b/.exec(of)?.[1]; if (!want) return views
+  const want = /\b(changed|same|sample)\b/.exec(of)?.[1]; if (!want) return views
   const l = changed.split(',').map((c) => c.trim()).filter(Boolean); if (!l.length) throw new Error(`"${of}" needs the list of the changed rooms`)
   const in_ = (r, c) => (c.endsWith('*') ? r.startsWith(c.slice(0, -1)) : r === c), none = l.filter((c) => !views.some((r) => in_(r, c))); if (none.length) throw new Error(`no such room: ${none.join(', ')}`)
   return views.filter((r) => l.some((c) => in_(r, c)) === (want === 'changed'))
@@ -12,3 +12,7 @@ export function shareOf(views, of = '') {
   for (const r of [...rooms].sort((a, b) => count(b) - count(a) || (a < b ? -1 : 1))) { const s = l.reduce((a, b) => (b.n < a.n ? b : a)); s.n += count(r) + 1; s.rooms.add(r) }
   const mine = l[Number(m[1]) - 1]; if (!mine) throw new Error(`there is no share "${of}"`); return rooms.filter((r) => mine.rooms.has(r))
 }
+/** One room of each storey, of the bells, of the Lip, of The Hold and of the open air. */
+export const HALLS = ['fire', 'round', 'house', 'market', 'field', 'voice', 'body', 'sky', 'lamp', 'crown', 'copper', 'lip', 'hold-bridge', 'outside']
+/** What is drawn once more of rooms whose files were drawn before and are the same since: the first view of one room in each hall, and on every storey of the shaft its gate and the way in through it. */
+export const sampleOf = (views) => views.filter((v) => (v.room.startsWith('shaft-') ? v.name === 'gate' || v.name === 'jamb' : HALLS.includes(v.room) && views.find((q) => q.room === v.room) === v))
