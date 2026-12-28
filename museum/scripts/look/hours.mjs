@@ -26,7 +26,7 @@ if (what === 'draw') {
     await p.evaluate((calm) => { const m = window.__museum, e = m.engine; e.works.bare = () => false; /* the works have no files here, and a place without them stays dark */ if (!calm) return; m.store.setState({ still: true }); setInterval(() => { for (const s of e.house.suites) for (const q of s.places) for (const c of q.cells) if (c.ring) c.ring.swing.step = () => 12 }, 200) }, !!word)
     if (wet) await p.evaluate((storm) => window.__museum.store.setState({ rain: true, storm }), more !== 'rain')
     for (const v of PLACES.filter((q) => !only || only.split(',').includes(q.name))) {
-      await p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
+      await p.evaluate((q, fov) => { const e = window.__museum.engine; e.teleport(q.x, q.z, q.yaw, q.pitch, q.y); e.fov = fov; const g = e.gong, up = q.name.startsWith('crown'); if (up || g.up) { g.up = up; g.at = g.to = up ? g.stops.length : 0; g.y = up ? g.dock : 0; g.v = g.dy = g.gate = 0; g.state = 'open' } /* the gong closes the Crown's floor, as for whoever came up with it */ }, v, (2 * Math.atan(Math.tan((v.fov * Math.PI) / 360) / (W / H)) * 180) / Math.PI)
       { const at = await p.evaluate(() => { const v = window.__museum.engine.visitor.pos; return [v.x, v.y, v.z] }), off = Math.hypot(at[0] - v.x, at[2] - v.z); if (off > 1.5) { wrong++; say(`WRONG ${v.name}: set down ${off.toFixed(1)} m away, at ${at.map((q) => q.toFixed(1)).join(' ')}: is that room open?`) } }
       for (const hour of hours.split(',')) {
         await p.evaluate((h) => window.__museum.engine.setHour(h), hour); await wait(1500)
