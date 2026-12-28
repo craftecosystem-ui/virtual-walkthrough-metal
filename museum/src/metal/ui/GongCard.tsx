@@ -74,7 +74,7 @@ function Card({ now }: { now: Now }) {
           <div key={run.ids[0]} className="gc-run" data-shut={!run.open || undefined}>
             {run.ids.map((id) => { const here = (aboard ? at === id && still : floor === id), chosen = goal === id && (!free || goal !== at); return (
               <button key={id} type="button" className="gc-stop" role="radio" aria-checked={chosen} aria-disabled={!run.open || !aboard || undefined} tabIndex={run.open && aboard && (chosen || (!goal && here)) ? 0 : -1} data-stop={id} data-here={here || undefined} data-goal={chosen || undefined}
-                aria-label={!run.open ? t('map.shutAt', { room: name(id) }) : here ? t('map.hereAt', { room: name(id) }) : name(id)} onClick={() => { if (run.open && aboard && (!free || id !== at)) ask(id) }}><i aria-hidden="true" /><span>{name(id)}</span></button>) })}
+                aria-label={!run.open ? t('map.shutAt', { room: name(id) }) : here ? t('map.hereAt', { room: name(id) }) : name(id)} onClick={() => { const q = look(); if (run.open && q.place === 'aboard' && (q.at !== q.last || q.state === 'moving' || id !== q.at)) ask(id) /* what the card shows may be a tenth of a second old: the gong itself is asked */ }}><i aria-hidden="true" /><span>{name(id)}</span></button>) })}
             {!run.open && <small aria-hidden="true">{t('map.shut')}</small>}
           </div>
         ))}
