@@ -46,7 +46,7 @@ import { notBuilt } from '../sutradhar/shown'
 import { outline } from '../world/outline'
 import { blocksOf, stepOf } from '../world/cases'
 import { smaller } from './sharp'
-import { UNSEEN, cornerOf, isSmall, leadOf, reserveOf, sizeAt, SMALL, SPARE } from './sizes'
+import { HIDDEN, UNSEEN, cornerOf, isSmall, leadOf, reserveOf, sizeAt, SMALL, SPARE } from './sizes'
 import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
 import { alongOf, nearestOf, Swing, type Ring } from './rings'
@@ -519,16 +519,16 @@ export class House {
     { const at = get().zone; for (const s of this.suites) for (const p of s.pictures) p.urgent = false; for (const s of this.suites) if (s.state === 'coming' && s.places.some((p) => p.zones.has(at))) for (const p of s.pictures) p.urgent = true }
     const c = this.e.camera, H = this.e.post.scene.height || 720, k = (2 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / H, eye = new THREE.Vector3(), here = get().zone
     for (const s of this.suites) {
-      if (!s.pictures.length) continue; const early = s.state === 'coming' && !!s.info.door, step = (d: number, m: number) => sizeAt(d * k, m, -0.2); const inside = s.places.some((p) => p.zones.has(here)); let least = 1e9
+      if (!s.pictures.length) continue; const early = s.state === 'coming' && !!s.info.door, step = (d: number, m: number) => sizeAt(d * k, m, -0.2); const inside = s.places.some((p) => p.zones.has(here)); let least = 1e9; /** What nobody sees yet comes after everything in sight. */ const seen = s.places.some((p) => p.root.visible || !!p.hid) ? 0 : HIDDEN
       for (const q of s.points) {
         let best = 1e9, open = false; for (const p of s.places) { open ||= p.root.visible || !!p.hid || s.state !== 'here'; eye.copy(c.position).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); for (let i = 0; i < q.at.length; i += 3) { const d = (q.at[i] - eye.x) ** 2 + (q.at[i + 1] - eye.y) ** 2 + (q.at[i + 2] - eye.z) ** 2; if (d < best) best = d } }
-        const d = Math.max(open ? 0.3 : UNSEEN, Math.sqrt(best) - s.grain * 0.56 - lead), px = d * k; least = Math.min(least, d); /** Without the reserve for the way ahead: with it everything within some steps would count as equally near. */ const bare = Math.max(open ? 0.3 : UNSEEN, Math.sqrt(best) - s.grain * 0.56), far = open ? Math.sqrt(best) : UNSEEN + Math.sqrt(best)
+        const d = Math.max(open ? 0.3 : UNSEEN, Math.sqrt(best) - s.grain * 0.56 - lead), px = d * k; least = Math.min(least, d); /** Without the reserve for the way ahead: with it everything within some steps would count as equally near. */ const bare = Math.max(open ? 0.3 : UNSEEN, Math.sqrt(best) - s.grain * 0.56), far = seen + Math.sqrt(best)
         for (const p of q.colour) { if (early && q.door < 1e8) { const g = step(q.door, Math.min(q.metres[0] / p.w, q.metres[1] / p.h)) + smaller(this.e.tier, p.files !== null); p.gate = p.gateRound === this.round ? Math.min(p.gate, g) : g; p.gateRound = this.round } const w = best > 1e8 ? 99 : p.known ? Math.min(p.files && s.broad?.has(p) ? Math.max(...p.steps) : 99, sizeAt(px, Math.max(q.metres[0] / p.w, q.metres[1] / p.h), spare) + smaller(this.e.tier, p.files !== null)) : 5, first = best > 1e8 || !p.known ? 0 : sizeAt(bare * k, Math.max(q.metres[0] / p.w, q.metres[1] / p.h)) + smaller(this.e.tier, p.files !== null); p.plain = p.round === this.round ? Math.min(p.plain, first) : first; p.near = p.round === this.round ? Math.min(p.near, far) : far; p.want = p.round === this.round ? Math.min(p.want, w) : w; p.round = this.round }
       }
-      if (s.light) { s.light.near = least * 0.5; s.light.want = least > 1e4 ? 99 : s.light.known ? Math.max(0, Math.floor(Math.log2((least * k) / (s.lightMetres / s.light.w)) + 0.4)) : 2 }
+      if (s.light) { s.light.near = seen + least * 0.5; s.light.want = least > 1e4 ? 99 : s.light.known ? Math.max(0, Math.floor(Math.log2((least * k) / (s.lightMetres / s.light.w)) + 0.4)) : 2 }
       const ask = (p: Picture, near: number, want: number) => { const more = p.round === this.round; p.near = more ? Math.min(p.near, near) : near; p.want = more ? Math.min(p.want, want) : want; p.round = this.round } // the rings have the sky and the panorama of the open air: who wants more gets it
-      if (s.sky) ask(s.sky, 1e6, s.state === 'coming' ? 2 : s.places.some((p) => p.root.visible || p.hid) ? (s.of ? 1 : 0) : 99)
-      for (const p of s.places[0].cubes) ask(p, least * 0.5, least > 1e4 ? 99 : inside || early ? 0 : 1)
+      if (s.sky) ask(s.sky, 9e5, s.state === 'coming' ? 2 : s.places.some((p) => p.root.visible || p.hid) ? (s.of ? 1 : 0) : 99)
+      for (const p of s.places[0].cubes) ask(p, seen + least * 0.5, least > 1e4 ? 99 : inside || early ? 0 : 1)
       if (early) { if (s.light) { s.light.part = this.partFor(s); s.light.gate = LIGHT_GATE; s.light.want = Math.min(s.light.want, LIGHT_GATE) } for (const p of s.places[0].cubes) p.gate = 0 }
     }
     this.round++

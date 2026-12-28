@@ -38,5 +38,6 @@ test('a phone, and a machine that says it has 4 GB or less, holds less; the rese
 test('the picture nearest to the eye goes first, whatever was asked for before it, and the reserve last', () => {
   const make = (near: number, top: number, want: number, plain: number) => { const p = new Picture({ w: 4096, h: 4096, steps: [[2, 'c'], [1, 'b'], [0, 'a']] }, 'skin', null as never); p.near = near; p.top = top; p.want = want; p.plain = plain; p.gate = 2; return p }
   const sand = make(1.3, 2, 0, 1), wall = make(6, 2, 0, 1), spare = make(0.8, 1, 0, 1), waits = make(9, 99, 2, 2); waits.urgent = true
-  assert.deepEqual([spare, wall, sand, waits].sort((a, b) => a.rank - b.rank), [waits, sand, wall, spare])
+  const next = make(1e6 + 1, 2, 0, 1), coming = make(1e6 + 2, 99, 2, 2)
+  assert.deepEqual([next, spare, wall, coming, sand, waits].sort((a, b) => a.rank - b.rank), [waits, sand, coming, wall, next, spare], 'and what is not in sight after what is, but for the first size of a room that is coming')
 })

@@ -6,6 +6,7 @@ import { came, fell } from './without'
 import { chipOf, cubesByBuffer, giveByBuffer } from './cubes'
 import { Helpers, stepsOf, type Files } from './helpers'
 import { upwards, wrapOf } from './sharp'
+import { HIDDEN } from './sizes'
 
 export type Kind = 'light' | 'cap' | 'skin'
 export type Source = string | Files
@@ -85,7 +86,7 @@ export class Picture {
   aim(k: number) { if (this.files) { const last = Math.max(...this.steps); if (k <= last) return this.steps.find((s) => s <= k) ?? 0; let l = Math.min(k, Math.floor(Math.log2(Math.min(this.w, this.h) / 64))); while (l > last && !this.fits(l)) l--; return Math.max(last, l) } let l = Math.max(0, Math.min(k, this.levels.length - 1)); while (l > 0 && !this.fits(l)) l--; return l }
   get short() { return this.top > 90 || this.top > this.aim(this.gate) }
   /** Its place in the queue, the smallest first: what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
-  get rank() { return (this.urgent && this.short ? 0 : this.behind ? 1e7 : 2e7) + Math.min(this.near, 9e6) }
+  get rank() { return (this.urgent && this.short ? 0 : this.behind ? 1e7 : 2e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
   get behind() { return !this.known || this.aim(Math.max(this.want, this.plain)) < this.top }
   /** The size to fetch now. The first is the smallest file at least, for a smaller one would only have to be fetched again. */
   get now() { if (this.top > 90) return Math.min(this.aim(this.gate), Math.max(this.files ? Math.max(...this.steps) : 0, this.aim(this.want))); return this.aim(this.behind ? Math.max(this.want, this.plain) : this.want) }
