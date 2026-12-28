@@ -60,6 +60,7 @@ export class Picture {
   /** Fine enough for the middle of the screen from where one stands. What is finer than this is a reserve: it comes after everything that somebody waits for. */
   plain = 0
   gate = 99
+  /** How far the eye is from the nearest place that shows it, metres. */
   near = 1e9
   users = 1
   busy = false
@@ -83,6 +84,8 @@ export class Picture {
   /** The size to ask for instead of `k`: of the files the next finer one, and beyond the smallest file any smaller size made from it, down to 64 points. */
   aim(k: number) { if (this.files) { const last = Math.max(...this.steps); if (k <= last) return this.steps.find((s) => s <= k) ?? 0; let l = Math.min(k, Math.floor(Math.log2(Math.min(this.w, this.h) / 64))); while (l > last && !this.fits(l)) l--; return Math.max(last, l) } let l = Math.max(0, Math.min(k, this.levels.length - 1)); while (l > 0 && !this.fits(l)) l--; return l }
   get short() { return this.top > 90 || this.top > this.aim(this.gate) }
+  /** Its place in the queue, the smallest first: what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
+  get rank() { return (this.urgent && this.short ? 0 : this.behind ? 1e7 : 2e7) + Math.min(this.near, 9e6) }
   get behind() { return !this.known || this.aim(Math.max(this.want, this.plain)) < this.top }
   /** The size to fetch now. The first is the smallest file at least, for a smaller one would only have to be fetched again. */
   get now() { if (this.top > 90) return Math.min(this.aim(this.gate), Math.max(this.files ? Math.max(...this.steps) : 0, this.aim(this.want))); return this.aim(this.behind ? Math.max(this.want, this.plain) : this.want) }
@@ -142,7 +145,7 @@ export class Pictures {
   private async whole_(url: string) { const b = new Uint8Array(await bytes(url, { signal: this.leave.signal })); this.sent += b.length; return b }
   private async made(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number } | null> {
     const f = p.files, k = lower ?? p.now; if (lower === undefined && k >= p.top) return null
-    return { t: await this.helpers!.texture(f!, k, lower !== undefined), k }
+    return { t: await this.helpers!.texture(f!, k, lower !== undefined, () => p.rank), k }
   }
   private async unpacked(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number; mask?: Mask } | null> {
     if (!p.known) { await this.reach(p, FIRST[p.kind]); const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels }
@@ -171,7 +174,7 @@ export class Pictures {
   stream(most = 6) {
     if (this.quick && this.helpers) most = Math.max(most, this.helpers.most + 2)
     if (this.busy >= most) return
-    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || Number(b.behind) - Number(a.behind) || a.near - b.near)
+    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
     for (const p of list) { if (this.busy >= (p.behind ? most : most / 2)) return; void this.bring(p) }
   }
   trim(most: number) {

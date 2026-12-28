@@ -42,6 +42,9 @@ test('while nothing is seen more helpers work, and each fetches the next picture
     h = new Helpers({ calm: 1, all: 3 }); assert.ok(await h.up); const made = Array.from({ length: 12 }, (_, i) => h!.make([`/${i}`])); made.forEach((p) => p.catch(() => {}))
     assert.deepEqual(all.map((w) => w.got), [[0, 3], [1, 4], [2, 5]], 'all three work, and each has one more'); h.hurry = false; for (const w of all) { w.end(); w.end() }
     assert.deepEqual(all.map((w) => w.got.length).sort(), [0, 0, 2], 'only one goes on beside the picture'); h.hurry = true; assert.deepEqual(all.map((w) => w.got.length).sort(), [2, 2, 2], 'then the others come back')
+    h.stop(); all.length = 0; h = new Helpers({ calm: 1, all: 1 }); assert.ok(await h.up); const at = [9, 8, 6, 1.3, 4], far = (i: number) => () => at[i]; at.forEach((_, i) => h!.make([`/${i}`], 512, false, far(i)).catch(() => {})); h.make(['/less'], 512, true).catch(() => {})
+    const order: number[] = [...all[0].got]; at[2] = 0.7; for (let i = 0; i < 6; i++) { all[0].end(); const n = all[0].got.at(-1); if (n !== undefined && !order.includes(n)) order.push(n) }
+    assert.deepEqual(order, [0, 1, 2, 3, 4, 5], 'what is nearest when a helper is free goes first, and making room comes last')
   } finally { h?.stop(); globalThis.Worker = was; Object.assign(globalThis, { location: place }) }
 })
 
