@@ -10,7 +10,7 @@ import * as P from '../world/plan'
 import { drumFirst, outOfDrum } from '../world/drum'
 import { onTheWay, TUBE, type Seen } from '../world/sight'
 import type { Crowd } from '../world/crowd'
-import { aboveRim, beneath, outsideOf, turnedOut, unfinished, wornBy, type Outer } from '../world/shell'
+import { aboveRim, beneath, layersOf, outsideOf, turnedOut, unfinished, wornBy, type Outer } from '../world/shell'
 import { DRAWN, PAIRS, pairsOf, apartOf, calmOf, opposed, namesFrom, gridSliced, lampsForWorks, lampsOf, lampsOnly, merged, nearOf, pairAt, shareAt, type Apart, type Beam, type Grid } from './beams'
 import { Embers } from './embers'
 import { Folk } from './folk'
@@ -366,8 +366,8 @@ export class House {
       for (const [list, wears] of [[rim, cover], [wall, skin]] as const) { if (!list.length || !wears) continue; const x = new THREE.Mesh(cut(list), this.skinOut(wears, hull.axis, true, outer.bands === false)); x.name = `outer ${m.name}`; x.matrixAutoUpdate = false; x.matrix.copy(m.matrix); x.renderOrder = 2; m.parent!.add(x) }
     }
     const walls: THREE.Mesh[] = []; if (!skin) return; o.traverse((n) => { if ((n as THREE.Mesh).isMesh && outer.walls!.of.includes(nameOf(n as THREE.Mesh))) walls.push(n as THREE.Mesh) })
-    for (const m of walls) {
-      const g = m.geometry, ix = g.getIndex(), way = g.getAttribute('normal') as THREE.BufferAttribute; if (!ix || !way) continue; const from = g.getAttribute('position'), e = m.matrixWorld.elements, t = turnedOut(from, way, ix.array, 0.05 / m.matrixWorld.getMaxScaleOnAxis(), (i) => e[1] * from.getX(i) + e[5] * from.getY(i) + e[9] * from.getZ(i) + e[13]); if (!t.index.length) continue; const q = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) q.setAttribute(k, g.getAttribute(k)); q.setAttribute('position', new THREE.BufferAttribute(t.at, 3)); q.setAttribute('normal', new THREE.BufferAttribute(t.normal, 3)); q.setIndex(t.index); q.boundingBox = g.boundingBox; q.boundingSphere = g.boundingSphere
+    for (const m of walls) for (const by of layersOf(s.id)) {
+      const g = m.geometry, ix = g.getIndex(), way = g.getAttribute('normal') as THREE.BufferAttribute; if (!ix || !way) continue; const from = g.getAttribute('position'), e = m.matrixWorld.elements, t = turnedOut(from, way, ix.array, by / m.matrixWorld.getMaxScaleOnAxis(), (i) => e[1] * from.getX(i) + e[5] * from.getY(i) + e[9] * from.getZ(i) + e[13]); if (!t.index.length) continue; const q = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) q.setAttribute(k, g.getAttribute(k)); q.setAttribute('position', new THREE.BufferAttribute(t.at, 3)); q.setAttribute('normal', new THREE.BufferAttribute(t.normal, 3)); q.setIndex(t.index); q.boundingBox = g.boundingBox; q.boundingSphere = g.boundingSphere
       const x = new THREE.Mesh(q, this.skinOut(skin, hull.axis, true, outer.bands === false)); x.name = `outer ${m.name}`; x.matrixAutoUpdate = false; x.matrix.copy(m.matrix); x.renderOrder = 1; m.parent!.add(x); place.outer.push(x)
     }
   }

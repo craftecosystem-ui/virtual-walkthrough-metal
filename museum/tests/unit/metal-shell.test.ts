@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { BufferAttribute } from 'three'
 import { PLAN } from '../../src/metal/world/plan'
 import { roomMaterial, type Cover } from '../../src/metal/engine/metal'
-import { aboveRim, beneath, outsideOf, parted, turnedOut, unfinished, wornBy, type Outer } from '../../src/metal/world/shell'
+import { aboveRim, beneath, JOINTED, layersOf, outsideOf, parted, turnedOut, unfinished, wornBy, type Outer } from '../../src/metal/world/shell'
 
 const index = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, { outer?: Outer; hull?: { axis: [number, number]; profile: [number, number][] }; skins: Record<string, string>; far?: string }> }
 const hull = { axis: [10, 20] as [number, number], profile: [[12, 0], [11, 2.2], [9, 8], [7, 13], [2, 16]] as [number, number][] }
@@ -47,6 +47,14 @@ test('a wall of one layer gets an outer face: every triangle turned round, every
   assert.equal(parted(inward.at, inward.i, hull).open.length, 0); const t = turnedOut(inward.at, normal, inward.i, 0.03, (i) => inward.at.getY(i)); assert.equal(turnedOut(inward.at, normal, inward.i, 0.03, () => 1).index.length, 0); assert.equal(parted(inward.at, t.index, hull).open.length, 3)
   t.normal.forEach((v, i) => assert.equal(v, -normal.array[i])); assert.deepEqual([...t.index].sort((a, b) => a - b), [...inward.i].sort((a, b) => a - b))
   t.at.forEach((v, i) => assert.ok(Math.abs(v - inward.at.array[i] + 0.03 * normal.array[i]) < 1e-5))
+})
+test('two pieces of a wall that meet at an angle part where they go out, and the face behind them closes the joint', () => {
+  // two flat pieces, 5 degrees apart, share the upright line x = 0, z = 10; the outside lies along z
+  const a = (2.5 * Math.PI) / 180, piece = (side: 1 | -1) => ({ at: new BufferAttribute(new Float32Array([0, 5, 10, 0, 6, 10, side * Math.cos(a), 5, 10 - Math.sin(a)]), 3), normal: new BufferAttribute(new Float32Array([1, 2, 3].flatMap(() => [-side * Math.sin(a), 0, -Math.cos(a)])), 3) })
+  const gap = (by: number) => { const [right, left] = ([1, -1] as const).map((s) => { const p = piece(s); return turnedOut(p.at, p.normal, [0, 1, 2], by, () => 5).at[0] }); return right - left }
+  assert.deepEqual(layersOf('iron'), [0.05, 0]); assert.deepEqual(layersOf('bidri'), [0.05]); assert.ok(gap(0.05) > 0.004, 'open before'); assert.equal(gap(0), 0)
+  const added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { outer?: Outer }>; for (const id of JOINTED) { const o = added[id]?.outer; assert.ok(o && 'of' in o && o.walls, id) }
+  assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /for \(const m of walls\) for \(const by of layersOf\(s\.id\)\)/)
 })
 test('the outer face of a wall wears a skin of its room', () => {
   const added = JSON.parse(readFileSync('scripts/rooms/added.json', 'utf8')) as Record<string, { outer?: Outer }>, closed = Object.entries(added).filter(([, a]) => a.outer && 'of' in a.outer && a.outer.walls); assert.ok(closed.length >= 2)

@@ -34,6 +34,10 @@ export const wornBy = (o: Outer | undefined): [of: string, wears: string][] => o
 /** Whether an eye is under the bell, within its wall: from there no outer face is to be seen. */
 export const beneath = (h: Hull, x: number, y: number, z: number) => y < h.profile[h.profile.length - 1][1] && Math.hypot(x - h.axis[0], z - h.axis[1]) < inner(h, LIP)
 
+/** How far out the outer face of a wall lies, in metres. Each corner goes out along its own normal, so two pieces that meet at an angle part by some millimetres, and the lit room shone through as a thin bright line. The same face once more where the wall itself stands closes every such joint from behind. Only the bells whose joints open get it: the Bidri and the Thread Bell have none, and what shows between the pieces of the Silver and the Brass Bell is built that way. */
+export const JOINTED: ReadonlySet<string> = new Set(['iron', 'copper', 'gold', 'bronze'])
+export const layersOf = (bell: string): readonly number[] => (JOINTED.has(bell) ? [0.05, 0] : [0.05])
+
 /** The other side of a wall of one layer: each face turned round and each normal with it, and every place moved outward by `by`. `high`: how high a place lies; what stands on the floor in the same skin is left out. */
 export function turnedOut(at: Points, normal: Points & { count: number }, index: ArrayLike<number>, by: number, high: (i: number) => number): { at: Float32Array; normal: Float32Array; index: number[] } {
   const n = new Float32Array(normal.count * 3), p = new Float32Array(normal.count * 3), l: number[] = []; for (let i = 0; i < normal.count; i++) { const v = [-normal.getX(i), -normal.getY(i), -normal.getZ(i)], k = by / (Math.hypot(...v) || 1); n.set(v, i * 3); p.set([at.getX(i) + v[0] * k, at.getY(i) + v[1] * k, at.getZ(i) + v[2] * k], i * 3) }
