@@ -162,6 +162,13 @@ export class Engine {
     const e = this.visitor.pos, sees = this.sees(P.zoneIn(e.x, e.y + 1, e.z)); return !this.works.bare(sees) && this.house.there(P.zoneIn(e.x, e.y + 1, e.z), this.sightIn(P.zoneIn(e.x, e.y + 1, e.z)))
   }
   /** Whether nothing that is seen from here is still to come: between two rooms that are brought one after the other the house rests for a moment and is not done. The pictures of the looks wait for it. */
+  private cover = new Patience()
+  private lifted = false
+  /** Whether nothing more comes of what the cover over a jump waits for. It waits for all that is seen, the clock only for the zone one stands in: so each has its own patience. */
+  coverEnded(): boolean {
+    const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z), ended = this.cover.ended(!this.whole, z, this.house.share(z, this.sightIn(z)) + this.works.settled, lastByte(), performance.now())
+    if (ended && !this.lifted) goOn(`the view from ${z}`, `nothing more came of ${this.house.awaits(z, this.sightIn(z)).join(', ') || 'its works'}`); return (this.lifted = ended)
+  }
   get settled() { return this.house.idle && this.house.entire && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
   /** How much of the room around the visitor is here, 0 to 1. */
   get share() { const e = this.visitor.pos; const z = P.zoneIn(e.x, e.y + 1, e.z); return this.house.share(z, this.sightIn(z)) }

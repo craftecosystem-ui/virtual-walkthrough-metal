@@ -82,7 +82,7 @@ function lift(e: Engine) {
     const t = (performance.now() - began) / 240
     if (t >= 1 && pending) { const f = pending; pending = null; f(); dark = performance.now() }
     if (t >= 1 && dark) {
-      const c = coverOf(e.whole, performance.now() - dark)
+      const c = coverOf(e.whole, performance.now() - dark, e.coverEnded())
       if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const share = percent(e.share), s = get(); if (!s.bringing || s.share !== share || s.slow !== c.tells) set({ bringing: true, share, slow: c.tells }) } fading = requestAnimationFrame(run); return }
       brought()
     }

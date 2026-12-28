@@ -5,12 +5,20 @@ import { ClampToEdgeWrapping, RepeatWrapping } from 'three'
 import { onlyFarther, shareOf } from '../../src/metal/engine/until'
 import { smaller, upwards, wrapOf } from '../../src/metal/engine/sharp'
 import { coverOf, percent, SLOW } from '../../src/metal/engine/cover'
+import { Patience } from '../../src/metal/engine/without'
 import { ENGLISH, wordsOf } from '../../src/metal/i18n/core'
 
-test('the cover stays until the room is whole, however long that takes', () => {
+test('the cover stays until the room is whole, however long that takes, as long as something is still coming', () => {
   for (const ms of [0, 601, SLOW, 10 * SLOW, 1e9]) { assert.equal(coverOf(false, ms).stays, true); assert.deepEqual(coverOf(true, ms), { stays: false, says: false, tells: false }) }
   assert.equal(coverOf(false, SLOW - 1).tells, false); assert.equal(coverOf(false, SLOW).tells, true)
-  const s = fs.readFileSync('src/metal/ui/session.ts', 'utf8'); assert.doesNotMatch(s, /waited < \d/, 'no time limit lifts the cover')
+  const s = fs.readFileSync('src/metal/ui/session.ts', 'utf8'); assert.doesNotMatch(s, /waited < \d/, 'no time limit of its own lifts the cover')
+  assert.match(s, /coverOf\(e\.whole, performance\.now\(\) - dark, e\.coverEnded\(\)\)/)
+})
+test('once nothing more comes the cover lifts: nobody waits in the dark for ever', () => {
+  const p = new Patience(); let t = 0; const cover = (settled: number, heard: number) => coverOf(false, t, p.ended(true, 'bronze', settled, heard, t))
+  for (; t <= 600000; t += 3000) assert.equal(cover(t / 3000, 0).stays, true, `works still come, one with each picture: ${t}`) // a slow machine is no reason to open early
+  const still = t / 3000, from = t; while (cover(still, 0).stays) { t += 1000; assert.ok(t - from < 60000, 'waits for ever') }
+  assert.deepEqual(coverOf(false, 1e6, true), { stays: false, says: false, tells: false })
 })
 test('a room that is not whole is never said to be all here', () => { assert.equal(percent(1), 99); assert.equal(percent(0.424), 42); assert.equal(percent(-1), 0) })
 test('the share counts shapes first, then pictures', () => {
