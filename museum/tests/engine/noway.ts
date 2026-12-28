@@ -6,7 +6,7 @@ type Route = { path: { x: number; y: number; z: number }[]; whole: boolean } | n
 const press = async (way: Route, o: Record<string, unknown> = {}) => {
   const { Visitor } = await import('../../src/metal/engine/visitor'), { onMoment } = await import('../../src/metal/engine/events')
   const said: unknown[] = [], v = Object.create(Visitor.prototype) as { travel(t: unknown, dt: number, ask: unknown): void }, off = onMoment((m) => { if ((m.k as string) === 'noway') said.push((m as unknown as { nearer: boolean }).nearer) })
-  const t = { to: { x: 0, y: 0, z: 10 }, hit: null, n: null, walk: null, search: (function* () { return way })(), blind: false, face: null, then: null, id: '', tries: 0, quiet: false, told: false, ...o }
+  const t = { to: { x: 0, y: 0, z: 10 }, hit: null, n: null, walk: null, search: { next: () => ({ done: true, value: way }) }, blind: false, face: null, then: null, id: '', tries: 0, quiet: false, told: false, ...o }
   Object.assign(v, { body: { wet: 'dry', onFloor: true, jammed: 0, p: { x: 0, y: 0, z: 0 }, v: { x: 0, y: 0, z: 0 }, c: { floor: () => 0 } }, trip: t, marks: null, yaw: 0, pitch: 0, to: { yaw: 0, pitch: 0 } }); try { v.travel(t, 1 / 60, { x: 0, z: 0, pitch: 0 }) } finally { off() } return { said, goes: (v as unknown as { trip: unknown }).trip !== null }
 }
 const to = (z: number, whole: boolean): Route => ({ path: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z }], whole })
