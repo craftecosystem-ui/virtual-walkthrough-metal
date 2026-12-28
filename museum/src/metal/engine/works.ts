@@ -21,7 +21,7 @@ import { sizeOf } from './keys/pose'
 import { roomOnly } from '../world/roomOnly'
 import { LAYER, SHARE } from './polish'
 import { OUTER_SIDE, isClear, isGlass, ownOf, shineOf, workGlass, alongV, workMaterial } from './metal'
-import { footMesh, footOf } from './foot'
+import { footMesh, footOf, lidsOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
 import { get, type Tier } from './state'
@@ -160,9 +160,9 @@ export class Works {
   /** The dark seam where a work touches its stand, finer than the light of the room can hold it. It waits for the room, and gives up after a few tries. */
   private tread(q: Placed) {
     const f = (q.foot_ ??= { mesh: null, tries: 0, next: 0 }), now = performance.now(), from = q.near ?? q.full; if (f.mesh || f.tries > 5 || now < f.next || !from || RESTS.has(plainId(q.piece.id))) return
-    f.next = now + 1500; if (!this.e.house.ready(q.slot)) return; f.tries++; const at: number[] = [], v = new V(); q.root.updateMatrixWorld(true)
-    from.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (v.y < q.slot.y + 0.035) at.push(v.x, v.y, v.z) } })
-    const s = footOf(at, q.slot.y); if (!s) return; const level = this.e.house.level(q.slot, q.slot.y, s.min, s.max); if (!level.length) return
+    f.next = now + 1500; if (!this.e.house.ready(q.slot)) return; f.tries++; const at: number[] = [], lids: number[] = [], v = new V(); q.root.updateMatrixWorld(true)
+    from.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const p = m.geometry.attributes.position, all = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).toArray(all, i * 3); if (v.y < q.slot.y + 0.035) at.push(v.x, v.y, v.z) } lidsOf(all, m.geometry.index?.array ?? null, q.slot.y, lids) })
+    const s = footOf(at, q.slot.y, lids); if (!s) return; const level = this.e.house.level(q.slot, q.slot.y, s.min, s.max); if (!level.length) return
     f.mesh = footMesh(s, level); this.e.scene.add(f.mesh)
   }
   private drop(q: Placed) { this.bareFoot(q); for (const l of LEVELS) if (q[l]) { this.free(q[l]!); q[l] = null } this.unrest(q); q.root.removeFromParent() }
