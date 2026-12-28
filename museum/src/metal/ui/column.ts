@@ -30,6 +30,14 @@ export function useMapSize(ref: RefObject<HTMLElement | null>) {
     return () => { seen.disconnect(); for (const k of ['--map-b', '--map-h']) st.style.removeProperty(k) }
   }, [ref])
 }
+/** How high the card of the tour is: what says that a room is on its way stands beside it. */
+export function useTourHeight(ref: RefObject<HTMLElement | null>, shown: boolean) {
+  useLayoutEffect(() => {
+    const el = ref.current, st = el?.closest<HTMLElement>('.st'); if (!el || !st || !shown) return
+    const place = () => put(st, '--tour-h', el.offsetHeight + GAP), seen = new ResizeObserver(place); seen.observe(el); place()
+    return () => { seen.disconnect(); st.style.removeProperty('--tour-h') }
+  }, [ref, shown])
+}
 /** What comes below the hints begins where they end. */
 export function useHintHeight(ref: RefObject<HTMLElement | null>, shown: boolean) {
   useLayoutEffect(() => {

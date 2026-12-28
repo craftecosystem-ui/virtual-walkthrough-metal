@@ -37,16 +37,25 @@
 @media (min-width: 641px) and (min-height: 741px) and (max-height: 940px) and (pointer: coarse) { .gc { top: auto; bottom: calc(var(--edge) + var(--safe-b) + var(--stick) - 16px); translate: none; } }
 @media (min-width: 641px) and (min-height: 561px) and (max-height: 740px) and (pointer: coarse) { .gc { inset-inline-end: calc(var(--edge) + var(--safe-r) + var(--stick) - 4px); } }
 @media (max-height: 560px) and (min-width: 641px) and (pointer: coarse) { .gc { inset-inline-end: calc(var(--edge) + var(--safe-r) + var(--stick) - 4px); top: auto; bottom: calc(var(--edge) + var(--safe-b)); translate: none; padding-block: 8px; gap: 5px 12px; } .gc header { display: flex; align-items: baseline; gap: 10px; } .gc header p { min-height: 0; } .gc-run .gc-stop { height: 28px; padding-inline-start: 37px; } .gc-run:is([data-shut], .gc-run--crown) .gc-stop { height: 21px; } .gc-run > small { width: 62px; padding-inline-start: 7px; font-size: 11px; } }
-/* a phone held across: only where the gong is and its disc stand there, and the middle of the picture stays free to walk; the floor it goes to is a button that opens the others. */
+/* on a phone only the floor it goes to and the disc stand there, and the middle of the picture stays free to walk; the floor's name is a button that opens the others. */
 .gc-open { display: none; }
-@media (max-height: 560px) and (min-width: 641px) and (pointer: coarse) {
+@media (max-width: 640px), (max-height: 560px) and (pointer: coarse) {
   .gc-open { appearance: none; border: 1px solid var(--hairline-strong); border-radius: 999px; background: none; min-height: 44px; padding: 4px 12px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink); font: 500 13px/1.2 var(--font-ui); cursor: pointer; }
   .gc-open::after { content: ''; flex: none; width: 7px; height: 7px; border: solid; border-width: 1.5px 0 0 1.5px; rotate: 45deg; translate: 0 2px; } .gc-open[aria-expanded='true']::after { rotate: 225deg; translate: 0 -2px; }
-  :is(.gc[data-still], .gc[data-open]) header:has(.gc-open) p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .gc[data-open] header { display: contents; } .gc[data-open] { width: 336px; } .gc[data-open] .gc-run > small { width: 80px; font-size: 10.5px; } .gc[data-open] .gc-open { grid-area: 1 / 2; justify-self: stretch; align-self: start; } .gc:not([data-open]) .gc-open { color: #a92a18; font-weight: 700; } .gc[data-open] .gc-stops { grid-area: 1 / 1 / span 3; } .gc[data-open] .gc-strike { grid-area: 2 / 2; } .gc[data-open] .gc-fade { grid-area: 3 / 2; }
+  :is(.gc[data-still], .gc[data-open]) header:has(.gc-open) p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gc[data-open] { width: 336px; grid-template-columns: 1fr auto; } .gc[data-open] .gc-run > small { width: 80px; font-size: 10.5px; } .gc[data-open] header { display: contents; } .gc[data-open] .gc-open { grid-area: 1 / 2; justify-self: stretch; align-self: start; } .gc[data-open] .gc-stops { grid-area: 1 / 1 / span 3; } .gc[data-open] .gc-strike { grid-area: 2 / 2; display: grid; justify-self: center; } .gc[data-open] .gc-fade { grid-area: 3 / 2; display: grid; border: 0; padding: 0; max-width: 120px; font-size: 11.5px; } .gc:not([data-open]) .gc-open { color: #a92a18; font-weight: 700; }
   .gc:not([data-open]) { width: 152px; grid-template-columns: 1fr; gap: 6px; padding: 8px; } .gc:not([data-open]) header { display: grid; } .gc:not([data-open]) header p { text-align: center; font-size: 12.5px; }
-  .gc h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .gc:not([data-open]) :is(.gc-stops, .gc-fade) { display: none; } .gc .gc-strike { width: 88px; height: 88px; padding: 0 10px; } .gc .gc-strike b { font-size: 12.5px; }
-  .st:has(.gc) .ui-prompt { bottom: calc(var(--edge) + var(--safe-b) + 164px); } .st:has(.gc[data-open], .gc:not([data-still]) .gc-open) .ui-prompt { visibility: hidden; }
+  .gc h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .gc:not([data-open]) :is(.gc-stops, .gc-fade) { display: none; } .gc:not([data-open]) .gc-strike { display: grid; justify-self: center; } .gc .gc-strike { width: 88px; height: 88px; padding: 0 10px; } .gc .gc-strike b { font-size: 12.5px; }
 }
+@media (max-height: 560px) and (min-width: 641px) and (pointer: coarse) { .st:has(.gc) .ui-prompt { bottom: calc(var(--edge) + var(--safe-b) + 164px); } .st:has(.gc[data-open], .gc:not([data-still]) .gc-open) .ui-prompt { visibility: hidden; } }
+@media (max-height: 560px) and (min-width: 641px) and (max-width: 760px) and (pointer: coarse) { .st:has(.gc[data-open]) .ui-map { visibility: hidden; } }
+/* upright it stands over the stick; opened it takes the place of the map and the stick, down to the edge. */
+@media (max-width: 640px) {
+  .st { --gc-w: 148px; } .gc:not([data-open]) { width: var(--gc-w); top: auto; translate: none; bottom: calc(var(--edge) + var(--safe-b) + 142px); }
+  .gc[data-open] { --step: 40px; width: min(336px, calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r))); top: auto; translate: none; bottom: calc(var(--edge) + var(--safe-b)); padding: 10px 12px; } .gc[data-open] .gc-run:not([data-shut], .gc-run--crown) .gc-stop { height: var(--step); }
+  .st:has(.gc[data-open]) :is(.ui-map, .ui-joy, .ui-prompt, .ui-hint, .st-bringing) { visibility: hidden; }
+}
+@media (max-width: 640px) and (max-height: 620px) { .gc[data-open] { --step: 30px; } }
 html.a11y-reduce-motion :is(.gc, .gc-wave) { animation: none !important; } @media (prefers-reduced-motion: reduce) { .gc, .gc-wave { animation: none !important; } }
 /* on a small screen with a mouse only where the gong is and its disc stand there; the floors open when the card is pointed at, stepped into, or a floor is chosen by key. */
 @media (min-width: 641px) and (min-height: 561px) and (hover: hover) and (pointer: fine) and (max-width: 1440px), (min-width: 641px) and (min-height: 561px) and (hover: hover) and (pointer: fine) and (max-height: 860px) {
