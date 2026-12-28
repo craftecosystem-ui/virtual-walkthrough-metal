@@ -16,10 +16,10 @@ export const DAY_AT = at(140, 42)
 export const MOON_WIDE = 13.5
 /** By day the eye is a little narrower wherever the sky is seen. */
 export const DAY_EYE = 0.8
-/** What a place shows of its light by day, beside the sky over it. The leaves of the crown stand in the full sun, and only so are they gold and no cream. */
-const SUNNY: Readonly<Record<string, number>> = { crown: 0.56 }
+/** What a place shows of its light by day, beside the sky over it, and which of its skins show less. The leaves of the crown stand in the full sun, and only so is the gold one gold and no cream; its deck lies lower and wants more. */
+const LEAVES = ['copper', 'bronze', 'brass', 'thread', 'silver'].flatMap((k) => [k, `rim-${k}`]), SUNNY: Readonly<Record<string, { all: number; skins: Readonly<Record<string, number>> }>> = { crown: { all: 0.84, skins: { ...Object.fromEntries(LEAVES.map((k) => [k, 0.56])), gold: 0.37, 'rim-gold': 0.37 } } }
 /** The exposure of a place, narrower by day where that place asks for it; at every other hour it is the number it was. */
-export function byDay(from: { value: number }, place: string, at: () => number): { value: number } { const k = SUNNY[place]; return k === undefined ? from : { get value() { const day = at(); return day > 0 ? from.value * (1 + (k - 1) * day) : from.value } } as { value: number } }
+export function byDay(from: { value: number }, place: string, at: () => number, skin = ''): { value: number } { const k = SUNNY[place]?.skins[skin] ?? SUNNY[place]?.all; return k === undefined ? from : { get value() { const day = at(); return day > 0 ? from.value * (1 + (k - 1) * day) : from.value } } as { value: number } }
 /** Seconds in which the eye closes before another hour, and opens after it. */
 const CLOSES = 0.35, OPENS = 0.7
 /** Seconds after which the hour changes even if a picture for it has not come. */
