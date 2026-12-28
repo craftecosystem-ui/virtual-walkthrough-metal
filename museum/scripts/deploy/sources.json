@@ -17,7 +17,7 @@
     "shaft-lamp": { "bake": "0ffc8b4", "form": "2", "expose": 0, "zip": "aab5831db033230da625b07de20cf8cad2dd3c9193d948c133320bfc55ed0f49", "skins": "ebb480b08d04287de4be5a8acd363c984d7665133968ceea75125cee7c787ba9" },
     "outside": { "bake": "2", "form": "rims", "expose": 1.35, "zip": "601804962558e8e2957a2c6dc261515e070519bc5e62125d5e3ef14cbccae753", "hours": "6addc64665476ce89f91639dbbec1efbd4a6fa35b9f122efcb23d1ac4cc55b07", "skinsOf": "outside-2-wares", "skins": "9376087d2681cc551ab7ead0293bfcaad5e8051a39305fe1cbb1a05c5a704c4c" },
     "lip": { "bake": "cdc7819", "form": "ledge", "expose": 0, "zip": "0803c615a17532e3dd79cfaf6a1e44fceed4edc29004eb788ba554117f7bc222", "hours": "318169d39cdb8f58a755e34f90f5b226baace841ff03f66f77147852fde95e6a", "skins": "cb719b55934d2b9ee8f0a667947a6447cdbe3a6de9a6acf9b8fd3800b9d51f98" },
-    "crossings": { "bake": "2", "form": "north2", "expose": 0.5, "zip": "a1f1940548ede3dab39bf815b54d9329803ce78deb5298d0fdfea9eda4117495", "hours": "e5e8c0f5ceb71b7d9eb5a2dcdeabfe4b62de7e34ac3fd0b2fd8f2434a2c82776" },
+    "crossings": { "bake": "2", "form": "north3", "expose": 0.5, "zip": "a1f1940548ede3dab39bf815b54d9329803ce78deb5298d0fdfea9eda4117495", "hours": "fd2db5bfcda6c94b06879ef516a3559f7960b59ade2c269648cde6174a705313" },
     "hold-bridge": { "bake": "bbae72c", "form": "forks", "expose": 0, "zip": "4e5344b6905b838e684b4d59f9f74232fb23d46d65c55e5e7638b74bb5305243", "skinsOf": "hold-bridge-bbae72c", "skins": "cb762d9891e1de8fa8fca57a5cf9e4296dfea22ff57089d0c62749b7b4401db8" },
     "field": { "bake": "83907fb", "form": "beds", "expose": 0, "hullFrom": 20.8, "zip": "6995c7bdade70d9ce4d33558fa2f16fe863d07a963bcc98506c413af6e1e35b9", "skinsOf": "field-ears-83907fb", "skins": "2a88d063861de4e337e43dc12acae2e915a3cd0e872b07265250a04904d2cf3d" },
     "crown": { "bake": "460a50e", "places": true, "form": "warm2", "expose": 0, "zip": "8289a1d8c6e7d65d6ec69bbd1e7bfcb290a78776ae6acaf724553233d51bedc8", "hours": "6437e41aad7e24d82fc2207be2314ee6d0884247a3892410ea7340090cdc249c", "skins": "98f1d350976201c3e7b329ce1d7becdc406d1613bc13e95d9d08e48d30b0a1a2" },
@@ -52,8 +52,8 @@
     "iron": { "bake": "2007665", "form": "blade", "expose": 0, "zip": "f253bf53b19d2b7e0ae2fb72d8f4ffa0e8bb5ed8ac80abab6b99b2c3359d2d30", "skins": "acf7e21737efa68ee6d52630d4c72f7ffa52a06fa1ee8f949ad268eebb83756c" },
     "last-steps": { "bake": "39b0b10", "form": "walls", "expose": 0, "zip": "c5392ff788d41720ce32230aa5016e13b73cd94ef9a9b9356c59711a92a92953", "skinsOf": "last-steps-39b0b10-ribs", "skins": "ff39f6883b1f822593c38fb6b0ddd7dc6922f81b7303bcf04079d0b820ef8d4e" },
     "lamp": { "bake": "a85d468", "places": true, "form": "backs", "expose": 0, "zip": "53a30355ac0e6577bd77cb9ac2521ea94b788803d34f4a8b7305bc3ba812feed", "skins": "d5301f0ab4c127b7768b3ff6746ac5068fbc8efffa4ed2144039d4fa0bbe4484", "skinsOf": "lamp-a85d468-group" },
-    "market": { "bake": "3661932", "places": true, "form": "halls", "expose": 0, "hullFrom": 15.4, "zip": "3a21135a5cd1b621d4342e9e0accbaa691db5169b9cb10a0fa2bb517412f222f", "skins": "15695d284fc41bf68b37e8ee0825c80cd3fe406140e76646fd43ff6ff354933e" },
-    "round": { "bake": "d16d741", "form": "collars", "expose": 0, "hullTo": 4, "zip": "0e7d31c56ccbcba85ef34076da69d2bc11f19a863e0384245490fc260c2e2573", "skins": "29878d48416794cb8a5016af3abe874093ed25ea9cd3cb3cf7210206bc295c37" },
+    "market": { "bake": "3661932", "places": true, "form": "rings", "expose": 0, "hullFrom": 15.4, "zip": "6d39f6f7cf35080a25891b02c2eda5036f7a913bac5d82f64f55674ab4892ab8", "skins": "15695d284fc41bf68b37e8ee0825c80cd3fe406140e76646fd43ff6ff354933e" },
+    "round": { "bake": "d16d741", "form": "lathe", "expose": 0, "hullTo": 4, "zip": "dca1ebc9252558a50e7d3e1b13aef32922c260df0c6253a0f4d50007e446c8cf", "skins": "29878d48416794cb8a5016af3abe874093ed25ea9cd3cb3cf7210206bc295c37" },
     "silver": { "bake": "d561fb5", "places": true, "form": "group", "expose": 0, "zip": "eb1a08595e9774aa9bc4e0d7f34e1d898eeff211980bbe72fea04bcb58b1eb34", "skins": "99559924511ea2ba529af6c57e483f54e3c36271a65981156c579e5414a6d434" },
     "sky": { "bake": "d30fb7a", "expose": 0, "open": "six notes on the scale of the skins of the instruments, which are not laid in metres; nothing of it shows in the twenty-five pictures", "zip": "9df72ff4ef6869d1d75ceed7d7c192cb7c8161036221262bf0c3f18c765b5064", "skins": "1d1a6be09990b33ec54ed99e0c635c72cf76f3fb26ce05b346b5e79c45607b80" },
     "thread": { "bake": "7bdfe11", "form": "calm", "expose": 0, "open": "154,900 triangles where the check asks for fewer, and the light on the rings of the stands still jumps; no line shows in the pictures", "zip": "746af95df36876aa627ca5ed54e27fc94bb6beefd17c0e4b3e20e70113b51a44", "skins": "5145ce25ff34e23ac6a8de7bbde2c92d46fa9aab2b28ff3f4bf5913dd1525edc" },
@@ -64,7 +64,7 @@
     "318169d39cdb8f58a755e34f90f5b226baace841ff03f66f77147852fde95e6a": "0803c615a17532e3dd79cfaf6a1e44fceed4edc29004eb788ba554117f7bc222",
     "fd625f95b21b227be1788e1fde548500f3b47b2ec5d65eb3bdbaa62577eaa2e6": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533",
     "6437e41aad7e24d82fc2207be2314ee6d0884247a3892410ea7340090cdc249c": "8289a1d8c6e7d65d6ec69bbd1e7bfcb290a78776ae6acaf724553233d51bedc8",
-    "e5e8c0f5ceb71b7d9eb5a2dcdeabfe4b62de7e34ac3fd0b2fd8f2434a2c82776": "a1f1940548ede3dab39bf815b54d9329803ce78deb5298d0fdfea9eda4117495"
+    "fd2db5bfcda6c94b06879ef516a3559f7960b59ade2c269648cde6174a705313": "a1f1940548ede3dab39bf815b54d9329803ce78deb5298d0fdfea9eda4117495"
   },
   "works": [
     { "from": "metal-works-1", "zip": "brass.zip", "sha256": "64daeeb7d68b1aa086e7b005c2fede0dbf6778880944568ff7ab753495dca126" },
@@ -103,13 +103,13 @@
     { "from": "metal-works-2", "zip": "house-3.zip", "sha256": "67bd289d0b480e9466b8cf0574ffb28cdadfdd475e85ba34505dec0bf1fb77ab" },
     { "from": "metal-works-2", "zip": "copper-7.zip", "sha256": "86ca1142ef41f3c47aeff275c2ed7e784a7bc0eaaf35fc080630004faab9712e" },
     { "from": "metal-works-2", "zip": "house-4.zip", "sha256": "22090d4b8f1cdef7a0be8c04a28c6bacd2f512710e034508b9de416a87b95f2a", "without": { "bd536f7c.full.glb": "its lighter shape broke lines that one sees; the finest file of house-2.zip stays" } },
-    { "from": "metal-works-2", "zip": "brass-7.zip", "sha256": "905181b9aa645f9db548a4ebf7f44da3bfe634e79386c476dd732eb38327f813" },
+    { "from": "metal-works-2", "zip": "brass-7.zip", "sha256": "905181b9aa645f9db548a4ebf7f44da3bfe634e79386c476dd732eb38327f813", "without": { "530bd21e.far.glb": "the far file before it is finer and stays" } },
     { "from": "metal-works-2", "zip": "gold-5.zip", "sha256": "90e0d75795540db850600c5d68228bb25bddd28dca1dfc8deda805d9844a5c74" },
     { "from": "metal-works-2", "zip": "copper-8.zip", "sha256": "a680b028db0e5bd7da19fdb6ccd85fd011becaedadcdd69bd7703bff9e55f921" },
     { "from": "metal-works-2", "zip": "voice-3.zip", "sha256": "ca00b0059abcc885737f55d49b6f2c75be107bfae101896c653ffaa78db78b7f" },
     { "from": "metal-works-2", "zip": "house-5.zip", "sha256": "2d4ddc29f636c4957fc9d071af24d3a5e71ab93274a58e71eb1076ad40d17fcb" },
     { "from": "metal-works-2", "zip": "house-far-1.zip", "sha256": "83b00e76415b61d49b77fd7d130eb1e48c96de0dc362bbadda91de8a539d5309" },
-    { "from": "metal-works-2", "zip": "iron-6.zip", "sha256": "4caa54dcfe3c6e085f160715f56e0319ba2819c343c43147b0cb99aaa41fd9a8" },
+    { "from": "metal-works-2", "zip": "iron-6.zip", "sha256": "4caa54dcfe3c6e085f160715f56e0319ba2819c343c43147b0cb99aaa41fd9a8", "without": { "82596352.far.glb": "the far file before it is finer and stays" } },
     { "from": "metal-works-2", "zip": "lamp-1.zip", "sha256": "f4bbde3bdbfb5bd8cd894d71d9c5997120bc431d0c171c3cf70af677cff770d1" },
     { "from": "metal-works-2", "zip": "silver-3.zip", "sha256": "a729227437db98016bf8da178104a8bb9f99ca8fc9fd913db046feb0c9f8d706" },
     { "from": "metal-works-2", "zip": "fire-3.zip", "sha256": "208c7616f8f1461fbaa6ab336090dfb2fdf9d61abf8d7a7f148d745aa9d6d2c8" },
@@ -141,10 +141,11 @@
     { "from": "metal-works-2", "zip": "round.zip", "sha256": "5d697f73fed76375a446868aacfa38c9c14d999f7f64cde7c52a1b35e054b43f" },
     { "from": "metal-works-2", "zip": "round-2.zip", "sha256": "d3301a64ab6ea8391a0d0ec3024b1f3f5e8058922f1262c183fd202514fb41a4", "without": { "a84c35cb.far.glb": "the drum is held, it is not to be shown" } },
     { "from": "metal-works-2", "zip": "near-1b.zip", "sha256": "6922197c24d4b4778a4613a25d84341f6ffcae0e499c72d08f9a7b43aad82af5", "without": { "met244563.glb": "a difference shows in the enlarged pictures; the near file before it stays", "05a8ca5e.glb": "a difference shows in the enlarged pictures; the near file before it stays", "af15e798.glb": "a difference shows in the enlarged pictures; the near file before it stays", "met244454.glb": "a difference shows in the enlarged pictures; the near file before it stays", "cf5710fa.glb": "a difference shows in the enlarged pictures; the near file before it stays", "dc468842.glb": "a difference shows in the enlarged pictures; the near file before it stays" } },
-    { "from": "metal-works-2", "zip": "finest-back-1.zip", "sha256": "e1e5dda01cdec5dd040cc1a4762438977bfdf43c92f376905b0a8468e56a3273" }
+    { "from": "metal-works-2", "zip": "finest-back-1.zip", "sha256": "e1e5dda01cdec5dd040cc1a4762438977bfdf43c92f376905b0a8468e56a3273" },
+    { "from": "metal-works-2", "zip": "finest-1.zip", "sha256": "99e070f26e5e5ddc7c1aae80072368e8d9e23dfef3ceca52c2fd27544fb4c054", "without": { "cbe043d4.full.glb": "its lighter shape is coarser than the near file; the finest file before it stays", "b5509447.full.glb": "its lighter shape is coarser than the near file; the finest file before it stays", "b56901cb.full.glb": "its lighter shape is coarser than the near file; the finest file before it stays" } }
   ],
   "names": { "si-c7c58ff8": "si-c7c58" },
-  "far": { "most": 5000, "named": { "zen20371912-env21": 6000, "si-c7c58": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "9f109d60": 10000, "12875262": 10000, "a8255220": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000, "c6cbf2bb": 10000, "b607847a": 10000, "ca42e593": 7000, "b9766d88": 10000, "de8310ea": 9000, "8dec5f5b": 7000, "d6a39f45": 24880, "23b0ede9": 15914 } },
+  "far": { "most": 5000, "named": { "zen20371912-env21": 6000, "si-c7c58": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "9f109d60": 10000, "12875262": 10000, "a8255220": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000, "c6cbf2bb": 10000, "b607847a": 10000, "ca42e593": 7000, "b9766d88": 10000, "de8310ea": 9000, "8dec5f5b": 7000, "82596352": 14000, "530bd21e": 9590, "06ac57e5": 10000, "0de8117f": 10000, "23b0ede9": 15914, "3adafd33": 10000, "68c6c5b6": 6000, "7e0d3cd8": 6000, "bd189bba": 10000, "edc60852": 10000, "ee894ccf": 10000, "fae0aaa3": 10000, "0e0651a3": 10000, "28239e95": 10000, "a24bcb6b": 6000, "d6a39f45": 24880 } },
   "refused": {
     "body-2.zip": "withdrawn, not to be used",
     "thread-2.zip": "withdrawn, not to be used",
