@@ -38,9 +38,14 @@ const measure = (p) => p.evaluate(async (secs) => {
   return { beat: of(beat), draw: of(draw), frames: beat.length, scale: s.scale }
 }, SECS)
 /** The button that is held: the first that says it is pressed while the pointer is down. Until one is there, the button that is lit, at the foot first, takes the game on. */
-async function hold(p) {
+async function hold(p, id) {
   await p.evaluate(() => { const s = window.game().stage; window.real = s.paint; s.paint = () => {} }) // the way there need not be drawn
-  try { return await seek(p) } finally { await p.evaluate(() => { window.game().stage.paint = window.real }) }
+  try { return (id === 'thread' ? null : await seek(p)) ?? (await hand(p)) } finally { await p.evaluate(() => { window.game().stage.paint = window.real }) }
+}
+/** Where the work is done by hand and not by a button, the hand is held on the work itself. */
+async function hand(p) {
+  const at = await p.evaluate(() => { const s = window.game().stage, r = s.canvas.getBoundingClientRect(); return [r.left + (r.width - s.inset.x) / 2, r.top + (r.height - (s.inset.y || 0)) / 2] })
+  await p.mouse.move(at[0], at[1]); await p.mouse.down(); await p.mouse.move(at[0] + 4, at[1] + 2); await wait(300); return 'the hand on the work'
 }
 async function seek(p) {
   for (let step = 0; step < 120; step++) {
@@ -62,7 +67,7 @@ for (const id of games) for (const [size, view] of Object.entries(SIZES)) {
   try {
     p.on('pageerror', (e) => { bad++; say(`${id}: ${String(e).slice(0, 300)}`) }); await p.setViewport(view); await p.goto(`http://localhost:4200/?game=${id}`, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.game?.()?.stage, { timeout: 60000 }); await wait(3000)
     if (!rows.length) say(await p.evaluate(() => { const g = window.game().stage.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'the card does not say its name') }))
-    row(id, size, 'rest', await measure(p)); const name = await hold(p); if (name) { row(id, size, 'held', await measure(p)); say(`        held: ${name}`); await p.mouse.up() } else { bad++; say(`${id} ${size}: no button found that is held`) }
+    row(id, size, 'rest', await measure(p)); const name = await hold(p, id); if (name) { row(id, size, 'held', await measure(p)); say(`        held: ${name}`); await p.mouse.up() } else { bad++; say(`${id} ${size}: no button found that is held`) }
     await p.screenshot({ path: path.join(out, `${id}-${size}.jpg`), type: 'jpeg', quality: 80 })
   } catch (e) { bad++; say(`${id} ${size}: ${String(e).slice(0, 300)}`) }
   await p.close()
