@@ -129,10 +129,12 @@ export const ARRIVE: Partial<Record<ZoneId, [string, [number, number, number]]>>
   table: ['house-east', [4.8, 15.6, 85]], house: ['house-west', [-4.8, 15.6, 275]], counter: ['market-east', [7.2, -10.8, 25]], scales: ['market-west', [-7.2, -10.8, 305]], blade: ['field-east', [18, 3.6, 345]], shield: ['field-west', [-18, 3.6, 150]],
   struck: ['voice-east', [18, -12.6, 165]], blown: ['voice-west', [-17.4, -12.6, 200]], necklace: ['body-east', [6.3, -15.3, 110]], mirror: ['body-west', [-16.2, -9, 40]], heavens: ['sky-east', [12.6, -8.1, 155]], hours: ['sky-west', [-13.5, 7.2, 145]],
   lamps: ['lamp-hall-south', [0, 20.4, 0]], images: ['lamp-west', [-14.4, -8.1, 55]], steps: ['lamp-south', [-0.6, 25.6, 270]], dancer: ['crown', [0, 8.6, 0]], fire: ['fire-hall-north', [0, -19.4, 180]], ironworks: ['fire-west', [-13.4, 0, 270]], hold: ['hold-engine', [0, -52, 0]],
+  // on the ring of the Lip, which has no middle to stand in: before the eight bells, and before the counter of the Bazaar
+  carillon: ['lip-east', [61.4, 10, 5]], bazaar: ['lip-west', [-61.3, 8, 345]],
 }
 const here = new Set(LAYOUT.rooms.map((r) => r.zone))
 export const ZONES: Zone[] = (Object.keys(NAMES) as ZoneId[]).filter((z) => here.has(z)).map((id) => {
-  const b = bell(id), fixed = ARRIVE[id], first = LAYOUT.rooms.find((r) => r.zone === id)!, room = fixed ? LAYOUT.rooms.find((r) => r.id === fixed[0]) ?? first : first
+  const b = bell(id), meant = ARRIVE[id], fixed = meant && LAYOUT.rooms.some((r) => r.id === meant[0]) ? meant : undefined, first = LAYOUT.rooms.find((r) => r.zone === id)!, room = fixed ? LAYOUT.rooms.find((r) => r.id === fixed[0]) ?? first : first
   const at = fixed?.[1] ?? (b ? ([...polar(b.centre, 8.8, b.az + 180), b.az] as [number, number, number]) : ([...middleOf(room), 0] as [number, number, number]))
   return { id, name: NAMES[id], line: LINES[id] ?? (b ? b.craft[0].toUpperCase() + b.craft.slice(1) : ''), arrive: at, floor: id === 'gong' ? FLOORS[GROUND_LEVEL] : typeof room.y === 'function' ? room.y(at[0], at[1]) : room.y ?? 0 }
 })

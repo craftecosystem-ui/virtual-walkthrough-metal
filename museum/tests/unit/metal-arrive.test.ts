@@ -20,3 +20,7 @@ test('who arrives in a round room looks along it: no wall within 2.5 m in the fi
 test('in the House the hearth is in the middle of the first view, a hanging shelf on each side of it', () => {
   for (const [zone, side] of [['house', -1], ['table', 1]] as const) { const [, [x, z, yaw]] = ARRIVE[zone]!, to = (px: number, pz: number) => ((Math.atan2(px - x, z - pz) / rad - yaw + 540) % 360) - 180; assert.ok(Math.abs(to(side * 15.4, 14.8)) < 8); const l = PLAN.stands.filter((s) => s.room === `house-${side < 0 ? 'west' : 'east'}`).map((s) => to(s.x, s.z)); assert.ok(l.some((a) => a > 12 && a < 38) && l.some((a) => a < -12 && a > -38)) }
 })
+test('every place of the list is on the floor of its own room, not at its edge: the Carillon and the Bazaar lie on a ring, whose middle is the open air beside the great bell', () => {
+  for (const [zone, [id, [x, z]]] of Object.entries(ARRIVE)) { if (id === 'gong') continue; const room = rooms.find((r) => r.id === id)!; assert.ok(room?.out.holds(x, z, 0.4), `${zone} is in ${id}`) }
+  for (const zone of ['carillon', 'bazaar'] as const) assert.ok(ARRIVE[zone], zone)
+})
