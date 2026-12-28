@@ -24,7 +24,7 @@ export const SHOTS = [
   // of the eight animals of the trail: the sundial on a turtle in the Lip, and the weights with two bears in the Brass Bell
   { name: 'f-trail', room: 'carillon', at: [-56.842, -25.262, 240, -7, 15.4], lens: 40, built: ['lip'], works: 'lip-7', more: [{ at: [-57.771, -25.984, 205, -7, 15.4], lens: 40 }, { at: [-56.681, -24.096, 275, -7, 15.4], lens: 40 }, { at: [-30.553, -21.022, 216.5, -5, 0], lens: 42 }] },
   // the large moon over the open leaves of the Crown, with the lamps on its floor; the bell from the arrival, turned so far to the left that the moon stands free. Taken once the night is open (HOURS_OPEN in src/metal/sky/sun.ts)
-  { name: 'f-night', room: 'dancer', hour: 'night', at: [0, 9.3, 339, 12, 64.82], lens: 54, gong: 'crown', built: ['crown'], more: [{ at: [6, 7, 330, 19, 64.82], lens: 52, gong: 'crown' }, { at: [0, 150, 340, 14, 0], lens: 54 }] },
+  { name: 'f-night', room: 'link', at: [0, 150, 340, 14, 0], lens: 54, w: 1280, h: 720, hour: 'night', built: ['outside'] },
   { name: 'f-bell', room: 'link', at: [0, 150, 0, 6, 0], lens: 60, again: true },
 ]
 /** What one sees while doing something. The museum's buttons and cards are never in these pictures; `over`: only this thing of the page lies over the room, which is dimmed behind it, and the picture is cut round it (`top`: only its upper part). `part`: only this much of the window: from the left, from the top, how wide.
