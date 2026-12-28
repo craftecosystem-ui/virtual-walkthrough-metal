@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { calmOf, gather, opposed, sparksOf, type Beam } from '../../src/metal/engine/beams'
+import { PAIRS, calmOf, gather, opposed, pairsOf, sparksOf, type Beam } from '../../src/metal/engine/beams'
 import { ROOM_FS, roomMaterial, type Cover } from '../../src/metal/engine/metal'
 import type { Uniforms } from '../../src/metal/engine/glsl'
 import drawn from '../../src/metal/world/drawn.json'
@@ -38,6 +38,16 @@ test('lamps above and below a wall do not light it from the front, and lamps on 
   assert.equal(sides(0.3), 0)
   assert.ok(ROOM_FS.includes('#ifndef APART\n#ifdef CALM\n  al=min(sqrt(al*al+uWide*smoothstep(.3,.6,beam.w)),1.);\n#endif\n  F=lit*'), 'not on the high step, and not where lamps are shown singly')
   assert.ok(opposed('gong') && opposed('round') && !opposed('market')); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /uWide: \{ value: opposed\(s\.id\) \? 1 : 0 \}/)
+})
+test('each side of the pieces beside the gates has two lamps of its own, and without one of them the skin keeps the shared light', () => {
+  const at = PAIRS['shaft-mouth'].at.flat(), all: Beam[] = [...new Map(at.map((p) => [p.join(), p])).values()].map((p) => ({ at: [p[0], p[1], p[2]], to: [p[0] * 0.9, p[1], p[2] * 0.9], power: [3, 2, 1], size: [1, 0.75], spread: 160 })), t = pairsOf('shaft-mouth', all)!, d = t.image.data as Float32Array
+  assert.equal(PAIRS['shaft-mouth'].at.length, 8); assert.deepEqual([t.image.width, t.image.height], [16, 4]); at.forEach((p, i) => p.forEach((c, k) => assert.ok(Math.abs(d[i * 4 + k] - c) < 1e-3)))
+  // on both sides of the axis a piece turned to the shaft is lit from beyond it, and one turned away from the hall behind it or from beside its gate
+  PAIRS['shaft-mouth'].at.forEach((two, i) => { for (const p of two) assert.ok((i % 4 > 1 ? 1 : -1) * p[2] > 0, `side ${i}`) })
+  assert.equal(pairsOf('shaft-mouth', all.slice(1)), null); assert.equal(pairsOf('market', all), null)
+  const none = { value: null }, cover: Cover = { colour: null, normal: null, orm: null, rm: false, metres: [1, 1], normalScale: 1, tint: [1, 1, 1], rough: 0.2, metal: 1, f0: 0.04, cut: 0, glow: null, glowAll: null, twoSided: false }, made = (light: object) => roomMaterial({ uCalm: { value: 0 } }, { uBeam: none, ...light } as never, none, cover, none).defines
+  assert.equal(made({ uPair: none }).PAIR, ''); assert.ok(!('PAIR' in made({})) && !('PAIR' in made({ uPair: none, uWho: none })))
+  const house = readFileSync('src/metal/engine/house.ts', 'utf8'); assert.match(house, /this\.e\.tier === 'medium' && !s\.apart && PAIRS\[s\.id\]/); assert.match(house, /s\.pairs\?\.light\.uLamps\.value\.dispose\(\)/)
 })
 test('a mirror leaves the shared highlight out only where named lamps are not shown singly', () => {
   assert.equal(calmOf(true, false), 1); assert.equal(calmOf(true, true), 0); assert.equal(calmOf(false, false), 0)

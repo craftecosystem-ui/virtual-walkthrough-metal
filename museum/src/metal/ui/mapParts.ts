@@ -57,7 +57,7 @@ export function useCount() { const { t } = useT(); return (l: readonly Shown[]) 
 export type Went = 'gone' | 'shut' | 'busy'
 export function goTo(p: Place): Went {
   if (!isOpen(p)) return 'shut'
-  if (p.id === 'gong') { if (!THE_GONG.still || THE_GONG.aloft) return 'busy'; visitSpot(0, 7.4, 0, 0, THE_GONG.y) } else if (p.pose) visitSpot(...p.pose); else visitRoom(p.id)
+  if (p.id === 'gong') { if (!THE_GONG.still) return 'busy'; visitSpot(0, 7.4, 0, 0, THE_GONG.aloft ? THE_GONG.stops.at(-1)!.y : THE_GONG.y) } else if (p.pose) visitSpot(...p.pose); else visitRoom(p.id)
   return 'gone'
 }
 export function useGo(after?: () => void) {

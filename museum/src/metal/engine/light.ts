@@ -100,19 +100,24 @@ export class Picture {
   /** The size to ask for instead of `k`: of the files the next finer one, and beyond the smallest file any smaller size made from it, down to 64 points. */
   aim(k: number) { if (this.files) { const last = Math.max(...this.steps); if (k <= last) return this.steps.find((s) => s <= k) ?? 0; let l = Math.min(k, Math.floor(Math.log2(Math.min(this.w, this.h) / 64))); while (l > last && !this.fits(l)) l--; return Math.max(last, l) } let l = Math.max(0, Math.min(k, this.levels.length - 1)); while (l > 0 && !this.fits(l)) l--; return l }
   /** What it waits for under the cover on the gong. */
-  get first() { return this.aim(Math.max(this.want, this.plain)) }
+  get first() { return this.aim(Math.max(this.want, this.plain) + (this.aside ? 1 : 0)) }
+  /** Out of the first look: it begins one size smaller, and the rest follows as soon as the cover has lifted. */
+  aside = false
   get short() { return this.top > 90 || this.top > this.aim(this.gate) }
   /** The museum is seen just now, and not hidden by the dark or the cover. */
   shown = false
+  /** One begins on the gong, the cover is still down, and this will be seen from close by when it lifts: it comes whole. */
+  close = false
+  get finishing() { return this.close && this.top <= 90 && this.lacks }
   /** Too coarse for the eye and right beside the visitor, who sees it. */
   get beside() { return this.shown && this.near < BESIDE && this.want < 90 && this.behind }
   /** Its place in the queue, the smallest first: what is too coarse right beside the visitor, then what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
-  get rank() { return (this.beside ? -1e7 : this.urgent && this.short ? 0 : this.behind ? 1e7 : this.nearly ? 2e7 : 3e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
+  get rank() { return (this.beside ? -1e7 : this.finishing ? -5e6 : this.urgent && this.short ? 0 : this.behind ? 1e7 : this.nearly ? 2e7 : 3e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
   /** What is asked for next beside the way: only the reserve is left after it. */
   get nearly() { return this.aim(Math.max(this.want, this.soon)) < this.top }
   get behind() { return this.turning ? !this.next : !this.known || this.aim(Math.max(this.want, this.plain)) < this.top }
   /** The size to fetch now. The first is the smallest file at least, for a smaller one would only have to be fetched again. */
-  get now() { if (this.top > 90) return Math.min(this.aim(this.gate), Math.max(this.files ? Math.max(...this.steps) : 0, this.brief ? this.first : this.aim(this.want))); return this.aim(this.behind ? Math.max(this.want, this.plain) : this.nearly ? Math.max(this.want, this.soon) : this.want) }
+  get now() { if (this.brief && this.known) return this.first; if (this.top > 90) return this.close ? this.aim(this.want) : Math.min(this.aim(this.gate), Math.max(this.files ? Math.max(...this.steps) : 0, this.brief ? this.first : this.aim(this.want))); return this.aim(this.behind ? Math.max(this.want, this.plain) : this.nearly ? Math.max(this.want, this.soon) : this.want) }
   get lacks() { return this.turning ? !this.next : !this.known || this.aim(this.want) < this.top }
   get cut() { return this.mask.value !== WHOLE }
   get bytes() { const top = this.cut ? 0 : this.top; return top > 90 ? 0 : (4 / 3) * (this.w >> top) * (this.h >> top) * (this.kind === 'cap' ? 6 : 1) }
@@ -217,12 +222,13 @@ export class Pictures {
     if (this.quick && this.helpers) most = Math.max(most, this.helpers.most + 2)
     // what is too coarse beside the visitor does not wait until the pictures of another room have left a place free
     const most_ = most + MORE; if (this.busy >= most_) return
-    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.beside) - Number(a.beside) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
-    for (const p of list) { if (p.brief && !p.short && !p.behind) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.beside ? most_ : p.behind ? most : most / 2)) return; void this.bring(p) }
+    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.beside || b.finishing) - Number(a.beside || a.finishing) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
+    for (const p of list) { if (p.brief && !p.short && p.top <= p.first) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.beside ? most_ : p.behind || p.finishing ? most : most / 2)) return; void this.bring(p) }
   }
-  trim(most: number) {
-    if (this.less > 1 || this.weight <= most) return; const now = performance.now(); let best: Picture | null = null, to = 0, gain = 0
-    for (const p of this.all.values()) { if (p.top > 90 || p.busy || p.turning) continue; const k = p.want > 90 ? p.rest : p.aim(p.want); if (k <= p.top) { p.loose = 0; continue } p.loose ||= now; if (now - p.loose < 5000) continue; const g = p.bytes * (1 - 4 ** (p.top - k)); if (g > gain) { gain = g; best = p; to = k } }
+  /** `soon`: more is held than should be, so several go side by side, and sooner after the visitor has passed. */
+  trim(most: number, soon = false) {
+    if (this.less > (soon ? 3 : 1) || this.weight <= most) return; const now = performance.now(); let best: Picture | null = null, to = 0, gain = 0
+    for (const p of this.all.values()) { if (p.top > 90 || p.busy || p.turning) continue; const k = p.want > 90 ? p.rest : p.aim(p.want); if (k <= p.top) { p.loose = 0; continue } p.loose ||= now; if (now - p.loose < (soon ? 1500 : 5000)) continue; const g = p.bytes * (1 - 4 ** (p.top - k)); if (g > gain) { gain = g; best = p; to = k } }
     if (best) void this.bring(best, to)
   }
   get idle() { return !this.busy }

@@ -32,11 +32,11 @@ test('a picture that the open air and its rings share is as fine as the one that
   Object.assign(h, { pictures: {}, e: { tier: 'medium', camera: cam, post: { scene: { height: 720 } } }, reserve: { low: 0, medium: 0, high: 0 }, need: { spare: 0, lead: 0 }, wasAt: { p: new THREE.Vector3(), t: 0 } }); const want = (a: boolean, b: boolean) => { const o = one(undefined, a); h.suites = [o, one(o, b)]; h.aim(); return sky.want }
   assert.equal(want(true, true), 0); assert.equal(want(false, true), 1); assert.equal(want(false, false), 99)
 })
-test('the cover over an arrival on the gong waits for the storey round it, the clock of whoever rides or walks does not', () => {
-  const h = house() as Inside & { there(z: ZoneId, s: object | null, all?: boolean): boolean; awaits(z: ZoneId, s: object | null, all?: boolean): string[] }, box = new THREE.Box3(new THREE.Vector3(-30, 0, -30), new THREE.Vector3(30, 8, 30)), one = (id: string, zone: string, state: string) => ({ id, state, box, places: [{ zones: new Set([zone]), covers: [id] }] })
+test('the cover over an arrival on the gong waits for the storey round it, the clock of whoever rides or walks does not, but for the Round where the shaft has no wall', () => {
+  const h = house() as Inside & { there(z: ZoneId, s: object | null, all?: boolean): boolean; awaits(z: ZoneId, s: object | null, all?: boolean): string[] }, box = new THREE.Box3(new THREE.Vector3(-30, 0, -30), new THREE.Vector3(30, 8, 30)), one = (id: string, zone: string, state: string) => ({ id, info: { covers: [id] }, state, box, places: [{ zones: new Set([zone]), covers: [id] }] }), camera = new THREE.PerspectiveCamera()
   Object.defineProperty(h, 'outdoors', { value: false }); set({ zone: 'gong' as ZoneId }); const s = { rooms: new Set(['gong', 'round']), zones: ['gong', 'round'], low: -10, high: 10 }
-  Object.assign(h, { suites: [one('gong', 'gong', 'here'), one('round', 'round', 'coming'), one('field', 'field', 'away')] })
-  assert.equal(h.there('gong' as ZoneId, s), true); assert.equal(h.there('gong' as ZoneId, s, true), false, 'or one would look into the open sky'); assert.deepEqual(h.awaits('gong' as ZoneId, s, true), ['round'], 'and for nothing out of sight')
+  camera.position.y = 20; Object.assign(h, { e: { camera }, suites: [one('gong', 'gong', 'here'), one('round', 'round', 'coming'), one('field', 'field', 'away')] })
+  assert.equal(h.there('gong' as ZoneId, s), true); camera.position.y = 1.62; assert.equal(h.there('gong' as ZoneId, s), false, 'at the height of its petals the Round is the wall'); assert.equal(h.there('gong' as ZoneId, s, true), false, 'or one would look into the open sky'); assert.deepEqual(h.awaits('gong' as ZoneId, s, true), ['round'], 'and for nothing out of sight')
 })
 test('under the cover on the gong a room further off comes as fine as it is seen from there, and its door sizes follow', () => {
   const h = house() as unknown as { aim(): void }, cam = new THREE.PerspectiveCamera(60), pic = () => ({ want: 99, near: 1e9, round: 0, gate: 99, gateRound: 0, door: 99, known: true, w: 4096, h: 4096, files: null as object | null, plain: 0, soon: 0 }), wall = pic(), light = { ...pic(), fit: null as unknown }, e = { hidden: true, tier: 'medium', camera: cam, post: { scene: { height: 1080 } } }
@@ -45,6 +45,13 @@ test('under the cover on the gong a room further off comes as fine as it is seen
   set({ zone: 'gong' as ZoneId }); h.aim(); const far = wall.want; assert.ok(far >= 4, `from 40 m ${far}`); assert.equal(wall.gate, 99, 'the cover waits for no finer one'); assert.ok(wall.door < far); assert.equal(typeof light.fit, 'function')
   s.state = 'here'; e.hidden = false; h.aim(); assert.equal(wall.want, wall.door, 'afterwards its door sizes')
   Object.assign(wall, pic()); s.state = 'coming'; e.hidden = true; set({ zone: 'round' as ZoneId }); h.aim(); assert.ok(wall.gate < far, 'whoever begins in the room itself waits for them as before')
+})
+test('a room without door sizes opens with the first size of each picture, and what is close to the visitor comes finer right after', () => {
+  const h = house() as unknown as { aim(): void }, cam = new THREE.PerspectiveCamera(60), pic = () => ({ want: 99, near: 1e9, round: 0, gate: 99, gateRound: 0, door: 99, known: true, w: 2048, h: 2048, files: null as object | null, plain: 0, soon: 0 }), wall = pic(), roof = pic(), e = { hidden: false, tier: 'medium', camera: cam, post: { scene: { height: 1080 } } }, q = (p: object, z: number) => ({ colour: [p], metres: [2, 2], at: new Float32Array([0, 0, z]), door: 1e9 })
+  const s = { id: 'market', info: {}, state: 'coming', grain: 0.6, box: new THREE.Box3(), light: null, pictures: [wall, roof], points: [q(wall, -2.4), q(roof, -14)], places: [{ covers: ['market'], zones: new Set(['market']), root: { visible: false }, cubes: [], light: { uFrame: { value: new THREE.Matrix4() } } }] }
+  Object.assign(h, { suites: [s], pictures: {}, e, reserve: { low: 0, medium: 0, high: 0 }, need: { spare: 0, lead: 0 }, wasAt: { p: new THREE.Vector3(), t: 0 }, partFor: () => null })
+  set({ zone: 'market' as ZoneId }); h.aim(); assert.equal(wall.gate, 99, 'not even for the wall at the door: on the way into the Fire that kept visitors in the dark twelve seconds longer'); assert.ok(wall.want <= 2, 'but it is the next to come'); assert.equal(roof.gate, 99)
+  cam.position.set(0, 0, 40); h.aim(); assert.equal(wall.gate, 99, 'and from far off for neither')
 })
 test('under the cover on the gong the loading fetches all that the cover asks for, and no room out of sight', () => {
   const h = house() as unknown as { stream(s: ZoneId[], q: object): void; awaits(z: ZoneId, s: object, all: boolean): string[]; there(z: ZoneId, s: object, all: boolean): boolean }, box = (y: number) => new THREE.Box3(new THREE.Vector3(-30, y, -30), new THREE.Vector3(30, y + 8, 30)), e = { hidden: true, unseen: true, tier: 'medium', camera: new THREE.PerspectiveCamera(60), post: { fade: 0 } }

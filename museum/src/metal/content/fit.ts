@@ -1,7 +1,7 @@
 import { flood, type Disc } from '../world/layout'
 import { outline, roomLeft } from '../world/outline'
 import { groundY, LAYOUT, MUSEUM, PLANNED, SLOTS, SLOT_BY_ID, ZONES, type Slot } from '../world/plan'
-import { rounds, standOf, type Foot } from '../world/stand'
+import { rounds, standOf, WIDEST, type Foot } from '../world/stand'
 import { placesOf } from '../world/twins'
 import { faultsIn, MOST, roomOver, type Held, type Size3 } from '../world/cases'
 import { besideAt } from '../world/beside'
@@ -20,7 +20,7 @@ export function footprint(p: Sized, s: Slot): Footprint | null {
   const d = dimsOf(p)
   if (!d) return null
   const k = p.height / d.h, a = ((s.yaw + (p.turn ?? 0)) * Math.PI) / 180, c = Math.abs(Math.cos(a)), n = Math.abs(Math.sin(a)), w = (d.w * k) / 2, z = (d.d * k) / 2
-  return { ex: c * w + n * z, ez: n * w + c * z, r: Math.min(3, Math.max(w, z)), w, d: z, a }
+  return { ex: c * w + n * z, ez: n * w + c * z, r: Math.min(WIDEST, Math.max(w, z)), w, d: z, a }
 }
 export function footOf(p: Sized): Foot | null {
   const l = dimsOf(p)?.foot; if (!l?.length || p.model.endsWith('.glb')) return null

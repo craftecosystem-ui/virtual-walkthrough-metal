@@ -21,7 +21,7 @@ export function fell(what: string, why: unknown) {
 export function came(what: string) { fails.delete(what); left.delete(what) }
 
 /** So long nothing moves before the visitor goes on, and so long at the very most while there are still bytes on their way, ms. */
-const STILL = 30000
+const STILL = 30000, SLEPT = 10000
 export const MOST = 120000
 /** The last end of every wait in the dark, whatever it is for: time stands still only as long as something is moving. `share`: how much is here; `heard`: when the last byte came. */
 export class Patience {
@@ -29,7 +29,10 @@ export class Patience {
   private share = -1
   private at = ''
   private over = false
+  private asked = 0
+  /** While the page stood still, a computer asleep or a tab behind another, nothing could come: that time does not count. */
   ended(lack: boolean, at: string, share: number, heard: number, now: number): boolean {
+    const slept = this.asked > 0 && now - this.asked > SLEPT ? now - this.asked : 0; this.asked = now; if (slept) { this.since += slept; heard += slept }
     if (!lack) { this.at = ''; return (this.over = false) }
     if (at !== this.at) { this.at = at; this.since = now; this.share = share; this.over = false }
     if (this.over) return true

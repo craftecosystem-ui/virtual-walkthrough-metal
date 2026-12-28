@@ -13,7 +13,7 @@ import { BELOW, blocksOf, larger, layOut, propOf, roomOver, underOf } from '../w
 import { RESTS } from '../world/rests'
 import { rounds, standOf } from '../world/stand'
 import { placesOf, plainId, twinId } from '../world/twins'
-import { parsed, READ, within } from './again'
+import { goneFor, parsed, READ, within } from './again'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
 import { gleamOf } from './gleam'
@@ -25,7 +25,7 @@ import { footMesh, footOf, lidsOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
 import { get, type Tier } from './state'
-import { fewer, weightOf } from './fewer'
+import { fewer, lay, weightOf } from './fewer'
 import { bytesOf } from './keys/warm'
 import { sizeAt, spreadOf } from './sizes'
 import { came, fell } from './without'
@@ -37,7 +37,7 @@ export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
 interface Fold { maps: { t: THREE.Texture; spread: number }[]; /** Metres behind one point of the screen from which on the shape looks as with its whole pictures. */ fit: number; loose: number }
-export interface Placed { /** The pictures of its far shape. */ fold?: Fold; /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
+export interface Placed { /** The pictures of its far shape. */ fold?: Fold; /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; /** Files of it that the store does not have: nobody asks for them again. */ gone?: Set<Lod>; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, /* so many far forms are on their way together */ TOGETHER = 4, /* metres: what one stands right before gets its finer file at once */ BEFORE = 4, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
@@ -67,8 +67,8 @@ function spreadsOf(o: THREE.Object3D, maps: ReadonlySet<THREE.Texture>): Fold['m
 }
 
 interface Eye { x: number; y: number; z: number }
-/** What is seen from one place, wherever one turns: `rooms` null means every room of those zones. */
-export interface InSight { eye: Eye; zones: readonly P.ZoneId[]; rooms: ReadonlySet<string> | null }
+/** What is seen from one place, wherever one turns: `rooms` null means every room of those zones. `only`: whoever begins in the open air, in this zone; until the cover lifts nothing else is fetched. */
+export interface InSight { eye: Eye; zones: readonly P.ZoneId[]; rooms: ReadonlySet<string> | null; only?: P.ZoneId | null }
 const inView = (q: Placed, { eye, zones, rooms }: InSight) => zones.includes(q.slot.zone) && (!rooms || rooms.has(q.slot.room)) && Math.hypot(q.slot.x - eye.x, q.slot.z - eye.z) < SIGHT && !(q.slot.y < 6 && q.slot.y > -1 && behindCore(eye, q.slot.x, q.slot.z, q.radius + 1))
 export class Works {
   readonly placed = new Map<string, Placed>()
@@ -227,14 +227,16 @@ export class Works {
     const now = performance.now(), due = this.due(); let best: Placed | null = null, bs = 1e9, want: Lod = 'far'
     for (const q of this.all) {
       if (q.state === 3 || now - q.lost < LOST || !(this.near(q, sees) || (view && inView(q, view)))) continue; const d = this.apart(q)
+      if (!q.far && q.gone?.has('far')) continue
+      if (view?.only && q.slot.zone !== view.only && !inView(q, view)) continue
       if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 30) + (q.lost < 0 ? 0 : AGAIN) + (view && !inView(q, view) ? 1000 : 0); if (s < bs) { bs = s; best = q; want = 'far' } continue }
       if (!far && !q.near && !q.full && this.folded(q)) { const s = d * 0.5 + 2; if (s < bs) { bs = s; best = q; want = 'far' } }
-      const l = due(q, d); if (l !== 'far') q.used = now; if (far || l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + (d < BEFORE ? 4 : 60); if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
+      const l = this.instead(q, due(q, d)); if (l !== 'far') q.used = now; if (far || l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + (d < BEFORE ? 4 : 60); if (s < bs) { bs = s; best = q; want = q.near || l === 'near' || q.gone?.has('near') ? l : 'near' }
     }
     if (best) void this.fetch(best, want); return !!best
   }
   /** The works of one kind that may have their finest file now. One in the hand has it besides. */
-  private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full', (q) => this.apart(q)) }
+  private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full' && !q.gone?.has('full') && !q.gone?.has('far'), (q) => this.apart(q)) }
   /** The file each work should have now: what it wants, unless others nearer to the eye have all the places for finest files. */
   due() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); return l === 'full' && this.e.held !== q && !may.has(q) ? 'near' : l } }
   private first: Placed | null = null
@@ -242,8 +244,10 @@ export class Works {
   private shares: (q: Placed, d?: number) => Lod = () => 'far'
   /** The works and enlargements that are drawn in their finest file now, the one in the hand left out. */
   private full(): Placed[] { const l = together([...this.finest(this.placed), ...this.finest(this.large)], (q) => this.apart(q), (q) => (heavy as Record<string, number>)[plainId(q.piece.id)] ?? USUAL, this.first, REACH[this.e.tier].keepFull * USUAL); this.first = l[0] ?? null; return l }
+  /** The file that stands for one the store does not have: the next coarser one that it has. */
+  private instead(q: Placed, l: Lod): Lod { return !q.gone ? l : q.gone.has('far') ? 'far' : l === 'full' && q.gone.has('full') ? this.instead(q, 'near') : l === 'near' && q.gone.has('near') ? 'far' : l }
   /** Whether a work is seen without the file it should have. */
-  owing() { const now = performance.now(), due = this.due(); return [...this.placed.values()].some((q) => { if (!q.root.visible || now - q.lost <= LOST) return false; const l = due(q); return l !== 'far' && !q[l] && !(l === 'near' && q.full) }) }
+  owing() { const now = performance.now(), due = this.due(); return [...this.placed.values()].some((q) => { if (!q.root.visible || now - q.lost <= LOST) return false; const l = this.instead(q, due(q)); return l !== 'far' && !q[l] && !(l === 'near' && q.full) }) }
   /** All that lies on the card for the works, bytes. */
   get weight() { let n = 0; for (const q of this.all) for (const o of [q.far, q.near, q.full, q.rest]) if (o) n += (o.userData.weight ??= weigh(o)) as number; return n }
   /** Metres of a work behind one point of the screen, at its nearest point; with what the visitor walks until a finer size is here. */
@@ -269,7 +273,7 @@ export class Works {
   /** Whether the far shape is seen from so near by now that its pictures have to come again in a larger size. */
   private folded(q: Placed) { return !!q.fold && q.fold.fit > 0 && this.behindPoint(q) / q.root.scale.x < q.fold.fit }
   private tidy(sees: readonly P.ZoneId[]) {
-    if (this.e.house.full && this.turn_++ % 30 === 0) { let best: Placed | null = null, far = 0; for (const q of this.all) if (q.fold && q.far && q.state !== 3) { const d = this.behindPoint(q) / q.root.scale.x / Math.max(q.fold.fit, 1e-5); if (d > 3 && d > far) { far = d; best = q } } if (best) this.toFold.add(best) }
+    if (this.e.house.full && this.turn_++ % (this.e.house.over ? 4 : 30) === 0) { let best: Placed | null = null, far = 0; for (const q of this.all) if (q.fold && q.far && q.state !== 3) { const d = this.behindPoint(q) / q.root.scale.x / Math.max(q.fold.fit, 1e-5); if (d > 3 && d > far) { far = d; best = q } } if (best) this.toFold.add(best) }
     this.foldUp(this.e.hidden ? 4 : 1)
  this.lighten(sees, this.placed); this.lighten(sees, this.large) }
   /** Works and enlargements each keep their own nearest in full, so that neither takes the finest step from the other. */
@@ -277,22 +281,22 @@ export class Works {
     const T = REACH[this.e.tier], now = performance.now(), all = [...of.values()].filter((q) => q.state !== 3 && this.e.held !== q), old = (l: Lod, keep: number) => all.filter((q) => q[l]).sort((a, b) => this.apart(a) - this.apart(b)).slice(keep)
     for (const q of over(all.filter((k) => k.full), T.keepFull, this.finest(of), (k) => this.apart(k))) if (this.wants(q) !== 'full' || q.near) { this.free(q.full!); q.full = null }
     for (const q of old('near', T.keepNear)) if (now - q.used > 1500) { this.free(q.near!); q.near = null }
-    for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > 60000) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
+    for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > (this.e.house.over ? 20000 : 60000)) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
   }
   url(q: Placed, l: Lod) { const m = q.piece.model; return m.endsWith('.glb') ? m : `${m}${l === 'near' ? '' : '.' + l}.glb` }
   async fetch(q: Placed, l: Lod) {
     this.busy++; const prev = q.state; q.state = 3
     try {
       const { scene } = await parsed(this.loader, this.url(q, l), { signal: this.leave.signal }), gone = () => this.dead || !this.all.includes(q); if (gone()) return
-      const maps = new Set<THREE.Texture>(), bb = new THREE.Box3(); scene.updateMatrixWorld(true)
+      const maps = new Set<THREE.Texture>(), fine = new Set<THREE.Texture>(), bb = new THREE.Box3(); scene.updateMatrixWorld(true)
       scene.traverse((o) => {
         const m = o as THREE.Mesh; if (!m.isMesh) return; const std = m.material as THREE.MeshStandardMaterial, gleam = gleamOf(std)
         if (isGlass(std) && isClear(std)) { m.material = workGlass(q.uniforms); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
-        for (const t of [std.map, std.normalMap, std.roughnessMap, gleam?.hue, gleam?.force]) if (t) { t.anisotropy = l === 'far' ? 2 : 4; t.colorSpace = THREE.NoColorSpace; this.e.gl.initTexture(t); maps.add(t) }
+        for (const t of [std.map, std.normalMap, std.roughnessMap, gleam?.hue, gleam?.force]) if (t) { t.anisotropy = l === 'far' ? 2 : 4; t.colorSpace = THREE.NoColorSpace; maps.add(t); if (t === std.map || t === std.normalMap) fine.add(t) }
         if (isGlass(std)) { m.material = workGlass(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), own: ownOf(std), tone: new THREE.Vector4(std.color.r, std.color.g, std.color.b, std.opacity) }); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
         m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish, OUTER_SIDE.has(plainId(q.piece.id))); std.dispose(); bb.expandByObject(m)
       })
-      for (const t of maps) { const i = t.image as { width: number; height: number }; t.userData.lies = { width: i.width, height: i.height } }
+      lay(this.e.gl, maps, this.e.tier, fine)
       const fold: Fold | undefined = l === 'far' ? { maps: spreadsOf(scene, maps), fit: 0, loose: 0 } : undefined
       for (const t of maps) (t.source.data as { close?: () => void } | null)?.close?.()
       await within(READ, this.e.gl.compileAsync(scene, this.e.camera, this.e.scene), 'a program').catch(() => {}); if (gone()) { this.free(scene); return }
@@ -300,7 +304,7 @@ export class Works {
       await this.support(q, gone); if (gone()) { this.free(scene); return }
       if (l === 'far' && prev === 0 && q.root.parent && this.e.shows) { appear(scene, 0); this.coming.set(q, performance.now()) }
       if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; if (fold) { q.fold = fold; this.toFold.add(q) } q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); came(this.url(q, l)); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
-    } catch (x) { if (!this.dead) { console.warn('[metal] work not here', q.piece.id, l, x); fell(this.url(q, l), x) } q.state = prev; q.lost = performance.now() } finally { this.busy-- }
+    } catch (x) { if (!this.dead) { console.warn('[metal] work not here', q.piece.id, l, x); fell(this.url(q, l), x); if (goneFor(x)) (q.gone ??= new Set()).add(l) } q.state = prev; q.lost = performance.now() } finally { this.busy-- }
   }
   get idle() { return !this.busy && !this.coming.size }
   async furnish(list: Placed[], onProgress: (k: number) => void) { let i = 0, done = 0; const one = async () => { while (i < list.length && !this.dead) { const q = list[i++]; if (!q.far && q.state !== 3) await this.fetch(q, 'far'); onProgress(++done / list.length) } }; await Promise.all([one(), one(), one(), one()]) }

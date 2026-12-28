@@ -18,7 +18,7 @@ export class Film {
   get aerial() { return false }
   play(from = 0, to = KEYS[KEYS.length - 1].t, then: (() => void) | null = null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; set({ phase: 'film', open: null }); this.update(0) }
   stop() { if (!this.playing) return; this.playing = false; set({ caption: '', phase: 'walk' }) }
-  leave() { this.stop(); this.e.visitor.place(...arrival('link')) }
+  leave() { this.stop(); this.e.visitor.jump(...arrival('link')) }
   at(t: number, p: THREE.Vector3, l: THREE.Vector3) {
     const v = filmAt(KEYS, t); p.fromArray(v.p); l.fromArray(v.l); return v.i
   }
