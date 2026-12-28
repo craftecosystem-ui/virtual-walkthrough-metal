@@ -29,6 +29,12 @@ test('the rings take their shapes and their light from their own piece, and ever
 })
 test('a picture that the open air and its rings share is as fine as the one that wants it finest', () => {
   const h = house(), sky = { want: 0, near: 0, round: 0 }, cam = new THREE.PerspectiveCamera(60), one = (of: object | undefined, on: boolean) => ({ of, id: 'x', info: {}, state: 'here', sky, light: null, pictures: [sky], points: [], places: [{ zones: air.zones, root: { visible: on }, cubes: [] }] })
-  Object.assign(h, { e: { tier: 'medium', camera: cam, post: { scene: { height: 720 } } }, reserve: { low: 0, medium: 0, high: 0 }, need: { spare: 0, lead: 0 }, wasAt: { p: new THREE.Vector3(), t: 0 } }); const want = (a: boolean, b: boolean) => { const o = one(undefined, a); h.suites = [o, one(o, b)]; h.aim(); return sky.want }
+  Object.assign(h, { pictures: {}, e: { tier: 'medium', camera: cam, post: { scene: { height: 720 } } }, reserve: { low: 0, medium: 0, high: 0 }, need: { spare: 0, lead: 0 }, wasAt: { p: new THREE.Vector3(), t: 0 } }); const want = (a: boolean, b: boolean) => { const o = one(undefined, a); h.suites = [o, one(o, b)]; h.aim(); return sky.want }
   assert.equal(want(true, true), 0); assert.equal(want(false, true), 1); assert.equal(want(false, false), 99)
+})
+test('the cover over an arrival on the gong waits for the storey round it, the clock of whoever rides or walks does not', () => {
+  const h = house() as Inside & { there(z: ZoneId, s: object | null, all?: boolean): boolean; awaits(z: ZoneId, s: object | null, all?: boolean): string[] }, box = new THREE.Box3(new THREE.Vector3(-30, 0, -30), new THREE.Vector3(30, 8, 30)), one = (id: string, zone: string, state: string) => ({ id, state, box, places: [{ zones: new Set([zone]), covers: [id] }] })
+  Object.defineProperty(h, 'outdoors', { value: false }); set({ zone: 'gong' as ZoneId }); const s = { rooms: new Set(['gong', 'round']), zones: ['gong', 'round'], low: -10, high: 10 }
+  Object.assign(h, { suites: [one('gong', 'gong', 'here'), one('round', 'round', 'coming'), one('field', 'field', 'away')] })
+  assert.equal(h.there('gong' as ZoneId, s), true); assert.equal(h.there('gong' as ZoneId, s, true), false, 'or one would look into the open sky'); assert.deepEqual(h.awaits('gong' as ZoneId, s, true), ['round'], 'and for nothing out of sight')
 })

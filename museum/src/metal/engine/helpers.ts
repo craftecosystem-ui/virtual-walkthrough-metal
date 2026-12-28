@@ -55,10 +55,14 @@ export class Helpers {
   }
   /** How many may work now. */
   set hurry(on: boolean) { if (on === this.hurried) return; this.hurried = on; if (on) this.share() }
-  get most() { return (this.hurried ? this.crew.all : this.crew.calm) * AHEAD }
+  /** Something beside the visitor is too coarse for the eye: one more helps for these seconds. */
+  set pressed(on: boolean) { if (on === this.pressed_) return; this.pressed_ = on; if (on) this.share() }
+  private pressed_ = false
+  private get now() { return this.hurried ? this.crew.all : Math.min(this.crew.all, this.crew.calm + (this.pressed_ ? 1 : 0)) }
+  get most() { return this.now * AHEAD }
   /** One picture for each first, then one more for each to fetch meanwhile. */
   private share() { for (let k = 1; k <= AHEAD; k++) for (const h of this.all) if (h.jobs.length < k) this.next(h) }
-  private next(h: Helper) { if (!h.up || h.jobs.length >= AHEAD || !h.worker) return; if (!this.hurried && this.all.filter((x) => x.worker && x.jobs.length && x !== h).length >= this.crew.calm) return; let j = this.line[0], least = Infinity; if (!j) return; for (const q of this.line) { const r = q.later ? 1e9 : (q.rank?.() ?? 0); if (r < least) { least = r; j = q } } this.line.splice(this.line.indexOf(j), 1); const bell = setTimeout(() => this.fail(h, this.all.indexOf(h) + 1, `${j.files[0]} took too long`), LONG); h.jobs.push({ job: j, bell }); h.worker.postMessage({ n: j.n, files: j.files.map((f) => new URL(f, location.href).href), most: j.most }) }
+  private next(h: Helper) { if (!h.up || h.jobs.length >= AHEAD || !h.worker) return; if (!this.hurried && this.all.filter((x) => x.worker && x.jobs.length && x !== h).length >= this.now) return; let j = this.line[0], least = Infinity; if (!j) return; for (const q of this.line) { const r = q.later ? 1e9 : (q.rank?.() ?? 0); if (r < least) { least = r; j = q } } this.line.splice(this.line.indexOf(j), 1); const bell = setTimeout(() => this.fail(h, this.all.indexOf(h) + 1, `${j.files[0]} took too long`), LONG); h.jobs.push({ job: j, bell }); h.worker.postMessage({ n: j.n, files: j.files.map((f) => new URL(f, location.href).href), most: j.most }) }
 
   make(files: string[], most?: number, later = false, rank?: () => number) { return new Promise<Made>((ok, no) => { if (this.all.every((h) => !h.worker)) { no(new Error('no helper is left')); return } this.line.push({ n: this.count++, files, most, later, rank, ok, no }); this.share() }) }
 

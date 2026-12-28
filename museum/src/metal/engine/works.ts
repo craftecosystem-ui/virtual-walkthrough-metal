@@ -19,7 +19,7 @@ import { gleamOf } from './gleam'
 import { sizeOf } from './keys/pose'
 import { roomOnly } from '../world/roomOnly'
 import { LAYER, SHARE } from './polish'
-import { isClear, isGlass, ownOf, shineOf, workGlass, alongV, workMaterial } from './metal'
+import { OUTER_SIDE, isClear, isGlass, ownOf, shineOf, workGlass, alongV, workMaterial } from './metal'
 import { footMesh, footOf } from './foot'
 import { dress } from './rest'
 import { seat } from './seat'
@@ -282,7 +282,7 @@ export class Works {
         if (isGlass(std) && isClear(std)) { m.material = workGlass(q.uniforms); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
         for (const t of [std.map, std.normalMap, std.roughnessMap, gleam?.hue, gleam?.force]) if (t) { t.anisotropy = l === 'far' ? 2 : 4; t.colorSpace = THREE.NoColorSpace; this.e.gl.initTexture(t); maps.add(t) }
         if (isGlass(std)) { m.material = workGlass(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), own: ownOf(std), tone: new THREE.Vector4(std.color.r, std.color.g, std.color.b, std.opacity) }); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
-        m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish); std.dispose(); bb.expandByObject(m)
+        m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish, OUTER_SIDE.has(plainId(q.piece.id))); std.dispose(); bb.expandByObject(m)
       })
       for (const t of maps) { const i = t.image as { width: number; height: number }; t.userData.lies = { width: i.width, height: i.height } }
       const fold: Fold | undefined = l === 'far' ? { maps: spreadsOf(scene, maps), fit: 0, loose: 0 } : undefined

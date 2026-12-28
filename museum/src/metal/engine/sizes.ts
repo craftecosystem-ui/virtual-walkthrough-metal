@@ -14,6 +14,8 @@ export const SPARE: Record<Tier, number> = { low: 1, medium: 1, high: 1 }
 export const leadOf = (speed: number) => Math.min(12, Math.max(0, speed) * 1.5)
 /** Nobody stands nearer to a room he cannot see yet, metres. */
 export const UNSEEN = 4
+/** So near the eye, metres, one sees a picture that is too coarse. */
+export const BESIDE = 3
 /** Added to the distance of what is not in sight, so that it stands in the queue behind everything that is. Not so the first size of a room that is still coming: its door waits for it. */
 export const HIDDEN = 1e6
 

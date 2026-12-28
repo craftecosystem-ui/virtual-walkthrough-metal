@@ -171,17 +171,19 @@ export class Engine {
   /** Whether a work that can be seen from where one stands is still missing. Finer files, and works in halls that are not in sight, are waited for by nobody. */
   private viewFrom(z: P.ZoneId): InSight { const e = this.visitor.pos, eye = { x: e.x, y: e.y + 1.62, z: e.z }, s = P.SIGHT.look(eye); return { eye, zones: s ? [...s.zones, z] : P.SEES[z], rooms: s?.rooms ?? null } }
   private stands(z: P.ZoneId) { const { eye, zones, rooms } = this.viewFrom(z); return !this.works.lacks(eye, zones, rooms) }
+  /** What the cover over an arrival waits for. In a room that is the room; on the gong it is everything in sight, for the gong has no walls of its own. */
+  private round(z: P.ZoneId) { const e = this.visitor.pos, all = z === 'gong'; return [z, all ? P.SIGHT.look({ x: e.x, y: e.y + 1.62, z: e.z }) : this.sightIn(z), all] as const }
   /** Whether one may see where one stands: the room is there with its light, and every work in sight at least in its far form. */
   get fitToSee() {
     if (this.film.playing || this.flight) return true
-    const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z); return this.house.there(z, this.sightIn(z)) && this.stands(z)
+    const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z); return this.house.there(...this.round(z)) && this.stands(z)
   }
   /** Whether the visitor sees the museum just now. */
   get shows() { return this.seenOnce && this.post.fade > 0 && this.post.shut > 0 }
   /** Whether nothing more comes of what the cover over a jump waits for. `waited`: ms since it fell. That clock is never set back, whatever still comes: after two minutes the cover lifts. A room that is still on its way then stays behind the engine's own dark. */
   coverEnded(waited = 0): boolean {
-    const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z), still = !this.fitToSee, ended = this.cover.ended(still, z, this.house.share(z, this.sightIn(z)) + this.works.settled, lastByte(), performance.now()) || (still && waited > MOST)
-    if (ended && !this.lifted) goOn(`the view from ${z}`, `nothing more came of ${this.house.awaits(z, this.sightIn(z)).join(', ') || 'its works'}`); return (this.lifted = ended)
+    const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z), still = !this.fitToSee, ended = this.cover.ended(still, z, this.house.share(...this.round(z)) + this.works.settled, lastByte(), performance.now()) || (still && waited > MOST)
+    if (ended && !this.lifted) goOn(`the view from ${z}`, `nothing more came of ${this.house.awaits(...this.round(z)).join(', ') || 'its works'}`); return (this.lifted = ended)
   }
   /** Nothing of the museum is on the screen: it is still being opened, or the dark lies over it. */
   get unseen() { return !this.stocked || this.hidden }
@@ -190,7 +192,7 @@ export class Engine {
   private drew = 0
   get settled() { return this.house.idle && this.house.entire && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
   /** How much of the room around the visitor is here, 0 to 1. */
-  get share() { const e = this.visitor.pos; const z = P.zoneIn(e.x, e.y + 1, e.z); return this.house.share(z, this.sightIn(z)) }
+  get share() { const e = this.visitor.pos; const z = P.zoneIn(e.x, e.y + 1, e.z); return this.hidden ? this.house.share(...this.round(z)) : this.house.share(z, this.sightIn(z)) }
   /** What is seen from here, as long as it was looked for in this very zone. */
   private sightIn(z: P.ZoneId) { return z === get().zone ? this.sight : null }
 
