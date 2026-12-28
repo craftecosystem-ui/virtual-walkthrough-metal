@@ -24,6 +24,10 @@ test('while nothing is seen the room one waits for goes first', () => {
 test('a wall that is further off waits its turn', () => {
   const far = Object.assign(wall(), { near: 6 }), { q, asked } = queue(false, [...coming(3), far]); q.stream(6); assert.equal(asked.at(-1), far.url)
 })
+test('under the cover on the gong what is close by comes whole before the next room, and the reserve of what is far off does not come', () => {
+  const near = Object.assign(wall(), { top: 1, plain: 1, near: 4, close: true }), far = picture('far', { top: 1, plain: 1, want: 0, gate: 2, near: 25, brief: true }), { q, asked } = queue(true, [...coming(3), far, near])
+  q.stream(6); assert.equal(asked[0], near.url); assert.ok(!asked.includes(far.url)); assert.equal(asked.length, 4)
+})
 test('under the cover a room that others stand in for does not wait until no other room comes', async () => {
   const h = Object.create(House.prototype) as { whole(s: object): Promise<void>; count: number }, p = Object.assign(new Picture(files('fire'), 'skin', new THREE.Texture()), { want: 2 })
   Object.assign(h, { dead: false, count: 2, awaited: new Map([['fire', new Set(['gong'])]]), e: { hidden: true, camera: new THREE.PerspectiveCamera() } })

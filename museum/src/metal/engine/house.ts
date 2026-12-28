@@ -97,6 +97,8 @@ const mix = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (
 const LIGHT_GATE = 1
 /** Seen from further off than this under the cover, a room begins with smaller pictures of its light and its mirrors, metres. They lie in the same files, the smallest first. */
 const FAR_OFF = 20
+/** What is nearer than this on the gong comes whole under the cover, its reserve too: on its table and floor one sees the grain change, metres. */
+const CLOSE_BY = 12
 const indoors = (d: V3, r: number): V3 => { const up = Math.min(1, Math.max(0, (d[1] * 0.5 + 0.5 - 0.1) / 0.8)), c = mix([0.1, 0.075, 0.055], [0.3, 0.24, 0.19], up * up * (3 - 2 * up)), row = Math.exp(-(((d[1] - 0.28) / (0.05 + r * 0.5)) ** 2)) * (0.5 + 0.5 * Math.cos(Math.atan2(d[0], -d[2]) * 7)) ** (24 + (1 - 24) * r) * (1 - 0.65 * r); return [c[0] + 3.2 * row, c[1] + 2.1 * row, c[2] + 1.1 * row] }
 const outdoors = (d: V3, r: number): V3 => { const w = 0.5 + 0.5 * (-d[0] / Math.max(1e-3, Math.hypot(d[0], d[2]))), low = mix([0.155, 0.125, 0.21], [1.05, 0.44, 0.17], w ** 3), k = Math.min(1, Math.max(0, d[1] / 0.5 + r * 0.3)), sky = mix(low, [0.03, 0.045, 0.11], k), down = mix([0.03, 0.036, 0.075], [0.3, 0.17, 0.12], w * w); return d[1] > 0 ? sky : mix(sky, down, Math.min(1, -d[1] * 4 + (1 - r) * 0.2)) }
 
@@ -519,7 +521,7 @@ export class House {
   aim() {
     this.pace(); const { spare, lead } = this.need; this.pictures.walks = lead > 0.3
     { const at = get().zone, all = this.e.hidden; for (const s of this.suites) for (const p of s.pictures) p.urgent = false; for (const s of this.suites) if (s.state === 'coming' && (s.places.some((p) => p.zones.has(at)) || (all && this.needed(s, at, this.e.sight, at === 'gong')))) for (const p of s.pictures) p.urgent = true }
-    { const brief = this.e.hidden && get().zone === 'gong'; for (const s of this.suites) for (const p of s.pictures) p.brief = brief }
+    { const brief = this.e.hidden && get().zone === 'gong'; for (const s of this.suites) for (const p of s.pictures) { p.close = brief && p.near % HIDDEN < CLOSE_BY; p.brief = brief && !p.close } }
     const c = this.e.camera, H = this.e.post.scene.height || 720, k = (2 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / H, eye = new THREE.Vector3(), here = get().zone
     for (const s of this.suites) {
       if (!s.pictures.length) continue; /** It is waited for under the cover and seen only from the gong: as fine as it is seen from there is enough, and what its door asks for follows. */ const brief = this.fromGong(s), later = here === 'gong' && !this.e.hidden && s.state === 'here', early = s.state === 'coming' && !!s.info.door && !brief, step = (d: number, m: number) => sizeAt(d * k, m, -0.2); const inside = s.places.some((p) => p.zones.has(here)); let least = 1e9; /** What nobody sees yet comes after everything in sight. */ const seen = s.places.some((p) => p.root.visible || !!p.hid) ? 0 : HIDDEN
