@@ -83,6 +83,10 @@ export class Picture {
   gateRound = 0
   /** The room one stands in waits for it. */
   urgent = false
+  /** The visitor walks into its room within a few steps, and the room is not here yet. */
+  ahead = false
+  /** Metres the visitor walks on before a finer size is here. */
+  way = 0
   /** The file of the hour it shows; `base` is the evening's, by which it is known. */
   url: string
   readonly base: string
@@ -111,8 +115,12 @@ export class Picture {
   get finishing() { return this.close && this.top <= 90 && this.lacks }
   /** Too coarse for the eye and right beside the visitor, who sees it. */
   get beside() { return this.shown && this.near < BESIDE && this.want < 90 && this.behind }
-  /** Its place in the queue, the smallest first: what is too coarse right beside the visitor, then what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
-  get rank() { return (this.beside ? -1e7 : this.finishing ? -5e6 : this.urgent && this.short ? 0 : this.behind ? 1e7 : this.nearly ? 2e7 : 3e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
+  /** Two sizes too coarse or more at the visitor's feet: plainly blurred. Nothing goes before it, not even the room ahead. */
+  get blurred() { return this.beside && this.aim(Math.max(this.want, this.plain)) <= this.top - 2 }
+  /** It will be as blurred for where the visitor stands within the next steps. It comes right after the first pictures of the room ahead: before them, all that lies on the way kept the door black. */
+  get blurs() { return this.shown && this.near < BESIDE + this.way && this.want < 90 && this.known && this.aim(Math.max(this.want, this.soon)) <= this.top - 2 }
+  /** Its place in the queue, the smallest first: what is plainly blurred at the visitor's feet, then the first pictures of the room ahead, then what will be blurred within the next steps, then what is too coarse right beside the visitor, then what the room one stands in waits for, then what is too coarse for the eye, the nearest before all others, then the reserve. */
+  get rank() { return (this.blurred ? -3e7 : this.ahead && this.short ? -2e7 : this.blurs ? -1.5e7 : this.beside ? -1e7 : this.finishing ? -5e6 : this.urgent && this.short ? 0 : this.behind ? 1e7 : this.nearly ? 2e7 : 3e7) + (this.short ? Math.min(this.near, 9e6) % HIDDEN : Math.min(this.near, 9e6)) }
   /** What is asked for next beside the way: only the reserve is left after it. */
   get nearly() { return this.aim(Math.max(this.want, this.soon)) < this.top }
   get behind() { return this.turning ? !this.next : !this.known || this.aim(Math.max(this.want, this.plain)) < this.top }
@@ -178,10 +186,11 @@ export class Pictures {
   private async part(url: string, from: number, to: number): Promise<{ from: number; b: Uint8Array }> {
     const r = await part(url, from, to, { signal: this.leave.signal }); this.sent += r.b.length; return r
   }
-  private async reach(p: Picture, to: number) {
-    const had = p.got?.length ?? 0; if (had >= to) return
-    const { from, b } = await this.part(p.url, had, to); if (!from) { p.got = b; return }
-    const all = new Uint8Array(from + b.length); all.set(p.got!); all.set(b, from); p.got = all
+  /** Whether the file is here so far. When the hour has turned meanwhile, what comes belongs to another file: kept, its beginning would stand before the rest of the new one, and that could never be read. */
+  private async reach(p: Picture, to: number): Promise<boolean> {
+    const { url, got } = p, had = got?.length ?? 0; if (had >= to) return true
+    const { from, b } = await this.part(url, had, to); if (p.url !== url || p.got !== got) return false; if (!from) { p.got = b; return true }
+    const all = new Uint8Array(from + b.length); all.set(got!); all.set(b, from); p.got = all; return true
   }
   private async whole_(url: string) { const b = new Uint8Array(await bytes(url, { signal: this.leave.signal })); this.sent += b.length; return b }
   private async made(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number } | null> {
@@ -189,11 +198,11 @@ export class Pictures {
     return { t: await this.helpers!.texture(f!, k, lower !== undefined, () => p.rank), k }
   }
   private async unpacked(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number; mask?: Mask } | null> {
-    if (!p.known) { await this.reach(p, FIRST[p.kind]); const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels; if (p.fit) p.want = p.gate = p.fit(p.w) }
+    const { url } = p; if (!p.known) { if (!(await this.reach(p, FIRST[p.kind]))) return null; const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels; if (p.fit) p.want = p.gate = p.fit(p.w) }
     const have = p.got?.length ?? 0, here = p.levels.findIndex((l) => l.at + l.size <= have), gate = p.gate < 90 ? p.aim(p.gate) : 0, want = p.turning ? p.aim(Math.min(p.want, p.top)) : p.top > gate ? Math.max(gate, p.aim(p.want)) : p.aim(p.want), first = here >= 0 && p.top > 90 ? p.aim(here) : 99, k = lower ?? (first < 90 && first > want && p.levels[first].at + p.levels[first].size <= have ? first : want); if (lower === undefined && !p.turning && k >= p.top) return null
-    const last = p.levels[k], read = (b: ArrayBuffer) => new Promise<THREE.Texture>((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)), read_ = (b: ArrayBuffer) => within(READ, read(b), p.url), part = lower === undefined && k === 1 && k === gate && p.part && !p.turning && p.url === p.base ? this.whole_(p.part) : null; await this.reach(p, last.at + last.size); if (this.dead || !p.users) return null
+    const last = p.levels[k], read = (b: ArrayBuffer) => new Promise<THREE.Texture>((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)), read_ = (b: ArrayBuffer) => within(READ, read(b), p.url), part = lower === undefined && k === 1 && k === gate && p.part && !p.turning && p.url === p.base ? this.whole_(p.part) : null; const came_ = await this.reach(p, last.at + last.size); if (!came_ || this.dead || !p.users) return null
     if (part) try { const { file, mask } = await withPart(p.got!, await part); if (this.dead || !p.users) return null; return { t: await read_(file), k, mask } } catch (x) { console.warn('[metal] part of the light not here', p.part, x) }
-    const t = await read_(fromLevel(p.got!, k)); if (k === 0) p.got = null; return { t, k }
+    if (p.url !== url) return null; const t = await read_(fromLevel(p.got!, k)).catch((x) => { if (p.url === url) { p.got = null; p.levels = [] } /* what is here is spoilt: the next try begins anew */ throw x }); if (k === 0) p.got = null; return { t, k }
   }
   private async bring(p: Picture, lower?: number) {
     p.busy = true; if (lower === undefined) this.busy++; else this.less++; const { url, turning } = p
@@ -222,8 +231,8 @@ export class Pictures {
     if (this.quick && this.helpers) most = Math.max(most, this.helpers.most + 2)
     // what is too coarse beside the visitor does not wait until the pictures of another room have left a place free
     const most_ = most + MORE; if (this.busy >= most_) return
-    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.beside || b.finishing) - Number(a.beside || a.finishing) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
-    for (const p of list) { if (p.brief && !p.short && p.top <= p.first) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.beside ? most_ : p.behind || p.finishing ? most : most / 2)) return; void this.bring(p) }
+    const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.blurred) - Number(a.blurred) || Number(b.ahead && b.short) - Number(a.ahead && a.short) || Number(b.blurs) - Number(a.blurs) || Number(b.beside || b.finishing) - Number(a.beside || a.finishing) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
+    for (const p of list) { if (p.brief && !p.short && p.top <= p.first) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.blurs || p.beside || (p.ahead && p.short) ? most_ : p.behind || p.finishing ? most : most / 2)) return; void this.bring(p) }
   }
   /** `soon`: more is held than should be, so several go side by side, and sooner after the visitor has passed. */
   trim(most: number, soon = false) {

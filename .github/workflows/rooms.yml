@@ -294,13 +294,14 @@ jobs:
           cp "$RUNNER_TEMP/kept/index.json" public/rooms/index.json
           cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json
           cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
-      # every test that reads the packed files; none of them may be passed over here
+      # every test that reads the packed files; none of them may be passed over here, but for the two that need the files of the cryostat and the hearth:
+      # these are shown by permission and never come to GitHub; both tests run on the laptop that has them before the files go to the store (museum/docs/release.md)
       - run: |
           l=$(grep -lE 'public/' tests/unit/*.test.ts | grep -vE 'deploy-pieces|new-version|gone|sutradhar-door|landing')
           s=0; node_modules/.bin/tsx --conditions=react-server --test --test-reporter=tap $l > out.txt 2>&1 || s=$?
           grep -E '^ *not ok|# SKIP|^# (tests|pass|fail|skipped)|the eye goes|programs for' out.txt || true
           grep -A25 -E '^ *not ok' out.txt | cut -c1-1500 | head -400 || true
-          if grep -qE '# SKIP' out.txt; then echo '::error::a test of the packed files was passed over'; s=1; fi
+          if grep -E '# SKIP' out.txt | grep -vqE '# SKIP not checked: cryostat, hearth$'; then echo '::error::a test of the packed files was passed over'; s=1; fi
           exit $s
 
   look:
@@ -314,9 +315,9 @@ jobs:
       changed: lip,outside,round,shaft-voice,hold-engine,hold-quiet
       parts: '["views-changed-1-1", "own-changed-1-1", "own-sample-1-2", "own-sample-2-2", "opens"]'
 
-  # after a small repeat: what was drawn of the other rooms still counts, for their files have the same sums (scripts/deploy/same.mjs tells which)
+  # after a small repeat: what was drawn of the other rooms still counts, for their files have the same sums (scripts/deploy/same.mjs tells which); of them one view a hall and every gate are drawn once more
   look-again:
     needs: lay
     if: ${{ !cancelled() && needs.lay.result == 'success' && !inputs.only && inputs.again }}
     uses: ./.github/workflows/look.yml
-    with: { run: '${{ github.run_id }}', changed: '${{ inputs.again }}', parts: '["views-changed-1-1", "own-changed-1-1"]' }
+    with: { run: '${{ github.run_id }}', changed: '${{ inputs.again }}', parts: '["views-changed-1-2", "views-changed-2-2", "own-changed-1-1", "own-sample-1-2", "own-sample-2-2"]' }

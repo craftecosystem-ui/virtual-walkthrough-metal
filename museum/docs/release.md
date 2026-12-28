@@ -132,3 +132,7 @@ A visitor never stands still for a file. Each one is asked for three times; then
 - Nobody walks through a shut door into a room that is not built, and no link, map or stop sets a visitor down in one (patch 0088, sha256 `5f7b164f…2bab26b5`): in, not yet accepted for the opening. It has to be walked first. If a later version comes, compare its sum and replace this one.
 - The pictures `f-map` and `f-languages` of the opening page are taken again in the version that opens.
 - The words of Kashmiri, Sindhi and Urdu are looked at in the browser, from right to left, as soon as they are entered.
+
+## After the release
+
+1. **Leave the unseen rooms out of the picture.** From the gong the table of what is seen counts every storey as open, with all rooms behind its gate, and close to a work in a bell the rooms behind its walls are drawn too. Counted on Medium, 28 December 2026: of the triangles in `shaft-fire-north` 86 % belong to pieces of which no point reaches the picture, in `shaft-fire-south` 84 %, `gold-near-3` 76 %, `gold-near-8` 75 %, `shaft-house-up` 74 %, `shaft-house-rim` 41 %. It costs time on the graphics card and is no fault in the picture. The limits of these six views in `scripts/look/heavy.json` hold for the first release only and go away with the mend. All arrivals, rides and edges are walked again after it.

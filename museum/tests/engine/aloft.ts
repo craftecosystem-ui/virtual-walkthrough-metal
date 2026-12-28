@@ -2,12 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { House, ringsOf } from '../../src/metal/engine/house'
+import { Picture, Pictures } from '../../src/metal/engine/light'
 import { set } from '../../src/metal/engine/state'
 import type { ZoneId } from '../../src/metal/world/plan'
 
 interface Inside { raw: Set<string>; suites: object[]; seen(s: object, p: object, sees: string[], sight: object | null): boolean; aim(): void; round: number; rank(s: object, p: object, sees: string[], sight: object | null, here: string): number }
 const air = { covers: ['chain'], zones: new Set(['chain']) }, outside = { id: 'outside', info: {}, places: [air] }, round = { covers: [] as string[], zones: air.zones }, rings = { id: 'outside-rings', info: {}, of: outside, places: [round] }, sight = (...rooms: string[]) => ({ rooms: new Set(rooms), zones: [], low: 0, high: 0 })
-const house = () => { const h = Object.create(House.prototype) as Inside; Object.assign(h, { raw: new Set(['gold']), suites: [outside, rings], round: 1 }); return h }
+const house = () => { const h = Object.create(House.prototype) as Inside; Object.assign(h, { raw: new Set(['gold']), going: new THREE.Vector3(), suites: [outside, rings], round: 1 }); return h }
 
 test('who stands in the crown sees the great rings pass over it, and nothing else of the open air', () => {
   const h = house(); Object.defineProperty(h, 'outdoors', { value: false }); set({ zone: 'dancer' as ZoneId })
@@ -45,6 +46,24 @@ test('under the cover on the gong a room further off comes as fine as it is seen
   set({ zone: 'gong' as ZoneId }); h.aim(); const far = wall.want; assert.ok(far >= 4, `from 40 m ${far}`); assert.equal(wall.gate, 99, 'the cover waits for no finer one'); assert.ok(wall.door < far); assert.equal(typeof light.fit, 'function')
   s.state = 'here'; e.hidden = false; h.aim(); assert.equal(wall.want, wall.door, 'afterwards its door sizes')
   Object.assign(wall, pic()); s.state = 'coming'; e.hidden = true; set({ zone: 'round' as ZoneId }); h.aim(); assert.ok(wall.gate < far, 'whoever begins in the room itself waits for them as before')
+})
+test('a storey of the shaft on its way gets the light it waits for, though its far form, already here, shares the picture and wants it coarser', () => {
+  const h = house() as unknown as { aim(): void }, light = Object.assign(new Picture('/light.ktx2', 'light', new THREE.Texture()), { top: 2, w: 2048, h: 2048, levels: Array.from({ length: 8 }, () => ({})) }), wall = Object.assign(new Picture('/wall.ktx2', 'skin', new THREE.Texture()), { top: 2, w: 512, h: 512, levels: Array.from({ length: 5 }, () => ({})) })
+  const one = (id: string, state: string, more: object) => ({ id, state, info: { door: true, covers: ['shaft'] }, grain: 0.6, box: new THREE.Box3(), light, lightMetres: 0.02, pictures: [wall, light], points: [{ colour: [wall], metres: [2, 2], at: new Float32Array([0, 0, -60]), door: 1 }], places: [{ covers: ['shaft'], zones: new Set(['gong']), root: { visible: false }, cubes: [], light: { uFrame: { value: new THREE.Matrix4() } } }], ...more })
+  const near = one('shaft-fire', 'coming', {}), far = one('shaft-fire-far', 'here', { far: near, info: { covers: ['shaft'] }, lightMetres: 0.002 }); set({ zone: 'sky' as ZoneId })
+  for (const suites of [[near, far], [far, near]]) { Object.assign(h, { suites, pictures: {}, e: { hidden: false, tier: 'medium', camera: new THREE.PerspectiveCamera(60), post: { scene: { height: 720 } } }, reserve: { low: 0, medium: 0, high: 0 }, need: { spare: 0, lead: 0 }, wasAt: { p: new THREE.Vector3(), t: 0 }, partFor: () => null }); light.want = light.gate = 99; h.aim(); assert.ok(light.short); assert.ok(light.lacks, `it waits for a size nobody asks for: wanted ${light.want}, waited for ${light.gate}`) }
+  near.state = 'here'; light.want = 99; h.aim(); assert.ok(light.want > 1, 'and only while it is on its way')
+})
+test('whatever its far form asks for, the light a storey waits for is fetched with the next turn of the loading: sizes 2 and 1 here, the next one waited for', () => {
+  for (const [top, gate, want] of [[2, 1, 2], [2, 1, 3], [1, 0, 1]]) for (const turn of [false, true]) {
+    const h = house() as unknown as { aim(): void }, light = Object.assign(new Picture('/light.ktx2', 'light', new THREE.Texture()), { top, w: 2048, h: 2048, levels: Array.from({ length: 8 }, () => ({})) }), wall = Object.assign(new Picture('/wall.ktx2', 'skin', new THREE.Texture()), { top: 0, w: 512, h: 512, levels: Array.from({ length: 5 }, () => ({})) })
+    const one = (id: string, state: string, more: object) => ({ id, state, info: { covers: ['shaft'] }, grain: 0.6, box: new THREE.Box3(), light, lightMetres: 1e-9, pictures: [wall, light], points: [{ colour: [wall], metres: [2, 2], at: new Float32Array([0, 0, -60]), door: 1 }], places: [{ covers: ['shaft'], zones: new Set(['gong']), root: { visible: false }, cubes: [], light: { uFrame: { value: new THREE.Matrix4() } } }], ...more })
+    /* one storey has door sizes and waits for size 1, the other keeps what the cover over the gong had set */ const near = one('near', 'coming', { info: { covers: ['shaft'], ...(gate ? { door: true } : {}) } }), far = one('far', 'here', { far: near }); set({ zone: 'sky' as ZoneId })
+    const set_ = (suites: object[]) => { Object.assign(h, { suites, pictures: {}, e: { hidden: false, tier: 'medium', camera: new THREE.PerspectiveCamera(60), post: { scene: { height: 720 } } }, reserve: { low: 0, medium: 0, high: 0 }, need: { spare: 0, lead: 0 }, wasAt: { p: new THREE.Vector3(), t: 0 }, partFor: () => null }); light.want = 99; light.gate = gate; h.aim() }
+    for (far.lightMetres = 1; far.lightMetres < 1e4; far.lightMetres *= 1.3) { set_([far]); if (light.want === want) break } assert.equal(light.want, want, 'what the far form alone asks for'); assert.ok(light.short && !light.lacks, 'and with that the storey would hang')
+    near.lightMetres = far.lightMetres; set_(turn ? [near, far] : [far, near]); assert.equal(light.gate, gate); assert.ok(light.want <= gate, `size ${top}, waited for ${gate}, asked for ${light.want}`)
+    const asked: Picture[] = [], q = Object.create(Pictures.prototype) as Pictures; Object.assign(q, { all: new Map([[light.url, light]]), busy: 0, quick_: false, helpers: null, walks: false, bring: (p: Picture) => { asked.push(p) } }); q.stream(); assert.deepEqual(asked, [light])
+  }
 })
 test('a room without door sizes opens with the first size of each picture, and what is close to the visitor comes finer right after', () => {
   const h = house() as unknown as { aim(): void }, cam = new THREE.PerspectiveCamera(60), pic = () => ({ want: 99, near: 1e9, round: 0, gate: 99, gateRound: 0, door: 99, known: true, w: 2048, h: 2048, files: null as object | null, plain: 0, soon: 0 }), wall = pic(), roof = pic(), e = { hidden: false, tier: 'medium', camera: cam, post: { scene: { height: 1080 } } }, q = (p: object, z: number) => ({ colour: [p], metres: [2, 2], at: new Float32Array([0, 0, z]), door: 1e9 })

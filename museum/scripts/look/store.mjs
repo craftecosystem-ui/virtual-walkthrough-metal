@@ -6,6 +6,7 @@
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
+import { pipeline } from 'node:stream'
 import { release } from '../deploy/pieces.mjs'
 
 const [folder, port] = process.argv.slice(2), root = path.resolve(folder), read = (f) => JSON.parse(fs.readFileSync(f, 'utf8')), r = release(read('public/rooms/index.json'), read('scripts/deploy/works.json')); let asked = []
@@ -16,5 +17,7 @@ http.createServer((q, a) => {
   const at = u.startsWith('/metal/files/') ? u.slice(13) : u.startsWith(`/metal/works/${r.set}/`) ? `pieces/${u.slice(r.set.length + 14)}` : null, f = at && path.join(root, at)
   if (!f || !f.startsWith(root + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { asked.push([u, 404, 0]); a.writeHead(404, open); return a.end() }
   const size = fs.statSync(f).size, part = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? ''), from = part ? Number(part[1]) : 0, to = part?.[2] ? Math.min(size - 1, Number(part[2])) : size - 1; asked.push([`/${at}`, part ? 206 : 200, to - from + 1])
-  a.writeHead(part ? 206 : 200, { ...open, 'content-type': f.endsWith('.glb') ? 'model/gltf-binary' : 'application/octet-stream', 'content-length': to - from + 1, ...(part && { 'content-range': `bytes ${from}-${to}/${size}` }) }); fs.createReadStream(f, { start: from, end: to }).pipe(a)
+  a.writeHead(part ? 206 : 200, { ...open, 'content-type': f.endsWith('.glb') ? 'model/gltf-binary' : 'application/octet-stream', 'content-length': to - from + 1, ...(part && { 'content-range': `bytes ${from}-${to}/${size}` }) })
+  // a page that gives up a file closes it here too, and a file that cannot be read ends this answer, never the store
+  pipeline(fs.createReadStream(f, { start: from, end: to }), a, (e) => { if (e && e.code !== 'ERR_STREAM_PREMATURE_CLOSE') console.log(`${new Date().toISOString()} /${at} ${e.code ?? e}`) })
 }).listen(Number(port), () => console.log(`a store with release ${r.name} on ${port}`))

@@ -42,10 +42,10 @@ function along(mid: number[], y: number) {
 }
 
 function Card({ now }: { now: Now }) {
-  const { t } = useT(), prefs = usePrefs(), fade = fades(prefs), disc = useRef<HTMLSpanElement>(null), list = useRef<HTMLDivElement>(null), [asked, ask] = useState<FloorId | null>(null), [hits, setHits] = useState(0)
+  const { t } = useT(), prefs = usePrefs(), fade = fades(prefs), disc = useRef<HTMLSpanElement>(null), list = useRef<HTMLDivElement>(null), [asked, ask] = useState<FloorId | null>(null), [hits, setHits] = useState(0), [open, unfold] = useState(false)
   const { place, floor, at, to, last, state, blocked, waits } = now, aboard = place === 'aboard', still = state === 'open' && at === to, /** It stands on a floor and has no order. */ free = at === last && state !== 'moving', next = STOPS[STOPS.indexOf(at!) - 1] ?? STOPS.find((id) => id !== at) ?? null
   const goal = aboard ? (asked && asked !== last ? asked : free ? next : last) : floor, can = goal !== null && goal !== last
-  const go = useCallback(() => { if (can && goal && strike(goal, fades(getPrefs()))) { setHits((n) => n + 1); ask(null) } }, [can, goal])
+  const go = useCallback(() => { if (can && goal && strike(goal, fades(getPrefs()))) { setHits((n) => n + 1); ask(null); unfold(false) } }, [can, goal])
   const pick = useCallback((by: number) => { if (!aboard || !goal) return; for (let k = STOPS.indexOf(goal) + by; k >= 0 && k < STOPS.length; k += by) if (!free || STOPS[k] !== at) return ask(STOPS[k]) }, [aboard, free, goal, at])
   useEffect(() => {
     const l = list.current, d = disc.current; if (!l || !d) return
@@ -66,9 +66,9 @@ function Card({ now }: { now: Now }) {
   const says = blocked ? t('gong.blocked') : waits ? `${name(to)}: ${t('room.coming')}` : state === 'closing' ? t('gong.closing') : state === 'moving' ? (!aboard && to === floor ? t('gong.coming') : aboard ? t(FLOORS[to!] > THE_GONG.y ? 'gong.up' : 'gong.down', { floor: name(to) }) : t('gong.busy')) : state === 'opening' ? t('gong.opening') : aboard ? t('gong.where') : at === floor ? t('gong.step') : t('gong.at', { floor: name(at) })
   const step = (e: KeyboardEvent) => { const by = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : 0; if (!by) return; e.preventDefault(); e.stopPropagation(); pick(by); requestAnimationFrame(() => list.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()) }
   return (
-    <section className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} data-told={asked || undefined} aria-label={t('gong.title')}>
-      <header><h2>{t('gong.title')}</h2><p role="status">{says}</p></header>
-      <div ref={list} className="gc-stops" role="radiogroup" aria-label={t('gong.stops')} onKeyDown={step}>
+    <section className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} data-told={asked || undefined} data-open={open || undefined} aria-label={t('gong.title')}>
+      <header><h2>{t('gong.title')}</h2><p role="status">{says}</p>{aboard && <button type="button" className="gc-open" aria-expanded={open} aria-controls="gc-stops" aria-label={`${t('gong.where')} ${name(goal)}`} onClick={() => unfold(!open)}>{open ? t('gong.where') : name(goal)}</button>}</header>
+      <div ref={list} id="gc-stops" className="gc-stops" role="radiogroup" aria-label={t('gong.stops')} onKeyDown={step}>
         <span className="gc-post" aria-hidden="true" />
         <div className="gc-run gc-run--crown"><p className="gc-stop"><i aria-hidden="true" /><span>{name('crown')}</span></p><small>{t('gong.crown')}</small></div>
         {RUNS.map((run) => (

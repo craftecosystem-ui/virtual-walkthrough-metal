@@ -38,24 +38,28 @@ export const HOURS = 'uniform vec2 uHours;\n'
 /** The colour of the air far away by night, toward the side of the moon and away from it. */
 export const AIR = `vec3 airAt(vec3 a,vec2 to){if(uHours.x>0.)a=mix(a,mix(vec3(.011,.018,.036),vec3(.024,.033,.055),smoothstep(-.6,1.,dot(to,vec2(${n(MOON_AT[0] / flat)},${n(MOON_AT[2] / flat)})))),uHours.x);if(uHours.y>0.)a=mix(a,vec3(.25,.36,.52),uHours.y);return a;}\n`
 
-export const NIGHT = `
-uniform sampler2D uMoon;uniform float uMoonOn;uniform mat4 viewMatrix;
-const vec3 MOON=vec3(${MOON_AT.map(n).join(',')});const vec3 MOON_R=vec3(${n(-MOON_AT[2] / flat)},0.,${n(MOON_AT[0] / flat)});
-/** How much brighter the clouds are in this direction than round about. What lies over the horizon gives nothing to them. */
-float billow(vec3 d){float l=log2(float(textureSize(uSky,0).x)/48.);vec3 a=normalize(cross(d,vec3(0.,1.,0.))+1e-5),b=cross(a,d);float s=0.;for(int i=0;i<6;i++){float t=float(i)*1.0472;vec3 q=d+(a*cos(t)+b*sin(t))*.07;q.y=min(q.y,-.03);s+=dot(textureLod(uSky,q,l).rgb,vec3(.2126,.7152,.0722));}return dot(textureLod(uSky,d,0.).rgb,vec3(.2126,.7152,.0722))*6./max(s,1e-4);}
-vec3 moonFace(vec3 c,vec3 d,float m){
+const FACE = `vec3 moonFace(vec3 c,vec3 d,float m){
   vec3 F=-vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z),U=cross(MOON_R,MOON);float z=max(dot(MOON,F),.1);U-=F*dot(U,F);U/=max(length(U),1e-4);vec3 o=d*(z/max(dot(d,F),.05))-MOON;/* round on the screen, where the lens would draw it out towards the corners */
   vec2 p=vec2(dot(o,cross(F,U)),dot(o,U))*sqrt(z)/${n(Math.tan((MOON_WIDE / 2) * (Math.PI / 180)) * 2.06)};float r=length(p)*2.06;if(r>1.4)return c;
   vec3 f=texture(uMoon,vec2(p.x,-p.y)+.5).rgb;return mix(c,pow(f,vec3(3.))*vec3(.93,.86,.71)+c*.6,clamp((1.-r)/max(fwidth(r),1e-5)+.5,0.,1.)*uMoonOn);}
-vec3 nightAt(vec3 d,float picture){
+`
+const LIGHTS = `    if(d.y>.04){vec2 q=d.xz/(d.y+.35)*160.,i=floor(q);float h=skyHash(i);if(h>.972){vec2 f=fract(q)-.5-.3*(vec2(skyHash(i+7.),skyHash(i+3.))-.5);float own=skyHash(i+11.);c+=mix(vec3(.75,.85,1.),vec3(1.,.9,.74),own*own)*(1.-smoothstep(0.,.12,length(f)))*smoothstep(.04,.4,d.y)*(1.-exp(-max(a-${n(MOON_WIDE / 2 + 0.5)},0.)/16.))*(h-.972)*22.*(.8+.2*sin(uTime*(1.+2.*own)+own*40.));}}
+    if(uMoonOn>0.&&m>.98)c=moonFace(c,d,m);`
+/** The sky by night. `clear`: with the disc of the moon and the stars; without them for glass that scatters. */
+export const nightOf = (clear: boolean) => `
+${clear ? 'uniform sampler2D uMoon;uniform float uMoonOn;uniform mat4 viewMatrix;' : ''}
+const vec3 MOON=vec3(${MOON_AT.map(n).join(',')});const vec3 MOON_R=vec3(${n(-MOON_AT[2] / flat)},0.,${n(MOON_AT[0] / flat)});
+/** How much brighter the clouds are in this direction than round about. What lies over the horizon gives nothing to them. */
+float billow(vec3 d){float l=log2(float(textureSize(uSky,0).x)/48.);vec3 a=normalize(cross(d,vec3(0.,1.,0.))+1e-5),b=cross(a,d);float s=0.;for(int i=0;i<6;i++){float t=float(i)*1.0472;vec3 q=d+(a*cos(t)+b*sin(t))*.07;q.y=min(q.y,-.03);s+=dot(textureLod(uSky,q,l).rgb,vec3(.2126,.7152,.0722));}return dot(textureLod(uSky,d,0.).rgb,vec3(.2126,.7152,.0722))*6./max(s,1e-4);}
+${clear ? FACE : ''}vec3 nightAt(vec3 d,float picture){
   float e=degrees(asin(clamp(d.y,-1.,1.))),m=clamp(dot(d,MOON),-1.,1.),a=degrees(acos(m)),s=smoothstep(-.6,1.,dot(d.xz,MOON.xz)/max(length(d.xz),1e-4)*${n(1 / flat)});
   vec3 low=vec3(.0084,.0143,.0294)+s*vec3(.0092,.0118,.0151),c;
   if(e>0.){c=vec3(.0013,.0026,.0074)+low*exp(-e/13.)+vec3(.0357,.0454,.0609)*exp(-a/${n(MOON_WIDE / 2)})+vec3(.0092,.013,.0202)*exp(-a/19.);
-    if(d.y>.04){vec2 q=d.xz/(d.y+.35)*160.,i=floor(q);float h=skyHash(i);if(h>.972){vec2 f=fract(q)-.5-.3*(vec2(skyHash(i+7.),skyHash(i+3.))-.5);float own=skyHash(i+11.);c+=mix(vec3(.75,.85,1.),vec3(1.,.9,.74),own*own)*(1.-smoothstep(0.,.12,length(f)))*smoothstep(.04,.4,d.y)*(1.-exp(-max(a-${n(MOON_WIDE / 2 + 0.5)},0.)/16.))*(h-.972)*22.*(.8+.2*sin(uTime*(1.+2.*own)+own*40.));}}
-    if(uMoonOn>0.&&m>.98)c=moonFace(c,d,m);}
+${clear ? LIGHTS : ''}}
   else{float r=picture>0.?mix(1.,pow(billow(d),1.5),picture):1.,h=exp(min(e+.25,0.)/1.3);c=mix((vec3(.0101,.0143,.026)+s*s*vec3(.0294,.0344,.0441))*r,vec3(.0013,.0026,.0074)+low,h);}
   return c;}
 `
+export const NIGHT = nightOf(true)
 
 /** The day: the clouds are the evening's own, both the sea below and the thin ones above, told by how much brighter they are than what lies round them. */
 export const DAY = `

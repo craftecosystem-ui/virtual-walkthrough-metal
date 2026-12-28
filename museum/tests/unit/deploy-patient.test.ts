@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 import { patient, pause } from '../../scripts/deploy/patient.mjs'
 import { chosen } from '../../scripts/deploy/skins.mjs'
@@ -18,4 +19,8 @@ test('the question is asked again after the wait, and not without end', async ()
 test('earlier pictures: the largest and the newest of our branches', () => {
   const a = (id: number, size: number, branch = 'site/pack-6', expired = false) => ({ id, size_in_bytes: size, expired, workflow_run: { head_branch: branch } }), ours = ['site/pack-6', 'site/pack-7']
   assert.deepEqual(chosen([a(1, 900), a(2, 100, 'site/pack-7'), a(3, 5000, 'other'), a(4, 9999, 'site/pack-6', true)], ours), [1, 2]); assert.deepEqual(chosen([a(5, 7)], ours), [5]); assert.deepEqual(chosen([], ours), [])
+})
+test('a line that breaks off is tried three times more, any other fault not once more', { skip: process.platform === 'win32' }, () => {
+  const tries = (says: string) => { const r = spawnSync('bash', ['scripts/deploy/patient.sh', 'bash', '-c', `echo "${says}" >&2; exit 1`], { encoding: 'utf8', env: { ...process.env, PATIENT_WAIT: '0' } }); assert.equal(r.status, 1); return r.stderr.split(says).length - 1 + (r.stderr.match(/broke off/g)?.length ?? 0) }
+  assert.equal(tries('read tcp: connection reset by peer'), 4); assert.equal(tries('no such run'), 1)
 })
