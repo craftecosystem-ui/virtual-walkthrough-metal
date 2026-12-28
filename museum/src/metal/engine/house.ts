@@ -46,7 +46,7 @@ import { notBuilt } from '../sutradhar/shown'
 import { outline } from '../world/outline'
 import { blocksOf, stepOf } from '../world/cases'
 import { smaller } from './sharp'
-import { UNSEEN, cornerOf, leadOf, sizeAt, SPARE } from './sizes'
+import { UNSEEN, cornerOf, isSmall, leadOf, reserveOf, sizeAt, SMALL, SPARE } from './sizes'
 import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
 import { alongOf, nearestOf, Swing, type Ring } from './rings'
@@ -501,12 +501,18 @@ export class House {
 
   /** Sizes in reserve for the pictures of rooms and works: 0 is what the middle of the screen needs, 1 what its corners need as well. The checks set it so high that all are here in full. */
   reserve = SPARE
+  /** A phone, or a machine with little memory. */
+  readonly small = typeof navigator !== 'undefined' && typeof matchMedia !== 'undefined' && isSmall({ memory: (navigator as { deviceMemory?: number }).deviceMemory, coarse: matchMedia('(pointer: coarse)').matches, short: Math.min(screen.width, screen.height) })
+  /** The most that is held, bytes. What is in sight comes even above it. */
+  get most() { const m = HOLD[this.e.tier]; return (this.small ? Math.min(m, SMALL) : m) * MB }
+  private now = 0
+  private roomy = 1
   private wasAt = { p: new THREE.Vector3(), t: 0 }
   /** What a picture has to be fine enough for: sizes in reserve, and how much nearer the visitor may be before the next one is here. */
   need = { spare: 0, lead: 0, works: 0 }
   private pace() {
     const c = this.e.camera, now = performance.now(), dt = (now - this.wasAt.t) / 1000; if (dt > 0.05) { this.need.lead = leadOf(dt > 2 ? 0 : this.wasAt.p.distanceTo(c.position) / dt); this.wasAt.p.copy(c.position); this.wasAt.t = now }
-    const r = this.reserve[this.e.tier], corner = cornerOf(c.fov, c.aspect); this.need.spare = r * corner; this.need.works = (r === 0 ? 1 : r) * corner // a work is looked at more closely than a wall: it has the reserve on every quality
+    const whole = this.reserve[this.e.tier], r = (this.roomy = reserveOf(whole, this.small, this.now, this.most, this.roomy > 0)), corner = cornerOf(c.fov, c.aspect); this.need.spare = r * corner; this.need.works = (whole === 0 ? 1 : whole) * corner // a work is looked at more closely than a wall: it has the reserve on every quality
   }
   aim() {
     this.pace(); const { spare, lead } = this.need
@@ -554,8 +560,8 @@ export class House {
   private rank(s: Suite, p: Place, sees: readonly P.ZoneId[], sight: Seen | null, here: P.ZoneId) { if (here === 'dancer' && s.id === 'outside' && !this.seen(s, p, sees, sight)) return Infinity; const near = p.zones.has(here); return (near && (!sight || this.seen(s, p, sees, sight)) ? -100 : this.seen(s, p, sees, sight) ? 0 : near || [...p.zones].some((z) => P.SEES[here].includes(z)) ? 300 : 1000) + this.away(s, p) }
   stream(sees: readonly P.ZoneId[], sight: Seen | null = null) {
     const now = performance.now(), here = get().zone; this.pictures.quick = this.e.hidden; this.pictures.stream(this.e.hidden || this.e.post.fade <= 0 ? 10 : 6); if (this.count && (this.calls++ % (this.e.hidden ? 5 : 30) || spares())) return
-    const most = HOLD[this.e.tier] * MB, ahead = (s: Suite) => s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
-    let held = this.held; this.full = held > most * SPARING; if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
+    const most = this.most, ahead = (s: Suite) => s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
+    let held = (this.now = this.held); this.full = held > most * SPARING; if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
     if (this.full) this.pictures.trim(Math.max(0, most * SPARING - (held - this.pictures.weight)))
     const wait = later(this.suites, (s) => s.places.flatMap((p) => p.covers), (s) => Math.min(...s.places.map((p) => this.away(s, p))), (s) => s.places.some((p) => this.seen(s, p, sees, sight)))
     const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > (s.gave ? 60000 : 15000) && mayFetch(s.freed, ahead(s), held, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) })).filter((x) => x.k < 1030).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited), needs = (s: Suite) => s.places.some((p) => p.zones.has(here) && this.seen(s, p, sees, sight))

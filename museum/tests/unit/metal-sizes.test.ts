@@ -30,3 +30,8 @@ test('the first size of a skin is one of its files, and the reserve comes after 
   assert.equal(p.now, 2); p.top = 2; assert.ok(p.behind); assert.equal(p.now, 1); p.top = 1; assert.ok(!p.behind && p.lacks); assert.equal(p.now, 0); p.top = 0; assert.ok(!p.lacks)
   const far = new Picture({ w: 4096, h: 4096, steps: [[2, 'c']] }, 'skin', null as never); far.want = 4; far.plain = 4; assert.equal(far.now, 4)
 })
+test('a phone, and a machine that says it has 4 GB or less, holds less; the reserve is there only while there is room', async () => {
+  const { isSmall, reserveOf } = await import('../../src/metal/engine/sizes')
+  assert.ok(isSmall({ memory: 4, coarse: false, short: 768 })); assert.ok(isSmall({ coarse: true, short: 390 })); assert.ok(!isSmall({ memory: 8, coarse: false, short: 768 })); assert.ok(!isSmall({ coarse: false, short: 768 }), 'a browser that says nothing, on no phone')
+  assert.equal(reserveOf(1, false, 5000, 2900, true), 1); assert.equal(reserveOf(1, true, 1000, 1600, false), 1); assert.equal(reserveOf(1, true, 1300, 1600, false), 0); assert.equal(reserveOf(1, true, 1300, 1600, true), 1, 'no coming and going'); assert.equal(reserveOf(1, true, 1550, 1600, true), 0)
+})
