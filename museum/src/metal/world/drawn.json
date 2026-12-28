@@ -854,7 +854,7 @@
 {"level":"mouth","room":"hold-quiet","id":"hold-quiet-25","x":-29.762,"z":-53.361,"r":0.3,"floor":0},
 {"level":"mouth","room":"hold-quiet","id":"hold-quiet-26","x":-31.043,"z":-52.161,"r":0.3,"floor":0},
 {"level":"mouth","room":"hold-quiet","id":"hold-quiet-27","x":-32.192,"z":-50.988,"r":0.3,"floor":0},
-{"level":"mouth","room":"hold-quiet","id":"hold-quiet-29","x":-33.749,"z":-48.211,"r":0.25,"floor":0,"sacred":true},
+{"level":"mouth","room":"hold-quiet","id":"hold-quiet-28","x":-33.749,"z":-48.211,"r":0.25,"floor":0,"sacred":true},
 {"level":"mouth","room":"hold-hand","id":"hold-hand-29","x":23.265,"z":-52.692,"r":0.45,"floor":0},
 {"level":"mouth","room":"hold-hand","id":"hold-hand-30","x":25.644,"z":-51.577,"r":0.45,"floor":0},
 {"level":"mouth","room":"hold-hand","id":"hold-hand-31","x":27.911,"z":-50.043,"r":0.4,"floor":0},
