@@ -23,7 +23,11 @@ test('time stands still only as long as something moves', () => {
   assert.equal(dark(() => 0.4, (s) => 100 + s), 121, 'bytes come, but nothing of them is for this room: two minutes at most')
 })
 test('once ended it stays so until the room is here, and the next room is waited for anew', () => {
-  const p = new Patience(); p.ended(true, 'body', 0.4, 0, 1000); assert.ok(p.ended(true, 'body', 0.4, 0, 40000)); assert.ok(p.ended(true, 'body', 0.6, 0, 40010), 'no flicker'); assert.ok(!p.ended(true, 'iron', 0, 0, 40020)); assert.ok(!p.ended(false, 'iron', 1, 0, 90000)); assert.ok(!p.ended(true, 'iron', 0.2, 0, 90010))
+  const p = new Patience(); for (let t = 1000; t < 40000; t += 1000) p.ended(true, 'body', 0.4, 0, t); assert.ok(p.ended(true, 'body', 0.4, 0, 40000)); assert.ok(p.ended(true, 'body', 0.6, 0, 40010), 'no flicker'); assert.ok(!p.ended(true, 'iron', 0, 0, 40020)); assert.ok(!p.ended(false, 'iron', 1, 0, 90000)); assert.ok(!p.ended(true, 'iron', 0.2, 0, 90010))
+})
+test('time in which the page itself stood still does not count: after a sleep it waits on, and still not for ever', () => {
+  const p = new Patience(); let t = 0; for (; t < 20000; t += 1000) assert.ok(!p.ended(true, 'body', 0.4, 0, t)); t += 300000; const woke = t; assert.ok(!p.ended(true, 'body', 0.4, 0, t), 'five minutes asleep')
+  while (!p.ended(true, 'body', 0.4, 0, t)) { t += 1000; assert.ok(t - woke < 15000, 'half a minute awake in all') }
 })
 
 test('when every helper breaks, no picture waits in the line for ever', async () => {
