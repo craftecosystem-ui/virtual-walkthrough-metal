@@ -9,7 +9,7 @@ export const SHOTS = [
   // the first picture, wide and tall: the great bell from the first link of the chain
   { name: 'hero-gold', room: 'link', at: [0, 150, 0, 8, 0], lens: 60, clear: 15, free: [[0.475, 0.13], [0.54, 0.13], [0.6, 0.26], [0.64, 0.4], [0.735, 0.49], [0.73, 0.55], [0.66, 0.64], [0.34, 0.64], [0.27, 0.55], [0.265, 0.49], [0.36, 0.4], [0.41, 0.24]], w: 1920, h: 1080 }, { name: 'hero-gold-tall', room: 'link', at: [0, 150, 0, 12, 0], lens: 78, clear: 15, free: [[0.452, 0.286], [0.577, 0.286], [0.694, 0.374], [0.774, 0.472], [0.964, 0.536], [0.956, 0.579], [0.82, 0.645], [0.18, 0.645], [0.044, 0.579], [0.036, 0.536], [0.226, 0.472], [0.326, 0.361]], w: 900, h: 1400 },
   // rooms
-  { name: 'outside', room: 'chain', at: [0, 90, 0, 7, 0], lens: 62 },
+  { name: 'outside', room: 'chain', at: [0, 74, 0, 8, 0], lens: 70, clear: 12, renew: true, more: [{ at: [1.3, 128, 330, 6, 0], lens: 62, clear: 12 }, { at: [-1.3, 96, 62, 3, 0], lens: 62, clear: 12 }] },
   { name: 'hold', room: 'hold', at: [-0.014, -52.1, 359.22, -2, 0], lens: 54, built: ['hold-bridge', 'hold-engine'], more: [{ at: [0, -34, 0, -4, 0], lens: 64 }] },
   { name: 'lip', room: 'carillon', at: [57.5, -23, 332.3, -3, 15.4], lens: 54, built: ['lip'] },
   { name: 'round', room: 'round', at: [0, 17.6, 60, 4, 0], lens: 54 },
@@ -21,8 +21,10 @@ export const SHOTS = [
   { name: 'f-coins', room: 'counter', at: [16.57, 3.5, 100.45, -15.38, 15.4], lens: 40, part: [0.2, 0.2, 0.56], more: [{ at: [7.442, -19.041, 21.4, -29, 15.4], lens: 40 }] }, { name: 'f-headset', room: 'copper', at: [-11.183, 36.301, 174, -3.6, 0], lens: 60 },
   // as one walks: the floor was clicked, and the ring runs out from there
   { name: 'f-walk', room: 'round', at: [-13.5, 10.5, 330, -4, 0], lens: 58, act: 'tap' },
-  // a great horn of the Voice, from near
-  { name: 'f-sound', room: 'blown', at: [-14.4, 11.08, 260.8, 12, 29.8], lens: 58, renew: true, more: [{ at: [-14.75, 8.73, 239.3, 11, 29.8], lens: 58 }, { at: [-18.26, 7.33, 203.8, 13, 29.8], lens: 58 }, { at: [15.02, 11.68, 98.2, 11, 29.8], lens: 58 }] },
+  // the great gong on the wall of the Voice, from near
+  { name: 'f-sound', room: 'blown', at: [15.02, 11.68, 98.2, 11, 29.8], lens: 58, more: [{ at: [-14.4, 11.08, 260.8, 12, 29.8], lens: 58 }] },
+  // one of the good views of photo mode (src/metal/world/frames.ts): before the images
+  { name: 'f-views', room: 'images', at: [-14.4, -8.1, 55, 5, 56], lens: 66, hour: 'gold', clear: 5, renew: true, more: [{ at: [0, 7.4, 0, 62, 0.45], lens: 74 }, { at: [0, 74, 0, 8, 0], lens: 70, clear: 12 }] },
   // the large moon over the open leaves of the Crown, with the lamps on its floor; the bell from the arrival, turned so far to the left that the moon stands free. Taken once the night is open (HOURS_OPEN in src/metal/sky/sun.ts)
   { name: 'f-night', room: 'link', at: [0, 150, 340, 14, 0], lens: 54, w: 1280, h: 720, hour: 'night', clear: 15, bare: [[0.36, 0.13], [0.5, 0.13], [0.5, 0.41], [0.36, 0.41]], free: [[0.66, 0.19], [0.75, 0.19], [0.82, 0.27], [0.86, 0.45], [0.95, 0.55], [0.52, 0.55], [0.57, 0.42]], built: ['outside'] },
   { name: 'f-bell', room: 'chain', at: [0, 104, 0, 10, 0], lens: 64, hour: 'gold', clear: 15, free: [[0.42, 0], [0.33, 0.2], [0.27, 0.35], [0.1, 0.44], [0.24, 0.66], [0.76, 0.66], [0.9, 0.44], [0.73, 0.35], [0.67, 0.2], [0.58, 0]], built: ['outside'], again: true, more: [{ at: [0, 122, 0, 7, 0], lens: 62, free: null }] },
@@ -35,5 +37,5 @@ export const PANELS = [
   /* of the eight animals of the trail: the cranes */ { name: 'f-trail', link: '#object=46a7d32c', needs: '.st-piece', part: [0.1, 0.2, 0.54] },
   { name: 'f-aloft', link: '?room=link', act: 'aloft', needs: '.st-aloft__bar' },
   { name: 'f-piece', link: '#object=55a10e60', needs: '.st-piece' }, { name: 'f-closer', link: '#object=81a15818', act: 'closer', needs: '.st-closer', keys: ['-', 'turn', 'turn', 'turn', 'turn'] }, { name: 'f-games', link: '#do=game-strike', again: true },
-  { name: 'f-passport', link: '?at=-4.021,30.574,246,6,0', act: 'passport', needs: '[role="dialog"], dialog[open]', over: '.st-seals', top: true }, { name: 'f-views', link: '?room=round', act: 'views', frame: 3, needs: '.st-frames button[aria-pressed="true"]' }, { name: 'f-photo', link: '?at=10.639,25.684,157.5,6,0', act: 'photo', needs: '.ui-photo__bar' },
+  { name: 'f-passport', link: '?at=-4.021,30.574,246,6,0', act: 'passport', needs: '[role="dialog"], dialog[open]', over: '.st-seals', top: true }, { name: 'f-photo', link: '?at=10.639,25.684,157.5,6,0', act: 'photo', needs: '.ui-photo__bar' },
 ]
