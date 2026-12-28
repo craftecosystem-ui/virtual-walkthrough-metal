@@ -62,8 +62,8 @@ test('every card has a name and a line, and every line a card', () => {
 })
 test('the list of pictures says what lies there, and what is missing will be taken', () => {
   const there = fs.readdirSync('public/brand/landing').filter((f) => /\.(webp|webm|mp4)$/.test(f)).sort(); assert.deepEqual(captured.files, there)
-  // the night is photographed when the museum has hours of the day
-  const asks = [...rooms.map((r) => r.room), ...cards.filter((f) => !f.hours).map((f) => f.image), 'hero-gold', 'hero-gold-tall', 'f-walk', 'f-languages']; assert.deepEqual(asks.filter((n) => !there.includes(`${n}.webp`) && !taken.includes(n)), [])
+  // the night is photographed as soon as visitors may choose it (home.mjs passes it over until then)
+  const asks = [...rooms.map((r) => r.room), ...cards.map((f) => f.image), 'hero-gold', 'hero-gold-tall', 'f-walk', 'f-languages']; assert.deepEqual(asks.filter((n) => !there.includes(`${n}.webp`) && !taken.includes(n)), [])
   assert.deepEqual(taken.filter((n) => !asks.includes(n)), []); assert.equal(new Set(taken).size, taken.length)
 })
 const flat = (o: unknown, at = ''): [string, string][] => (typeof o === 'string' ? [[at, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, at ? `${at}.${k}` : k)))

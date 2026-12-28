@@ -1,5 +1,5 @@
 /**
- * Photographs the running museum for the home page: day's light, English, with everything loaded. Which pictures, and from where: landing-shots.mjs.
+ * Photographs the running museum for the home page: by evening unless a picture names its hour, English, with everything loaded. Which pictures, and from where: landing-shots.mjs.
  *   node scripts/look/home.mjs http://localhost:3000 public/brand/landing high                 every picture that has not been taken yet
  *   node scripts/look/home.mjs http://localhost:3000 public/brand/landing high f-map,f-photo   only these; `all`: every one, anew
  *   node scripts/look/home.mjs list                                                            pictures that came from a run on GitHub were looked at and copied into public/brand/landing: only the list is written anew, and what still has no picture is named
@@ -48,8 +48,9 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
   const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: w, height: h }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', `--use-angle=${process.env.ANGLE ?? (process.platform === 'darwin' ? 'metal' : 'default')}`] })
   try {
     const p = await b.newPage(), [link, hash] = (s.link ?? `?room=${s.room}`).split('#'); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
-    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&hour=day&quality=${tier}&autostart&noarrival${link.replace('?', '&')}${hash ? `#${hash}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
+    await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&hour=${s.hour ?? 'gold'}&quality=${tier}&autostart&noarrival${link.replace('?', '&')}${hash ? `#${hash}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
     await p.waitForFunction(() => ['entered', 'film', 'walk', 'inspect'].includes(window.__museum?.store.getState().phase), { timeout: 420000, polling: 500 })
+    if (s.hour && (await p.evaluate(() => window.__museum.store.getState().hour)) !== s.hour) { console.log(`later ${s.name}: nobody can choose its hour yet`); continue }
     // a work that may be seen in the room only stays out of every picture that is shown elsewhere; and a slow machine takes longer, never coarser
     await p.evaluate(() => { const e = window.__museum.engine; e.works.forShow = true }); await size(p, SLOW ? 0.2 : 1)
     const stand = () => p.evaluate((at, lens, gong) => { const e = window.__museum.engine; e.teleport(...at); e.fov = lens; if (gong) e.gong.set(gong) }, s.at, s.lens, s.gong)
