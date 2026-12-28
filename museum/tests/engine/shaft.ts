@@ -76,7 +76,7 @@ test('who strikes the gong right after a start waits once, before it leaves: eve
   }
 })
 test('a storey that will not come holds no ride, and what the way needs is not thrown out before it', () => {
-  const { h, by } = museum(), q = h as unknown as { way: [number, number] | null; wayThere: boolean }; q.way = [-9, 20]; for (const k of ['mouth', 'house', 'market']) by(`shaft-${k}`).state = 'here'; by('shaft-field').state = 'away'; assert.equal(q.wayThere, false); by('shaft-field').gave = true; assert.equal(q.wayThere, true)
+  const { h, by } = museum(), q = h as unknown as { way: [number, number] | null; wayThere: boolean }; q.way = [-9, 20]; for (const k of ['mouth', 'house', 'market']) by(`shaft-${k}`).state = 'here'; by('round').state = 'here'; by('shaft-field').state = 'away'; assert.equal(q.wayThere, false); by('shaft-field').gave = true; assert.equal(q.wayThere, true)
   by('shaft-mouth').seen = 0; h.stream(SEES.gong, arrive('gong').sight); assert.ok(by('shaft-mouth').seen > 0)
 })
 
