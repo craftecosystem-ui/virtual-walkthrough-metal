@@ -180,10 +180,11 @@ export class Pictures {
   private async part(url: string, from: number, to: number): Promise<{ from: number; b: Uint8Array }> {
     const r = await part(url, from, to, { signal: this.leave.signal }); this.sent += r.b.length; return r
   }
-  private async reach(p: Picture, to: number) {
-    const had = p.got?.length ?? 0; if (had >= to) return
-    const { from, b } = await this.part(p.url, had, to); if (!from) { p.got = b; return }
-    const all = new Uint8Array(from + b.length); all.set(p.got!); all.set(b, from); p.got = all
+  /** Whether the file is here so far. When the hour has turned meanwhile, what comes belongs to another file: kept, its beginning would stand before the rest of the new one, and that could never be read. */
+  private async reach(p: Picture, to: number): Promise<boolean> {
+    const { url, got } = p, had = got?.length ?? 0; if (had >= to) return true
+    const { from, b } = await this.part(url, had, to); if (p.url !== url || p.got !== got) return false; if (!from) { p.got = b; return true }
+    const all = new Uint8Array(from + b.length); all.set(got!); all.set(b, from); p.got = all; return true
   }
   private async whole_(url: string) { const b = new Uint8Array(await bytes(url, { signal: this.leave.signal })); this.sent += b.length; return b }
   private async made(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number } | null> {
@@ -191,11 +192,11 @@ export class Pictures {
     return { t: await this.helpers!.texture(f!, k, lower !== undefined, () => p.rank), k }
   }
   private async unpacked(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number; mask?: Mask } | null> {
-    if (!p.known) { await this.reach(p, FIRST[p.kind]); const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels; if (p.fit) p.want = p.gate = p.fit(p.w) }
+    const { url } = p; if (!p.known) { if (!(await this.reach(p, FIRST[p.kind]))) return null; const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels; if (p.fit) p.want = p.gate = p.fit(p.w) }
     const have = p.got?.length ?? 0, here = p.levels.findIndex((l) => l.at + l.size <= have), gate = p.gate < 90 ? p.aim(p.gate) : 0, want = p.turning ? p.aim(Math.min(p.want, p.top)) : p.top > gate ? Math.max(gate, p.aim(p.want)) : p.aim(p.want), first = here >= 0 && p.top > 90 ? p.aim(here) : 99, k = lower ?? (first < 90 && first > want && p.levels[first].at + p.levels[first].size <= have ? first : want); if (lower === undefined && !p.turning && k >= p.top) return null
-    const last = p.levels[k], read = (b: ArrayBuffer) => new Promise<THREE.Texture>((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)), read_ = (b: ArrayBuffer) => within(READ, read(b), p.url), part = lower === undefined && k === 1 && k === gate && p.part && !p.turning && p.url === p.base ? this.whole_(p.part) : null; await this.reach(p, last.at + last.size); if (this.dead || !p.users) return null
+    const last = p.levels[k], read = (b: ArrayBuffer) => new Promise<THREE.Texture>((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)), read_ = (b: ArrayBuffer) => within(READ, read(b), p.url), part = lower === undefined && k === 1 && k === gate && p.part && !p.turning && p.url === p.base ? this.whole_(p.part) : null; const came_ = await this.reach(p, last.at + last.size); if (!came_ || this.dead || !p.users) return null
     if (part) try { const { file, mask } = await withPart(p.got!, await part); if (this.dead || !p.users) return null; return { t: await read_(file), k, mask } } catch (x) { console.warn('[metal] part of the light not here', p.part, x) }
-    const t = await read_(fromLevel(p.got!, k)); if (k === 0) p.got = null; return { t, k }
+    if (p.url !== url) return null; const t = await read_(fromLevel(p.got!, k)).catch((x) => { if (p.url === url) { p.got = null; p.levels = [] } /* what is here is spoilt: the next try begins anew */ throw x }); if (k === 0) p.got = null; return { t, k }
   }
   private async bring(p: Picture, lower?: number) {
     p.busy = true; if (lower === undefined) this.busy++; else this.less++; const { url, turning } = p
