@@ -12,7 +12,7 @@ import type { Seen } from '../../src/metal/world/sight'
 interface Part { id: string; state: string; far?: Part; box: THREE.Box3; since?: number }
 interface Inside { there(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): boolean; awaits(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): string[]; stream(z: readonly P.ZoneId[], s: Seen | null): void }
 const HOME = new Map(P.LAYOUT.rooms.map((r) => [r.id as string, r.zone as string])), EIGHT = P.PLAN.bells.map((b) => b.id as string)
-const PACKED: [string, string[]][] = [['outside', ['causeway', 'gate', 'chain', 'start', 'stair-west', 'stair-east']], ['crossings', [0, 1, 2, 3, 4, 5, 6, 7].map((k) => `cross-${k}`)], ...EIGHT.map((id): [string, string[]] => [id, [id]]), ['round', ['round']], ['gong', ['gong']], ...['fire', 'house', 'market'].map((f): [string, string[]] => [f, ['hall-north', 'hall-south', 'east', 'west'].map((q) => `${f}-${q}`)]), ...['mouth', 'fire', 'house', 'market'].flatMap((f): [string, string[]][] => [[`${f}-up-west`, [`${f}-up-west`, `${f}-south`]], [`${f}-up-east`, [`${f}-up-east`, `${f}-north`]]])]
+const PACKED: [string, string[]][] = [['outside', ['causeway', 'gate', 'chain', 'start', 'stair-west', 'stair-east']], ['crossings', [0, 1, 2, 3, 4, 5, 6, 7].map((k) => `cross-${k}`)], ...EIGHT.map((id): [string, string[]] => [id, [id]]), ['round', ['round']], ['gong', ['gong']], ...['fire', 'house', 'market', 'field', 'voice', 'body', 'sky', 'lamp'].map((f): [string, string[]] => [f, ['hall-north', 'hall-south', 'east', 'west'].map((q) => `${f}-${q}`)]), ['lip', ['lip-east', 'lip-west', 'span-north', 'span-south', 'landing-west', 'landing-east']], ['crown', ['crown']], ['last-steps', ['lamp-up-east', 'lamp-up-east-high', 'crown-south']], ...['mouth', 'fire', 'house', 'market', 'field', 'voice', 'body', 'sky'].flatMap((f): [string, string[]][] => [[`${f}-up-west`, [`${f}-up-west`, `${f}-south`]], [`${f}-up-east`, [`${f}-up-east`, `${f}-north`]]])]
 const STOREYS: [string, number, number][] = [['fire', -8.99, -7.99], ['mouth', -10.63, 7.89], ['house', 7.89, 15.09], ['market', 14.78, 20.49], ['field', 20.18, 29.49]]
 const museum = () => {
   const l: Part[] = [], begun: string[] = [], e = { hidden: false, unseen: false, tier: 'low', plain: { cover: () => {} }, camera: new THREE.PerspectiveCamera(60, 16 / 9), post: { fade: 1 } }
@@ -32,9 +32,9 @@ test('in the small room before the hall nobody is put into the dark for the land
     const m = museum(), { zone, sight } = m.at(0, s * z); assert.equal(zone, 'treasury', `${z}`); assert.deepEqual(m.h.awaits(zone, sight), [own], `${mouth} ${z}`); m.by(own).state = 'here'; assert.ok(m.h.there(zone, sight))
   }
 })
-test('a cover over an arrival there still waits as before, and on a landing further up one waits for all of it that is in sight', () => {
+test('a cover over an arrival there still waits as before, and where nothing closes one room against the other one waits for all in sight', () => {
   const m = museum(), { zone, sight } = m.at(0, 25.5); m.e.hidden = m.e.unseen = true; assert.ok(m.h.awaits(zone, sight, false, true).length > 1)
-  const up = () => ['house-south']; assert.equal(grounded('treasury', up), null); assert.equal(grounded('round', () => ['mouth-south', 'round']), null); assert.deepEqual(grounded('treasury', () => ['cross-4', 'mouth-south']), ['mouth-south'])
+  assert.deepEqual(grounded('treasury', () => ['mouth-south', 'round']), ['mouth-south', 'round']); for (const l of [['cross-4'], ['cross-4', 'mouth-south']]) assert.equal(grounded('round', () => l), null, 'from a bridge the hall is seen under the great bell'); assert.equal(grounded('treasury', () => ['cross-4']), null, 'where the plan cannot tell the room, all in sight counts'); for (const z of ['chain', 'bazaar', 'hold', 'gong']) assert.equal(grounded(z, () => ['chain']), null, z)
 })
 test('on the way over the Chain the small room, the hall, the gong and the light forms of the storeys over them come first, two at a time, beside one other room', () => {
   P.dockFor(0, 0, 19.6); const m = museum(), { zone, sight } = m.at(0, 100); assert.equal(zone, 'chain')
@@ -56,4 +56,15 @@ test('whoever steps onto the gong in the hall stands in no dark: the light form 
 test('from the door of the hall on the storeys over it come themselves, two at a time, from below', () => {
   P.dockFor(0, 0, 19.6); const m = museum(), { zone, sight } = m.at(0, 19.6); for (const s of m.l) if (!/^shaft-(house|market|field)$/.test(s.id)) s.state = 'here'
   for (let i = 0; i < 400; i++) m.h.stream(P.SEES[zone], sight); assert.deepEqual(m.begun, ['shaft-house', 'shaft-market']); m.by('shaft-house').state = 'here'; for (let i = 0; i < 400; i++) m.h.stream(P.SEES[zone], sight); assert.deepEqual(m.begun, ['shaft-house', 'shaft-market', 'shaft-field'])
+})
+test('at every door of the museum, on both sides of it, the view waits on foot for the rooms one stands in and for no other; on the gong for the storey round it and what has no form at all', () => {
+  const home = (id: string) => P.LAYOUT.rooms.find((r) => r.id === id)?.zone as string, open = new Set(['link', 'chain', 'cymbals', 'carillon', 'bazaar', 'hold']); let places = 0, spared = 0
+  for (const d of P.LAYOUT.doors) for (const floor of new Set(d.y ? [Math.min(...d.y), Math.max(...d.y)] : [P.PLAN.rooms.find((r) => r.id === d.a)?.y ?? 0])) for (const side of [-1.5, -0.4, 0.4, 1.5]) {
+    const l = Math.hypot(d.q[0] - d.p[0], d.q[1] - d.p[1]) || 1, x = (d.p[0] + d.q[0]) / 2 + ((d.q[0] - d.p[0]) / l) * side, z = (d.p[1] + d.q[1]) / 2 + ((d.q[1] - d.p[1]) / l) * side, y = Math.abs(P.groundY(x, z, floor) - floor) > 2 ? floor : P.groundY(x, z, floor); P.dockFor(x, y, z)
+    const zone = P.zoneIn(x, y + 1, z) as P.ZoneId, eye = { x, y: y + P.EYE, z }, sight = look(eye); if (!sight || open.has(zone)) continue; const m = museum(); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z); const on = P.SIGHT.standing(eye), covers = (id: string) => PACKED.find(([q]) => q === id)?.[1] ?? [], name = `${d.a} > ${d.b} ${side}`
+    if (zone === 'gong') { for (const s of m.l) if (s.far) s.state = 'here'; m.by('gong').state = m.by('round').state = 'here'; const left = m.h.awaits(zone, sight); assert.ok(left.length <= 2 && left.every((id) => { const q = STOREYS.find(([n]) => id === `shaft-${n}`); return q && q[1] <= y + 0.5 && q[2] > y + 0.5 }), `${name}: ${left}`); places++; continue }
+    if (!on.some((id) => home(id) === zone) || (zone === 'round' && on.some((id) => id.startsWith('cross-')))) continue; const waited = m.h.awaits(zone, sight).filter((id) => !id.endsWith('-far')); assert.deepEqual(waited.filter((id) => !covers(id).some((c) => on.includes(c))), [], `${name}, in ${on}`); places++
+    m.e.hidden = m.e.unseen = true; if (m.h.awaits(zone, sight, false, true).length > waited.length) spared++
+  }
+  assert.ok(places > 300, `${places}`); assert.ok(spared > 60, `${spared}`)
 })

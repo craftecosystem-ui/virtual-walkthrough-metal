@@ -24,5 +24,8 @@ export function firstIn(mouth: string | null, covers: readonly string[], storey:
 export const around = (s: { low: number; top: number }, floor: number) => s.low <= floor + 0.5 && s.top > floor + 0.5
 /** Whether the visitor is past the outer door of the hall. */
 export const inHall = (eye: Spot) => Math.hypot(eye.x, eye.z) < CORE.r
-/** The small rooms before the hall belong to the same zone as the landings of every storey over them. Whoever stands in one waits for that room and for no landing: none of them is seen from there, and the ways to the stairs have their closed doors. Null where the visitor stands in none. */
-export const grounded = (zone: string, standing: () => readonly string[]) => { const l = STAIRS.includes(zone) ? standing().filter((id) => MOUTH.test(id)) : []; return l.length ? l : null }
+/** Zones whose rooms nothing closes against each other: the open air, the Hold with its windows from room to room, and the gong. */
+const OPEN: readonly string[] = ['link', 'chain', 'cymbals', 'carillon', 'bazaar', 'hold', 'gong']
+const ZONE_OF = new Map<string, string>(LAYOUT.rooms.map((r) => [r.id, r.zone]))
+/** For whom the view may go dark on foot: only for the rooms the visitor stands in. Every other room of the zone lies behind a door that is closed while it is on its way (dusk.ts), so nobody sees that it is missing: the landings of all storeys are one zone, and so are the hall and the bridges. Null where that does not hold: on the bridges, for the hall is what hangs under the great bell before one and no door stands for it there; and where nobody can tell the room. There all that is in sight counts. */
+export const grounded = (zone: string, standing: () => readonly string[]) => { if (OPEN.includes(zone)) return null; const l = standing(); return l.some((id) => ZONE_OF.get(id) === zone) && !(zone === 'round' && l.some((id) => id.startsWith('cross-'))) ? l : null }
