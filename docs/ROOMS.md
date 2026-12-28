@@ -12,49 +12,49 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
 |---|---|---|---|---|---|
 | bidri | `bidri-abd9947-lists.zip` | `01973901ae20` | 2026-12-27 16:25 | 12 |  |
-| body | `body-70b60ac-backs.zip` | `036b13642b42` | 2026-12-27 21:52 | 60 |  |
+| body | `body-70b60ac-backs.zip` | `036b13642b42` | 2026-12-27 21:53 | 60 |  |
 | body-up-east | `body-up-east-b41f90d.zip` | `187d39c08f04` | 2026-12-27 18:42 |  |  |
 | body-up-west | `body-up-west-b41f90d.zip` | `e68731cc9aff` | 2026-12-27 18:42 |  |  |
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
-| bronze | `bronze-017c8ee-group4.zip` | `2a6ebb829e66` | 2026-12-27 19:11 | 35 |  |
+| bronze | `bronze-017c8ee-group4.zip` | `2a6ebb829e66` | 2026-12-27 19:12 | 35 |  |
 | copper | `copper-6ee3cbb-group.zip` | `4c687097a85e` | 2026-12-27 12:49 | 14 |  |
-| crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:20 |  |  |
+| crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:21 |  |  |
 | crown | `crown-460a50e-warm2.zip` | `8289a1d8c6e7` | 2026-12-27 16:04 | 12 |  |
-| field | `field-83907fb-doors.zip` | `88fe78ff6ddf` | 2026-12-27 22:06 | 50 |  |
+| field | `field-83907fb-doors.zip` | `88fe78ff6ddf` | 2026-12-27 22:07 | 50 |  |
 | field-up-east | `field-up-east-b41f90d.zip` | `bfeaaf954348` | 2026-12-27 18:42 |  |  |
 | field-up-west | `field-up-west-b41f90d.zip` | `4294c9f6897c` | 2026-12-27 18:42 |  |  |
 | fire | `fire-caa2140-mould.zip` | `53096b09852c` | 2026-12-28 02:07 | 9 |  |
 | fire-up-east | `fire-up-east-ec5a07d.zip` | `0255932445c9` | 2026-12-27 17:17 |  |  |
 | fire-up-west | `fire-up-west-ec5a07d.zip` | `508a36b741f3` | 2026-12-27 17:17 |  |  |
-| gold | `gold-2f74940-porch2.zip` | `973055123758` | 2026-12-27 20:53 | 11 |  |
-| gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
+| gold | `gold-2f74940-porch2.zip` | `973055123758` | 2026-12-27 20:54 | 11 |  |
+| gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:37 |  |  |
 | hold-east | `hold-east-4a9dd8d.zip` | `cf3c7661c343` | 2026-12-28 02:13 |  |  |
 | hold-hand | `hold-hand-5cbf358-held2.zip` | `91277781064d` | 2026-12-28 02:09 |  |  |
 | hold-out | `hold-out-ec9c7fb-check-open.zip` | `391490285049` | 2026-12-28 02:05 |  |  |
-| hold-quiet | `hold-quiet-af1c0b7-held.zip` | `4409c4d52197` | 2026-12-28 03:04 |  |  |
+| hold-quiet | `hold-quiet-af1c0b7-held.zip` | `4409c4d52197` | 2026-12-28 03:05 |  |  |
 | hold-steam | `hold-steam-24cdd7c-held.zip` | `231434bfba3c` | 2026-12-28 02:59 |  |  |
 | hold-west | `hold-west-fd9d50a.zip` | `ed1c1c5d94d2` | 2026-12-28 02:45 |  |  |
-| house | `house-6e36c45-halls.zip` | `06b2b4ce4145` | 2026-12-28 00:36 | 48 |  |
+| house | `house-6e36c45-halls.zip` | `06b2b4ce4145` | 2026-12-28 00:37 | 48 |  |
 | house-up-east | `house-up-east-7861554.zip` | `d1a4a0e85564` | 2026-12-27 23:25 |  |  |
 | house-up-west | `house-up-west-7861554.zip` | `b3b026aeb46d` | 2026-12-27 23:25 |  |  |
 | iron | `iron-2007665-blade.zip` | `f253bf53b19d` | 2026-12-27 18:02 | 14 |  |
-| lamp | `lamp-a85d468-backs.zip` | `53a30355ac0e` | 2026-12-28 00:09 | 49 |  |
+| lamp | `lamp-a85d468-backs.zip` | `53a30355ac0e` | 2026-12-28 00:10 | 49 |  |
 | last-steps | `last-steps-39b0b10-walls.zip` | `c5392ff788d4` | 2026-12-27 16:10 |  |  |
-| lip | `lip-cdc7819-ledge.zip` | `0803c615a175` | 2026-12-27 20:32 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
+| lip | `lip-cdc7819-ledge.zip` | `0803c615a175` | 2026-12-27 20:33 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
 | market, newer panoramas | `market-3661932-panoramas.zip` | `805fbccdce3c` | 2026-12-27 00:09 |  |  |
 | market-up-east | `market-up-east-ec5a07d.zip` | `e34ce3736ed7` | 2026-12-27 17:17 |  |  |
 | market-up-west | `market-up-west-ec5a07d.zip` | `fc9da6f1684b` | 2026-12-27 17:17 |  |  |
-| mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:52 |  |  |
-| mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:52 |  |  |
-| outside | `outside-2-rims.zip` | `601804962558` | 2026-12-27 23:52 |  |  |
+| mouth-up-east | `mouth-up-east-6deb5ea.zip` | `ed8f4e552c3e` | 2026-12-27 14:53 |  |  |
+| mouth-up-west | `mouth-up-west-6deb5ea.zip` | `73a859d5df80` | 2026-12-27 14:53 |  |  |
+| outside | `outside-2-rims.zip` | `601804962558` | 2026-12-27 23:54 |  |  |
 | round | `round-d16d741-frames.zip` | `e7eb37585ebd` | 2026-12-28 01:13 | 12 |  |
 | shaft-body | `shaft-body-458734c-3.zip` | `0ba0de6b755f` | 2026-12-27 16:58 |  |  |
 | shaft-field | `shaft-field-458734c-3.zip` | `593da0c4226f` | 2026-12-27 16:57 |  |  |
 | shaft-fire | `shaft-fire-89f7573-2.zip` | `031ee792f2e7` | 2026-12-27 17:00 |  |  |
 | shaft-house | `shaft-house-458734c-2.zip` | `13726b95551c` | 2026-12-27 19:06 |  |  |
 | shaft-lamp | `shaft-lamp-0ffc8b4.zip` | `6bf2dd81c6bf` | 2026-12-27 21:48 |  |  |
-| shaft-market | `shaft-market-458734c-3.zip` | `2a03bc9e14ef` | 2026-12-27 16:57 |  |  |
+| shaft-market | `shaft-market-458734c-3.zip` | `2a03bc9e14ef` | 2026-12-27 16:58 |  |  |
 | shaft-mouth | `shaft-mouth-dd117a6-3.zip` | `5cc84aa32b8a` | 2026-12-27 14:45 |  |  |
 | shaft-sky | `shaft-sky-458734c-2.zip` | `df6bd4373f42` | 2026-12-27 17:50 |  |  |
 | shaft-voice | `shaft-voice-458734c-3.zip` | `9a1a23bccd78` | 2026-12-27 20:56 |  |  |
@@ -63,7 +63,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | sky-up-east | `sky-up-east-7861554.zip` | `0eff6889ae69` | 2026-12-27 23:25 |  |  |
 | sky-up-west | `sky-up-west-7861554.zip` | `90875977f8b9` | 2026-12-27 23:25 |  |  |
 | thread | `thread-7bdfe11-calm-check-open.zip` | `746af95df368` | 2026-12-27 18:02 | 15 |  |
-| voice | `voice-8fb80bb-backs.zip` | `8b52916e0ee6` | 2026-12-27 21:52 | 48 |  |
+| voice | `voice-8fb80bb-leaf.zip` | `cd3e0339627d` | 2026-12-28 03:29 | 48 |  |
 | voice-up-east | `voice-up-east-b41f90d.zip` | `c04edc59350a` | 2026-12-27 18:42 |  |  |
 | voice-up-west | `voice-up-west-b41f90d.zip` | `eb0f84dd49ef` | 2026-12-27 18:42 |  |  |
 <!-- end of the table -->
