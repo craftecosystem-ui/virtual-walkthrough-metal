@@ -1,4 +1,5 @@
 import { MOMENTS, type MomentId } from '../world/moments'
+import { openWare } from '../market/ask'
 import { placesOf, plainId } from '../world/twins'
 import { daylight, holdHour, shine } from './daylight'
 import { Vector3 } from 'three'
@@ -48,7 +49,7 @@ export const cue = (c: Cue) => { if (getPrefs().sound) noise?.(c) }
 
 let idle = 0
 export function attach(e: Engine) {
-  engine = e; e.visitor.onStation = openStation; e.visitor.onBeside = () => { if (!page.shoot) closePiece() }
+  engine = e; e.visitor.onStation = openStation; e.visitor.onWare = openWare; e.visitor.onBeside = () => { if (!page.shoot) closePiece() }
   const step = e.film.update.bind(e.film); let clock = 0
   e.film.update = (dt) => {
     if (get().phase === 'ready') { idle += dt; e.film.t = 1.6 - 1.6 * Math.cos(idle * 0.09); return step(0) }

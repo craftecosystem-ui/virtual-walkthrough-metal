@@ -136,7 +136,7 @@ export class YardScene {
 
   /* ---- where things are */
   private arrange() {
-    const metal = this.step === 'break' || this.step === 'shine' || this.step === 'fill', full = this.step === 'fill'; this.mould.visible = this.step === 'break'; this.inner.visible = metal; this.core.visible = this.step === 'break' || this.step === 'shine'; this.work.visible = this.step !== 'fire'; this.shade.visible = this.ring.visible = full; this.pot.visible = this.step === 'fire'; this.props.visible = this.step === 'wind' || this.step === 'draw' || this.step === 'coat'; this.heap.visible = this.bed.visible = false; if (!full) { this.work.rotation.set(0, -this.rot, 0); this.work.position.set(0, BOARD, 0) } if (this.step === 'fill' || this.step === 'wind') this.chips.clear()
+    const metal = this.step === 'break' || this.step === 'shine' || this.step === 'fill', full = this.step === 'fill'; this.mould.visible = this.step === 'break'; this.inner.visible = metal; this.core.visible = this.step === 'break' || this.step === 'shine'; this.work.visible = this.step !== 'fire'; this.shade.visible = this.ring.visible = full; this.pot.visible = this.step === 'fire'; this.props.visible = this.step === 'wind' || this.step === 'draw' || this.step === 'coat'; this.heap.visible = this.bed.visible = false; if (!full) { this.work.rotation.set(0, this.rot, 0); this.work.position.set(0, BOARD, 0) } if (this.step === 'fill' || this.step === 'wind') this.chips.clear()
   }
   look(now = false) {
     const s = this.stage, card = this.step === 'fill' && s.inset.x ? Math.min(0.42, 190 / s.h) : 0 /* the card at the end lies over the foot of the picture */, o = SHOTS[this.place], f = 2 * Math.tan((s.camera.fov * Math.PI) / 360), d = Math.max((o.wide / f) * (s.h / s.open.w), (o.tall / f / (1 - card)) * (s.h / s.open.h)), at = v(o.at[0], o.at[1] - (card / 2) * (o.tall / (1 - card)), o.at[2]), from = v(...o.from).normalize().multiplyScalar(d).add(at)
@@ -169,7 +169,7 @@ export class YardScene {
     if (this.holding && this.step === 'coat') { R.rub(this.coat, this.u, this.s, 12, dt * 14); this.cover = R.done(this.coat); this.feed(); noise.slip() }
     if (this.holding && this.step === 'shine') { R.rub(this.shine, this.u, this.s, 11, dt * 5.5); this.cover = R.done(this.shine); this.feed(); noise.rub() }
     if (this.step === 'break' && (this.tap >= 0 || this.holding)) { const a = this.tap; this.tap = a < 0 ? 0 : a + dt; if (a < 0.09 && this.tap >= 0.09) this.strike(); if (this.tap > 0.27) this.tap = this.holding ? 0 : -1 }
-    if (this.step !== 'fill') this.work.rotation.y = -this.rot
+    if (this.step !== 'fill') this.work.rotation.y = this.rot
   }
   private spotOf(u: number, s: number, lift = 0) { const q = R.spot(s), a = u * TAU, r = q.r + q.nr * lift; return v(Math.cos(a) * r * MM, (q.y + q.ny * lift) * MM, Math.sin(a) * r * MM) }
   private strike() {
@@ -201,10 +201,10 @@ export class YardScene {
   }
   /** The end: the bowl is turned onto its foot, rice is poured in, and stands as high as the wall lets it. */
   private fill(dt: number, calm: boolean): boolean {
-    const g = this.go < 1 && this.span > 1.2 ? ease(this.go) : 1, stand = BOARD + (FOOT + this.foot + SINK) * MM; this.rot += this.speed * dt; this.work.rotation.set(0, 0, 0); this.work.rotateX(Math.PI * g); this.work.rotateY(-this.rot * 1); this.work.position.set(0, lerp(BOARD, stand, g) + 0.045 * Math.sin(g * Math.PI), 0); this.core.visible = false; if (this.go < 1) return true
+    const g = this.go < 1 && this.span > 1.2 ? ease(this.go) : 1, stand = BOARD + (FOOT + this.foot + SINK) * MM; this.rot += this.speed * dt; this.work.rotation.set(0, 0, 0); this.work.rotateX(Math.PI * g); this.work.rotateY(this.rot); this.work.position.set(0, lerp(BOARD, stand, g) + 0.045 * Math.sin(g * Math.PI), 0); this.core.visible = false; if (this.go < 1) return true
     const top = this.leak ? clamp((FOOT - R.spot(this.leak.s).y) / FOOT, 0.02, 0.9) : 0.9, was = this.level; this.poured = calm ? 1 : Math.min(1.6, this.poured + dt / 3.2); this.level = Math.min(top, 0.05 + ease(this.poured / 0.95) * 0.85); const pouring = !calm && this.poured < 0.97, inside = (h: number) => { let best = 0, d = 1e9; for (let s = 0; s <= R.LONG; s += 0.7) { const q = Math.abs(FOOT - R.spot(s).y - h); if (q < d) { d = q; best = R.spot(s).r } } return best }, h = this.level * FOOT, r = Math.max(2, inside(h) - 1.2) * MM, y = stand - (FOOT - h) * MM
     if (was !== this.level || !this.heap.visible) { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = v(1, 1, 1), n = Math.round(1300 * Math.min(1, (r / 0.047) ** 2)); this.heap.count = n; const k = Math.sqrt(1300 / n); for (let i = 0; i < n; i++) { const a = this.heapAt[i], R1 = Math.hypot(a[0], a[1]) * k; q.setFromEuler(e.set(0, a[3], a[4])); this.heap.setMatrixAt(i, m.compose(v(a[0] * k * r, y + (0.0062 * (1 - R1 * R1) + a[2] * 0.0012), a[1] * k * r), q, one)) } this.heap.instanceMatrix.needsUpdate = true; this.bed.scale.set(r, 1, r); this.bed.position.set(0, y - 0.0002, 0); this.heap.visible = this.bed.visible = true }
-    this.heap.rotation.y = this.rot
+    this.heap.rotation.y = -this.rot
     if (pouring) { for (let i = 0; i < 3; i++) this.falling.add(v((Math.random() - 0.5) * 0.009, y + 0.12 + Math.random() * 0.03, (Math.random() - 0.5) * 0.009), [(Math.random() - 0.5) * 0.03, -0.5, (Math.random() - 0.5) * 0.03], 1); noise.rice() }
     const leaking = this.leak && !calm && this.level >= top - 0.01 && this.poured < 1.5; if (leaking && Math.random() < dt * 60) { const p = this.spotOf(this.leak!.u, this.leak!.s, 2).applyMatrix4(this.work.matrixWorld), o = v(p.x, 0, p.z).normalize(); this.falling.add(p, [o.x * (0.09 + Math.random() * 0.09), 0.02, o.z * (0.09 + Math.random() * 0.09)], 1); noise.rice() }
     this.falling.run(dt, (x, z, yy, i) => { const d = Math.hypot(x, z); if (d < 0.036 && yy < y + 0.012 && yy > BOARD + 0.004) return null; return d < 0.071 ? BOARD + 0.0012 + (i % 5) * 0.0003 : 0.0012 }); return this.poured < 1.6

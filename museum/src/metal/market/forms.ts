@@ -48,23 +48,24 @@ const bead = (m: THREE.Material, r: number, x: number, y: number, z = 0, sy = 1)
 const ring = (m: THREE.Material, R: number, r: number, y: number) => { const t = new THREE.Mesh(new THREE.TorusGeometry(R, r, 16, 128), m); t.rotation.x = Math.PI / 2; t.position.y = y; return t }
 
 /** Heights beaten by a round hammer, blow beside blow, or drawn as fine lines from turning; as a picture of slopes that repeats. */
-function skin(kind: 'beaten' | 'turned' | 'forged', seed: number): THREE.DataTexture {
-  const n = 512, h = new Float32Array(n * n); let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647
+export type How = 'beaten' | 'turned' | 'forged'
+export function skin(kind: How, seed = 11 + kind.length, n = 512): THREE.DataTexture {
+  const h = new Float32Array(n * n); let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647
   if (kind === 'turned') { const row = new Float32Array(n); for (let i = 0; i < n; i++) row[i] = rnd(); for (let y = 0; y < n; y++) { const v = (row[y] + row[(y + 1) % n] + row[(y + 2) % n]) / 3; for (let x = 0; x < n; x++) h[y * n + x] = v * 0.5 } } else {
-    const wide = kind === 'beaten' ? 23 : 34, step = wide * (kind === 'beaten' ? 1.18 : 0.9), rows = Math.round(n / step); h.fill(9)
+    const wide = ((kind === 'beaten' ? 23 : 34) * n) / 512, step = wide * (kind === 'beaten' ? 1.18 : 0.9), rows = Math.round(n / step); h.fill(9)
     for (let i = 0; i < rows; i++) for (let j = 0; j < rows; j++) {
       const cx = ((j + (i % 2) * 0.5 + (rnd() - 0.5) * 0.34) * n) / rows, cy = ((i + (rnd() - 0.5) * 0.34) * n) / rows, deep = rnd() * 0.3, R = wide * 1.5
       for (let y = Math.floor(cy - R); y <= cy + R; y++) for (let x = Math.floor(cx - R); x <= cx + R; x++) { const d = ((x - cx) ** 2 + (y - cy) ** 2) / (wide * wide), k = (((y % n) + n) % n) * n + (((x % n) + n) % n); h[k] = Math.min(h[k], d * 1.6 + deep) }
     }
     if (kind === 'forged') for (let i = 0; i < n * n; i++) h[i] += rnd() * 0.25
   }
-  const d = new Uint8Array(n * n * 4), at = (x: number, y: number) => h[((y + n) % n) * n + ((x + n) % n)], k = kind === 'turned' ? 0.5 : kind === 'beaten' ? 2.1 : 2.6
+  const d = new Uint8Array(n * n * 4), at = (x: number, y: number) => h[((y + n) % n) * n + ((x + n) % n)], k = ((kind === 'turned' ? 0.5 : kind === 'beaten' ? 2.1 : 2.6) * n) / 512
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = V((at(x - 1, y) - at(x + 1, y)) * k, (at(x, y - 1) - at(x, y + 1)) * k, 1).normalize(), i = (y * n + x) * 4; d[i] = (v.x * 0.5 + 0.5) * 255; d[i + 1] = (v.y * 0.5 + 0.5) * 255; d[i + 2] = (v.z * 0.5 + 0.5) * 255; d[i + 3] = 255 }
   const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t
 }
 const COLOUR = { brass: [0xd8a94c, 0.24], copper: [0xc9774f, 0.27], bronze: [0xc29a5e, 0.22], iron: [0x4b4a4b, 0.52], dark: [0x5e4326, 0.5] } as const
-function metal(c: keyof typeof COLOUR, how: 'beaten' | 'turned' | 'forged', deep = 0.35): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ color: COLOUR[c][0], roughness: COLOUR[c][1], metalness: 1, normalMap: skin(how, 11 + how.length), normalScale: new THREE.Vector2(deep, deep), side: THREE.DoubleSide })
+function metal(c: keyof typeof COLOUR, how: How, deep = 0.35): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({ userData: { how, deep }, color: COLOUR[c][0], roughness: COLOUR[c][1], metalness: 1, normalMap: skin(how), normalScale: new THREE.Vector2(deep, deep), side: THREE.DoubleSide })
 }
 
 const FORMS: Record<Ware, () => THREE.Object3D[]> = {

@@ -108,7 +108,7 @@ export class PourScene {
     const lime = T.block(2.6, 2.2, 0.1, 0.004, [PEG.x, PEG.y - 0.1, -0.05]); old(lime, 'lime'); const peg = T.rod([[PEG.x, PEG.y - 0.001, -0.02], [PEG.x, PEG.y, 0.03], [PEG.x, PEG.y + 0.003, 0.08], [PEG.x, PEG.y + 0.007, 0.108]], (t) => 0.0085 - 0.0018 * t, 16); old(peg, 'haft')
     this.cord = old(T.rod([[0.0045, 0.0085, 0.006], [0.011, 0.001, 0.003], [0.0062, -0.02, 0], [0.0022, -0.04, 0], [0, -HANG - 0.0025, 0], [-0.0022, -0.04, 0], [-0.0062, -0.02, 0], [-0.011, 0.001, -0.003], [-0.0045, 0.0085, -0.004], [0.0045, 0.0085, 0.006]], 0.00135, 8), 'haft'); this.cord.position.copy(PEG)
     scene.add(this.embers.points, this.smoke.points)
-    this.shape = S.section(this.bell.q, false); this.dress(); const to = this.pose(); this.was = { p: to.p.clone(), q: to.q.clone() }; this.look(true); st.tick = (dt) => this.tick(dt); st.paint = () => this.glow.paint(this.time)
+    this.shape = S.section(this.bell.q, false); this.dress(); const to = this.pose(); this.was = { p: to.p.clone(), q: to.q.clone() }; this.look(true); st.tick = (dt) => this.tick(dt); st.later = [[this.cast, this.brass], [this.loop, this.brassPart]]; st.paint = () => this.glow.paint(this.time)
     const c = st.canvas; c.addEventListener('pointermove', this.moved); c.addEventListener('pointerdown', this.pressed); for (const k of ['pointerup', 'pointercancel'] as const) c.addEventListener(k, this.lifted)
   }
 

@@ -37,6 +37,7 @@ export const market = {
   'market.guide': 'This is a guide price, worked out by the museum from what similar work sells for. The workshop has not confirmed it, and gives the real price when it replies.',
   'market.payable': 'You can pay for this now, on the payment company’s own page. This museum never sees a card number. Delivery is agreed with the workshop.',
   'market.promise': 'Nothing is paid here. Send what you are interested in, and the workshop replies with price and delivery.',
+  'market.others': 'The other stalls show what metal markets have always sold; what can be bought lies on the middle one.',
   'market.all': 'All pieces',
   'market.basket': 'Basket',
   'market.basket.one': 'Basket, 1 thing',

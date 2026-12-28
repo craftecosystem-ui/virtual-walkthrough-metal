@@ -18,7 +18,7 @@ env:
   NEXT_TELEMETRY_DISABLED: 1
   GH_TOKEN: ${{ github.token }}
   ROOMS_RUN: 52183722529
-  BEFORE: ce63e09eac60549b307ef87e5e131d76d708c928
+  BEFORE: 51d811de8079c5e0eb6125beead896a44daf5392
 
 jobs:
   check:
