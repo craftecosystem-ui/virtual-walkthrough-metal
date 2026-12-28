@@ -5,6 +5,7 @@ import { coverOf } from '../../src/metal/engine/cover'
 import { farOf, House } from '../../src/metal/engine/house'
 import { Plain, theRough } from '../../src/metal/engine/plain'
 import { set } from '../../src/metal/engine/state'
+import { bedGoes, wallless } from '../../src/metal/engine/until'
 import { Patience } from '../../src/metal/engine/without'
 import { THE_GONG, ZONES, SEES, SIGHT, type ZoneId } from '../../src/metal/world/plan'
 import type { Seen } from '../../src/metal/world/sight'
@@ -18,8 +19,8 @@ const museum = () => {
   const plain = new Plain(new THREE.Scene(), { uExpo: { value: 1 } }, theRough()), e = { hidden: true, unseen: true, tier: 'low', plain, camera: new THREE.PerspectiveCamera(60), post: { fade: 0 } }, l: Part[] = [part('lamp-halls', 'lamps', ['lamp-hall-south', 'lamp-hall-north'], [56, 60]), part('round', 'round', ['round'], [0, 9]), part('gong', 'gong', ['gong'], [-1, 4])]
   for (const [k, y] of Object.entries(HIGH)) { const s = part(`shaft-${k}`, 'gong', ['shaft'], y); l.push(s, part(`shaft-${k}-far`, 'gong', ['shaft'], y, 'away', s)) }
   const h = Object.create(House.prototype) as Inside, begun: string[] = [], held = new Set<string>(), by = (id: string) => l.find((q) => q.id === id)!
-  Object.assign(h, { raw: new Set(), suites: l, e, awaited: new Map(), calls: 0, pictures: { stream: () => {} }, next: { want: () => {} }, clear: (s: Part) => { s.state = 'away' }, bring: (s: Part) => { begun.push(s.id); s.state = 'coming' } })
-  for (const [k, v] of [['held', 0], ['most', 1e9], ['outdoors', false], ['small', false]] as const) Object.defineProperty(h, k, { value: v }); Object.defineProperty(h, 'count', { get: () => l.filter((s) => s.state === 'coming').length })
+  Object.assign(h, { raw: new Set(), suites: l, e, awaited: new Map(), calls: 0, pictures: { stream: () => {}, trim: () => {}, weight: 0 }, next: { want: () => {} }, clear: (s: Part) => { s.state = 'away' }, bring: (s: Part) => { begun.push(s.id); s.state = 'coming' } })
+  for (const [k, v] of [['held', 0], ['most', 1e9], ['outdoors', false], ['small', false]] as const) Object.defineProperty(h, k, { value: v, configurable: true }); Object.defineProperty(h, 'count', { get: () => l.filter((s) => s.state === 'coming').length })
   const come = () => { const s = l.find((q) => q.state === 'coming' && !held.has(q.id)); if (s) { s.state = 'here'; h.stands(s, s.places[0], true) } }, run = (z: ZoneId, s: Seen, n = 600) => { for (let i = 0; i < n; i++) { h.stream(SEES[z], s); if (i % 20 === 19) come() } }
   return { h, e, l, by, begun, held, plain, run }
 }
@@ -77,4 +78,36 @@ test('who strikes the gong right after a start waits once, before it leaves: eve
 test('a storey that will not come holds no ride, and what the way needs is not thrown out before it', () => {
   const { h, by } = museum(), q = h as unknown as { way: [number, number] | null; wayThere: boolean }; q.way = [-9, 20]; for (const k of ['mouth', 'house', 'market']) by(`shaft-${k}`).state = 'here'; by('shaft-field').state = 'away'; assert.equal(q.wayThere, false); by('shaft-field').gave = true; assert.equal(q.wayThere, true)
   by('shaft-mouth').seen = 0; h.stream(SEES.gong, arrive('gong').sight); assert.ok(by('shaft-mouth').seen > 0)
+})
+
+/* On the plate, wherever it is just now, with every storey of the shaft here and the rooms behind the open ones not. */
+const riding = () => {
+  const m = museum(), fire = part('fire', 'fire', ['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], [-9, -1]); Object.assign((fire as unknown as { info: object }).info, { pit: -1 }); m.l.push(fire); for (const s of m.l) if (s.id !== 'round' && s.id !== 'fire') s.state = 'here'
+  const at = (y: number) => { THE_GONG.y = y; const eye = new THREE.Vector3(0, y + 1.62, 7.4); m.e.camera.position.copy(eye); set({ zone: 'gong' }); return SIGHT.look(eye)! }; return { ...m, fire, at }
+}
+test('who rides waits for the room behind a storey that has no wall, as for the storey itself, and only where the plate is at its height', (c) => {
+  c.after(() => THE_GONG.set('mouth')); SIGHT.pit(['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], -1, ['round']); const { h, by, fire, at } = riding(), waits = (y: number) => h.awaits('gong', at(y))
+  for (const y of [56, 15.4, 8.6]) assert.deepEqual(waits(y), [], `at ${y} m its wall stands between`); assert.deepEqual(waits(6), ['round'], 'without the Round its works hang before the sky'); assert.equal(h.there('gong', at(6)), false); assert.ok(h.share('gong', at(6)) < 1)
+  by('round').state = 'here'; for (const y of [6, 0, -2]) assert.deepEqual(waits(y), [], `at ${y} m nobody looks into the Fire yet`); assert.deepEqual(waits(-4), ['fire']); assert.deepEqual(waits(-9), ['fire']); fire.state = 'coming'; assert.equal(h.there('gong', at(-9)), false); fire.state = 'here'; assert.equal(h.there('gong', at(-9)), true)
+  fire.state = 'away'; const { sight } = arrive('lamps'); assert.deepEqual(h.awaits('lamps', sight), [], 'elsewhere nothing changes')
+})
+test('a hall that never comes holds the rider no longer than anything else, and then no embers lie over the plate', (c) => {
+  c.after(() => THE_GONG.set('mouth')); const { h, by, fire, at } = riding(), p = new Patience(); by('round').state = 'here'; const sight = at(-9); let t = 0; while (!p.ended(!h.there('gong', sight), 'gong', h.share('gong', sight), 0, t)) { t += 1000; assert.ok(t < 200000, 'for ever') } assert.equal(t, 31000)
+  fire.gave = true; assert.equal(h.there('gong', sight), true, 'one that failed is not waited for'); assert.equal(bedGoes({ x: 0, y: -7.38, z: 7.4 }, false), true); assert.equal(bedGoes({ x: 0, y: 1.62, z: 7.4 }, false), false, 'above it nothing changes'); assert.equal(bedGoes({ x: 0, y: -7.38, z: 40 }, false), false, 'nor for who looks from outside')
+})
+test('only two storeys have no wall: the Round by its petals, and the Fire as high as its room tells', () => { const round = { covers: ['round'] }, fire = { covers: ['fire-hall-north'], pit: -1 }; assert.deepEqual([12, 9.9, 1.62, -0.5].map((y) => wallless(round, y)), [false, true, true, false]); assert.deepEqual([1.62, -0.9, -1.1, -7.38].map((y) => wallless(fire, y)), [false, false, true, true]); assert.equal(wallless({ covers: ['house-hall-north'] }, 10.2), false) })
+test('on a ride the museum gives back while rooms load: what was passed goes, what the ride needs stays, nothing out of sight is fetched above the limit, and the count comes down under it', () => {
+  const { h, e, l, begun } = museum(), g = THE_GONG, MB = 1048576, q = h as unknown as { way: [number, number] | null; goal: string | null; over: boolean; wayThere: boolean }; g.set('lamp'); set({ zone: 'gong' }); e.hidden = e.unseen = false; e.post.fade = 1
+  const fire = part('fire', 'fire', ['fire-hall-north', 'fire-hall-south'], [-9, -1]); Object.assign((fire as unknown as { info: object }).info, { pit: -1 }); l.push(fire); for (const n of ['voice', 'body', 'sky', 'crown']) l.push(part(n, n, [`${n}-hall-south`], [58, 66], 'here'))
+  const weight = () => l.reduce((n, s) => n + (s.state === 'here' ? (s.far ? 5 : 100) * MB : 0), 0); Object.defineProperty(h, 'held', { get: weight }); Object.defineProperty(h, 'most', { value: 1000 * MB }); for (const s of l) Object.assign(s, { solid: 0 })
+  const now = performance.now(); for (const s of l) if (!s.far && s.id !== 'fire') { s.state = 'here'; s.seen = now - 7000 } else if (s.far) { s.state = 'here'; s.seen = now }
+  l.push(Object.assign(part('elsewhere', 'house', ['house-hall-south'], [9, 14], 'coming'), { solid: 0 })); assert.ok(weight() > 1000 * MB); const sight = (y: number) => SIGHT.look({ x: 0, y: y + 1.62, z: 7.6 })!, low = () => { e.camera.position.set(0, 1.62 + 8.6, 7.6); q.way = [-9, 8.6]; q.goal = 'fire' }
+  low(); for (let i = 0; i < 400; i++) h.stream(SEES.gong, sight(8.6)); assert.ok(weight() < 1000 * MB, `${weight() / MB}`); const here = (id: string) => l.find((s) => s.id === id)!.state; for (const id of ['round', 'shaft-mouth', 'shaft-house']) assert.equal(here(id), 'here', id); assert.notEqual(here('shaft-lamp'), 'here'); assert.ok(begun.includes('fire') || weight() > 850 * MB)
+})
+test('the hall at the goal and the rooms the shaft is open to are asked for as soon as the visitor has chosen, and the gong waits for the open ones', () => {
+  const { h, e, l, by, begun } = museum(), q = h as unknown as { way: [number, number] | null; goal: string | null; wayThere: boolean }; THE_GONG.set('lamp'); set({ zone: 'gong' }); e.hidden = e.unseen = false; e.post.fade = 1; e.camera.position.set(0, 57.62, 7.6)
+  const fire = part('fire', 'fire', ['fire-hall-north'], [-9, -1]), field = part('field', 'field', ['field-hall-south'], [20, 28]); Object.assign((fire as unknown as { info: object }).info, { pit: -1 }); l.push(fire, field); for (const s of l) if (!['round', 'fire', 'field'].includes(s.id)) s.state = 'here'; const s = SIGHT.look({ x: 0, y: 57.62, z: 7.6 })!
+  h.stream(SEES.gong, s); assert.ok(!begun.includes('fire'), 'before the order nobody needs it so early'); by('round').state = 'away'; begun.length = 0; for (const x of l) if (x.state === 'coming') x.state = 'away'
+  q.way = [20.8, 56]; q.goal = 'field'; assert.equal(q.wayThere, true, 'no wait for the hall at the goal'); h.stream(SEES.gong, s); assert.equal(begun[0], 'field'); for (const x of l) if (x.state === 'coming') x.state = 'here'; begun.length = 0
+  q.way = [-9, 56]; q.goal = 'fire'; assert.equal(q.wayThere, false); for (let i = 0; i < 3; i++) { h.stream(SEES.gong, s); for (const x of l) if (x.state === 'coming') x.state = 'here' } assert.deepEqual([...begun].sort(), ['fire', 'round']); assert.equal(q.wayThere, true)
 })

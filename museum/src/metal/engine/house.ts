@@ -48,7 +48,7 @@ import { outline } from '../world/outline'
 import { blocksOf, stepOf } from '../world/cases'
 import { smaller } from './sharp'
 import { HIDDEN, UNSEEN, cornerOf, isSmall, leadOf, reserveOf, sizeAt, SMALL, SPARE } from './sizes'
-import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
+import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, opensTo, under, usable, wallless } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
 import { alongOf, nearestOf, Swing, type Ring } from './rings'
 import { get, type Hour, type Tier } from './state'
@@ -581,9 +581,12 @@ export class House {
     if (!p.covers.some((c) => sight.rooms.has(c))) return false
     return !p.covers.includes('shaft') || s.box.isEmpty() || (s.box.min.y < sight.high && s.box.max.y > sight.low)
   }
-  /** Between which heights the gong is about to carry the visitor. Those storeys of the shaft are fetched before all else and stay: a ride waits once, before it begins, and does not go dark at every storey. */
+  /** Between which heights the gong is about to carry the visitor. Those storeys of the shaft, and the rooms it is open to there, are fetched before all else and stay: a ride waits once, before it begins, and does not go dark at every storey. */
   way: readonly [number, number] | null = null
-  private onWay(s: Suite) { const w = this.way; return !!w && !s.far && inShaft(s) && !s.box.isEmpty() && s.box.max.y > w[0] - 1 && s.box.min.y < w[1] + 4 }
+  private onWay(s: Suite) { const w = this.way; if (!w || s.far) return false; if (inShaft(s)) return !s.box.isEmpty() && s.box.max.y > w[0] - 1 && s.box.min.y < w[1] + 4; return !s.of && opensTo(s.info, w[0] + P.EYE, w[1] + P.EYE) }
+  /** The storey it goes to. Its halls are fetched from the moment the visitor has chosen, but the gong does not wait for them: they have the ride to come. */
+  goal: string | null = null
+  private bound(s: Suite) { return !!this.way && !!this.goal && !s.far && !s.of && s.info.covers.some((c) => c.startsWith(`${this.goal}-hall-`)) }
   /** Whether every storey on that way is there, or will not come. */
   get wayThere() { return this.suites.every((s) => !this.onWay(s) || s.state === 'here' || !!s.gave) || (this.moved > 0 && this.now_ - this.moved > STUCK) }
   /** When something of the way was last on its way here. If there is no place for the rest, nobody waits for it. */
@@ -591,7 +594,7 @@ export class House {
   private now_ = 0
   private waiting(now: number) { this.now_ = now; if (!this.way) this.moved = 0; else if (!this.moved || this.suites.some((s) => s.state === 'coming' && this.onWay(s))) this.moved = now }
   /** What is fetched first. From the crown the only way goes down into the bell, so the open air is not fetched there in advance either: its rings are enough. */
-  private rank(s: Suite, p: Place, sees: readonly P.ZoneId[], sight: Seen | null, here: P.ZoneId) { if (this.onWay(s)) return -200 + this.away(s, p) / 10; if (s.far && !inShaft(s.far)) return this.outdoors && this.seen(s, p, sees, sight) ? Math.min(-1, this.away(s, p) / 10 - 50) : Infinity; if (s.far) return this.seen(s, p, sees, sight) ? -50 : inTube(sight) ? 290 : Infinity; if (here === 'dancer' && s.id === 'outside' && !this.seen(s, p, sees, sight)) return Infinity; const near = p.zones.has(here); return (near && (!sight || this.seen(s, p, sees, sight)) ? -100 : this.seen(s, p, sees, sight) ? 0 : near || [...p.zones].some((z) => P.SEES[here].includes(z)) ? 300 : 1000) + this.away(s, p) }
+  private rank(s: Suite, p: Place, sees: readonly P.ZoneId[], sight: Seen | null, here: P.ZoneId) { if (this.onWay(s)) return -200 + this.away(s, p) / 10; if (this.bound(s)) return -110; if (s.far && !inShaft(s.far)) return this.outdoors && this.seen(s, p, sees, sight) ? Math.min(-1, this.away(s, p) / 10 - 50) : Infinity; if (s.far) return this.seen(s, p, sees, sight) ? -50 : inTube(sight) ? 290 : Infinity; if (here === 'dancer' && s.id === 'outside' && !this.seen(s, p, sees, sight)) return Infinity; const near = p.zones.has(here); return (near && (!sight || this.seen(s, p, sees, sight)) ? -100 : this.seen(s, p, sees, sight) ? 0 : near || [...p.zones].some((z) => P.SEES[here].includes(z)) ? 300 : 1000) + this.away(s, p) }
   /** Under the cover on the gong: what lies in the direction of the first look comes first, metres added to the others. */
   private aside(s: Suite) { if (!this.fromGong(s) || s.box.isEmpty()) return 0; const p = s.places[0], c = this.e.camera, to = s.box.getCenter(new THREE.Vector3()).applyMatrix4(p.root.matrixWorld).sub(c.position); return to.lengthSq() < 1 ? 0 : 10 * (1 - to.normalize().dot(c.getWorldDirection(new THREE.Vector3()))) }
   stream(sees: readonly P.ZoneId[], sight: Seen | null = null) {
@@ -599,7 +602,7 @@ export class House {
     // giving back goes on while rooms load: on a ride something always does, and all that was passed would stay
     const later_ = this.count > 0 && (this.calls++ % (this.e.hidden ? 5 : 30) > 0 || spares()); if (later_ && this.calls % 6) return
     const most = this.most, ahead = (s: Suite) => s.far && inShaft(s.far) ? !tube : s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
-    let held = (this.now = this.held); this.full = held > most * SPARING; if (this.way) for (const s of this.suites) if (s.state === 'here' && this.onWay(s)) s.seen = now; this.over = held >= most * (this.over ? 0.9 : 1); if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
+    let held = (this.now = this.held); this.full = held > most * SPARING; if (this.way) for (const s of this.suites) if (s.state === 'here' && (this.onWay(s) || this.bound(s))) s.seen = now; this.over = held >= most * (this.over ? 0.9 : 1); if (tight(held, most)) { this.makeRoom(held, now); held = this.held }
     if (this.full) this.pictures.trim(Math.max(0, most * SPARING - (held - this.pictures.weight)), this.over || !!this.way && tight(held, most)); if (later_) return
     const promised = this.suites.reduce((n, s) => n + (s.state === 'coming' ? Math.max(0, (s.freed || likely(s.info.bytes?.first)) - s.solid - s.pictures.reduce((k, p) => k + p.bytes, 0)) : 0), 0)
     const wait = later(this.suites, (s) => s.places.flatMap((p) => p.covers), (s) => Math.min(...s.places.map((p) => this.away(s, p))), (s) => s.places.some((p) => this.seen(s, p, sees, sight)))
@@ -608,7 +611,7 @@ export class House {
     const due = this.suites.filter((s) => s.state === 'away' && !wait.has(s) && now - s.lost > (s.gave ? 60000 : 15000) && mayFetch(s.freed || likely(s.info.bytes?.first), ahead(s), held + promised, most)).map((s) => ({ s, k: Math.min(...s.places.map((p) => this.rank(s, p, sees, sight, here))) + this.aside(s) })).filter((x) => x.k < 1030 && (!this.e.hidden || needs(x.s) || !x.s.far && x.s.places.some((p) => this.seen(x.s, p, sees, sight)))).sort((a, b) => a.k - b.k), next = standFirst(due, this.awaited)
     // whoever stands in the dark does not wait until another room is done: the one around him begins beside it
     // and of several rooms in sight, as on the gong, some come side by side
-    const asks = (s: Suite) => (this.e.hidden && needs(s)) || this.onWay(s); if (this.count && next && asks(next.s)) { const own = this.suites.filter((s) => s.state === 'coming' && asks(s)).length; if (own < (this.small ? 2 : 3) && this.count <= own + 1) { void this.bring(next.s); return } }
+    const asks = (s: Suite) => (this.e.hidden && needs(s)) || this.onWay(s) || this.bound(s); if (this.count && next && asks(next.s)) { const own = this.suites.filter((s) => s.state === 'coming' && asks(s)).length; if (own < (this.small ? 2 : 3) && this.count <= own + 1) { void this.bring(next.s); return } }
     if (this.count) { this.next.want((next ? [next, ...due.filter((x) => x !== next)] : due).flatMap(({ s }) => [...listsOf(s.info).filter((_, k, l) => k !== laterOf(l)).map((l) => l.file), ...(s.info.crowd ? [s.info.crowd.file] : [])])); return } if (next) { void this.bring(next.s); return }
     this.next.want([])
   }
@@ -664,8 +667,8 @@ export class House {
   bare(sees: readonly P.ZoneId[], sight: Seen | null = null) { const now = performance.now(); return this.suites.some((s) => s.state !== 'here' && !s.gave && now - s.lost > 15000 && s.places.some((p) => this.seen(s, p, sees, sight))) }
   /** Whether the room of a zone is all here. One that failed to come is not here either: it is asked for again, and nobody sees its plain walls meanwhile. */
   there(zone: P.ZoneId, sight: Seen | null = null, all = false, tube = false) { return this.suites.every((s) => s.state === 'here' || !this.needed(s, zone, sight, all, tube)) }
-  /** Of a zone, what can be seen from where one stands. The clock waits for these pieces and for no others: `stream` leaves flights of stairs that are out of sight for later, and throws out what nobody has seen for a while, so whoever waited for them would wait for ever. `all`: everything in sight, whatever zone it belongs to. The gong has railings and no walls: the storeys round it are its walls, and without them one would look into the open sky. `tube`: a cover over a start or a jump waits for every storey of the shaft in sight as well, at least in its light far form; on the gong, where it waits for the storeys themselves, only for one that will not come. And in the open air it waits for all that one sees across it, the small bells, the crossings, the Lip and the Hold, in the same light form. */
-  private needed(s: Suite, zone: P.ZoneId, sight: Seen | null, all = false, tube = false): boolean { if (s.far) return tube && !s.gave && (inShaft(s.far) ? !all || !!s.far.gave : OUT_OF_DOORS.includes(zone)) && s.places.some((p) => this.seen(s, p, P.SEES[zone], sight)); return !s.gave && s.places.some((p) => all ? this.seen(s, p, (sight?.zones as readonly P.ZoneId[] | undefined) ?? P.SEES[zone], sight) : this.seen(s, p, [zone], null) && (!sight || this.seen(s, p, [zone], sight))) }
+  /** Of a zone, what can be seen from where one stands. The clock waits for these pieces and for no others: `stream` leaves flights of stairs that are out of sight for later, and throws out what nobody has seen for a while, so whoever waited for them would wait for ever. `all`: everything in sight, whatever zone it belongs to. The gong has railings and no walls: the storeys round it are its walls, and without them one would look into the open sky. `tube`: a cover over a start or a jump waits for every storey of the shaft in sight as well, at least in its light far form; on the gong, where it waits for the storeys themselves, only for one that will not come. And in the open air it waits for all that one sees across it, the small bells, the crossings, the Lip and the Hold, in the same light form. Who rides waits as well for the room into which the shaft is open where the plate is just now: its storey has no wall there. */
+  private needed(s: Suite, zone: P.ZoneId, sight: Seen | null, all = false, tube = false): boolean { if (s.far) return tube && !s.gave && (inShaft(s.far) ? !all || !!s.far.gave : OUT_OF_DOORS.includes(zone)) && s.places.some((p) => this.seen(s, p, P.SEES[zone], sight)); const ride = !all && zone === GONG && !!sight && wallless(s.info, this.e.camera.position.y); return !s.gave && s.places.some((p) => all || ride ? this.seen(s, p, (sight?.zones as readonly P.ZoneId[] | undefined) ?? P.SEES[zone], sight) : this.seen(s, p, [zone], null) && (!sight || this.seen(s, p, [zone], sight))) }
   /** The rooms that are still waited for. */
   awaits(zone: P.ZoneId, sight: Seen | null = null, all = false, tube = false) { return this.suites.filter((s) => s.state !== 'here' && this.needed(s, zone, sight, all, tube)).map((s) => s.id) }
   /** How much of it is here, 0 to 1. */
