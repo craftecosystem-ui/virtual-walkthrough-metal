@@ -20,8 +20,8 @@ export function absent(evening, other, eye, lamps, soft = [], hour = 'night') {
   if (hour === 'night') for (const s of soft) { const d = towards(s.from), was = peak(evening, d, 0), now = peak(other, d, 0); if (now < 0.7 * was) out.push(`the soft light "${s.name}": ${was.toFixed(2)} by evening, ${now.toFixed(2)}`) }
   return out
 }
-/** Of all that shines by evening, listed or not, the share that has gone out at the other hour. A lost row of lamps, or a bell that carries them, is seen here. The evening's sky never shines so. */
-export function goneOut(evening, other, bright = 1.5) {
+/** Of all that shines by evening, listed or not, the share that has gone out at the other hour. A lost row of lamps, or a bell that carries them, is seen here. The brightest place of the evening's sky, at the Lip, has 2.4. */
+export function goneOut(evening, other, bright = 2.5) {
   let was = 0, gone = 0
   for (let i = 0; i < evening.w * evening.h; i++) { const a = lum(evening, i); if (a < bright) continue; was++; if (lum(other, i) < 0.4 * a) gone++ }
   return was ? gone / was : 0
