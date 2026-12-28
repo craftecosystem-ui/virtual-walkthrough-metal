@@ -306,5 +306,6 @@ jobs:
     uses: ./.github/workflows/look.yml
     with:
       run: ${{ github.run_id }}
-      first: house,market,fire,copper,round,voice
-      parts: '["opens", "views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2"]'
+      # the rooms that changed since the last look come first, on Medium and High; the others after them, and what may be drawn on Linux beside them
+      changed: hold-*,outside,crown,field,fire,body,sky,bronze,iron,market,thread,crossings,round,lip
+      parts: '["views-changed-1-4", "views-changed-2-4", "views-changed-3-4", "views-changed-4-4", "own-changed-1-2", "own-changed-2-2", "views-same-1-2", "views-same-2-2", "opens", "linux-own-same-1-4", "linux-own-same-2-4", "linux-own-same-3-4", "linux-own-same-4-4"]'
