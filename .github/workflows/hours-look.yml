@@ -17,8 +17,8 @@ concurrency:
 env:
   NEXT_TELEMETRY_DISABLED: 1
   GH_TOKEN: ${{ github.token }}
-  ROOMS_RUN: 52148477872
-  BEFORE: 29d97617696065b4d2ce3e67dae6cf84cf119189
+  ROOMS_RUN: 52183722529
+  BEFORE: 4fd471c92a96e7cc7aa33712f2718c99b9fe4f95
 
 jobs:
   check:

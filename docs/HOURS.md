@@ -8,7 +8,7 @@ The evening is the hour every room was baked in. Another hour is made from it: t
 
 | Room | Archive | Round it by evening | The evening's sky and sun | Round it by day besides |
 |---|---|---|---|---|
-| Outside | `outside-2-round.zip` (baked on `outside-2-wares`, which has the same light coordinates and light) | the eight inner bells, the seven rings | sky 1, two soft lights (222°, 40° high; 112°, 7° high), sun 292°, 3° high, 9° wide | The Hold: hull, decks, bridges |
+| Outside | `outside-2-rims.zip` (baked on `outside-2-wares`, which has the same light coordinates and light) | the eight inner bells, the seven rings | sky 1, two soft lights (222°, 40° high; 112°, 7° high), sun 292°, 3° high, 9° wide | The Hold: hull, decks, bridges |
 | Lip | `lip-cdc7819-ledge.zip` | the outside | its painted clouds (`sky-1.npy`) at 2.55, sun 292°, 3° high, 9° wide | The Hold |
 | Crown | `crown-460a50e-warm2.zip` | the great bell up to 67.2 m, without its closed shoulder; the rings; the thread petal is pierced | sky 1, sun 285°, 3° high, 3° wide | nothing |
 | Crossings | `crossings-2.zip` | the eight inner bells and the core | sky 1, sun 285°, 7° high, 3° wide | the outside; The Hold |
