@@ -50,6 +50,8 @@ const OPEN_SKY: readonly P.ZoneId[] = [...OPEN_AIR, 'dancer']
 const CRAWL = 45
 /** Behind the cover the museum is drawn so seldom, ms: every picture nobody sees would take its time from what is being brought. */
 const BEHIND = 1000
+/** So long the gong waits with open gates for the storeys on its way, ms. Then it goes, and what is missing is waited for in the dark. */
+const RIDE = 20000
 
 export interface Signs { write(name: (z: P.ZoneId) => string, font: string): void; show(zones: readonly P.ZoneId[]): void; dispose(): void }
 interface Hand { piece: Placed; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
@@ -170,6 +172,8 @@ export class Engine {
   private stood_: [number, number, number, number, number] | null = null
   private stoodAt = 0
 
+  /** When the order was given that the gong carries out with the visitor on it. */
+  private asked = 0
   get whole() {
     if (this.film.playing || this.flight) return true
     const e = this.visitor.pos, sees = this.sees(P.zoneIn(e.x, e.y + 1, e.z)); return !this.works.bare(sees) && this.house.there(P.zoneIn(e.x, e.y + 1, e.z), this.sightIn(P.zoneIn(e.x, e.y + 1, e.z)))
@@ -264,7 +268,7 @@ export class Engine {
     if (lack) { this.post.shut = 0; this.dark ||= t0; const long = t0 - this.dark, slow = long >= SLOW; if (long > SAY) { const share = percent(this.house.share(at, this.sightIn(at))); if (!s.bringing || s.share !== share || s.slow !== slow) set({ bringing: true, share, slow }) } } else { if (this.dark) { this.dark = 0; if (s.bringing) set({ bringing: false, share: null, slow: false }) } if (s.phase === 'walk' && step === undefined && !this.flight && t0 - this.stoodAt > 500) { const v = this.visitor; this.stoodAt = t0; this.stood_ = [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] } this.post.shut = step === undefined ? Math.min(1, this.post.shut + dt * 3) : 1 }
     this.gl.info.reset(); this.u.uTime.value = (this.u.uTime.value as number) + (s.still ? 0 : dt)
     this.gong.pace = setting('walking', 'gong')
-    { const p = this.visitor.pos, here = s.phase === 'walk'; let left = dt; while (left > 1e-6) { const k = Math.min(left, 1 / 30); this.gong.step(k, { aboard: here && this.gong.aboard(p), between: here && this.gong.between(p) }); this.step(k); left -= k } if (!dt) this.step(0) }
+    { const p = this.visitor.pos, here = s.phase === 'walk', way = here && !this.flight && this.gong.aboard(p) ? this.gong.way : null; this.house.way = way; if (way) this.asked ||= t0; else this.asked = 0; const holds = !!way && t0 - this.asked < RIDE && !this.house.wayThere; let left = dt; while (left > 1e-6) { const k = Math.min(left, 1 / 30); this.gong.step(k, { aboard: here && this.gong.aboard(p), between: here && this.gong.between(p), holds }); this.step(k); left -= k } if (!dt) this.step(0) }
     if (this.gong.to !== this.bound) { if (this.bound >= 0 && !this.gong.still) tell({ k: 'gong', to: this.gong.stops[this.gong.to]?.id ?? 'dock' }); this.bound = this.gong.to }
     const c = this.camera, zone = this.inspect ? this.inspect.piece.slot.zone : this.flight ? this.flight : P.zoneOf(c.position, s.phase === 'walk' && !this.film.playing && (!this.rig || this.eyes) ? this.visitor.pos : null); set({ zone, hall: P.hallAt(zone, c.position.x, c.position.z) }); const ours = touched(); if (ours) stand({ room: zone, quality: this.tier })
     if (s.phase === 'walk' && this.gong.still && !this.gong.aboard(this.visitor.pos)) { if (zone === 'steps' && !this.gong.aloft) this.gong.send('dock'); else if (zone === 'lamps' && this.gong.aloft) this.gong.send('lamp') }

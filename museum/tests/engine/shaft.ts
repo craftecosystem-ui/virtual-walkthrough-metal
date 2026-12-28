@@ -65,3 +65,16 @@ test('the far form is the same place: its light, its lamps and its gates, and on
   const o = { covers: ['shaft'], glb: 'a', distant: 'b', far: 'c', from: { distant: 1.2 }, light: 'l', skins: { x: 'x' }, captures: [], beams: [], flames: { file: 'f', count: 1 }, moves: { 'leaf-north': 'gate:field' }, named: 'n', apart: true } as unknown as Parameters<typeof farOf>[0], f = farOf(o)
   assert.deepEqual([f.glb, f.distant, f.far, f.from, f.named, f.apart], ['c', undefined, undefined, undefined, undefined, undefined]); for (const k of ['light', 'skins', 'captures', 'beams', 'flames', 'moves', 'covers'] as const) assert.equal(f[k], o[k], k)
 })
+test('who strikes the gong right after a start waits once, before it leaves: every storey on the way is fetched first, two or three side by side, and it does not go dark on the ride', () => {
+  for (const [from, to, on] of [['lamp', 'fire', ['mouth', 'house', 'market', 'field', 'voice', 'body', 'sky', 'lamp']], ['mouth', 'market', ['mouth', 'house', 'market', 'field']], ['sky', 'body', ['body', 'sky']]] as const) {
+    const { h, e, by, l, begun, run } = museum(), g = THE_GONG, q = h as unknown as { way: [number, number] | null; wayThere: boolean }, rider = { aboard: true, between: false }; g.set(from); set({ zone: 'gong' }); e.hidden = e.unseen = false; e.post.fade = 1; by('gong').state = 'here'
+    const here = () => SIGHT.look({ x: 0, y: g.y + 1.62, z: 7.6 })!, step = () => { e.camera.position.set(0, g.y + 1.62, 7.6); q.way = g.way; g.step(0.1, { ...rider, holds: !!q.way && !q.wayThere }) }; for (const s of l) if (!s.far && h.seen(s, s.places[0], SEES.gong, here())) s.state = 'here'
+    assert.equal(g.way, null); assert.ok(g.send(to)); let n = 0, side = 0; for (step(); g.waits && n < 2000; n++, step()) { assert.ok(g.isOpen(from), 'it stands with open gates'); run('gong', here(), 1); side = Math.max(side, l.filter((s) => s.state === 'coming').length); if (n % 20 === 19) { const s = l.find((k) => k.state === 'coming'); if (s) { s.state = 'here'; h.stands(s, s.places[0], true) } } }
+    assert.ok(n < 2000, `${from} to ${to}: it never leaves`); for (const k of on) assert.equal(by(`shaft-${k}`).state, 'here', `${from} to ${to}: ${k}`); if (from === 'lamp') { assert.ok(n > 20); assert.ok(side >= 2); assert.ok(begun.slice(0, 5).every((id) => /^shaft-[a-z]+$/.test(id)), begun.join(' ')) }
+    let rode = 0; for (let i = 0; i < 4000 && !g.isOpen(to); i++) { step(); if (g.state === 'moving') rode++; assert.ok(h.there('gong', here()), `${from} to ${to}: dark at ${g.y}`) } assert.ok(rode > 30 && g.isOpen(to)); step(); assert.equal(q.way, null)
+  }
+})
+test('a storey that will not come holds no ride, and what the way needs is not thrown out before it', () => {
+  const { h, by } = museum(), q = h as unknown as { way: [number, number] | null; wayThere: boolean }; q.way = [-9, 20]; for (const k of ['mouth', 'house', 'market']) by(`shaft-${k}`).state = 'here'; by('shaft-field').state = 'away'; assert.equal(q.wayThere, false); by('shaft-field').gave = true; assert.equal(q.wayThere, true)
+  by('shaft-mouth').seen = 0; h.stream(SEES.gong, arrive('gong').sight); assert.ok(by('shaft-mouth').seen > 0)
+})

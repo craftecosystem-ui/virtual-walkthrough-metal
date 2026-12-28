@@ -22,6 +22,8 @@ export class Lost extends Error {
   constructor(readonly url: string, readonly status: number, why: string, readonly mute = false) { super(`${url} ${why}`); this.name = 'Lost' }
   get passing() { return this.status === 0 || this.status === 408 || this.status === 429 || this.status >= 500 }
 }
+/** Whether the store says that there is no such file. It has been asked for three times then; whoever hears this never asks again. */
+export const goneFor = (x: unknown) => x instanceof Lost && !x.passing
 const ended = (s: AbortSignal) => (s.reason instanceof Error ? s.reason : new DOMException('stopped', 'AbortError'))
 let heard = 0
 export const lastByte = () => heard
