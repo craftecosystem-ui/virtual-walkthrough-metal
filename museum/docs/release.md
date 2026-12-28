@@ -143,3 +143,5 @@ A visitor never stands still for a file. Each one is asked for three times; then
 5. **The interface, smaller faults:** the label of a work leaves its dot "·" at the edge of a line when it wraps; the hint of a first visit runs under the gong's card at 1000 × 600 on touch; the page for printing a QR label is 38 px too wide for a window of 360 px in Hindi, Urdu and Tamil.
 6. **The House's card on the home page** shows the room before the flowers on the swings' chains were mended. It is drawn again from the last packing.
 7. **About eight small white dots on the petals of the great Bell,** seen from the landings and from the east deck of The Hold: small lamps of the flight up from the Market that lie outside the Bell's skin. The mend lies on the branch `look/stair-lamps-2` (engine only, no archive).
+8. **High on this list: a neighbour room in the next zone is not waited for.** Its doorway is dark, and whoever walks on stands in the dark with the waiting card. Only the bells stop the feet so far.
+9. **A lighter arrival on the Market's landings:** at 20 Mbit/s the cover is reckoned to stay about 19 s longer there (four flights, about 48 MB).
