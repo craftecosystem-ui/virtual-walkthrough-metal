@@ -16,6 +16,8 @@ export type Moment =
   | { k: 'cymbals' }
   /** A bell of the carillon, 1 to 8. */
   | { k: 'chime'; n: number }
+  /** A gong (0, 1) or a great horn (2, 3) of the Voice; its fellow answers last. */
+  | { k: 'sounder'; i: number }
   | { k: 'gong'; to: string }
   | { k: 'leaves'; open: boolean }
   /** The soft Sa of a room that wakes round who stands still in it. */

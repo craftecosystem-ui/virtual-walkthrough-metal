@@ -2,8 +2,9 @@ import { setting } from '../sutradhar/lines'
 import type { Moment } from '../engine/events'
 import { NAMES, type ZoneId } from '../world/base'
 import { FLOORS, LAYOUT, THE_GONG } from '../world/plan'
+import { SOUNDERS } from '../world/voice'
 
-export const HEARD = ['stroke', 'wind', 'links', 'small', 'hum', 'wall', 'bell', 'chime', 'cymbals', 'rise', 'fall', 'flame', 'fire', 'steps', 'still', 'great', 'land', 'find', 'kitchen', 'coins', 'anklets', 'clockwork', 'market', 'hammer'] as const
+export const HEARD = ['stroke', 'wind', 'links', 'small', 'hum', 'wall', 'bell', 'chime', 'struck', 'blown', 'cymbals', 'rise', 'fall', 'flame', 'fire', 'steps', 'still', 'great', 'land', 'find', 'kitchen', 'coins', 'anklets', 'clockwork', 'market', 'hammer'] as const
 export type Heard = (typeof HEARD)[number]
 /** The hammers are heard up to the Round, once the lowest floor is open. */
 const BELOW = LAYOUT.rooms.some((r) => r.zone === 'ironworks')
@@ -14,6 +15,7 @@ export function ofMoment(m: Moment): Heard | null {
   switch (m.k) {
     case 'bell': return 'bell'
     case 'chime': return 'chime'
+    case 'sounder': return SOUNDERS[m.i].half
     case 'cymbals': return 'cymbals'
     case 'gong': return (FLOORS[m.to as keyof typeof FLOORS] ?? 0) > THE_GONG.y ? 'rise' : 'fall'
     case 'leaves': return 'great'

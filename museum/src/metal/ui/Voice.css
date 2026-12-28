@@ -1,0 +1,8 @@
+/* The card of the Voice wears that of the carillon; only its two discs are wider, for they carry words. */
+.vo .ca-bells { --bell: 76px; }
+.vo .ca-bells b { max-width: 66px; font-size: 14px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.vo h2, .vo .ui-info__link { max-width: 166px; }
+.vo[data-half='blown'] .ca-bells button { background: radial-gradient(circle closest-side, #3a2410 0 30%, #a87527 34%, #f3d079 62%, #dba947 86%, #a87527); }
+.vo[data-half='blown'] .ca-bells button > :is(b, kbd) { padding: 0 4px; border-radius: 4px; background: #f6dc97; }
+@media (max-height: 560px), (pointer: coarse) and (max-height: 700px), (max-width: 640px) { .vo .ca-bells { --bell: 58px; } .vo .ca-bells b { max-width: 52px; font-size: 12.5px; } }
+@media (pointer: coarse) and (max-height: 560px) { .vo .ca-bells { grid-template-columns: repeat(2, var(--bell)); } }

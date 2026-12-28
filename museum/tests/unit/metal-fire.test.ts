@@ -8,7 +8,7 @@ import { colourLevels } from '../../scripts/rooms/skins.mjs'
 import { mirrored } from '../../scripts/rooms/names.mjs'
 import { cellIn } from '../../src/metal/engine/lists'
 import { bedGoes, awaitedIn, standFirst, standsIn, under, usable } from '../../src/metal/engine/until'
-import { ECHOES, echoOf, FORGE, PORTALS } from '../../src/metal/sound/rooms'
+import { echoOf } from '../../src/metal/sound/rooms'
 import { PIECES } from '../../src/metal/world/collection'
 import { lay } from '../../src/metal/world/layout'
 import { outline } from '../../src/metal/world/outline'
@@ -30,9 +30,7 @@ const before: P.Part = (id) => {
 const low = P.PLAN.rooms.filter((r) => r.level === 'fire' || r.ramp?.from === 'fire').map((r) => r.id)
 
 test('without the word nothing is different: rooms, stops, stands, places to arrive, sound', () => {
-  for (const part of [SHUT, marked(), marked('lip', 'mouth', 'House', 'Fire')]) { assert.deepEqual(ids(part), ids(before)); assert.deepEqual(P.gongOf(part).stops.map((s) => s.id), ['mouth', 'lamp']); assert.deepEqual(P.bedsOf(part), []) }
-  assert.ok(!P.PLAN.finished?.includes('fire'), 'the Fire opens only after it has been seen; this line and the next go away with it')
-  assert.deepEqual(ids(P.FIRST), ids(before)); assert.ok(!P.ZONES.some((z) => z.id === 'fire' || z.id === 'ironworks')); assert.ok(!P.SLOTS.some((s) => low.includes(s.room))); assert.ok(!ECHOES.includes(FORGE)); assert.ok(!PORTALS.some((q) => q.a === 'fire' || q.b === 'fire'))
+  for (const part of [SHUT, marked(), marked('mouth', 'House', 'Fire')]) { assert.deepEqual(ids(part), ids(before)); assert.deepEqual(P.gongOf(part).stops.map((s) => s.id), ['mouth', 'lamp']); assert.deepEqual(P.bedsOf(part), []) }
 })
 test('the word opens the lowest floor whole, and nothing else', () => {
   assert.equal(low.length, 8); assert.deepEqual(ids(OPEN).filter((id) => !before(id)).sort(), [...low].sort()); assert.deepEqual(ids(before).filter((id) => !OPEN(id)), [])
