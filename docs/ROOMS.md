@@ -23,7 +23,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | field | `field-83907fb-doors.zip` | `88fe78ff6ddf` | 2026-12-27 22:06 | 50 |  |
 | field-up-east | `field-up-east-b41f90d.zip` | `bfeaaf954348` | 2026-12-27 18:42 |  |  |
 | field-up-west | `field-up-west-b41f90d.zip` | `4294c9f6897c` | 2026-12-27 18:42 |  |  |
-| fire | `fire-caa2140.zip` | `99a956250c2e` | 2026-12-26 12:52 | 9 |  |
+| fire | `fire-caa2140-mould.zip` | `53096b09852c` | 2026-12-28 02:07 | 9 |  |
 | fire-up-east | `fire-up-east-ec5a07d.zip` | `0255932445c9` | 2026-12-27 17:17 |  |  |
 | fire-up-west | `fire-up-west-ec5a07d.zip` | `508a36b741f3` | 2026-12-27 17:17 |  |  |
 | gold | `gold-2f74940-porch2.zip` | `973055123758` | 2026-12-27 20:53 | 11 |  |
