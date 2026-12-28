@@ -51,5 +51,5 @@ test('on the small map a name lies on no other and across no wall but its own, a
   assert.deepEqual(wrong, [])
 })
 test('the colour of a dot tells where a work comes from, and nothing is said of one whose place is not known', () => {
-  assert.equal(gatheringOf({ place: 'Bidar, Karnataka, India' }), 'india'); assert.equal(gatheringOf({ place: 'Bhaktapur, Nepal' }), 'india'); assert.equal(gatheringOf({ place: 'Indiana, United States' }), 'world'); assert.equal(gatheringOf({ place: 'Cyprus' }), 'world'); assert.equal(gatheringOf({ place: '' }), 'india'); assert.equal(gatheringOf({ place: 'India', license: 'Workshop' }), 'workshop')
+  assert.equal(gatheringOf({ place: 'Bidar, Karnataka, India' }), 'india'); assert.equal(gatheringOf({ place: 'Bhaktapur, Nepal' }), 'india'); assert.equal(gatheringOf({ place: 'Indiana, United States' }), 'world'); assert.equal(gatheringOf({ place: 'Cyprus' }), 'world'); assert.equal(gatheringOf({ place: '' }), 'untold'); assert.equal(gatheringOf({ place: 'India', license: 'Workshop' }), 'workshop')
 })
