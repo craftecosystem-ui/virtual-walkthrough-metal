@@ -4,7 +4,7 @@
  * On Windows the graphics card draws by itself. CARD=Radeon stops the run when the browser has chosen another card than the one meant.
  * `opens` is how long a visitor waits from the click to the first picture.
  * `picture` is the time from one picture that is really drawn to the next: what the eye has. The stage leaves a beat out while the card still works, so the beat of the page alone would flatter; where nothing moves, nothing is drawn.
- * `beat` is the beat of the page, `draw` how long one takes when the card is waited for. `scale` tells how far the stage has taken its own sharpness back.
+ * `beat` is the beat of the page, `draw` how long one takes when the card is waited for. `scale` tells how far the stage has taken its own sharpness back, `sharp` how many pixels are drawn for one of the page (never under 1), and at which size.
  */
 import fs from 'node:fs'
 import http from 'node:http'
@@ -31,7 +31,7 @@ fs.writeFileSync(path.join(site, 'index.html'), '<!doctype html><html lang="en">
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff2': 'font/woff2' }, server = http.createServer((q, r) => { const u = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = [path.join(site, u === '/' ? 'index.html' : u), path.join('public', u)].find((k) => fs.existsSync(k) && fs.statSync(k).isFile()); if (!f) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r) }); await new Promise((f) => server.listen(0, '127.0.0.1', f))
 const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? (mac ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : win ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome'), headless: true, protocolTimeout: 300000, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', `--use-angle=${process.env.ANGLE ?? (mac ? 'metal' : win ? 'd3d11' : 'swiftshader')}`, ...(process.env.LOW_POWER ? ['--force_low_power_gpu'] : [])] })
 const rows = [], log = []; let bad = 0
-const say = (s) => { log.push(s); console.log(s) }, row = (game, size, when, m) => { const [z, quality] = size.split(' '); rows.push({ game, size: z, quality, when, ...m }); say(`${game.padEnd(7)} ${size.padEnd(13)} ${when.padEnd(5)} picture ${m.pictures > 1 ? m.picture.join(' / ') : 'none'} ms (${m.pictures}), beat ${m.beat.join(' / ')} ms, draw ${m.draw.join(' / ')} ms, ${m.frames} frames, scale ${m.scale}`) }
+const say = (s) => { log.push(s); console.log(s) }, row = (game, size, when, m) => { const [z, quality] = size.split(' '); rows.push({ game, size: z, quality, when, ...m }); say(`${game.padEnd(7)} ${size.padEnd(13)} ${when.padEnd(5)} picture ${m.pictures > 1 ? m.picture.join(' / ') : 'none'} ms (${m.pictures}), beat ${m.beat.join(' / ')} ms, draw ${m.draw.join(' / ')} ms, ${m.frames} frames, scale ${+m.scale.toFixed(3)}, sharp ${+m.sharp.toFixed(3)} (${m.drawn.join(' x ')})`) }
 /** Median, 95th in a hundred and longest: first from frame to frame as the visitor has it, then for single frames that are waited for. */
 const measure = (p) => p.evaluate(async (secs) => {
   const of = (l) => { const s = [...l].sort((a, b) => a - b); return [s[s.length >> 1], s[Math.floor(s.length * 0.95)], s[s.length - 1]].map((v) => +(v ?? 0).toFixed(1)) }, next = () => new Promise(requestAnimationFrame), beat = [], draw = [], s = window.game().stage, gl = s.renderer.getContext(), px = new Uint8Array(4)
@@ -39,7 +39,7 @@ const measure = (p) => p.evaluate(async (secs) => {
   let was = await next(); const end = was + secs * 1000; while (was < end) { const t = await next(); beat.push(t - was); was = t }
   s.paint = real; const picture = at.slice(1).map((t, i) => t - at[i])
   for (let i = 0; i < 60; i++) { await next(); const t = performance.now(); s.paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); draw.push(performance.now() - t) }
-  return { pictures: at.length, picture: of(picture), beat: of(beat), draw: of(draw), frames: beat.length, scale: s.scale }
+  return { pictures: at.length, picture: of(picture), beat: of(beat), draw: of(draw), frames: beat.length, scale: s.scale, sharp: s.renderer.getPixelRatio(), drawn: [s.canvas.width, s.canvas.height] }
 }, SECS)
 /** The button that is held: the first that says it is pressed while the pointer is down. Until one is there, the button that is lit, at the foot first, takes the game on. */
 async function hold(p, id) {
