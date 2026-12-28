@@ -38,3 +38,5 @@
 .gm[data-still] * { animation: none !important; transition: none !important; }
 /* on a phone the name of the step and its number share one line, so that the first tool stays in sight */
 @media (max-width: 760px) { .gk-step { grid-template-columns: 1fr auto; align-items: baseline; } .gk-step p { order: 1; } .gk-step .gm-meter { grid-column: 1 / -1; order: 2; } }
+/* the cross that shuts the game is as large under a finger as the other buttons, and stays where it was */
+@media (pointer: coarse) { .st-station:has(.gm) .ui-info__close { width: 44px; height: 44px; margin: -2px; } }
