@@ -67,6 +67,9 @@ export function faults(dir, r, works) {
 /** What is wrong with the folder of the works that lie in no archive: each file there, and the one that was proven. */
 export const ownFaults = (dir, works) => { const l = Object.keys(works.unpublished ?? {}); return l.length ? l.flatMap((n) => { const f = path.join(dir, n); return !fs.existsSync(f) ? [`${n} is not there`] : sha(fs.readFileSync(f)) !== works.files[n] || fs.statSync(f).size !== works.unpublished[n] ? [`${n} is another file than works.json says`] : [] }) : ['no work is named as unpublished'] }
 
+/** How one of them is sent: as a copy of its folder with nothing in it but this name, because refused() knows folders only. */
+export const ownCopy = (dir, n, bucket, set) => [dir, `s3://${bucket}/metal/works/${set}`, ['--recursive', '--exclude', '*', '--include', n, '--content-type', TYPES.glb]]
+
 async function answer(url, how) { let last = ''; for (let k = 0; k < 3; k++) { if (k) await new Promise((f) => setTimeout(f, 1500)); try { const r = await fetch(url, how); if (r.status < 500) return r; last = `answers ${r.status}` } catch { last = 'does not answer' } } return last }
 /** Nothing if the store holds this release, else why not. */
 async function lacking(base, r) {
@@ -111,7 +114,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   } else if (what === 'own' && dir) {
     if (S3_PREFIX !== 'metal/' || !S3_BUCKET || !base) throw new Error('S3_BUCKET, S3_PUBLIC_BASE_URL and S3_PREFIX=metal/ are needed: other museums share this bucket')
     const l = Object.entries(works.unpublished ?? {}), bad = ownFaults(dir, works); if (bad.length) throw new Error(bad.join('\n')); if (!(await lacking(base, r))) throw new Error(`release ${r.name} is closed already`)
-    for (const [n] of l) { const at = `${base}/metal/${placeOf(`pieces/${n}`, r.set)}`, a = await answer(at, { method: 'HEAD' }); if (typeof a === 'string') throw new Error(`${n}: the store ${a}`); if (!a.ok) copy(path.join(dir, n), `s3://${S3_BUCKET}/metal/works/${r.set}/${n}`, ['--content-type', TYPES.glb], false); const b = await answer(at); if (typeof b === 'string' || !b.ok || sha(Buffer.from(await b.arrayBuffer())) !== works.files[n]) throw new Error(`${n}: sent, but another file is seen there`); console.log(`${n}: in the store`) }
+    for (const [n] of l) { const at = `${base}/metal/${placeOf(`pieces/${n}`, r.set)}`, a = await answer(at, { method: 'HEAD' }); if (typeof a === 'string') throw new Error(`${n}: the store ${a}`); if (!a.ok) copy(...ownCopy(dir, n, S3_BUCKET, r.set), false); const b = await answer(at); if (typeof b === 'string' || !b.ok || sha(Buffer.from(await b.arrayBuffer())) !== works.files[n]) throw new Error(`${n}: sent, but another file is seen there`); console.log(`${n}: in the store`) }
   } else if (what === 'there' || what === 'build') {
     if (what === 'build') { fs.mkdirSync('src/metal/content', { recursive: true }); fs.writeFileSync('src/metal/content/waiting.json', `${JSON.stringify(waiting(works))}\n`) }
     const why = await lacking(base, r)

@@ -8,7 +8,7 @@ import type { AddressInfo } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { faults, placeOf, refused, release, unbaked, type Works } from '../../scripts/deploy/pieces.mjs'
+import { faults, ownCopy, placeOf, refused, release, unbaked, type Works } from '../../scripts/deploy/pieces.mjs'
 
 const SCRIPT = path.resolve('scripts/deploy/pieces.mjs'), sha = (b: Buffer | string) => createHash('sha256').update(b).digest('hex')
 const glb = (word: string) => { const b = Buffer.alloc(24); b.write('glTF'); b.writeUInt32LE(2, 4); b.writeUInt32LE(24, 8); b.write(word, 12); return b }
@@ -39,6 +39,9 @@ test('only the files of the release are sent, and each only as it was packed', (
 test('no command but a copy of new files into metal/ gets through', () => {
   const to = 's3://b/metal/files/rooms', ok = ['--no-overwrite']; for (const a of [['cp', 'x', to, ...ok], ['cp', 'x', 's3://b/metal/files/skins', ...ok], ['cp', 'x', 's3://b/metal/works/0123456789ab', ...ok], ['cp', 'x', 's3://b/metal/complete/0123456789ab.txt', ...ok]]) assert.equal(refused(a), '')
   for (const a of [['rm', to], ['mv', 'x', to, ...ok], ['sync', 'x', to, '--delete'], ['cp', 's3://b/x', to, ...ok], ['cp', 'x', to], ['cp', 'x', to, ...ok, '--acl', 'public-read'], ...['stone/files/rooms', 'clay/files/rooms', 'files/rooms', '', 'metal', 'metals/files/rooms', 'metal/files', 'metal/files/rooms/../../../stone', 'metal/uploads', 'stone/metal/files/rooms'].map((k) => ['cp', 'x', `s3://b/${k}`, ...ok])]) assert.notEqual(refused(a), '', a.join(' '))
+})
+test('a work that lies in no archive is sent in a way the guard lets through, and alone', () => {
+  const [from, to, flags] = ownCopy('own', '02ec408b.glb', 'b', '0123456789ab'); assert.equal(refused(['cp', from, to, ...flags, '--no-overwrite']), ''); assert.deepEqual(flags.slice(0, 5), ['--recursive', '--exclude', '*', '--include', '02ec408b.glb'])
 })
 test('a build asks the store for its own release, and stops when it is not there', async () => {
   const m = museum(), asked: string[] = []; let answer = { status: 200, body: '4\n' }; const cdn = http.createServer((q, r) => { asked.push(q.url ?? ''); r.statusCode = answer.status; r.end(answer.body) }); await new Promise<void>((f) => cdn.listen(0, '127.0.0.1', f)); const env = { S3_PUBLIC_BASE_URL: `http://127.0.0.1:${(cdn.address() as AddressInfo).port}/` }, out = path.join(m.dir, 'assets.json')
