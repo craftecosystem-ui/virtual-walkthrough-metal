@@ -8,6 +8,7 @@
  * Its panoramas may have been taken once more ("panoramas"): that archive holds only such pictures and is laid over the bake last.
  * Its light at night and by day may lie in an archive of its own ("hours"), named <the archive>-hours.zip: hours/night/ and hours/day/, each with files named like the evening's.
  * Two rooms may share one archive of skins ("skinsOf": its name without -skins.zip); both name its digest, and it counts once.
+ * A room whose works stand only at places told later says so ("places": true): without scripts/rooms/stands/<room>-<bake>.json it is not packed.
  * No key is needed: the repository is public. What was fetched is unpacked only after its digest has been compared.
  * A bake that its own check left open and that is accepted all the same tells why ("open"). If it is not in the release, its entry also names the run it lies in
  * ("run"); such a file is there for a limited time, and fetching it needs GITHUB_TOKEN.
@@ -27,6 +28,17 @@ const table = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
 export const list = () => table(path.join(HERE, 'sources.json'))
 /** The works that may be served out of an archive for drawing: each was drawn by the engine, somebody looked at the picture, and its files are told by their sums (scripts/look/prove.mjs writes the lines). */
 export const provenList = () => table(path.join(HERE, 'proven.json'))
+
+/** What makers laid beside the archives later, by kind: scripts/rooms/<kind>/<room>-<bake>.json. */
+const LATER = { stands: 'places of its works', beams: 'list of its lamps', skins: 'tone of its skins' }
+export const beside = () => Object.fromEntries(Object.keys(LATER).map((k) => [k, fs.readdirSync(path.join(HERE, '../rooms', k)).filter((f) => !f.startsWith('.')).sort()]))
+/** Files that nobody would read, for no entered bake is called so, and rooms that need a file of places ("places": true) and have none. Both would pass without a word, and the works would be missing or stand wrongly. The name is that of the room and of the bake, without its form. */
+export function unclaimed(l, there) {
+  const asked = Object.entries(l.rooms).map(([id, r]) => ({ id, r, file: `${id}-${r.bake}.json` })), near = (f) => asked.filter((a) => f.startsWith(`${a.id}-`)).sort((a, b) => b.id.length - a.id.length)[0]?.file
+  return [...Object.entries(LATER).flatMap(([k, what]) => (there[k] ?? []).filter((f) => !asked.some((a) => a.file === f)).map((f) => `scripts/rooms/${k}/${f} (${what}) belongs to no bake of the list and would not be read; ${near(f) ? `looked for is ${near(f)}` : 'no room of that name is entered'}`)),
+    ...asked.filter((a) => a.r.places && !(there.stands ?? []).includes(a.file)).map((a) => `${a.id}: its works need their places, and scripts/rooms/stands/${a.file} is not there`)]
+}
+const wrongIn = (l) => [...faults(l), ...unclaimed(l, beside())]
 
 /** An archive of skins that several rooms name together is one archive, as long as they all mean the same file. */
 const once = (all) => all.filter((a, i) => !a.shared || !all.slice(0, i).some((b) => b.shared && b.zip === a.zip && b.from === a.from && b.sha256 === a.sha256)).map(({ shared: _, ...a }) => a)
@@ -147,7 +159,7 @@ export function sorted(id, to) {
 
 /** Fetches a room and says in which folder it lies: by itself, or under rooms/ with the skins it shares beside it under skins/. */
 export async function room(id, to) {
-  const l = list(), r = l.rooms[id], bad = faults(l); if (bad.length) throw new Error(bad.join('\n')); if (!r) throw new Error(`no bake of "${id}" is entered`); if (fs.existsSync(path.join(to, id))) throw new Error(`${path.join(to, id)} is there already`)
+  const l = list(), r = l.rooms[id], bad = wrongIn(l); if (bad.length) throw new Error(bad.join('\n')); if (!r) throw new Error(`no bake of "${id}" is entered`); if (fs.existsSync(path.join(to, id))) throw new Error(`${path.join(to, id)} is there already`)
   for (const a of archives({ rooms: { [id]: r }, works: [] })) await fetched(a, to)
   sorted(id, to)
   const own = path.join(to, 'rooms', id), at = fs.existsSync(own) ? own : path.join(to, id), said = table(path.join(at, 'room.json')).id; if (said !== id) throw new Error(`the archive of ${id} holds the room ${said}`)
@@ -167,7 +179,7 @@ export const unpublished = () => table(path.join(HERE, 'unpublished.json'))
 /** What is wrong with that list. */
 export const wrongOwn = (l) => l.flatMap((w) => [...(/^[0-9A-Za-z_-]+$/.test(w.id ?? '') ? [] : [`${w.id}: no name of a work`]), ...['.far.glb', '.glb', '.full.glb'].filter((k) => !w.files?.[w.id + k]).map((k) => `${w.id}: no ${k}`), ...Object.entries(w.files ?? {}).flatMap(([n, f]) => (n.startsWith(`${w.id}.`) && n.endsWith('.glb') && /^[0-9a-f]{64}$/.test(f.sha256 ?? '') && f.bytes > 0 ? [] : [`${n}: its sum and its size are needed`]))])
 export async function works(to) {
-  const l = list(), bad = faults(l); if (bad.length) throw new Error(bad.join('\n')); if (fs.existsSync(to)) throw new Error(`${to} is there already`)
+  const l = list(), bad = wrongIn(l); if (bad.length) throw new Error(bad.join('\n')); if (fs.existsSync(to)) throw new Error(`${to} is there already`)
   const hold = fs.mkdtempSync(path.join(os.tmpdir(), 'works-')), last = new Map()
   try {
     for (const [k, a] of l.works.entries()) { const at = path.join(hold, String(k)); await fetched(a, at); for (const f of kept(a, fs.readdirSync(at, { recursive: true }).map(String).filter((f) => f.endsWith('.glb')))) last.set(called(path.basename(f), l.names), path.join(at, f)) }
@@ -189,7 +201,7 @@ export async function works(to) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [what, a, b] = process.argv.slice(2)
   if (what === 'check') {
-    const l = list(), there = Object.fromEntries(await Promise.all([...new Set([BAKED, ...archives(l).map((w) => w.from)])].map(async (t) => [t, await assets(t)]))), { wrong, notes } = compared(l, there), all = archives(l); wrong.push(...(await laid(l, there))); const size = all.reduce((n, x) => n + ((x.from.startsWith('run-') ? (x.zip.endsWith('-skins.zip') ? null : there[x.from]?.find((g) => g.name === 'baked')?.size_in_bytes) : there[x.from]?.find((g) => g.name === x.zip)?.size) ?? 0), 0)
+    const l = list(), there = Object.fromEntries(await Promise.all([...new Set([BAKED, ...archives(l).map((w) => w.from)])].map(async (t) => [t, await assets(t)]))), { wrong, notes } = compared(l, there), all = archives(l); wrong.push(...unclaimed(l, beside()), ...(await laid(l, there))); const size = all.reduce((n, x) => n + ((x.from.startsWith('run-') ? (x.zip.endsWith('-skins.zip') ? null : there[x.from]?.find((g) => g.name === 'baked')?.size_in_bytes) : there[x.from]?.find((g) => g.name === x.zip)?.size) ?? 0), 0)
     console.log(`${Object.keys(l.rooms).length} rooms and ${l.works.length} archives of works are entered, ${(size / 1e9).toFixed(2)} GB in ${all.length} files; refused by name: ${Object.keys(l.refused).join(', ')}`)
     for (const n of notes) console.log(`note: ${n}`); for (const w of wrong) console.log(`WRONG: ${w}`); if (wrong.length) process.exitCode = 1; else console.log('every archive is there with the digest that is entered')
   } else if (what === 'room' && a && b) await room(a, b)
