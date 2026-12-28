@@ -59,7 +59,7 @@ const ACT = {
     throw new Error('no free floor to click')
   },
   photo: async (p) => { await key(p, 'KeyP'); await wait(2500); await p.mouse.move(500, 300); await p.mouse.move(520, 320); await wait(700) },
-  views: async (p) => { await key(p, 'KeyP'); await wait(1500); await p.evaluate(() => document.querySelector('.st-frames button')?.click()); await wait(3000); await whole(p); await p.mouse.move(500, 300); await p.mouse.move(520, 320); await wait(700) },
+  views: async (p, s) => { await key(p, 'KeyP'); await wait(1500); await p.evaluate((k) => document.querySelectorAll('.st-frames button')[k]?.click(), s.frame ?? 0); await wait(3000); await whole(p); await p.mouse.move(500, 300); await p.mouse.move(520, 320); await wait(700) },
 }
 /** A picture that is all but black is a mistake, whatever the program says of itself. */
 const dark = (p, png) => p.evaluate(async (b) => { const i = new Image(); i.src = `data:image/webp;base64,${b}`; await i.decode(); const c = document.createElement('canvas'); c.width = 160; c.height = 100; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 160, 100); const d = x.getImageData(0, 0, 160, 100).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (Math.max(d[k], d[k + 1], d[k + 2]) < 9) n++; return n / 16000 }, png)

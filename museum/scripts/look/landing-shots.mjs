@@ -21,6 +21,8 @@ export const SHOTS = [
   { name: 'f-coins', room: 'counter', at: [16.57, 3.5, 100.45, -15.38, 15.4], lens: 40, part: [0.2, 0.2, 0.56], more: [{ at: [7.442, -19.041, 21.4, -29, 15.4], lens: 40 }] }, { name: 'f-headset', room: 'copper', at: [-11.183, 36.301, 174, -3.6, 0], lens: 60 },
   // as one walks: the floor was clicked, and the ring runs out from there
   { name: 'f-walk', room: 'round', at: [-13.5, 10.5, 330, -4, 0], lens: 58, act: 'tap' },
+  // a great horn of the Voice, from near
+  { name: 'f-sound', room: 'blown', at: [-14.4, 11.08, 260.8, 12, 29.8], lens: 58, renew: true, more: [{ at: [-14.75, 8.73, 239.3, 11, 29.8], lens: 58 }, { at: [-18.26, 7.33, 203.8, 13, 29.8], lens: 58 }, { at: [15.02, 11.68, 98.2, 11, 29.8], lens: 58 }] },
   // the large moon over the open leaves of the Crown, with the lamps on its floor; the bell from the arrival, turned so far to the left that the moon stands free. Taken once the night is open (HOURS_OPEN in src/metal/sky/sun.ts)
   { name: 'f-night', room: 'link', at: [0, 150, 340, 14, 0], lens: 54, w: 1280, h: 720, hour: 'night', built: ['outside'] },
   { name: 'f-bell', room: 'link', at: [0, 150, 0, 6, 0], lens: 60, again: true },
@@ -28,11 +30,10 @@ export const SHOTS = [
 /** What one sees while doing something. The museum's buttons and cards are never in these pictures; `over`: only this thing of the page lies over the room, which is dimmed behind it, and the picture is cut round it (`top`: only its upper part). `part`: only this much of the window: from the left, from the top, how wide.
  * `needs`: what has to be there, or it is no picture of it. `spare`: another try for the card of the same name, beside a trial only. */
 export const PANELS = [
-  { name: 'f-sound', link: '?at=-33.421,-10.416,336,6,0', act: 'strike', needs: '.sk [role="status"]', again: true, renew: true },
   { name: 'f-film', link: '?tour', act: 'film', part: [0.2, 0.18, 0.66] }, { name: 'f-guide', link: '#object=6862a3c6', needs: '.st-piece' }, { name: 'f-map', link: '?at=-11.183,36.301,174,-3.6,0', act: 'map', needs: '.st-map[data-style="dial"][data-view="dial"]', over: '.st-map .mm-full', again: true },
   { name: 'f-languages', link: '?at=-18.757,24.455,159,6,0', act: 'languages', needs: '.ui-lang [role="menu"]', over: '.ui-lang .ui-quality__menu', again: true, renew: true },
   /* of the eight animals of the trail: the cranes */ { name: 'f-trail', link: '#object=46a7d32c', needs: '.st-piece', part: [0.1, 0.2, 0.54] },
   { name: 'f-aloft', link: '?room=link', act: 'aloft', needs: '.st-aloft__bar' },
   { name: 'f-piece', link: '#object=55a10e60', needs: '.st-piece' }, { name: 'f-closer', link: '#object=81a15818', act: 'closer', needs: '.st-closer', keys: ['-', 'turn', 'turn', 'turn', 'turn'] }, { name: 'f-games', link: '#do=game-strike', again: true },
-  { name: 'f-passport', link: '?at=-4.021,30.574,246,6,0', act: 'passport', needs: '[role="dialog"], dialog[open]', over: '.st-seals', top: true }, { name: 'f-views', link: '?room=round', act: 'views', needs: '.st-frames button[aria-pressed="true"]' }, { name: 'f-photo', link: '?at=10.639,25.684,157.5,6,0', act: 'photo', needs: '.ui-photo__bar' },
+  { name: 'f-passport', link: '?at=-4.021,30.574,246,6,0', act: 'passport', needs: '[role="dialog"], dialog[open]', over: '.st-seals', top: true }, { name: 'f-views', link: '?room=round', act: 'views', frame: 3, needs: '.st-frames button[aria-pressed="true"]' }, { name: 'f-photo', link: '?at=10.639,25.684,157.5,6,0', act: 'photo', needs: '.ui-photo__bar' },
 ]
