@@ -18,6 +18,7 @@ import type { Engine } from './engine'
 import { tell } from './events'
 import { Flames, smallFlames } from './flames'
 import type { Uniforms } from './glsl'
+import type { Turning as Hourly } from './hours'
 import type { Files } from './helpers'
 import { Glass } from './glass'
 import { later, mayFetch, tight } from './hold'
@@ -49,7 +50,7 @@ import { smaller } from './sharp'
 import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, standFirst, standsIn, under, usable } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
 import { alongOf, nearestOf, Swing, type Ring } from './rings'
-import { get, type Tier } from './state'
+import { get, type Hour, type Tier } from './state'
 import { came, fell, goOn, Patience, without } from './without'
 
 type V3 = [number, number, number]
@@ -64,6 +65,7 @@ type Move = string | { at: V3; axis: V3; degrees: number; waits?: string }
 interface Turned { covers: string | string[]; az: number; centre: [number, number] }
 interface PackedRoom {
   waits?: boolean; /** Its finest shape is only for whoever stands in it. */ alone?: boolean; /** What its doorways show while the room behind is still coming. */ dusk?: V3; outer?: Outer; polished?: Polished; wakes?: { glints: string[] }; aims?: boolean; disc?: { at: V3; r: number; tone: V3 }; crowd?: Crowd; covers: string[]; glb: string; mid?: string; distant?: string; far?: string; from?: ListInfo['from']; lists?: ListInfo['lists']; turns?: Record<string, Ring>; motion?: Moves; blocked?: Post[]; /** Beds of grain and reeds, held by their own outlines. */ planted?: Post[]; sees?: string[]; sky?: { file: string; size: number }; light?: string; captures?: Cap[]; hull?: { axis: [number, number]; profile: [number, number][] } | null
+  /** By hour and by the file of the evening: the file that takes its place. */ hours?: Partial<Record<Hour, Record<string, string>>>
   /** The great rings, a small piece of their own: whoever stands in the crown needs them and nothing else of the open air. */ rings?: Pick<PackedRoom, 'glb' | 'lists' | 'light' | 'turns'>
   gleams?: Record<string, number>; lamps?: Lamp[]; flames?: { file: string; count: number }; door?: Record<string, number | null>; lightParts?: { from: V3[]; file: string }[]; moves?: Record<string, Move>; turned?: Turned[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; pose?: number[][]; shift?: number[]; case?: number[]; open?: boolean; second?: P.Second; large?: P.Large }>; skins: Record<string, string>; bounds?: { min: V3; max: V3 }; expose?: number; above?: number; pit?: number; beams?: Beam[]; /** Lamps that light its works and nothing else. */ forWorks?: Beam[]; /** How much of one of its `beams` reaches the works, by its number: all of it where nothing is said. */ less?: Record<string, number>; apart?: boolean; named?: string; /** Of a skin: how much of each of four lamps arrives, over a box of the light picture. */ shades?: Record<string, { file: string; size: number; /** Its height, where the picture is not square. */ tall?: number; layers: number; box: [number, number, number, number]; beams: number[] }>
 }
@@ -125,6 +127,8 @@ export class House {
   private loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   private cubes = { in: painted(indoors), out: painted(outdoors) }
   private storeys: { y: number; s: Suite; p: Place }[] = []
+  private hour: Hour = 'gold'
+  readonly turning: Hourly = ((h: House) => ({ get begun() { return h.pictures.list.some((p) => p.top < 90) }, turn(hour: Hour) { h.hour = hour; h.pictures.turn() }, get ready() { return h.pictures.turnable }, turned() { h.pictures.turned() } }))(this)
   private dead = false
   private leave = new AbortController()
   private readonly next: Ahead
@@ -134,7 +138,7 @@ export class House {
 
   async open() {
     try { [this.index] = await Promise.all([json<Index>('/rooms/index.json', { signal: this.leave.signal }), this.pictures.ready]) } catch (x) { { console.warn('[metal] no list of rooms', x); goOn('/rooms/index.json', x) } }
-    this.index = { ...this.index, rooms: seen(this.index.rooms) }; this.awaited = awaitedIn(this.index.rooms); this.raw = unfinished(P.PLAN.bells.map((b) => b.id), this.index.rooms)
+    this.index = { ...this.index, rooms: seen(this.index.rooms) }; this.pictures.hourly = (base) => { for (const r of Object.values(this.index.rooms)) { const f = r.hours?.[this.hour]?.[base]; if (f) return f } return base }; this.awaited = awaitedIn(this.index.rooms); this.raw = unfinished(P.PLAN.bells.map((b) => b.id), this.index.rooms)
     const zoneOf = new Map<string, P.ZoneId>(P.LAYOUT.rooms.map((r) => [r.id, r.zone])); zoneOf.set('shaft', 'gong'); const hull = zoneOf.get('hold-bridge'); if (hull) zoneOf.set('hold-out', hull) /* the hull from outside: a piece of its own that is only looked at, no space to stand in */
     for (const [id, info] of Object.entries(this.index.rooms)) {
       const covers = info.covers?.length ? info.covers : id === GONG ? [GONG] : []; if (!covers.some((c) => zoneOf.has(c)) || !info.glb) continue
