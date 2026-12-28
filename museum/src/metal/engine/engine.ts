@@ -42,8 +42,6 @@ const BELLS = new Set<string>(P.PLAN.bells.map((b) => b.id))
 const CRAWL = 45
 /** Behind the cover the museum is drawn so seldom, ms: every picture nobody sees would take its time from what is being brought. */
 const BEHIND = 1000
-/** Metres: only works so near to where one stands are waited for in the dark. The others appear softly, the nearest first. */
-const BESIDE = 6
 
 export interface Signs { write(name: (z: P.ZoneId) => string, font: string): void; show(zones: readonly P.ZoneId[]): void; dispose(): void }
 interface Hand { piece: Placed; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
@@ -168,10 +166,12 @@ export class Engine {
   /** Whether nothing that is seen from here is still to come: between two rooms that are brought one after the other the house rests for a moment and is not done. The pictures of the looks wait for it. */
   private cover = new Patience()
   private lifted = false
-  /** Whether one may see where one stands: the room is there with its light, and the works beside one. */
+  /** Whether a work that can be seen from where one stands is still missing. Finer files, and works in halls that are not in sight, are waited for by nobody. */
+  private stands(z: P.ZoneId) { const e = this.visitor.pos, eye = { x: e.x, y: e.y + 1.62, z: e.z }, s = P.SIGHT.look(eye); return !this.works.lacks(eye, s ? [...s.zones, z] : P.SEES[z], s?.rooms ?? null) }
+  /** Whether one may see where one stands: the room is there with its light, and every work in sight at least in its far form. */
   get fitToSee() {
     if (this.film.playing || this.flight) return true
-    const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z); return this.house.there(z, this.sightIn(z)) && !this.works.bare(this.sees(z), BESIDE, e)
+    const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z); return this.house.there(z, this.sightIn(z)) && this.stands(z)
   }
   /** Whether the visitor sees the museum just now. */
   get shows() { return this.seenOnce && this.post.fade > 0 && this.post.shut > 0 }
@@ -243,7 +243,7 @@ export class Engine {
   frame(step?: number) {
     if (this.paused && step === undefined) { this.clock.update(); return }
     this.clock.update(); const real = this.clock.getDelta(), t0 = performance.now(), s = get(), at = this.flight || s.zone
-    const waits = this.stocked && step === undefined && !this.film.playing && (!this.house.there(at, this.sightIn(at)) || (this.dark > 0 && this.works.bare([at], BESIDE))), ended = this.patience.ended(waits, at, waits ? this.house.share(at, this.sightIn(at)) : 1, lastByte(), t0), lack = waits && !ended; if (ended && !this.over) goOn(`the rest of ${at}`, `nothing more came of ${this.house.awaits(at, this.sightIn(at)).join(', ') || 'its works'}`); this.over = ended; const dt = step ?? (lack ? 0 : Math.min(0.05, real))
+    const waits = this.stocked && step === undefined && !this.film.playing && (this.works.bare([at]) || !this.house.there(at, this.sightIn(at)) || (this.dark > 0 && s.phase === 'walk' && !this.flight && !this.stands(at))), ended = this.patience.ended(waits, at, waits ? this.house.share(at, this.sightIn(at)) : 1, lastByte(), t0), lack = waits && !ended; if (ended && !this.over) goOn(`the rest of ${at}`, `nothing more came of ${this.house.awaits(at, this.sightIn(at)).join(', ') || 'its works'}`); this.over = ended; const dt = step ?? (lack ? 0 : Math.min(0.05, real))
     if (lack) { this.post.shut = 0; this.dark ||= t0; const long = t0 - this.dark, slow = long >= SLOW; if (long > SAY) { const share = percent(this.house.share(at, this.sightIn(at))); if (!s.bringing || s.share !== share || s.slow !== slow) set({ bringing: true, share, slow }) } } else { if (this.dark) { this.dark = 0; if (s.bringing) set({ bringing: false, share: null, slow: false }) } if (s.phase === 'walk' && step === undefined && !this.flight && t0 - this.stoodAt > 500) { const v = this.visitor; this.stoodAt = t0; this.stood_ = [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] } this.post.shut = step === undefined ? Math.min(1, this.post.shut + dt * 3) : 1 }
     this.gl.info.reset(); this.u.uTime.value = (this.u.uTime.value as number) + (s.still ? 0 : dt)
     this.gong.pace = setting('walking', 'gong')
