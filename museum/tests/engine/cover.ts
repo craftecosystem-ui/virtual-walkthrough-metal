@@ -56,3 +56,8 @@ test('a work whose file never opens holds neither a room nor a cover longer than
   const q = { far: null, near: null, full: null, lost: -1e9, state: 0, since: undefined as number | undefined, radius: 0.3, slot: { zone: 'gold', room: 'gold', x: 1, y: 9, z: 1 } }; Object.defineProperty(w, 'all', { value: [q] }); const lacks = () => w.lacks({ x: 0, y: 9, z: 0 }, ['gold'], null)
   t = 60000; assert.ok(lacks(), 'not asked for yet'); q.state = 3; q.since = t; assert.ok(lacks()); t += 14900; assert.ok(lacks()); t += 200; assert.ok(!lacks())
 })
+test('while the hall is lacking no finer picture goes before a first one, not even at the feet; in the dark only what is waited for', async () => {
+  const { Pictures } = await import('../../src/metal/engine/light'), p = Object.create(Pictures.prototype) as { only: string | null; may(q: object, waited: boolean): boolean }, first = { short: true, urgent: true }, other = { short: true }, fine = { short: false }, feet = { short: false, blurred: true }
+  p.only = null; for (const q of [first, other, fine, feet]) assert.ok(p.may(q, true)); p.only = 'ahead'; assert.deepEqual([first, other, fine, feet].map((q) => !!p.may(q, true)), [true, true, false, false]); assert.deepEqual([fine, feet].map((q) => !!p.may(q, false)), [false, true])
+  p.only = 'dark'; assert.deepEqual([first, other, fine, feet].map((q) => !!p.may(q, true)), [true, false, false, false]); assert.ok(p.may(other, false))
+})

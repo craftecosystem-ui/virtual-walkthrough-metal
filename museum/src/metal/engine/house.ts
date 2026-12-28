@@ -651,6 +651,8 @@ export class House {
   private on_: { x: number; y: number; z: number; ids: readonly string[] } | null = null
   /** The view is dark round somebody on foot: nothing is seen (`hidden`), but no cover lies over it, for that takes the picture itself to nothing. */
   get dim() { return this.e.hidden && !this.way && this.e.post.shut <= 0 && this.e.post.fade > 0 }
+  /** The line is kept for the hall: it lacks something the visitor needs soon, or now. Works in other bells wait meanwhile. */
+  get keeps() { return this.dim || this.hallAhead }
   /** A cover lies over the museum: it opens, or somebody arrives. */
   private get covered() { return this.e.hidden && !this.dim }
   /** Something of the hall one walks to, or stands in, has no form yet: the small room, the hall, the gong or the light form of a storey. */
@@ -725,8 +727,8 @@ export class House {
     const lights = all.filter((x) => this.standIn(x.s)), lane = this.covered ? 0 : Math.max(0, (this.small ? 2 : 4) - this.suites.filter((s) => s.state === 'coming' && this.standIn(s)).length); for (const { s } of lights.slice(0, lane)) void this.bring(s)
     // so does what the hall needs, two at a time, once those have begun and nothing is lacking that stands in the open air
     const bells = this.suites.some((s) => s.state === 'coming' && this.farBell(s)) /* a bell seen from a flight goes before the storeys, which are seen only at its top */
-    const inner = this.covered || lights.length > lane || all.some((x) => x.s.far && !inShaft(x.s.far) && !this.standIn(x.s)) ? [] : all.map(({ s }) => ({ s, k: this.early(s) })).filter((x): x is { s: Suite; k: number } => x.k !== null && !(bells && this.besideStairs(x.s) !== null)).sort((a, b) => a.k - b.k); for (const { s } of inner.slice(0, Math.max(0, (this.small ? 1 : 2) - this.suites.filter((q) => q.state === 'coming' && this.early(q) !== null).length))) void this.bring(s)
-    const due = this.covered ? all : all.filter((x) => x.s.state === 'away' && !this.standIn(x.s) && this.early(x.s) === null && (lights.length <= lane || needs(x.s) || this.onWay(x.s) || this.enters(x.s) === 0) && (line !== 'ahead' || !!x.s.far || needs(x.s) || this.onWay(x.s) || this.underfoot(x.s, feet) || this.enters(x.s) === 0)), busy = this.covered ? this.count : this.suites.filter((s) => s.state === 'coming' && !this.standIn(s) && this.early(s) === null).length, next = standFirst(due, this.awaited)
+    const inner = this.covered || lights.length > lane || all.some((x) => this.farBell(x.s) && !this.standIn(x.s)) ? [] : all.map(({ s }) => ({ s, k: this.early(s) })).filter((x): x is { s: Suite; k: number } => x.k !== null && !(line && x.k >= 100) && !(bells && this.besideStairs(x.s) !== null)).sort((a, b) => a.k - b.k); for (const { s } of inner.slice(0, Math.max(0, (this.small ? 1 : 2) - this.suites.filter((q) => q.state === 'coming' && this.early(q) !== null).length))) void this.bring(s)
+    const due = this.covered ? all : all.filter((x) => x.s.state === 'away' && !this.standIn(x.s) && this.early(x.s) === null && (lights.length <= lane || needs(x.s) || this.onWay(x.s) || this.enters(x.s) === 0) && (line !== 'ahead' || !!x.s.far || this.needed(x.s, here, sight) /* not all that is in sight: the near form of a bell beside the way is as heavy as the hall */ || this.onWay(x.s) || this.underfoot(x.s, feet) || this.enters(x.s) === 0)), busy = this.covered ? this.count : this.suites.filter((s) => s.state === 'coming' && !this.standIn(s) && this.early(s) === null).length, next = standFirst(due, this.awaited)
     // the bridge in whose doorway somebody stands in the dark waits for no turn at all
     { const x = due.find((q) => this.underfoot(q.s, feet)); if (x) { void this.bring(x.s); return } }
     // whoever stands in the dark does not wait until another room is done: the one around him begins beside it

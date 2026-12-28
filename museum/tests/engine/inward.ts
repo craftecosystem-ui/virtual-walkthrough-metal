@@ -39,7 +39,7 @@ test('a cover over an arrival there still waits as before, and where nothing clo
 test('on the way over the Chain the small room, the hall, the gong and the light forms of the storeys over them come first, two at a time, beside one other room', () => {
   P.dockFor(0, 0, 19.6); const m = museum(), { zone, sight } = m.at(0, 100); assert.equal(zone, 'chain')
   const coming = () => m.l.filter((s) => s.state === 'coming').map((s) => s.id), inner = (id: string) => /^(mouth-up-west|round|gong|shaft-mouth|shaft-.*-far)$/.test(id)
-  for (let i = 0; i < 4000 && m.begun.filter(inner).length < 9; i++) { m.h.stream(P.SEES[zone], sight); assert.ok(coming().filter(inner).length <= 2 && coming().filter((id) => !inner(id)).length <= 1, coming().join(' ')); if (i % 90 === 89) { const s = m.l.find((q) => q.state === 'coming' && inner(q.id)); if (s) s.state = 'here' } }
+  for (let i = 0; i < 4000 && m.begun.filter(inner).length < 9; i++) { m.h.stream(P.SEES[zone], sight); assert.ok(coming().filter(inner).length <= 2 && coming().filter((id) => !inner(id)).length <= 1, coming().join(' ')); if (i % 90 === 89) { const s = m.l.find((q) => q.state === 'coming' && (inner(q.id) || q.id === 'crossings')); if (s) s.state = 'here' } }
   assert.deepEqual(m.begun.filter(inner), ['mouth-up-west', 'round', 'gong', 'shaft-mouth-far', 'shaft-house-far', 'shaft-market-far', 'shaft-field-far', 'shaft-fire-far', 'shaft-mouth'].sort((a, b) => m.begun.indexOf(a) - m.begun.indexOf(b))); assert.deepEqual(m.begun.filter(inner).slice(0, 3), ['mouth-up-west', 'round', 'gong']); assert.ok(m.begun.indexOf('shaft-house-far') < m.begun.indexOf('shaft-market-far')); assert.equal(m.begun.filter(inner).at(-1), 'shaft-mouth'); assert.ok(!m.begun.some((id) => /^shaft-(house|market|field)$/.test(id)), 'the others not before the door')
 })
 test('nothing of this holds on the bridges far from the doors of the hall, in a bell or on another storey', () => {
@@ -121,4 +121,9 @@ test('in the dark on the gong the light forms of the storeys come and end it, an
   P.dockFor(0, 0, 19.6); const m = museum(ALL), { zone, sight } = m.at(0, 5); assert.equal(zone, 'gong'); for (const id of ['round', 'gong', 'crossings', 'mouth-up-west', 'mouth-up-east']) m.by(id).state = 'here'; assert.ok(!m.h.there(zone, sight)); Object.assign(m.e, { hidden: true, unseen: true }); Object.assign(m.e.post, { shut: 0 })
   for (let n = 0; n < 30 && !m.h.there(zone, sight); n++) { for (let k = 0; k < 60; k++) m.h.stream(P.SEES[zone], sight); const s = m.l.find((q) => q.state === 'coming'); assert.ok(s, `${m.begun}`); s.state = 'here' }
   assert.ok(m.h.there(zone, sight)); assert.deepEqual(m.begun.filter((id) => !/^shaft-.*-far$/.test(id)), [], `${m.begun}`)
+})
+test('on the way over the Chain no near room beside it begins before the hall is there, and the storey round the gong comes only after all the light forms', () => {
+  P.dockFor(0, 0, 19.6); const m = museum(ALL), { zone, sight } = m.at(0, 100), hall = /^(crossings|mouth-up-west|round|gong|shaft-.*-far)$/; for (const s of m.l) if (s.id !== 'outside') s.state = 'away'
+  for (let n = 0; n < 80 && m.l.some((s) => hall.test(s.id) && s.state !== 'here'); n++) { for (let k = 0; k < 60; k++) m.h.stream(P.SEES[zone], sight); const s = m.l.find((q) => q.state === 'coming'); if (s) s.state = 'here' }
+  assert.ok(m.l.filter((s) => hall.test(s.id)).every((s) => s.state === 'here'), `${m.begun}`); const last = Math.max(...m.begun.map((id, i) => (hall.test(id) ? i : -1))); assert.deepEqual(m.begun.slice(0, last).filter((id) => !hall.test(id) && !id.endsWith('-far')), [], `${m.begun}`)
 })
