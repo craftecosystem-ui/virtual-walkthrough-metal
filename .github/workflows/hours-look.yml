@@ -87,7 +87,7 @@ jobs:
         run: |
           for k in outside crown crossings lip mouth-up-east mouth-up-west shaft-mouth; do gh run download "$ROOMS_RUN" -R "$GITHUB_REPOSITORY" -n "room-$k" -D "$RUNNER_TEMP/parts/room-$k" || echo "::notice::$k is not there"; done
           [ -z "${{ matrix.of.hours }}" ] || for k in outside crown crossings lip; do rm -rf "$RUNNER_TEMP/parts/room-$k"; gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "dressed-$k" -D "$RUNNER_TEMP/parts/room-$k"; done
-          cd now/museum && node scripts/deploy/rooms.mjs join "$RUNNER_TEMP/parts" && rm -rf "$RUNNER_TEMP/parts" && df -h . | tail -1
+          cd now/museum && node scripts/deploy/apart.mjs "$RUNNER_TEMP/parts" && node scripts/deploy/rooms.mjs join "$RUNNER_TEMP/parts" && rm -rf "$RUNNER_TEMP/parts" && df -h . | tail -1
           node -e 'const f = "public/rooms/index.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); for (const r of Object.values(v.rooms)) delete r.waits; fs.writeFileSync(f, JSON.stringify(v))'
       - name: both museums, with the same rooms
         run: |
