@@ -10,11 +10,11 @@ import pp from 'puppeteer-core'
 const [base = 'http://localhost:3000', out = 'out', which = 'hi,ta,ur'] = process.argv.slice(2), SHOWN = which.split(','), wait = (ms) => new Promise((f) => setTimeout(f, ms)), VIEWS = { phone: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, laptop: { width: 1366, height: 768, deviceScaleFactor: 1 } }
 const LANGS = [...fs.readFileSync(new URL('../../src/metal/i18n/languages.ts', import.meta.url), 'utf8').matchAll(/\{ id: '([a-z]+)'/g)].map((m) => m[1]).filter((l) => l !== 'en'); let wrong = 0; fs.mkdirSync(out, { recursive: true })
 const look = () => {
-  const w = document.documentElement.clientWidth, out = [], root = document.querySelector('.st-tongue'), latin = new Set()
+  const w = document.documentElement.clientWidth, out = [], root = document.querySelector('.st-tongue'), latin = new Set(); if (document.documentElement.scrollWidth > w + 2) out.push(`the page is ${document.documentElement.scrollWidth} wide`)
   for (const e of document.querySelectorAll('.st-tongue *')) {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e); if (r.width < 2 || r.height < 2 || s.visibility === 'hidden' || e.closest('svg, [aria-hidden="true"], .pg-skip, .mk-vh, .visually-hidden')) continue
     if (r.left < -2 || r.right > w + 2) out.push(`${Math.round(r.left)} to ${Math.round(r.right)} of ${w}: ${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} "${(e.textContent ?? '').trim().slice(0, 40)}"`)
-    if (!e.closest('[lang="en"]')) for (const n of e.childNodes) if (n.nodeType === 3) for (const m of n.data.matchAll(/[A-Za-z][A-Za-z’' -]{2,}/g)) latin.add(m[0].trim())
+    if (e.closest('[lang]')?.lang !== 'en') for (const n of e.childNodes) if (n.nodeType === 3) for (const m of n.data.matchAll(/[A-Za-z][A-Za-z’' -]{2,}/g)) latin.add(m[0].trim())
   }
   return { out: [...new Set(out)].slice(0, 6), lang: root?.lang ?? '', dir: root?.getAttribute('dir') ?? '', title: document.title, about: document.querySelector('meta[name=description]')?.content ?? '', latin: [...latin].filter(Boolean) }
 }
@@ -22,7 +22,7 @@ const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin
 try {
   const p = await b.newPage(), cdp = await p.createCDPSession(); await cdp.send('DOM.enable'); await cdp.send('CSS.enable')
   /** The letters that come from the visitor's own machine and not from us. */
-  const foreign = async () => { const { root } = await cdp.send('DOM.getDocument', { depth: 0 }), { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.st-tongue :is(h1, h2, h3, p, a, button, label, span, dt, dd, li, legend, small, b, th, td)' }), names = {}; for (const nodeId of nodeIds) { const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId }).catch(() => ({ fonts: [] })); for (const f of fonts) if (!f.isCustomFont) names[f.familyName] = (names[f.familyName] ?? 0) + f.glyphCount } return names }
+  const foreign = async () => { const { root } = await cdp.send('DOM.getDocument', { depth: 0 }), { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.st-tongue :is(h1, h2, h3, p, a, button, label, span, dt, dd, li, legend, small, b, th, td)' }), names = {}; for (const nodeId of nodeIds) { const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId }).catch(() => ({ fonts: [] })); for (const f of fonts) if (!f.isCustomFont) { const { outerHTML } = await cdp.send('DOM.getOuterHTML', { nodeId }), at = (names[f.familyName] ??= []); if (at.length < 12) at.push(`${f.glyphCount} in ${outerHTML.replace(/<[^>]*>/g, '').slice(0, 70)}`) } } return names }
   await p.goto(`${base}/bazaar`, { waitUntil: 'load' }); const piece = await p.$eval('.mk-card a[href^="/bazaar/"]', (a) => a.getAttribute('href'))
   for (const l of LANGS) for (const [v, view] of Object.entries(VIEWS)) {
     if (v !== 'phone' && !SHOWN.includes(l)) continue

@@ -34,7 +34,7 @@ test('every one of these pages takes its title and its language from the address
   for (const f of ['app/bazaar/Shell.tsx', 'app/privacy/page.tsx', 'app/Missing.tsx', 'app/gallery/error.tsx', 'app/gallery/[slug]/page.tsx', 'app/makers/[id]/page.tsx', 'app/qr/[kind]/[id]/page.tsx']) assert.match(read(f), /st-tongue[`"]\}? lang=\{bcp47\((s\.|w\.)?lang\)\} dir=\{(s\.w|w|tongue)\.dir\}/, f)
 })
 test("the bazaar's parts borrow no other word of the museum than those that are sent along", () => {
-  const used = new Set(PARTS.concat(BAZAAR.at(-1)!).flatMap((f) => [...read(f).matchAll(/\bw\.t\('([\w.]+)'/g)].map((m) => m[1]))); assert.deepEqual([...used].sort(), [...LENT].sort())
+  const used = new Set(PARTS.concat(BAZAAR.at(-1)!).flatMap((f) => [...read(f).matchAll(/\b(?:w|tongue)\.t\('([\w.]+)'/g)].map((m) => m[1]))); assert.deepEqual([...used].sort(), [...LENT].sort())
 })
 test('a page in Urdu: its words, its title and its links', async () => {
   const s = await spoken(Promise.resolve({ lang: 'ur' })), en = await spoken(Promise.resolve({ lang: 'xx' }))
