@@ -11,6 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { patient } from './patient.mjs'
 
 const START = ['scripts/rooms/pack.mjs', 'scripts/deploy/rooms.mjs'], ENDS = ['', '.ts', '.tsx', '.mjs', '.js', '/index.ts'], PLAN = 'src/metal/world/drawn.json', head = (s) => s.split('-')[0]
 const isFile = (f) => fs.existsSync(f) && fs.statSync(f).isFile()
@@ -47,8 +48,8 @@ const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const HOME = ['site/hold-light', 'site/pack-7', 'site/pack-6', 'site/pack-5', 'site/pack-4', 'site/pack-3', 'site/pack-2', 'site/take-over']
 async function carried(ids) {
   const { GITHUB_REPOSITORY: repo, GITHUB_REF_NAME: branch, GITHUB_TOKEN: token, GITHUB_RUN_ID: own } = process.env, headers = { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' }
-  const ask = async (at) => { const r = await fetch(`https://api.github.com/repos/${repo}${at}`, { headers }); if (!r.ok) throw new Error(`${at.split('?')[0]}: ${r.status}`); return r }, get = async (at) => (await ask(at)).json()
-  const runs = (await Promise.all([...new Set([branch, ...HOME])].map((b) => get(`/actions/workflows/rooms.yml/runs?branch=${encodeURIComponent(b)}&per_page=8`)))).flatMap((x) => x.workflow_runs).filter((r) => String(r.id) !== own).sort((a, b) => b.id - a.id), out = {}, trees = new Map()
+  const ask = async (at) => { const r = await patient(`https://api.github.com/repos/${repo}${at}`, { headers }); if (!r.ok) throw new Error(`${at.split('?')[0]}: ${r.status}`); return r }, get = async (at) => (await ask(at)).json()
+  const runs = (await Promise.all([...new Set([branch, ...HOME])].map((b) => get(`/actions/workflows/rooms.yml/runs?branch=${encodeURIComponent(b)}&per_page=${b === branch ? 8 : 4}`)))).flatMap((x) => x.workflow_runs).filter((r) => String(r.id) !== own).sort((a, b) => b.id - a.id), out = {}, trees = new Map()
   for (const r of runs) {
     const left = ids.filter((id) => !out[id]); if (!left.length) break
     const kept = []; for (let page = 1; ; page++) { const { artifacts } = await get(`/actions/runs/${r.id}/artifacts?per_page=100&page=${page}`); kept.push(...artifacts.filter((a) => !a.expired).map((a) => a.name)); if (artifacts.length < 100) break }
