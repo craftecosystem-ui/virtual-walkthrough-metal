@@ -19,4 +19,4 @@ test('files that lie outside the folder of the room stop the packing, and the li
   assert.match(misplaced('house', 'house-1.zip', ['baked/house/room.json'])!, /it lies at baked\/house\/room\.json/); assert.match(misplaced('house', 'house-1.zip', ['house/room.glb'])!, /there is none/)
   assert.match(misplaced('house', 'house-1.zip', ['house/room.json', 'light.npy'])!, /outside every folder.*light\.npy/); assert.equal(misplaced('house', 'house-1-skins.zip', ['skins/a/skin.json']), null); assert.match(misplaced('house', 'house-1-skins.zip', ['skin.json'])!, /skin\.json/)
 })
-test('the check that runs before every packing asks this', () => { assert.match(readFileSync('scripts/deploy/gather.mjs', 'utf8'), /wrong\.push\(\.\.\.\(await laid\(l, there\)\)\)/); })
+test('the check that runs before every packing asks this', () => { assert.match(readFileSync('scripts/deploy/gather.mjs', 'utf8'), /wrong\.push\((\.\.\.unclaimed\(l, beside\(\)\), )?\.\.\.\(await laid\(l, there\)\)\)/); })
