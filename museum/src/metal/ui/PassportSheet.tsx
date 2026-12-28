@@ -30,7 +30,7 @@ export function PassportSheet() {
         <ul className="st-marks">{MARKS.map((m) => { const on = marks.includes(m.id); return (
           <li key={m.id} data-on={on || undefined}><MarkSign lines={m.lines} /><span>{t(`mark.${m.id}` as Key)}{on && <em> ✓</em>}</span></li>) })}</ul></section>
       {(n > 0 || marks.length > 0) && <div className="st-row st-pass__end">
-        <button type="button" className={`st-btn${n === all ? ' st-btn--lit' : ''}`} onClick={() => void savePassport()}>{t('pass.save')}</button>
+        {n > 0 && <button type="button" className={`st-btn${n === all ? ' st-btn--lit' : ''}`} onClick={() => void savePassport()}>{t('pass.save')}</button>}
         {sure ? <span className="st-row" role="group" aria-label={t('pass.sure')}><span>{t('pass.sure')}</span><button type="button" className="st-btn" autoFocus onClick={() => setSure(false)}>{t('pass.no')}</button><button type="button" className="st-btn" onClick={() => { clearPassport(); clearMarks(); setSure(false) }}>{t('pass.yes')}</button></span>
           : <button type="button" className="st-btn" onClick={() => setSure(true)}>{t('pass.clear')}</button>}
       </div>}
