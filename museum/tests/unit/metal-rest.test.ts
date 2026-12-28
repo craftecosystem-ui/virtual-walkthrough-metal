@@ -36,7 +36,7 @@ const glb = (o: object) => { const j = Buffer.from(JSON.stringify(o)), h = Buffe
 test('the check finds a support that is missing, unlisted, broken or under a work that is not raised', () => {
   const good = glb({ meshes: [{}] }), up = { id: 'a', own: { shift: [0, 0.03, 0] } }, say = (r: string[], p: Parameters<typeof restFaults>[1], f: Record<string, Buffer>) => restFaults(r, p, Object.keys(f), (n) => f[n] ?? null).join('; ')
   assert.equal(say(['a'], [up], { 'a.rest.glb': good, 'a.glb': good }), '')
-  assert.match(say(['a'], [up], {}), /missing/); assert.match(say([], [up], { 'a.rest.glb': good }), /not in rests/); assert.match(say(['a'], [{ id: 'a' }], { 'a.rest.glb': good }), /not raised/); assert.match(say(['b'], [up], {}), /not in the collection/)
+  assert.deepEqual(restFaults([], [], [`${Object.keys(HELD)[0]}.rest.glb`], () => null), [], 'the room holds this one'); assert.match(say(['a'], [up], {}), /missing/); assert.match(say([], [up], { 'a.rest.glb': good }), /not in rests/); assert.match(say(['a'], [{ id: 'a' }], { 'a.rest.glb': good }), /not raised/); assert.match(say(['b'], [up], {}), /not in the collection/)
   assert.match(say(['a'], [up], { 'a.rest.glb': good.subarray(0, 30) }), /no whole glb/); assert.match(say(['a'], [up], { 'a.rest.glb': glb({ meshes: [{}, {}], images: [{}] }) }), /2 meshes.*pictures/)
 })
 test('every listed support is there', { skip: !fs.existsSync('public/pieces') }, () => { const r = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')); assert.deepEqual(restFaults(r('src/metal/world/rests.json'), r('src/metal/world/collection.json'), fs.readdirSync('public/pieces'), (f) => (fs.existsSync(`public/pieces/${f}`) ? fs.readFileSync(`public/pieces/${f}`) : null)), []) })
