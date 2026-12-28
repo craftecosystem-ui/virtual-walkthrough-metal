@@ -33,7 +33,8 @@ export async function runHeadset(e: Engine, session: XRSession, onEnd: () => voi
   const pos = new THREE.Vector3(), q = new THREE.Quaternion(), turnQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0)
   const place = (o: THREE.Object3D, t: XRRigidTransform) => { o.position.set(...toMuseum(floor, t.position)); o.quaternion.copy(turnQ.setFromAxisAngle(UP, floor.turn)).multiply(q.set(t.orientation.x, t.orientation.y, t.orientation.z, t.orientation.w)); o.updateMatrixWorld() }
   const pointing = (o: THREE.Object3D): [V3, V3] => { pos.set(0, 0, -1).applyQuaternion(o.quaternion); return [o.position.toArray(), pos.toArray()] }
-  const go = (to: V3) => { if (!shutAt(to[0], to[2], to[1])) goal ??= { to } }
+  /** Nobody leaps through the closed door of a bell that is still on its way. */
+  const open = ([x, y, z]: V3) => !shutAt(x, z, y) && e.house.doors.lets(v.pos, { x, y, z }), go = (to: V3) => { if (open(to)) goal ??= { to } }
   const close = () => { story = ''; slab.visible = false }
   const tell = async (id: string) => {
     const p = get().pieces.find((k) => k.id === id && !k.held); if (!p) return
@@ -62,7 +63,7 @@ export async function runHeadset(e: Engine, session: XRSession, onEnd: () => voi
       else if (Math.abs(x) > 0.6 && Math.abs(y) < 0.6 && !h.turned) { h.turned = true; goal ??= { turn: x > 0 ? -SNAP : SNAP } } else if (Math.abs(x) < 0.3) h.turned = false
       if (y < -0.6) h.aiming = true
       if (!h.aiming) continue
-      const [from, dir] = pointing(h.ray), way = arc(from, dir, e.obstacles())
+      const [from, dir] = pointing(h.ray), found = arc(from, dir, e.obstacles()), way = found.land && !open(found.land) ? { ...found, land: null } : found
       if (y > -0.3) { h.aiming = false; if (way.land) go(way.land); continue }
       way.path.slice(0, dots.length).forEach((p, i) => { dots[i].visible = i > 0; dots[i].position.set(...p); dots[i].updateMatrixWorld() }); arcMat.uniforms.uCol.value.set(...(way.land ? [1, 0.72, 0.4] : [0.5, 0.12, 0.08])); if (way.land) { ring.visible = true; ring.position.set(way.land[0], way.land[1] + 0.03, way.land[2]); ring.updateMatrixWorld() }
     }

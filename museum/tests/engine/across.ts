@@ -14,6 +14,7 @@ interface Part { id: string; state: string; far?: Part; gave?: boolean; seen: nu
 interface Inside { there(z: P.ZoneId, s: Seen, all?: boolean, tube?: boolean): boolean; awaits(z: P.ZoneId, s: Seen, all?: boolean, tube?: boolean): string[]; stream(z: readonly P.ZoneId[], s: Seen): void; seen(s: Part, p: object, z: readonly P.ZoneId[], q: Seen): boolean; stands(s: Part, p: object, on: boolean): void }
 type Info = Parameters<typeof acrossAir>[0]
 const BELLS = new Set<string>(P.PLAN.bells.map((b) => b.id)), kin = (id: string) => (id.startsWith('cross-') ? 'crossings' : /^(lip|span|landing)-/.test(id) ? 'lip' : ['causeway', 'gate', 'chain', 'start', 'stair-west', 'stair-east'].includes(id) ? 'outside' : /-up-/.test(id) || id.startsWith('hold-') ? id : id.split('-')[0])
+const TO_BELLS = new Set(['treasury', 'drawers'])
 const HOME = new Map(P.LAYOUT.rooms.map((r) => [r.id, r.zone as string]))
 const museum = () => {
   const by = new Map<string, string[]>(); for (const r of P.LAYOUT.rooms) by.set(kin(r.id), [...(by.get(kin(r.id)) ?? []), r.id]); const l: Part[] = [], covered: [string, boolean][] = []
@@ -27,14 +28,19 @@ const museum = () => {
 }
 /** Every place one can be set down in: each room by its name, and each point of the map. */
 const ARRIVALS: [string, number[]][] = [...P.ZONES.map((z): [string, number[]] => [z.id, arriveAt(z.id)]), ...Object.entries(PLACES).flatMap(([f, l]) => (l as { id: string; pose?: number[] }[]).flatMap((p): [string, number[]][] => (p.pose ? [[`${f} ${p.id}`, p.pose]] : [])))]
-const arrive = ([, [x, z, , , y]]: [string, number[]]) => { P.dockFor(x, y, z); const zone = P.zoneIn(x, y + 1, z) as P.ZoneId; set({ zone }); return { zone, eye: new THREE.Vector3(x, y + 1.62, z), sight: P.SIGHT.look({ x, y: y + 1.62, z })! } }
+const arrive = ([, [x, z, yaw, , y]]: [string, number[]]) => { P.dockFor(x, y, z); const zone = P.zoneIn(x, y + 1, z) as P.ZoneId; set({ zone }); return { zone, eye: new THREE.Vector3(x, y + 1.62, z), sight: P.SIGHT.look({ x, y: y + 1.62, z })!, yaw } }
+const shows = (m: ReturnType<typeof museum>, yaw: number) => { m.e.camera.aspect = 16 / 9; m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); m.e.camera.updateMatrixWorld() }
+/** Whether nearer bells leave the middle of a bell open; what the eye is in hides nothing. */
+const stands = (m: ReturnType<typeof museum>, id: string) => { const e = m.e.camera.position, b = P.PLAN.bells.find((q) => q.id === id)!; const d = Math.hypot(b.centre[0] - e.x, b.centre[1] - e.z); return P.PLAN.bells.concat({ id: 'core', centre: [0, 0] } as never).every((q) => { if (q === b) return true; const r = (q.id as string) === 'core' ? 16 : 10, x = q.centre[0] - e.x, z = q.centre[1] - e.z, on = (x * (b.centre[0] - e.x) + z * (b.centre[1] - e.z)) / d; return Math.hypot(x, z) < r + 1 || on < 0 || on > d || Math.sqrt(Math.max(0, x * x + z * z - on * on)) > r }) }
+/** Whether the middle of a bell lies between the edges of the picture. */
+const middle = (m: ReturnType<typeof museum>, id: string) => { const b = P.PLAN.bells.find((q) => q.id === id)!, v = new THREE.Vector3(b.centre[0], m.e.camera.position.y, b.centre[1]).applyMatrix4(m.e.camera.matrixWorld.clone().invert()); return v.z < 0 && Math.abs(v.x / v.z) < Math.tan(Math.PI / 6) * m.e.camera.aspect }
 const loads = (m: ReturnType<typeof museum>, zone: P.ZoneId, sight: Seen, until = () => m.h.there(zone, sight, zone === 'gong', true)) => { for (let i = 0; i < 4000 && !until(); i++) { m.h.stream(P.SEES[zone], sight); if (i % 12 === 11) { const s = m.l.find((q) => q.state === 'coming'); if (s) { s.state = 'here'; for (const p of s.places) m.h.stands(s, p, true) } } } }
 
 test('from every place one arrives in the cover lifts, and in the open air every room in sight across it is there then, before any other room begins', () => {
   assert.ok(ARRIVALS.length > 30, `${ARRIVALS.length}`); let open = 0
   for (const a of ARRIVALS) {
-    const m = museum(), { zone, eye, sight } = arrive(a); m.e.camera.position.copy(eye); loads(m, zone, sight); assert.deepEqual(m.h.awaits(zone, sight, zone === 'gong', true), [], a[0])
-    if (!OUT_OF_DOORS.includes(zone)) { if (zone !== 'gong') assert.deepEqual(m.begun.filter((id) => id.endsWith('-far')), [], `${a[0]}: behind a shut door nothing is waited for`); continue }
+    const m = museum(), { zone, eye, sight, yaw } = arrive(a); m.e.camera.position.copy(eye); shows(m, yaw); loads(m, zone, sight); assert.deepEqual(m.h.awaits(zone, sight, zone === 'gong', true), [], a[0])
+    if (!OUT_OF_DOORS.includes(zone)) { const far = m.begun.filter((id) => id.endsWith('-far')).map((id) => id.slice(0, -4)); if (zone === 'round' || BELLS.has(zone)) assert.deepEqual([...BELLS].filter((q) => q !== zone && sight.rooms.has(q) && middle(m, q) && stands(m, q) && m.by(q)?.state !== 'here' && m.by(`${q}-far`)?.state !== 'here'), [], `${a[0]}: a bridge ends in the clouds`); else if (zone !== 'gong') assert.deepEqual(far.filter((q) => !(TO_BELLS.has(zone) && BELLS.has(q))), [], `${a[0]}: behind a shut door nothing is waited for`); continue }
     const across = m.l.filter((s) => s.far && s.far.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))); if (across.length) open++; const gone = across.filter((s) => s.state !== 'here' && s.far!.state !== 'here' && (m.h as unknown as { standsOut(q: Part): boolean }).standsOut(s.far!)); assert.deepEqual(gone.map((s) => s.id), [], `${a[0]}: one would see the sky there`)
     const near = m.begun.filter((id) => !id.endsWith('-far') && id !== 'outside' && !m.l.find((s) => s.id === id)!.places.some((p) => (p as unknown as { zones: Set<string> }).zones.has(zone))); assert.deepEqual(near, [], `${a[0]}: begun before the picture is whole`)
   } assert.ok(open >= 2, `${open} places in the open air`)
@@ -69,3 +75,23 @@ test('at the entrance no work holds the cover whose room is not drawn yet; elsew
 test('how much of a bell one sees past the nearer ones', () => {
   const core = { x: 0, z: 0, r: 25 }, eye = { x: 0, y: 1.62, z: 150 }; assert.equal(openTo(eye, { x: 14.6, z: 35.3, r: 12 }, [core]), 1, 'nearer than the core'); assert.equal(openTo(eye, { x: 14.6, z: -35.3, r: 12 }, [core]), 0); const half = openTo(eye, { x: 28, z: -35, r: 12 }, [core]); assert.ok(half > 0.1 && half < 0.9, `${half}`); assert.equal(openTo({ x: 14, y: 1.6, z: 35 }, { x: 14.6, z: 35.3, r: 12 }, [core]), 1, 'who stands in it')
 })
+test('on the bridges and in the bells every bell is there at least in its light form, before any near one, and stays; if the bell itself never comes its closed door opens onto that form', () => {
+  for (const zone of ['round', 'copper', 'treasury'] as P.ZoneId[]) {
+    const m = museum(), a = arrive(ARRIVALS.find(([n]) => n === zone)!); m.e.camera.position.copy(a.eye); m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; for (const s of m.l) if (s.places.some((p) => (p as unknown as { zones: Set<string> }).zones.has(zone))) s.state = 'here'
+    for (let i = 0; i < 400; i++) { m.h.stream(P.SEES[zone], a.sight); if (i % 3 === 2) for (const s of m.l) if (s.state === 'coming') s.state = 'here' }
+    const shown = [...BELLS].filter((b) => b !== zone), at = (id: string) => m.begun.indexOf(id); for (const b of shown) { assert.ok(at(`${b}-far`) >= 0, `${zone}: ${b}`); if (at(b) >= 0 && zone !== 'treasury') assert.ok(at(`${b}-far`) < at(b), `${zone}: ${b} begins with its light form`) }
+    const h = m.h as unknown as { makeRoom(held: number, now: number): void; over: boolean; opens(id: string): boolean; doors: object; spared(s: Part): boolean }; h.over = true; h.spared = () => true; for (let i = 0; i < 60; i++) h.makeRoom(0, performance.now() + 1e6); for (const b of shown) assert.equal(m.by(`${b}-far`).state, 'here', `${zone}: ${b} is kept`)
+    const [b] = shown, near = m.by(b); near.state = 'coming'; near.places[0].covers = [b]; let shut = true, waited = false; h.doors = { shut: () => shut, waited: () => waited }
+    assert.equal(h.opens(b), false); waited = true; assert.equal(h.opens(b), true, 'it will not come'); m.by(`${b}-far`).state = 'away'; assert.equal(h.opens(b), false, 'never onto the sky'); near.state = 'here'; waited = false; assert.equal(h.opens(b), false, 'its works are missing'); shut = false; assert.equal(h.opens(b), true)
+  }
+})
+test('whoever comes to the bridges on foot or by the gong has the bells on their way before stepping out; the cover waits only for those in sight, and the others come right after it', () => {
+  const go = (zone: string, at: string, y?: number) => { const m = museum(), a = arrive(ARRIVALS.find(([n]) => n === at)!); set({ zone: zone as P.ZoneId }); m.e.camera.position.copy(a.eye); if (y !== undefined) m.e.camera.position.y = y; m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; for (const s of m.l) if (s.places.some((p) => (p as unknown as { zones: Set<string> }).zones.has(zone))) s.state = 'here'; for (let i = 0; i < 600; i++) { m.h.stream(P.SEES[zone as P.ZoneId], a.sight); if (i % 3 === 2) for (const s of m.l) if (s.state === 'coming') s.state = 'here' } return m.begun.filter((id) => BELLS.has(id.slice(0, -4))) }
+  for (const [zone, at, y] of [['chain', 'chain'], ['link', 'link'], ['gong', 'gong', 1.6], ['hold', 'hold', -1]] as [string, string, number?][]) assert.equal(new Set(go(zone, at, y)).size, 8, zone); assert.equal(go('gong', 'gong', 30).length, 0, 'from the upper storeys none'); assert.equal(go('hold', 'hold', -20).length, 0, 'nor from deep below')
+  for (const zone of ['round', ...BELLS]) {
+    const m = museum(), a = arrive(ARRIVALS.find(([n]) => n === zone)!), id = a.zone; m.e.camera.position.copy(a.eye); shows(m, a.yaw); const waits = m.h.awaits(id, a.sight, false, true).filter((q) => q.endsWith('-far')).map((q) => q.slice(0, -4)); for (const q of waits) assert.ok(a.sight.rooms.has(q), `${zone}: ${q}`); for (const b of BELLS) if (b !== zone && a.sight.rooms.has(b) && middle(m, b) && stands(m, b)) assert.ok(waits.includes(b), `${zone}: ${b}`); assert.ok(waits.length < 5, `${zone}: ${waits}`); if (zone === 'round') assert.ok(waits.length, 'something of the bells is in the picture')
+    loads(m, id, a.sight); const under = m.begun.length; m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; for (let i = 0; i < 600; i++) { m.h.stream(P.SEES[id], a.sight); if (i % 3 === 2) for (const s of m.l) if (s.state === 'coming') s.state = 'here' }
+    const after = m.begun.slice(under), first = after.findIndex((q) => !q.endsWith('-far')), last = after.reduce((n, q, i) => (q !== `${zone}-far` && BELLS.has(q.slice(0, -4)) && q.endsWith('-far') ? i : n), -1); assert.ok(first < 0 || last < first, `${zone}: ${after}`); assert.equal(new Set(m.begun.filter((q) => q.endsWith('-far') && BELLS.has(q.slice(0, -4)))).size, 8, `${zone}: ${m.begun}`)
+  }
+})
+
