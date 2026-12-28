@@ -197,6 +197,12 @@ export class House {
   private floored(x: number, y: number, z: number) { for (const r of ROOM.values()) if (r.holds(x, z) && Math.abs(r.floor(x, z) - y) < 0.7 && this.built(r.id)) return true; return false }
   private ways(own: ReadonlySet<string>) { return ends([...P.LAYOUT.doors, ...P.BEYOND], own, (id) => ROOM.has(id) && this.built(id), (id, x, z) => !!ROOM.get(id)?.holds(x, z)).filter((q) => ROOM.has(q.from)).map((q) => ({ ...q, floor: ROOM.get(q.from)?.floor(...q.at) ?? 0, early: !ROOM.has(q.to), pit: inAir(q.to) || (q.to === GONG && this.suites.some((s) => s.info.pit !== undefined && s.places.some((p) => p.covers.includes(q.from)))) })) }
   /** Whether the true room is shown here, and not only plain walls. */
+  /** Of the rooms in sight from a place in the open air, those the cover waits for: a work is not waited for in a room that is not drawn yet. A room that no packing holds is kept. */
+  waitedIn(rooms: ReadonlySet<string>, zone: P.ZoneId, sight: Seen | null): ReadonlySet<string> {
+    if (!OUT_OF_DOORS.includes(zone)) return rooms; const on = new Set<string>(), known = new Set<string>()
+    for (const s of this.suites) { const own = s.far ?? s, yes = s.state === 'here' || this.needed(s, zone, sight, false, true); for (const p of own.places) for (const c of p.covers) { known.add(c); if (yes) on.add(c) } }
+    return new Set([...rooms].filter((r) => on.has(r) || !known.has(r)))
+  }
   shows(space: string) { return this.bySpace.has(space) }
   /** The finest shape of every room about a point, as it is drawn. */
   *drawn(at: THREE.Vector3): Generator<THREE.Mesh> {

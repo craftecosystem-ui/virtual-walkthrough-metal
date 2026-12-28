@@ -55,6 +55,10 @@ test('whoever only walks is not put into the dark for a room across the air, and
 test('the light form is the same place with nothing in it that moves or is walked in', () => {
   const f = awayOf({ covers: ['gold'], glb: 'a', far: 'c', light: 'l', skins: { x: 'x' }, beams: [], outer: { of: 'x' }, door: 1, stands: {}, crowd: {}, motion: {}, polished: {} } as unknown as Parameters<typeof awayOf>[0]); assert.equal(f.glb, 'c'); for (const k of ['light', 'skins', 'beams', 'outer', 'covers'] as const) assert.ok(f[k], k); for (const k of ['door', 'stands', 'crowd', 'motion', 'polished', 'far'] as const) assert.equal(f[k], undefined, k)
 })
+test('at the entrance no work holds the cover whose room is not drawn yet; elsewhere every work in sight does', () => {
+  const m = museum(), { zone, eye, sight } = arrive(ARRIVALS.find(([n]) => n === 'chain')!), h = m.h as unknown as { waitedIn(r: ReadonlySet<string>, z: P.ZoneId, s: Seen): ReadonlySet<string> }; m.e.camera.position.copy(eye); const all = new Set<string>(sight.rooms), on = h.waitedIn(all, zone, sight); assert.ok(on.has('gold') && on.has('copper') && on.has('lip-east')); for (const r of ['iron', 'thread', 'hold-west', 'hold-east']) assert.ok(!on.has(r), r)
+  const lamps = arrive(ARRIVALS.find(([n]) => n === 'lamps')!); assert.equal(h.waitedIn(lamps.sight.rooms, lamps.zone, lamps.sight), lamps.sight.rooms)
+})
 test('how much of a bell one sees past the nearer ones', () => {
   const core = { x: 0, z: 0, r: 25 }, eye = { x: 0, y: 1.62, z: 150 }; assert.equal(openTo(eye, { x: 14.6, z: 35.3, r: 12 }, [core]), 1, 'nearer than the core'); assert.equal(openTo(eye, { x: 14.6, z: -35.3, r: 12 }, [core]), 0); const half = openTo(eye, { x: 28, z: -35, r: 12 }, [core]); assert.ok(half > 0.1 && half < 0.9, `${half}`); assert.equal(openTo({ x: 14, y: 1.6, z: 35 }, { x: 14.6, z: 35.3, r: 12 }, [core]), 1, 'who stands in it')
 })
