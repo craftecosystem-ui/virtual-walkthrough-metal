@@ -3,7 +3,7 @@ import { test, type TestContext } from 'node:test'
 import * as THREE from 'three'
 import { House } from '../../src/metal/engine/house'
 import { SOON, entersIn } from '../../src/metal/engine/hold'
-import { Picture } from '../../src/metal/engine/light'
+import { Picture, Pictures } from '../../src/metal/engine/light'
 import { cornerOf } from '../../src/metal/engine/sizes'
 import { set } from '../../src/metal/engine/state'
 import { SEES, type ZoneId } from '../../src/metal/world/plan'
@@ -58,6 +58,11 @@ test('the room the visitor walks into next does not wait behind one that is slow
 test('the first pictures of the room ahead go before a finer size beside the visitor, but never before what is plainly blurred there', () => {
   const p = (more: object) => Object.assign(new Picture('/x.ktx2', 'skin', new THREE.Texture()), { w: 1024, h: 1024, levels: [{}, {}, {}, {}, {}], near: 1, want: 0, shown: true }, more), beside = p({ top: 1 }), blurred = p({ top: 2 }), first = p({ top: 99, near: 14 })
   assert.ok(beside.beside && beside.rank < first.rank); Object.assign(first, { ahead: true, urgent: true }); assert.ok(first.short && first.rank < beside.rank); assert.ok(blurred.blurred && !beside.blurred && blurred.rank < first.rank); Object.assign(first, { top: 0 }); assert.ok(first.rank > beside.rank)
+})
+test('a floor within the next steps that is plainly blurred has the same place in the queue as one at the feet, and never holds up the room ahead', () => {
+  const p = (more: object) => Object.assign(new Picture('/x.ktx2', 'skin', new THREE.Texture()), { w: 1024, h: 1024, levels: [{}, {}, {}, {}, {}], near: 5, want: 0, plain: 2, soon: 0, shown: true }, more), floor = p({ top: 2, way: 2.4 }), door = p({ top: 99, near: 14, plain: 0, ahead: true, urgent: true })
+  assert.ok(floor.blurred && !floor.beside && !floor.behind && floor.rank < door.rank); assert.ok(!p({ top: 2, way: 0 }).blurred, 'standing still nothing changes'); assert.ok(!p({ top: 1, way: 2.4 }).blurred, 'one size is no blur')
+  const asked: Picture[] = [], q = Object.create(Pictures.prototype) as Pictures; Object.assign(q, { all: new Map([['door', door], ['floor', floor]]), busy: 4, quick_: false, helpers: null, walks: true, bring: (x: Picture) => { asked.push(x) } }); q.stream(); assert.deepEqual(asked, [floor, door])
 })
 test('only the first room on the way goes before the floor at the feet: seen before the door of the Bronze Bell, where the one behind it took its place', (c) => {
   const m = museum(c, 400, [['bronze', 9, 100], ['brass', 13, 100]]), h = m.h as unknown as { going: THREE.Vector3; hasten(): void }, [, bronze, brass] = m.l, p = { bronze: { urgent: false, ahead: false }, brass: { urgent: false, ahead: false } }; Object.assign(bronze, { state: 'coming', pictures: [p.bronze] }); Object.assign(brass, { state: 'coming', pictures: [p.brass] }); h.going.set(3, 0, 0)
