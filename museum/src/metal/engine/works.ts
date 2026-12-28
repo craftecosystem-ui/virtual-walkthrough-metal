@@ -33,7 +33,7 @@ export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
 export interface Placed { /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
-const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, SIGHT = 95, TALLEST = 0.7
+const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, /* so many far forms are on their way together */ TOGETHER = 4, /* metres: what one stands right before gets its finer file at once */ BEFORE = 4, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
 const METAL: Record<string, [rough: number, metal: number]> = { '29da1ea9': [0.38, 1], ea455bf6: [0.38, 1] }
@@ -178,19 +178,25 @@ export class Works {
   /** How many works are here or known not to come. While this number grows, something is moving. */
   get settled() { let n = 0; for (const q of this.all) if (q.far || q.lost >= 0) n++; return n }
   /** Whether a room is still without a work that has not been asked for yet. One whose file did not come once is asked for again, but the room is not closed for it a second time: it went black for a moment every quarter of a minute. */
-  bare(sees: readonly P.ZoneId[], within = SIGHT, from: { x: number; z: number } = this.e.camera.position) { for (const q of this.all) if (!q.far && q.lost < 0 && sees.includes(q.slot.zone) && Math.hypot(q.slot.x - from.x, q.slot.z - from.z) < within) return true; return false }
+  bare(sees: readonly P.ZoneId[]) { for (const q of this.all) if (!q.far && q.lost < 0 && sees.includes(q.slot.zone) && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
+  /** Whether a work that can be seen from this place, wherever one turns, is still without its far form: in a room that is in sight, and not behind the core of the great bell. */
+  lacks(eye: { x: number; y: number; z: number }, zones: readonly P.ZoneId[], rooms: ReadonlySet<string> | null) {
+    for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && zones.includes(q.slot.zone) && (!rooms || rooms.has(q.slot.room)) && Math.hypot(q.slot.x - eye.x, q.slot.z - eye.z) < SIGHT && !(q.slot.y < 6 && q.slot.y > -1 && behindCore(eye, q.slot.x, q.slot.z, q.radius + 1))) return true
+    return false
+  }
   /** Works that came after their room was seen, and since when they appear, ms. */
   private coming = new Map<Placed, number>()
   private appearing(now: number) { for (const [q, t] of this.coming) { const k = q.far ? (now - t) / APPEARS : 1; if (q.far) appear(q.far, k); if (k >= 1) this.coming.delete(q) } }
   stream(sees: readonly P.ZoneId[], most = 2) {
-    this.tidy(sees); while (this.busy < most && this.next(sees) && most > 2) { /* behind the cover as many are asked for at once as may be on their way: one with each picture is too slow where a picture takes seconds */ }
+    this.tidy(sees); const dark = most > 2; while (this.busy < (dark ? most : TOGETHER) && this.next(sees, dark || this.busy >= most) && dark) { /* behind the cover as many are asked for at once as may be on their way: one with each picture is too slow where a picture takes seconds */ }
   }
-  private next(sees: readonly P.ZoneId[]) {
+  /** Asks for the next file: far forms first, those of the rooms in sight and then of the ones that come next, so that all of a room's works stand there before one enters it. Finer files come behind them, but for what one stands right before. `far`: only far forms. */
+  private next(sees: readonly P.ZoneId[], far = false) {
     const now = performance.now(), due = this.due(); let best: Placed | null = null, bs = 1e9, want: Lod = 'far'
     for (const q of this.all) {
       if (q.state === 3 || now - q.lost < LOST || !this.near(q, sees)) continue; const d = this.apart(q)
-      if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 200) + (q.lost < 0 ? 0 : AGAIN); if (s < bs) { bs = s; best = q; want = 'far' } continue }
-      const l = due(q, d); if (l !== 'far') q.used = now; if (l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + 4; if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
+      if (!q.far) { const s = d + (sees.includes(q.slot.zone) ? 0 : 30) + (q.lost < 0 ? 0 : AGAIN); if (s < bs) { bs = s; best = q; want = 'far' } continue }
+      const l = due(q, d); if (l !== 'far') q.used = now; if (far || l === 'far' || q[l] || (l === 'near' && q.full)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + (d < BEFORE ? 4 : 60); if (s < bs) { bs = s; best = q; want = q.near || l === 'near' ? l : 'near' }
     }
     if (best) void this.fetch(best, want); return !!best
   }
