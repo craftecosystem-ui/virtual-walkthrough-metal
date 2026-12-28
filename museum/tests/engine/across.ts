@@ -95,3 +95,10 @@ test('whoever comes to the bridges on foot or by the gong has the bells on their
   }
 })
 
+test('whoever is set down on a bridge does not go into the dark at the first step: the cover has waited for the hall behind the gate, which was out of sight', () => {
+  // three metres before the Gold bell; half a metre further on one looks through the gate
+  const at = (x: number, z: number) => { const y = 0; P.dockFor(x, y, z); const zone = P.zoneIn(x, y + 1, z) as P.ZoneId; set({ zone }); return { zone, eye: new THREE.Vector3(x, y + 1.62, z), sight: P.SIGHT.look({ x, y: y + 1.62, z })! } }
+  const m = museum(), a = at(20.33, 20.33); assert.equal(a.zone, 'round'); assert.ok(!a.sight.rooms.has('round')); m.e.camera.position.copy(a.eye); shows(m, 180); loads(m, a.zone, a.sight)
+  assert.deepEqual(m.h.awaits(a.zone, a.sight, false, true), []); const b = at(20.085, 20.994); assert.equal(b.zone, 'round'); assert.ok(b.sight.rooms.has('round')); assert.ok(m.h.there(b.zone, b.sight), 'it would be black here')
+  m.by('round').state = 'away'; assert.ok(m.h.there(a.zone, a.sight), 'on foot nobody goes dark for a hall out of sight')
+})
