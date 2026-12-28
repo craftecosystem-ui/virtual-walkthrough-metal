@@ -225,7 +225,7 @@ export class Works {
   private behindPoint(q: Placed) { const half = Math.hypot(q.radius, q.tall / 2), H = this.e.post.scene.height || 720; return (Math.max(0.3, this.apart(q) - half - this.e.house.need.lead) * 2 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / H }
   /** Gives up the sizes of the far pictures of a work that are too fine to be seen from here. They are copied on the card, so nothing changes in the picture. */
   private foldUp(q: Placed) {
-    const f = q.fold; if (!f || !q.far) return; const px = this.behindPoint(q) / q.root.scale.x, { spare } = this.e.house.need, moved = new Map<WebGLTexture, WebGLTexture>(); let did = false
+    const f = q.fold; if (!f || !q.far) return; const px = this.behindPoint(q) / q.root.scale.x, spare = this.e.house.need.works, moved = new Map<WebGLTexture, WebGLTexture>(); let did = false
     for (const { t, spread } of f.maps) { if (!(spread > 0)) continue; const { width, height } = (t.userData.lies ?? t.image) as { width: number; height: number }, texel = spread / Math.max(width, height), k = fewer(this.e.gl, t, Math.min(sizeAt(px, texel, spare), Math.max(0, Math.floor(Math.log2(Math.min(width, height) / 32)))), moved); if (k) { did = true; f.fit = Math.max(f.fit, texel * 2 ** (k + spare)) } }
     if (did) q.far.userData.weight = undefined
   }

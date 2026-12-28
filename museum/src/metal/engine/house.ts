@@ -503,10 +503,10 @@ export class House {
   reserve = SPARE
   private wasAt = { p: new THREE.Vector3(), t: 0 }
   /** What a picture has to be fine enough for: sizes in reserve, and how much nearer the visitor may be before the next one is here. */
-  need = { spare: 0, lead: 0 }
+  need = { spare: 0, lead: 0, works: 0 }
   private pace() {
     const c = this.e.camera, now = performance.now(), dt = (now - this.wasAt.t) / 1000; if (dt > 0.05) { this.need.lead = leadOf(dt > 2 ? 0 : this.wasAt.p.distanceTo(c.position) / dt); this.wasAt.p.copy(c.position); this.wasAt.t = now }
-    this.need.spare = this.reserve[this.e.tier] * cornerOf(c.fov, c.aspect)
+    const r = this.reserve[this.e.tier], corner = cornerOf(c.fov, c.aspect); this.need.spare = r * corner; this.need.works = (r === 0 ? 1 : r) * corner // a work is looked at more closely than a wall: it has the reserve on every quality
   }
   aim() {
     this.pace(); const { spare, lead } = this.need
