@@ -349,7 +349,7 @@ export class House {
   private throughDrum(place: Place, o: THREE.Object3D) {
     const v = new THREE.Vector3(); o.traverse((n) => {
       const m = n as THREE.Mesh, ix = m.isMesh ? m.geometry.getIndex() : null; if (!ix) return; const from = m.geometry.getAttribute('position'), at = new THREE.BufferAttribute(new Float32Array(from.count * 3), 3); for (let i = 0; i < from.count; i++) { v.fromBufferAttribute(from, i).applyMatrix4(m.matrixWorld).applyMatrix4(place.turn); at.setXYZ(i, v.x, v.y, v.z) }
-      const q = drumFirst(at, ix.array); if (q.within === ix.count) return; const g = new THREE.BufferGeometry(); for (const k of Object.keys(m.geometry.attributes)) g.setAttribute(k, m.geometry.getAttribute(k)); g.setIndex(q.index); g.boundingBox = m.geometry.boundingBox; g.boundingSphere = m.geometry.boundingSphere; m.geometry = g; (place.through ??= []).push({ g, within: q.within })
+      const q = drumFirst(at, ix.array as Uint16Array | Uint32Array); if (q.within === ix.count) return; const g = new THREE.BufferGeometry(); for (const k of Object.keys(m.geometry.attributes)) g.setAttribute(k, m.geometry.getAttribute(k)); g.setIndex(new THREE.BufferAttribute(q.index, 1)); g.boundingBox = m.geometry.boundingBox; g.boundingSphere = m.geometry.boundingSphere; m.geometry = g; (place.through ??= []).push({ g, within: q.within })
     })
   }
   /** The outer skin of a bell is a mesh of its own, lit and mirrored by the open air. */
