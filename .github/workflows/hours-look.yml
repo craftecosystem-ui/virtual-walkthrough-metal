@@ -72,7 +72,7 @@ jobs:
     timeout-minutes: 170
     strategy:
       fail-fast: false
-      max-parallel: 3          # the rooms' own builds have the machines first
+      max-parallel: 2          # the rooms' own builds have the machines first
       matrix:
         # a branch with 'same' in its name compares the evenings, every other one draws the hours
         of: ${{ fromJSON('[{"name":"open-low-1","tier":"low","hours":"night,day","at":"arrival,chain,mouth,crossing-floor,lip-in,crown,hold-west-floor,hold-bridge"},{"name":"open-high-1","tier":"high","hours":"night,day","at":"arrival,mouth,lip-in,crown"},{"name":"open-high-2","tier":"high","hours":"night,day","at":"chain,crossing-floor,hold-west-floor,hold-bridge"},{"name":"storm-low","tier":"low","hours":"night,day","at":"arrival,lip-out,crown","more":"flash"},{"name":"storm-high","tier":"high","hours":"night,day","at":"arrival,lip-out,crown","more":"flash"}]') }}
