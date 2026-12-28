@@ -24,9 +24,9 @@ const TOOLS: [title: string, by: string, url: string, licence: string][] = [
 export default async function CreditsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { lang: q } = await searchParams, lang = isLang(q) ? q : 'en', rows = await pageValues(), w = await load(lang, rows), { t } = w, pieces = onView((await publishedContent()).pieces), book = await bookIn(lang)
   return (
-    <div className="pg">
+    <div className="pg st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
       <Head w={w} />
-      <main id="main" className="pg-doc st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
+      <main id="main" className="pg-doc">
         <header><p className="pg-of">{t('entry.full')}</p><h1>{t('credits.title')}</h1><p className="pg-lead">{t('credits.lead')}</p>
           <p className="pg-row pg-noprint">{langsOffered(rows).filter((l) => l.id !== lang).map((l) => <a key={l.id} href={l.id === 'en' ? '/credits' : `/credits?lang=${l.id}`} lang={l.id} hrefLang={l.id} className="st-native">{l.native}</a>)}</p></header>
         <section aria-labelledby="c-works"><h2 id="c-works">{t('credits.works')}</h2><p>{t('credits.works.text')}</p>

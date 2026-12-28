@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { brush } from '../i18n/paint'
 import { SITE } from '../../site'
-import { bcp47, tr, useT } from '../i18n'
+import { figured, tr, useT } from '../i18n'
 import { Drawer } from './Drawer'
 import { clearPassport, earned, sealsShown, stamps } from './passport'
 import { Seal } from './Seal'
@@ -12,7 +12,7 @@ import { useStamps } from './Todo'
 
 export function PassportSheet() {
   const w = useT(), { t } = w, have = useStamps(), seals = sealsShown(), n = earned(have), all = seals.length, [sure, setSure] = useState(false)
-  const day = (ms: number) => new Date(ms).toLocaleDateString(bcp47(w.lang), { day: 'numeric', month: 'short' })
+  const day = (ms: number) => new Date(ms).toLocaleDateString(figured(w.lang), { day: 'numeric', month: 'short' })
   const list = (rooms: boolean) => (
     <ul className="st-seals">{seals.filter((s) => !!s.room === rooms).map((s) => { const at = have[s.id]; return (
       <li key={s.id} data-on={at ? '' : undefined}><Seal id={s.id} on={!!at} /><b>{s.room ? w.room(s.room.id).name : w.station(s.id).name}</b><small>{at ? day(at) : t('pass.empty')}</small></li>) })}</ul>
@@ -41,7 +41,7 @@ export async function drawPassport(): Promise<HTMLCanvasElement> {
   g.strokeStyle = 'rgb(70 48 32 / .55)'; g.lineWidth = 2; g.strokeRect(46, 46, W - 92, H - 92); g.strokeStyle = 'rgb(255 252 244 / .8)'; g.strokeRect(48.5, 48.5, W - 92, H - 92)
   g.fillStyle = '#241b14'; g.textAlign = 'center'; g.font = `400 84px ${cut}`; g.fillText(SITE.shortName, W / 2, 176)
   g.font = `400 32px ${readFace}`; g.fillStyle = '#5b4a3b'
-  const last = Math.max(0, ...Object.values(have)); g.fillText(`${w.t('pass.picture', { date: new Date(last).toLocaleDateString(bcp47(w.lang), { day: 'numeric', month: 'long', year: 'numeric' }) })}. ${w.t('pass.count', { n: earned(have), all: seals.length })}.`, W / 2, 232)
+  const last = Math.max(0, ...Object.values(have)); g.fillText(`${w.t('pass.picture', { date: new Date(last).toLocaleDateString(figured(w.lang), { day: 'numeric', month: 'long', year: 'numeric' }) })}. ${w.t('pass.count', { n: earned(have), all: seals.length })}.`, W / 2, 232)
   const cols = 7, step = 204, x0 = W / 2 - ((cols - 1) * step) / 2, size = 138
   seals.forEach((s, i) => {
     const on = s.id in have, x = x0 + (i % cols) * step, y = 370 + Math.floor(i / cols) * 330, m = MOTIF[s.id], tilt = on ? (rnd() - 0.5) * 0.12 : 0

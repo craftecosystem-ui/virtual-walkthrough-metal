@@ -22,9 +22,9 @@ export default async function GuidePage({ searchParams }: { searchParams: Promis
   const { lang: q } = await searchParams, lang = isLang(q) ? q : 'en', rows = await pageValues(), w = await load(lang, rows), { t } = w, to = lang === 'en' ? '' : `?lang=${lang}`
   const { pieces: all, texts } = await publishedContent(), pieces = standing(onView(all)), book = await bookIn(lang), rooms = roomsFor(rows)
   return (
-    <div className="pg">
+    <div className="pg st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
       <Head w={w} />
-      <main id="main" className="pg-doc st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
+      <main id="main" className="pg-doc">
         <header><h1>{t('guide.title')}</h1><p className="pg-lead">{(lang === 'en' && texts?.intro) || t('guide.lead')} {t('guide.count', { works: counted(pieces).works, rooms: rooms.length })}</p>
           <p className="pg-row pg-noprint"><PrintButton label={t('guide.print')} />{langsOffered(rows).filter((l) => l.id !== lang).map((l) => <a key={l.id} href={l.id === 'en' ? '/guide' : `/guide?lang=${l.id}`} lang={l.id} hrefLang={l.id} className="st-native">{l.native}</a>)}</p>
           {w.draft && <p className="pg-small">{t('guide.labels')}</p>}
