@@ -9,3 +9,6 @@ test('a file that was being read while the page stood still is not given up, and
   await assert.rejects(within(50, new Promise(() => {}), 'a file'), /took longer than 0.05 seconds/)
   const never = within(50, new Promise(() => {}), 'a file'); asleep(700); await assert.rejects(never, /took longer/)
 })
+test('a page that stood still for only a little longer than the wait does not lose a file that is already here', async () => {
+  const file = new Promise<string>((ok) => setTimeout(() => setTimeout(() => ok('read'), 30), 400)), got = within(500, file, 'a file'); asleep(800); assert.equal(await got, 'read')
+})
