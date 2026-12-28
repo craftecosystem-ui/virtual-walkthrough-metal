@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { test } from 'node:test'
 import { cubesByBuffer, giveByBuffer } from '../../src/metal/engine/cubes'
 
@@ -12,4 +13,7 @@ test('only the faces of a cube take that way, whole, and nothing stays bound or 
   giveByBuffer(gl as never); const d = new Uint16Array(8), g = gl as unknown as { compressedTexSubImage2D: (...a: unknown[]) => void }
   g.compressedTexSubImage2D(3553, 0, 0, 0, 4, 4, 9, d); g.compressedTexSubImage2D(34074, 1, 0, 0, 4, 4, 9, d); g.compressedTexSubImage2D(34075, 1, 0, 0, 4, 4, 9, d)
   assert.deepEqual(said, [[null, 3553, 0, 0, 0, 4, 4, 9, d], ['data', 16], [1, 34074, 1, 0, 0, 4, 4, 9, 16, 0], [null, 34075, 1, 0, 0, 4, 4, 9, d]]); assert.equal(bound, null); assert.equal(made, 1); assert.equal(gone, 1)
+})
+test('a room that is made ready between two pictures shows the mirror pictures that are here now, not those let go since the last one', () => {
+  const l = fs.readFileSync('src/metal/engine/house.ts', 'utf8').split('this.e.drawOnce(m)').slice(0, -1); assert.equal(l.length, 2); for (const before of l) assert.ok(before.endsWith('{ this.lend(); '))
 })

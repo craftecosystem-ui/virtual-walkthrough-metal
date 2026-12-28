@@ -9,6 +9,7 @@ import { LabelText } from '../../src/metal/ui/LabelText'
 import { STATIONS } from '../../src/metal/world/plan'
 import { placesOf } from '../../src/metal/world/twins'
 import { standing } from '../built'
+import { counted } from '../number'
 import { publishedContent } from '../content'
 import { SITE } from '../../src/site'
 import { Foot, Head } from '../Frame'
@@ -24,7 +25,7 @@ export default async function GuidePage({ searchParams }: { searchParams: Promis
     <div className="pg">
       <Head w={w} />
       <main id="main" className="pg-doc st-tongue" lang={bcp47(lang)} dir={dirOf(lang)}>
-        <header><h1>{t('guide.title')}</h1><p className="pg-lead">{(lang === 'en' && texts?.intro) || t('guide.lead')} {t('guide.count', { works: pieces.length, rooms: rooms.length })}</p>
+        <header><h1>{t('guide.title')}</h1><p className="pg-lead">{(lang === 'en' && texts?.intro) || t('guide.lead')} {t('guide.count', { works: counted(pieces).works, rooms: rooms.length })}</p>
           <p className="pg-row pg-noprint"><PrintButton label={t('guide.print')} />{langsOffered(rows).filter((l) => l.id !== lang).map((l) => <a key={l.id} href={l.id === 'en' ? '/guide' : `/guide?lang=${l.id}`} lang={l.id} hrefLang={l.id} className="st-native">{l.native}</a>)}</p>
           {w.draft && <p className="pg-small">{t('guide.labels')}</p>}
           <nav aria-label={t('guide.rooms')} className="pg-noprint"><ul className="pg-jump">{rooms.map((z) => <li key={z.id}><a href={`#${z.id}`}>{w.room(z.id).name}</a></li>)}</ul></nav></header>

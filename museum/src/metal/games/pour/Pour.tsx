@@ -48,7 +48,7 @@ export default function Pour({ onDone }: GameProps) {
           {step === 'vents' && <button type="button" className="st-btn st-btn--lit" disabled={s.busy} onClick={() => scene?.setVent()}>{t('pour.vent')}</button>}
           {step === 'clay' && Hold({ k: t('pour.smear') })}{(step === 'fire' || step === 'melt') && Hold({ k: g('strike.blow') })}{step === 'cut' && Hold({ k: t('pour.saw') })}
           {step === 'break' && <button type="button" className="st-btn st-btn--lit" disabled={s.busy || s.enough} onClick={() => scene?.tap()}>{g('strike.hit')}</button>}
-          {step === 'pour' && <label className="gm-range" style={{ flex: '1 1 100%' }}><span>{t('pour.tip')}</span><input type="range" min={0} max={100} step={1} value={Math.round(s.tilt * 100)} disabled={s.busy || s.over} onChange={(e) => scene?.tip(+e.target.value / 100)} /></label>}
+          {step === 'pour' && <label className="gm-range" style={{ flex: '1 1 100%' }}><span>{t('pour.tip')}</span><input type="range" min={0} max={100} step={1} value={Math.round(s.tilt * 100)} disabled={s.over} onChange={(e) => scene?.tip(+e.target.value / 100)} /></label>}
         </div>}
         <Cut s={s.shape} up={s.mouthUp} metal={s.metal} label={t('pour.shape')} />
         {(step === 'melt' || step === 'pour') && <label className="gk-ease"><input type="checkbox" checked={ease} onChange={(e) => setEase(e.target.checked)} /><span lang={t.lang}>{t('pour.ease')}</span></label>}

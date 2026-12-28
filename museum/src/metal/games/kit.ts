@@ -39,7 +39,7 @@ export class Stage {
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas: c, antialias: false, powerPreference: 'high-performance' }))
     this.top = Math.min(devicePixelRatio || 1, this.low ? 1.25 : (o.dpr ?? 1.75)); r.setPixelRatio(this.top); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1
     if (o.shadows) { r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap }
-    c.addEventListener('webglcontextlost', this.gone); c.addEventListener('contextmenu', this.menu); document.addEventListener('visibilitychange', this.invalidate)
+    c.addEventListener('webglcontextlost', this.gone); c.addEventListener('contextmenu', this.menu); c.addEventListener('touchmove', this.menu, { passive: false }) /* a drag here is the game's alone: read as a flick, it makes the browser swallow the tap that follows at once */; document.addEventListener('visibilitychange', this.invalidate)
     this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(host); this.fit()
   }
   private gone = (e: Event) => { e.preventDefault(); if (!this.dead) this.lost() }
@@ -84,7 +84,7 @@ export class Stage {
   ndc(e: { clientX: number; clientY: number }) { const r = this.canvas.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2) }
   save(name: string): Promise<boolean> { this.paint(); return new Promise((ok) => this.canvas.toBlob((b) => { if (b) keepFile(b, `${SITE.fileStem}-${name}.jpg`); ok(!!b) }, 'image/jpeg', 0.94)) }
   dispose() {
-    if (this.dead) return; this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); document.removeEventListener('visibilitychange', this.invalidate); this.canvas.removeEventListener('webglcontextlost', this.gone); this.canvas.removeEventListener('contextmenu', this.menu)
+    if (this.dead) return; this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); document.removeEventListener('visibilitychange', this.invalidate); this.canvas.removeEventListener('webglcontextlost', this.gone); this.canvas.removeEventListener('contextmenu', this.menu); this.canvas.removeEventListener('touchmove', this.menu)
     drop(this.scene); this.scene.environment?.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss(); this.canvas.remove()
   }
 }

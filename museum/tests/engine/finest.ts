@@ -9,7 +9,7 @@ interface Inside { e: { camera: THREE.PerspectiveCamera }; placed: Map<string, W
 function row(tier: 'low' | 'medium' | 'high', at: number[], coarse: number[] = []) {
   const camera = new THREE.PerspectiveCamera(50, 1.6, 0.1, 100), asked: string[] = []; let freed = 0
   const w = Object.create(Works.prototype) as Inside
-  Object.assign(w, { e: { tier, held: null, camera, canvas: { height: 1600 } }, placed: new Map(), large: new Map(), busy: 0, dead: false })
+  Object.assign(w, { e: { tier, held: null, camera, canvas: { height: 1600 }, post: { scene: { height: 1600 } }, house: { full: false, need: { spare: 0, lead: 0 } } }, placed: new Map(), large: new Map(), busy: 0, dead: false, toFold: new Set() })
   at.forEach((x, i) => { const id = `w${i}`; w.placed.set(id, { piece: { id }, slot: { x, y: 0, z: 0, zone: 'z' }, root: { name: id }, far: {}, near: null, full: null, rest: null, state: 1, radius: 0, tall: 0, used: 0, lost: -1e9, fine: coarse.includes(i) ? [9, 1e-6, 1e-6] : [9, 5, 0.01] }) })
   w.free = () => { freed++ }; w.unrest = () => {}
   w.fetch = (q, l) => { asked.push(`${q.piece.id} ${l}`); q[l] = {}; q.used = performance.now(); q.state = 2 }
