@@ -5,9 +5,10 @@ import { useStone } from '../engine/state'
 import { useT, type Key } from '../i18n'
 import { added, ofHour, ofMoment, ofRoom, type Heard as What, type Line } from '../sound/captions'
 import { onStamp } from './passport'
+import { usePage } from './Hud'
 
 export function Heard() {
-  const [lines, setLines] = useState<Line[]>([]), { t } = useT(), zone = useStone((s) => s.zone), hour = useStone((s) => s.hour), walking = useStone((s) => s.phase === 'walk')
+  const [lines, setLines] = useState<Line[]>([]), { t } = useT(), { aloft } = usePage(), zone = useStone((s) => s.zone), hour = useStone((s) => s.hour), walking = useStone((s) => s.phase === 'walk') && !aloft
   useEffect(() => {
     const say = (w: What | null) => { if (w) setLines((l) => added(l, w, performance.now())) }, off = [onMoment((m) => say(ofMoment(m))), onStamp(() => say('find'))]
     return () => off.forEach((f) => f())

@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Engine } from '../engine/engine'
 import { get, set, subscribe, useStone, type Tier } from '../engine/state'
 import { bcp47, dirOf, dress, speakIn, langInLink, tr, useT } from '../i18n'
@@ -14,9 +14,11 @@ import { Closer } from '../closer/Closer'
 import { Film } from './Film'
 import { GuideCard } from '../tour/GuideCard'
 import { guiding, holdGuide, lastStop, nextStop, startGuide, stopGuide } from '../tour/guide'
-import { Hint, Hop, Hud, NewSeal, Prompt, RoomSeals, Stick, usePage } from './Hud'
+import { Hint, Hop, Hud, MarkFinds, NewSeal, Prompt, RoomSeals, Stick, usePage } from './Hud'
 import { Carillon } from './Carillon'
 import { VoiceCard } from './VoiceCard'
+import { Aloft } from '../aloft/Aloft'
+import { lift } from '../aloft/lift'
 import { GongCard } from './GongCard'
 import { Strike } from './Strike'
 import { Inspect, nextPiece } from './Inspect'
@@ -40,13 +42,16 @@ import { atWork } from './sound'
 import { capture, frame, framesHere, still } from './framed'
 import { Drawers, Modals } from './Sheets'
 import { HeadsetSection, useHeadset } from '../xr/Headset'
+import { TrailWatch } from '../trail/TrailSheet'
 import { StationPanel } from './StationPanel'
 import { openSound, type Sound } from './sound'
 import { Applying, Threshold, Trouble } from './Threshold'
 
+const onNet = (f: () => void) => { addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f) } }
 function Bringing() {
+  const net = useSyncExternalStore(onNet, () => navigator.onLine, () => true)
   const on = useStone((s) => s.bringing), share = useStone((s) => s.share), slow = useStone((s) => s.slow), at = useStone((s) => s.zone), { t, room, num } = useT(), k = (share ?? 0) / 100
-  return <div className="st-bringing">{on && <div className="st-coming ui-panel"><p role="status"><b>{room(at).name}</b><span>{slow ? t('room.share', { n: share ?? 0 }) : t('room.coming')}</span></p><span className="st-coming__k" aria-hidden="true">{num(share ?? 0)}%</span>{slow && <button type="button" className="ui-atmos__chip" onClick={() => { if (guiding()) stopGuide(); goBack() }}>{t(canGoBack() ? 'room.back' : 'room.entrance')}</button>}<i aria-hidden="true" style={{ transform: `scaleX(${k})` }} /></div>}</div>
+  return <div className="st-bringing">{on && <div className="st-coming ui-panel"><p role="status"><b>{room(at).name}</b><span>{!net ? t('live.lost') : slow ? t('room.share', { n: share ?? 0 }) : t('room.coming')}</span></p><span className="st-coming__k" aria-hidden="true">{num(share ?? 0)}%</span>{slow && <button type="button" className="ui-atmos__chip" onClick={() => { if (guiding()) stopGuide(); goBack() }}>{t(canGoBack() ? 'room.back' : 'room.entrance')}</button>}<i aria-hidden="true" style={{ transform: `scaleX(${k})` }} /></div>}</div>
 }
 type Handle = { gl?: unknown; store: { getState: () => Record<string, unknown>; setState: typeof set; subscribe: typeof subscribe }; teleport: (x: number, z: number, yaw?: number, pitch?: number, y?: number) => void; engine?: Engine; sky?: (el: number) => void }
 const handle = (e: Engine): Handle => ({
@@ -172,7 +177,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     else if (k === 'v') { if (!ev.repeat && matchMedia('(pointer: fine)').matches) e?.visitor.hold(!get().held) }
     else if (k === 'f') { if (HOURS_OPEN) set({ torch: !get().torch }) }
     else if (k === '1') setHour('day'); else if (k === '2') setHour('gold'); else if (k === '3') setHour('night')
-    else if (k === 'm') { if (ev.shiftKey) setPage({ sheet: 'map' }); else setPrefs({ plan: !planShown(getPrefs().plan) }) } else if (k === 'l') setPage({ sheet: 'works', kept: false }); else if (k === 's' && ev.shiftKey && isStaff(getDesk().user?.role)) setPage({ sheet: 'staff' }); else if (k === 't') setPage({ sheet: 'todo' }); else if (k === 'k') { if (offered('passport')) setPage({ sheet: 'passport' }) } else if (k === 'g') { if (getDesk().online && offered('book')) setPage({ sheet: 'book' }) } else if (k === 'p') { if (offered('photo')) setPage({ shoot: true }) } else if (k === '?' || k === 'h') setPage({ sheet: 'options' })
+    else if (k === 'm') { if (ev.shiftKey) setPage({ sheet: 'map' }); else setPrefs({ plan: !planShown(getPrefs().plan) }) } else if (k === 'l') setPage({ sheet: 'works', kept: false }); else if (k === 's' && ev.shiftKey && isStaff(getDesk().user?.role)) setPage({ sheet: 'staff' }); else if (k === 'u') lift(); else if (k === 't') setPage({ sheet: 'todo' }); else if (k === 'k') { if (offered('passport')) setPage({ sheet: 'passport' }) } else if (k === 'g') { if (getDesk().online && offered('book')) setPage({ sheet: 'book' }) } else if (k === 'p') { if (offered('photo')) setPage({ shoot: true }) } else if (k === '?' || k === 'h') setPage({ sheet: 'options' })
   }, [])
   useEffect(() => { document.addEventListener('keydown', keys); return () => document.removeEventListener('keydown', keys) }, [keys])
 
@@ -189,8 +194,9 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
         <div className={`ui-root${page.shoot ? ' is-photo' : page.closer ? ' is-closer' : ''}`} data-ui onClick={(e) => { if (e.detail && (e.target as Element).closest('.ui-hud__actions > .ui-icon-btn, .ui-hud__fold > .ui-icon-btn, .ui-map')) host.current?.querySelector('canvas')?.focus({ preventScroll: true }) }}>
           {(inside || (phase === 'film' && page.film === 'tour')) && <Hud hush={hush} company={company} />}
           {inside && <MapCard yields={phase === 'inspect' || !!page.station || !!page.sheet} />}
+          {phase === 'walk' && page.aloft && <Aloft />}
           {phase === 'walk' && !page.station && page.guide && <GuideCard />}
-          {phase === 'walk' && !page.station && <>{!page.guide && <Prompt />}{!page.guide && !page.shoot && <><GongCard /><Strike /><Carillon /><VoiceCard /></>}{!page.photo && !page.guide && <Hint />}{touch && <>{setting('walking', 'touch') && <Stick />}{setting('walking', 'jump') && <Hop />}</>}</>}
+          {phase === 'walk' && !page.station && !page.aloft && <>{!page.guide && <Prompt />}{!page.guide && !page.shoot && <><GongCard /><Strike /><Carillon /><VoiceCard /></>}{!page.photo && !page.guide && <Hint />}{touch && <>{setting('walking', 'touch') && <Stick />}{setting('walking', 'jump') && <Hop />}</>}</>}
           {phase === 'walk' && page.station && <StationPanel id={page.station} />}
           {phase === 'inspect' && <Inspect />}
           {phase === 'inspect' && page.closer && <Closer />}
@@ -200,7 +206,8 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
           {page.shoot && <PhotoMode />}
           {again ? <Applying lost={again === 'lost'} /> : (door || outside) && <Threshold leaving={!outside} />}
         </div>
-        {!hush && inside && offered('passport') && <RoomSeals />}
+        {!hush && inside && offered('passport') && <><RoomSeals />{!page.aloft && <MarkFinds />}</>}
+        {inside && !hush && offered('trail') && <TrailWatch />}
         {inside && !page.shoot && prefs.heard && <Heard />}
         <Modals sheet={page.sheet} live={<>{headset && <HeadsetSection />}{company && <LiveSection />}</>} />
         {company && inside && <LiveWatch />}

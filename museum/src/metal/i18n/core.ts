@@ -37,6 +37,8 @@ export const ENGLISH: Words & { rooms: Record<ZoneId, RoomWords> } = {
 }
 
 export type Vars = Record<string, string | number>
+/** The language and its figures, for dates and measures. */
+export const figured = (l: Lang) => `${bcp47(l)}-u-nu-${languageOf(l).digits}`
 /** A number in the figures the language is read in. They are asked for by name: browsers know the figures of every script, but not every language. */
 export const numberIn = (l: Lang, n: number, o?: Intl.NumberFormatOptions) => n.toLocaleString(`en-IN-u-nu-${languageOf(l).digits}`, o)
 const ZERO: Record<string, number> = { beng: 0x9e6, deva: 0x966, mtei: 0xabf0, olck: 0x1c50 }

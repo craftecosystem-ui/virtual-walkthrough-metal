@@ -30,5 +30,6 @@ export interface Proven { id: string; stand: string; from: string; zip: string; 
 export interface Later { from: string; zip: string; sha256: string; files: Record<string, string>; why: string }
 export function partsOf(proven: readonly Proven[]): Pick<Proven, 'id' | 'from' | 'zip' | 'sha256' | 'files'>[]
 export function provenList(): Proven[]
+export function things(): { id: string; slot: string; height: number; model: string }[]
 export function unproven(proven: readonly Proven[], pieces: readonly { id: string; slot: string }[], held?: readonly string[]): string[]
 export function drawn(p: Pick<Proven, 'zip' | 'files'>, there: Record<string, string>): [string, string][]

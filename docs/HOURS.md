@@ -1,6 +1,6 @@
 # The hours of the day
 
-Every visit begins in the evening. Day, night and rain are a choice in the settings, and each appears there only when it has been seen at every open place on Low, Medium and High (`OPEN` and `SKIES` in `museum/src/metal/sky/sun.ts`). A link that names an hour begins at that hour.
+Every visit begins in the evening. Day, evening and night, clear sky, rain and storm are a choice in the bar and in the settings; the keys 1, 2 and 3 choose the hour (beside the carillon they play its bells), and F takes up the lamp one carries. An hour or a weather appears there only when it has been seen at every open place on Low, Medium and High (`OPEN` and `SKIES` in `museum/src/metal/sky/sun.ts`). A link that names an hour begins at that hour. The film keeps the hour the visitor has.
 
 The evening is the hour every room was baked in. Another hour is made from it: the evening's own sky and sun are baked once more, alone, on the packed shapes, taken out of the stored light, and the light of the other hour is put in their place. What the lamps give stays. That is right only if the same bodies stand round the room, and the same sky over it, as when its light was baked. This table is the one place where they are written down.
 

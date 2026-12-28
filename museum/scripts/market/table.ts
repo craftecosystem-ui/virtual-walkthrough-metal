@@ -17,8 +17,10 @@ import { WARE_IDS, type Ware } from '../../src/metal/market/wares'
 /** RAYS=12 in the surroundings: a quick look at forms and places. */
 const RAYS = Number(process.env.RAYS ?? 120), HERE = import.meta.dirname, OUT = path.join(HERE, '../../src/metal/market/table.bin'), LAYER: Record<How | 'plain' | 'woven', number> = { beaten: 0, turned: 1, forged: 2, plain: 3, woven: 4 }
 /** Triangles for all wares and the cloth together, and by how much a normal between two kept lines may be off. */
-const NEAR = { most: 23000, bend: 0.42 }, FAR = { most: 1500, bend: 9 }
-interface Part { at: number[]; n: number[]; uv: number[]; ix: number[]; tone: number[]; make: [rough: number, metal: number, layer: number, deep: number]; grids?: Grid[]; mid?: number[]; wire?: boolean; thin?: boolean; hung?: boolean }
+const BENT = 0.0011, NEAR = { most: 28240, bend: 0.42 }, FAR = { most: 1500, bend: 9 }
+/** The panel lights its pictures as a studio does. Under the canopy the metals have the colours they mirror with, so that copper, brass and bell metal are told apart; iron is rubbed bright by hands. */
+const BRIGHT: Record<string, number[]> = { d8a94c: [0.86, 0.66, 0.29], c9774f: [0.88, 0.45, 0.29], c29a5e: [0.72, 0.58, 0.4], c9c7c0: [0.74, 0.73, 0.7], '4b4a4b': [0.17, 0.16, 0.15] }
+interface Part { at: number[]; n: number[]; uv: number[]; ix: number[]; tone: number[]; make: [rough: number, metal: number, layer: number, deep: number]; grids?: Grid[]; mid?: number[]; wire?: boolean; thin?: boolean; hung?: boolean; bent?: boolean }
 /** Every turned, bent or round shape is a net of lines: point (a, b) is `from + a * step + b`. `kin`: nets that were turned together and must keep the same lines round. */
 interface Grid { from: number; as: number; step: number; kin: string }
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
@@ -38,10 +40,10 @@ function parts(w: Ware): Part[] {
   g.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return; const old = m.geometry, G = old as THREE.BufferGeometry & { parameters?: Record<string, number> }, kind = old.type, own = kind === 'SphereGeometry' || kind === 'TorusGeometry' || kind === 'TubeGeometry' || kind === 'BufferGeometry'
     if (!old.index) m.geometry = toCreasedNormals(old, 0.6); const { position: p, normal: n, uv } = m.geometry.attributes, k = new THREE.Matrix3().getNormalMatrix(m.matrixWorld), s = m.material as THREE.MeshStandardMaterial, told = s.userData as { how?: How; deep?: number }
-    const q: Part = { at: [], n: [], uv: [], ix: m.geometry.index ? [...m.geometry.index.array] : [...Array(p.count).keys()], tone: told.how === 'forged' && s.color.r < 0.2 ? [0.17, 0.16, 0.15] : s.color.toArray(), /* iron rubbed bright by hands: under the canopy the dark one of the panel is only an outline */ make: [s.roughness, s.metalness, LAYER[told.how ?? 'plain'], told.deep ?? 0] }
+    const q: Part = { at: [], n: [], uv: [], ix: m.geometry.index ? [...m.geometry.index.array] : [...Array(p.count).keys()], tone: BRIGHT[s.color.getHexString()] ?? s.color.toArray(), make: [s.roughness, s.metalness, LAYER[told.how ?? 'plain'], told.deep ?? 0] }
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); q.at.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(k).normalize(); q.n.push(v.x, v.y, v.z); q.uv.push(uv.getX(i), uv.getY(i)) }
     if (own) {
-      q.thin = w !== 'plate' || o.parent!.children.length < 4; q.hung = w === 'bell'; q.mid = V().setFromMatrixPosition(m.matrixWorld).toArray()
+      q.thin = w !== 'plate' || o.parent!.children.length < 4; q.hung = w === 'bell'; q.bent = kind === 'TubeGeometry'; q.mid = V().setFromMatrixPosition(m.matrixWorld).toArray()
       const c = G.parameters, kin = `${w} ${o.parent!.uuid}`
       if (kind === 'SphereGeometry') q.grids = [{ from: 0, as: c!.heightSegments + 1, step: c!.widthSegments + 1, kin: '' }]
       else if (kind === 'TorusGeometry') { q.grids = [{ from: 0, as: c!.radialSegments + 1, step: c!.tubularSegments + 1, kin }]; q.wire = c!.tube < 0.0025; if (c!.tube < 0.0007) return } // a scratched line thinner than a point of the screen
@@ -83,8 +85,9 @@ function lighter(l: Part[], k: { off: number; bend: number }): Part[] {
     const ix: number[] = []; for (const { g, s } of all.filter((q) => q.p === p)) {
       const thin = Math.min(s.ra, s.rb); if (far && thin < k.off * 0.6) continue
       // the inner side of a vessel's wall is seen through its mouth alone
-      const inside = g.kin ? (i: number) => { const c = P(p, i).sub(V().fromArray(p.mid!)); c.y = 0; return c.dot(N(p, i)) < -0.3 * c.length() } : undefined, at = (a: number, b: number) => g.from + a * g.step + b, both = girth.get(`${g.kin} ${g.step}`), those = girth.get(`${g.kin} ${g.as}`), ring = (r: number, kin: number | undefined, n: number) => { const c = roundOf(kin ?? r, k.off * (far ? 1 : 0.34), kin === undefined ? (far ? 3 : r < 0.002 ? 3 : r < 0.004 ? 5 : r < 0.008 ? 6 : 8) : far ? 5 : r < 0.012 ? 8 : 12); return Math.min(n - 1, kin === undefined || far ? c : quarters(c)) }
-      const A = kept(g.as, g.step, (i, o) => P(p, at(i, o)), (i, o) => N(p, at(i, o)), far ? k.off : Math.min(k.off, 0.0031), k.bend, s.shutA ? ring(s.ra, g.kin && g.as > 48 ? those : undefined, g.as) : null, inside && ((i, o) => inside(at(i, o)))), B = kept(g.step, g.as, (i, o) => P(p, at(o, i)), (i, o) => N(p, at(o, i)), far ? k.off : Math.min(k.off, 0.0031), k.bend, s.shutB ? ring(s.rb, g.kin && g.step > 48 ? both : undefined, g.step) : null, inside && ((i, o) => inside(at(o, i))))
+      const inside = g.kin ? (i: number) => { const c = P(p, i).sub(V().fromArray(p.mid!)); c.y = 0; return c.dot(N(p, i)) < -0.3 * c.length() } : undefined, at = (a: number, b: number) => g.from + a * g.step + b, both = girth.get(`${g.kin} ${g.step}`), those = girth.get(`${g.kin} ${g.as}`), ring = (r: number, kin: number | undefined, n: number) => { const c = roundOf(kin ?? r, k.off * (far ? 1 : 0.34), kin === undefined ? (far ? 3 : r < 0.002 ? 3 : r < 0.004 ? 7 : r < 0.008 ? 10 : 12) : far ? 5 : r < 0.012 ? 8 : 12); return Math.min(n - 1, kin === undefined || far ? c : quarters(c)) }
+      // a bent rod shows its corners before anything else does
+      const A = kept(g.as, g.step, (i, o) => P(p, at(i, o)), (i, o) => N(p, at(i, o)), far ? k.off : p.bent ? BENT : Math.min(k.off, 0.0031), k.bend, s.shutA ? ring(s.ra, g.kin && g.as > 48 ? those : undefined, g.as) : null, inside && ((i, o) => inside(at(i, o)))), B = kept(g.step, g.as, (i, o) => P(p, at(o, i)), (i, o) => N(p, at(o, i)), far ? k.off : Math.min(k.off, 0.0031), k.bend, s.shutB ? ring(s.rb, g.kin && g.step > 48 ? both : undefined, g.step) : null, inside && ((i, o) => inside(at(o, i))))
       for (let i = 0; i + 1 < A.length; i++) for (let j = 0; j + 1 < B.length; j++) { const a = at(A[i], B[j]), b = at(A[i + 1], B[j]), c = at(A[i + 1], B[j + 1]), d = at(A[i], B[j + 1]); ix.push(a, b, d, c, d, b) }
       if (!far && inside && p.thin) for (const i of A) for (const j of B) { const e = at(i, j); if (inside(e) && !seen.has(e)) { seen.add(e); into(e) } }
     }
@@ -119,7 +122,7 @@ function cloth(far = false): Part[] {
     return V(BOARD.x - R + (R + thick) * Math.sin(q) + Math.max(-0.001, fold), BOARD.y - R + (R + thick) * Math.cos(q) - fall, BOARD.z - a)
   }
   for (let i = 0; i + 1 < along.length; i++) for (let j = 0; j + 1 < over.length; j++) {
-    const wide = along[i + 1] - along[i], long = over[j + 1] - over[j], top = j === 0, n = far ? (wide > 1 ? 12 : 1) : wide > 1 ? 44 : 1, m = far ? 1 : top ? 1 : long > 0.05 ? 5 : long > 0.015 ? 2 : 1, band = light(i, along, [1, 3, 5, 7]) || light(j, over, [2, 4]), p: Part = { at: [], n: [], uv: [], ix: [], tone: band ? blue : undyed, make: [0.94, 0, LAYER.woven, 0.8] }
+    const wide = along[i + 1] - along[i], long = over[j + 1] - over[j], top = j === 0, n = far ? (wide > 1 ? 12 : 1) : wide > 1 ? 36 : 1, m = far ? 1 : top ? 1 : long > 0.05 ? 5 : long > 0.015 ? 2 : 1, band = light(i, along, [1, 3, 5, 7]) || light(j, over, [2, 4]), p: Part = { at: [], n: [], uv: [], ix: [], tone: band ? blue : undyed, make: [0.94, 0, LAYER.woven, 0.8] }
     for (let y = 0; y <= m; y++) for (let x = 0; x <= n; x++) {
       const a = along[i] + (wide * x) / n, s = over[j] + (long * y) / m, e = 0.0008, c = point(a, s), da = point(a + e, s).sub(point(a - e, s)), ds = point(a, s + e).sub(point(a, s - e)); p.at.push(...c.toArray()); p.n.push(...da.cross(ds).normalize().multiplyScalar(-1).toArray()); p.uv.push(a / 0.12, s / 0.12)
     }
@@ -141,6 +144,9 @@ function open(bvh: MeshBVH, p: THREE.Vector3, n: THREE.Vector3, rays: number, of
 }
 const half = (v: number) => THREE.DataUtils.toHalfFloat(v)
 /** All parts as one drawing, with what each point is made of. */
+/** What no visitor sees from before the table, near or from the ways above, is not drawn: the back and the foot of every ware. */
+const EYES = [-62.1, -61.2, -59.5, -55].flatMap((x) => [16.6, 17.2, 20.5].flatMap((y) => [-6, -2.6, -1, 0, 1, 2.6, 6].map((z) => V(x, y, z))))
+function shown(p: Part): Part { const a = V(), b = V(), c = V(), ix: number[] = []; for (let i = 0; i < p.ix.length; i += 3) { a.fromArray(p.at, p.ix[i] * 3); b.fromArray(p.at, p.ix[i + 1] * 3).sub(a); c.fromArray(p.at, p.ix[i + 2] * 3).sub(a); b.cross(c); if (EYES.some((e) => c.copy(e).sub(a).dot(b) > 0)) ix.push(p.ix[i], p.ix[i + 1], p.ix[i + 2]) } return faced({ ...p, ix }) }
 function joined(l: Part[], bvh: MeshBVH, rays: number) {
   const n = l.reduce((s, p) => s + p.at.length / 3, 0), at = new Float32Array(n * 3), nor = new Int8Array(n * 4), uv = new Uint16Array(n * 2), tone = new Uint8Array(n * 4), make = new Uint8Array(n * 4), ix: number[] = []; let k = 0; const p3 = V(), n3 = V()
   for (const p of l) {
@@ -164,11 +170,11 @@ const spots = LAID.map((l) => placed(l, whole.get(l.ware)!)), tint = LAID.map((_
 const goods = all(near), afar = all(far), board = new THREE.BoxGeometry(BOARD.deep, 0.11, BOARD.half * 2); board.translate(BOARD.x - BOARD.deep / 2, BOARD.y - 0.055, BOARD.z)
 const solid = geometry([...goods, ...cloth(), { at: [...board.attributes.position.array], n: [], uv: [], ix: [...board.index!.array], tone: [], make: [0, 0, 0, 0] }]), bvh = new MeshBVH(solid)
 const boxes = LAID.map((l, i) => { const b = new THREE.Box3(), v = V(); for (const p of near.get(l.ware)!) for (let k = 0; k < p.at.length; k += 3) b.expandByPoint(v.fromArray(p.at, k).applyMatrix4(spots[i])); return { ware: l.ware, min: b.min.toArray().map((v) => +v.toFixed(4)), max: b.max.toArray().map((v) => +v.toFixed(4)) } })
-const drawings = { near: joined([...goods, ...cloth()], bvh, RAYS), far: joined([...afar, ...cloth(true)], bvh, Math.min(96, RAYS)) }
+const drawings = { near: joined([...goods.map(shown).filter((p) => p.ix.length), ...cloth()], bvh, RAYS), far: joined([...afar.map(shown).filter((p) => p.ix.length), ...cloth(true)], bvh, Math.min(96, RAYS)) }
 // what the wares take from the cloth and the cloth from itself: a picture that lies over the board
 const cell = 0.0075, w = Math.round((2 * CLOTH.half) / cell), h = Math.round((CLOTH.to - 0.012) / cell), shade = new Uint8Array(w * h), up = V(0, 1, 0), over = new MeshBVH(geometry(goods)); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) shade[y * w + x] = Math.round(255 * Math.min(0.9, 1 - open(over, V(BOARD.x - 0.012 - (y + 0.5) * cell, BOARD.y + CLOTH.thick, BOARD.z + CLOTH.half - (x + 0.5) * cell), up, Math.min(100, RAYS), 0.0006)))
 const blocks: ArrayBufferView[] = [], head = { boxes, shade: { w, h, cell }, near: { points: drawings.near.points, triangles: drawings.near.triangles }, far: { points: drawings.far.points, triangles: drawings.far.triangles } }; for (const k of ['near', 'far'] as const) blocks.push(...drawings[k].blocks); blocks.push(shade)
 const pad = (b: Buffer, by = 0) => Buffer.concat([b, Buffer.alloc((4 - (b.length % 4)) % 4, by)]), said = pad(Buffer.from(JSON.stringify(head)), 32), size = Buffer.alloc(4); size.writeUInt32LE(said.length); const file = Buffer.concat([size, said, ...blocks.map((b) => pad(Buffer.from(b.buffer, b.byteOffset, b.byteLength)))]); fs.writeFileSync(OUT, file)
-console.log(`${LAID.length} pieces; wares near ${count(goods)}, far ${count(afar)}; with the cloth ${drawings.near.triangles} and ${drawings.far.triangles}; ${(file.length / 1000).toFixed(0)} kB`)
+console.log(`${count(goods) + count(cloth()) - drawings.near.triangles} triangles left out that nobody sees`); console.log(`${LAID.length} pieces; wares near ${count(goods)}, far ${count(afar)}; with the cloth ${drawings.near.triangles} and ${drawings.far.triangles}; ${(file.length / 1000).toFixed(0)} kB`)
 // two pieces that stand in one another
 for (let i = 0; i < boxes.length; i++) for (let j = 0; j < i; j++) { const a = boxes[i], b = boxes[j], cut = [0, 1, 2].map((k) => Math.min(a.max[k], b.max[k]) - Math.max(a.min[k], b.min[k])); if (cut.every((c) => c > 0.004)) console.log(`near one another: ${j} ${b.ware} and ${i} ${a.ware}, ${cut.map((c) => (c * 1000).toFixed(0))} mm`) }
