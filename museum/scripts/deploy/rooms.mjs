@@ -144,7 +144,8 @@ function report(parts, folder) {
 }
 
 function join(from) {
-  const parts = fs.readdirSync(from).sort().filter((d) => fs.existsSync(path.join(from, d, 'part.json'))).map((d) => ({ ...read(path.join(from, d, 'part.json')), dir: path.join(from, d) })), entered = list().rooms; if (!parts.length) throw new Error(`no room in ${from}`)
+  const alone = fs.existsSync(path.join(from, 'part.json')) // GitHub puts a single room into the folder itself, several into one each
+  const parts = (alone ? ['.'] : fs.readdirSync(from).sort()).filter((d) => fs.existsSync(path.join(from, d, 'part.json'))).map((d) => ({ ...read(path.join(from, d, 'part.json')), dir: path.join(from, d) })), entered = list().rooms; if (!parts.length) throw new Error(`no room in ${from}`)
   const { index, wrong } = joined(parts); for (const p of parts) { if (entered[p.id]?.bake !== p.bake) wrong.push(`${p.id} was packed from the bake ${p.bake}, entered is ${entered[p.id]?.bake}`); wrong.push(...broken([...files(p.room), ...files(p.skins)], p.dir)) } if (wrong.length) throw new Error(wrong.join('\n'))
   const was = read(INDEX), cases = Object.fromEntries(Object.entries({ ...read(CASES), ...Object.fromEntries(parts.map((p) => [p.id, p.cases])) }).filter(([, v]) => Object.keys(v).length).sort(([a], [b]) => (a < b ? -1 : 1))), said = `${JSON.stringify(cases, null, 1)}\n`
   const where = new Map(parts.flatMap((p) => [...files(p.skins)].map((u) => [u, path.join(p.dir, u)]))), one = shared(index.skins, (a, b) => fs.readFileSync(where.get(a)).equals(fs.readFileSync(where.get(b)))); index.skins = one.skins
