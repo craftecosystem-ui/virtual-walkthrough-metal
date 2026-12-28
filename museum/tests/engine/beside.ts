@@ -28,6 +28,10 @@ test('under the cover on the gong what is close by comes whole before the next r
   const near = Object.assign(wall(), { top: 1, plain: 1, near: 4, close: true }), far = picture('far', { top: 1, plain: 1, want: 0, gate: 2, near: 25, brief: true }), { q, asked } = queue(true, [...coming(3), far, near])
   q.stream(6); assert.equal(asked[0], near.url); assert.ok(!asked.includes(far.url)); assert.equal(asked.length, 4)
 })
+test('at the start on the gong a picture comes in one step, and one size smaller out of the first look', () => {
+  const ahead = picture('ahead', { brief: true, plain: 1, want: 0 }), up = picture('up', { brief: true, aside: true, plain: 1, want: 0 }); assert.equal(ahead.now, 1); assert.equal(up.now, 2)
+  const { q, asked } = queue(true, [Object.assign(ahead, { top: 1 }), Object.assign(up, { top: 2 })]); q.stream(6); assert.deepEqual(asked, [], 'and no more of it under the cover'); up.aside = false; q.stream(6); assert.deepEqual(asked, [up.url], 'unless one turns to it')
+})
 test('under the cover a room that others stand in for does not wait until no other room comes', async () => {
   const h = Object.create(House.prototype) as { whole(s: object): Promise<void>; count: number }, p = Object.assign(new Picture(files('fire'), 'skin', new THREE.Texture()), { want: 2 })
   Object.assign(h, { dead: false, count: 2, awaited: new Map([['fire', new Set(['gong'])]]), e: { hidden: true, camera: new THREE.PerspectiveCamera() } })

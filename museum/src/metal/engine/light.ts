@@ -95,7 +95,9 @@ export class Picture {
   /** The size to ask for instead of `k`: of the files the next finer one, and beyond the smallest file any smaller size made from it, down to 64 points. */
   aim(k: number) { if (this.files) { const last = Math.max(...this.steps); if (k <= last) return this.steps.find((s) => s <= k) ?? 0; let l = Math.min(k, Math.floor(Math.log2(Math.min(this.w, this.h) / 64))); while (l > last && !this.fits(l)) l--; return Math.max(last, l) } let l = Math.max(0, Math.min(k, this.levels.length - 1)); while (l > 0 && !this.fits(l)) l--; return l }
   /** What it waits for under the cover on the gong. */
-  get first() { return this.aim(Math.max(this.want, this.plain)) }
+  get first() { return this.aim(Math.max(this.want, this.plain) + (this.aside ? 1 : 0)) }
+  /** Out of the first look: it begins one size smaller, and the rest follows as soon as the cover has lifted. */
+  aside = false
   get short() { return this.top > 90 || this.top > this.aim(this.gate) }
   /** The museum is seen just now, and not hidden by the dark or the cover. */
   shown = false
@@ -110,7 +112,7 @@ export class Picture {
   get nearly() { return this.aim(Math.max(this.want, this.soon)) < this.top }
   get behind() { return !this.known || this.aim(Math.max(this.want, this.plain)) < this.top }
   /** The size to fetch now. The first is the smallest file at least, for a smaller one would only have to be fetched again. */
-  get now() { if (this.top > 90) return Math.min(this.aim(this.gate), Math.max(this.files ? Math.max(...this.steps) : 0, this.brief ? this.first : this.aim(this.want))); return this.aim(this.behind ? Math.max(this.want, this.plain) : this.nearly ? Math.max(this.want, this.soon) : this.want) }
+  get now() { if (this.brief && this.known) return this.first; if (this.top > 90) return this.close ? this.aim(this.want) : Math.min(this.aim(this.gate), Math.max(this.files ? Math.max(...this.steps) : 0, this.brief ? this.first : this.aim(this.want))); return this.aim(this.behind ? Math.max(this.want, this.plain) : this.nearly ? Math.max(this.want, this.soon) : this.want) }
   get lacks() { return !this.known || this.aim(this.want) < this.top }
   get cut() { return this.mask.value !== WHOLE }
   get bytes() { const top = this.cut ? 0 : this.top; return top > 90 ? 0 : (4 / 3) * (this.w >> top) * (this.h >> top) * (this.kind === 'cap' ? 6 : 1) }
@@ -203,7 +205,7 @@ export class Pictures {
     // what is too coarse beside the visitor does not wait until the pictures of another room have left a place free
     const most_ = most + MORE; if (this.busy >= most_) return
     const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.beside || b.finishing) - Number(a.beside || a.finishing) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
-    for (const p of list) { if (p.brief && !p.short && !p.behind) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.beside ? most_ : p.behind || p.finishing ? most : most / 2)) return; void this.bring(p) }
+    for (const p of list) { if (p.brief && !p.short && p.top <= p.first) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.beside ? most_ : p.behind || p.finishing ? most : most / 2)) return; void this.bring(p) }
   }
   trim(most: number) {
     if (this.less > 1 || this.weight <= most) return; const now = performance.now(); let best: Picture | null = null, to = 0, gain = 0
