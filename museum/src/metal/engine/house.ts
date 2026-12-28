@@ -32,7 +32,7 @@ import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
 import { BEHIND, bronze, doorOf, face, banded, faced } from './door'
 import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt, type End } from './shut'
 import { levelAt } from './foot'
-import { doorway, dusk, duskOf, dusky, GAP, GOLD, underRim } from './dusk'
+import { doorway, dusk, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
 import { skirt } from './skirt'
 import { Held } from './held'
 import { OPEN_AIR } from './plain'
@@ -209,6 +209,8 @@ export class House {
   /** The closed doors before the bells that are still on their way. */
   readonly doors = new Held()
   /** Whether the closed door in a doorway goes: the room behind it is here, or it will not come and its far form stands there. */
+  /** Whether the open air is here, or belongs to no room of this museum. */
+  private get airHere() { return !this.suites.some((s) => s.id === 'outside' && s.state !== 'here') }
   private opens(id: string) { if (this.doors.shut(id) && !this.doors.waited(id)) return false; const of = this.suites.filter((s) => (s.far ?? s).places.some((p) => p.covers.includes(id))); return of.some((s) => s.state === 'here' && (!s.far || (this.farBell(s) && (this.doors.waited(id) || !!s.far.gave)))) }
   /** Told before the feet move. `lacks`: whether a work of a bell that can be seen from here is missing. A bell that will not come stops nobody. */
   holdDoors(now: number, lacks: (id: string) => boolean) { const of = (id: string) => this.suites.filter((s) => !s.far && !s.of && s.places.some((p) => p.covers.includes(id))); this.doors.step(now, (id) => of(id).some((s) => s.state !== 'here' && !s.gave), lacks, (id) => Math.min(1, ...of(id).map((s) => this.partHere(s))), lastByte(), get().still) }
@@ -356,7 +358,7 @@ export class House {
     const own = new Set(p.covers); const holds = (id: string, x: number, z: number) => !!ROOM.get(id)?.holds(x, z); for (const end of ends(P.LAYOUT.doors, own, (id) => own.has(id) || !this.built(id) || s.places.some((r) => r.covers.includes(id)), holds)) { const way = atBell(end, holds)
       if (!dusky(way.from, way.to, (id) => OPEN_AIR.includes(ROOM.get(id)?.zone ?? 'link') || id.startsWith('cross-'))) continue; const level = ROOM.get(end.from)?.floor(...end.at) ?? 0, round_ = BELLS.includes(way.to) ? this.closedRound(way, level) : null, c = round_ ? underRim(way, level, round_.depth) : doorway(way, level, each); if (!c) continue
       const back = p.turn.clone().invert(), tell = [p.turn, this.given(p).uExpo as { value: number }, s.info.expose ?? 0.5] as const; if (round_) { const { band } = round_, b = banded(duskOf(band.position, way.to, back, s.info.dusk, band.index), band, way, level, tell[0], way.to === 'gold' ? GOLD : GAP, tell[1], tell[2]); b.name = `closed mouth of ${way.to}`; p.steps.push(b); p.root.add(b); b.updateMatrixWorld(true) }
-      const m = faced(duskOf(c, way.to, back, s.info.dusk), way, level, ...tell); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
+      const m = faced(duskOf(c, way.to, back, s.info.dusk), way, level, ...tell); m.userData.air = toTheAir(way.from, way.to); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
     }
     const { pit, sees } = s.info; if (pit !== undefined && sees?.length && !sees.some((id) => this.built(id))) { const r = P.SHAFT.r + P.SHAFT.wall; put(lid(r, pit), faceNear(walls, [r + 1, pit, 0], [0, -1, 0]), 'closed opening above', LID) }
   }
@@ -785,7 +787,7 @@ export class House {
     for (const s of this.suites) for (const p of s.places) {
       const on = s.state === 'here' && this.seen(s, p, sees, sight); const was = p.hid; p.hid = on && this.behind(s, eye); p.root.visible = on && !p.hid; if (on) s.seen = now; if (!on) { p.air.rest(); continue } if (p.root.visible && p.deep && this.turnWord % 10 === 0) sparing(p.deep, eye)
       this.swing(p, dt); this.pick(s, p, was && !p.hid); if (p.outer.length && s.info.hull) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); const n = beneath(s.info.hull, local.x, local.y, local.z) ? 0 : Infinity; for (const m of p.outer) m.geometry.setDrawRange(0, n) } if (p.through) { const out = !p.covers.includes(this.home) && outOfDrum(eye.x, eye.y, eye.z); for (const t of p.through) t.g.setDrawRange(0, out ? t.within : Infinity); if (p.lampsIn && p.flames) (p.flames.geometry as THREE.InstancedBufferGeometry).instanceCount = p.lampsIn[out ? 0 : 1] } if (p.blades) { const among = amongPetals(eye.x, eye.y, eye.z); for (const t of p.blades) t.g.setDrawRange(0, among ? t.within : Infinity) } if (p.folk) { const c = this.e.camera; this.view.setFromProjectionMatrix(this.seenBy.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); p.folk.step(local.copy(eye), reach(this.e.post.scene.height || 720, c.fov), this.view) } if (!calm) for (const m of p.motion) m.tick(this.e.u.uTime.value as number); for (const c of p.coals) c.glow.copy(c.own).multiplyScalar(calm ? 1 : glowOf(c.by, this.e.u.uTime.value as number)); if (p.shake) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); if (calm) p.air.rest(); else { p.air.step(local.x, local.y, local.z, dt); p.shake.uTime.value += dt } p.air.write(p.shake.uVisitor.value, local.x, local.y, local.z) } if (p.sparks) p.sparks.visible = !calm; if (p.flames) { p.flames.visible = true; if (s.id === 'outside') for (const f of p.flames.children) f.visible = !this.inside } p.glass?.step(this.e.held?.slot.id ?? null, dt); for (const t of p.tray) t.visible = docked && !own
-      for (const m of p.steps) if (m.userData.beyond) m.visible = this.halls; else if (m.userData.dusk) { const k = (m.material as THREE.RawShaderMaterial).uniforms.uDusk; k.value = dusk(k.value as number, this.opens(m.userData.dusk as string), dt, calm); m.visible = k.value > 0; const f = (m.material as THREE.RawShaderMaterial).uniforms.uFace; f.value = face(f.value as number, gong.state === 'moving', dt, calm) }
+      for (const m of p.steps) if (m.userData.beyond) m.visible = this.halls; else if (m.userData.dusk) { const k = (m.material as THREE.RawShaderMaterial).uniforms.uDusk; k.value = dusk(k.value as number, this.opens(m.userData.dusk as string) && (!m.userData.air || this.airHere), dt, calm); m.visible = k.value > 0; const f = (m.material as THREE.RawShaderMaterial).uniforms.uFace; f.value = face(f.value as number, gong.state === 'moving', dt, calm) }
       p.waves?.step(); if (p.wake) this.awake(s, p, local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4), p.zones.has(get().zone), dt, calm)
       for (const g of p.gates) { const k = g.id ? gong.gateAt(g.id) : gong.leaf; if (k === g.sunk) continue; g.sunk = k; g.node.visible = k < 0.985; g.node.matrix.copy(g.base).premultiply(new THREE.Matrix4().makeTranslation(0, -SUNK * k, 0)); g.node.updateMatrixWorld(true) }
       if (p.hinges.some((h) => !h.door)) { p.called = docked && hall ? p.called + dt : 0; const open = p.called > LEAVES_WAIT; if (open !== p.open) { p.open = open; tell({ k: 'leaves', open }) } }

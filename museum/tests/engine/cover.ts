@@ -61,3 +61,7 @@ test('while the hall is lacking no finer picture goes before a first one, not ev
   p.only = null; for (const q of [first, other, fine, feet]) assert.ok(p.may(q, true)); p.only = 'ahead'; assert.deepEqual([first, other, fine, feet].map((q) => !!p.may(q, true)), [true, true, false, false]); assert.deepEqual([fine, feet].map((q) => !!p.may(q, false)), [false, true])
   p.only = 'dark'; assert.deepEqual([first, other, fine, feet].map((q) => !!p.may(q, true)), [true, false, false, false]); assert.ok(p.may(other, false))
 })
+test('the doorways of the hall below open only when the open air itself is here, not with the bridges or its far rings', async () => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { House } = await import('../../src/metal/engine/house'), h = Object.create(House.prototype) as { suites: object[]; readonly airHere: boolean }
+  for (const [state, here] of [['away', false], ['coming', false], ['here', true]] as const) { h.suites = [{ id: 'crossings', state: 'here' }, { id: 'outside-rings', state: 'here' }, { id: 'outside', state }]; assert.equal(h.airHere, here, state) } h.suites = [{ id: 'round', state: 'here' }]; assert.equal(h.airHere, true, 'a museum without open air has open doorways')
+})

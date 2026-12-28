@@ -8,6 +8,8 @@ const HIGH = 2.6, BACK = 0.12, MORE = 0.8, UNDER = 0.3, PORCH = [1.5, 4.3]
 export const LONG = 0.7
 /** Ways into the open air stay open, for the sky and the valley are what one sees there. A bell is no open air: its doorway is dark. And from the landing under the great bell the way out is dark until the crossing is there: without its floor one looked past the porch into the air. */
 export const dusky = (from: string, to: string, open: (id: string) => boolean) => to !== 'gong' && from !== 'gong' && (inAir(to) || from.startsWith('mouth-') || !open(to))
+/** The two doorways of the hall below. Through the bridge behind them one sees the Chain, the shore and the bells: with the bridge alone one looked past its end into the bare sky. So they stay closed until the open air is here too. */
+export const toTheAir = (from: string, to: string) => /^mouth-(north|south)$/.test(from) && to.startsWith('cross-')
 /** How dark a doorway is after `dt` seconds more: at once while its room is missing, and softly gone when it has come. */
 export const dusk = (now: number, here: boolean, dt: number, still = false) => (here ? (still ? 0 : Math.max(0, now - dt / LONG)) : 1)
 /** The doorway as the room's own shapes leave it free; null where a wall stands there. Where no frame closes it at the end of the way, the plate is larger than the plan's door on every side: the frame before it, the walls and the floor cover what is too much, and nothing is seen past its edge. */
