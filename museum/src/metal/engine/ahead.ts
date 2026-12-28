@@ -34,6 +34,7 @@ export class Ahead {
     const on = this.going.get(u); if (on) { this.going.delete(u); try { return await on } catch { /* it is asked for once more, now for itself */ } }
     return this.now(u)
   }
+  get weight() { return this.held }
   stop() { this.list = []; this.kept.clear(); this.held = 0 }
 }
 /** Somebody who saves data is not sent what may never be looked at. */

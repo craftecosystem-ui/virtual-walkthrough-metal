@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { beforeEach, test } from 'node:test'
 import { Lost } from '../../src/metal/engine/again'
-import { Helpers } from '../../src/metal/engine/helpers'
+import { crewOf, Helpers } from '../../src/metal/engine/helpers'
 import { came, fell, goOn, Patience, TIMES, without } from '../../src/metal/engine/without'
 
 const said: string[] = []
@@ -30,7 +30,22 @@ test('when every helper breaks, no picture waits in the line for ever', async ()
   let made = 0; const was = globalThis.Worker
   class Broken { onmessage: unknown; onerror: ((e: { message: string }) => void) | null = null; constructor() { made++ } postMessage(m: { ask?: boolean }) { if (m.ask) setTimeout(() => this.onerror?.({ message: 'broken' }), 1) } terminate() {} }
   globalThis.Worker = Broken as unknown as typeof Worker
-  try { const h = new Helpers(2); await assert.rejects(h.make(['/a']), /broken/); await assert.rejects(h.make(['/b']), /no helper is left/); assert.equal(made, 6, 'four were begun anew'); h.stop() } finally { globalThis.Worker = was }
+  try { const h = new Helpers({ calm: 2, all: 2 }); await assert.rejects(h.make(['/a']), /broken/); await assert.rejects(h.make(['/b']), /no helper is left/); assert.equal(made, 6, 'four were begun anew'); h.stop() } finally { globalThis.Worker = was }
+})
+
+test('while nothing is seen more helpers work, and each fetches the next picture meanwhile', async () => {
+  assert.deepEqual(crewOf(3, false), { calm: 1, all: 2 }); assert.deepEqual(crewOf(8, false), { calm: 3, all: 6 }); assert.deepEqual(crewOf(8, true), { calm: 3, all: 3 }); assert.deepEqual(crewOf(2, false), { calm: 1, all: 1 }); assert.deepEqual(crewOf(1, false), { calm: 1, all: 1 })
+  const was = globalThis.Worker, place = (globalThis as { location?: unknown }).location, all: Quiet[] = []
+  class Quiet { onmessage: ((e: { data: unknown }) => void) | null = null; onerror: unknown; got: number[] = []; constructor() { all.push(this) } postMessage(m: { ask?: boolean; n?: number }) { if (m.ask) queueMicrotask(() => this.onmessage?.({ data: { up: true, can: true } })); else this.got.push(m.n!) } terminate() {} end() { this.onmessage!({ data: { n: this.got.shift(), kind: 'colour', levels: [], took: [1, 1] } }) } }
+  globalThis.Worker = Quiet as unknown as typeof Worker; Object.assign(globalThis, { location: { href: 'http://x/' } })
+  let h: Helpers | null = null; try {
+    h = new Helpers({ calm: 1, all: 3 }); assert.ok(await h.up); const made = Array.from({ length: 12 }, (_, i) => h!.make([`/${i}`])); made.forEach((p) => p.catch(() => {}))
+    assert.deepEqual(all.map((w) => w.got), [[0, 3], [1, 4], [2, 5]], 'all three work, and each has one more'); h.hurry = false; for (const w of all) { w.end(); w.end() }
+    assert.deepEqual(all.map((w) => w.got.length).sort(), [0, 0, 2], 'only one goes on beside the picture'); h.hurry = true; assert.deepEqual(all.map((w) => w.got.length).sort(), [2, 2, 2], 'then the others come back')
+    h.stop(); all.length = 0; h = new Helpers({ calm: 1, all: 1 }); assert.ok(await h.up); const at = [9, 8, 6, 1.3, 4], far = (i: number) => () => at[i]; at.forEach((_, i) => h!.make([`/${i}`], 512, false, far(i)).catch(() => {})); h.make(['/less'], 512, true).catch(() => {})
+    const order: number[] = [...all[0].got]; at[2] = 0.7; for (let i = 0; i < 6; i++) { all[0].end(); const n = all[0].got.at(-1); if (n !== undefined && !order.includes(n)) order.push(n) }
+    assert.deepEqual(order, [0, 1, 2, 3, 4, 5], 'what is nearest when a helper is free goes first, and making room comes last')
+  } finally { h?.stop(); globalThis.Worker = was; Object.assign(globalThis, { location: place }) }
 })
 
 test('no file of the rooms is fetched without an end', () => {
