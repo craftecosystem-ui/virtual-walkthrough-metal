@@ -106,7 +106,7 @@ export class Engine {
   private times: number[] = []
   private dead = false
   private stocked = false
-  private patience = new Patience()
+  private patience = new Patience(MOST)
   private over = false
   /** What the visitor goes on without, by its address. Empty, or something is at fault. */
   readonly without = without

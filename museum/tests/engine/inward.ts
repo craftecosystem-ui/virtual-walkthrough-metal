@@ -85,3 +85,9 @@ test('in the doorway from the small room before the hall to a bridge that is not
   const m = museum(), eye = { x: 0, y: P.EYE, z: -25.5 }, zone = P.zoneIn(0, 1, -25.5) as P.ZoneId, sight = look(eye); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z); m.by('mouth-up-east').state = 'here'
   assert.ok(P.SIGHT.standing(eye).includes('cross-0')); assert.deepEqual(m.h.awaits(zone, sight), ['crossings']); m.by('crossings').state = 'here'; assert.deepEqual(m.h.awaits(zone, sight), [])
 })
+test('whoever stands on the gong before anything of the shaft is here gets the light forms first, and then waits only for the storey they stand in', () => {
+  P.dockFor(0, 0, 7.6); const m = museum(ALL), eye = { x: 0, y: P.EYE + 0.2, z: 7.6 }, zone = P.zoneIn(0, 1, 7.6) as P.ZoneId, sight = look(eye); assert.equal(zone, 'gong'); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z)
+  const cold = m.h.awaits(zone, sight); assert.ok(cold.every((id) => id === 'gong' || id === 'round' || (id.startsWith('shaft-') && !id.endsWith('-far'))), `${cold}`); for (const s of m.l) if (s.far) s.state = 'here'; assert.deepEqual(m.h.awaits(zone, sight).filter((id) => id !== 'gong' && id !== 'round'), ['shaft-mouth']); for (const s of m.l) if (s.far) s.state = 'away'
+  for (let k = 0; k < 3000 && !m.h.there(zone, sight); k++) { m.h.stream(P.SEES[zone], sight); if (k % 30 === 29) { const id = m.begun.find((q) => m.by(q).state === 'coming'); if (id) m.by(id).state = 'here' } }
+  const near = m.begun.filter((id) => id.startsWith('shaft-') && !id.endsWith('-far')), light = m.begun.filter((id) => id.startsWith('shaft-') && id.endsWith('-far')); assert.ok(m.h.there(zone, sight)); assert.ok(light.length >= 7, `${light}`); assert.ok(near.every((id) => m.begun.indexOf(id) > m.begun.lastIndexOf(light.at(-1)!) || id === 'shaft-mouth'), m.begun.join(' '))
+})

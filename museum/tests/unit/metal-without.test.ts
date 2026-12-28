@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, test } from 'node:test'
 import { Lost } from '../../src/metal/engine/again'
 import { crewOf, Helpers } from '../../src/metal/engine/helpers'
-import { came, fell, goOn, Patience, TIMES, without } from '../../src/metal/engine/without'
+import { came, fell, goOn, MOST, Patience, TIMES, without } from '../../src/metal/engine/without'
 
 const said: string[] = []
 beforeEach((t) => { said.length = 0; (t as { mock?: { method: (o: object, k: string, f: (...a: unknown[]) => void) => void } }).mock?.method(console, 'warn', (...a: unknown[]) => { said.push(a.join(' ')) }) })
@@ -21,6 +21,13 @@ function dark(share: (s: number) => number, heard: (s: number) => number, most =
 test('time stands still only as long as something moves', () => {
   assert.equal(dark(() => 0.4, () => 0), 31, 'nothing comes: half a minute'); assert.equal(dark((s) => s / 600, () => 0), Infinity, 'a slow line that brings a little more every second is waited for')
   assert.equal(dark(() => 0.4, (s) => 100 + s), 121, 'bytes come, but nothing of them is for this room: two minutes at most')
+})
+test('the dark round a visitor on foot ends after two minutes, whatever still comes, and a moment of light does not begin them anew', () => {
+  const p = new Patience(MOST); let t = 1000; for (; !p.ended(true, 'gong', t, t, t); t += 1000) assert.ok(t < 130000, 'waits for ever'); assert.equal(t, 122000); assert.ok(p.ended(true, 'gong', t + 1, t, t + 1000), 'it stays open')
+  const q = new Patience(MOST); t = 1000; for (; t < 100000; t += 1000) assert.ok(!q.ended(true, 'gong', t, t, t)); assert.ok(!q.ended(false, 'gong', 1, t, t)); for (t += 100; !q.ended(true, 'gong', t, t, t); t += 1000) assert.ok(t < 130000, 'the clock began anew')
+  const r = new Patience(MOST); for (t = 1000; t < 100000; t += 1000) r.ended(true, 'gong', t, t, t); r.ended(false, 'gong', 1, t, t); t += 5000; const again = t; for (; !r.ended(true, 'gong', t, t, t); t += 1000); assert.ok(t - again > 119000, 'later, or elsewhere, it is a wait of its own')
+  const s = new Patience(MOST); for (t = 1000; t < 60000; t += 1000) s.ended(true, 'gong', t, t, t); t += 600000; for (let k = 0; k < 50; k++, t += 1000) assert.ok(!s.ended(true, 'gong', t, t, t), 'sleep does not count')
+  assert.match(readFileSync(new URL('../../src/metal/engine/engine.ts', import.meta.url), 'utf8'), /private patience = new Patience\(MOST\)/)
 })
 test('once ended it stays so until the room is here, and the next room is waited for anew', () => {
   const p = new Patience(); for (let t = 1000; t < 40000; t += 1000) p.ended(true, 'body', 0.4, 0, t); assert.ok(p.ended(true, 'body', 0.4, 0, 40000)); assert.ok(p.ended(true, 'body', 0.6, 0, 40010), 'no flicker'); assert.ok(!p.ended(true, 'iron', 0, 0, 40020)); assert.ok(!p.ended(false, 'iron', 1, 0, 90000)); assert.ok(!p.ended(true, 'iron', 0.2, 0, 90010))
