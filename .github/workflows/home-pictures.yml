@@ -56,7 +56,7 @@ jobs:
     needs: list
     name: ${{ matrix.names }}
     runs-on: ${{ startsWith(github.ref_name, 'home-mac/') && 'macos-15' || 'ubuntu-latest' }}
-    timeout-minutes: 120
+    timeout-minutes: ${{ startsWith(github.ref_name, 'home-mac/') && 40 || 120 }}
     strategy:
       fail-fast: false
       max-parallel: ${{ startsWith(github.ref_name, 'home-mac/') && 1 || 2 }}
