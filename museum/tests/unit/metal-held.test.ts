@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { gatesOf, Held } from '../../src/metal/engine/held'
 import { GAP, GOLD, underRim } from '../../src/metal/engine/dusk'
+import { skirt } from '../../src/metal/engine/skirt'
 import { MOST } from '../../src/metal/engine/without'
 import { outline } from '../../src/metal/world/outline'
 import { LAYOUT, PART, PLAN, zoneIn } from '../../src/metal/world/plan'
@@ -51,4 +52,17 @@ test('who moves without feet does not get behind a closed door either: the leap 
 })
 test('the closed door fills the way under the rim between the railings and nothing more', () => {
   for (const q of gates) { const { half } = q.to === 'gold' ? GOLD : GAP, c = underRim({ from: '', to: q.to, at: [q.at[0], q.at[1]], out: [q.out[0], q.out[1]], wide: q.wide }, 0), xs = [0, 1, 2, 3].map((i) => (c[i * 3] - q.at[0]) * -q.out[1] + (c[i * 3 + 2] - q.at[1]) * q.out[0]), ys = [0, 1, 2, 3].map((i) => c[i * 3 + 1]); assert.ok(Math.abs(Math.max(...xs) - half) < 1e-6 && Math.abs(Math.min(...xs) + half) < 1e-6); assert.ok(Math.min(...ys) > -0.05 && Math.max(...ys) < 2.3) }
+})
+test('the band closes the mouth of the bell all round: from one edge of each door to the next door, just inside the railing, and the door sits in it without a gap', () => {
+  for (const id of bells) {
+    const room = LAYOUT.rooms.find((r) => r.id === id)!, o = outline(room.shape), ring = o.rings()[0], centre = PLAN.bells.find((b) => b.id === id)!.centre, own = gates.filter((q) => q.to === id), ends: string[] = []; let long = 0, triangles = 0
+    const ways = own.map((q) => { const k = door(q); return { from: '', to: id, at: [q.at[0] + q.out[0] * k, q.at[1] + q.out[1] * k] as [number, number], out: [q.out[0], q.out[1]] as [number, number], wide: q.wide } })
+    ways.forEach((w, i) => {
+      const { band, depth } = skirt(w, 0, ring, centre, ways[1 - i].at), plate = underRim(w, 0, depth), { half, high } = id === 'gold' ? GOLD : GAP, V = band.position.length / 3; triangles += band.index.length / 3; for (const d of depth) assert.ok(d > -0.2 && d < 1.6, `${id}: ${depth}`)
+      for (let v = 0; v < V; v++) { const [x, y, z] = band.position.slice(v * 3, v * 3 + 3); assert.ok(y === -0.02 || y === high); assert.ok(o.holds(x, z) && o.depth(x, z) > 0.28 && o.depth(x, z) < 0.6, `${id}: ${o.depth(x, z)} inside the edge`); assert.ok(Math.abs((x - w.at[0]) * -w.out[1] + (z - w.at[1]) * w.out[0]) > half - 1e-6 || Math.hypot(x - w.at[0], z - w.at[1]) > 5, `${id}: a leaf before the door`) }
+      const starts = [...Array(V).keys()].filter((v) => v % 2 === 0 && band.across[v * 2] === 0).map((v) => [band.position[v * 3], band.position[v * 3 + 2]]); assert.equal(starts.length, 2); for (const [x, z] of starts) assert.ok([0, 3].some((k) => Math.hypot(plate[k] - x, plate[k + 2] - z) < 1e-6), `${id}: a gap beside the door`)
+      let last = 0; for (let v = 0; v < V; v += 2) { if (v && band.across[v * 2] === 0) { ends.push(`${band.position[(v - 2) * 3].toFixed(3)} ${band.position[(v - 2) * 3 + 2].toFixed(3)}`); long += last } last = band.across[v * 2]; const n = [band.normal[v * 3], band.normal[v * 3 + 2]]; assert.ok(n[0] * (band.position[v * 3] - centre[0]) + n[1] * (band.position[v * 3 + 2] - centre[1]) > 0) } ends.push(`${band.position[(V - 2) * 3].toFixed(3)} ${band.position[(V - 2) * 3 + 2].toFixed(3)}`); long += last
+    })
+    assert.equal(new Set(ends).size, 2, `${id}: the halves meet: ${ends}`); const round = ring.reduce((n, p, i) => { const q = ring[(i + 1) % ring.length]; return n + Math.hypot(q[0] - p[0], q[1] - p[1]) }, 0); assert.ok(long > round - 10 && long < round, `${id}: ${long} of ${round}`); assert.ok(triangles < 700, `${triangles}`)
+  }
 })

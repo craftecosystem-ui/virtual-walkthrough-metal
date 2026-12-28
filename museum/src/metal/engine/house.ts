@@ -24,10 +24,11 @@ import type { Files } from './helpers'
 import { Glass } from './glass'
 import { ANEW, PASSED, SOON, entersIn, later, likely, mayFetch, settles, tight } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
-import { BEHIND, bronze, doorOf, face, faced } from './door'
+import { BEHIND, bronze, doorOf, face, banded, faced } from './door'
 import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt, type End } from './shut'
 import { levelAt } from './foot'
-import { doorway, dusk, duskOf, dusky, underRim } from './dusk'
+import { doorway, dusk, duskOf, dusky, GAP, GOLD, underRim } from './dusk'
+import { skirt } from './skirt'
 import { Held } from './held'
 import { OPEN_AIR } from './plain'
 import { LAYER, HIGH, RIDES, mirrors, reflected, type Polished } from './polish'
@@ -346,8 +347,9 @@ export class House {
       const expo = this.given(p).uExpo as { value: number }, back = p.turn.clone().invert(); for (const [sheet, keep, name] of [[closet(q, q.floor), BEHIND, 'way'], [leaves(q, q.floor), 1, 'door']] as const) { const m = doorOf(sheet, back, bronze(q, q.floor, expo, s.info.expose ?? 0.5, keep), `closed ${name} to ${q.to}`); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
     }
     const own = new Set(p.covers); const holds = (id: string, x: number, z: number) => !!ROOM.get(id)?.holds(x, z); for (const end of ends(P.LAYOUT.doors, own, (id) => own.has(id) || !this.built(id) || s.places.some((r) => r.covers.includes(id)), holds)) { const way = atBell(end, holds)
-      if (!dusky(way.from, way.to, (id) => OPEN_AIR.includes(ROOM.get(id)?.zone ?? 'link') || id.startsWith('cross-'))) continue; const level = ROOM.get(end.from)?.floor(...end.at) ?? 0, c = inAir(way.to) ? underRim(way, level) : doorway(way, level, each); if (!c) continue
-      const m = faced(duskOf(c, way.to, p.turn.clone().invert(), s.info.dusk), way, ROOM.get(end.from)?.floor(...end.at) ?? 0, p.turn, this.given(p).uExpo as { value: number }, s.info.expose ?? 0.5); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
+      if (!dusky(way.from, way.to, (id) => OPEN_AIR.includes(ROOM.get(id)?.zone ?? 'link') || id.startsWith('cross-'))) continue; const level = ROOM.get(end.from)?.floor(...end.at) ?? 0, round_ = BELLS.includes(way.to) ? this.closedRound(way, level) : null, c = round_ ? underRim(way, level, round_.depth) : doorway(way, level, each); if (!c) continue
+      const back = p.turn.clone().invert(), tell = [p.turn, this.given(p).uExpo as { value: number }, s.info.expose ?? 0.5] as const; if (round_) { const { band } = round_, b = banded(duskOf(band.position, way.to, back, s.info.dusk, band.index), band, way, level, tell[0], way.to === 'gold' ? GOLD : GAP, tell[1], tell[2]); b.name = `closed mouth of ${way.to}`; p.steps.push(b); p.root.add(b); b.updateMatrixWorld(true) }
+      const m = faced(duskOf(c, way.to, back, s.info.dusk), way, level, ...tell); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
     }
     const { pit, sees } = s.info; if (pit !== undefined && sees?.length && !sees.some((id) => this.built(id))) { const r = P.SHAFT.r + P.SHAFT.wall; put(lid(r, pit), faceNear(walls, [r + 1, pit, 0], [0, -1, 0]), 'closed opening above', LID) }
   }
@@ -616,6 +618,8 @@ export class House {
   private shut(h: Hinge) { return inBar(this.barred.bars, h.world.x, h.world.y, h.world.z) || (h.waits !== null && this.suites.some((s) => s.id === h.waits && s.state !== 'here' && !s.gave)) }
   /** Bells whose outside is not finished: who stands in the open air sees nothing in their place. */
   private raw: ReadonlySet<string> = new Set()
+  /** The band that closes the mouth of a bell beside its door. */
+  private closedRound(way: End, floor: number) { const bell = P.PLAN.bells.find((b) => b.id === way.to)!, other = this.doors.gates.filter((g) => g.to === way.to).sort((a, b) => Math.hypot(b.at[0] - way.at[0], b.at[1] - way.at[1]) - Math.hypot(a.at[0] - way.at[0], a.at[1] - way.at[1]))[0]; return skirt(way, floor, ROOM.get(way.to)!.out.rings()[0], bell.centre, other.at) }
   /** The light far form of a bell. */
   private farBell(s: Suite) { return !!s.far && s.far.places.some((p) => p.covers.some((c) => BELLS.includes(c))) }
   /** Whether one gets from here onto the bridges between the bells without a cover: then all eight are on their way before one steps out. On the gong while it stands at the Round or goes there, on the Hold's decks near its upper bridges. */

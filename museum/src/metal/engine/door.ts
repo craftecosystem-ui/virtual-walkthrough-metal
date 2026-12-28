@@ -25,6 +25,15 @@ vec4 b=y<1.15?vec4(.2,uSize.x-.2,.2,1.05):vec4(.2,uSize.x-.2,1.25,uSize.y-.2);ve
 if(k>0.&&k<.07){vec3 t=k==e.x?side*sign(x):k==e.y?-side*sign(x):k==e.z?vec3(0,1,0):vec3(0,-1,0);n=normalize(n*.814+t*.581);}
 float w=max(fwidth(x),1e-4),slit=smoothstep(.006-w,.006+w,X);
 o=vec4(mix(uTone,metal(vP,n,vec2(x,y))*mix(.15,1.,slit),uFace)*uDusk,uDusk);}`
+/* The band beside such a plate goes round the bell: the same leaves, one after the other. */
+const BAND_VS = `${HEAD}in vec3 position,normal;in vec2 uv;uniform mat4 modelMatrix,viewMatrix,projectionMatrix;out vec3 vP,vN;out vec2 vUv;void main(){vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;vN=mat3(modelMatrix)*normal;vUv=uv;gl_Position=projectionMatrix*viewMatrix*p;}`
+const BAND_FS = `${HEAD}${METAL}uniform vec3 uTone;uniform vec2 uSize;uniform float uDusk,uFace;in vec3 vP,vN;in vec2 vUv;out vec4 o;
+void main(){
+vec3 n=normalize(vN),side=normalize(dFdx(vP)*dFdx(vUv.x)+dFdy(vP)*dFdy(vUv.x)+1e-6);side=normalize(vec3(side.x,0.,side.z)+1e-6);float leaf=floor(vUv.x/uSize.x),X=vUv.x-leaf*uSize.x,y=vUv.y;
+vec4 b=y<1.15?vec4(.2,uSize.x-.2,.2,1.05):vec4(.2,uSize.x-.2,1.25,uSize.y-.2);vec4 e=vec4(X-b.x,b.y-X,y-b.z,b.w-y);float k=min(min(e.x,e.y),min(e.z,e.w));
+if(k>0.&&k<.07){vec3 t=k==e.x?side:k==e.y?-side:k==e.z?vec3(0,1,0):vec3(0,-1,0);n=normalize(n*.814+t*.581);}
+float w=max(fwidth(vUv.x),1e-4),slit=smoothstep(.006-w,.006+w,min(X,uSize.x-X));
+o=vec4(mix(uTone,metal(vP,n,vec2(vUv.x+3.,y))*mix(.15,1.,slit),uFace)*uDusk,uDusk);}`
 const hung = ({ at, out, high = HIGH }: End, floor: number) => new THREE.Vector3(at[0] - out[0] * 0.9, floor + high * 0.92, at[1] - out[1] * 0.9)
 const steady = (expo: { value: number }, expose: number) => ({ get value() { return expo.value / 2 ** expose } }) as THREE.IUniform
 /** The bronze of a closed door. It brings its own quiet light: a lamp of its room may hang far off, or none at all, and a door that borrowed the light of the wall beside it was a black hole on some landings. `expo` is the exposure of the room, `expose` the share of it that the room tells for itself; it is taken out again, so that the door is the same in every room. */
@@ -34,6 +43,11 @@ export function faced(plate: THREE.Mesh, end: End, floor: number, turned: THREE.
   const m = plate.material as THREE.RawShaderMaterial, [x, z] = end.out, at = plate.geometry.getAttribute('position'), v = new THREE.Vector3(), size = new THREE.Vector2(); for (let i = 0; i < at.count; i++) { v.fromBufferAttribute(at, i).applyMatrix4(turned); size.set(Math.max(size.x, Math.abs((v.z - end.at[1]) * x - (v.x - end.at[0]) * z)), Math.max(size.y, v.y - floor)) }
   size.min(new THREE.Vector2(end.wide / 2 + 0.35, HIGH)); m.vertexShader = PLATE_VS; m.fragmentShader = PLATE_FS
   Object.assign(m.uniforms, { uLamp: { value: hung(end, floor) }, uKeep: { value: 1 }, uExpo: steady(expo, expose), uAt: { value: new THREE.Vector3(end.at[0], floor, end.at[1]) }, uOut: { value: new THREE.Vector3(x, 0, z) }, uSize: { value: size }, uFace: { value: 1 } }); return plate
+}
+/** The same for the band beside it, made by `duskOf` too, whose lamp is that of the door. */
+export function banded(band: THREE.Mesh, b: { normal: number[]; across: number[] }, end: End, floor: number, turned: THREE.Matrix4, leaf: { half: number; high: number }, expo: { value: number }, expose: number) {
+  const m = band.material as THREE.RawShaderMaterial, g = band.geometry, n = new THREE.BufferAttribute(new Float32Array(b.normal), 3); n.transformDirection(turned.clone().invert()); g.setAttribute('normal', n); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(b.across), 2)); m.vertexShader = BAND_VS; m.fragmentShader = BAND_FS
+  Object.assign(m.uniforms, { uLamp: { value: hung(end, floor) }, uKeep: { value: 1 }, uExpo: steady(expo, expose), uSize: { value: new THREE.Vector2(leaf.half, leaf.high) }, uFace: { value: 1 } }); return band
 }
 /** Whoever rides on the gong passes storey after storey: there the doorways go softly dark, so that no door flashes by, and the bronze comes back when the gong stands. */
 export const face = (now: number, rides: boolean, dt: number, still = false) => { const to = rides ? 0 : 1, step = dt / 0.7; return still || Math.abs(to - now) <= step ? to : now + Math.sign(to - now) * step }
