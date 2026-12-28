@@ -572,6 +572,8 @@ export class House {
       if (brief) for (const p of s.places[0].cubes) p.gate = p.want
       if (early) { if (s.light) { s.light.part = this.partFor(s); s.light.gate = LIGHT_GATE; s.light.want = Math.min(s.light.want, LIGHT_GATE) } for (const p of s.places[0].cubes) p.gate = 0 }
     }
+    /* a storey of the shaft and its far form share one picture of their light: what the storey on its way waits for is asked for, however coarse the far form wants it, or it would wait for ever */
+    for (const s of this.suites) if (s.state === 'coming' && s.light) s.light.want = Math.min(s.light.want, s.light.gate)
     this.round++
   }
   private round = 1
