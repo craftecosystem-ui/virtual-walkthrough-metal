@@ -69,11 +69,20 @@ export class Collider {
   floor(x: number, y: number, z: number, drop: number): number {
     this.a.set(x, y, z); const d = this.cast(this.a, DOWN, drop, this.fn); return d === Infinity || this.fn.y < FLOOR ? -Infinity : y - d
   }
+  /** Out of all that stands in the way. A stand close to a rim may press a body against the rail and over it: whoever would come out on the other side of a wall, or in it, stays where he was. */
   push(p: THREE.Vector3, lo: number, hi: number, r: number, out: Touch[], turns = 4): void {
-    const s = this.seg, bx = this.box
+    const x = p.x, y = p.y, z = p.z; if (this.shove(p, lo, hi, r, out, turns) && [lo + r, (lo + hi) / 2].some((h) => this.crossed(x, y + h, z, p.x, p.z))) p.set(x, y, z)
+  }
+  private crossed(x: number, y: number, z: number, x1: number, z1: number) {
+    const l = Math.hypot(x1 - x, z1 - z); if (l < 1e-6) return false; this.ray.origin.set(x, y, z); this.ray.direction.set((x1 - x) / l, 0, (z1 - z) / l)
+    return [this.bvh, this.rails].some((w) => !!w?.raycastFirst(this.ray, THREE.DoubleSide, 0, l + IN_WALL))
+  }
+  /** Whether a post had a part in it. */
+  private shove(p: THREE.Vector3, lo: number, hi: number, r: number, out: Touch[], turns: number): boolean {
+    const s = this.seg, bx = this.box; let posts = false
     for (let k = 0; k < turns; k++) {
       s.start.set(p.x, p.y + lo + r, p.z); s.end.set(p.x, p.y + hi - r, p.z); bx.makeEmpty(); bx.expandByPoint(s.start); bx.expandByPoint(s.end); bx.expandByScalar(r)
-      let best = 1e-4, nx = 0, ny = 0, nz = 0
+      let best = 1e-4, nx = 0, ny = 0, nz = 0, post = false
       for (const walls of this.rails ? [this.bvh, this.rails] : [this.bvh]) walls.shapecast({
         intersectsBounds: (q) => q.intersectsBox(bx),
         intersectsTriangle: (t: ExtendedTriangle) => {
@@ -85,16 +94,17 @@ export class Collider {
       })
       for (const c of this.posts) {
         if (p.y + hi < c.y0 || p.y > c.y1) continue
-        const dx = p.x - c.x, dz = p.z - c.z, q = Math.hypot(dx, dz); let dep = c.r + r - q; if (c.poly) { if (dep <= best) continue; const o = outOf(c, p.x, p.z); dep = r - o.gap; if (dep > best) { best = dep; nx = o.nx; ny = 0; nz = o.nz } continue } if (dep > best) { best = dep; if (q > 1e-4) { nx = dx / q; nz = dz / q } else { nx = 1; nz = 0 } ny = 0 }
+        const dx = p.x - c.x, dz = p.z - c.z, q = Math.hypot(dx, dz); let dep = c.r + r - q; if (c.poly) { if (dep <= best) continue; const o = outOf(c, p.x, p.z); dep = r - o.gap; if (dep > best) { best = dep; post = true; nx = o.nx; ny = 0; nz = o.nz } continue } if (dep > best) { best = dep; post = true; if (q > 1e-4) { nx = dx / q; nz = dz / q } else { nx = 1; nz = 0 } ny = 0 }
       }
-      for (const m of this.movers) { const q = m.shove(p, lo, hi, r); if (q && q.dep > best) { best = q.dep; nx = q.x; ny = 0; nz = q.z } }
-      if (best <= 1e-4) return
+      for (const m of this.movers) { const q = m.shove(p, lo, hi, r); if (q && q.dep > best) { best = q.dep; post = false; nx = q.x; ny = 0; nz = q.z } }
+      if (best <= 1e-4) return posts
+      posts ||= post
       p.x += nx * best; p.y += ny * best; p.z += nz * best; out.push({ n: new V(nx, ny, nz), depth: best })
-    }
+    } return posts
   }
   free(x: number, y: number, z: number, lo: number, hi: number, r: number): boolean { const t: Touch[] = []; this.push(this.fnp.set(x, y, z), lo, hi, r, t, 1); return !t.length || t[0].depth < 0.02 }
   private fnp = new V()
   /** How far the nearest wall, floor or vault is from a point, up to `most`. */
   away(p: THREE.Vector3, most: number): number { return this.bvh.closestPointToPoint(p, undefined, 0, most)?.distance ?? most }
 }
-const DOWN = new V(0, -1, 0)
+const DOWN = new V(0, -1, 0), /** No middle of a body comes nearer to a wall than this, metres. */ IN_WALL = 0.1

@@ -4,6 +4,9 @@ import { outline } from '../../src/metal/world/outline'
 import * as P from '../../src/metal/world/plan'
 import { faults } from '../../src/metal/world/layout-check'
 import { robot } from './metal-robot'
+import { rounds, standOf, WIDEST } from '../../src/metal/world/stand'
+import { bundledPieces } from '../../src/metal/content/seed'
+import { dimsOf } from '../../src/metal/content/fit'
 
 const OPEN = P.openOf({ rooms: P.PLAN.rooms, finished: ['hold'] }), SHUT = P.openOf({ rooms: P.PLAN.rooms }), HOLD = P.PLAN.rooms.filter((r) => r.id.startsWith('hold-')), STANDS = P.PLAN.stands.filter((s) => s.room.startsWith('hold-'))
 
@@ -28,4 +31,10 @@ test('one walks in over the middle bridge, through both halves, out over the sid
     for (const to of [{ x: 0, y: 0, z: -40 }, at(2.5, -2.5), at(18.5, 1), at(33, -0.3), at(38, 0), { x: side * 28, y: 0, z: -28 }, { x: side * 20.3, y: 0, z: -20.3 }, { x: 0, y: 0, z: -19.6 }]) assert.equal(r.go(to), '')
     assert.equal(r.b.lost, 0)
   }
+})
+test('the long machines leave the way open: with every work of the Hold in its place one walks from bridge to bridge through all its rooms', () => {
+  const by = new Map(STANDS.map((s) => [s.id, s])), l = bundledPieces().flatMap((p) => { const s = by.get(p.slot), d = dimsOf(p); return s && d ? [{ s, half: (Math.max(d.w, d.d) * p.height) / d.h / 2, tall: p.height }] : [] }), wide = l.filter((q) => q.half > WIDEST)
+  assert.ok(wide.length >= 3, `${wide.length} long machines`); for (const q of wide) assert.deepEqual(standOf({ ...q.s, yaw: 0 }, q.half, null), standOf({ ...q.s, yaw: 0 }, WIDEST, null), `${q.s.id} is kept clear of as wide as it is long`)
+  const r = robot(OPEN); r.c.posts = l.flatMap((q) => rounds({ ...q.s, yaw: 0 }, standOf({ ...q.s, yaw: 0 }, q.half, null)).map((o) => ({ ...o, y0: q.s.floor - 0.2, y1: q.s.floor + q.tall }))); r.b.place(-34.71, 0, -34.71)
+  for (const [x, z] of [[-43.19, -32.32], [-30.56, -49.58], [0, -48.33], [30.56, -49.58], [43.19, -32.32], [34.71, -34.71]]) assert.equal(r.go({ x, y: 0, z }), ''); assert.equal(r.b.lost, 0)
 })
