@@ -13,7 +13,7 @@ test('nobody who may have the finest file is ever among those that lose it', () 
 // the engine reads React as a browser does; the other tests run as the server does, so this one has a process of its own
 test('works.ts itself fetches each file once, however many works want their finest one', () => {
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT; delete env.NODE_OPTIONS
-  const r = spawnSync(process.execPath, ['--import', 'tsx', '--test', 'tests/engine/finest.ts'], { encoding: 'utf8', env }); assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /pass 6/)
+  const r = spawnSync(process.execPath, ['--import', 'tsx', '--test', 'tests/engine/finest.ts'], { encoding: 'utf8', env }); assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /pass 10/)
 })
 test('one heavy work in full at a time: the nearest has its file whatever it weighs, the next ones only while all stay light', () => {
   const at: Record<string, number> = { globe: 1, axe: 1.2, coin: 1.3, bowl: 1.4 }, w: Record<string, number> = { globe: 1e6, axe: 1e6, coin: 290000, bowl: 290000 }, of = (l: string[], first: string | null = null) => together(l, (q) => at[q], (q) => w[q], first)

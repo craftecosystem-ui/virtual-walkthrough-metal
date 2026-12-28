@@ -1,0 +1,14 @@
+interface Points { count: number; getX(i: number): number; getY(i: number): number; getZ(i: number): number }
+/** The crown of petals on the great Bell stands where the two flights up from the Market are wider than its skin: seen from the stairs, copper blades stood across the steps. `PETALS` and `SKIN` are the names of the meshes in the Outside; `ACROSS`: how far beside the line of the doorways the first petal and the first of the skin stand in a flight, `UNDER`: the skin is only in the way below this height. The petals beside the doorways reach into no flight and stay. */
+const PETALS = 'petal-gilt@core', SKIN = 'core@core', ACROSS = { [PETALS]: 6.95, [SKIN]: 11 } as Record<string, number>, UNDER = 20.6
+/** Where an eye is within the Bell: [height from, to], the radius of the flights, and that in the doorways of the Market, whose deck runs through under the petals. There, and before the doors of the Field above, no wall is in the way of the petals beside the door but none of a flight is in sight, so nobody sees them come or go. */
+const TALL = [12, 24], ROUND = 29.35, DOOR = 27.2, WIDE = 3.6, FIELD = 20, ABOVE = 30.6
+/** Whether an eye is in the flights up from the Market, or in the Bell beside them. */
+export const amongPetals = (x: number, y: number, z: number) => y > TALL[0] && y < TALL[1] && Math.hypot(x, z) < (Math.abs(x) > WIDE ? ROUND : y > FIELD ? ABOVE : DOOR)
+/** The faces of such a mesh, first those that stay, then those that stand in a flight: an eye within the Bell sees only the first `within` corners. Nothing for every other mesh. */
+export function bladesLast<T extends Uint8Array | Uint16Array | Uint32Array>(name: string, at: Points, index: T): { index: T; within: number } | null {
+  const across = ACROSS[name]; if (!across) return null
+  const blade = (i: number) => { for (let k = i; k < i + 3; k++) { const y = at.getY(index[k]); if (Math.abs(at.getX(index[k])) < across || y < 15.4 || y > UNDER || Math.hypot(at.getX(index[k]), at.getZ(index[k])) > 31) return false } return true }
+  const stay: number[] = [], go: number[] = []; for (let i = 0; i < index.length; i += 3) (blade(i) ? go : stay).push(index[i], index[i + 1], index[i + 2])
+  if (!go.length) return null; const to = index.slice() as T; to.set(stay); to.set(go, stay.length); return { index: to, within: stay.length }
+}

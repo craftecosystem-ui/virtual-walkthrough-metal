@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
 import { ClampToEdgeWrapping, RepeatWrapping } from 'three'
-import { onlyFarther, shareOf } from '../../src/metal/engine/until'
+import { comingOf, MADE, onlyFarther, shareOf } from '../../src/metal/engine/until'
 import { smaller, upwards, wrapOf } from '../../src/metal/engine/sharp'
 import { coverOf, percent, SLOW } from '../../src/metal/engine/cover'
 import { Patience } from '../../src/metal/engine/without'
@@ -50,3 +50,8 @@ test('what the cover says is there in every language of the museum', async () =>
   for (const l of ['en', 'hi', 'bn'] as const) { const w = (await wordsOf(l)) as unknown as { ui: Record<string, string> }; for (const k of ['room.share', 'room.back', 'room.entrance']) { const s = JSON.stringify(w).includes(`"${k}"`); assert.ok(s, `${l} ${k}`) } }
   assert.ok(ENGLISH)
 })
+test('the card goes on while a room whose files are all here is made ready, and never goes back', () => {
+  const l = [comingOf(0.33, 0), comingOf(0.33, MADE.lamps), comingOf(0.33, MADE.dressed), comingOf(0.7, MADE.dressed), ...Array.from({ length: 20 }, (_, i) => comingOf(1, MADE.dressed + ((1 - MADE.dressed) * i) / 19))].map(percent)
+  for (let i = 1; i < l.length; i++) assert.ok(l[i] >= l[i - 1], `${l}`); assert.ok(new Set(l.slice(4)).size > 12, `it has to be seen that it moves: ${l}`); assert.ok(l[4] <= 85)
+})
+test('the percentage never goes back within one wait', () => { assert.equal(percent(0.4, 66), 66); assert.equal(percent(0.7, 66), 70); assert.equal(percent(0.4, null), 40); assert.equal(percent(1, 66), 99) })

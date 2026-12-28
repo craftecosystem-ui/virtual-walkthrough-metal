@@ -4,13 +4,22 @@ import { coverOf } from '../../src/metal/engine/cover'
 import { Patience } from '../../src/metal/engine/without'
 
 /** The engine's own answer, with a room and works that are made up. */
-const cover = async (o: { there: () => boolean; near: () => boolean; settled: () => number }) => {
+const cover = async (o: { there: () => boolean; near: () => boolean; settled: () => number; steps?: () => number }) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'); const e = Object.create(Engine.prototype) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean }
-  Object.assign(e, { film: { playing: false }, flight: null, visitor: { pos: { x: 0, y: 0, z: 20 } }, cover: new Patience(), lifted: false, sight: null, sightIn: () => null, sees: () => ['round'], house: { waitedIn: (r: unknown) => r, there: o.there, share: () => 0.5, awaits: () => [] }, works: { lacks: (eye: { y: number }) => { assert.equal(eye.y, 1.62); return o.near() }, get settled() { return o.settled() } } }); return e
+  Object.assign(e, { film: { playing: false }, flight: null, visitor: { pos: { x: 0, y: 0, z: 20 } }, cover: new Patience(), lifted: false, sight: null, sightIn: () => null, sees: () => ['round'], house: { waitedIn: (r: unknown) => r, there: o.there, share: () => 0.5, steps: o.steps ?? (() => 0), awaits: () => [] }, works: { lacks: (eye: { y: number }) => { assert.equal(eye.y, 1.62); return o.near() }, get settled() { return o.settled() } } }); return e
 }
 test('one clock for each cover, never set back: a work that settles every 3 seconds for 200 does not hold it longer than two minutes', async (c) => {
   let t = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {}); const e = await cover({ there: () => true, near: () => t < 200000, settled: () => Math.floor(t / 3000) })
   while (coverOf(e.fitToSee, t, e.coverEnded(t)).stays) { t += 1000; assert.ok(t <= 200000, 'waits as long as the works settle') } assert.equal(t, 121000)
+})
+test('a room whose files are all here and whose shapes are made ready one by one holds the cover, longer than nothing may move; when that stops too, it lifts', async (c) => {
+  let t = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {}); const until = async (ready: number, stops: number) => { t = 0; const e = await cover({ there: () => t >= ready, near: () => false, settled: () => 0, steps: () => Math.floor(Math.min(t, stops) / 5000) }); while (coverOf(e.fitToSee, t, e.coverEnded(t)).stays) t += 1000; return t }
+  assert.equal(await until(90000, 90000), 90000, 'whole when it lifts'); assert.equal(await until(300000, 20000), 51000, 'nothing moves any more'); assert.equal(await until(300000, 300000), 121000, 'never longer than two minutes')
+})
+test('the house counts the steps of the rooms that are waited for, and of no others', async () => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { House } = await import('../../src/metal/engine/house'), h = Object.create(House.prototype) as { steps(z: string): number; turn(s: object): Promise<unknown> }
+  const s = [{ id: 'a', state: 'coming' }, { id: 'b', state: 'here' }, { id: 'c', state: 'coming' }]; Object.assign(h, { suites: s, e: { hidden: true }, needed: (q: { id: string }) => q.id !== 'c' }); assert.equal(h.steps('round'), 0)
+  for (const q of s) await h.turn(q); await h.turn(s[0]); assert.equal(h.steps('round'), 2)
 })
 test('the room and every work in sight hold the cover', async () => {
   let there = false, near = true; const e = await cover({ there: () => there, near: () => near, settled: () => 0 }); assert.equal(e.fitToSee, false); there = true; assert.equal(e.fitToSee, false); near = false; assert.equal(e.fitToSee, true)
@@ -37,3 +46,22 @@ test('a room that has just opened does not go dark again for a work two rooms aw
   holds(work('round')); assert.equal(e.fitToSee, false); assert.equal(e.lacking('round'), true, 'one in sight still holds it'); holds(work('round', { far: {} })); assert.equal(e.lacking('round'), false)
 })
 test('the frame asks for this and not for every work of the zone', async () => { const s = (await import('node:fs')).readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.match(s, /const waits = [^;]*\(this\.lacking\(at\) \|\|/); assert.ok(!/const waits = [^;]*works\.bare/.test(s)) })
+test('the visitor\'s own lamp follows the light a work has: gentle on a dark bronze, strong beside the lamps over the gold, and never so strong that silver burns white', async () => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { besideOwn } = await import('../../src/metal/engine/engine'), of = (own: number, material?: string) => Math.round(besideOwn(own, material) * 10) / 10
+  assert.deepEqual([0, 7.3, 13.9, 46, 347, 1e4].map((k) => of(k)), [2, 4.3, 6, 10.9, 16, 16]); assert.deepEqual(['Silver', 'Silver, gilding', 'Nickel silver', 'Tin'].map((m) => of(46, m)), [4, 4, 4, 4])
+  assert.deepEqual(['Gold, silver', 'Brass, silver', 'Zinc alloy, silver', 'Steel'].map((m) => of(46, m)), [10.9, 10.9, 10.9, 10.9], 'the black of Bidri is no pale metal'); assert.equal(of(2, 'Silver'), of(2, 'Bronze'))
+})
+test('a work whose file never opens holds neither a room nor a cover longer than fifteen seconds; one that has not been asked for yet is waited for', async (c) => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; let t = 1000; c.mock.method(performance, 'now', () => t); const { Works } = await import('../../src/metal/engine/works'), w = Object.create(Works.prototype) as { lacks(eye: object, zones: string[], rooms: null): boolean }
+  const q = { far: null, near: null, full: null, lost: -1e9, state: 0, since: undefined as number | undefined, radius: 0.3, slot: { zone: 'gold', room: 'gold', x: 1, y: 9, z: 1 } }; Object.defineProperty(w, 'all', { value: [q] }); const lacks = () => w.lacks({ x: 0, y: 9, z: 0 }, ['gold'], null)
+  t = 60000; assert.ok(lacks(), 'not asked for yet'); q.state = 3; q.since = t; assert.ok(lacks()); t += 14900; assert.ok(lacks()); t += 200; assert.ok(!lacks())
+})
+test('while the hall is lacking no finer picture goes before a first one, not even at the feet; in the dark only what is waited for', async () => {
+  const { Pictures } = await import('../../src/metal/engine/light'), p = Object.create(Pictures.prototype) as { only: string | null; may(q: object, waited: boolean): boolean }, first = { short: true, urgent: true }, other = { short: true }, fine = { short: false }, feet = { short: false, blurred: true }
+  p.only = null; for (const q of [first, other, fine, feet]) assert.ok(p.may(q, true)); p.only = 'ahead'; assert.deepEqual([first, other, fine, feet].map((q) => !!p.may(q, true)), [true, true, false, false]); assert.deepEqual([fine, feet].map((q) => !!p.may(q, false)), [false, true])
+  p.only = 'dark'; assert.deepEqual([first, other, fine, feet].map((q) => !!p.may(q, true)), [true, false, false, false]); assert.ok(p.may(other, false))
+})
+test('the doorways of the hall below open only when the open air itself is here, not with the bridges or its far rings', async () => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { House } = await import('../../src/metal/engine/house'), h = Object.create(House.prototype) as { suites: object[]; readonly airHere: boolean }
+  for (const [state, here] of [['away', false], ['coming', false], ['here', true]] as const) { h.suites = [{ id: 'crossings', state: 'here' }, { id: 'outside-rings', state: 'here' }, { id: 'outside', state }]; assert.equal(h.airHere, here, state) } h.suites = [{ id: 'round', state: 'here' }]; assert.equal(h.airHere, true, 'a museum without open air has open doorways')
+})

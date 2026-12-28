@@ -21,7 +21,7 @@ export function fell(what: string, why: unknown) {
 export function came(what: string) { fails.delete(what); left.delete(what) }
 
 /** So long nothing moves before the visitor goes on, and so long at the very most while there are still bytes on their way, ms. */
-const STILL = 30000, SLEPT = 10000
+const STILL = 30000, SLEPT = 10000, AGAIN = 2000
 export const MOST = 120000
 /** The last end of every wait in the dark, whatever it is for: time stands still only as long as something is moving. `share`: how much is here; `heard`: when the last byte came. */
 export class Patience {
@@ -30,13 +30,18 @@ export class Patience {
   private at = ''
   private over = false
   private asked = 0
+  private first = 0
+  private left = -1e9
+  private last = ''
+  /** `most`: the end of the whole wait, ms, which no arrival sets back. The dark round a visitor on foot has one; what waits for a single room does not, for that goes on as long as something of it comes. */
+  constructor(private most = Infinity) {}
   /** While the page stood still, a computer asleep or a tab behind another, nothing could come: that time does not count. */
   ended(lack: boolean, at: string, share: number, heard: number, now: number): boolean {
-    const slept = this.asked > 0 && now - this.asked > SLEPT ? now - this.asked : 0; this.asked = now; if (slept) { this.since += slept; heard += slept }
-    if (!lack) { this.at = ''; return (this.over = false) }
-    if (at !== this.at) { this.at = at; this.since = now; this.share = share; this.over = false }
+    const slept = this.asked > 0 && now - this.asked > SLEPT ? now - this.asked : 0; this.asked = now; if (slept) { this.since += slept; this.first += slept; heard += slept }
+    if (!lack) { if (this.at) this.left = now; this.at = ''; return (this.over = false) }
+    if (at !== this.at) { /* a moment of light between two waits at the same place is no new wait */ if (at !== this.last || now - this.left > AGAIN) this.first = now; this.at = this.last = at; this.since = now; this.share = share; this.over = false }
     if (this.over) return true
     if (share !== this.share) { this.share = share; this.since = now }
-    return (this.over = now - Math.max(this.since, heard) > STILL || now - this.since > MOST)
+    return (this.over = now - Math.max(this.since, heard) > STILL || now - this.since > MOST || now - this.first > this.most)
   }
 }

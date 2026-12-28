@@ -4,4 +4,4 @@ export const SAY = 600
 export const SLOW = 25000
 export const coverOf = (whole: boolean, waited: number, ended = false) => { const stays = !whole && !ended; return { stays, says: stays && waited > SAY, tells: stays && waited >= SLOW } }
 /** What is here of what is needed, in whole per cent. A room that is not whole is never said to be all here. */
-export const percent = (share: number) => Math.min(99, Math.max(0, Math.floor(share * 100)))
+export const percent = (share: number, was: number | null = 0) => Math.max(was ?? 0, Math.min(99, Math.max(0, Math.floor(share * 100))))
