@@ -13,7 +13,7 @@ import pp from 'puppeteer-core'
 import { PANELS, SHOTS } from './landing-shots.mjs'
 
 const [base = 'http://localhost:3000', out = 'out', tier = 'high', which = ''] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; if (process.argv[2] !== 'list') fs.mkdirSync(out, { recursive: true })
-const only = which && which !== 'all' ? which.split(',') : null, HOME = 'public/brand/landing', asked = (s) => (only ? only.includes(s.name) : which === 'all' || (!s.again && !fs.existsSync(path.join(HOME, `${s.name}.webp`))))
+const only = which && which !== 'all' ? which.split(',') : null, HOME = 'public/brand/landing', asked = (s) => !(s.spare && path.resolve(out) === path.resolve(HOME)) && (only ? only.includes(s.name) : which === 'all' || (!s.again && !fs.existsSync(path.join(HOME, `${s.name}.webp`))))
 const listed = () => fs.writeFileSync('app/landing/captured.json', `${JSON.stringify({ note: 'Written by scripts/look/home.mjs: the pictures in public/brand/landing/.', files: fs.readdirSync(HOME).filter((f) => /\.(webp|webm|mp4)$/.test(f)).sort() }, null, 1)}\n`)
 if (process.argv[2] === 'list') {
   listed(); const { FEATURE_GROUPS, ROOM_GROUPS } = await import('../../app/landing/cards.ts'), left = [...ROOM_GROUPS.flat().map((r) => r.room), ...FEATURE_GROUPS.flat().map((f) => f.image), 'hero-gold', 'hero-gold-tall', 'f-walk'].filter((n) => !fs.existsSync(path.join(HOME, `${n}.webp`)))
@@ -47,7 +47,17 @@ const ACT = {
   aloft: async (p) => { await key(p, 'KeyU'); await p.waitForSelector('.st-aloft__bar', { timeout: 60000 }); await wait(1500); await whole(p); await key(p, 'ArrowRight'); await wait(6000); await whole(p) },
   stop: async (p) => { await p.click('.ui-tour__play'); await wait(1500) }, map: async (p) => { await key(p, 'KeyM', true); await wait(2500) }, passport: async (p) => { await key(p, 'KeyK'); await wait(2500) },
   languages: async (p) => { await p.click('.ui-lang > button'); await wait(700) },
-  closer: async (p) => { await key(p, 'KeyC'); await wait(9000); for (let k = 0; k < 2; k++) { await p.keyboard.press('+'); await wait(400) } await wait(4000) },
+  closer: async (p, s) => { await key(p, 'KeyC'); await wait(9000); for (const k of s.keys) { await (k === 'turn' ? key(p, 'ArrowRight', true) : p.keyboard.press(k)); await wait(400) } await wait(4000) },
+  // the floor is clicked where it is free, and the ring is held while the picture is taken
+  tap: async (p, s) => {
+    const w = s.w ?? 1600, h = s.h ?? 900
+    for (const [x, y] of [[0.5, 0.76], [0.42, 0.78], [0.58, 0.78], [0.36, 0.82], [0.64, 0.82], [0.5, 0.88], [0.3, 0.75], [0.7, 0.75]]) {
+      await p.mouse.move(x * w, y * h); await wait(400); if (!(await p.evaluate(() => window.__museum.engine.visitor.marks?.want > 0))) continue
+      await p.mouse.click(x * w, y * h); await wait(150)
+      if (await p.evaluate(() => { const m = window.__museum.engine.visitor.marks; if (!m.going) return false; Object.defineProperty(m, 'since', { get: () => 0.42, set() {} }); return true })) return void (await wait(500))
+    }
+    throw new Error('no free floor to click')
+  },
   photo: async (p) => { await key(p, 'KeyP'); await wait(2500); await p.mouse.move(500, 300); await p.mouse.move(520, 320); await wait(700) },
   views: async (p) => { await key(p, 'KeyP'); await wait(1500); await p.evaluate(() => document.querySelector('.st-frames button')?.click()); await wait(3000); await whole(p); await p.mouse.move(500, 300); await p.mouse.move(520, 320); await wait(700) },
 }
@@ -78,7 +88,7 @@ for (const s of [...SHOTS, ...PANELS.map((q) => ({ ...q, panel: true }))]) {
     if (s.act === 'stop') { await p.waitForSelector('.ui-tour__play', { timeout: SLOW ? 240000 : 30000 }); await p.click('.ui-tour__play') } // the guide waits until all is there, or it would have looked elsewhere by then
     await wait(1500); const rest = s.act === 'film' || (await whole(p)); if (s.act !== 'film') await wait(12000) // what the program says on arrival has gone by then
     if (s.gong) { await stand(); await wait(1500); await whole(p) } // the shaft was built round an empty place
-    await size(p, 1); if (s.act) await ACT[s.act](p)
+    await size(p, 1); if (s.act) await ACT[s.act](p, s)
     if (SLOW && !['strike', 'stop'].includes(s.act)) { await whole(p); await size(p, 1) } await frames(p); if (/^(photo|views)$/.test(s.act ?? '')) { await p.evaluate(() => { setInterval(() => dispatchEvent(new PointerEvent('pointermove')), 400) }); await wait(3000); await frames(p) }
     if (s.panel) { await alone(p, s.over); await wait(400); await frames(p) }
     const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', captureBeyondViewport: false, ...(s.over ? { clip: await round(p, s.top) } : to.part ? { clip: { x: to.part[0] * w, y: to.part[1] * h, width: to.part[2] * w, height: to.part[2] * h } } : {}) }); return own ? png : fitted(p, png) }

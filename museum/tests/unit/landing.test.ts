@@ -19,7 +19,7 @@ import { EVERY_STATION, gongOf, layoutOf, PLAN, SLOT_BY_ID, WHOLE } from '../../
 import index from '../../public/rooms/index.json'
 import { NEAREST } from '../../src/metal/closer/scale'
 
-const cards = FEATURE_GROUPS.flat(), rooms = ROOM_GROUPS.flat(), taken = [...SHOTS, ...PANELS].map((s: { name: string }) => s.name), all = new Set(Object.keys(NAMES))
+const cards = FEATURE_GROUPS.flat(), rooms = ROOM_GROUPS.flat(), taken = [...SHOTS, ...PANELS].filter((s: { spare?: boolean }) => !s.spare).map((s: { name: string }) => s.name), all = new Set(Object.keys(NAMES))
 const PACKED = { copper: { covers: ['copper'] }, bronze: { covers: ['bronze'], waits: true }, lamp: { covers: ['lamp-hall-south', 'lamp-west'] }, crown: { covers: ['crown'] }, outside: { covers: ['chain'] } }
 
 test('every joined game has its card on the home page', () => { for (const s of EVERY_STATION) if (s.kind === 'game' && s.id !== 'game-strike') assert.equal(cards.some((f) => f.game?.id === s.id), !s.waits, s.id) })
