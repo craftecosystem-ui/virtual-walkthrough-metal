@@ -315,9 +315,9 @@ jobs:
       changed: lip,outside,round,shaft-voice,hold-engine,hold-quiet
       parts: '["views-changed-1-1", "own-changed-1-1", "own-sample-1-2", "own-sample-2-2", "opens"]'
 
-  # after a small repeat: what was drawn of the other rooms still counts, for their files have the same sums (scripts/deploy/same.mjs tells which)
+  # after a small repeat: what was drawn of the other rooms still counts, for their files have the same sums (scripts/deploy/same.mjs tells which); of them one view a hall and every gate are drawn once more
   look-again:
     needs: lay
     if: ${{ !cancelled() && needs.lay.result == 'success' && !inputs.only && inputs.again }}
     uses: ./.github/workflows/look.yml
-    with: { run: '${{ github.run_id }}', changed: '${{ inputs.again }}', parts: '["views-changed-1-1", "own-changed-1-1"]' }
+    with: { run: '${{ github.run_id }}', changed: '${{ inputs.again }}', parts: '["views-changed-1-1", "own-changed-1-1", "own-sample-1-2", "own-sample-2-2"]' }

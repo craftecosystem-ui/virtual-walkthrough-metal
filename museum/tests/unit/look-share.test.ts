@@ -24,5 +24,7 @@ test('a sample holds one view in every hall, and the gate and the way in on ever
   assert.deepEqual(every.filter((v) => v.fresh), all.filter((v) => v.fresh))
   for (const h of HALLS) assert.equal(l.filter((v) => v.room === h).length, 1, h)
   for (const s of plan.order) if (s !== 'crown') assert.deepEqual(l.filter((v) => v.room === `shaft-${s}`).map((v) => v.name).sort(), ['gate', 'jamb'], s)
+  // a room that changed may have no view in the sample, and is named all the same
+  const few = every.map((v) => v.room), left = rooms.find((r) => !few.includes(r))!; assert.ok(left); assert.deepEqual(sideOf(few, 'own-sample-1-2', left, views), few); assert.throws(() => sideOf(few, 'own-sample-1-2', 'nowhere', views))
   assert.equal(l.length, HALLS.length + 2 * (plan.order.length - 1)); assert.deepEqual(sideOf(views, 'own-sample-1-2', 'fire'), sideOf(views, 'own-same-1-2', 'fire'))
 })

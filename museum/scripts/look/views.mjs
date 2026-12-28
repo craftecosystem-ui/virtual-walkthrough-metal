@@ -18,7 +18,7 @@ const [base = 'http://localhost:3000', out = 'out', tier = 'medium', only = '', 
 // the shaft comes in pieces, one for each storey: a piece that is not packed yet has no picture
 const { finished = [] } = JSON.parse(fs.readFileSync('src/metal/world/drawn.json', 'utf8')) // the hull opens as one, or not at all
 const packed = new Set(Object.keys(JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')).rooms))
-const every = JSON.parse(fs.readFileSync(process.env.VIEWS ?? new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !/^(shaft|hold)-/.test(v.room) || packed.has(v.room)).filter((v) => !v.room.startsWith('hold-') || finished.includes('hold')), all = /\bsample\b/.test(process.env.SHARE ?? '') ? sampleOf(every) : every, rooms = shareOf(sideOf(all.map((v) => v.room), process.env.SHARE, process.env.CHANGED), process.env.SHARE); let wrong = 0
+const every = JSON.parse(fs.readFileSync(process.env.VIEWS ?? new URL('./views.json', import.meta.url), 'utf8')).filter((v) => !only || only.split(',').includes(v.room)).filter((v) => !/^(shaft|hold)-/.test(v.room) || packed.has(v.room)).filter((v) => !v.room.startsWith('hold-') || finished.includes('hold')), all = /\bsample\b/.test(process.env.SHARE ?? '') ? sampleOf(every) : every, rooms = shareOf(sideOf(all.map((v) => v.room), process.env.SHARE, process.env.CHANGED, every.map((v) => v.room)), process.env.SHARE); let wrong = 0
 const NAMED = JSON.parse(fs.readFileSync(new URL('./heavy.json', import.meta.url), 'utf8'))
 fs.mkdirSync(out, { recursive: true })
 /** What the polished floor was given to mirror, brought into the range of a screen; what is empty there is green. */
