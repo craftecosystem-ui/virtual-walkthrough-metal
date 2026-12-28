@@ -34,7 +34,7 @@ export type Section = (typeof SECTIONS)[number]
 export const NUMBERED: readonly Section[] = ['about', 'spaces', 'experience', 'visit', 'access']
 /** A card for something that is not offered would lead nowhere. */
 const NEEDS: Partial<Record<FeatureId, (rows: readonly Row[]) => boolean>> = {
-  film: (r) => settingIn(r, 'walks', 'film', here()), guide: (r) => settingIn(r, 'walks', 'on', here()), passport: (r) => settingIn(r, 'games', 'passport', here()),
+  film: (r) => settingIn(r, 'walks', 'film', here()), guide: (r) => settingIn(r, 'walks', 'on', here()), aloft: (r) => settingIn(r, 'walks', 'aloft', here()), passport: (r) => settingIn(r, 'games', 'passport', here()),
   views: (r) => settingIn(r, 'visitors', 'photo', here()), photo: (r) => settingIn(r, 'visitors', 'photo', here()),
 }
 /** One row of cards of the home page after another; those the curators named stand together in one, in their order. */

@@ -19,6 +19,8 @@ export const SHOTS = [
   { name: 'f-gong', room: 'link', at: [4.2, 7.4, 346.2, 32.16, 40.4], lens: 58, gong: 'body', built: ['shaft-body', 'shaft-sky', 'shaft-lamp'], more: [{ at: [0, 7.6, 180, 0, 15.4], lens: 54, gong: 'market' }] },
   { name: 'f-lip', room: 'carillon', at: [60.46, -12.3, 171, 4, 15.4], lens: 52, built: ['lip'], more: [{ at: [40.87, -45.28, 42.07, -2, 15.4], lens: 48 }] },
   { name: 'f-coins', room: 'counter', at: [7.442, -19.041, 21.4, -29, 15.4], lens: 40, works: 'market-counter-maurya-', more: [{ at: [16.57, 3.5, 100.45, -15.38, 15.4], lens: 28 }] }, { name: 'f-headset', room: 'copper', at: [-11.183, 36.301, 174, -3.6, 0], lens: 60 },
+  // of the eight animals of the trail: the sundial on a turtle in the Lip, and the weights with two bears in the Brass Bell
+  { name: 'f-trail', room: 'carillon', at: [-58.574, -24.262, 0, 0, 15.4], lens: 46, built: ['lip'], works: 'lip-7' },
   // the bell from the arrival by night, turned so far to the left that the moon stands free; taken once the night is open (HOURS_OPEN in src/metal/sky/sun.ts)
   { name: 'f-night', room: 'link', hour: 'night', at: [0, 150, 344, 14, 0], lens: 54, more: [{ at: [0, 150, 352, 14, 0], lens: 54 }, { at: [0, 128, 340, 16, 0], lens: 54 }] },
   { name: 'f-bell', room: 'link', at: [0, 150, 0, 6, 0], lens: 60, again: true },
@@ -29,6 +31,7 @@ export const PANELS = [
   { name: 'f-walk', link: '?at=-4.204,-30.655,294,7,0' }, { name: 'f-sound', link: '?at=-33.421,-10.416,336,6,0', act: 'strike', needs: '.sk [role="status"]', again: true, renew: true },
   { name: 'f-film', link: '?tour', act: 'film' }, { name: 'f-guide', link: '?guided=3', act: 'stop' }, { name: 'f-map', link: '?at=-11.183,36.301,174,-3.6,0', act: 'map', needs: '.st-map[data-style="dial"][data-view="dial"]', over: '.st-map .mm-full', again: true },
   { name: 'f-languages', link: '?at=-18.757,24.455,159,6,0', act: 'languages', needs: '.ui-lang [role="menu"]', over: '.ui-lang [role="menu"]', again: true, renew: true },
+  { name: 'f-aloft', link: '?room=link', act: 'aloft', needs: '.st-aloft__bar' },
   { name: 'f-piece', link: '#object=55a10e60', needs: '.st-piece' }, { name: 'f-closer', link: '#object=81a15818', act: 'closer', needs: '.st-closer' }, { name: 'f-games', link: '#do=game-strike', again: true },
   { name: 'f-passport', link: '?at=-4.021,30.574,246,6,0', act: 'passport', needs: '[role="dialog"], dialog[open]', over: '.st-seals', top: true }, { name: 'f-views', link: '?room=round', act: 'views', needs: '.st-frames button[aria-pressed="true"]' }, { name: 'f-photo', link: '?at=10.639,25.684,157.5,6,0', act: 'photo', needs: '.ui-photo__bar' },
 ]

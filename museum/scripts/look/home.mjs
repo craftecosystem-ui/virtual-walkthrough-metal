@@ -44,6 +44,7 @@ const ACT = {
   strike: async (p) => { await p.waitForSelector('.gc-strike', { timeout: SLOW ? 240000 : 20000 }); await key(p, 'KeyB'); await wait(350) },
   // the tenth second, held still until the bell and all about it is there
   film: async (p) => { await p.waitForSelector('.st-seek', { timeout: 60000 }); await p.click('.ui-tour__play'); await p.$eval('.st-seek', (i) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '10'); i.dispatchEvent(new Event('input', { bubbles: true })) }); await wait(3000); await whole(p); await wait(3000) },
+  aloft: async (p) => { await key(p, 'KeyU'); await p.waitForSelector('.st-aloft__bar', { timeout: 60000 }); await wait(1500); await whole(p); await key(p, 'ArrowRight'); await wait(6000); await whole(p) },
   stop: async (p) => { await p.click('.ui-tour__play'); await wait(1500) }, map: async (p) => { await key(p, 'KeyM', true); await wait(2500) }, passport: async (p) => { await key(p, 'KeyK'); await wait(2500) },
   languages: async (p) => { await p.click('.ui-lang > button'); await wait(700) },
   closer: async (p) => { await key(p, 'KeyC'); await wait(9000); for (let k = 0; k < 2; k++) { await p.keyboard.press('+'); await wait(400) } await wait(4000) },
