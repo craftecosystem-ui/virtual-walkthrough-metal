@@ -32,7 +32,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | house-up-east | `house-up-east-7861554.zip` | `d1a4a0e85564` | 2026-12-27 23:25 |  |  |
 | house-up-west | `house-up-west-7861554.zip` | `b3b026aeb46d` | 2026-12-27 23:25 |  |  |
 | iron | `iron-2007665-blade.zip` | `f253bf53b19d` | 2026-12-27 18:02 | 14 |  |
-| lamp | `lamp-a85d468-group.zip` | `da358e7d3742` | 2026-12-27 17:52 | 49 |  |
+| lamp | `lamp-a85d468-backs.zip` | `53a30355ac0e` | 2026-12-28 00:09 | 49 |  |
 | last-steps | `last-steps-39b0b10-walls.zip` | `c5392ff788d4` | 2026-12-27 16:10 |  |  |
 | lip | `lip-cdc7819-ledge.zip` | `0803c615a175` | 2026-12-27 20:32 | 26 | `lip-10`, `lip-12`, `lip-14`, `lip-16`, `lip-31`, `lip-32`, `lip-33`, `lip-34` |
 | market | `market-3661932-counters3.zip` | `1415fdacc187` | 2026-12-27 14:49 | 87 |  |
