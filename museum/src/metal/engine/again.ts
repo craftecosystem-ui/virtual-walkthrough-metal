@@ -67,9 +67,9 @@ async function fetched(url: string, o: Asking = {}) {
   try { return await asked(url, { ...o, signal: stop.signal }) } finally { clearTimeout(bell); o.signal?.removeEventListener('abort', off) }
 }
 
-/** No wait without an end: what neither comes nor fails, a worker that died with its task, is given up after `ms`. */
+/** No wait without an end: what neither comes nor fails, a worker that died with its task, is given up after `ms`. A page that itself stood still, a laptop that slept, begins the time anew: a bell that rings much too late says nothing about the file. */
 export async function within<T>(ms: number, p: Promise<T>, what: string): Promise<T> {
-  let bell: ReturnType<typeof setTimeout> | undefined; const end = new Promise<never>((_, no) => { bell = setTimeout(() => no(new Error(`${what} took longer than ${ms / 1000} seconds`)), ms) })
+  let bell: ReturnType<typeof setTimeout> | undefined; const end = new Promise<never>((_, no) => { const set = () => { const at = Date.now(); bell = setTimeout(() => (Date.now() - at > ms * 1.5 + 200 ? set() : no(new Error(`${what} took longer than ${ms / 1000} seconds`))), ms) }; set() })
   try { return await Promise.race([p, end]) } finally { clearTimeout(bell) }
 }
 /** So long a file that is here may take to be read. */
