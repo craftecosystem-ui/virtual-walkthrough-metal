@@ -223,16 +223,29 @@ export class Works {
   get weight() { let n = 0; for (const q of this.all) for (const o of [q.far, q.near, q.full, q.rest]) if (o) n += (o.userData.weight ??= weigh(o)) as number; return n }
   /** Metres of a work behind one point of the screen, at its nearest point; with what the visitor walks until a finer size is here. */
   private behindPoint(q: Placed) { const half = Math.hypot(q.radius, q.tall / 2), H = this.e.post.scene.height || 720; return (Math.max(0.3, this.apart(q) - half - this.e.house.need.lead) * 2 * Math.tan((this.e.camera.fov * Math.PI) / 360)) / H }
-  /** Gives up the sizes of the far pictures of a work that are too fine to be seen from here. They are copied on the card, so nothing changes in the picture. */
-  private foldUp(q: Placed) {
-    const f = q.fold; if (!f || !q.far) return; const px = this.behindPoint(q) / q.root.scale.x, spare = this.e.house.need.works, moved = new Map<WebGLTexture, WebGLTexture>(); let did = false
-    for (const { t, spread } of f.maps) { if (!(spread > 0)) continue; const { width, height } = (t.userData.lies ?? t.image) as { width: number; height: number }, texel = spread / Math.max(width, height), k = fewer(this.e.gl, t, Math.min(sizeAt(px, texel, spare), Math.max(0, Math.floor(Math.log2(Math.min(width, height) / 32)))), moved); if (k) { did = true; f.fit = Math.max(f.fit, texel * 2 ** (k + spare)) } }
-    if (did) q.far.userData.weight = undefined
+  /** Works whose far pictures may have sizes nobody can see. */
+  private toFold = new Set<Placed>()
+  /** Gives up the sizes of the far pictures of a work that are too fine to be seen from here, one picture for each picture of the screen, so that none of these waits for it. They are copied on the card, so nothing changes in the picture. */
+  private foldUp(most = 1) {
+    for (const q of this.toFold) { while (q.fold && q.far && this.foldOne(q, q.fold)) if (--most < 1) return; this.toFold.delete(q) }
+  }
+  /** The first picture of a work that is too large. Pictures of the shape that are one on the card go together. */
+  private foldOne(q: Placed, f: Fold) {
+    const px = this.behindPoint(q) / q.root.scale.x, { spare } = this.e.house.need, card = (t: THREE.Texture) => (this.e.gl.properties.get(t) as { __webglTexture?: WebGLTexture }).__webglTexture
+    const texel = ({ t, spread }: Fold['maps'][number]) => { const { width, height } = (t.userData.lies ?? t.image) as { width: number; height: number }; return spread / Math.max(width, height) }
+    const less = (m: Fold['maps'][number]) => { if (!(m.spread > 0)) return 0; const { width, height } = (m.t.userData.lies ?? m.t.image) as { width: number; height: number }; return Math.min(sizeAt(px, texel(m), spare), Math.max(0, Math.floor(Math.log2(Math.min(width, height) / 32)))) }
+    for (const m of f.maps) {
+      const on = card(m.t); if (!on || less(m) < 1) continue; const same = f.maps.filter((o) => card(o.t) === on), k = Math.min(...same.map(less)); if (k < 1) continue
+      const moved = new Map<WebGLTexture, WebGLTexture>(), was = same.map(texel); let did = 0; same.forEach((o, i) => { const n = fewer(this.e.gl, o.t, k, moved); if (n) { did = n; f.fit = Math.max(f.fit, was[i] * 2 ** (n + spare)) } })
+      if (did) { q.far!.userData.weight = undefined; return true }
+    }
+    return false
   }
   /** Whether the far shape is seen from so near by now that its pictures have to come again in a larger size. */
   private folded(q: Placed) { return !!q.fold && q.fold.fit > 0 && this.behindPoint(q) / q.root.scale.x < q.fold.fit }
   private tidy(sees: readonly P.ZoneId[]) {
-    if (this.e.house.full && this.turn_++ % 30 === 0) { let best: Placed | null = null, far = 0; for (const q of this.all) if (q.fold && q.far && q.state !== 3) { const d = this.behindPoint(q) / q.root.scale.x / Math.max(q.fold.fit, 1e-5); if (d > 3 && d > far) { far = d; best = q } } if (best) this.foldUp(best) }
+    if (this.e.house.full && this.turn_++ % 30 === 0) { let best: Placed | null = null, far = 0; for (const q of this.all) if (q.fold && q.far && q.state !== 3) { const d = this.behindPoint(q) / q.root.scale.x / Math.max(q.fold.fit, 1e-5); if (d > 3 && d > far) { far = d; best = q } } if (best) this.toFold.add(best) }
+    this.foldUp(this.e.hidden ? 4 : 1)
  this.lighten(sees, this.placed); this.lighten(sees, this.large) }
   /** Works and enlargements each keep their own nearest in full, so that neither takes the finest step from the other. */
   private lighten(sees: readonly P.ZoneId[], of: Map<string, Placed>) {
@@ -260,7 +273,7 @@ export class Works {
       await within(READ, this.e.gl.compileAsync(scene, this.e.camera, this.e.scene), 'a program').catch(() => {}); if (gone()) { this.free(scene); return }
       if (!table[plainId(q.piece.id)]) { this.size(q, bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z); this.turn(q, 0); this.lay(); this.onMoved() }
       await this.support(q, gone); if (gone()) { this.free(scene); return }
-      if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; if (fold) { q.fold = fold; this.foldUp(q) } q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); came(this.url(q, l)); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
+      if (q[l]) this.free(q[l]!); scene.traverse((o) => o.layers.enable(LAYER)); q[l] = scene; if (fold) { q.fold = fold; this.toFold.add(q) } q.root.add(scene); q.root.updateMatrixWorld(true); q.used = performance.now(); came(this.url(q, l)); this.present(q, this.wants(q)); q.state = q.near || q.full ? 2 : 1
     } catch (x) { if (!this.dead) { console.warn('[metal] work not here', q.piece.id, l, x); fell(this.url(q, l), x) } q.state = prev; q.lost = performance.now() } finally { this.busy-- }
   }
   get idle() { return !this.busy }
