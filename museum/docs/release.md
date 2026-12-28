@@ -11,7 +11,7 @@ State of 27 December 2026, in the night.
 **On foot or by the gong.** The museum opens only when every open storey is reached on foot or by the gong, and not only from the map. The packing that is walked on an ordinary graphics card is the one with the gong open, because the views down the shaft change with it; the Lamp's halls and the Fire are looked at once more in it.
 
 **Works for drawing.** A work whose file lies in an archive for drawing (`-draw`) may be served only when `scripts/deploy/proven.json` names it: its archive with its sum, the sum of every file, the run of `proof of works` that drew it, and that somebody looked at the picture. `scripts/look/prove.mjs` writes that line, the packing checks each sum, and a test guards it.
-A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`). On 27 December, after the third run of `proof of works`, 159 works are proven.
+A stand whose work is not proven stays empty. A room with fewer than half of its works stays closed (`node scripts/deploy/rooms.mjs shown`, then `node scripts/deploy/empty.mjs`). On 27 December, after the third run of `proof of works`, 159 works are proven.
 
 **Every room beside its drawing.** Before the opening each room is held against its maker's own path-traced pictures: `scripts/look/beside.mjs` takes them and their cameras from the release `metal-baked` (`<room>-<bake>-pictures.zip`, each with its sum), draws the same places on High and lays both side by side, with the median brightness and the burnt share under each. A room that differs in kind from its drawing does not open before the cause is found.
 

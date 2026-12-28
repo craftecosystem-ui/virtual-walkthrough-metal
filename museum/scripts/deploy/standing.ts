@@ -1,9 +1,13 @@
 /**
  * After the rooms are laid together: does every proven work stand where the collection has it? A stand whose room names another work, or none, stays empty in the museum
  * and nothing else says so. And is anything still rough building: a room of the plan that no packed room covers, or a height of the shaft without its storey? Every storey must be named in `finished` of drawn.json before this starts: the plan leaves out the stands of the others.
- *   node_modules/.bin/tsx scripts/deploy/standing.ts <index.json>
+ * And is the number of works that the home page names the number a visitor can see? Asked with the page's own functions, against the files of works.json.
+ *   node_modules/.bin/tsx scripts/deploy/standing.ts <index.json> <works.json>
  */
 import fs from 'node:fs'
+import { counted } from '../../app/number'
+import { openRooms, worksIn } from '../../app/landing/rooms'
+import { NAMES } from '../../src/metal/world/base'
 import { bareStands } from '../../src/metal/world/bare'
 import { PIECES } from '../../src/metal/world/collection'
 import { FLOORS, LAYOUT, SLOTS } from '../../src/metal/world/plan'
@@ -19,4 +23,11 @@ if (nowhere.length) console.log(`stands the plan does not have: ${nowhere.length
 const rough = uncovered(rooms, LAYOUT.rooms.map((r) => r.id)), open = openHeights(rooms, FLOORS.fire, FLOORS.crown - 0.4)
 console.log(`${LAYOUT.rooms.length} rooms of the plan, ${rough.length} without a packed one; the shaft from ${FLOORS.fire} to ${(FLOORS.crown - 0.4).toFixed(2)} m: ${open.length ? 'open' : 'whole'}`)
 for (const id of rough) console.log(`::error::${id}: no packed room covers it, a visitor would see rough building`); for (const [a, b] of open) console.log(`::error::the shaft has no storey from ${a.toFixed(2)} to ${b.toFixed(2)} m, a visitor would see rough building`)
-if (lost.length || rough.length || open.length) process.exitCode = 1
+// what the page counts, and what has a file and a stand
+const files = (JSON.parse(fs.readFileSync(process.argv[3] ?? 'scripts/deploy/works.json', 'utf8')) as { files: Record<string, string> }).files, bare = new Set(Object.values(rooms).flatMap((r) => bareStands(r.stands, r.covers ?? [])))
+const named = worksIn(PIECES.filter((p) => known.has(p.slot) && !bare.has(p.slot)), openRooms(rooms, new Set(Object.keys(NAMES)))), there = PIECES.filter((p) => files[`${p.model.replace(/^\/pieces\//, '')}.glb`]), has = new Set(there.map((p) => p.id)), counted = new Set(named.map((p) => p.id))
+const over = named.filter((p) => !has.has(p.id)), under = there.filter((p) => !counted.has(p.id))
+const sum = counted(named)
+console.log(`the home page names ${sum.works} works and ${sum.nature} natural pieces, ${named.length} on show; ${there.length} have a file; hidden: ${PIECES.filter((p) => !counted.has(p.id)).map((p) => `${p.id} (${p.slot})`).join(', ') || 'none'}`)
+for (const p of over) console.log(`::error::${p.id} on ${p.slot}: the pages count it, but it has no file and nobody can see it`); for (const p of under) console.log(`::error::${p.id} on ${p.slot}: it has a file, but no page counts it`)
+if (lost.length || rough.length || open.length || over.length || under.length) process.exitCode = 1

@@ -10,7 +10,7 @@ type Two = [title: string, body: string]
 export interface PageWords {
   nav: { about: string; spaces: string; experience: string; visit: string; access: string; bazaar: string }
   enter: string; watch: string; tour: string; textGuide: string; skip: string; menuOpen: string; menuClose: string; sections: string; language: string; top: string; scroll: string
-  facts: { scanned: string; languages: string; count: string; admission: string; free: string }
+  facts: { scanned: string; /** until a language has it, its line ends without */ nature?: string; languages: string; count: string; admission: string; free: string }
   about: { title: string; body: string; places: string; view: string; none: string }
   spaces: { eyebrow: string; title: string; groups: [string, string, string]; works: string }
   rooms: { outside: string; lip: string; round: string }
@@ -26,10 +26,10 @@ export interface PageWords {
 const en: PageWords = {
   nav: { about: 'The bell', spaces: 'Rooms', experience: 'Experience', visit: 'Visit', access: 'Access', bazaar: 'Bazaar' },
   enter: 'Enter the bell', watch: 'Watch the film', tour: 'Take the guided tour', textGuide: 'Accessible text guide', skip: 'Skip to content', menuOpen: 'Open menu', menuClose: 'Close menu', sections: 'Sections', language: 'Language', top: 'Back to top', scroll: 'Scroll',
-  facts: { scanned: '{n}, scanned from the real ones', languages: 'Languages', count: 'English and {n} languages of India', admission: 'Admission', free: 'Free, in the browser' },
+  facts: { scanned: '{n}, nearly all scanned from the real object', nature: 'and {n} pieces of ore and native metal', languages: 'Languages', count: 'English and {n} languages of India', admission: 'Admission', free: 'Free, in the browser' },
   about: {
     title: 'A bell you can walk into.',
-    body: 'The works come from museums and collections in India and in many other countries, in scans that they share openly. Each keeps its own date, place and credit.',
+    body: 'The works come from museums and collections in India and in many other countries, nearly all as scans that they share openly. Each keeps its own date, place and credit.',
     places: 'places to walk into', view: 'works on view', none: 'downloads or sign-up needed',
   },
   spaces: { eyebrow: 'Explore the rooms', title: 'One bell, {n} places', groups: ['Into the bell', 'What metal is for', 'Up to the crown'], works: '{n} works.' },

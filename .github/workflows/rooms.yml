@@ -217,6 +217,7 @@ jobs:
       - run: node scripts/deploy/rooms.mjs works "$RUNNER_TEMP/delivery/pieces"
       # stands without a proven work stay empty
       - run: node scripts/deploy/rooms.mjs shown
+      - run: node scripts/deploy/empty.mjs
       # what the repository keeps of it: the index, the list of the works and what the staff pages know of the cases
       - run: |
           mkdir -p "$RUNNER_TEMP/kept"
@@ -260,7 +261,7 @@ jobs:
       # the plan leaves out the stands of storeys that are not open yet: here all are asked
       - run: |
           node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field", "lip", "hold"])]; fs.writeFileSync(f, JSON.stringify(v))'
-          node_modules/.bin/tsx scripts/deploy/standing.ts "$RUNNER_TEMP/kept/index.json"
+          node_modules/.bin/tsx scripts/deploy/standing.ts "$RUNNER_TEMP/kept/index.json" "$RUNNER_TEMP/kept/works.json"
 
   # what the unit tests can only ask where the packed files lie: a red one means that this packing must not go out
   files:

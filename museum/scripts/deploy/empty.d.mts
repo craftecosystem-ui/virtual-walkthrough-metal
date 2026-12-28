@@ -1,0 +1,1 @@
+export function emptied<R extends { stands?: Record<string, { bare?: boolean; second?: unknown }> }>(rooms: Record<string, R>, pieces: readonly { id: string; slot: string; model: string }[], files: Record<string, string>): { rooms: Record<string, R>; told: string[] }
