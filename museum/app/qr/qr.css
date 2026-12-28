@@ -14,7 +14,7 @@
   margin-bottom: 28px;
 }
 .qr-tool,
-.qr-page .guide-btn {
+.qr-page .pg-btn {
   display: inline-flex;
   align-items: center;
   min-height: 38px;
@@ -64,6 +64,22 @@
 .qr-label__title {
   margin: 1.5mm 0 2mm;
   font: 500 15pt/1.1 'Cormorant Garamond', Georgia, serif;
+}
+.qr-page:not(:lang(en)),
+.qr-page:not(:lang(en)) :is(.qr-tool, .pg-btn) {
+  font-family: var(--read);
+}
+.qr-page:not(:lang(en)) .qr-label__title {
+  font-family: var(--cut);
+  line-height: 1.4;
+}
+/* Nastaliq climbs far above its line */
+.qr-page:is(:lang(ur), :lang(ks)) .qr-label__title {
+  margin-top: 4mm;
+  line-height: 2.1;
+}
+.qr-page:not(:lang(en)) .qr-label__kicker {
+  letter-spacing: 0;
 }
 .qr-page--large .qr-label__title {
   font-size: 26pt;
