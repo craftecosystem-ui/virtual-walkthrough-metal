@@ -177,5 +177,14 @@ export async function gridSliced(rest: () => Promise<unknown>, over: () => boole
 export const ownGleam = (tier: string, asked: string | null = null): V3 | null => asked === 'one' ? null : asked === 'own' || tier === 'high' ? [DRAWN, 2, 2] : null
 /** The hall about the gong has lamps above and below its wall. Their mean direction points at the visitor, where no lamp is. */
 export const opposed = (room: string) => room === 'gong' || room === 'round'
+/** Skins of which each piece shows two lamps singly on the middle step, though the rest of its room shares one highlight; the shared one keeps all others. Written out for every side a piece can have: before or behind the axis of the shaft, turned away from it or towards it, left or right. So a lamp belongs to the piece and not to the visitor, and nothing changes while one walks. The leaves and the worn silver beside the gates were flat and brown without. */
+export const PAIRS: Readonly<Record<string, { skins: readonly string[]; at: readonly (readonly [V3, V3])[] }>> = { 'shaft-mouth': { skins: ['shaft-reveal'], at: [
+  [[-8.409, -6.55, -19.07], [10.92, -3, -18.914]], [[-8.409, -6.55, -19.07], [10.92, -3, -18.914]], [[-2.437, 0.97, 13.329], [-14.039, -3, 16.73]], [[2.437, 0.97, 13.329], [10.92, -3, 18.914]],
+  [[-2.437, 0.97, -13.329], [-8.409, -6.55, -19.07]], [[2.437, 0.97, -13.329], [10.92, -3, -18.914]], [[-14.039, -3, 16.73], [10.92, -3, 18.914]], [[10.92, -3, 18.914], [13.036, -7.63, 15.535]] ] } }
+/** The two lamps of each side, side after side, or null where one of them does not stand where it was: then the skin keeps the shared light. */
+export function pairsOf(room: string, beams: readonly Beam[]): THREE.DataTexture | null {
+  const found = PAIRS[room]?.at.flat().map((p) => beams.find((b) => Math.hypot(b.at[0] - p[0], b.at[1] - p[1], b.at[2] - p[2]) < 0.02)); if (!found?.length || found.some((b) => !b)) return null
+  const t = new THREE.DataTexture(listOf(lampsWhole(found as Beam[])), found.length, 4, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t
+}
 /** Whether very smooth skins leave out the highlight that all lamps share: 1 in a room whose lamps have names but are not shown singly. The picture of the room already holds its lamps, and one spot for all of them lay on a mirror as a haze. Where lamps are shown singly, or have no names, nothing changes. */
 export const calmOf = (named: boolean, singly: boolean) => (named && !singly ? 1 : 0)

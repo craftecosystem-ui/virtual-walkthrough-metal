@@ -162,7 +162,10 @@ uniform ivec2 uPanes;
 ${PANED}
 #endif
 #ifdef APART
-uniform highp usampler3D uWho;uniform vec4 uApart;uniform highp sampler2D uLamps;
+uniform highp usampler3D uWho;uniform vec4 uApart;
+#endif
+#if defined(APART)||defined(PAIR)
+uniform highp sampler2D uLamps;
 float lampFall(float kind,float t,float b,float c){if(kind>.5){float f=clamp((t-c)/max(1e-4,b-c),0.,1.);return f*f*(3.-2.*f);}if(t<=0.)return 0.;return kind<-.5?t:t*max(0.,(b-sqrt(max(0.,1.-t*t))/t)*c);}
 #endif
 #ifdef MANY
@@ -261,15 +264,27 @@ void main(){
 #if defined(FEW)||defined(APART)
   vec3 rim=vec3(0.);
 #endif
+#ifdef PAIR
+  vec3 pair=vec3(0.);
+#endif
 #ifdef BEAMS
   vec3 g=(vP-uLow)*uPer;vec4 beam=texture(uBeam,g);float s=length(beam.xyz);if(s>1e-4){vec3 D=beam.xyz/s,tone=texture(uBeamC,g).rgb;float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s*Nl*.31831;float shade=clamp(lum(E)/max(Ed,1e-4),0.,1.);vec3 lit=tone*(s*shade);straight=min(lit*(Nl*.31831),E);turned=nl/max(Nl,.15);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.35*beam.w*(.1+.9*smoothstep(.2,.45,rough))+.0004),1.);
 #ifndef APART
 #ifdef CALM
   al=min(sqrt(al*al+uWide*smoothstep(.3,.6,beam.w)),1.);
 #endif
-  F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
+  F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));
+#ifdef PAIR
+  float mine=step(81.,dot(vP.xz,vP.xz))*smoothstep(.5,.8,abs(N.z));if(mine>0.){int side=(vP.z>0.?0:8)+(N.z>0.?4:0)+(vP.x>0.?2:0);vec3 rest=beam.xyz;float all=s/max(1.-beam.w,.02),told=0.,r4=rough*rough*rough*rough+.0004;
+  for(int i=0;i<2;i++){vec4 A=texelFetch(uLamps,ivec2(side+i,0),0),B=texelFetch(uLamps,ivec2(side+i,1),0),C=texelFetch(uLamps,ivec2(side+i,2),0),S=texelFetch(uLamps,ivec2(side+i,3),0);vec3 D1=A.xyz-vP;float q=max(dot(D1,D1),.04);D1/=sqrt(q);vec3 hue=C.rgb*(mine*lampFall(A.w,-dot(D1,B.xyz),B.w,C.w)/q);float e=lum(hue),Nl1=dot(N,D1);if(e<=0.)continue;rest-=D1*e;all-=e;told+=e*max(Nl1,0.);float n1=max(dot(n,D1),0.)*smoothstep(0.,.12,Nl1),a1=min(sqrt(r4+max(.0025,max(length(S.xyz),S.w)*S.w)/q),1.);vec3 H1=normalize(D1+v);pair+=hue*(n1*ggx(a1,max(dot(n,H1),0.))*seen(a1,max(n1,1e-3),nv));}
+  shade=clamp(lum(E)/max((told+max(dot(N,rest),0.))*.31831,1e-4),0.,1.);pair*=shade;float s3=min(length(rest),max(all,0.));F=vec3(0.);if(s3>1e-4){D=normalize(rest);nl=max(dot(n,D),0.);al=min(sqrt(r4+.35*clamp(1.-s3/all,0.,1.)*(.1+.9*smoothstep(.2,.45,rough))),1.);F=tone*(s3*shade*nl*ggx(al,max(dot(n,normalize(D+v)),0.))*seen(al,nl,nv));}}
+#endif
+  }
 #ifdef CALM
   F*=mix(1.,smoothstep(.2,.3,rough),uCalm);
+#endif
+#ifdef PAIR
+  F+=pair;
 #endif
 #else
   float all=s/max(1.-beam.w,.02),whole=all,told=0.,r4=rough*rough*rough*rough+.0004;vec3 rest=beam.xyz;
@@ -485,7 +500,7 @@ export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }]
 export const WITH_AIR: readonly Kind[] = [{ few: true }, { few: true, cut: true }]
 export const kindsAt = (fire: boolean, air = false): readonly Kind[] => [...ALWAYS, ...(fire ? WITH_FIRE : []), ...(air ? WITH_AIR : [])]
 export function kindOf(s: Pick<Cover, 'colour' | 'normal' | 'orm' | 'rm' | 'cut'>, light: Record<string, unknown>): Record<string, string> {
-  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['THREE_', light.uCap3], ['BEAMS', light.uBeam && !light.uFew], ['APART', light.uWho], ['SHADED', light.uWho && light.uShade], ['FEW', light.uFew]] as const) if (on) d[name] = ''
+  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['THREE_', light.uCap3], ['BEAMS', light.uBeam && !light.uFew], ['APART', light.uWho], ['PAIR', light.uPair && !light.uWho], ['SHADED', light.uWho && light.uShade], ['FEW', light.uFew]] as const) if (on) d[name] = ''
   return d
 }
 const NO_FIRE: Uniforms = { uNear: { value: (() => { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t })() }, uNearLow: { value: new THREE.Vector3() }, uNearPer: { value: new THREE.Vector3() }, uNearTone: { value: new THREE.Vector3() } }
