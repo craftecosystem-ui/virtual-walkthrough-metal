@@ -6,6 +6,7 @@
  *   node scripts/deploy/gather.mjs works <to>       fetches the works that the collection names into <to>, says which are not in any archive, and writes works.json
  * A bake that was mended without being baked anew bears a word behind its name ("form": "sewn"); its skins, its lamps and its places stay those of the bake.
  * Its panoramas may have been taken once more ("panoramas"): that archive holds only such pictures and is laid over the bake last.
+ * Its light at night and by day may lie in an archive of its own ("hours"), named <the archive>-hours.zip: hours/night/ and hours/day/, each with files named like the evening's.
  * Two rooms may share one archive of skins ("skinsOf": its name without -skins.zip); both name its digest, and it counts once.
  * No key is needed: the repository is public. What was fetched is unpacked only after its digest has been compared.
  * A bake that its own check left open and that is accepted all the same tells why ("open"). If it is not in the release, its entry also names the run it lies in
@@ -30,7 +31,7 @@ export const provenList = () => table(path.join(HERE, 'proven.json'))
 /** An archive of skins that several rooms name together is one archive, as long as they all mean the same file. */
 const once = (all) => all.filter((a, i) => !a.shared || !all.slice(0, i).some((b) => b.shared && b.zip === a.zip && b.from === a.from && b.sha256 === a.sha256)).map(({ shared: _, ...a }) => a)
 /** Every archive of the list: the release it lies in, its name and its digest. */
-export const archives = (l) => once([...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${id}-${r.bake}${r.form && r.open ? `-${r.form}-check-open` : r.open ? '-check-open' : r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${r.skinsOf ?? name}-skins.zip`, sha256: r.skins, ...(r.skinsOf && { shared: true }) }] : []), ...(r.panoramas ? [{ from: BAKED, zip: `${id}-${r.bake}-panoramas.zip`, sha256: r.panoramas }] : [])] }), ...l.works])
+export const archives = (l) => once([...Object.entries(l.rooms).flatMap(([id, r]) => { const from = r.run ? `run-${r.run}` : BAKED, name = `${id}-${r.bake}${r.open ? '-check-open' : ''}`; return [{ from, zip: `${id}-${r.bake}${r.form && r.open ? `-${r.form}-check-open` : r.open ? '-check-open' : r.form ? `-${r.form}` : ''}.zip`, sha256: r.zip }, ...(r.skins ? [{ from, zip: `${r.skinsOf ?? name}-skins.zip`, sha256: r.skins, ...(r.skinsOf && { shared: true }) }] : []), ...(r.panoramas ? [{ from: BAKED, zip: `${id}-${r.bake}-panoramas.zip`, sha256: r.panoramas }] : []), ...(r.hours ? [{ from: BAKED, zip: `${id}-${r.bake}${r.form ? `-${r.form}` : ''}-hours.zip`, sha256: r.hours }] : [])] }), ...l.works])
 
 /** What is wrong with the list itself. */
 export function faults(l) {
