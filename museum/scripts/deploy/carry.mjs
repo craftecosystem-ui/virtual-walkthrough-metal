@@ -41,7 +41,12 @@ export function readBy(root, id) {
 const sha = (s) => createHash('sha256').update(s).digest('hex')
 /** One line for the packer: the plan is left out, for `readBy` compares it stand by stand. Line ends are those of the machine and say nothing. */
 export const codePrint = (root) => sha([...codeOf(root).filter((f) => f !== PLAN), 'package-lock.json'].map((f) => `${f} ${sha(fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n'))}`).join('\n'))
-export const sameRooms = (a, b, ids) => (codePrint(a) !== codePrint(b) ? [] : ids.filter((id) => { const x = readBy(a, id), y = readBy(b, id); return x && y && JSON.stringify(x) === JSON.stringify(y) }))
+/** A change of the packer that reaches only some rooms, by the prints of the packer before and after it. Any further change of the packer has another print, and every room is packed again. */
+export const NARROW = [{ was: 'c355b613297cf9caaa31605736c89d2afd482387aa5a3aed20a5caa63ebb9933', now: '9759d1524b656c64c4c4cd9133e6c1ba2a861fbe8d899ff729c8a366622e4fac', reaches: /-up-(east|west)$/ }] // the light of the flights: one line in pack.mjs, held by `room.alone`
+export const sameRooms = (a, b, ids, narrow = NARROW) => {
+  const x = codePrint(a), y = codePrint(b), n = x === y ? undefined : narrow.find((k) => k.was === x && k.now === y); if (x !== y && !n) return []
+  return ids.filter((id) => { if (n?.reaches.test(id)) return false; const p = readBy(a, id), q = readBy(b, id); return p && q && JSON.stringify(p) === JSON.stringify(q) })
+}
 
 const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 /** A packing may run beside another one under a branch of its own; what was packed on this branch counts there too. */
