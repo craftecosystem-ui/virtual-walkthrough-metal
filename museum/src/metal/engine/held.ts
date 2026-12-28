@@ -50,6 +50,8 @@ export class Held extends Barred {
   /** For all that moves without feet, the camera of the film and the leap with a headset: whether one gets from a place to another, or a closed door is between them. Whoever is turned away has asked, and the waiting has begun. */
   lets(from: Spot, to: Spot) { const id = this.behind(to); if (!id || this.behind(from) === id) return true; this.asked = id; return false }
   private behind(p: Spot) { const id = zoneIn(p.x, p.y + 0.2, p.z); return this.shut(id) && !this.free.has(id) ? id : null }
+  /** The bell whose closed door somebody waits before, or nothing. */
+  get asks() { return this.asked }
   /** Whether somebody leans against a closed door just now. */
   get stops() { return this.now - this.last_ < JUST }
   shove(p: { x: number; y: number; z: number }, lo: number, hi: number, r: number) {

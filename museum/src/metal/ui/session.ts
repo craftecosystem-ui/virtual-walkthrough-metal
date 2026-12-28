@@ -86,7 +86,7 @@ function lift(e: Engine) {
     if (t >= 1 && pending) { const f = pending; pending = null; f(); dark = performance.now() }
     if (t >= 1 && dark) {
       const c = coverOf(e.fitToSee, performance.now() - dark, e.coverEnded(performance.now() - dark))
-      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const share = percent(e.share), s = get(); if (!s.bringing || s.share !== share || s.slow !== c.tells) set({ bringing: true, share, slow: c.tells }) } fading = requestAnimationFrame(run); return }
+      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const s = get(), share = percent(e.share, s.bringing ? s.share : 0); if (!s.bringing || s.share !== share || s.slow !== c.tells) set({ bringing: true, share, slow: c.tells }) } fading = requestAnimationFrame(run); return }
       brought()
     }
     e.post.fade = t < 1 ? 1 - t : Math.min(1, t - 1)

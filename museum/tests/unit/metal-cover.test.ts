@@ -54,3 +54,4 @@ test('the card goes on while a room whose files are all here is made ready, and 
   const l = [comingOf(0.33, 0), comingOf(0.33, MADE.lamps), comingOf(0.33, MADE.dressed), comingOf(0.7, MADE.dressed), ...Array.from({ length: 20 }, (_, i) => comingOf(1, MADE.dressed + ((1 - MADE.dressed) * i) / 19))].map(percent)
   for (let i = 1; i < l.length; i++) assert.ok(l[i] >= l[i - 1], `${l}`); assert.ok(new Set(l.slice(4)).size > 12, `it has to be seen that it moves: ${l}`); assert.ok(l[4] <= 85)
 })
+test('the percentage never goes back within one wait', () => { assert.equal(percent(0.4, 66), 66); assert.equal(percent(0.7, 66), 70); assert.equal(percent(0.4, null), 40); assert.equal(percent(1, 66), 99) })
