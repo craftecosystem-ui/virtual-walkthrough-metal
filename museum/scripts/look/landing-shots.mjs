@@ -20,7 +20,7 @@ export const SHOTS = [
   { name: 'f-lip', room: 'carillon', at: [60.46, -12.3, 171, 4, 15.4], lens: 52, built: ['lip'], more: [{ at: [40.87, -45.28, 42.07, -2, 15.4], lens: 48 }] },
   { name: 'f-coins', room: 'counter', at: [7.442, -19.041, 21.4, -29, 15.4], lens: 40, works: 'market-counter-maurya-', more: [{ at: [16.57, 3.5, 100.45, -15.38, 15.4], lens: 28 }] }, { name: 'f-headset', room: 'copper', at: [-11.183, 36.301, 174, -3.6, 0], lens: 60 },
   // of the eight animals of the trail: the sundial on a turtle in the Lip, and the weights with two bears in the Brass Bell
-  { name: 'f-trail', room: 'carillon', at: [-58.574, -24.262, 0, 0, 15.4], lens: 46, built: ['lip'], works: 'lip-7' },
+  { name: 'f-trail', room: 'carillon', at: [-56.842, -25.262, 240, -7, 15.4], lens: 40, built: ['lip'], works: 'lip-7', more: [{ at: [-57.771, -25.984, 205, -7, 15.4], lens: 40 }, { at: [-56.681, -24.096, 275, -7, 15.4], lens: 40 }, { at: [-30.553, -21.022, 216.5, -5, 0], lens: 42 }] },
   // the bell from the arrival by night, turned so far to the left that the moon stands free; taken once the night is open (HOURS_OPEN in src/metal/sky/sun.ts)
   { name: 'f-night', room: 'link', hour: 'night', at: [0, 150, 344, 14, 0], lens: 54, more: [{ at: [0, 150, 352, 14, 0], lens: 54 }, { at: [0, 128, 340, 16, 0], lens: 54 }] },
   { name: 'f-bell', room: 'link', at: [0, 150, 0, 6, 0], lens: 60, again: true },
