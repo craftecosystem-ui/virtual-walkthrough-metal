@@ -208,6 +208,7 @@ export class Visitor {
     }
     const w = t.walk!; if (t.blind && b.onFloor && w.left(b) > 0.9) { const q = w.end, d = Math.hypot(q.x - p.x, q.z - p.z); if (b.c.floor(p.x + ((q.x - p.x) / d) * 0.8, p.y + 0.9, p.z + ((q.z - p.z) / d) * 0.8, 2.1) === -Infinity) return this.halt() }
     const is = w.step(b, dt, ask)
+    if (is === 'stuck' && this.e.house.doors.stops) { this.think(t); return }
     if (is === 'stuck') { if (t.tries++ || t.blind) this.halt(); else this.think(t); return }
     const turn = (yaw: number, k: number) => { this.to.yaw += around(yaw - this.to.yaw) * (1 - Math.exp(-dt * k)) }
     if (t.face && w.last) { turn(t.face.yaw, 4); this.to.pitch += (t.face.pitch - this.to.pitch) * (1 - Math.exp(-dt * 4)) }
@@ -253,7 +254,7 @@ export class Visitor {
     if (this.yaw !== this.was.yaw || this.pitch !== this.was.pitch) { this.to.yaw = this.yaw; this.to.pitch = this.pitch }
     if (b && dt > 0) {
       const y0 = b.p.y, was = b.onFloor, ask = this.want(dt, act)
-      if (!s.ghost) { b.step(dt, ask); if (anyClosed()) this.bar(b) }
+      if (!s.ghost) { this.e.house.doors.on = true; b.step(dt, ask); this.e.house.doors.on = false; if (anyClosed()) this.bar(b) }
       if (was && b.onFloor) this.eye -= b.p.y - y0 - b.carried
       if (b.fell) { this.down = 1.5; b.fell = 0 }
       this.pos.copy(b.p); if (s.wet !== b.wet) set({ wet: b.wet })

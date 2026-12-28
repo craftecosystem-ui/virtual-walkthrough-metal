@@ -3,7 +3,9 @@ import { HEAD, raw } from './glsl'
 import { inAir, openingIn, type End } from './shut'
 
 /** Where a finished room leads to one that is still on its way, its doorway shows a quiet dark until that room is there: no plain walls, and no hole in the building. */
-const HIGH = 2.6, BACK = 0.12, LONG = 0.7, MORE = 0.8, UNDER = 0.3, PORCH = [1.5, 4.3]
+const HIGH = 2.6, BACK = 0.12, MORE = 0.8, UNDER = 0.3, PORCH = [1.5, 4.3]
+/** So long a door takes to open, seconds. */
+export const LONG = 0.7
 /** Ways into the open air stay open, for the sky and the valley are what one sees there. A bell is no open air: its doorway is dark. And from the landing under the great bell the way out is dark until the crossing is there: without its floor one looked past the porch into the air. */
 export const dusky = (from: string, to: string, open: (id: string) => boolean) => to !== 'gong' && from !== 'gong' && (inAir(to) || from.startsWith('mouth-') || !open(to))
 /** How dark a doorway is after `dt` seconds more: at once while its room is missing, and softly gone when it has come. */

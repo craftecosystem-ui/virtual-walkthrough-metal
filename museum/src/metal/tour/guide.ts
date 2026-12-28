@@ -121,7 +121,7 @@ function tick(t: number) {
     if (by(at, lead.end, THERE, MUSEUM)) return arrive()
     const to = v.going; if (goal && (!to || Math.abs(to.x - goal.x) + Math.abs(to.z - goal.z) > 0.01) && Math.hypot(at.x - goal.x, at.z - goal.z) > 0.2) return stray()
     asked -= dt; if (asked <= 0) { asked = EVERY; goal = lead.next(at); v.walkTo(goal) }
-    stuck += dt; if (Math.hypot(at.x - seen.x, at.z - seen.z) > 0.25) { seen = { x: at.x, y: at.y, z: at.z }; stuck = 0 }
+    stuck += e.house.doors.stops ? 0 : dt; if (Math.hypot(at.x - seen.x, at.z - seen.z) > 0.25) { seen = { x: at.x, y: at.y, z: at.z }; stuck = 0 }
     if (stuck > 2.5) { v.halt(); drop(); if (tries++) return jump(p); return look(e, p) }
     if (goal && Math.hypot(goal.x - at.x, goal.z - at.z) > 0.8) face(e, Math.atan2(goal.x - at.x, -(goal.z - at.z)), (p.stop.gaze ?? -1.7) * RAD, dt, 2)
     return
