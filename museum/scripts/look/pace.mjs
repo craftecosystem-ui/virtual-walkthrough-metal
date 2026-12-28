@@ -37,13 +37,13 @@ const measure = (p) => p.evaluate(async (secs) => {
   for (let i = 0; i < 60; i++) { await next(); const t = performance.now(); s.paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); draw.push(performance.now() - t) }
   return { beat: of(beat), draw: of(draw), frames: beat.length, scale: s.scale }
 }, SECS)
-/** The button that is held: the first that says it is pressed while the pointer is down. Until one is there, the lit button takes the game on. */
+/** The button that is held: the first that says it is pressed while the pointer is down. Until one is there, the button that is lit, at the foot first, takes the game on. */
 async function hold(p) {
   await p.evaluate(() => { const s = window.game().stage; window.real = s.paint; s.paint = () => {} }) // the way there need not be drawn
   try { return await seek(p) } finally { await p.evaluate(() => { window.game().stage.paint = window.real }) }
 }
 async function seek(p) {
-  for (let step = 0; step < 30; step++) {
+  for (let step = 0; step < 120; step++) {
     // the games' own marks for it; a button without one shows itself by being pressed
     const own = await p.evaluate(() => { const e = document.querySelector('.gm-bench :is(.gk-blow, [data-hold="tap"]):not([disabled])'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, e.textContent] })
     if (own) { await p.mouse.move(own[0], own[1]); await p.mouse.down(); await wait(300); return own[2] }
@@ -53,7 +53,7 @@ async function seek(p) {
       const pressed = () => p.evaluate((s) => document.querySelector(s)?.getAttribute('aria-pressed') === 'true', q)
       await p.mouse.move(at[0], at[1]); await p.mouse.down(); await wait(350); if (await pressed()) { await p.mouse.up(); await wait(250); if (!(await pressed())) { await p.mouse.down(); await wait(200); return at[2] } } else await p.mouse.up()
     }
-    await p.evaluate(() => { const e = document.querySelector('.gm-bench .st-btn--lit:not([disabled]), .gm-bench .st-go:not([disabled])'); e?.click() }); await wait(1500)
+    await p.evaluate(() => { const lit = [...document.querySelectorAll('.gm-bench__in .st-btn--lit:not([disabled])')], e = document.querySelector('.gm-foot .st-btn--lit:not([disabled])') ?? lit[lit.length - 1]; e?.click() }); await wait(400)
   }
   return null
 }
