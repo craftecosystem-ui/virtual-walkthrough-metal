@@ -17,6 +17,7 @@ vec3 d=texture(uFilm,(clamp((log2(max(c,vec3(1e-6)))+12.)/21.,0.,1.)*47.+.5)/48.
 export const FILM_AT = '/film/evening.00354996.bin'
 
 export class Post {
+  /** Only its colours are read afterwards. Its depth serves while it is drawn, and joining that too would cost time for nobody. */
   readonly scene: THREE.WebGLRenderTarget
   private glow: THREE.WebGLRenderTarget[] = []
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
@@ -36,7 +37,7 @@ export class Post {
   wb = new THREE.Vector3(1, 1, 1)
   constructor(private gl: THREE.WebGLRenderer, quality: Tier, public samples = 4) {
     const T = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false } as const
-    this.scene = new THREE.WebGLRenderTarget(4, 4, { ...T, depthBuffer: true, samples })
+    this.scene = new THREE.WebGLRenderTarget(4, 4, { ...T, depthBuffer: true, resolveDepthBuffer: false, samples })
     for (let i = 0; i < 6; i++) this.glow.push(new THREE.WebGLRenderTarget(4, 4, T))
     const grey = new Uint8Array(48 ** 3 * 4), of = (k: number) => { const c = 2 ** ((k / 47) * 21 - 12), d = c / (c + 0.32); return Math.round(255 * Math.pow(d, 0.62)) }
     for (let b = 0, i = 0; b < 48; b++) for (let g = 0; g < 48; g++) for (let r = 0; r < 48; r++, i += 4) { grey[i] = of(r); grey[i + 1] = of(g); grey[i + 2] = of(b); grey[i + 3] = 255 }
