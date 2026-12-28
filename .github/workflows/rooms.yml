@@ -284,7 +284,7 @@ jobs:
       - run: |
           l=$(grep -lE 'public/' tests/unit/*.test.ts | grep -vE 'deploy-pieces|new-version|gone|sutradhar-door|landing')
           s=0; node_modules/.bin/tsx --conditions=react-server --test --test-reporter=tap $l > out.txt 2>&1 || s=$?
-          grep -E '^ *not ok|# SKIP|^# (tests|pass|fail|skipped)' out.txt || true
+          grep -E '^ *not ok|# SKIP|^# (tests|pass|fail|skipped)|the eye goes|programs for' out.txt || true
           grep -A25 -E '^ *not ok' out.txt | cut -c1-1500 | head -400 || true
           if grep -qE '# SKIP' out.txt; then echo '::error::a test of the packed files was passed over'; s=1; fi
           exit $s
