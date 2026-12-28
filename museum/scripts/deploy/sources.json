@@ -2,7 +2,7 @@
   "what": "The only place where a new bake of a room or a new archive of works is entered. Rooms: release metal-baked, <room>-<bake>.zip and <room>-<bake>-skins.zip. Works: a later archive lies over an earlier one, file by file, in the order of this list. The digests are those of the archives (sha256).",
   "rooms": {
     "bidri": { "bake": "abd9947", "form": "lists", "expose": 0, "zip": "01973901ae201eb7a37106b6d07ed416d32b6e919fdd2c3e2610d75fb9a9a5d0", "skins": "57cd077b73c3b0a2e781e67016800e245a250ce791f53ef8346f19960637429f" },
-    "body": { "bake": "70b60ac", "form": "wash", "expose": 0, "zip": "a18f189871afd38c5fd6ec84df4a2eb08d8ce1ad47cc75867536c1ce5c74b407", "skinsOf": "body-18a7c43", "skins": "4d99ad1f4e18d83e3a569e29ac2b7a4b64f42200a4b701223016d5d9f0c8f8cb" },
+    "body": { "bake": "70b60ac", "form": "wash", "expose": 0, "zip": "a18f189871afd38c5fd6ec84df4a2eb08d8ce1ad47cc75867536c1ce5c74b407", "skinsOf": "body-18a7c43-even", "skins": "d7e3c90cc2f18f73d795a1d1200876c58b5281f30fb840cffa092bc2423e4af3" },
     "brass": { "bake": "aa2724c", "form": "group2", "expose": 0, "zip": "63486078b50bd38ab35d0f146207e4502309cd4d38ad20bc1047fa110d1b3c46", "skins": "1cf3e288dc155275fc9b4be84221cc98465091ced0039cab512ded64842064a4" },
     "bronze": { "bake": "017c8ee", "places": true, "form": "group4", "expose": 0, "zip": "2a6ebb829e66686ba5a0f662b3e96b20b955ed07d1ecb2fdacb55414beda20c7", "skins": "541d723223d3afb78246e1271556412a51e5b41f3d474a5cd2c381dc15326a20" },
     "copper": { "bake": "6ee3cbb", "form": "pots", "expose": 0, "zip": "7cb6bd6a65273de0dd33ebd716deb5a17d60348e1b616e4565ae79723fa3d9fe", "skins": "12fb3a32235dbff76d6df18d5b7f9654b52e149deb577f82e02f8b593997d156" },
@@ -57,7 +57,7 @@
     "silver": { "bake": "d561fb5", "places": true, "form": "group", "expose": 0, "zip": "eb1a08595e9774aa9bc4e0d7f34e1d898eeff211980bbe72fea04bcb58b1eb34", "skins": "99559924511ea2ba529af6c57e483f54e3c36271a65981156c579e5414a6d434" },
     "sky": { "bake": "d30fb7a", "expose": 0, "open": "six notes on the scale of the skins of the instruments, which are not laid in metres; nothing of it shows in the twenty-five pictures", "zip": "9df72ff4ef6869d1d75ceed7d7c192cb7c8161036221262bf0c3f18c765b5064", "skins": "1d1a6be09990b33ec54ed99e0c635c72cf76f3fb26ce05b346b5e79c45607b80" },
     "thread": { "bake": "7bdfe11", "form": "calm", "expose": 0, "open": "154,900 triangles where the check asks for fewer, and the light on the rings of the stands still jumps; no line shows in the pictures", "zip": "746af95df36876aa627ca5ed54e27fc94bb6beefd17c0e4b3e20e70113b51a44", "skins": "5145ce25ff34e23ac6a8de7bbde2c92d46fa9aab2b28ff3f4bf5913dd1525edc" },
-    "voice": { "bake": "8fb80bb", "places": true, "form": "leaf", "expose": 0, "zip": "cd3e0339627dfc97d56bfab681ffc2bd0a0269b2741cdafee4eeeeb71b5a20b4", "skinsOf": "voice-8fb80bb-even", "skins": "69ff232021ee78ae1658172cc7cc55e82248a328935e0d92b9febe2a3fe39d69" }
+    "voice": { "bake": "8fb80bb", "places": true, "form": "leaf", "expose": 0, "zip": "cd3e0339627dfc97d56bfab681ffc2bd0a0269b2741cdafee4eeeeb71b5a20b4", "skinsOf": "voice-8fb80bb-gong", "skins": "0888ccbd7d45b3cd269cdc771e857a8108b5d5afc435268b3c3328d287005a27" }
   },
   "pairs": {
     "6addc64665476ce89f91639dbbec1efbd4a6fa35b9f122efcb23d1ac4cc55b07": "28dfc5e5af238830161b622e5e3b457ad61b340b577445868fa82ace2d187572",
