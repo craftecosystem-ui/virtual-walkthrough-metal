@@ -39,8 +39,8 @@ export function verify(plan, { wall = 1, clear = 0.1 } = {}) {
   const g = graph(plan); for (const n of g.nodes) if (!g.reach(plan.entrance).has(n)) bad.push(`${n} cannot be reached`)
   for (const n of g.nodes) if (n !== plan.entrance && V[n]?.kind !== 'alcove' && g.degree(n) < 2) bad.push(`${n} is a dead end`)
   if (plan.route) for (const t of offFloor(plan)) bad.push(t)
-  for (const s of plan.stands ?? []) { const v = plan.voids.find((q) => within(q, s.x, s.z)); if (!v) { bad.push(`${s.id} stands in the wall`); continue } if (s.room && v.id !== s.room) bad.push(`${s.id} is in ${v.id}, not ${s.room}`)
-    if (Math.min(...outlines(v).map((q) => edge(q, [s.x, s.z]))) - s.r < clear) bad.push(`${s.id} touches a wall`); for (const d of plan.doors) if (segment([s.x, s.z], d.p, d.q) < d.w / 2 + s.r) bad.push(`${s.id} stands in the door ${d.a}-${d.b}`) }
+  for (const s of plan.stands ?? []) { const v = plan.voids.find((q) => within(q, s.x, s.z)), held = s.beside !== undefined; if (held) { if (s.beside < clear) bad.push(`${s.id} is only ${s.beside.toFixed(2)} m from the leaning wall`) } else if (!v) { bad.push(`${s.id} stands in the wall`); continue } if (v && s.room && v.id !== s.room) bad.push(`${s.id} is in ${v.id}, not ${s.room}`)
+    if (!held && Math.min(...outlines(v).map((q) => edge(q, [s.x, s.z]))) - s.r < clear) bad.push(`${s.id} touches a wall`); for (const d of plan.doors) if (!d.wide /* no door but open floor from wall to wall: things stand on it as in the room */ && segment([s.x, s.z], d.p, d.q) < d.w / 2 + s.r) bad.push(`${s.id} stands in the door ${d.a}-${d.b}`) }
   return bad
 }
 /** Where the walk leaves the floor: through rock, or through something solid. */

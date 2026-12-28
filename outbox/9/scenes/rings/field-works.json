@@ -1,0 +1,443 @@
+{
+ "field-east-1": {
+  "work": "e8c4a700",
+  "size": [
+   0.87,
+   0.025,
+   0.112
+  ],
+  "here": true
+ },
+ "field-east-2": {
+  "work": "58b2ee67",
+  "size": [
+   0.212,
+   0.201,
+   0.282
+  ],
+  "here": true
+ },
+ "field-east-3": {
+  "work": "b30df99f",
+  "size": [
+   0.58,
+   0.055,
+   0.073
+  ],
+  "here": true
+ },
+ "field-east-4": {
+  "work": "c1d459a7",
+  "size": [
+   0.223,
+   0.265,
+   0.403
+  ],
+  "here": true
+ },
+ "field-east-5": {
+  "work": "e35f1b04",
+  "size": [
+   0.087,
+   0.048,
+   0.135
+  ],
+  "here": true
+ },
+ "field-east-6": {
+  "work": "80f66f2d",
+  "size": [
+   0.91,
+   0.047,
+   0.102
+  ],
+  "here": true
+ },
+ "field-east-7": {
+  "work": "8e42185b",
+  "size": [
+   0.815,
+   0.104,
+   0.209
+  ],
+  "here": true
+ },
+ "field-east-8": {
+  "work": "ad883c25",
+  "size": [
+   0.25,
+   0.317,
+   0.395
+  ],
+  "here": true
+ },
+ "field-east-9": {
+  "work": "f701fd9c",
+  "size": [
+   0.975,
+   0.062,
+   0.113
+  ],
+  "here": true
+ },
+ "field-east-10": {
+  "work": "f29de046",
+  "size": [
+   0.464,
+   0.049,
+   0.073
+  ],
+  "here": true
+ },
+ "field-east-11": {
+  "work": "24943783",
+  "size": [
+   0.305,
+   0.022,
+   0.04
+  ],
+  "here": true
+ },
+ "field-east-12": {
+  "work": "4c7b26c8",
+  "size": [
+   0.915,
+   0.065,
+   0.082
+  ],
+  "here": true
+ },
+ "field-east-13": {
+  "work": "b9766d88",
+  "size": [
+   0.221,
+   0.415,
+   0.238
+  ],
+  "here": true
+ },
+ "field-east-14": {
+  "work": "2e3160e8",
+  "size": [
+   0.15,
+   0.006,
+   0.044
+  ],
+  "here": true
+ },
+ "field-east-15": {
+  "work": "ef735474",
+  "size": [
+   0.579,
+   0.58,
+   0.222
+  ],
+  "here": true
+ },
+ "field-east-16": {
+  "work": "773b460c",
+  "size": [
+   0.209,
+   0.22,
+   0.255
+  ],
+  "here": true
+ },
+ "field-east-17": {
+  "work": "9ee22268",
+  "size": [
+   0.229,
+   0.037,
+   0.109
+  ],
+  "here": true
+ },
+ "field-east-18": {
+  "work": "5ac9bfc3",
+  "size": [
+   0.537,
+   0.024,
+   0.067
+  ],
+  "here": true
+ },
+ "field-east-19": {
+  "work": "ed68431d",
+  "size": [
+   0.44,
+   0.328,
+   0.356
+  ],
+  "here": true
+ },
+ "field-east-20": {
+  "work": "b1a48313",
+  "size": [
+   0.15,
+   0.044,
+   0.049
+  ],
+  "here": true
+ },
+ "field-east-21": {
+  "work": "b52dd3d8",
+  "size": [
+   0.865,
+   0.107,
+   0.12
+  ],
+  "here": true
+ },
+ "field-east-22": {
+  "work": "5f95983e",
+  "size": [
+   0.198,
+   0.252,
+   0.27
+  ],
+  "here": true
+ },
+ "field-east-23": {
+  "work": "420f3f0e",
+  "size": [
+   0.175,
+   0.027,
+   0.057
+  ],
+  "here": true
+ },
+ "field-west-1": {
+  "work": "7c0316ff",
+  "size": [
+   0.726,
+   0.05,
+   0.053
+  ],
+  "here": true
+ },
+ "field-west-2": {
+  "work": "c4bd0761",
+  "size": [
+   0.238,
+   0.389,
+   0.327
+  ],
+  "here": true
+ },
+ "field-west-3": {
+  "work": "1a1dd0ef",
+  "size": [
+   0.622,
+   0.023,
+   0.13
+  ],
+  "here": true
+ },
+ "field-west-4": {
+  "work": "42c25921",
+  "size": [
+   0.148,
+   0.017,
+   0.123
+  ],
+  "here": true
+ },
+ "field-west-5": {
+  "work": "a991ac44",
+  "size": [
+   0.35,
+   0.025,
+   0.084
+  ],
+  "here": true
+ },
+ "field-west-6": {
+  "work": "e18defa7",
+  "size": [
+   0.91,
+   0.023,
+   0.156
+  ],
+  "here": true
+ },
+ "field-west-7": {
+  "work": "83653ded",
+  "size": [
+   0.5,
+   0.063,
+   0.161
+  ],
+  "here": true
+ },
+ "field-west-8": {
+  "work": "788f7de1",
+  "size": [
+   0.35,
+   0.052,
+   0.16
+  ],
+  "here": true
+ },
+ "field-west-9": {
+  "work": "db804e94",
+  "size": [
+   0.15,
+   0.036,
+   0.032
+  ],
+  "here": true
+ },
+ "field-west-10": {
+  "work": "2a38228e",
+  "size": [
+   0.298,
+   0.415,
+   0.485
+  ],
+  "here": true
+ },
+ "field-west-11": {
+  "work": "74da2505",
+  "size": [
+   0.205,
+   0.38,
+   0.223
+  ],
+  "here": true
+ },
+ "field-west-12": {
+  "work": "96015e3f",
+  "size": [
+   0.22,
+   0.035,
+   0.072
+  ],
+  "here": true
+ },
+ "field-west-13": {
+  "work": "be56fa25",
+  "size": [
+   0.725,
+   0.03,
+   0.122
+  ],
+  "here": true
+ },
+ "field-west-14": {
+  "work": "030abbcd",
+  "size": [
+   0.212,
+   0.26,
+   0.259
+  ],
+  "here": true
+ },
+ "field-west-15": {
+  "work": "c6e47822",
+  "size": [
+   0.343,
+   0.022,
+   0.071
+  ],
+  "here": true
+ },
+ "field-west-16": {
+  "work": "ef4011ea",
+  "size": [
+   0.206,
+   0.31,
+   0.292
+  ],
+  "here": true
+ },
+ "field-west-17": {
+  "work": "2ed56445",
+  "size": [
+   0.265,
+   0.058,
+   0.071
+  ],
+  "here": true
+ },
+ "field-west-18": {
+  "work": "f9d5423d",
+  "size": [
+   0.36,
+   0.35,
+   0.223
+  ],
+  "here": true
+ },
+ "field-west-19": {
+  "work": "b8724346",
+  "size": [
+   0.201,
+   0.014,
+   0.048
+  ],
+  "here": true
+ },
+ "field-west-20": {
+  "work": "19bedba1",
+  "size": [
+   0.253,
+   0.195,
+   0.253
+  ],
+  "here": true
+ },
+ "field-west-21": {
+  "work": "7e52d0f8",
+  "size": [
+   0.266,
+   0.014,
+   0.051
+  ],
+  "here": true
+ },
+ "field-west-22": {
+  "work": "979a4bfd",
+  "size": [
+   0.119,
+   0.014,
+   0.099
+  ],
+  "here": true
+ },
+ "field-west-23": {
+  "work": "63ccedae",
+  "size": [
+   0.145,
+   0.014,
+   0.044
+  ],
+  "here": true
+ },
+ "field-herald-north": {
+  "work": "3056e857",
+  "size": [
+   0.365,
+   0.423,
+   0.189
+  ],
+  "here": true
+ },
+ "field-herald-south": {
+  "work": "47bd6028",
+  "size": [
+   0.221,
+   0.295,
+   0.39
+  ],
+  "here": true
+ },
+ "field-east-24": {
+  "work": "faca2ad5",
+  "size": [
+   0.894,
+   3.714,
+   2.39
+  ],
+  "here": true
+ }
+}

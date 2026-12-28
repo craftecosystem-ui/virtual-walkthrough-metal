@@ -114,6 +114,8 @@ Pictures and reports lie there for 3 days, the bake for 14 days and, if it holds
 - Do furniture outlines leave the walk, the doors and the places to look from free?
 - Is the room within its [budget](BUDGETS.md)?
 
+A room whose shapes were changed after its light was drawn is also asked by [`places.py`](../outbox/9/scenes/rooms/tools/places.py) whether every corner still lies on the light that was drawn for its place.
+
 A room is handed over when it says `holds`.
 
 ## 7. The papers
@@ -128,4 +130,4 @@ A room is handed over when it says `holds`.
 - Does each group read as one object from ten metres?
 - Is every work clear at one metre, neither white nor black?
 - Does every work touch what holds it?
-- Are sacred works raised, with nobody above them, and part of no game?
+- Are sacred works raised, with nobody above them, and part of no game? `check.mjs` tests what lies above, by the `stand` and `worship` of each work in `works.json`.

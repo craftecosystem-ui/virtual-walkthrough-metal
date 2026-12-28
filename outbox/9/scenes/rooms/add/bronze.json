@@ -1,0 +1,183 @@
+{
+ "look": [
+  [
+   [
+    -27.071,
+    1.62,
+    17.756
+   ],
+   [
+    -31.932,
+    2.056,
+    16.669
+   ],
+   80
+  ],
+  [
+   [
+    -31.901,
+    1.62,
+    18.626
+   ],
+   [
+    -34.602,
+    0.85,
+    19.42
+   ],
+   80
+  ],
+  [
+   [
+    -35.239,
+    1.62,
+    11.349
+   ],
+   [
+    -38.515,
+    0.8,
+    10.758
+   ],
+   80
+  ],
+  [
+   [
+    -33.39,
+    1.45,
+    19.08
+   ],
+   [
+    -34.502,
+    0.98,
+    19.4
+   ],
+   62
+  ],
+  [
+   [
+    -37.113,
+    1.62,
+    20.676
+   ],
+   [
+    -34.602,
+    0.55,
+    19.42
+   ],
+   78
+  ]
+ ],
+ "shots": [
+  {
+   "name": "left",
+   "eye": [
+    -31.901,
+    1.62,
+    18.626
+   ],
+   "at": [
+    -34.602,
+    0.85,
+    19.42
+   ],
+   "fov": 80
+  },
+  {
+   "name": "right",
+   "eye": [
+    -35.239,
+    1.62,
+    11.349
+   ],
+   "at": [
+    -38.515,
+    0.8,
+    10.758
+   ],
+   "fov": 80
+  },
+  {
+   "name": "near",
+   "eye": [
+    -33.39,
+    1.45,
+    19.08
+   ],
+   "at": [
+    -34.502,
+    0.98,
+    19.4
+   ],
+   "fov": 62
+  },
+  {
+   "name": "behind",
+   "eye": [
+    -37.113,
+    1.62,
+    20.676
+   ],
+   "at": [
+    -34.602,
+    0.55,
+    19.42
+   ],
+   "fov": 78
+  }
+ ],
+ "stands": {
+  "zen10300761": "bronze-14",
+  "dc468842": "bronze-15",
+  "b3c5a0b6": "bronze-16",
+  "zen10346408": "bronze-17",
+  "9fde8186": "bronze-18",
+  "8a2c2c1f": "bronze-19",
+  "f54d3b40": "bronze-21",
+  "efc5f183": "bronze-22",
+  "met329077": "bronze-23",
+  "met254613": "bronze-24",
+  "met244562": "bronze-25",
+  "met244502": "bronze-26",
+  "met244498": "bronze-27",
+  "met244453": "bronze-28",
+  "met244454": "bronze-29",
+  "met244563": "bronze-30",
+  "met485529": "bronze-31",
+  "cf5710fa": "bronze-32",
+  "e9b974a6": "bronze-33",
+  "dbd76b2d": "bronze-34",
+  "c259433d": "bronze-35",
+  "7785f990": "bronze-36"
+ },
+ "archives": [
+  {
+   "from": "metal-works-2",
+   "zip": "lamp-10-draw.zip",
+   "sha256": "c89a7bec900360c3532130dc32272d8f79b6b6fb0e0cd5fdcbc36a908b898899"
+  },
+  {
+   "from": "metal-works-2",
+   "zip": "bronze-20-draw.zip",
+   "sha256": "c752c2b7da549b5582d85d153f5c3795a7df7363d436ccdceea13faa74efd7df"
+  },
+  {
+   "from": "metal-works-2",
+   "zip": "bronze-met-draw.zip",
+   "sha256": "14ebcb38e3684119164ff0657aff15f906fa20dcd85d03c7df5cfa0ed43bac97"
+  },
+  {
+   "from": "metal-works-2",
+   "zip": "bronze-21-draw.zip",
+   "sha256": "e6083110d0c60cc2faca2d8c2413c2b4d5d4102dd5cebf73560c00dc14926ae2"
+  },
+  {
+   "from": "metal-works-2",
+   "zip": "bronze-22-draw.zip",
+   "sha256": "2414678fd986af84a5fe5c4846d1434f4420d5adf7c36a6dc31ee2c10985e83e"
+  },
+  {
+   "from": "metal-works-2",
+   "zip": "bronze-23-draw.zip",
+   "sha256": "97f6e2e470469007ea53e836dc6fc24ea8897a242caea0ad9da8d8e06ce0a480"
+  }
+ ]
+}

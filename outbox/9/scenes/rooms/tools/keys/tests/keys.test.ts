@@ -101,3 +101,9 @@ test('what is planted leaves 1.5 m to the walk and to the works', () => {
   assert.deepEqual(touches(bed(5.8, 2), plan, true), []); assert.match(touches(bed(5.5, 2), plan, true)[0], /in the way to "one"/); assert.deepEqual(touches(bed(5.5, 2), plan), [])
   assert.match(touches(bed(5.5, 4), plan, true)[0], /where one looks at "one"/)
 })
+
+test('a work that lies on a bed is looked at from the edge of the bed, and only its own bed is passed over', () => {
+  const plan = { doors: [], voids: [], routes: { a: [[[0, 0], [10, 0]]] as [number, number][][] }, stands: [{ id: 'one', level: 'a', x: 5, z: 5, r: 0.3, on: 'bed' }], play: [], floors: { a: 0 } }, bed = (z0: number, z1: number): Outline => ({ what: 'bed', floor: 0, high: 0.4, poly: [[3, z0], [7, z0], [7, z1], [3, z1]] })
+  assert.deepEqual(touches(bed(2.5, 6), plan), []); assert.match(touches(bed(1, 6), plan).join(), /looks at "one"/); assert.match(touches(bed(3, 4), plan).join(), /looks at "one"/)
+  assert.match(touches(bed(2.5, 6), { ...plan, stands: [{ ...plan.stands[0], on: undefined }] }).join(), /looks at "one"/)
+})

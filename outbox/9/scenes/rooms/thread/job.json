@@ -5,6 +5,20 @@
  "seconds": 170,
  "shots": [
   {
+   "name": "plait",
+   "eye": [
+    -10.252,
+    1.766,
+    -38.873
+   ],
+   "at": [
+    -9.847,
+    1.646,
+    -39.343
+   ],
+   "fov": 46
+  },
+  {
    "name": "door",
    "from": [
     114,
@@ -177,7 +191,7 @@
  ],
  "sunPower": 0,
  "bake": {
-  "samples": 64,
+  "samples": 256,
   "size": 2048
  },
  "captures": [

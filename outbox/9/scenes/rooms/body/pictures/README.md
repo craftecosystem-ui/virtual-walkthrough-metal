@@ -1,16 +1,15 @@
-# Body: pictures of the bake `df96af4`
+# Body: pictures of the bake `body-18a7c43`
 
-Drawn with the baked room, exposure 0. Not pictures of the running museum.
+Drawn with the baked room and its lamps as baked, exposure 0. Not pictures of the running museum, whose lamps are those of `beams.json`.
 
 | Picture | What it shows |
 |---|---|
-| [door](door.jpg) | East door: the spring, the pin, and behind its catch the one who is not there |
-| [nobody](nobody.jpg) | The ornaments from the line of the door, where they are a person |
-| [ornaments-side](ornaments-side.jpg) | The same ornaments from the side, where they are only rings on reeds |
-| [spring](spring.jpg), [foot](foot.jpg) | The clasp near by, and the forged feet it lies in |
-| [row](row.jpg), [spiral-brooch](spiral-brooch.jpg), [satyr-ring](satyr-ring.jpg) | Works on the straight pin and on the clasp, some shown larger behind |
-| [west-door](west-door.jpg), [west-pin](west-pin.jpg), [athena](athena.jpg) | West: the open clasp, the great mirror, and three bronze mirrors |
-| [torc](torc.jpg) | South: the torc one walks through, the true one before it |
-| [family](family.jpg), [cruciform](cruciform.jpg) | Ten brooches and pins from the north of Norway |
+| [door](door.jpg), [middle](middle.jpg) | East door: the spring, the pin, and behind its catch the one who is not there |
+| [row](row.jpg), [bracelet](bracelet.jpg), [needle](needle.jpg) | Works on the straight pin; the Banjara bracelet; the pin on its dish |
+| [west](west.jpg), [glasses](glasses.jpg) | West: the open clasp, mirrors, combs and a razor before the great mirror |
+| [wall](wall.jpg), [star](star.jpg), [etui](etui.jpg), [iron](iron.jpg), [belt](belt.jpg), [leaning](leaning.jpg) | Along the inner wall in the west |
+| [pair](pair.jpg) | Two bracelets on one dish, in the east |
+| [drums](drums.jpg), [desk](desk.jpg), [forks](forks.jpg), [horse](horse.jpg) | Along the outer wall: the chain on its desk, the iron hand, the vessel like a horse |
+| [north](north.jpg), [bronze-age](bronze-age.jpg), [anatomy](anatomy.jpg) | The two halls |
 
-**What is still weak.** Wide lamps show as pale patches with a straight edge in the ceiling and as short strips at the foot of the wall. Seen from the back, the enlarged works are dark. The torc from the Hunt Museum is dark on a dark ground.
+**What is still weak.** Wide lamps show as pale patches with a straight edge in the ceiling and as short strips at the foot of the wall. The upper half of the north hall is dark: 42 % of that picture is nearly black. On the long outer wall the small works look tiny from afar. The large leaf behind the hair iron shows its corners at 0.6 m, and its silver rim looks like pale wood there. The Age of Bronze is dark metal before a wall that is not much darker.

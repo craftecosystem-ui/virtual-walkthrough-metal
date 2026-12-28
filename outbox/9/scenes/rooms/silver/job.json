@@ -2,7 +2,7 @@
  "room": "silver",
  "web": true,
  "fine": 3072,
- "samples": 45,
+ "samples": 47,
  "seconds": 200,
  "exposure": 0.0,
  "shots": [
@@ -79,6 +79,39 @@
    "pitch": 4.0,
    "fov": 66,
    "judge": "middle"
+  },
+  {
+   "name": "goblet",
+   "from": [
+    69.1,
+    4.5
+   ],
+   "az": 69.1,
+   "pitch": -6,
+   "fov": 46,
+   "judge": "middle"
+  },
+  {
+   "name": "mug",
+   "from": [
+    155.93,
+    4.41
+   ],
+   "az": 155.9,
+   "pitch": -5,
+   "fov": 46,
+   "judge": "middle"
+  },
+  {
+   "name": "dish",
+   "from": [
+    19.13,
+    5.851
+   ],
+   "az": 105,
+   "pitch": 2,
+   "fov": 46,
+   "judge": "middle"
   }
  ],
  "sky": 1.516,
@@ -86,7 +119,7 @@
  "flame": 144,
  "round": 8,
  "bake": {
-  "samples": 64,
+  "samples": 256,
   "size": 2048
  },
  "captures": [

@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from ring import A0, A1, LOBBY, TAU, pt, soften, smooth, unit
+from ring import A0, A1, LOBBY, TAU, plan, pt, soften, smooth, unit
 
 rad = math.radians
 half = lambda r0, h0, n=7, a=-90, b=90: [(r0 + h0 * math.cos(rad(t)), h0 * math.sin(rad(t))) for t in np.linspace(a, b, n)]
@@ -114,13 +114,13 @@ def stand(R, id_, x, z, floor, r, high, skin="v-stand", ring="v-brass", n=18):
 
 def bell_lamp(R, x, y, z, top, size=.24, skin="v-brass", power=60, colour=(1, .82, .60)):
     """A lamp shaped like a small open bell, its flame of glass hangs under the lip."""
-    s = size
+    s, n = size, R.sides
     q = np.array([(.03, 1.30), (.22, 1.21), (.40, 1.02), (.49, .70), (.56, .40), (.70, .18), (1.0, 0)]) * s
-    R.turned(skin, q[::-1], (x, y, z), 12, dens=.8)
-    R.turned(skin, [(.955 * s, -.012), (1.010 * s, -.010), (1.0 * s, .012)], (x, y, z), 12, dens=.6)
-    R.turned("v-lit", (q * [.96, 1] + [0, -.012])[::-1], (x, y, z), 12, dens=.6, inside=True, cuts=(1, 2, 4))
+    R.turned(skin, q[::-1], (x, y, z), n, dens=.8)
+    R.turned(skin, [(.955 * s, -.012), (1.010 * s, -.010), (1.0 * s, .012)], (x, y, z), n, dens=.6)
+    R.turned("v-lit", (q * [.96, 1] + [0, -.012])[::-1], (x, y, z), n, dens=.6, inside=True, cuts=(1, 2, 4))
     t = np.linspace(-1, 1, 6)
-    R.turned("v-glow", [(.27 * s * math.sqrt(max(0, 1 - v * v)) + 1e-9, .42 * s + .30 * s * v) for v in t], (x, y, z), 12, dens=.5)
+    R.turned("v-glow", [(.27 * s * math.sqrt(max(0, 1 - v * v)) + 1e-9, .42 * s + .30 * s * v) for v in t], (x, y, z), n, dens=.5)
     R.tube(skin, [(x, y + 1.28 * s, z), (x, (y + top) / 2, z), (x, top + .05, z)], .009, 5, dens=.2)
     R.lamps.append(dict(at=[x, y + .02 * s, z], size=.27 * s, power=power, colour=list(colour), kind="lamp"))
 
@@ -277,13 +277,25 @@ def halls(R, P_, me, Y, edge, vault, doors, D, ceiling, side="v-bossed", end="v-
             extra(R, part, z)
 
 
+def back(me, side=1):
+    """Which way a visitor on this half's walk looks at a thing, and on: there its light picture begins and ends. side -1: the west, built as the east."""
+    w = np.concatenate([np.linspace(a, b, max(2, int(math.dist(a, b) / .2)), endpoint=False) for line in plan()["routes"][me] for a, b in zip(line, line[1:])]) * [side, 1]
+
+    def way(at):
+        d = np.array([at[0], at[2]]) - w
+        d = d[w[:, 0] * at[0] >= -.5]
+        v = (d / np.maximum(np.hypot(*d.T), .3)[:, None] ** 3).sum(0)
+        return unit(np.array([v[0], 0, v[1]]))
+    return way
+
+
 def both(R, gallery):
     """East as built, west as its mirror; everything that stands there goes with it."""
     from ring import Room
     R.part = "east"
     gallery(R, False)
     W = Room("w")
-    W.pre = R.pre
+    W.pre, W.sides, W.back = R.pre, R.sides, R.back and back(R.me, -1)
     gallery(W, True)
     R.mirrored(W.rows, "west")
     R.stands |= W.stands

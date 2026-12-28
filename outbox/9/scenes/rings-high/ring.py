@@ -16,7 +16,7 @@ sys.path.append(str(HERE.parent / "rooms/tools"))
 sys.path.append(str(HERE.parent / "bells/make"))
 TAU = 2 * math.pi
 A0, A1, LOBBY = 13.4, 166.6, 11.0
-r3 = lambda v: [round(float(x), 3) for x in v]
+r3 = lambda v: [round(float(x), 3) + 0.0 for x in v]
 unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 
@@ -129,6 +129,12 @@ def thinner(shared, q, tol, ang, drop=False):
 class Room:
     """Pieces are grids or triangle lists; `part` (east, west, north, south) keeps what is hidden together apart from the rest."""
 
+    back = None  # a room may tell for a place which way its back is: small round parts then get finer light, with the border of their light picture there
+
+    sides = 12  # corners of the round lamps
+
+    rims = True  # finer light on rims; steps.py turns it off for a bake that was made before
+
     def __init__(self, me):
         self.pre, self.me, self.rows, self.part, self.lamps, self.stands, self.guests, self.spots, self.tie = "v-", me, [], "east", [], {}, [], {}, "."
 
@@ -173,6 +179,9 @@ class Room:
         """prof: (radius, height along the axis)."""
         q = np.asarray(prof, float)
         ax = unit(np.asarray(axis, float))
+        if self.back and share == 1 and not a0 and ax[1] > .99 and up is None and .10 < q[:, 0].max() < .45:  # a stand, a foot: finer light, and its border where nobody stands
+            d = self.back(at)
+            a0, dens = math.atan2(d[0], -d[2]), dens * 3
         b = np.asarray(up if up is not None else ((0, 0, -1) if abs(ax[1]) > .9 else (0, 1, 0)), float)
         b = unit(b - ax * (b @ ax))
         c = np.cross(b, ax)
@@ -225,6 +234,8 @@ class Room:
         B = np.cross(t, A)
         g = np.linspace(0, TAU, n + 1)[None, :, None]
         r = np.broadcast_to(np.asarray(r, float), (len(C),))
+        if self.back and self.rims and .02 < r.max() < .15:  # a rim: finer light, and its border underneath instead of along the top; whole steps, so that its corners stay
+            g, dens = g + TAU * (n // 2) / n, dens * (3 if dens < .8 else 1)
         N = np.cos(g) * A[:, None] + np.sin(g) * B[:, None]
         P = C[:, None] + r[:, None, None] * (np.cos(g) * A[:, None] * flat + np.sin(g) * B[:, None])
         slope = np.gradient(r) / np.maximum(np.linalg.norm(np.gradient(C, axis=0), axis=1), 1e-9)
@@ -254,7 +265,7 @@ class Room:
         (at / "room.npz.tmp.npz").replace(at / "room.web")
         (skin / "table.json").write_text(json.dumps({m: table[v[0]] for m, v in mesh.items()}), encoding="utf-8")
         lights = [dict(name=l.get("name", l["kind"]), kind="POINT" if l["kind"] == "lamp" else "AREA", at=l["at"], power=l["power"], colour=l["colour"], size=l["size"], **({"to": l["to"], "spread": l["spread"]} if "to" in l else {"dark": True})) for l in self.lamps]
-        works = [dict(id=g.get("work", g["stand"]), x=g["at"][0], y=g["at"][1], z=g["at"][2], size=g["size"], turn=g.get("turn", 0), **{k: g[k] for k in ("scale", "pose", "look") if k in g}) for g in self.guests]
+        works = [dict(id=g.get("work", g["stand"]), x=g["at"][0], y=g["at"][1], z=g["at"][2], size=g["size"], turn=g.get("turn", 0), **{k: g[k] for k in ("scale", "pose", "shift", "look") if k in g}) for g in self.guests]
         ghosts = [m for m, v in mesh.items() if "glowColour" in table[v[0]]]
         (at / "info.json").write_text(json.dumps(dict(centre=[0, 0], lights=lights, works=works, ghosts=ghosts, tops={k: v["top"] for k, v in self.stands.items()})), encoding="utf-8")
 
@@ -268,17 +279,23 @@ class Room:
                 continue
             k = g.get("scale", 1)
             x, y, z = g["at"]
-            w = {"file": g["work"], "at": [round(float(v), 4) for v in (x, y if k > 1 else y - floor, z)], "turn": round(float(g.get("turn", 0)) % 360, 2)}
+            w = {"file": g["work"], "at": [round(float(v), 4) + 0.0 for v in (x, y if k > 1 else y - floor, z)], "turn": round(float(g.get("turn", 0)) % 360, 2)}
             if g.get("pose") is not None:
-                w["pose"] = [[round(float(v), 6) for v in r] for r in g["pose"]]
+                w["pose"] = [[round(float(v), 6) + 0.0 for v in r] for r in g["pose"]]
+            if g.get("shift") is not None:
+                w["shift"] = [round(float(v), 5) + 0.0 for v in g["shift"]]
             if k > 1:
                 w["scale"] = k
-            out[g["stand"]]["large" if k > 1 else "small"] = w
+            s = out[g["stand"]]
+            if g.get("second"):  # two works may share a stand
+                s.setdefault("second", {})["large" if k > 1 else "small"] = w
+            else:
+                s["large" if k > 1 else "second" if s.get("small", w)["file"] != w["file"] else "small"] = w
         (HERE.parent / "rooms" / self.me / "stands.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")
         return out
 
-    def export(self, table, size=2048, more=None, near=(), far=None, few=None, **info):
-        """near: skins thinned by less than a millimetre. far: pieces that the far model leaves out; None: no far model. few: skin -> what takes the place of a piece of it there."""
+    def export(self, table, size=2048, more=None, near=(), far=None, few=None, middle=None, coarse=None, **info):
+        """near: skins thinned by less than a millimetre, or a function that gives (metres, degrees) for a piece, from who drew it and, if it asks for them, its points. middle: (a function that gives (metres, degrees) for a piece, from, to): between these distances the parts with a number in their name are drawn thinned like this, further off as in the far model. coarse: as near, for the far model. far: pieces that the far model leaves out; None: no far model. few: skin -> what takes the place of a piece of it there."""
         import web as shared
         out = OUT / self.me
         out.mkdir(parents=True, exist_ok=True)
@@ -290,7 +307,7 @@ class Room:
         for k, (part, skin, P, N, T, L, I, dens, who) in enumerate(self.rows):
             q = (P, N, T, shared.light(L, charts[k], at[k], size), I)
             raw.setdefault((part, skin), []).append(q)
-            got.setdefault((part, skin), []).append(thinner(shared, q, .0007, 16) if skin in near else q)
+            got.setdefault((part, skin), []).append(thinner(shared, q, *(near(who, P) if near.__code__.co_argcount > 1 else near(who))) if callable(near) else thinner(shared, q, .0007, 16) if skin in near else q)
         mesh = {f"{s}{self.tie}{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(got.items())}
         shared.glb((PICS(self.me) if WORK else out) / "room.glb", mesh)
         if more:
@@ -301,13 +318,38 @@ class Room:
             for part, skin, *_, who in self.rows:
                 k = i[part, skin] = i.get((part, skin), -1) + 1
                 if who not in far:
-                    less.setdefault((part, skin), []).append(few[skin](raw[part, skin][k]) if skin in (few or {}) else thinner(shared, raw[part, skin][k], .029, 180, True))
+                    less.setdefault((part, skin), []).append(few[skin](raw[part, skin][k]) if skin in (few or {}) else thinner(shared, raw[part, skin][k], *(coarse(who) if coarse else (.029, 180)), True))
             less = {k: [q for q in v if len(q[4])] for k, v in less.items()}
+            for (part, skin), v in raw.items() if middle else ():  # every part that changes with distance has something in the far model too
+                if not any(p == part for (p, _), w in less.items() if w):
+                    less[part, skin] = [thinner(shared, v[0], .029, 180)]
             there = {f"{s}{self.tie}{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(less.items()) if v}
             shared.glb((PICS(self.me) if WORK else out) / "far.glb", there)
             if more:
                 ways((PICS(self.me) if WORK else out) / "far.glb", more(self, there, less))
             print(f"{self.me}, far: {sum(len(v[5]) for v in there.values()):,} triangles")
+        if middle:
+            half, i = {}, {}
+            for part, skin, *_, who in self.rows:
+                k = i[part, skin] = i.get((part, skin), -1) + 1
+                half.setdefault((part, skin), []).append(thinner(shared, raw[part, skin][k], *middle[0](who)))
+            pieces = half
+            half = {f"{s}{self.tie}{p}": (s, *shared.order(shared.weld(v))) for (p, s), v in sorted(half.items())}
+            shared.glb((PICS(self.me) if WORK else out) / "middle.glb", half)
+            if more:
+                ways((PICS(self.me) if WORK else out) / "middle.glb", more(self, half, pieces))
+            box = {}
+            for part, skin, P, *_ in self.rows:
+                if part[-1].isdigit():
+                    a, d = np.degrees(np.arctan2(P[:, 0], -P[:, 2])) % 360, np.hypot(P[:, 0], P[:, 2])
+                    b = box.setdefault(part, [360, 0, 99, 0])
+                    box[part] = [min(b[0], a.min()), max(b[1], a.max()), min(b[2], d.min()), max(b[3], d.max())]
+            nearer = middle[3] if len(middle) > 3 else {}  # a rich part may change sooner
+            steps = [dict(part=k, sector=[round(float(v), 2) for v in b], near=nearer.get(k, middle[1]), middle=middle[2]) for k, b in sorted(box.items())]
+            for at_ in {out, PICS(self.me)}:
+                (at_ / "steps.json").write_text(json.dumps(steps, indent=1), encoding="utf-8")
+            info |= {"middle": "middle.glb", "steps": "steps.json"}
+            print(f"{self.me}, middle: {sum(len(v[5]) for v in half.values()):,} triangles; {len(steps)} parts change at {middle[1]} and {middle[2]} m")
         np.savez(out / "room.npz", names=list(mesh), skins=[v[0] for v in mesh.values()], **{f"{m}/{q}": a.astype(np.int32 if q == "I" else np.float32) for m, v in mesh.items() for q, a in zip("PNTLI", v[1:])})
         used = {v[0] for v in mesh.values()}
         lost = used - set(table)

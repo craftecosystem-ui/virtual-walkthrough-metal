@@ -189,8 +189,9 @@ def lit(me, name, table, colour, power):
     save(me, name, t, V(.3, .3, .3) * a[..., None], .6 * a, 0 * a, 0 * a, table, glow=a, glowColour=[power * c for c in colour])
 
 
-def plain(me, name, table, colour, rough=.34, wide=1.6, n=1024, seed=21, worn=.4, metal=1.0, cloud=.56):
+def plain(me, name, table, colour, rough=.34, wide=1.6, n=1024, seed=21, worn=.4, metal=1.0, cloud=.56, grain=1.0):
+    """grain: how deep the small unevenness is; a thing the size of a hand needs less than a wall."""
     t = Tile(wide, wide, n, seed)
     a, b, f = t.noise(.5, 1, 3), t.noise(.06, 2), t.noise(.004, 3)
     c = V(*colour) * (1 + cloud * (.6 * a + .4 * b - .5))[..., None]
-    save(me, name, t, c, np.clip(rough + .16 * (a - .5) * worn * 2 + .10 * (f - .5), .1, .8), np.full_like(a, metal), .0010 * a + .0004 * b + .00006 * f, table)
+    save(me, name, t, c, np.clip(rough + .16 * (a - .5) * worn * 2 + .10 * grain * (f - .5), .1, .8), np.full_like(a, metal), grain * (.0010 * a + .0004 * b + .00006 * f), table)

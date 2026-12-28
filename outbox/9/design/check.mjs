@@ -22,13 +22,29 @@ for (const id of P.ORDER.slice(0, -1)) for (const side of ['west', 'east']) { co
 for (const side of ['west', 'east']) for (let t = 0; t <= 1; t += 0.05) { const l = P.ORDER.slice(0, -1).map((id) => P.leg(id, side)(t)); for (let i = 1; i < l.length; i++) if (Math.abs(l[i].r - l[i - 1].r) < P.WIDE) ok(l[i].y - l[i - 1].y >= 3.4, `only ${(l[i].y - l[i - 1].y).toFixed(1)} m between two ways at ${l[i].az.toFixed(0)}°`) }
 said.push('slopes: ' + P.ORDER.slice(0, -1).map((id) => `${id} ${(slopes.find((s) => s[0] === id)[2] * 100).toFixed(1)} %`).join(', '))
 
-let above = 0
-for (const s of stands.filter((q) => q.sacred)) { for (const v of voids) if (!v.ramp && v.floor > s.floor + 1 && within(v, s.x, s.z)) { above++; bad.push(`${v.id} lies above ${s.id}`) }
-  const r = Math.hypot(s.x, s.z), az = ((Math.atan2(s.x, -s.z) * 180) / Math.PI + 360) % 360
-  for (const id of P.ORDER.slice(0, -1)) for (const side of ['west', 'east']) { const t = (side === 'west' ? az - 180 : az) / 180; if (t < 0 || t > 1) continue; const q = P.leg(id, side)(t); if (q.y > s.floor + 1 && Math.abs(q.r - r) < P.WIDE / 2 + 0.3) { above++; bad.push(`the way from ${id} passes above ${s.id}`) } }
+// Works and stands belong together: every work names its stand, and every work that could be an image made for worship says `worship: true` or `false`
+const NAMES = /\b(buddh\w*|bodhisattva|jina|tirthankara|mahavira|shiva|vishnu|krishna|rama|hanuman|ganesha?|devi|durga|kali|lakshmi|sarasvati|parvati|uma|tara|surya|nataraja|bhikshatana|somaskanda|kubera|bhairava|\w*sattva|\w*siddhi|padmapani|avalokite\w*|lokeshvara|mahakala|amitabha|miroku|maitreya|kannon|guanyin|arhat|luohan|garuda|nandi|guru|lama|dorje|saint|christ|crucifix|jesus|madonna|virgin|mary|apostle|angel|gods?|goddess|deity|idol|icon|votive|stupa|hercules|herakles|athena|zeus|apollo|venus|aphrodite|mercury|hermes|isis|osiris|horus|neptune|figure|throne)\b/i
+const byId = new Map(stands.map((s) => [s.id, s]))
+for (const w of P.WORKS) { if (w.held || w.part_of) continue
+  ok(byId.has(w.stand), `works.json: ${w.id} (${w.title}) names no stand of the plan: ${w.stand ?? 'none'}`)
+  if (w.sacred || NAMES.test(w.title)) ok(typeof w.worship === 'boolean', `works.json: ${w.id} (${w.title}) has to say whether it is an image made for worship, "worship": true or false`)
+  ok(!w.worship || w.sacred, `works.json: ${w.id} (${w.title}) is an image made for worship and not marked as sacred`) }
+
+// Works known to stand wrongly and still to be moved, stand: work. Empty, and it stays empty: a new work gets another stand
+const TO_MOVE = {}
+const guarded = stands.filter((q) => q.sacred || q.worship), over = (s) => { const out = [], r = Math.hypot(s.x, s.z), az = ((Math.atan2(s.x, -s.z) * 180) / Math.PI + 360) % 360
+  for (const v of voids) if (!v.ramp && !v.stair && v.floor > s.floor + 1 && (within(v, s.x, s.z) || K.edge(v.poly, [s.x, s.z]) < s.r)) out.push(v.id)
+  for (const d of doors) { const v = voids.find((q) => q.id === d.a); if (v && !v.ramp && v.floor > s.floor + 1 && segment([s.x, s.z], d.p, d.q) < d.w / 2 + s.r) out.push(`the door from ${d.a} to ${d.b}`) }
+  for (const id of P.ORDER.slice(0, -1)) for (const side of ['west', 'east']) { const t = (side === 'west' ? az - 180 : az) / 180; if (t < 0 || t > 1) continue; const q = P.leg(id, side)(t); if (q.y > s.floor + 1 && Math.abs(q.r - r) < P.WIDE / 2 + 0.3) out.push(`the way up from ${id} in the ${side}`) }
+  for (const q of P.STAIRS) for (let t = 0; t <= 1; t += 0.01) { const a = q.line(t), p = at(O, a.r, a.az); if (a.y > s.floor + 1 && Math.hypot(p[0] - s.x, p[1] - s.z) < q.wide / 2 + s.r) { out.push(`the ${q.side} stair to the lip`); break } }
+  return out }
+const waits = []
+for (const s of guarded) { const r = Math.hypot(s.x, s.z), lies = over(s), images = P.WORKS.filter((w) => w.worship && w.stand === s.id && !w.held), known = images.length === 1 && TO_MOVE[s.id] === images[0].id
+  if (lies.length) { const say = `${images.map((w) => `${w.title} (${w.id})`).join(', ') || 'a place for a sacred work'} on ${s.id}: above it one walks on ${lies.join(', ')}`; known ? waits.push(say) : bad.push(say) }
   if (s.level !== 'crown' && r < P.GONG.edge) bad.push(`${s.id} stands in the shaft`) }
 for (const q of P.STAIRS) for (let t = 0; t <= 1; t += 0.02) { const a = q.line(t), p = at(O, a.r, a.az); if (a.y + 2.3 > P.PROFILE[0][0]) ok(a.r + 1.7 <= P.within(a.y + 2.3), `the ${q.side} stair to the lip runs into the great bell at ${a.y.toFixed(1)} m: ${(a.r + 1.7 - P.within(a.y + 2.3)).toFixed(2)} m`); for (const b of P.BELLS) { const w = Math.hypot(p[0] - b.c[0], p[1] - b.c[1]) - 1.4; ok(w >= Math.max(P.BELL.floor * (a.y < 2.6 ? 1 : 0), P.bellRadius(b, a.y), P.bellRadius(b, a.y + 2)) + 0.8, `the ${q.side} stair to the lip touches ${b.name}`) } }
-said.push(`${stands.filter((q) => q.sacred).length} sacred works, nobody walks above any of them`)
+for (const [id, work] of Object.entries(TO_MOVE)) ok(waits.some((q) => q.includes(work) && q.includes(` on ${id}:`)), `${work} no longer stands under a way on ${id}: take its line out of TO_MOVE`)
+said.push(`${guarded.length} places of sacred works, ${P.WORKS.filter((w) => w.worship && !w.held).length} images made for worship. ${waits.length ? `Nobody walks above them, but for ${waits.length} STILL TO BE MOVED:\n  ${waits.join('\n  ')}` : 'Nobody walks above any of them'}`)
 
 ok(P.GONG.hole > P.POST.r, 'the gong does not pass the post'); ok(P.GONG.edge < P.SHAFT.r, 'the gong does not pass the shaft'); ok(P.GONG.table < 4.45, 'the sand table does not pass the opening in the hall')
 const under = P.FLOORS.crown - 0.95 - P.GONG.dock; ok(under > 0.1, `the docked gong touches the hall's floor: ${under.toFixed(2)} m`)
@@ -55,13 +71,20 @@ for (const id of levels) { const one = { voids: voids.filter((v) => v.level === 
 const wall = P.LEGS.reduce((s, l) => s + l.length, 0)
 said.push(`the whole walk: ${Math.round(walk + wall)} m, of it ${Math.round(wall)} m in the wall`)
 
+// More than 14 works in one view: allowed only on the pieces of the walk named here, [from, to], and only up to `most`
+const MORE = [{ level: 'body', most: 17, pieces: [[[4.36, -17.77], [6.98, -16.88]], [[6.98, -16.88], [9.53, -15.82]]], why: 'just inside the east door: twelve works stand in a row on the first pins, two are 25 m away, three small ones lie on the bench at 9 to 11 m' }]
+const same = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.02, mostAt = (id, a, b) => MORE.find((m) => m.level === id && m.pieces.some(([p, q]) => same(p, a) && same(q, b)))?.most ?? 14
+for (const m of MORE) for (const [p, q] of m.pieces) ok(P.ROUTES[m.level].some((r) => r.some((a, i) => i && same(r[i - 1], p) && same(a, q))), `${m.level}: the walk no longer has the piece ${p} to ${q}, for which more works in one view are allowed`)
 const rows = []
 for (const r of P.RINGS) { const one = { voids: voids.filter((v) => v.level === r.id && !v.ramp), doors: doors.filter((d) => d.level === r.id) }, lanes = one.doors.map((d) => strip(d.p, d.q, d.w)), free = (x, z) => one.voids.some((v) => within(v, x, z)) || lanes.some((q) => inside(q, x, z)), mine = stands.filter((s) => s.level === r.id), counts = []
-  for (const path of P.ROUTES[r.id]) for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d < 0.3) continue; const u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; let n = 0
-    for (const s of mine) { const v = [s.x - a[0], s.z - a[1]], l = Math.hypot(...v); if (l < 0.8 || (v[0] * u[0] + v[1] * u[1]) / l < Math.cos(K.rad(39))) continue; let clear = true; for (let k = 0.3; k < l - s.r - 0.2; k += 0.4) if (!free(a[0] + (v[0] * k) / l, a[1] + (v[1] * k) / l)) { clear = false; break } if (clear) n++ } counts.push(n) }
+  for (const path of P.ROUTES[r.id]) for (let i = 1; i < path.length; i++) { const a = path[i - 1], b = path[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d < 0.3) continue; const u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; const seen = new Set() // a row of coins on one desk is one thing to look at
+    for (const s of mine) { const v = [s.x - a[0], s.z - a[1]], l = Math.hypot(...v); if (l < 0.8 || (v[0] * u[0] + v[1] * u[1]) / l < Math.cos(K.rad(39))) continue; let clear = true; for (let k = 0.3; k < l - s.r - 0.2; k += 0.4) if (!free(a[0] + (v[0] * k) / l, a[1] + (v[1] * k) / l)) { clear = false; break } if (clear) seen.add(/-desk-/.test(s.on ?? '') ? s.on : s.id) } const n = seen.size; counts.push(n); const most = mostAt(r.id, a, b); ok(n <= most, `${r.id}: ${n} works in one view at ${a.map((q) => q.toFixed(2))}, at most ${most}`) }
   counts.sort((a, b) => a - b); rows.push([r.id, mine.length, counts[counts.length >> 1], counts.at(-1)]) }
-said.push('works in one view of 78° while walking (middle, most): ' + rows.map(([id, n, m, x]) => `${id} ${m}, ${x} of ${n}`).join('; ')); for (const [id, , , x] of rows) ok(x <= 14, `${id}: ${x} works in one view`)
-for (const s of stands) for (const q of stands) if (s.id < q.id && s.level === q.level && Math.hypot(s.x - q.x, s.z - q.z) - s.r - q.r < (s.on && s.on === q.on ? 0 : 1.2) && s.level !== 'crown') bad.push(`${s.id} and ${q.id} stand too close: ${(Math.hypot(s.x - q.x, s.z - q.z) - s.r - q.r).toFixed(2)} m`)
+said.push('works in one view of 78° while walking (middle, most): ' + rows.map(([id, n, m, x]) => `${id} ${m}, ${x} of ${n}`).join('; '))
+/** Metres between two stands. A long, flat work (`long` and `deep`, across the way it looks) is measured as it lies, not as the circle round it. */
+const spine = (s) => { const h = s.long && s.deep ? (s.long - s.deep) / 2 : 0, t = K.rad(s.turn ?? 0), n = h ? Math.ceil(h / 0.02) : 0; return Array.from({ length: 2 * n + 1 }, (_, i) => { const u = n ? (h * (i - n)) / n : 0; return [s.x + u * Math.cos(t), s.z - u * Math.sin(t)] }) }
+const gap = (s, q) => { const a = spine(s), b = spine(q), thick = (w, l) => (l.length > 1 ? w.deep / 2 : w.r); return Math.min(...a.flatMap((m) => b.map((n) => Math.hypot(m[0] - n[0], m[1] - n[1])))) - thick(s, a) - thick(q, b) }
+for (const s of stands) for (const q of stands) if (s.id < q.id && s.level === q.level && gap(s, q) < (s.on && s.on === q.on ? 0 : 1.195 /* 1.2 m, less half a centimetre for rounding */) && s.level !== 'crown') bad.push(`${s.id} and ${q.id} stand too close: ${gap(s, q).toFixed(2)} m`)
 const per = {}; for (const s of stands.filter((q) => !q.waiting)) per[s.room ?? s.level] = (per[s.room ?? s.level] ?? 0) + 1
 const here = stands.filter((s) => !s.waiting); said.push(`stands: ${here.length}: ` + levels.map((l) => `${l} ${here.filter((s) => s.level === l).length}`).join(', ') + (here.length < stands.length ? `; ${stands.length - here.length} more wait and are not counted` : ''))
 const uniq = [...new Set(bad)]

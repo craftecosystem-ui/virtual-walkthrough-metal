@@ -17,7 +17,11 @@ Pages opened on 26 December 2026.
 
 **Ours, not taken from an old piece:** the drawing on the stroke and on the dome, and the irises in it. No source opened here names the iris. The pictures were drawn for this room and copy no object.
 
-**The other eight works** are not Bidri; they show inlay from Iran, China, Rome and Greece. Their dates, places, licences and records stand in `design/works.json`.
+**The other ten works** are not Bidri; they show inlay from Iran, China, Tibet, Japan, Rome and Greece. Their dates, places, licences and records stand in `design/works.json`.
+
+**The portrait of Phagmo Drupa** (10), [Cleveland Museum of Art 1993.160](https://www.clevelandart.org/art/1993.160), Central Tibet, 1200s. The museum gives as its material "Gilt bronze with gold, silver, copper, turquoise, lapis, and coral inlay". The label names the coral plainly. The figure is sacred: it stands high, with nothing above it, and is in no game.
+
+**The sword guard with a carp** (11), [Museum für Kunst und Gewerbe Hamburg 1892.458B](https://www.mkg-hamburg.de/object/mkg-e00176291), Tokyo, 1863, iron with inlays of gold and silver, and shakudō. In the scan its iron looks dark brown to black, and so it does here. How rough the iron is, is our estimate.
 
 ## The colour of the pandan
 

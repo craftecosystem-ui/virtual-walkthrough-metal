@@ -274,6 +274,26 @@ def beam(kind):
     return n.m
 
 
+def thrown(n, share, floor):
+    """What the eye sees of a glowing thing, and what the floor gets of it, is the whole; every other surface gets the share, and so does the panorama, which is the mirror of the walls. floor: its height; a ray that left it is known by the height of its origin."""
+    way, g = n.t.nodes.new("ShaderNodeLightPath"), n.t.nodes.new("ShaderNodeNewGeometry")
+    P, I = (n.t.nodes.new("ShaderNodeSeparateXYZ") for _ in range(2))
+    n.link(g.outputs["Position"], P.inputs[0])
+    n.link(g.outputs["Incoming"], I.inputs[0])
+    start = n.add(P.outputs[2], n.mul(I.outputs[2], way.outputs["Ray Length"]))
+    eye = n.t.nodes.new("ShaderNodeValue")
+    eye.label, eye.outputs[0].default_value = "eye", 1.0
+    whole = n.math("MAXIMUM", n.mul(way.outputs["Is Camera Ray"], eye.outputs[0]), n.math("LESS_THAN", start, floor + .03))
+    return n.lerp(whole, share, 1.0)
+
+
+def eyes(v):
+    for m in bpy.data.materials:
+        for x in m.node_tree.nodes if m.node_tree else ():
+            if x.label == "eye":
+                x.outputs[0].default_value = v
+
+
 def tiled(kind, q):
     n = Nodes(kind)
     v = n.t.nodes.new("ShaderNodeUVMap")
@@ -302,6 +322,8 @@ def tiled(kind, q):
         g = pic("glow").outputs[0]
         top = max(q["glowColour"])
         more = dict(emit=tuple(x / top for x in q["glowColour"]), power=n.mul(g, top * ARG.get("glow", {}).get(kind, 1)))
+        if "thrown" in q:
+            more["power"] = n.mul(more["power"], thrown(n, **q["thrown"]))
     if "cut" in q:
         more["alpha"] = n.math("GREATER_THAN", c.outputs[1], q["cut"])
         CLEAR.add(n.m.name)
@@ -562,7 +584,8 @@ if ARG.get("web"):
         shares = [("web-" + s, I)]
         if "bake" in DO and ARG.get("bake"):              # narrow pieces of metal get a pass with more samples: scene and light stay the same
             k = TABLE.get(s, {}).get("metal", 0)
-            few = narrow(P, L, I, ARG["bake"].get("size", 2048)) if isinstance(k, str) or k >= .5 else np.zeros(len(I), bool)
+            wide = ARG["bake"].get("round", {}).get(s)             # skins of stands and other small round parts: wider pieces count too
+            few = narrow(P, L, I, ARG["bake"].get("size", 2048), wide or 64) if wide or isinstance(k, str) or k >= .5 else np.zeros(len(I), bool)
             shares = [(name, I[m]) for name, m in (("web-" + s, ~few), (f"web-{s}~fine", few)) if m.any()]
         for name, some in shares:
             o = mesh(name, P, N, T, some, mat(s), L)
@@ -692,7 +715,9 @@ def capture(q):
         x.visible_camera = True
     S.render.resolution_x, S.render.resolution_y = q.get("wide", 4096), q.get("wide", 4096) // 2
     t = time.time()
+    eyes(0.0)
     a = still(o, q.get("samples", 256), q.get("noise", .02))
+    eyes(1.0)
     for x in seen:
         x.visible_camera = False
     np.save(NEXT / q["file"], np.minimum(a, 60000).astype(np.float16))
@@ -761,7 +786,7 @@ def bake(q):
     a = rims(np.where(have[..., None], a, 0), have)
     print("BAKE", a.shape, round(time.time() - t, 1), "s", "percentiles", np.percentile(a[a.sum(2) > 0], [5, 50, 95, 99.9]).round(3), flush=True)
     np.save(BELLS / "shapes" / ME / "light-raw.npy", a.astype(np.float16))
-    for (tr, old, k), o in zip(undo, objs):
+    for (tr, old, k), o in reversed(list(zip(undo, objs))):            # backwards: a skin and its narrow pieces share one material, which was wrapped twice
         tr.links.new(old, k.inputs[0])
         o.data.uv_layers.active = o.data.uv_layers["UVMap"]
     c.use_adaptive_sampling, c.use_denoising = True, True

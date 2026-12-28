@@ -135,11 +135,11 @@ def horn(G, pts, k, long, r0=.028, r1=.062, dark=.27, joints=(.22, .48, .74), sh
     else:  # an engraved band between two beads runs round inside the rim as well
         w = np.r_[0, np.cumsum(np.linalg.norm(np.diff(b, axis=0), axis=1))]
         c, c1 = (np.array([np.interp(w[-1] - v, w, b[:, i]) for i in (0, 1)]) for v in (garland + .013, .010))
-        R.turned("v-cone", np.r_[b[w < w[-1] - garland - .017], [c]], p0, rim // 2, axis=ax, dens=1.4, inside=True, wide=(k + d) / 2)
+        R.turned("v-cone", np.r_[b[w < w[-1] - garland - .017], [c]], p0, rim, axis=ax, dens=1.4, inside=True, wide=(k + d) / 2)
         R.turned("v-garland", [c, c1], p0, rim, axis=ax, dens=1.5, inside=True, wide=rounds)
         R.turned(G.bright, [c1, b[-1]], p0, rim, axis=ax, dens=.8, inside=True, wide=k)
         R.turned(G.bright, [c + [.006, .001], c + [-.001, .008], c + [-.008, .000]], p0, rim, axis=ax, dens=.4)
-    R.turned("v-throat", [(d * .966 + .002, zd + .006), (d * .966 - .007, zd + .015), (d * .966 - .022, zd - .002)], p0, 56 if not sing else back, axis=ax, dens=.3)
+    R.turned("v-throat", [(d * .966 + .002, zd + .006), (d * .966 - .007, zd + .015), (d * .966 - .022, zd - .002)], p0, max(rim, 80) if not sing else back, axis=ax, dens=.3)
     R.turned(G.tube, soften([(r0 + .030, -.02), (r0 + .030, .03, .01), (r0 + .004, .06)], .01, 3), C[0], 9, axis=T[0], dens=.4)
     D = path(pts, .03)
     return dict(line=D[0], r=np.interp(D[1], s, r), ax=ax, rim=p0 + ax * long, mouth=p0 + ax * long, k=k, throat=(p0 + ax * zd, d), inside=lambda b: float(np.interp(long - b, zz, inn[:, 0])))

@@ -107,7 +107,7 @@ jobs:
           overwrite: true
   join:
     needs: [shapes, bake]
-    if: ${{ !cancelled() && needs.shapes.result == 'success' && needs.shapes.outputs.parts != '[]' && needs.bake.result != 'failure' }}
+    if: ${{ !cancelled() && needs.shapes.result == 'success' && needs.shapes.outputs.parts != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     outputs:
@@ -132,7 +132,7 @@ jobs:
           name: work
           path: ${{ runner.temp }}/work
       - run: mkdir -p "$METAL_OUT" && tar -C "$METAL_OUT" --zstd -xf "$RUNNER_TEMP/work/work.tar.zst" && rm -r "$RUNNER_TEMP/work"
-      - if: needs.bake.result == 'success'
+      - if: needs.bake.result != 'skipped'
         uses: actions/download-artifact@v8
         with:
           pattern: piece-*
@@ -201,8 +201,8 @@ jobs:
             echo "kept: $(cat "$z.sha256")" | tee -a "$GITHUB_STEP_SUMMARY"
           done
   draw:
-    needs: [shapes, join, keep]
-    if: ${{ !cancelled() && needs.join.result == 'success' }}
+    needs: [shapes, bake, join, keep]
+    if: ${{ !cancelled() && needs.join.result == 'success' && (needs.bake.result != 'failure' || needs.join.outputs.holds == 'yes') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:

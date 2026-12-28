@@ -17,7 +17,7 @@ export function fromLine(q: Spot[], a: Spot, b: Spot) {
 }
 export const overlap = (q: Spot[], p: Spot[]) => inside(p, ...q[0]) || q.some((a, i) => fromLine(p, a, q[(i + 1) % q.length]) === 0)
 
-interface Plan { doors: { level: string; a: string; b: string; p: Spot; q: Spot; w: number }[]; voids: { id: string; level: string; floor: number; shape: string; poly: Spot[] }[]; routes: Record<string, Spot[][]>; stands: { id: string; level: string; x: number; z: number; r: number }[]; play: { name: string; level: string; p: Spot }[]; floors: Record<string, number> }
+interface Plan { doors: { level: string; a: string; b: string; p: Spot; q: Spot; w: number }[]; voids: { id: string; level: string; floor: number; shape: string; poly: Spot[] }[]; routes: Record<string, Spot[][]>; stands: { id: string; level: string; x: number; z: number; r: number; on?: string }[]; play: { name: string; level: string; p: Spot }[]; floors: Record<string, number> }
 /** Half of 1.5 m: the way between two beds, and round the place one looks from, is wide enough for a wheelchair to turn. */
 export const BODY = 0.27, CLEAR = 0.45, WHEEL = 0.75
 /** Where one stands to look at a work: before it, on the side of the walk; on the walk itself if that is nearer. */
@@ -26,6 +26,10 @@ export function lookFrom(x: number, z: number, d: number, routes: Spot[][]): { a
   for (const l of routes) for (let i = 0; i + 1 < l.length; i++) { const [a, b] = [l[i], l[i + 1]], n = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2, t = n ? Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / n)) : 0, q: Spot = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])], k = Math.hypot(x - q[0], z - q[1]); if (k < best) { best = k; way = q } }
   if (!way) return null; if (best <= d) return { at: way, way }; return { at: [x + ((way[0] - x) / best) * d, z + ((way[1] - z) / best) * d], way }
 }
+/** A work that lies on a bed or a bench is looked at from the edge of it: the first place on the way to the walk that is clear of the outline under the work, at most 2 m further off. Null where there is none. */
+export function fromEdge(q: Spot[], at: Spot, way: Spot): Spot | null {
+  const l = Math.hypot(way[0] - at[0], way[1] - at[1]); for (let k = 0; k <= Math.min(l, 2) + 1e-9; k += 0.02) { const p: Spot = l ? [at[0] + ((way[0] - at[0]) * k) / l, at[1] + ((way[1] - at[1]) * k) / l] : at; if (fromSpot(q, ...p) >= BODY) return p } return null
+}
 /** What an outline stands in the way of; empty when all is well. With `planted` the walk, the ways from it to the works and the places one looks from stay 1.5 m wide. */
 export function touches(b: Outline, plan: Plan, planted = false): string[] {
   const clear = planted ? WHEEL : CLEAR
@@ -33,7 +37,8 @@ export function touches(b: Outline, plan: Plan, planted = false): string[] {
   for (const v of plan.voids) if (v.level === level && v.shape === 'landing' && overlap(b.poly, v.poly)) out.push(`stands on the landing ${v.id}`)
   for (const d of plan.doors) if (d.level === level && fromLine(b.poly, d.p, d.q) < d.w / 2) out.push(`stands in the door between ${d.a} and ${d.b}`)
   const routes = plan.routes[level] ?? []; let walk = Infinity; for (const l of routes) for (let i = 0; i + 1 < l.length; i++) walk = Math.min(walk, fromLine(b.poly, l[i], l[i + 1])); if (walk < clear) out.push(`stands ${walk.toFixed(2)} m from the walk, nearer than ${clear} m`)
-  for (const s of [...plan.stands.filter((s) => s.level === level).map((s) => ({ name: s.id, x: s.x, z: s.z, d: s.r + 1.2 })), ...plan.play.filter((s) => s.level === level).map((s) => ({ name: s.name, x: s.p[0], z: s.p[1], d: 2.1 }))]) { const l = lookFrom(s.x, s.z, s.d, routes); if (!l) continue
+  for (const s of [...plan.stands.filter((s) => s.level === level).map((s) => ({ name: s.id, x: s.x, z: s.z, d: s.r + 1.2, on: s.on })), ...plan.play.filter((s) => s.level === level).map((s) => ({ name: s.name, x: s.p[0], z: s.p[1], d: 2.1, on: undefined }))]) { const l = lookFrom(s.x, s.z, s.d, routes); if (!l) continue
+    if (!planted && s.on && inside(b.poly, s.x, s.z) && fromEdge(b.poly, l.at, l.way)) continue
     if (fromSpot(b.poly, ...l.at) < (planted ? WHEEL : BODY)) out.push(`stands where one looks at "${s.name}" from`)
     else if (planted && fromLine(b.poly, l.way, l.at) < WHEEL) out.push(`stands in the way to "${s.name}"`) }
   return out

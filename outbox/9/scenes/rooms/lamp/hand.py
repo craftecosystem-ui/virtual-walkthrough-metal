@@ -1,12 +1,13 @@
 """python hand.py: three lists for the engine, reckoned without shapes and without a bake.
 beams.json   every lamp without a body, as `beams` in room.json: the first list of a bake left out those of kind "wash"
+             The four of kind "lamp" in the halls are not written here: put them in from room.json at their own numbers, since shadow maps name a lamp by its number
 flames.json  every flame: foot, height, how it leans and bends, and the colours of its three parts
 stands.json  every stand with the place and the turn of its work (written by ring.py)"""
 import json
 
 import lamp
 
-r = lambda v, k=4: [round(float(x), k) for x in v]
+r = lambda v, k=4: [round(float(x), k) + 0.0 for x in v]
 made = []
 draw = lamp.flame
 
