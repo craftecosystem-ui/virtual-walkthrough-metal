@@ -38,13 +38,22 @@ test('a cover over an arrival there still waits as before, and on a landing furt
 })
 test('on the way over the Chain the small room, the hall, the gong and the light forms of the storeys over them come first, two at a time, beside one other room', () => {
   P.dockFor(0, 0, 19.6); const m = museum(), { zone, sight } = m.at(0, 100); assert.equal(zone, 'chain')
-  const coming = () => m.l.filter((s) => s.state === 'coming').map((s) => s.id), inner = (id: string) => /^(mouth-up-west|round|gong|shaft-.*-far)$/.test(id)
-  for (let i = 0; i < 4000 && m.begun.filter(inner).length < 8; i++) { m.h.stream(P.SEES[zone], sight); assert.ok(coming().filter(inner).length <= 2 && coming().filter((id) => !inner(id)).length <= 1, coming().join(' ')); if (i % 90 === 89) { const s = m.l.find((q) => q.state === 'coming' && inner(q.id)); if (s) s.state = 'here' } }
-  assert.deepEqual(m.begun.filter(inner), ['mouth-up-west', 'round', 'gong', 'shaft-mouth-far', 'shaft-house-far', 'shaft-market-far', 'shaft-field-far', 'shaft-fire-far'].sort((a, b) => m.begun.indexOf(a) - m.begun.indexOf(b))); assert.deepEqual(m.begun.filter(inner).slice(0, 3), ['mouth-up-west', 'round', 'gong']); assert.ok(m.begun.indexOf('shaft-house-far') < m.begun.indexOf('shaft-market-far'))
+  const coming = () => m.l.filter((s) => s.state === 'coming').map((s) => s.id), inner = (id: string) => /^(mouth-up-west|round|gong|shaft-mouth|shaft-.*-far)$/.test(id)
+  for (let i = 0; i < 4000 && m.begun.filter(inner).length < 9; i++) { m.h.stream(P.SEES[zone], sight); assert.ok(coming().filter(inner).length <= 2 && coming().filter((id) => !inner(id)).length <= 1, coming().join(' ')); if (i % 90 === 89) { const s = m.l.find((q) => q.state === 'coming' && inner(q.id)); if (s) s.state = 'here' } }
+  assert.deepEqual(m.begun.filter(inner), ['mouth-up-west', 'round', 'gong', 'shaft-mouth-far', 'shaft-house-far', 'shaft-market-far', 'shaft-field-far', 'shaft-fire-far', 'shaft-mouth'].sort((a, b) => m.begun.indexOf(a) - m.begun.indexOf(b))); assert.deepEqual(m.begun.filter(inner).slice(0, 3), ['mouth-up-west', 'round', 'gong']); assert.ok(m.begun.indexOf('shaft-house-far') < m.begun.indexOf('shaft-market-far')); assert.equal(m.begun.filter(inner).at(-1), 'shaft-mouth'); assert.ok(!m.begun.some((id) => /^shaft-(house|market|field)$/.test(id)), 'the others not before the door')
 })
-test('nothing of this holds on the bridges far from the doors of the hall, in a bell, on another storey or on the gong', () => {
+test('nothing of this holds on the bridges far from the doors of the hall, in a bell or on another storey', () => {
   assert.deepEqual(MOUTHS.map((q) => q.id).sort(), ['mouth-north', 'mouth-south']); const eye = (x: number, z: number, y: number = P.EYE) => ({ x, y, z })
   assert.equal(inward('chain', eye(0, 100)), 'mouth-south'); assert.equal(inward('round', eye(0, 30)), 'mouth-south'); assert.equal(inward('round', eye(0, -19)), 'mouth-north'); assert.equal(inward('treasury', eye(0, 24)), 'mouth-south')
-  assert.equal(inward('round', eye(20.78, 18.63)), null, 'before Gold'); assert.equal(inward('copper', eye(-30, 30)), null); assert.equal(inward('treasury', eye(0, 24, 17)), null); assert.equal(inward('gong', eye(0, 3)), null); assert.equal(inward('link', eye(0, 150)), null)
+  assert.equal(inward('round', eye(20.78, 18.63)), null, 'before Gold'); assert.equal(inward('copper', eye(-30, 30)), null); assert.equal(inward('treasury', eye(0, 24, 17)), null); assert.equal(inward('gong', eye(0, 3)), 'mouth-south'); assert.equal(inward('gong', eye(0, 3, 17)), null); assert.equal(inward('link', eye(0, 150)), null)
   assert.equal(firstIn(null, ['round'], null), null); assert.equal(firstIn('mouth-south', ['copper'], null), null); assert.equal(firstIn('mouth-south', ['mouth-up-east', 'mouth-north'], null), null)
+})
+test('whoever steps onto the gong in the hall stands in no dark: the light form of a storey is enough while the storey itself comes, but not of the one round the visitor, and not under a cover', () => {
+  P.dockFor(0, 0, 19.6); const m = museum(), { zone, sight } = m.at(0, 9.5); assert.equal(zone, 'gong'); for (const s of m.l) if (!/^shaft-/.test(s.id) || s.far) s.state = 'here'
+  assert.deepEqual(m.h.awaits(zone, sight), ['shaft-mouth']); m.by('shaft-mouth').state = 'here'; assert.ok(m.h.there(zone, sight)); m.by('shaft-house-far').state = 'away'; assert.deepEqual(m.h.awaits(zone, sight), ['shaft-house'], 'neither form of it')
+  m.by('shaft-house-far').state = 'here'; m.e.hidden = m.e.unseen = true; assert.ok(m.h.awaits(zone, sight, true, true).includes('shaft-house'))
+})
+test('from the door of the hall on the storeys over it come themselves, two at a time, from below', () => {
+  P.dockFor(0, 0, 19.6); const m = museum(), { zone, sight } = m.at(0, 19.6); for (const s of m.l) if (!/^shaft-(house|market|field)$/.test(s.id)) s.state = 'here'
+  for (let i = 0; i < 400; i++) m.h.stream(P.SEES[zone], sight); assert.deepEqual(m.begun, ['shaft-house', 'shaft-market']); m.by('shaft-house').state = 'here'; for (let i = 0; i < 400; i++) m.h.stream(P.SEES[zone], sight); assert.deepEqual(m.begun, ['shaft-house', 'shaft-market', 'shaft-field'])
 })
