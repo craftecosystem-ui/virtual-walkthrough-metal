@@ -56,6 +56,13 @@
     "thread": { "bake": "7bdfe11", "form": "calm", "expose": 0, "open": "154,900 triangles where the check asks for fewer, and the light on the rings of the stands still jumps; no line shows in the pictures", "zip": "746af95df36876aa627ca5ed54e27fc94bb6beefd17c0e4b3e20e70113b51a44", "skins": "5145ce25ff34e23ac6a8de7bbde2c92d46fa9aab2b28ff3f4bf5913dd1525edc" },
     "voice": { "bake": "8fb80bb", "places": true, "form": "backs", "expose": 0, "zip": "8b52916e0ee618caef4bf166883d5b4a34be916e9d14fd882cf2c5058135337d", "skins": "b25f0c3d1ce7d826796e32770579eb67041f78c0b2f57ea98d6a7c027df85404" }
   },
+  "pairs": {
+    "6addc64665476ce89f91639dbbec1efbd4a6fa35b9f122efcb23d1ac4cc55b07": "601804962558e8e2957a2c6dc261515e070519bc5e62125d5e3ef14cbccae753",
+    "318169d39cdb8f58a755e34f90f5b226baace841ff03f66f77147852fde95e6a": "0803c615a17532e3dd79cfaf6a1e44fceed4edc29004eb788ba554117f7bc222",
+    "fd625f95b21b227be1788e1fde548500f3b47b2ec5d65eb3bdbaa62577eaa2e6": "938c9a617c02bde66e0ca4509e924141082e8edd4613fd0c90ca584d1dfa2533",
+    "6437e41aad7e24d82fc2207be2314ee6d0884247a3892410ea7340090cdc249c": "8289a1d8c6e7d65d6ec69bbd1e7bfcb290a78776ae6acaf724553233d51bedc8",
+    "11f24c43815a357de0118448a28a3391a118acabad4a5f0cc6bb13aa5bd61e6f": "a1f1940548ede3dab39bf815b54d9329803ce78deb5298d0fdfea9eda4117495"
+  },
   "works": [
     { "from": "metal-works-1", "zip": "brass.zip", "sha256": "64daeeb7d68b1aa086e7b005c2fede0dbf6778880944568ff7ab753495dca126" },
     { "from": "metal-works-1", "zip": "copper.zip", "sha256": "b9fd96e13dbba03e97bf3c12a3ce1984ecef3894a08999763145ce8833d23f1c" },

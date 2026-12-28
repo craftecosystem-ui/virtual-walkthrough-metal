@@ -6,7 +6,7 @@
  *   node scripts/deploy/gather.mjs works <to>       fetches the works that the collection names into <to>, says which are not in any archive, and writes works.json
  * A bake that was mended without being baked anew bears a word behind its name ("form": "sewn"); its skins, its lamps and its places stay those of the bake.
  * Its panoramas may have been taken once more ("panoramas"): that archive holds only such pictures and is laid over the bake last.
- * Its light at night and by day may lie in an archive of its own ("hours"), named <the archive>-hours.zip: hours/night/ and hours/day/, each with files named like the evening's.
+ * Its light at night and by day may lie in an archive of its own ("hours"), named <the archive>-hours.zip: hours/night/ and hours/day/, each with files named like the evening's. "pairs" tells for each of them, sum by sum, the archive it was made from; no other two go together, for a mixed pair has the same sizes and would not be noticed.
  * Two rooms may share one archive of skins ("skinsOf": its name without -skins.zip); both name its digest, and it counts once.
  * A room whose works stand only at places told later says so ("places": true): without scripts/rooms/stands/<room>-<bake>.json it is not packed.
  * No key is needed: the repository is public. What was fetched is unpacked only after its digest has been compared.
@@ -50,6 +50,7 @@ export function faults(l) {
   const out = [], seen = new Set()
   for (const [id, r] of Object.entries(l.rooms)) if (!/^[a-z]+(-[a-z]+){0,2}$/.test(id) || !/^([0-9a-f]{7}|\d{1,3})$/.test(r.bake)) out.push(`${id}: "${r.bake}" is no bake`); else if (typeof r.expose !== 'number' || !(Math.abs(r.expose) <= 4)) out.push(`${id}: its exposure is not told ("expose", in stops; 0 for a bake that is bright by itself)`); else if ((r.run !== undefined && !Number.isSafeInteger(r.run)) || ((r.run !== undefined || r.open !== undefined) && !(r.open?.length > 20))) out.push(`${id}: a bake whose check is open tells why it is taken ("open"), and its run by number if it is not in the release ("run")`)
   for (const [id, r] of Object.entries(l.rooms)) if (r.form !== undefined && !/^[a-z0-9]{1,12}$/.test(r.form)) out.push(`${id}: "${r.form}" is no form of a bake`); else if (r.skinsOf !== undefined && (!r.skins || !/^[a-z]+(-[a-z]+){0,2}-([0-9a-f]{7}|\d{1,3})(-[a-z0-9]{1,12})?$/.test(r.skinsOf))) out.push(`${id}: "${r.skinsOf}" is no archive of skins`)
+  for (const [id, r] of Object.entries(l.rooms)) if (r.hours && l.pairs?.[r.hours] !== r.zip) out.push(`${id}: its light of the other hours (${r.hours.slice(0, 8)}) ${l.pairs?.[r.hours] ? `was made for the archive ${l.pairs[r.hours].slice(0, 8)}, and entered is ${r.zip.slice(0, 8)}` : 'stands in no pair: "pairs" tells for each such archive the one of the room it was made from'}`)
   for (const a of archives(l)) {
     const plain = a.zip.replace('-check-open', ''); if (Object.hasOwn(l.refused, plain)) out.push(`${a.zip} is REFUSED: ${l.refused[plain]}`)
     if (/-draw\.zip$/.test(a.zip)) out.push(`${a.zip} is REFUSED: an archive for drawing never goes into the museum`)
