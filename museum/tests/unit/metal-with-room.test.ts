@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { test } from 'node:test'
 
 // the engine reads React as a browser does, so these tests have a process of their own
-for (const [file, what] of [['with-room', 'a work waits for its room, on its way or given back'], ['aloft', 'from the crown one sees the great rings, and nothing else of the open air'], ['later', 'the middle form of a room comes behind the open door, and the near one stands there meanwhile']]) test(what, () => {
+for (const [file, what] of [['with-room', 'a work waits for its room, on its way or given back'], ['aloft', 'from the crown one sees the great rings, and nothing else of the open air'], ['later', 'the middle form of a room comes behind the open door, and the near one stands there meanwhile'], ['cover', 'the cover over a jump waits for the room and the works beside one, and two minutes at most']]) test(what, () => {
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT; delete env.NODE_OPTIONS
   const r = spawnSync(process.execPath, ['--import', 'tsx', '--test', `tests/engine/${file}.ts`], { encoding: 'utf8', env }); assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /fail 0/)
 })
