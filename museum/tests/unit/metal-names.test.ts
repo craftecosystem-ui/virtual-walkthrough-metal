@@ -63,3 +63,9 @@ test('a piece that names no skin of its room stops the packing', () => {
   assert.deepEqual(unskinned('mid.glb', glb({ meshes: [one('plate@hall-n'), one('plate@e0')] }), { plate: {} }), ['mid.glb: 2 of 2 pieces name no skin, the first is "plate@hall-n"'])
   assert.deepEqual(unskinned('far.glb', glb({ materials, meshes: [one('floor', 0), one('wall', 1)] }), { plate: {} }), ['far.glb: 1 of 2 pieces wear "gone", which the room does not know, the first is "wall"'])
 })
+
+test('several works on an open stand each tell their own place', () => {
+  const size: [number, number, number] = [0.1, 0.1, 0.1], works = (b?: object) => [{ id: 'a', title: 'A', slot: 's', size, own: { centre: [-0.5, 0] as [number, number] } }, { id: 'b', title: 'B', slot: 's', size, ...(b && { own: b }) }]
+  const of = (b?: object) => faultsOf('.', { stands: { s: { top: 0.8 } } }, false, works(b)).join()
+  assert.equal(of({ centre: [1.05, 0] }), ''); assert.match(of(), /not each tells its own place/); assert.match(of({ shift: [0.2, 0, 0] }), /not each tells its own place/); assert.match(of({ centre: [2, 0] }), /three numbers each/)
+})

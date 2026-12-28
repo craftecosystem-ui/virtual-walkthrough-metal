@@ -59,8 +59,10 @@ function middles(across: number, wide: readonly number[]): number[] {
 /** `points`: the scan lies askew in its file, so it is set down by its real points and not by the box round it; they are measured by scripts/pieces/points.mjs.
  *  `centre`: where its middle comes to lie, x to the right and z towards oneself from the middle of the case. It takes the place of the even row; a shift counts from there. */
 export interface Own { turn?: Size3; shift?: Size3; points?: boolean; centre?: [x: number, z: number] }
+/** How far a work may lie from the middle of its stand, in metres: the longest open tables of the hull are 2.6 m long. */
+const FAR = 1.3
 const three = (v: unknown, most: number) => v === undefined || (Array.isArray(v) && v.length === 3 && v.every((q) => Number.isFinite(q) && Math.abs(q) <= most))
-export const isOwn = (v: unknown): v is Own => { const o = v as Own | null; return typeof o === 'object' && o !== null && !Array.isArray(o) && Object.keys(o).every((k) => k === 'turn' || k === 'shift' || k === 'points' || k === 'centre') && three(o.turn, 360) && three(o.shift, 1) && (o.points === undefined || typeof o.points === 'boolean') && (o.centre === undefined || (Array.isArray(o.centre) && o.centre.length === 2 && o.centre.every((q) => Number.isFinite(q) && Math.abs(q) <= 1))) }
+export const isOwn = (v: unknown): v is Own => { const o = v as Own | null; return typeof o === 'object' && o !== null && !Array.isArray(o) && Object.keys(o).every((k) => k === 'turn' || k === 'shift' || k === 'points' || k === 'centre') && three(o.turn, 360) && three(o.shift, FAR) && (o.points === undefined || typeof o.points === 'boolean') && (o.centre === undefined || (Array.isArray(o.centre) && o.centre.length === 2 && o.centre.every((q) => Number.isFinite(q) && Math.abs(q) <= FAR))) }
 
 type M3 = readonly (readonly number[])[]
 const SAME: M3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], RAD = Math.PI / 180
