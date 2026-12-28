@@ -46,3 +46,9 @@ test('on Low the reserve for the corners of the screen is given up once and does
   }
   assert.ok(cornerOf(60, 16 / 9) > 0); assert.equal(run(400).stood, 0, 'there is place for it'); assert.equal(run(900).stood, 1); assert.ok(run(900).moved >= 1, 'after some steps it is tried again')
 })
+test('seven rooms out of sight, the museum once over its limit: seen on a graphics card, they went and came one after the other, sixty in a minute, for as long as one stood there', (c) => {
+  for (const own of [2010, 2040]) {
+    const m = museum(c, own, ['silver', 'bidri', 'bronze', 'brass', 'hold-out', 'hold-east', 'hold-west'].map((id, i) => [id, 24 + i, 100] as const), 2900); for (const s of m.l) s.state = 'here'
+    m.l[0].size += 300 * MB; m.stand(3); m.l[0].size -= 300 * MB; m.stand(120); assert.deepEqual(m.begun, [], `${own} MB of its own`); assert.equal(m.thrown.length, 1)
+  }
+})
