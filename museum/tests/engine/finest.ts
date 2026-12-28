@@ -46,3 +46,8 @@ test('a file that the store does not have is never asked for again, and the coar
   const run = () => { for (let i = 0; i < 200; i++) { w.stream(['z']); now += 1000 } }; run(); assert.ok(asked.filter((a) => a === 'w3 far').length > 5, 'without a net it is tried again and again'); net = true; run(); asked.length = 0; run()
   assert.deepEqual(asked, [], 'nothing is asked for any more'); const q = (k: string) => w.placed.get(k)!; assert.ok(!q('w0').far); assert.ok(q('w1').near && !q('w1').full); assert.ok(q('w2').far && !q('w2').near); assert.ok(q('w3').full); assert.equal(w.owing(), false)
 })
+test('a file that takes for ever to come costs no other work its near file, and one that is left behind gives it back', (t) => {
+  let now = 1e6; const clock = t.mock.method(performance, 'now', () => now), r = row('low', [2, 2.4, 2.8], [0, 1, 2]); for (const q of r.w.placed.values()) Object.assign(q, { near: {}, state: 2, used: now })
+  Object.assign(r.w, { busy: 9 }); for (let i = 0; i < 40; i++) { now += 1000; r.run(1) } assert.equal(r.freed(), 0); assert.deepEqual(r.asked, [])
+  r.w.e.camera.position.x = 60; for (let i = 0; i < 25; i++) { now += 1000; r.run(1) } clock.mock.restore(); assert.equal(r.freed(), 3)
+})
