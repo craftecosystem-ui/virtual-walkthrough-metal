@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { House } from '../../src/metal/engine/house'
-import { MOUTHS, byTheStairs, firstIn, grounded, inward } from '../../src/metal/engine/inward'
+import { MOUTHS, byTheStairs, enclosed, firstIn, grounded, inward } from '../../src/metal/engine/inward'
 import { look } from '../../src/metal/engine/sight'
 import { set } from '../../src/metal/engine/state'
 import * as P from '../../src/metal/world/plan'
@@ -90,4 +90,20 @@ test('whoever stands on the gong before anything of the shaft is here gets the l
   const cold = m.h.awaits(zone, sight); assert.ok(cold.every((id) => id === 'gong' || id === 'round' || (id.startsWith('shaft-') && !id.endsWith('-far'))), `${cold}`); for (const s of m.l) if (s.far) s.state = 'here'; assert.deepEqual(m.h.awaits(zone, sight).filter((id) => id !== 'gong' && id !== 'round'), ['shaft-mouth']); for (const s of m.l) if (s.far) s.state = 'away'
   for (let k = 0; k < 3000 && !m.h.there(zone, sight); k++) { m.h.stream(P.SEES[zone], sight); if (k % 30 === 29) { const id = m.begun.find((q) => m.by(q).state === 'coming'); if (id) m.by(id).state = 'here' } }
   const near = m.begun.filter((id) => id.startsWith('shaft-') && !id.endsWith('-far')), light = m.begun.filter((id) => id.startsWith('shaft-') && id.endsWith('-far')); assert.ok(m.h.there(zone, sight)); assert.ok(light.length >= 7, `${light}`); assert.ok(near.every((id) => m.begun.indexOf(id) > m.begun.lastIndexOf(light.at(-1)!) || id === 'shaft-mouth'), m.begun.join(' '))
+})
+test('on a flight no storey of the shaft begins while the light form of a bell is on its way: the bell is seen first', () => {
+  const line = P.LAYOUT.rooms.find((r) => r.id === 'house-up-west')!.line!, p = line.filter((q) => q.y < 13).sort((a, b) => b.y - a.y)[0], eye = { x: p.x, y: p.y + P.EYE, z: p.z }, zone = P.zoneIn(p.x, p.y + 1, p.z) as P.ZoneId, sight = look(eye)!
+  const m = museum(ALL); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z); m.by('iron-far').state = 'coming'; const storeys = () => m.begun.filter((id) => /^shaft-.*-far$/.test(id)); for (let k = 0; k < 120; k++) m.h.stream(sight.zones, sight); assert.deepEqual(storeys(), [])
+  for (let k = 0; k < 300; k++) { m.h.stream(sight.zones, sight); if (k % 30 === 29) for (const s of m.l) if (s.far && s.state === 'coming') s.state = 'here' } assert.ok(storeys().length > 0, `${m.begun}`)
+})
+test('the bridge in whose doorway the visitor stands begins at once, beside two rooms that are still coming', () => {
+  const m = museum(), eye = { x: 0, y: P.EYE, z: -25.5 }, zone = P.zoneIn(0, 1, -25.5) as P.ZoneId, sight = look(eye); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z); for (const id of ['mouth-up-east', 'fire-up-east']) m.by(id).state = 'here'; for (const id of ['copper', 'thread']) m.by(id).state = 'coming'
+  for (let k = 0; k < 60 && !m.begun.includes('crossings'); k++) m.h.stream(P.SEES[zone], sight); assert.ok(m.begun.includes('crossings'), `${m.begun}`); assert.ok(m.begun.filter((id) => !id.endsWith('-far') && !['round', 'gong', 'mouth-up-east'].includes(id)).indexOf('crossings') === 0, `${m.begun}`)
+})
+test('between the walls of a flight nobody is put into the dark for a bell outside; near a door to the bridges one still waits for it', () => {
+  const at = (id: string, x: number, z: number, y: number) => { const m = museum(ALL), foot = P.groundY(x, z, y), eye = { x, y: foot + P.EYE, z }, zone = P.zoneIn(x, foot + 1, z) as P.ZoneId, sight = look(eye); assert.deepEqual(P.SIGHT.standing(eye), [id]); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z); const b = P.PLAN.bells.find((q) => q.id === 'iron')!; m.e.camera.lookAt(b.centre[0], eye.y, b.centre[1]); m.e.camera.updateMatrixWorld(); for (const s of m.l) s.state = s.far ? 'away' : 'here'; m.by('iron').state = 'coming'; return m.h.awaits(zone, sight) }
+  assert.deepEqual(at('house-up-west', -23.35, 5, 13), []); assert.ok(at('mouth-north', 0, -24.2, 0).includes('iron-far'))
+  let hidden = 0, open = 0; for (const r of P.LAYOUT.rooms.filter((q) => /-up-(east|west)$/.test(q.id))) for (const q of r.line!) { const eye = { x: q.x, y: q.y + P.EYE, z: q.z }; if (enclosed([r.id], eye)) hidden++; else open++
+    /* the line to each door is really cut by the inner wall where the rule says so */ if (enclosed([r.id], eye)) for (const z of [-25.4, 25.4]) { if (Math.abs(q.y - 15.4) > 6.5 && Math.abs(q.y) > 6.5) continue; const n = 200; let least = 99; for (let k = 0; k <= n; k++) least = Math.min(least, Math.hypot(q.x + (0 - q.x) * (k / n), q.z + (z - q.z) * (k / n))); const inner = Math.min(...(r.shape as { p: [number, number][] }).p.map(([x, z2]) => Math.hypot(x, z2) + (Math.hypot(x - q.x, z2 - q.z) > 3 ? 9 : 0))); assert.ok(least < inner, `${r.id} ${q.x} ${q.z}: ${least} ${inner}`) } }
+  assert.ok(hidden > 20 && open > 20, `${hidden} ${open}`)
 })

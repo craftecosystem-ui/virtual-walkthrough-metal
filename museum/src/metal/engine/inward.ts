@@ -24,6 +24,12 @@ export function firstIn(mouth: string | null, covers: readonly string[], storey:
 export function byTheStairs(zone: string, y: number, storey: Storey): number | null {
   if (!storey.light || !STAIRS.includes(zone) || y <= FLOOR[1]) return null; const off = Math.max(storey.low - y, y - storey.top, 0); return off < 8 ? 10 + off : null
 }
+/** The doors through which one looks out of the great bell from its stairs, and their floors. */
+const OUT = LAYOUT.doors.flatMap((d) => (/^(?:cross|span)-/.test(d.a) !== /^(?:cross|span)-/.test(d.b) && /-(?:north|south)$/.test(/^(?:cross|span)-/.test(d.a) ? d.b : d.a) ? [{ x: d.p[0], z: d.p[1], y: d.y ? Math.min(...d.y) : 0 }] : []))
+/** The flights run round between two walls, 22.4 and 25.4 metres from the middle. No straight line between them is longer than this: from farther off no door to the open air is seen. */
+const STRAIGHT = 2 * Math.sqrt(25.4 ** 2 - 22.4 ** 2)
+/** Whether the walls of the flight hide everything outside from somebody: then no bell out there may darken the view. `on`: the rooms one stands in; `eye`: where the eye is. */
+export const enclosed = (on: readonly string[], eye: Spot) => on.length > 0 && on.every((id) => /-up-(?:east|west)$/.test(id)) && !OUT.some((d) => Math.abs(eye.y - d.y) < 8 && Math.hypot(eye.x - d.x, eye.z - d.z) <= STRAIGHT)
 /** Whether this storey stands round somebody on a floor so high, metres. */
 export const around = (s: { low: number; top: number }, floor: number) => s.low <= floor + 0.5 && s.top > floor + 0.5
 /** Whether the visitor is past the outer door of the hall. */
