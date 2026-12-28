@@ -12,6 +12,7 @@ on:
       rooms: { type: string, default: 'copper,brass,gold,fire' }
       quality: { type: string, default: medium }
       parts: { type: string, default: '["opens", "views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2"]' }
+      changed: { type: string, default: '' } # rooms that changed since the last look, for the parts with "changed" and "same" in their names; hold-* is every room that begins so
       first: { type: string, default: '' } # rooms whose pictures are handed over before all others, on High and Medium
   workflow_dispatch:
     inputs:
@@ -29,6 +30,9 @@ on:
         default: '["opens", "views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2", "times", "home", "tongues", "width"]'
       first:
         description: 'rooms, with commas, that are drawn on High and Medium by the part "first" (parts: ["first"])'
+        default: ''
+      changed:
+        description: 'rooms, with commas, that changed since the last look (hold-* for all that begin so)'
         default: ''
 
 permissions:
@@ -74,8 +78,8 @@ jobs:
     needs: needed
     if: needs.needed.outputs.go == '1'
     name: the site in a browser, ${{ matrix.part }}
-    runs-on: macos-15
-    timeout-minutes: 90
+    runs-on: ${{ startsWith(matrix.part, 'linux') && 'ubuntu-latest' || 'macos-15' }}
+    timeout-minutes: ${{ startsWith(matrix.part, 'linux') && 340 || 90 }}
     strategy:
       fail-fast: false
       matrix:
@@ -84,6 +88,8 @@ jobs:
         # width: the open sky and a crossing on High, with and without the narrower shared highlight of smooth skins
         # views-1-3 is the first of three shares of the rooms, so that no job holds a Mac longer than 40 minutes; plain "views" and "own" are all of them
         # first: only the rooms named by the input of that name, on High and Medium, for a packing that brings a few rooms
+        # views-changed-1-4: the rooms named by `changed`, on High and Medium. views-same-1-2: all others, on Medium. own-changed-1-2 likewise
+        # linux-own-same-1-4: on Linux, which draws slowly and without a graphics chip, but there are many of them
         # few Macs run at once: every packing gets those that decide, the one that is walked and released gets all of them
         # (rooms.yml hands them over as parts: '["opens", "views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2", "times", "home", "tongues", "width"]')
         part: ${{ fromJSON(inputs.parts || '["opens", "views-1-3", "views-2-3", "views-3-3", "own-1-2", "own-2-2"]') }}
@@ -108,8 +114,6 @@ jobs:
           cp "$RUNNER_TEMP/kept/index.json" public/rooms/index.json
           cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json
           cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
-          # floors that are not open to visitors yet; here they are, so that their rooms can be seen
-          node -e 'const f = "src/metal/world/drawn.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); v.finished = [...new Set([...(v.finished ?? []), "fire", "house", "voice", "body", "lamp", "market", "sky", "field", "lip", "hold"])]; fs.writeFileSync(f, JSON.stringify(v))'
       - name: a store on this machine, and the site built for it
         run: |
           nohup node scripts/look/store.mjs "$RUNNER_TEMP/delivery" 4100 > store.log 2>&1 &
@@ -138,14 +142,28 @@ jobs:
           path: ${{ runner.temp }}/first
           retention-days: 14
       - if: startsWith(matrix.part, 'views')
+        id: medium
         run: node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }}
         env:
           SHARE: ${{ matrix.part }}
+          CHANGED: ${{ inputs.changed }}
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      - if: ${{ !cancelled() && startsWith(matrix.part, 'views-changed') && steps.medium.outcome != 'skipped' }}
+        run: node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/out/high" high
+        env:
+          SHARE: ${{ matrix.part }}
+          CHANGED: ${{ inputs.changed }}
+          CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+      - if: startsWith(matrix.part, 'linux-own')
+        run: node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} '' own
+        env:
+          SHARE: ${{ matrix.part }}
+          CHANGED: ${{ inputs.changed }}
       - if: startsWith(matrix.part, 'own')
         run: node scripts/look/views.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} '' own
         env:
           SHARE: ${{ matrix.part }}
+          CHANGED: ${{ inputs.changed }}
           CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
       - if: matrix.part == 'times'
         run: node scripts/look/times.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ inputs.quality || 'medium' }} bronze-door,thread-door,lamp-door,copper-door,fire-door,crown-door,house-door,body-door,voice-door,voice-west7

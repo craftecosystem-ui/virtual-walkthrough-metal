@@ -12,6 +12,7 @@ import { pageValues } from '../src/server/sutradhar'
 import { SITE } from '../src/site'
 import { shelves } from './bazaar/data'
 import { standing } from './built'
+import { counted } from './number'
 import { publishedContent } from './content'
 import { found } from './found'
 import captured from './landing/captured.json'
@@ -55,7 +56,7 @@ export default async function LandingPage({ searchParams }: Props) {
   const say = (s: string, v?: Vars) => fill(s, v, lang), num = (n: number, two = false) => new Intl.NumberFormat(bcp47(lang), { numberingSystem: languageOf(lang).digits, useGrouping: false, minimumIntegerDigits: two ? 2 : 1 }).format(n)
   const to = (path: string) => { const [at, more] = path.split('?'), all = [lang === 'en' ? '' : `lang=${lang}`, more].filter(Boolean).join('&'); return all ? `${at}?${all}` : at }
   const open = new Set<string>(roomsFor(rows).map((z) => z.id)), places = openRooms(ROOMS, open), home = homeFor(rows, lang, places, openFeatures(ROOMS, open, (n) => shot(n) !== null)), count = home.rooms.reduce((n, g) => n + g.of.length, 0)
-  const { pieces, texts } = await publishedContent(), works = worksIn(standing(onView(pieces)), places), has = (covers: ReadonlySet<string>) => works.filter((p) => covers.has(SLOT_BY_ID[p.slot]!.room)).length
+  const { pieces, texts } = await publishedContent(), works = worksIn(standing(onView(pieces)), places), all = counted(works), has = (covers: ReadonlySet<string>) => counted(works.filter((p) => covers.has(SLOT_BY_ID[p.slot]!.room))).works
   // a subtitle that nobody has written is the small line above the name over again
   const ours = lang === 'en' ? texts : undefined, sub = ours?.subtitle && ours.subtitle !== SITE.defaultExhibitionSubtitle ? ours.subtitle : t('door.line'), title = ours?.title || t('entry.name'), film = home.film && HAVE.has('hero.webm') ? '/brand/landing/hero' : null, closing = home.own('crown') || (wayInto(ROOMS, open, 'crown') ? shot('crown') : HERO), first = home.sections.find((k) => NUMBERED.includes(k)), bazaar = home.bazaar && (await goods())
   const nameOf = (r: { name?: Parameters<typeof t>[0]; named: Parameters<typeof room>[0] }) => (r.name ? t(r.name) : room(r.named).name)
@@ -82,7 +83,7 @@ export default async function LandingPage({ searchParams }: Props) {
           <div className="lp-intro__body" data-reveal>
             <p className="lp-intro__lead">{ours?.intro || t('land.text')}</p>
             <p>{w.about.body}</p>
-            <ul className="lp-intro__facts"><li><strong>{num(count)}</strong><span>{w.about.places}</span></li><li><strong>{num(works.length)}</strong><span>{w.about.view}</span></li><li><strong>{num(0)}</strong><span>{w.about.none}</span></li></ul>
+            <ul className="lp-intro__facts"><li><strong>{num(count)}</strong><span>{w.about.places}</span></li><li><strong>{num(all.works)}</strong><span>{w.about.view}</span></li><li><strong>{num(0)}</strong><span>{w.about.none}</span></li></ul>
           </div>
         </div>
       </section>
@@ -184,7 +185,7 @@ export default async function LandingPage({ searchParams }: Props) {
               {under.map((k) => <Fragment key={k}>{over[k]}</Fragment>)}
             </div>
             {home.parts.includes('facts') && <dl className="lp-hero__facts">
-              <div><dt>{t('bar.works')}</dt><dd>{say(w.facts.scanned, { n: works.length })}</dd></div>
+              <div><dt>{t('bar.works')}</dt><dd>{say(w.facts.scanned, { n: all.works })}{all.nature > 0 && w.facts.nature && `, ${say(w.facts.nature, { n: all.nature })}`}</dd></div>
               <div><dt>{w.facts.languages}</dt><dd>{langs.length > 4 ? say(w.facts.count, { n: langs.length - 1 }) : langs.map((l, i) => <span key={l.id}>{i > 0 && ' · '}<span lang={l.tag}>{l.native}</span></span>)}</dd></div>
               <div><dt>{w.facts.admission}</dt><dd>{w.facts.free}</dd></div>
             </dl>}

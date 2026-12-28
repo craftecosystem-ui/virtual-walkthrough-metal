@@ -54,7 +54,7 @@ const WARM = 'Below 0 whiter, above 0 more golden. 0: as made.'
 
 /** The ids of things that are not worth bringing along for their names; tests/unit/sutradhar-settings.test.ts holds them against the code. */
 /** The rooms one can enter (world/plan.ts, ZONES), written out: Sutradhar reads this file alone, without the engine. A new room is added here; a test compares the two. */
-const ROOMS = (['link', 'chain', 'cymbals', 'round', 'copper', 'bronze', 'brass', 'thread', 'iron', 'bidri', 'silver', 'gold', 'gong', 'treasury', 'drawers', 'lamps', 'images', 'steps', 'dancer', 'bazaar'] as const).map((id) => [id, NAMES[id]] as const)
+const ROOMS = (['link', 'chain', 'cymbals', 'round', 'copper', 'bronze', 'brass', 'thread', 'iron', 'bidri', 'silver', 'gold', 'gong', 'treasury', 'drawers', 'lamps', 'images', 'steps', 'dancer', 'table', 'house', 'counter', 'scales', 'blade', 'shield', 'struck', 'blown', 'necklace', 'mirror', 'heavens', 'hours', 'fire', 'ironworks', 'carillon', 'bazaar', 'hold'] as const).map((id) => [id, NAMES[id]] as const)
 /** The places to play and the stall, joined ones only; each has its seal once its floor is open (world/plan.ts, EVERY_STATION). */
 const PLAYED: [string, string][] = [['game-strike', 'Strike'], ['game-pour', 'Pour'], ['game-raise', 'Raise'], ['game-chase', 'Chase'], ['game-thread', 'Lay the thread'], ['game-inlay', 'Let in the silver'], ['game-wire', 'Draw the wire'], ['game-coin', 'Strike the coin'], ['market', 'The stall of the Bazaar']]
 /** Whoever comes in passes through these, and the way up goes through the gong; everything else can be reached without the others. */
@@ -149,6 +149,8 @@ export const SETTINGS = {
     third: lines('A third walk: its stops', 60, 80, 'none', WALK),
     thirdName: words('A third walk: its name', 40, 'it is not offered without a name'),
     film: yes('Offer the film', true),
+    aloft: yes('Offer the view from above', true),
+    views: list('High places to look down from', [['whole', 'The whole bell'], ['bells', 'Over the eight bells']], 'both'),
     moments: list('Moments shown in the help', [['arrival', 'The arrival'], ['whole', 'The whole bell'], ['up', 'Up the shaft'], ['lamps', 'The lamps'], ['dancer', 'Before the dancer']], 'all'),
     photoPlaces: list('Good views for photographs', [['whole', 'The whole bell'], ['chain', 'On the chain'], ['gate', 'The gate'], ['hollow', 'The hollow'], ['copper', 'The copper bell'], ['bidri', 'The bidri bell'], ['round', 'The Round'], ['up', 'Up the shaft'], ['images', 'The images'], ['dancer', 'The dancer']], 'all'),
   } },
@@ -164,7 +166,7 @@ export const SETTINGS = {
     colours: bare('colour', 'Colour of the rooms on the map', 'as made'),
     here: bare('colour', 'Colour of the visitor on the map', 'as made'),
     span: num('How much the small map shows', 1, [0.6, 1.8, 0.05], { help: `Above 1 more, and smaller. ${TIMES}` }),
-    menu: list('Entries of the side panel, and their order', [['works', 'Works'], ['kept', 'Your favourites'], ['closer', 'Look closely'], ['todo', 'Things to do'], ['passport', 'Your passport'], ['guide', 'Guided tour'], ['film', 'The film'], ['india', 'The gate'], ['plan', 'The whole plan'], ['quality', 'Picture quality'], ['map', 'Kind of map'], ['sound', 'Sound'], ['moments', 'Moments'], ['photo', 'Take a photograph'], ['card', 'A card to send'], ['view', 'Save the view'], ['link', 'A link to this place'], ['live', 'Visits together'], ['book', 'Guest book'], ['account', 'Account'], ['headset', 'Headset'], ['exhibitions', 'Other exhibitions']], 'all', 'Help always stays.'),
+    menu: list('Entries of the side panel, and their order', [['works', 'Works'], ['kept', 'Your favourites'], ['closer', 'Look closely'], ['todo', 'Things to do'], ['passport', 'Your passport'], ['guide', 'Guided tour'], ['aloft', 'Seen from above'], ['film', 'The film'], ['india', 'The gate'], ['plan', 'The whole plan'], ['games', 'Games'], ['quality', 'Picture quality'], ['map', 'Kind of map'], ['sound', 'Sound'], ['moments', 'Moments'], ['photo', 'Take a photograph'], ['card', 'A card to send'], ['view', 'Save the view'], ['link', 'A link to this place'], ['live', 'Visits together'], ['book', 'Guest book'], ['account', 'Account'], ['headset', 'Headset'], ['exhibitions', 'Other exhibitions']], 'all', 'Help always stays.'),
     side: yes('The side panel', true, 'Off: its button goes; what is in the toolbar stays.'),
     hints: yes('Hints after entering', true),
   } },

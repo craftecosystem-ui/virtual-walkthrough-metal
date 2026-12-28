@@ -10,7 +10,7 @@ type Two = [title: string, body: string]
 export interface PageWords {
   nav: { about: string; spaces: string; experience: string; visit: string; access: string; bazaar: string }
   enter: string; watch: string; tour: string; textGuide: string; skip: string; menuOpen: string; menuClose: string; sections: string; language: string; top: string; scroll: string
-  facts: { scanned: string; languages: string; count: string; admission: string; free: string }
+  facts: { scanned: string; /** until a language has it, its line ends without */ nature?: string; languages: string; count: string; admission: string; free: string }
   about: { title: string; body: string; places: string; view: string; none: string }
   spaces: { eyebrow: string; title: string; groups: [string, string, string]; works: string }
   rooms: { outside: string; lip: string; round: string }
@@ -26,10 +26,10 @@ export interface PageWords {
 const en: PageWords = {
   nav: { about: 'The bell', spaces: 'Rooms', experience: 'Experience', visit: 'Visit', access: 'Access', bazaar: 'Bazaar' },
   enter: 'Enter the bell', watch: 'Watch the film', tour: 'Take the guided tour', textGuide: 'Accessible text guide', skip: 'Skip to content', menuOpen: 'Open menu', menuClose: 'Close menu', sections: 'Sections', language: 'Language', top: 'Back to top', scroll: 'Scroll',
-  facts: { scanned: '{n}, scanned from the real ones', languages: 'Languages', count: 'English and {n} languages of India', admission: 'Admission', free: 'Free, in the browser' },
+  facts: { scanned: '{n}, nearly all scanned from the real object', nature: 'and {n} pieces of ore and native metal', languages: 'Languages', count: 'English and {n} languages of India', admission: 'Admission', free: 'Free, in the browser' },
   about: {
     title: 'A bell you can walk into.',
-    body: 'The works come from museums and collections in India and in many other countries, in scans that they share openly. Each keeps its own date, place and credit.',
+    body: 'The works come from museums and collections in India and in many other countries, nearly all as scans that they share openly. Each keeps its own date, place and credit.',
     places: 'places to walk into', view: 'works on view', none: 'downloads or sign-up needed',
   },
   spaces: { eyebrow: 'Explore the rooms', title: 'One bell, {n} places', groups: ['Into the bell', 'What metal is for', 'Up to the crown'], works: '{n} works.' },
@@ -64,7 +64,7 @@ const en: PageWords = {
       ['Bring your time', 'Stay for ten minutes or an evening. Your passport remembers on this device what you have finished.'],
     ],
   },
-  access: { eyebrow: 'Accessibility & languages', title: 'Open to everyone', body: 'The captions of the museum and every control change language at any time, from the entry screen or the toolbar. The labels of the works are in English, Hindi and Bengali so far.', alt: 'In the Copper Bell, with the list of languages open', list: ['The whole museum as a page that can be read, searched and printed', 'Every room and work reachable from the keyboard', 'Captions, a voice to read them, and the sounds of the rooms in words', 'A still version for anyone whom motion makes ill'], read: 'Read the museum as a page' },
+  access: { eyebrow: 'Accessibility & languages', title: 'Open to everyone', body: 'The captions of the museum and every control change language at any time, from the entry screen or the toolbar. The museum speaks all 22 scheduled languages of India and English. The labels of the works are complete in English and 19 of them; in Bodo, Manipuri and Santali most labels are still in English.', alt: 'In the Copper Bell, with the list of languages open', list: ['The whole museum as a page that can be read, searched and printed', 'Every room and work reachable from the keyboard', 'Captions, a voice to read them, and the sounds of the rooms in words', 'A still version for anyone whom motion makes ill'], read: 'Read the museum as a page' },
   close: { partners: 'Presented by', dc: 'DC Handicrafts: Indian Handicrafts, continuing tradition', iit: 'IIT Kharagpur', kicker: 'The bell is open', title: 'Step inside', shop: 'Visit the Bazaar' },
   foot: { visit: 'Visit', museum: 'The museum', film: 'The film', about: 'About', credits: 'Credits and licences', privacy: 'What we keep', curators: 'Curators' },
 }

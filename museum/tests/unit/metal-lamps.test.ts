@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { apartOf, cellsIn, lampsOf, lampsOnly, pairAt, shareAt, strongest, type Beam, ownGleam } from '../../src/metal/engine/beams'
+import { apartOf, cellsIn, gridOf, gridSliced, SLICE, lampsOf, lampsOnly, pairAt, shareAt, strongest, type Beam, ownGleam } from '../../src/metal/engine/beams'
 import { FIRE_FROM, Flames, lowered, smallFlames } from '../../src/metal/engine/flames'
 import { ROOM_FS } from '../../src/metal/engine/metal'
 
@@ -55,4 +55,27 @@ test('the shader finds the names of every cell where the table holds them', () =
   const s = ROOM_FS.match(/textureSize\(uWho,0\)\/ivec3\((\d+),1,1\)\);ivec3 own3=ivec3\(cell\)\*ivec3\((\d+),1,1\);/); assert.ok(s); const [part, step] = s.slice(1).map(Number), at = [...ROOM_FS.matchAll(/texelFetch\(uWho,own3(?:\+ivec3\((\d+),0,0\))?,0\)/g)].map((m) => +(m[1] ?? 0)), reads = at.length; assert.deepEqual(at, Array.from({ length: reads }, (_, i) => i))
   assert.deepEqual([height, depth], [Y, Z]); assert.equal(reads, width / X)
   for (let c = 0; c < X; c++) assert.equal(Math.floor(((c + 0.5) / X) * (width / part)) * step, c * (width / X), `cell ${c}`)
+})
+test('the grid of a hall is reckoned in short pieces and is the very same as in one', async () => {
+  const beams: Beam[] = Array.from({ length: 40 }, (_, i) => ({ at: [i % 8, 4, i / 5], to: [i % 5, 0, i / 6], power: [90, 60, 30], ...(i % 3 ? { cone: 30 + i, blend: 0.4 } : { size: [2, 0.2], spread: 60 + i }) })), box = new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(12, 5, 12)), seen = Array.from({ length: cellsIn(box).cells.reduce((a, b) => a * b) }, (_, c) => [c % 40, (c + 7) % 40])
+  for (const [even, sees] of [[false, null], [true, seen]] as const) {
+    let rests = 0; const whole = gridOf(beams, box, 0.5, even, sees), now = performance.now; let t = 0; performance.now = () => (t += 1)
+    const parts = await gridSliced(async () => { rests++ }, () => false, () => true, beams, box, 0.5, even, sees).finally(() => { performance.now = now }); assert.ok(rests > 10); assert.ok((whole.vector.image.data as unknown as Uint16Array).some((x) => x))
+    assert.deepEqual(parts!.vector.image.data, whole.vector.image.data); assert.deepEqual(parts!.colour.image.data, whole.colour.image.data); assert.deepEqual([parts!.low, parts!.per], [whole.low, whole.per])
+  }
+  let t = 0; const now = performance.now; performance.now = () => (t += 100); assert.equal(await gridSliced(async () => {}, () => true, () => true, beams, box).finally(() => { performance.now = now }), null)
+})
+test('under the cover a piece is longer than in the open, and the word is asked again at every piece', async () => {
+  const beams = Array.from({ length: 30 }, (_, i) => lamp(i % 6, 4, i / 6)), box = new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(12, 5, 12)), now = performance.now, long = async (seen: (rests: number) => boolean) => {
+    let t = 0, from = 0; const l: number[] = []; performance.now = () => (t += 1)
+    await gridSliced(async () => { l.push(t - from); from = t }, () => false, () => seen(l.length), beams, box, 0.5).finally(() => { performance.now = now }); return l
+  }
+  assert.deepEqual([SLICE.open, SLICE.covered], [8, 30]); const open = await long(() => true), covered = await long(() => false), lifted = await long((n) => n >= 2)
+  assert.ok(open.length > 3 * covered.length && covered.length > 2, `${open.length} ${covered.length}`); for (const [l, most] of [[open, SLICE.open], [covered, SLICE.covered]] as const) for (const q of l) assert.ok(q >= most && q <= most + 2, `${q} of ${most}`)
+  assert.ok(lifted[0] >= SLICE.covered && lifted[1] >= SLICE.covered && lifted[2] <= SLICE.open + 2)
+  const s = readFileSync('src/metal/engine/house.ts', 'utf8'); assert.equal(s.split('gridSliced(rest, () => this.dead, () => !this.e.unseen, ').length, 3)
+})
+test('a room is shown only when its grids are whole', () => {
+  const s = readFileSync('src/metal/engine/house.ts', 'utf8'), bring = s.slice(s.indexOf('private async bring('), s.indexOf('private async follow(')), here = bring.indexOf("s.state = 'here'"), grids = bring.split('gridSliced(').length - 1
+  assert.equal(grids, 2); assert.equal(bring.split('await gridSliced(').length - 1, grids); assert.equal(s.split('gridSliced(').length - 1, grids); assert.ok(bring.lastIndexOf('gridSliced(') < here); const lit = bring.indexOf('uBeam: { value: g.vector }'); assert.ok(lit > bring.indexOf('gridSliced(') && lit < here)
 })

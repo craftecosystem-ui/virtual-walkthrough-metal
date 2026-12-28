@@ -34,7 +34,7 @@ test('the number of works is that of the rooms one may enter, and of the cards t
   const whole = at(all), less = at(new Set([...all].filter((z) => z !== 'copper'))), stands = (room: string) => PIECES.filter((p) => SLOT_BY_ID[p.slot]?.room === room).length
   assert.ok(whole.n > 0 && whole.n < PIECES.length); assert.equal(whole.n, whole.cards.reduce((a, b) => a + b, 0)); assert.ok(stands('copper') > 0); assert.equal(whole.n - less.n, stands('copper'))
   assert.ok(stands('lamp-west') > 0); assert.equal(whole.n - at(new Set([...all].filter((z) => z !== 'images'))).n, stands('lamp-west')) // one half of a packed room is closed
-  const covers = Object.values(index.rooms as Record<string, { covers?: string[] }>).flatMap((r) => r.covers ?? []); assert.equal(new Set(covers).size, covers.length, 'a room of the plan lies in two packed ones: its works would be counted twice')
+  const covers /* the shaft has no stands, and every storey packs its part of it */ = Object.values(index.rooms as Record<string, { covers?: string[] }>).flatMap((r) => r.covers ?? []).filter((id) => id !== 'shaft'); assert.equal(new Set(covers).size, covers.length, 'a room of the plan lies in two packed ones: its works would be counted twice')
 })
 test('with every room open the page no longer promises more, and every room of the plan with works has its card', () => {
   const plan = layoutOf(WHOLE, gongOf(WHOLE)), zones = new Map(plan.rooms.map((r) => [r.id, r.zone])), level = (id: string) => PLAN.rooms.find((r) => r.id === id)!.level, own = new Set(rooms.map((r) => r.room))

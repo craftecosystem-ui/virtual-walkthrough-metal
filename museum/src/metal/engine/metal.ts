@@ -145,7 +145,7 @@ export const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out 
 #if defined(BEAMS)||defined(FEW)
 uniform sampler3D uBeam;uniform sampler3D uBeamC;uniform vec3 uLow;uniform vec3 uPer;
 #ifdef CALM
-uniform float uCalm;
+uniform float uCalm;uniform float uWide;
 #endif
 #endif
 #ifdef SHADED
@@ -251,6 +251,9 @@ void main(){
 #ifdef BEAMS
   vec3 g=(vP-uLow)*uPer;vec4 beam=texture(uBeam,g);float s=length(beam.xyz);if(s>1e-4){vec3 D=beam.xyz/s,tone=texture(uBeamC,g).rgb;float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),Ed=s*Nl*.31831;float shade=clamp(lum(E)/max(Ed,1e-4),0.,1.);vec3 lit=tone*(s*shade);straight=min(lit*(Nl*.31831),E);turned=nl/max(Nl,.15);vec3 H=normalize(D+v);float al=min(sqrt(rough*rough*rough*rough+.35*beam.w*(.1+.9*smoothstep(.2,.45,rough))+.0004),1.);
 #ifndef APART
+#ifdef CALM
+  al=min(sqrt(al*al+uWide*smoothstep(.3,.6,beam.w)),1.);
+#endif
   F=lit*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));}
 #ifdef CALM
   F*=mix(1.,smoothstep(.2,.3,rough),uCalm);
@@ -420,7 +423,9 @@ const UNTOLD = 0.3185
 const PLAIN_SHINE = new THREE.Vector4(0.04, 0.04, 0.04, 1)
 export const shineOf = (m: THREE.Material): THREE.Vector4 => { const { specularIntensity: k, specularColor: c } = m as THREE.MeshPhysicalMaterial; return k === undefined || !c ? PLAIN_SHINE : new THREE.Vector4(Math.min(1, 0.04 * c.r) * k, Math.min(1, 0.04 * c.g) * k, Math.min(1, 0.04 * c.b) * k, k) }
 const workText = (s: Skin, finish: THREE.Vector4 | null) => { const fs = s.gleam ? gleaming(WORK_FS) : WORK_FS; return finish ? finished(fs) : fs }
-export const workMaterial = (u: Uniforms, s: Skin, finish: THREE.Vector4 | null = null) => raw(WORK_VS, workText(s, finish), { uDull: { value: 1 }, uKeyAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uRimAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uSpan: { value: new THREE.Vector2() }, ...u, ...(finish && { uFinish: { value: finish } }), uMap: { value: s.map }, uNrm: { value: s.nrm }, uMR: { value: s.mr }, uHas: { value: new THREE.Vector4(s.map ? 1 : 0, s.nrm ? 1 : 0, s.mr ? 1 : 0, s.up ? 1 : -1) }, uDye: { value: s.own?.dye ?? new THREE.Vector3().setScalar(s.map ? 1 : UNTOLD) }, uGrain: { value: s.own?.grain ?? new THREE.Vector2(s.mr ? 1 : 0.5, 1) }, uShine: { value: s.shine ?? PLAIN_SHINE }, ...(s.gleam && gleamUniforms(s.gleam)) }, { defines: { ...(u.uDisc && { DISC: '' }), ...(s.gleam && gleamDefines(s.gleam)) }, side: THREE.DoubleSide })
+/** Works whose metal is drawn from its outer side only: the inner foot of this monstrance, seen from behind, would show through the gilt. Its glass has two sides. */
+export const OUTER_SIDE: ReadonlySet<string> = new Set(['68c6c5b6'])
+export const workMaterial = (u: Uniforms, s: Skin, finish: THREE.Vector4 | null = null, outside = false) => raw(WORK_VS, workText(s, finish), { uDull: { value: 1 }, uKeyAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uRimAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uSpan: { value: new THREE.Vector2() }, ...u, ...(finish && { uFinish: { value: finish } }), uMap: { value: s.map }, uNrm: { value: s.nrm }, uMR: { value: s.mr }, uHas: { value: new THREE.Vector4(s.map ? 1 : 0, s.nrm ? 1 : 0, s.mr ? 1 : 0, s.up ? 1 : -1) }, uDye: { value: s.own?.dye ?? new THREE.Vector3().setScalar(s.map ? 1 : UNTOLD) }, uGrain: { value: s.own?.grain ?? new THREE.Vector2(s.mr ? 1 : 0.5, 1) }, uShine: { value: s.shine ?? PLAIN_SHINE }, ...(s.gleam && gleamUniforms(s.gleam)) }, { defines: { ...(u.uDisc && { DISC: '' }), ...(s.gleam && gleamDefines(s.gleam)) }, side: outside ? THREE.FrontSide : THREE.DoubleSide })
 
 /** Many small things in one drawing, as they lie on the table of the bazaar: lit as a work is, but colour, roughness, metal and which of the relief pictures of `nrm` it bears are told at every point. `color`: the root of the colour and how open the point lies; `make`: roughness, metal, picture, depth of the relief. */
 const swapped = (s: string, l: readonly [string, string][]) => l.reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error(`the text of the works has no "${a}"`); return t.replaceAll(a, b) }, s)
