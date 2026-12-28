@@ -27,11 +27,12 @@ export function doorway(end: End, floor: number, each: Parameters<typeof opening
   const w = half, high = top, low = free ? -0.02 : -UNDER, p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * BACK, floor + y, at[1] + out[0] * x + out[1] * BACK]
   return [...p(-w, low), ...p(w, low), ...p(w, high), ...p(-w, high)]
 }
-/** The way into a bell: it has no frame, for the bell hangs over its gallery, and one goes in under its rim between the two ends of the railing. Measured on all sixteen ways: the gap is 2.5 m wide and the rim hangs 2.15 m over the deck, half a metre to a metre behind the edge of the gallery. The door fills this gap and nothing more. */
-export const GAP = { half: 1.25, high: 2.16, back: 0.3 }
-export function underRim({ at, out }: End, floor: number): number[] {
+/** The way into a bell: it has no frame, for the bell hangs over its gallery, and one goes in under its rim between the two ends of the railing. Measured on all sixteen ways: the gap is 2.48 m wide and the rim hangs 2.15 m over the deck, half a metre to a metre behind the edge of the gallery; at Gold it is 2.26 m and 2.1 m. The door fills this gap and nothing more. */
+export const GAP = { half: 1.24, high: 2.15, back: 0.3 }, GOLD = { half: 1.13, high: 2.1 }
+export function underRim({ at, out, to }: End, floor: number): number[] {
+  const { half, high } = to === 'gold' ? GOLD : GAP
   const p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * GAP.back, floor + y, at[1] + out[0] * x + out[1] * GAP.back]
-  return [...p(-GAP.half, -0.02), ...p(GAP.half, -0.02), ...p(GAP.half, GAP.high), ...p(-GAP.half, GAP.high)]
+  return [...p(-half, -0.02), ...p(half, -0.02), ...p(half, high), ...p(-half, high)]
 }
 export function duskOf(corners: number[], to: string, turned: THREE.Matrix4, tone: readonly [number, number, number] = [0.006, 0.005, 0.004]): THREE.Mesh {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.applyMatrix4(turned); g.computeBoundingSphere()

@@ -16,14 +16,14 @@ type Info = Parameters<typeof acrossAir>[0]
 const BELLS = new Set<string>(P.PLAN.bells.map((b) => b.id)), kin = (id: string) => (id.startsWith('cross-') ? 'crossings' : /^(lip|span|landing)-/.test(id) ? 'lip' : ['causeway', 'gate', 'chain', 'start', 'stair-west', 'stair-east'].includes(id) ? 'outside' : /-up-/.test(id) || id.startsWith('hold-') ? id : id.split('-')[0])
 const TO_BELLS = new Set(['treasury', 'drawers'])
 const HOME = new Map(P.LAYOUT.rooms.map((r) => [r.id, r.zone as string]))
-const museum = () => {
+const museum = (most = 1e9, held = 0) => {
   const by = new Map<string, string[]>(); for (const r of P.LAYOUT.rooms) by.set(kin(r.id), [...(by.get(kin(r.id)) ?? []), r.id]); const l: Part[] = [], covered: [string, boolean][] = []
   for (const [id, covers] of by) {
     const info = { glb: `/rooms/${id}.glb`, covers, ...(BELLS.has(id) && { outer: { accepted: true } }) } as unknown as Info, one = (name: string, far?: Part): Part => ({ id: name, far, state: 'away', seen: 0, info, freed: 0, lost: -1e9, got: 0, pictures: [], box: new THREE.Box3(), places: [{ zones: new Set(covers.map((c) => HOME.get(c))), covers: far ? [] : covers, root: new THREE.Group(), light: { uFrame: { value: new THREE.Matrix4() } } }] }) as unknown as Part, s = one(id)
     l.push(s); if (acrossAir(info, covers)) l.push(one(`${id}-far`, s))
   }
   const e = { hidden: true, unseen: true, tier: 'medium', plain: { cover: (_: string[], on: boolean) => covered.push([_[0], on]) }, camera: new THREE.PerspectiveCamera(60), post: { fade: 0 } }, h = Object.create(House.prototype) as Inside, begun: string[] = []
-  Object.assign(h, { raw: new Set(), suites: l, e, awaited: new Map(), calls: 0, pictures: { stream: () => {} }, next: { want: () => {} }, clear: (s: Part) => { s.state = 'away' }, bring: (s: Part) => { begun.push(s.id); s.state = 'coming' } }); for (const [k, v] of [['held', 0], ['most', 1e9], ['small', false]] as const) Object.defineProperty(h, k, { value: v }); Object.defineProperty(h, 'count', { get: () => l.filter((s) => s.state === 'coming').length })
+  Object.assign(h, { raw: new Set(), suites: l, e, awaited: new Map(), calls: 0, pictures: { stream: () => {} }, next: { want: () => {} }, clear: (s: Part) => { s.state = 'away' }, bring: (s: Part) => { begun.push(s.id); s.state = 'coming' } }); for (const [k, v] of [['held', held], ['most', most], ['small', false]] as const) Object.defineProperty(h, k, { value: v }); Object.defineProperty(h, 'count', { get: () => l.filter((s) => s.state === 'coming').length })
   return { h, e, l, begun, covered, by: (id: string) => l.find((q) => q.id === id)! }
 }
 /** Every place one can be set down in: each room by its name, and each point of the map. */
@@ -80,3 +80,9 @@ test('on the bridges and in the bells every bell is there at least in its light 
     assert.equal(h.opens(b), false); waited = true; assert.equal(h.opens(b), true, 'it will not come'); m.by(`${b}-far`).state = 'away'; assert.equal(h.opens(b), false, 'never onto the sky'); near.state = 'here'; waited = false; assert.equal(h.opens(b), false, 'its works are missing'); shut = false; assert.equal(h.opens(b), true)
   }
 })
+test('whoever comes to the bridges on foot or by the gong has the bells on their way before stepping out; where memory is short the cover waits only for those in sight', () => {
+  const go = (zone: string, at: string, y?: number) => { const m = museum(), a = arrive(ARRIVALS.find(([n]) => n === at)!); set({ zone: zone as P.ZoneId }); m.e.camera.position.copy(a.eye); if (y !== undefined) m.e.camera.position.y = y; m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; for (const s of m.l) if (s.places.some((p) => (p as unknown as { zones: Set<string> }).zones.has(zone))) s.state = 'here'; for (let i = 0; i < 600; i++) { m.h.stream(P.SEES[zone as P.ZoneId], a.sight); if (i % 3 === 2) for (const s of m.l) if (s.state === 'coming') s.state = 'here' } return m.begun.filter((id) => BELLS.has(id.slice(0, -4))) }
+  for (const [zone, at, y] of [['chain', 'chain'], ['link', 'link'], ['gong', 'gong', 1.6], ['hold', 'hold', -1]] as [string, string, number?][]) assert.equal(new Set(go(zone, at, y)).size, 8, zone); assert.equal(go('gong', 'gong', 30).length, 0, 'from the upper storeys none'); assert.equal(go('hold', 'hold', -20).length, 0, 'nor from deep below')
+  const m = museum(2e8, 1.95e8), a = arrive(ARRIVALS.find(([n]) => n === 'round')!); m.e.camera.position.copy(a.eye); (m.h as unknown as { now: number }).now = 1.95e8; const far = (l: string[]) => l.filter((id) => id.endsWith('-far')).map((id) => id.slice(0, -4)), waits = far(m.h.awaits('round', a.sight, false, true)); assert.deepEqual(waits.filter((q) => BELLS.has(q) && !a.sight.rooms.has(q)), []); assert.deepEqual([...BELLS].filter((b) => m.by(b) && a.sight.rooms.has(b) && !waits.includes(b)), [])
+})
+

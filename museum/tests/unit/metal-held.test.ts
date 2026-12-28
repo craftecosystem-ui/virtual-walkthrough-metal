@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { gatesOf, Held } from '../../src/metal/engine/held'
-import { GAP, underRim } from '../../src/metal/engine/dusk'
+import { GAP, GOLD, underRim } from '../../src/metal/engine/dusk'
 import { MOST } from '../../src/metal/engine/without'
 import { outline } from '../../src/metal/world/outline'
 import { LAYOUT, PART, PLAN, zoneIn } from '../../src/metal/world/plan'
@@ -50,5 +50,5 @@ test('who moves without feet does not get behind a closed door either: the leap 
   assert.match(src('engine/visitor.ts'), /is === 'stuck' && this\.e\.house\.doors\.stops/, 'a walk by a click waits and goes on by itself'); assert.match(src('tour/guide.ts'), /stuck \+= e\.house\.doors\.stops \? 0 : dt/, 'and so does the guided tour')
 })
 test('the closed door fills the way under the rim between the railings and nothing more', () => {
-  for (const q of gates) { const c = underRim({ from: '', to: q.to, at: [q.at[0], q.at[1]], out: [q.out[0], q.out[1]], wide: q.wide }, 0), xs = [0, 1, 2, 3].map((i) => (c[i * 3] - q.at[0]) * -q.out[1] + (c[i * 3 + 2] - q.at[1]) * q.out[0]), ys = [0, 1, 2, 3].map((i) => c[i * 3 + 1]); assert.ok(Math.abs(Math.max(...xs) - GAP.half) < 1e-6 && Math.abs(Math.min(...xs) + GAP.half) < 1e-6); assert.ok(Math.min(...ys) > -0.05 && Math.max(...ys) < 2.3) }
+  for (const q of gates) { const { half } = q.to === 'gold' ? GOLD : GAP, c = underRim({ from: '', to: q.to, at: [q.at[0], q.at[1]], out: [q.out[0], q.out[1]], wide: q.wide }, 0), xs = [0, 1, 2, 3].map((i) => (c[i * 3] - q.at[0]) * -q.out[1] + (c[i * 3 + 2] - q.at[1]) * q.out[0]), ys = [0, 1, 2, 3].map((i) => c[i * 3 + 1]); assert.ok(Math.abs(Math.max(...xs) - half) < 1e-6 && Math.abs(Math.min(...xs) + half) < 1e-6); assert.ok(Math.min(...ys) > -0.05 && Math.max(...ys) < 2.3) }
 })

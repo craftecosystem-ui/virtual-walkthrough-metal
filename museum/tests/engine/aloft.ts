@@ -54,6 +54,14 @@ test('a storey of the shaft on its way gets the light it waits for, though its f
   for (const suites of [[near, far], [far, near]]) { Object.assign(h, { suites, pictures: {}, e: { hidden: false, tier: 'medium', camera: new THREE.PerspectiveCamera(60), post: { scene: { height: 720 } } }, reserve: { low: 0, medium: 0, high: 0 }, need: { spare: 0, lead: 0 }, wasAt: { p: new THREE.Vector3(), t: 0 }, partFor: () => null }); light.want = light.gate = 99; h.aim(); assert.ok(light.short); assert.ok(light.lacks, `it waits for a size nobody asks for: wanted ${light.want}, waited for ${light.gate}`) }
   near.state = 'here'; light.want = 99; h.aim(); assert.ok(light.want > 1, 'and only while it is on its way')
 })
+test('a bell that is here says how fine the light is that it shares with its light form, which stays beside it and is not seen', () => {
+  const run = (kept: boolean) => {
+    const h = house() as unknown as { aim(): void }, light = Object.assign(new Picture('/light.ktx2', 'light', new THREE.Texture()), { top: 3, w: 2048, h: 2048, levels: Array.from({ length: 8 }, () => ({})) }), wall = Object.assign(new Picture('/wall.ktx2', 'skin', new THREE.Texture()), { top: 0, w: 512, h: 512, levels: Array.from({ length: 5 }, () => ({})) })
+    const one = (id: string, visible: boolean, covers: string[], more: object) => ({ id, state: 'here', info: { covers }, grain: 0.6, box: new THREE.Box3(), light, lightMetres: 60, pictures: [wall, light], points: [{ colour: [wall], metres: [2, 2], at: new Float32Array([0, 0, -1]), door: 1 }], places: [{ covers, zones: new Set(['bronze']), root: { visible }, cubes: [], light: { uFrame: { value: new THREE.Matrix4() } } }], ...more })
+    const near = one('bronze', true, ['bronze'], {}), far = one('bronze-far', false, [], { far: near }); set({ zone: 'bronze' as ZoneId }); Object.assign(h, { suites: kept ? [near, far] : [near], pictures: {}, e: { hidden: false, tier: 'medium', camera: new THREE.PerspectiveCamera(60), post: { scene: { height: 720 } } }, reserve: { low: 0, medium: 0, high: 0 }, need: { spare: 0, lead: 0 }, wasAt: { p: new THREE.Vector3(), t: 0 }, partFor: () => null }); light.want = 99; h.aim(); return [light.want, light.near]
+  }
+  assert.deepEqual(run(true), run(false))
+})
 test('whatever its far form asks for, the light a storey waits for is fetched with the next turn of the loading: sizes 2 and 1 here, the next one waited for', () => {
   for (const [top, gate, want] of [[2, 1, 2], [2, 1, 3], [1, 0, 1]]) for (const turn of [false, true]) {
     const h = house() as unknown as { aim(): void }, light = Object.assign(new Picture('/light.ktx2', 'light', new THREE.Texture()), { top, w: 2048, h: 2048, levels: Array.from({ length: 8 }, () => ({})) }), wall = Object.assign(new Picture('/wall.ktx2', 'skin', new THREE.Texture()), { top: 0, w: 512, h: 512, levels: Array.from({ length: 5 }, () => ({})) })
