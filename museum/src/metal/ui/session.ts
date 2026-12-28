@@ -29,7 +29,7 @@ export const filmEnd = () => KEYS[KEYS.length - 1].t
 export const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`
 export const ARRIVED = (FILM as { ARRIVED?: number }).ARRIVED ?? 24
 
-export type Sheet = 'menu' | 'live' | 'staff' | 'map' | 'works' | 'todo' | 'passport' | 'book' | 'account' | 'options' | null
+export type Sheet = 'menu' | 'live' | 'trail' | 'staff' | 'map' | 'works' | 'todo' | 'passport' | 'book' | 'account' | 'options' | null
 export interface Shot { stage: 'preparing' | 'tracing' | 'stopping' | 'done'; k: number; url: string; room: string; name: string }
 export interface Card { url: string; name: string; title: string; link: string; blob: Blob }
 export interface Page { sheet: Sheet; film: 'arrival' | 'tour' | null; paused: boolean; toast: string; photo: Shot | null; near: string | null; station: string | null; card: Card | null; shoot: boolean; kept: boolean; guide: Guide | null; closer: boolean; view: string | null; live: { k: number } | null }

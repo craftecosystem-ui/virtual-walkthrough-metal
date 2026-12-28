@@ -57,6 +57,7 @@ export const thingShown = (id: string) => stationsShown().some((s) => s.id === i
 /* ---- the entries of the side panel, and their buttons and keys */
 const WHEN: Partial<Record<string, () => boolean>> = {
   passport: () => setting('games', 'passport'),
+  trail: () => setting('games', 'trail'),
   guide: () => setting('walks', 'on'),
   film: () => setting('walks', 'film'),
   photo: () => setting('visitors', 'photo'),
