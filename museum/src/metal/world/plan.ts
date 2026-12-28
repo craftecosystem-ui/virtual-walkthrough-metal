@@ -130,7 +130,7 @@ export const ARRIVE: Partial<Record<ZoneId, [string, [number, number, number]]>>
   struck: ['voice-east', [18, -12.6, 165]], blown: ['voice-west', [-17.4, -12.6, 200]], necklace: ['body-east', [6.3, -15.3, 110]], mirror: ['body-west', [-16.2, -9, 40]], heavens: ['sky-east', [12.6, -8.1, 155]], hours: ['sky-west', [-13.5, 7.2, 145]],
   lamps: ['lamp-hall-south', [0, 20.4, 0]], images: ['lamp-west', [-14.4, -8.1, 55]], steps: ['lamp-south', [-0.6, 25.6, 270]], dancer: ['crown', [0, 8.6, 0]], fire: ['fire-hall-north', [0, -19.4, 180]], ironworks: ['fire-west', [-13.4, 0, 270]], hold: ['hold-engine', [0, -52, 0]],
   // on the ring of the Lip, which has no middle to stand in: before the eight bells, and before the counter of the Bazaar
-  carillon: ['lip-east', [61.4, 10, 5]], bazaar: ['lip-west', [-61.3, 8, 345]],
+  carillon: ['lip-east', [60.46, -12.3, 171]], bazaar: ['lip-west', [-61.3, 8, 345]],
 }
 const here = new Set(LAYOUT.rooms.map((r) => r.zone))
 export const ZONES: Zone[] = (Object.keys(NAMES) as ZoneId[]).filter((z) => here.has(z)).map((id) => {
