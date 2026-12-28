@@ -504,7 +504,7 @@ export const bn: Words = {
     'walk.start': 'ছোট ভ্রমণ শুরু করুন',
     'walk.long': 'দীর্ঘ ভ্রমণ',
     'walk.length': '{s}টি বিরতি, প্রায় {n} মিনিট',
-    'walk.goOn': '{n}টির মধ্যে {i} নম্বর বিরতি থেকে এগোন',
+    'walk.goOn': 'বিরতি {i} / {n}: এগোন',
     'walk.end': 'ভ্রমণ শেষ করুন',
     'walk.stop': 'গন্তব্য {i}, মোট {n}',
     'walk.going': 'পথে: {place}',
