@@ -14,7 +14,7 @@ import { Closer } from '../closer/Closer'
 import { Film } from './Film'
 import { GuideCard } from '../tour/GuideCard'
 import { guiding, holdGuide, lastStop, nextStop, startGuide, stopGuide } from '../tour/guide'
-import { Hint, Hop, Hud, NewSeal, Prompt, RoomSeals, Stick, usePage } from './Hud'
+import { Hint, Hop, Hud, MarkFinds, NewSeal, Prompt, RoomSeals, Stick, usePage } from './Hud'
 import { Carillon } from './Carillon'
 import { VoiceCard } from './VoiceCard'
 import { GongCard } from './GongCard'
@@ -199,7 +199,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
           {page.shoot && <PhotoMode />}
           {again ? <Applying lost={again === 'lost'} /> : (door || outside) && <Threshold leaving={!outside} />}
         </div>
-        {!hush && inside && offered('passport') && <RoomSeals />}
+        {!hush && inside && offered('passport') && <><RoomSeals /><MarkFinds /></>}
         {inside && !page.shoot && prefs.heard && <Heard />}
         <Modals sheet={page.sheet} live={<>{headset && <HeadsetSection />}{company && <LiveSection />}</>} />
         {company && inside && <LiveWatch />}
