@@ -2,7 +2,7 @@
   "what": "The only place where a new bake of a room or a new archive of works is entered. Rooms: release metal-baked, <room>-<bake>.zip and <room>-<bake>-skins.zip. Works: a later archive lies over an earlier one, file by file, in the order of this list. The digests are those of the archives (sha256).",
   "rooms": {
     "bidri": { "bake": "abd9947", "form": "lists", "expose": 0, "zip": "01973901ae201eb7a37106b6d07ed416d32b6e919fdd2c3e2610d75fb9a9a5d0", "skins": "57cd077b73c3b0a2e781e67016800e245a250ce791f53ef8346f19960637429f" },
-    "body": { "bake": "70b60ac", "form": "backs", "expose": 0, "zip": "036b13642b42aecbd3bbea1a62509cf0cfc04d726c66035ce0c82d3a33551501", "skinsOf": "body-18a7c43", "skins": "4d99ad1f4e18d83e3a569e29ac2b7a4b64f42200a4b701223016d5d9f0c8f8cb" },
+    "body": { "bake": "70b60ac", "form": "wash", "expose": 0, "zip": "a18f189871afd38c5fd6ec84df4a2eb08d8ce1ad47cc75867536c1ce5c74b407", "skinsOf": "body-18a7c43", "skins": "4d99ad1f4e18d83e3a569e29ac2b7a4b64f42200a4b701223016d5d9f0c8f8cb" },
     "brass": { "bake": "aa2724c", "form": "group2", "expose": 0, "zip": "63486078b50bd38ab35d0f146207e4502309cd4d38ad20bc1047fa110d1b3c46", "skins": "1cf3e288dc155275fc9b4be84221cc98465091ced0039cab512ded64842064a4" },
     "bronze": { "bake": "017c8ee", "places": true, "form": "group4", "expose": 0, "zip": "2a6ebb829e66686ba5a0f662b3e96b20b955ed07d1ecb2fdacb55414beda20c7", "skins": "541d723223d3afb78246e1271556412a51e5b41f3d474a5cd2c381dc15326a20" },
     "copper": { "bake": "6ee3cbb", "form": "pots", "expose": 0, "zip": "7cb6bd6a65273de0dd33ebd716deb5a17d60348e1b616e4565ae79723fa3d9fe", "skins": "12fb3a32235dbff76d6df18d5b7f9654b52e149deb577f82e02f8b593997d156" },
@@ -138,7 +138,7 @@
     { "from": "metal-works-2", "zip": "round.zip", "sha256": "5d697f73fed76375a446868aacfa38c9c14d999f7f64cde7c52a1b35e054b43f" },
     { "from": "metal-works-2", "zip": "round-2.zip", "sha256": "d3301a64ab6ea8391a0d0ec3024b1f3f5e8058922f1262c183fd202514fb41a4", "without": { "a84c35cb.far.glb": "the drum is held, it is not to be shown" } },
     { "from": "metal-works-2", "zip": "near-1b.zip", "sha256": "6922197c24d4b4778a4613a25d84341f6ffcae0e499c72d08f9a7b43aad82af5", "without": { "met244563.glb": "a difference shows in the enlarged pictures; the near file before it stays", "05a8ca5e.glb": "a difference shows in the enlarged pictures; the near file before it stays", "af15e798.glb": "a difference shows in the enlarged pictures; the near file before it stays", "met244454.glb": "a difference shows in the enlarged pictures; the near file before it stays", "cf5710fa.glb": "a difference shows in the enlarged pictures; the near file before it stays", "dc468842.glb": "a difference shows in the enlarged pictures; the near file before it stays" } },
-    { "from": "metal-works-2", "zip": "finest-as-near-zen18948352.zip", "sha256": "af881aaf671ae6d001f25ad557446ede624b867201540388d7aa1f61200c249b" }
+    { "from": "metal-works-2", "zip": "finest-back-1.zip", "sha256": "e1e5dda01cdec5dd040cc1a4762438977bfdf43c92f376905b0a8468e56a3273" }
   ],
   "names": { "si-c7c58ff8": "si-c7c58" },
   "far": { "most": 5000, "named": { "zen20371912-env21": 6000, "si-c7c58": 10000, "d9b3c2dd": 10000, "55a10e60": 10000, "9f109d60": 10000, "12875262": 10000, "a8255220": 10000, "57d0d360": 16000, "88c18407": 9000, "ec83c593": 8000, "d0948991": 8000, "c6cbf2bb": 10000, "b607847a": 10000, "ca42e593": 7000, "b9766d88": 10000, "de8310ea": 9000, "8dec5f5b": 7000 } },
