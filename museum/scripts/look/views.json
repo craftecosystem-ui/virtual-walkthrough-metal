@@ -96,6 +96,7 @@
  {"room":"market","name":"middle","x":14.57,"z":-5.3,"y":15.4,"yaw":162.77,"pitch":-0.65,"fov":80},
  {"room":"market","name":"south","x":3.88,"z":15.01,"y":15.4,"yaw":63.55,"pitch":0.67,"fov":84},
  {"room":"market","name":"coins","x":16.57,"z":3.5,"y":15.4,"yaw":100.45,"pitch":-15.38,"fov":46},
+ {"room":"market","name":"drachm","x":18.61,"z":-8.145,"y":15.4,"yaw":66.4,"pitch":-36.7,"fov":14},
  {"room":"market","name":"weight","x":16.2,"z":-0.35,"y":15.4,"yaw":103.57,"pitch":-6.88,"fov":44},
  {"room":"market","name":"till","x":-5.55,"z":-16.75,"y":15.4,"yaw":331.66,"pitch":-13.79,"fov":52},
  {"room":"sky","name":"door","x":0.532,"z":12.188,"y":46.4,"yaw":189.85,"pitch":0.9,"fov":86},
