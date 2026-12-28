@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import type { Door } from '../../src/metal/world/layout'
-import { lay } from '../../src/metal/world/layout'
+import { doorIds, lay } from '../../src/metal/world/layout'
 import * as P from '../../src/metal/world/plan'
 import { colliderOf, roughOf } from '../../src/metal/world/rough'
 import { pierced, sightOf, type Seen, type Tube } from '../../src/metal/world/sight'
@@ -12,6 +13,10 @@ const walls = colliderOf(roughOf(P.MUSEUM, { r: R, wall: P.SHAFT.wall, low: -1, 
 type Space = (typeof P.MUSEUM.spaces)[number]
 const ROOM = new Map(P.LAYOUT.rooms.map((r) => [r.id, r])), EYE = 1.65
 const DOORS = P.MUSEUM.spaces.filter((q) => q.kind === 'door'), inDoor = (p: THREE.Vector3, by = 0) => DOORS.some((q) => q.out.holds(p.x, p.z, -by) && q.floors(p.x, p.z).some((f) => p.y > f - 0.5 && p.y < f + 3))
+/** Which spaces lead into the open air: the air itself, and a door with air on one side. */
+const AIRY = new Set([...P.LAYOUT.rooms.filter(P.isAir).map((r) => r.id), ...doorIds(P.LAYOUT.doors).filter((_, i) => { const d = P.LAYOUT.doors[i]!; return [d.a, d.b].some((id) => ROOM.has(id) && P.isAir(ROOM.get(id)!)) })])
+// the windows that the packed rooms name, as house.ts tells them to the table
+for (const r of Object.values((JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, { covers: string[]; pit?: number; sees?: string[] }> }).rooms)) if (r.pit !== undefined) P.SIGHT.pit(r.covers, r.pit, r.sees); else if (r.sees?.length) P.SIGHT.also(r.covers, r.sees)
 type Look = (e: { x: number; y: number; z: number }) => Seen | null
 
 function spaceAt(x: number, y: number, z: number) {
@@ -30,7 +35,7 @@ function missed(look: Look, eyes: THREE.Vector3[], turns: number, tilts: number[
         if (r < R) { if (p.y > P.FLOORS.crown || p.y < 0 || (r < P.GONG.edge && (was - P.THE_GONG.y) * (p.y - P.THE_GONG.y) <= 0)) break; was = p.y; gap = 0; found++; if (!seen.rooms.has('shaft') || p.y < seen.low || p.y > seen.high) { lost.add(`shaft at ${p.y.toFixed(0)} m from ${e.toArray().map((v) => v.toFixed(1)).join()}`); break } continue }
         was = p.y; if (r < OUT + 0.6 && Math.abs(p.x) < 1.2 && STOPS.some((s) => p.y > s.y && p.y < s.y + 2.6)) { gap = 0; continue }
         if (roof && p.y >= roof.top - 0.15) break
-        const s = spaceAt(p.x, p.y, p.z)
+        const next = spaceAt(p.x, p.y, p.z), s = next?.kind === 'room' && roof && ROOM.has(next.id) && P.isAir(ROOM.get(next.id)!) && !AIRY.has(roof.id) ? null : next // the air over a bridge reaches up beside the storeys; no way leads there through their walls
         // out of a doorway into nothing: that is the rock beside it, over the low walls the rough model gives a door
         if (!s) { gap += 0.35; p.addScaledVector(d, -0.35); if (gap > 1.3 || inDoor(p)) break; continue }
         gap = 0; roof = s; if (s.kind !== 'room') continue
