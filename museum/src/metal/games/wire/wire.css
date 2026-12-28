@@ -11,6 +11,8 @@
 /* and a finger finds every button there: two rows of six where the phone is tall; on a short one a single row, just as high, and the bench takes the room for it */
 @media (max-width: 760px) and (min-height: 700px) { .gm-bench:has(.gw-holes) { max-height: max(54%, min(456px, 70%)); } .gw-holes { grid-template-columns: repeat(6, 1fr); gap: 4px; } .gw-holes button, .gw-do .st-btn { min-height: 44px; } }
 @media (max-width: 760px) and (max-height: 699.98px) { .gm-bench:has(.gw-holes) { max-height: 70%; } .gw-holes button, .gw-do .st-btn { min-height: 44px; } }
+/* the room round the holes belongs to them too: Wire.tsx gives a touch there to the nearest one */
+@media (max-width: 760px) { .gw-holes::before { content: ''; position: absolute; z-index: -1; inset: -3px -14px -6px; } }
 @media (pointer: coarse) { .gw-holes button, .gw-do .st-btn { min-height: 44px; } }
 /* The bench stands on the right in every script: the card lies under the leaf in both directions of writing */
 @media (min-width: 761px) { [dir='rtl'] .gw-end { inset-inline: auto; left: calc((100% - min(330px, 38vw)) / 2); right: auto; transform: translateX(-50%); } }

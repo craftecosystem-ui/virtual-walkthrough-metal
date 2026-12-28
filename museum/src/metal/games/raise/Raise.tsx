@@ -26,20 +26,20 @@ export default function Raise({ onDone }: GameProps) {
     if (k === ' ' || k === 'spacebar') { if (e.repeat) return true; if (scene.place === 'fire') scene.blow(true); else if (scene.step === 'trim') scene.cut(); else scene.hold(true) } else if (k === 'enter') { if (!e.repeat) scene.carry() } else if (k === 'arrowup') scene.nudge(1); else if (k === 'arrowdown') scene.nudge(-1); else if (k === 'arrowleft') scene.turn(-1); else if (k === 'arrowright') scene.turn(1); else if (k === 'n') scene.next(); else return false
     return true
   }, [scene])
-  const fire = !v || v.place === 'fire' || v.place === 'tub', stake = v?.place === 'stake', fact = v && !v.done ? FACTS[fire ? 'soften' : (v.step as Exclude<Step, 'show'>)] : null
+  const fire = !v || v.place === 'fire' || v.place === 'tub', stake = v?.place === 'stake', fact = v ? FACTS[v.step === 'show' ? 'clean' : fire ? 'soften' : v.step] : null
   /** A button that works as long as it is held, by finger, mouse or key. */
   const held = (f: (on: boolean) => void) => ({ onPointerDown: (e: React.PointerEvent) => { e.currentTarget.setPointerCapture?.(e.pointerId); f(true) }, onPointerUp: () => f(false), onPointerCancel: () => f(false), onClick: (e: React.MouseEvent) => { if (e.detail === 0) { f(true); setTimeout(() => f(false), 1600) } } })
   return (
     <Table host={host} scene={scene} untimed={r('raise.untimed')} keys={keys} trouble={trouble} again={again} how={fire ? r('raise.how.soften') : v.step === 'show' ? r('raise.show') : r(`raise.how.${v.step}`)}
       foot={v && !v.done && v.step !== 'soften' && <button type="button" className={`st-btn${v.enough ? ' st-btn--lit' : ''}`} disabled={!v.enough || v.busy} onClick={() => scene?.next()}>{g('strike.next')}</button>}
       bench={v && <>
+        <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: STEPS.indexOf(v.step) + 1, all: STEPS.length })}</p><h4>{r(`raise.${v.step}`)}</h4>{!v.done && <div className="gm-meter" role="progressbar" aria-label={r(`raise.${v.step}`)} aria-valuenow={Math.round(v.far * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${v.far})` }} /></div>}</div>
         {!v.done && <div className="gm-row gk-do">
           {v.place === 'fire' ? <><button type="button" className="st-btn gr-hold" data-hold="blow" aria-pressed={v.blowing} disabled={v.busy} {...held((on) => scene?.blow(on))}>{g('strike.blow')}</button><button type="button" className={`st-btn${v.glow !== 'cold' ? ' st-btn--lit' : ''}`} disabled={v.busy} onClick={() => scene?.carry()}>{r('raise.quench')}</button></>
             : stake ? <><button type="button" className="st-btn st-btn--lit gr-hold" data-hold="work" disabled={v.busy} {...held((on) => scene?.hold(on))}>{r('raise.hammer')}</button><button type="button" className="st-btn" disabled={v.busy} onClick={() => scene?.carry()}>{g('strike.back')}</button></>
               : v.step === 'trim' ? <button type="button" className={`st-btn${v.enough ? '' : ' st-btn--lit'}`} disabled={v.busy || v.cutting} onClick={() => scene?.cut()}>{r('raise.cut')}</button>
                 : v.step === 'clean' && <button type="button" className="st-btn st-btn--lit gr-hold" data-hold="work" disabled={v.busy} {...held((on) => scene?.hold(on))}>{r('raise.rub')}</button>}
         </div>}
-        <div className="gk-step"><p className="gm-soft gm-num">{g('strike.count', { n: STEPS.indexOf(v.step) + 1, all: STEPS.length })}</p><h4>{r(`raise.${v.step}`)}</h4>{!v.done && <div className="gm-meter" role="progressbar" aria-label={r(`raise.${v.step}`)} aria-valuenow={Math.round(v.far * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ transform: `scaleX(${v.far})` }} /></div>}</div>
         {v.step === 'soften' && <div className="gm-choice">{(['copper', 'brass'] as Metal[]).map((m) => <button key={m} type="button" aria-pressed={v.metal === m} disabled={v.place !== 'fire' || (scene?.b.heat[0] ?? 0) > 90} onClick={() => scene?.choose(m)}>{r(`raise.${m}`)}</button>)}</div>}
         {fire && <p role="status" className="gr-glow" data-glow={v.glow}><i aria-hidden="true" />{r(`raise.glow.${v.glow}`)}</p>}
         {stake && <div className="gr-now"><svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" /><circle cx="19" cy="19" r="15" pathLength="100" strokeDasharray={`${v.around * 100} 100`} transform="rotate(-90 19 19)" /></svg><p role="status">{v.said ? r(`raise.said.${v.said}`) : v.enough ? g('strike.enough') : ''}</p></div>}
@@ -48,7 +48,7 @@ export default function Raise({ onDone }: GameProps) {
         <p className="gm-soft gm-num">{g('strike.tally', { heats: v.tally.heats, blows: v.tally.blows })}</p>
         {fact && <p className="gm-fact">{r(fact[0])} <a href={fact[1][1]} target="_blank" rel="noreferrer">{g('game.source')}: <span lang="en">{fact[1][0]}</span></a></p>}
       </>}>
-      {done && scene && <div className="gm-card gk-end" role="status"><h3>{r('raise.show')} <span className="gm-num">{g('strike.marks', { n: sum })}</span></h3><p><b>{r(tight ? 'raise.holds' : 'raise.leaks')}</b> {found.length ? found.map((f) => r(`raise.find.${f}`)).join(' ') : r('raise.find.good')}</p>{top !== undefined && top > sum && <p className="gm-soft">{g('strike.best', { n: top })}</p>}
+      {done && scene && <div className="gm-card gk-end" role="status"><h3>{r('raise.show')} <span className="gm-num">{g('strike.marks', { n: sum })}</span></h3><p><b>{r(tight ? 'raise.holds' : 'raise.leaks')}</b> {found.length ? found.map((f) => r(`raise.find.${f}`)).join(' ') : r('raise.find.good')}</p>{top !== undefined && top > sum && <p className="gm-soft">{g('strike.best', { n: top })}</p>}<p className="gm-soft gk-small">{r('raise.fact.clean')}</p>
         <div className="gm-row"><button type="button" className="st-btn" onClick={() => void scene.save()}>{g('game.save')}</button><button type="button" className="st-btn st-btn--lit" onClick={() => scene.again()}>{g('strike.again')}</button></div></div>}
     </Table>
   )
