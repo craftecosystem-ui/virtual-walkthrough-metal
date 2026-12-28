@@ -25,7 +25,7 @@ export const SHOTS = [
   { name: 'f-sound', room: 'blown', at: [-14.4, 11.08, 260.8, 12, 29.8], lens: 58, renew: true, more: [{ at: [-14.75, 8.73, 239.3, 11, 29.8], lens: 58 }, { at: [-18.26, 7.33, 203.8, 13, 29.8], lens: 58 }, { at: [15.02, 11.68, 98.2, 11, 29.8], lens: 58 }] },
   // the large moon over the open leaves of the Crown, with the lamps on its floor; the bell from the arrival, turned so far to the left that the moon stands free. Taken once the night is open (HOURS_OPEN in src/metal/sky/sun.ts)
   { name: 'f-night', room: 'link', at: [0, 150, 340, 14, 0], lens: 54, w: 1280, h: 720, hour: 'night', built: ['outside'] },
-  { name: 'f-bell', room: 'link', at: [0, 150, 0, 6, 0], lens: 60, again: true },
+  { name: 'f-bell', room: 'chain', at: [0, 122, 0, 7, 0], lens: 62, hour: 'gold', built: ['outside'], again: true, more: [{ at: [1.2, 104, 356, 10, 0], lens: 64 }] },
 ]
 /** What one sees while doing something. The museum's buttons and cards are never in these pictures; `over`: only this thing of the page lies over the room, which is dimmed behind it, and the picture is cut round it (`top`: only its upper part). `part`: only this much of the window: from the left, from the top, how wide.
  * `needs`: what has to be there, or it is no picture of it. `spare`: another try for the card of the same name, beside a trial only. */
