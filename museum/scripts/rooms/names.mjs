@@ -20,7 +20,7 @@ function crowds(room, works, beside) {
   return Object.entries(room.stands ?? {}).flatMap(([k, s]) => {
     const here = works.filter((w) => w.slot === k), say = (t) => `stand "${k}": ${t}`, enlarged = beside.enlarged.filter((e) => e.stand === k), free = roomOver(s, enlarged)
     if (s.open) { const told = [s.work, s.second?.work]; return [...(told.every(Boolean) ? [] : [say('an open stand for two works tells the place of both')]), ...here.filter((w) => !told.includes(w.id)).map((w) => say(`"${w.title}" has no place on this open stand`))] }
-    if (!free) return [...(here.length > 1 ? [say(`${here.length} works on a stand without a case`)] : []), ...here.filter((w) => w.own !== undefined && !isOwn(w.own)).map((w) => say(`"${w.title}": its own turn and shift are three numbers each, degrees and metres`))]
+    if (!free) return [...(here.length > 1 && !here.every((w) => w.own?.centre) ? [say(`${here.length} works on a stand without a case, and not each tells its own place (centre)`)] : []), ...here.filter((w) => w.own !== undefined && !isOwn(w.own)).map((w) => say(`"${w.title}": its own turn and shift are three numbers each, degrees and metres`))]
     const lacks = here.filter((w) => !w.size); return lacks.length ? lacks.map((w) => say(`the size of "${w.title}" is not known`)) : [...new Set(faultsIn({ ...s, case: free }, here, { enlarged, steps: beside.steps.filter((e) => e.stand === k) }).map((f) => say(f.text)))]
   })
 }
