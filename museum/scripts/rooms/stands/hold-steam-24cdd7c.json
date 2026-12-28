@@ -3,7 +3,7 @@
   "hold-steam-11": {"top": 0.055, "at": [16.13, -58.26], "turn": -15.475, "work": "8655e939"},
   "hold-steam-12": {"top": 0.1, "at": [10.13, -55.99], "turn": 169.745, "work": "d80b52dc"},
   "hold-steam-13": {"top": 0.1, "at": [14.68, -54.87], "turn": 165.022, "work": "4f615fbf"},
-  "hold-steam-14": {"top": 0.05, "at": [9.346, -51.681], "turn": 162.0, "work": "0d3ce81a"},
+  "hold-steam-14": {"top": 0.01, "at": [9.346, -51.681], "turn": 162.0, "work": "0d3ce81a"},
   "hold-steam-15": {"top": 0.045, "at": [15.79, -50.12], "turn": 162.513, "work": "80e01ff6"},
   "hold-steam-43": {"top": 0.62, "at": [20.5113, -53.8293], "turn": -110.858, "work": "b7557fca"}
 }
