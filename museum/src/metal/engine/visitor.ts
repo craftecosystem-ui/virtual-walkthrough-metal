@@ -199,10 +199,10 @@ export class Visitor {
     if (t.search) {
       const t0 = performance.now(); let r = t.search.next(); while (!r.done && performance.now() - t0 < THINK) r = t.search.next()
       if (!r.done) return; t.search = null; const way = r.value
-      if (!way) { t.walk = new Stroll([t.to], p); t.blind = true }
+      if (!way) { if (!t.quiet && !t.told) { buzz('no'); tell({ k: 'noway', nearer: true }) } t.walk = new Stroll([t.to], p); t.blind = true }
       else {
         const end = way.path[way.path.length - 1], off = (q: Spot) => Math.hypot(q.x - t.to.x, q.z - t.to.z) + Math.abs(q.y - t.to.y)
-        if (!way.whole && !t.tries && !t.quiet) { if (!t.told) { if (t.hit && t.n) this.marks?.no(t.hit, t.n); buzz('no') } if (off(p) - off(end) < 0.6) return this.halt() }
+        if (!way.whole && !t.tries && !t.quiet) { const nearer = off(p) - off(end) >= 0.6; if (!t.told) { if (t.hit && t.n) this.marks?.no(t.hit, t.n); buzz('no'); tell({ k: 'noway', nearer }) } if (!nearer) return this.halt() }
         if (!t.quiet && (!way.whole || Math.hypot(end.x - t.to.x, end.z - t.to.z) > 0.05)) this.marks?.shift(end); t.walk = new Stroll(way.path, p)
       }
     }
