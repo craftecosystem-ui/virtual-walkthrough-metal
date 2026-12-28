@@ -18,7 +18,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
 | bronze | `bronze-017c8ee-group4.zip` | `2a6ebb829e66` | 2026-12-27 19:11 | 35 |  |
 | copper | `copper-6ee3cbb-group.zip` | `4c687097a85e` | 2026-12-27 12:49 | 14 |  |
-| crossings | `crossings-2.zip` | `938c9a617c02` | 2026-12-26 05:20 |  |  |
+| crossings | `crossings-2-north.zip` | `a1f1940548ed` | 2026-12-27 18:59 |  |  |
 | crown | `crown-460a50e-warm2.zip` | `8289a1d8c6e7` | 2026-12-27 16:04 | 12 |  |
 | field | `field-83907fb-doors.zip` | `88fe78ff6ddf` | 2026-12-27 22:06 | 50 |  |
 | field-up-east | `field-up-east-b41f90d.zip` | `bfeaaf954348` | 2026-12-27 18:42 |  |  |
@@ -28,6 +28,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | fire-up-west | `fire-up-west-ec5a07d.zip` | `508a36b741f3` | 2026-12-27 17:17 |  |  |
 | gold | `gold-2f74940-porch2.zip` | `973055123758` | 2026-12-27 20:53 | 11 |  |
 | gong | `gong-458734c.zip` | `32dee9f793a7` | 2026-12-27 13:36 |  |  |
+| hold-bridge | `hold-bridge-bbae72c.zip` | `30630b45c677` | 2026-12-27 22:41 |  |  |
 | hold-east | `hold-east-4a9dd8d.zip` | `cf3c7661c343` | 2026-12-28 02:13 |  |  |
 | hold-hand | `hold-hand-5cbf358-held2.zip` | `91277781064d` | 2026-12-28 02:09 |  |  |
 | hold-out | `hold-out-ec9c7fb-check-open.zip` | `391490285049` | 2026-12-28 02:05 |  |  |
