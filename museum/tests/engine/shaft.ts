@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as THREE from 'three'
+import { coverOf } from '../../src/metal/engine/cover'
+import { farOf, House } from '../../src/metal/engine/house'
+import { Plain, theRough } from '../../src/metal/engine/plain'
+import { set } from '../../src/metal/engine/state'
+import { Patience } from '../../src/metal/engine/without'
+import { THE_GONG, ZONES, SEES, SIGHT, type ZoneId } from '../../src/metal/world/plan'
+import type { Seen } from '../../src/metal/world/sight'
+
+/* The storeys as high as each reaches, each with its light far form beside it, and the rooms one arrives in. */
+const HIGH: Record<string, [number, number]> = { mouth: [-10.63, 7.89], house: [7.89, 15.09], market: [14.78, 20.49], field: [20.18, 29.49], voice: [29.18, 40.29], body: [39.78, 45.84], sky: [45.69, 55.44], lamp: [54.69, 64.8] }
+interface Part { id: string; state: string; gave?: boolean; far?: Part; seen: number; places: { root: THREE.Object3D }[] }
+interface Inside { there(z: ZoneId, s: Seen | null, all?: boolean, tube?: boolean): boolean; awaits(z: ZoneId, s: Seen | null, all?: boolean, tube?: boolean): string[]; share(z: ZoneId, s: Seen | null, all?: boolean, tube?: boolean): number; stream(z: readonly ZoneId[], s: Seen | null): void; seen(s: Part, p: object, z: readonly ZoneId[], q: Seen | null): boolean; stands(s: Part, p: object, on: boolean): void; makeRoom(held: number, now: number): void }
+const part = (id: string, zone: string, covers: string[], y: [number, number], state = 'away', far?: Part): Part => ({ id, far, state, seen: 0, info: { glb: `/rooms/${id}.glb`, covers }, freed: 0, lost: -1e9, got: 0, pictures: [], box: new THREE.Box3(new THREE.Vector3(-11, y[0], -11), new THREE.Vector3(11, y[1], 11)), places: [{ zones: new Set([zone]), covers: far ? [] : covers, root: new THREE.Group(), light: { uFrame: { value: new THREE.Matrix4() } } }] }) as unknown as Part
+const museum = () => {
+  const plain = new Plain(new THREE.Scene(), { uExpo: { value: 1 } }, theRough()), e = { hidden: true, unseen: true, tier: 'low', plain, camera: new THREE.PerspectiveCamera(60), post: { fade: 0 } }, l: Part[] = [part('lamp-halls', 'lamps', ['lamp-hall-south', 'lamp-hall-north'], [56, 60]), part('round', 'round', ['round'], [0, 9]), part('gong', 'gong', ['gong'], [-1, 4])]
+  for (const [k, y] of Object.entries(HIGH)) { const s = part(`shaft-${k}`, 'gong', ['shaft'], y); l.push(s, part(`shaft-${k}-far`, 'gong', ['shaft'], y, 'away', s)) }
+  const h = Object.create(House.prototype) as Inside, begun: string[] = [], held = new Set<string>(), by = (id: string) => l.find((q) => q.id === id)!
+  Object.assign(h, { raw: new Set(), suites: l, e, awaited: new Map(), calls: 0, pictures: { stream: () => {} }, next: { want: () => {} }, clear: (s: Part) => { s.state = 'away' }, bring: (s: Part) => { begun.push(s.id); s.state = 'coming' } })
+  for (const [k, v] of [['held', 0], ['most', 1e9], ['outdoors', false], ['small', false]] as const) Object.defineProperty(h, k, { value: v }); Object.defineProperty(h, 'count', { get: () => l.filter((s) => s.state === 'coming').length })
+  const come = () => { const s = l.find((q) => q.state === 'coming' && !held.has(q.id)); if (s) { s.state = 'here'; h.stands(s, s.places[0], true) } }, run = (z: ZoneId, s: Seen, n = 600) => { for (let i = 0; i < n; i++) { h.stream(SEES[z], s); if (i % 20 === 19) come() } }
+  return { h, e, l, by, begun, held, plain, run }
+}
+/** What one sees where a jump to a zone sets one down, the gong lying at a stop. */
+const arrive = (z: ZoneId, stop = 'mouth') => { THE_GONG.set(stop); const { arrive: [x, q], floor } = ZONES.find((r) => r.id === z)!, eye = new THREE.Vector3(x, floor + 1.62, q); set({ zone: z }); return { eye, sight: SIGHT.look(eye)! } }
+
+test('a jump into the Lamp: the cover waits for the storeys in sight, their light far forms are enough, and no other is asked for', () => {
+  const { h, e, by, begun, held, run } = museum(), { eye, sight } = arrive('lamps'); e.camera.position.copy(eye); for (const k of Object.keys(HIGH)) held.add(`shaft-${k}`) // the storeys themselves are held back
+  by('lamp-halls').state = 'here'; assert.equal(h.there('lamps', sight), true, 'the hall alone is here'); assert.equal(h.there('lamps', sight, false, true), false, 'and one would see that nothing stands behind its gate')
+  assert.deepEqual(h.awaits('lamps', sight, false, true).sort(), ['shaft-lamp-far', 'shaft-sky-far']); assert.ok(h.share('lamps', sight, false, true) < 1); run('lamps', sight)
+  assert.equal(h.there('lamps', sight, false, true), true, `waits for ever for ${h.awaits('lamps', sight, false, true)}`); assert.notEqual(by('shaft-lamp').state, 'here'); assert.deepEqual(begun.filter((id) => id.endsWith('-far')).sort(), ['shaft-lamp-far', 'shaft-sky-far'], 'nothing out of sight begins under the cover')
+  assert.ok(h.seen(by('shaft-lamp-far'), by('shaft-lamp-far').places[0], SEES.lamps, sight), 'it is what one sees')
+})
+test('whatever is loaded is what the cover waits for: from every place one can jump to it lifts, whatever stop the gong is at', () => {
+  for (const { id } of ZONES) for (const stop of ['mouth', 'lamp']) { if (id === 'gong') continue; const { h, e, l, held, run } = museum(), { eye, sight } = arrive(id, stop); e.camera.position.copy(eye); for (const s of l) if (s.far) held.add(s.far.id); run(id, sight); assert.deepEqual(h.awaits(id, sight, false, true).filter((q) => q.startsWith('shaft')), [], `${id}, the gong at ${stop}`) }
+})
+test('one clock and one limit: a stand-in that never comes holds the cover no longer than anything else, one that failed not at all', async (c) => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'); let t = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {})
+  const { h, by } = museum(), { eye, sight } = arrive('lamps'); by('lamp-halls').state = 'here'; const e = Object.create(Engine.prototype) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean }
+  Object.assign(e, { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, cover: new Patience(), lifted: false, sight, sees: () => ['lamps'], house: h, works: { lacks: () => false, get settled() { return Math.floor(t / 3000) } }, stands: () => true })
+  assert.equal(e.fitToSee, false, 'the engine asks for the shaft as well'); while (coverOf(e.fitToSee, t, e.coverEnded(t)).stays) { t += 1000; assert.ok(t < 200000, 'for ever') } assert.equal(t, 121000)
+  for (const k of ['sky', 'lamp']) by(`shaft-${k}-far`).gave = true; assert.equal(e.fitToSee, true)
+})
+test('whoever walks or rides is never put into the dark for a storey, and on the gong the cover waits for the storeys themselves as before', () => {
+  const { h, by, l } = museum(), lamps = arrive('lamps').sight; by('lamp-halls').state = 'here'; assert.equal(h.there('lamps', lamps), true)
+  const gong = arrive('gong').sight; for (const s of l) if (!s.far) s.state = 'here'; assert.equal(h.there('gong', gong, true, true), true, 'no far form is waited for'); by('shaft-house').state = 'coming'; assert.deepEqual(h.awaits('gong', gong, true, true), ['shaft-house'], 'nor is it enough there')
+  Object.assign(by('shaft-house'), { state: 'away', gave: true }); assert.deepEqual(h.awaits('gong', gong, true, true), ['shaft-house-far'], 'only for a storey that will not come')
+})
+test('under the cover on the gong no far form begins, and all of them come once it has lifted', () => {
+  const { e, l, begun, run } = museum(), { eye, sight } = arrive('gong'); e.camera.position.copy(eye); run('gong', sight); assert.ok(begun.length > 3); assert.deepEqual(begun.filter((id) => id.endsWith('-far')), [])
+  e.hidden = false; run('gong', sight, 1500); assert.ok(l.filter((s) => s.far).every((s) => s.state === 'here'))
+})
+test('a storey thrown out while its gate is in sight: its far form stands there in the same picture, never both and never neither, and nothing plain', () => {
+  const { h, e, l, by, plain } = museum(), { eye, sight } = arrive('lamps'); e.hidden = false; e.camera.position.copy(eye); const now = performance.now(), own = by('shaft-lamp'), far = by('shaft-lamp-far'), shown = (s: Part) => s.state === 'here' && h.seen(s, s.places[0], SEES.lamps, sight), leaf = (y: number) => (plain as unknown as { tube: { holds(y: number): boolean } }).tube.holds(y)
+  for (const s of l) { if (s.far) continue; s.state = 'here'; s.seen = now; h.stands(s, s.places[0], true) }
+  own.seen = now - 60000; h.makeRoom(1e9, now); assert.equal(own.state, 'here', 'it does not go before its far form is here'); assert.ok(shown(own))
+  far.state = 'here'; h.stands(far, far.places[0], true); far.seen = now; assert.ok(shown(own) && !shown(far), 'the storey itself comes first')
+  e.camera.position.set(0, -200, 0); own.seen = now - 60000; h.makeRoom(1e9, now); e.camera.position.copy(eye); assert.equal(own.state, 'away'); assert.ok(shown(far) && !shown(own)); assert.ok(leaf(56.5), 'its height stays free of plain walls and plain leaves')
+  own.state = 'coming'; assert.ok(shown(far)); own.state = 'here'; h.stands(own, own.places[0], true); assert.ok(shown(own) && !shown(far))
+  h.stands(own, own.places[0], false); own.state = 'away'; h.stands(far, far.places[0], false); far.state = 'away'; assert.ok(!leaf(56.5)); plain.dim(true); const m = (plain as unknown as { gates: { mesh: THREE.Mesh; id: string | null }[] }).gates.filter((g) => g.id === 'lamp'); assert.equal(m.length, 2); assert.ok(m.every((g) => (g.mesh.material as THREE.RawShaderMaterial).uniforms.uNight.value === 1), 'if both are missing the gate is closed and dark, no sky behind it')
+})
+test('the far form is the same place: its light, its lamps and its gates, and one shape instead of three', () => {
+  const o = { covers: ['shaft'], glb: 'a', distant: 'b', far: 'c', from: { distant: 1.2 }, light: 'l', skins: { x: 'x' }, captures: [], beams: [], flames: { file: 'f', count: 1 }, moves: { 'leaf-north': 'gate:field' }, named: 'n', apart: true } as unknown as Parameters<typeof farOf>[0], f = farOf(o)
+  assert.deepEqual([f.glb, f.distant, f.far, f.from, f.named, f.apart], ['c', undefined, undefined, undefined, undefined, undefined]); for (const k of ['light', 'skins', 'captures', 'beams', 'flames', 'moves', 'covers'] as const) assert.equal(f[k], o[k], k)
+})
