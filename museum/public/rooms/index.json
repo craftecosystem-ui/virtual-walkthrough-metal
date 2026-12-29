@@ -2512,7 +2512,7 @@
    }
   },
   "body": {
-   "archive": "ddce058812e7",
+   "archive": "aed3cd4e2955",
    "covers": [
     "body-hall-north",
     "body-hall-south",
@@ -19613,7 +19613,7 @@
      ]
     }
    },
-   "light": "/rooms/body/light.c9227a91.ktx2",
+   "light": "/rooms/body/light.43f4f475.ktx2",
    "apart": true,
    "named": "/rooms/body/named.b6389e9e.bin",
    "captures": [
@@ -19744,8 +19744,8 @@
     "b-worn": "body-b-worn"
    },
    "bytes": {
-    "ktx2": 78565207,
-    "first": 26102196,
+    "ktx2": 78497571,
+    "first": 26034560,
     "fine": 9034357
    }
   },
