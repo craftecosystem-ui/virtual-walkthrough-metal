@@ -4,7 +4,7 @@ import { tell } from './events'
 import { GIVE, HEAD, raw, type Uniforms } from './glsl'
 import { LOOK } from './metal'
 
-const RUNS = 5, N = 128, RIM = 0.03
+const RUNS = 5, N = 128, RIM = 0.045
 /** The stroke that was heard last on each plate: which figure the sand runs to, from which, and since when. */
 const heard = new Map<string, { to: number; from: number; at: number }>()
 const now = () => performance.now() / 1000
@@ -20,6 +20,7 @@ vec3 falls(vec3 w,vec3 n){return textureLod(uCap,soft((uFrame*vec4(w,1.)).xyz,ma
 `
 /** The sand is a heap with a slope, a light side and a shadow, and grains that are never smaller than the eye can tell: from afar one sees coarser ones. */
 const FS = `${HEAD}in vec3 vP;in vec3 vW;in vec3 vN;out vec4 o;uniform sampler2D uSwing;uniform vec4 uRun;uniform vec2 uForm;uniform vec2 uWay;${BRONZE}
+vec2 outward(vec2 x){vec2 p=x/uForm.x;float r=(1.+uForm.y*uForm.y)/(2.*uForm.y);return normalize(vec2(p.x,(abs(p.y)+r-uForm.y)*(p.y<0.?-1.:1.)));}
 float hash(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 float lies(float w,float t){float s=mix(1.4,.19,t);return exp(-w*w/(s*s))*mix(.42,1.,t);}
 float inside(vec2 x){vec2 p=x/uForm.x;float r=(1.+uForm.y*uForm.y)/(2.*uForm.y);return (r-length(vec2(p.x,abs(p.y)+r-uForm.y)))*uForm.x;}
@@ -35,7 +36,8 @@ vec2 tilt=(vec2(hash(floor(x/(.007*exp2(l0)))+17.),hash(floor(x/(.007*exp2(l0)))
 vec2 to=back(uKeyDir.xz)/max(uKeyDir.y,.35);float over=max(heap(x+to*.022)-d,0.)+max(heap(x+to*.05)-d,0.)*.6;
 vec3 brushed=normalize(vec3((hash(floor(vec2(in_*600.,1.)))-.5)*.012*(1.-smoothstep(.001,.004,px)),1.,0.)),plate=bronze(vW,brushed,v,vec3(.82,.55,.32),.02)*(1.-.38*smoothstep(0.,.8,over)-.2*smoothstep(.1,.6,d))+vec3(.042,.024,.012)*falls(vW,brushed)*(1.-.45*smoothstep(0.,.8,over));
 vec3 sand=mix(vec3(.40,.285,.155),vec3(.58,.455,.285),hash(vec2(k*91.,3.)))*mix(.62,1.08,k)*falls(vW,n)*(1.-.35*smoothstep(0.,.8,over));
-vec3 rim=bronze(vW,normalize(vec3(.12,1.,.1)),v,vec3(.92,.66,.32),.12)+vec3(.075,.045,.02)*falls(vW,vec3(0.,1.,0.));o=give(mix(rim,mix(plate,sand,cover),smoothstep(${RIM.toFixed(3)}-px,${RIM.toFixed(3)}+px,in_)));}`
+float ax=length(vec2(dFdx(in_),dFdy(in_))),wide=max(${RIM.toFixed(3)},2.2*ax),e_=clamp(in_/wide,0.,1.);vec2 out_=turned(outward(vP.xz))*mix(.55,-.35,e_);
+vec3 rn=normalize(vec3(out_.x,1.,out_.y)),rim=bronze(vW,rn,v,vec3(.95,.70,.36),.16)+vec3(.20,.125,.055)*falls(vW,rn);o=give(mix(rim,mix(plate,sand,cover),smoothstep(wide-ax,wide+ax,in_)));}`
 const BELL = `${HEAD}in vec3 vP;in vec3 vW;in vec3 vN;out vec4 o;${BRONZE}
 void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(!gl_FrontFacing)n=-n;float in_=gl_FrontFacing?1.:.35,band=2.-smoothstep(0.,.006,abs(vP.y-.70))-smoothstep(0.,.006,abs(vP.y-.655));o=give((bronze(vW,n,v,mix(vec3(.56,.35,.17),vec3(.80,.56,.26),band),.10)+vec3(.05,.032,.016)*falls(vW,n))*in_);}`
 /** On the smallest step the dark floor has no mirror of its own: once more the panorama of the room, faint and soft, so that the folds of the wall stand in it. */
