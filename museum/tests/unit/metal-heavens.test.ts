@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Vector3 } from 'three'
-import { kindIn, leaning, placeIn, standing, sunOn } from '../../src/metal/engine/heavens'
+import { kindIn, leaning, placeIn, standing, stripIn, sunOn } from '../../src/metal/engine/heavens'
 import { FLOORS } from '../../src/metal/world/plan'
 
 const R = 180 / Math.PI, near = (a: number, b: number, by: number) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`)
@@ -17,6 +17,7 @@ test('the opening of the beam lies on the outer wall at every hour, over the hea
   for (let h = 0; h < 24; h += 0.25) { const p = placeIn(20.4, standing(h, new Date('2026-06-21T00:00:00Z'), 88).bearing), r = Math.hypot(p.x, p.z), y = p.y - FLOORS.sky; assert.ok(r > 16.5 && r < 23.6, `${h}: ${r}`); assert.ok(y > 3 && y < 7.5, `${h}: ${y}`) }
 })
 test('only the hall of the Sky wears the chart', () => { assert.equal(kindIn('sky', 'vault'), 2); assert.equal(kindIn('sky', 'floor@f0'), 3); assert.equal(kindIn('sky', 'evening'), 0); assert.equal(kindIn('silver', 'vault'), 0) })
+test('the hidden strips of the Sky draw no white line, and those of other rooms keep their light', () => { const c = stripIn('sky', 'evening')!; assert.ok(c.every((v) => v > 0 && v < 0.1) && c[0] > c[2]); for (const [room, skin] of [['sky', 'star'], ['last-steps', 'evening'], ['iron', 'evening']]) assert.equal(stripIn(room, skin), null) })
 test('the wall cuts no hard edge into the beam: where a line of the beam leaves the wall it has no strength yet', () => {
   let most = -1
   for (let h = 0; h < 24; h += 1.75) {

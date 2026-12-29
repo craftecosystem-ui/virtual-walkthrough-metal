@@ -10,6 +10,8 @@ import { GIVE, HEAD, ONLY, raw, type Uniforms } from './glsl'
 const KIND: Readonly<Record<string, number>> = { iron: 1, dark: 1, gate: 1, dusk: 1, vault: 2, floor: 3, top: 4, block: 5, steel: 6 }
 export const HALL = 'sky'
 export const kindIn = (room: string, skin: string) => (room === HALL ? KIND[skin.split('@')[0]] ?? 0 : 0)
+/** Light strips lie hidden in the rim of the pierced plate, on the drum under the vault and over the arches. From the floor one saw their edge as a hard white line, so what is seen of them is dull brass; the light they throw is in the stored light and stays. */
+export const stripIn = (room: string, skin: string): [number, number, number] | null => (room === HALL && skin.split('@')[0] === 'evening' ? [0.075, 0.058, 0.024] : null)
 /** Metres from the shaft's axis: the edge of the chart, the equator, and the ring of the numerals where the beam falls. */
 const HALF = 23.5, EQUATOR = 13.5, DIAL = 17.1
 const n = (x: number) => { const s = String(+x.toFixed(5)); return /[.e]/.test(s) ? s : `${s}.` }, Y = n(FLOORS.sky)
