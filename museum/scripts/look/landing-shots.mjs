@@ -59,7 +59,7 @@ export const PANELS = [
   { name: 'f-film', link: '?tour', act: 'film', part: [0.2, 0.18, 0.66] }, { name: 'f-guide', link: '#object=6862a3c6', needs: '.st-piece' }, { name: 'f-map', link: '?at=-11.183,36.301,174,-3.6,0', act: 'map', needs: '.st-map[data-style="dial"][data-view="dial"]', over: '.st-map .mm-full', again: true },
   { name: 'f-languages', link: '?at=-18.757,24.455,159,6,0', act: 'languages', needs: '.ui-lang [role="menu"]', over: '.ui-lang .ui-quality__menu', again: true, renew: true },
   /* of the eight animals of the trail: the cranes */ { name: 'f-trail', link: '#object=46a7d32c', needs: '.st-piece', part: [0.1, 0.2, 0.54] },
-  /* on the gong, looking at the lamps of the Round, with the microphone on */ { name: 'f-echo', link: '?room=round', at: [2, 5.5, 0, -5, 0], lens: 60, gong: 'mouth', hour: 'gold', act: 'echo', needs: '.gv[data-on]', over: '.gc', part: [0.28, 0.14, 0.72] },
+  /* on the gong, looking at the lamps of the Round, with the microphone on */ { name: 'f-echo', link: '?room=round', at: [2, 5.5, 0, -5, 0], lens: 60, gong: 'mouth', hour: 'gold', act: 'echo', needs: '.gv[data-on]', over: '.gc', part: [0.2, 0.1, 0.8] },
   { name: 'f-aloft', link: '?room=link', act: 'aloft', needs: '.st-aloft__bar' },
   { name: 'f-piece', link: '#object=55a10e60', needs: '.st-piece' }, { name: 'f-closer', link: '#object=81a15818', act: 'closer', needs: '.st-closer', keys: ['-', 'turn', 'turn', 'turn', 'turn'] }, { name: 'f-games', link: '#do=game-strike', again: true },
   { name: 'f-passport', link: '?at=-4.021,30.574,246,6,0', act: 'passport', needs: '[role="dialog"], dialog[open]', over: '.st-seals', top: true }, { name: 'f-photo', link: '?at=10.639,25.684,157.5,6,0', act: 'photo', needs: '.ui-photo__bar' },
