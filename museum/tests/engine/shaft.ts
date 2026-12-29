@@ -29,11 +29,12 @@ const museum = () => {
 /** What one sees where a jump to a zone sets one down, the gong lying at a stop. */
 const arrive = (z: ZoneId, stop = 'mouth') => { THE_GONG.set(stop); const { arrive: [x, q], floor } = ZONES.find((r) => r.id === z)!, eye = new THREE.Vector3(x, floor + 1.62, q); set({ zone: z }); return { eye, sight: SIGHT.look(eye)! } }
 
-test('a jump into the Lamp: the cover waits for the storeys in sight, their light far forms are enough, and no other is asked for', () => {
+test('a jump into the Lamp: its gate is closed, so the cover waits for the hall alone; the storeys in sight and the gong come behind the closed gate, in their light forms, and only then it opens', (c) => {
+  c.after(() => THE_GONG.set('mouth'));
   const { h, e, by, begun, held, run } = museum(), { eye, sight } = arrive('lamps'); e.camera.position.copy(eye); for (const k of Object.keys(HIGH)) held.add(`shaft-${k}`) // the storeys themselves are held back
-  by('lamp-halls').state = 'here'; assert.equal(h.there('lamps', sight), true, 'the hall alone is here, and its gate is closed'); assert.equal(h.there('lamps', sight, false, true), false, 'and one would see that nothing stands behind its gate')
-  assert.deepEqual(h.awaits('lamps', sight, false, true).sort(), ['shaft-lamp-far', 'shaft-sky-far']); assert.ok(h.share('lamps', sight, false, true) < 1); run('lamps', sight)
-  assert.equal(h.there('lamps', sight, false, true), true, `waits for ever for ${h.awaits('lamps', sight, false, true)}`); assert.notEqual(by('shaft-lamp').state, 'here'); assert.deepEqual(begun.filter((id) => id.endsWith('-far')).sort(), ['shaft-lamp-far', 'shaft-sky-far'], 'nothing out of sight begins under the cover')
+  assert.deepEqual(h.awaits('lamps', sight, false, true), ['lamp-halls']); run('lamps', sight, 20); assert.deepEqual(begun, ['lamp-halls'], 'nothing behind the closed gate begins under the cover'); assert.equal(h.there('lamps', sight, false, true), true)
+  THE_GONG.set('lamp'); const lies = SIGHT.look(eye)!, doors = new Held(), inner = Object.assign(h, { doors }) as unknown as { opens(id: string): boolean; holdDoors(t: number, l: () => boolean): void }; let t = 0; const step = () => inner.holdDoors((t += 100), () => false); step(); assert.equal(h.there('lamps', lies, false, true), true, 'nor for the gong, which lies at this storey'); assert.ok(doors.shut('shaft-lamp') && !inner.opens('shaft-lamp'))
+  for (const id of ['shaft-lamp-far', 'gong']) { assert.ok(!inner.opens('shaft-lamp'), `it opens without ${id}`); by(id).state = 'here'; step() } assert.ok(inner.opens('shaft-lamp') && !doors.shut('shaft-lamp'), 'it never opens'); by('gong').state = 'away'; step(); assert.ok(inner.opens('shaft-lamp'), 'an open one closes no more'); assert.deepEqual(h.awaits('lamps', lies, false, true).sort(), ['gong', 'shaft-sky-far'], 'through an open gate a cover waits for all that one sees')
   assert.ok(h.seen(by('shaft-lamp-far'), by('shaft-lamp-far').places[0], SEES.lamps, sight), 'it is what one sees')
 })
 test('whatever is loaded is what the cover waits for: from every place one can jump to it lifts, whatever stop the gong is at', () => {
@@ -41,7 +42,7 @@ test('whatever is loaded is what the cover waits for: from every place one can j
 })
 test('one clock and one limit: a stand-in that never comes holds the cover no longer than anything else, one that failed not at all', async (c) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'); let t = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {})
-  const { h, by } = museum(), { eye, sight } = arrive('lamps'); by('lamp-halls').state = 'here'; const e = Object.create(Engine.prototype) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean }
+  const { h, by } = museum(), { eye, sight } = arrive('lamps'); by('lamp-halls').state = by('shaft-lamp-far').state = 'here' /* its gate stands open */; const e = Object.create(Engine.prototype) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean }
   Object.assign(e, { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, cover: new Patience(), lifted: false, sight, sees: () => ['lamps'], house: h, works: { lacks: () => false, get settled() { return Math.floor(t / 3000) } }, stands: () => true })
   assert.equal(e.fitToSee, false, 'the engine asks for the shaft as well'); while (coverOf(e.fitToSee, t, e.coverEnded(t)).stays) { t += 1000; assert.ok(t < 200000, 'for ever') } assert.equal(t, 121000)
   for (const k of ['sky', 'lamp']) by(`shaft-${k}-far`).gave = true; assert.equal(e.fitToSee, true)

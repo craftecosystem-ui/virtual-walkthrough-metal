@@ -268,7 +268,7 @@ export class Works {
       if (!far && !q.near && !q.full && this.folded(q)) { const s = d * 0.5 + 2; if (s < bs) { bs = s; best = q; want = 'far' } }
       const l = this.instead(q, due(q, d)); if (l !== 'far') q.used = now; if (far || l === 'far' || q[l] || (l === 'near' && q.full && now - (q.wished ?? now) < LASTS)) continue; const s = d * 0.5 + (l === 'full' ? 0.5 : 0) + (d < BEFORE ? 4 : 60); if (s < bs) { bs = s; best = q; want = q.near || l === 'near' || q.gone?.has('near') ? l : 'near' }
     }
-    const first = !!best && this.e.house.hallFirst, aside = !!best && !!view && !inView(best, view); if (first && aside && far) return false /* what the cover does not wait for begins once the hall is here */
+    const first = !!best && this.e.house.hallFirst, aside = !!best && !!view && !inView(best, view); if ((first || this.e.house.veiled) && aside && far) return false /* what the cover does not wait for begins once the hall is here, and all else it waits for */
     if (best) void this.fetch(best, want, first || aside || (!!view && want !== 'far')); return !!best
   }
   /** The works of one kind that may have their finest file now. One in the hand has it besides. */

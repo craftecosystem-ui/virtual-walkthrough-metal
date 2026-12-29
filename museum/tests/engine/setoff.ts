@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { behindIt, Held, isLanding, landingGates } from '../../src/metal/engine/held'
-import { acrossAir, House } from '../../src/metal/engine/house'
+import { behindIt, Held, isLanding, landingGates, mouthGates } from '../../src/metal/engine/held'
+import { underRim } from '../../src/metal/engine/dusk'
+import { acrossAir, atBell, House } from '../../src/metal/engine/house'
 import { LONG, Spare } from '../../src/metal/engine/pause'
+import { ends } from '../../src/metal/engine/shut'
 import { groundIn, look } from '../../src/metal/engine/sight'
 import { set } from '../../src/metal/engine/state'
 import { arriveAt } from '../../src/metal/sutradhar/shown'
@@ -16,7 +18,7 @@ import type { Seen } from '../../src/metal/world/sight'
 /* The rooms as they are packed, with their true covers and their light forms, but without a single file: what is here and what is not is said by the test. */
 interface Packed { covers: string[]; far?: string; outer?: unknown; pit?: number; bounds: { min: number[]; max: number[] } }
 interface Part { id: string; state: string; far?: Part; gave?: boolean; lost: number; places: { covers: string[]; zones: Set<string>; root: THREE.Object3D }[] }
-interface Inside { doors: Held; bareOf: readonly Part[]; there(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): boolean; awaits(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): string[]; hollow(z: P.ZoneId, s: Seen | null): Part[]; missing(e: THREE.Vector3): Part[]; stream(z: readonly P.ZoneId[], s: Seen | null): void; stands(s: Part, p: object, on: boolean): void; holdDoors(t: number, l: () => boolean): void; opens(id: string): boolean; keepsAsking(l: readonly Part[], now: number): void; tryGate(now?: number): void; refused: boolean; gateWaits: number | null; gateTo: string; gateStalls(now: number, share: number | null): boolean; hallFirst: boolean; hallAsks: boolean; awaitedZone(z: P.ZoneId, s: Seen | null): P.ZoneId | null; hasten(): void }
+interface Inside { doors: Held; mouth?: string | null; bareOf: readonly Part[]; there(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): boolean; awaits(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): string[]; hollow(z: P.ZoneId, s: Seen | null): Part[]; missing(e: THREE.Vector3): Part[]; stream(z: readonly P.ZoneId[], s: Seen | null): void; stands(s: Part, p: object, on: boolean): void; holdDoors(t: number, l: () => boolean): void; opens(id: string): boolean; keepsAsking(l: readonly Part[], now: number): void; tryGate(now?: number): void; refused: boolean; gateWaits: number | null; gateTo: string; gateStalls(now: number, share: number | null): boolean; hallFirst: boolean; hallAsks: boolean; awaitedZone(z: P.ZoneId, s: Seen | null): P.ZoneId | null; hasten(): void }
 const ROOMS = (JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, Packed> }).rooms, LIST = Object.entries(ROOMS)
 const museum = () => {
   const l: Part[] = [], begun: string[] = [], camera = new THREE.PerspectiveCamera(60, 16 / 9), e = { hidden: true, unseen: true, tier: 'low', sight: null as Seen | null, camera, plain: { cover: () => {} }, post: { fade: 0, shut: 1 } }
@@ -115,8 +117,8 @@ test('under the cover the hall one is set down in is the first to be asked for, 
 test('before every closed door somebody stands at there are words, whichever way he looks while he leans against it, and at once, without any failure; the reason only after a failure', () => {
   let doors = 0; for (const g of new Held().gates) {
     if (/^shaft-|-hall-(?:north|south)$/.test(g.to)) continue /* those from the gong and before it: shaft.ts */; const m = museum(); m.e.hidden = m.e.unseen = false; set({ phase: 'walk' }); m.h.doors.on = true; for (const s of m.l) if (inShaftOnly(s)) s.state = 'here'; doors++
-    const p = { x: g.at[0] - g.out[0] * 0.2, y: g.floor, z: g.at[1] - g.out[1] * 0.2 }; m.e.camera.rotation.set(0, Math.atan2(-g.out[0], -g.out[1]), 0); m.at(p.x, p.y, p.z); m.h.holdDoors(1e6, () => false); assert.ok(m.h.doors.shut(g.to), g.to); assert.equal(typeof m.h.gateWaits, 'number', `${g.to}: no words in the first picture`)
-    const room = P.LAYOUT.rooms.find((r) => r.id === behindIt(g.to))!; assert.equal(m.h.gateTo, room.zone, g.to); assert.equal(m.h.gateStalls(1e6, m.h.gateWaits), false); assert.equal(m.h.refused, false, `${g.to}: nothing has failed`)
+    const p = { x: g.at[0] - g.out[0] * 0.2, y: g.floor, z: g.at[1] - g.out[1] * 0.2 }; m.e.camera.rotation.set(0, Math.atan2(-g.out[0], -g.out[1]), 0); m.at(p.x, p.y, p.z); const bell = / out$/.test(behindIt(g.to)) ? behindIt(g.to).slice(0, -4) : null; if (bell) m.h.mouth = bell /* closed from within since the arrival */; m.h.holdDoors(1e6, () => false); assert.ok(m.h.doors.shut(g.to), g.to); assert.equal(typeof m.h.gateWaits, 'number', `${g.to}: no words in the first picture`)
+    const room = bell ? { zone: 'round' } : P.LAYOUT.rooms.find((r) => r.id === behindIt(g.to))!; assert.equal(m.h.gateTo, room.zone, g.to); assert.equal(m.h.gateStalls(1e6, m.h.gateWaits), false); assert.equal(m.h.refused, false, `${g.to}: nothing has failed`)
     m.e.camera.rotation.set(0, Math.atan2(-g.out[1], g.out[0]), 0); m.at(p.x, p.y, p.z); assert.ok(m.h.doors.shove(p, 0.3, 1.7, 0.3), g.to); assert.equal(typeof m.h.gateWaits, 'number', `${g.to}: he leans against it and looks aside`); assert.equal(m.h.gateTo, room.zone, `${g.to}, looking aside`)
     for (const s of m.l) if (s.state !== 'here') s.lost = 5; m.h.gateStalls(1e6 + 31000, m.h.gateWaits); assert.equal(m.h.refused, true, `${g.to}: a try has failed`)
   }
@@ -146,4 +148,40 @@ test('no place one arrives in shows a strip of open sky for want of a room acros
   }
   assert.ok(shells >= 8, `${shells}`)
   for (const id of ['iron', 'thread']) { const m = museum(); lands(m, [id, arriveAt(id as P.ZoneId)]); assert.equal(m.by('hold-out-far').state, 'here', id); assert.notEqual(m.by('hold-out').state, 'here', 'its light form is enough') }
+})
+test('whoever is set down in a small bell waits for that bell alone: its mouth is closed from within, the feet stop at both doors, and it opens when all that one sees outside is here, and closes no more', () => {
+  for (const b of P.PLAN.bells) {
+    const m = museum(), id = b.id as P.ZoneId, [x, z, yaw, , y] = arriveAt(id); P.dockFor(x, y, z); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); const zone = m.at(x, y, z), gates = mouthGates(P.LAYOUT.doors).filter((g) => behindIt(g.to) === `${id} out`); assert.equal(zone, id); assert.equal(gates.length, 2, id); set({ phase: 'walk' })
+    const comes = (until: () => boolean) => { for (let i = 0; i < 6000 && !until(); i++) { m.h.stream(P.SEES[zone], m.e.sight); if (i % 12 === 11) for (const s of m.l) if (s.state === 'coming') s.state = 'here' } }
+    comes(() => !m.h.awaits(zone, m.e.sight, false, true).length && !m.h.missing(m.e.camera.position).length); assert.deepEqual(m.begun, [id], `${id}: nothing else is begun under the cover`); assert.equal(m.h.mouth, id)
+    m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; m.h.doors.on = true; m.h.holdDoors(0, () => false); assert.deepEqual(m.h.awaits(zone, m.e.sight), [], `${id}: no dark on foot`); assert.equal(m.h.hollow(zone, m.e.sight).length, 0)
+    const stops = (g: (typeof gates)[number]) => Array.from({ length: 24 }, (_, k) => k / 10 - 2).some((k) => m.h.doors.shove({ x: g.at[0] + g.out[0] * k, y: 0, z: g.at[1] + g.out[1] * k }, 0.3, 1.7, 0.3)); for (const g of gates) assert.ok(stops(g), `${id}: one walks through its closed door`)
+    const first = m.begun.length; let last = first; comes(() => { if (m.h.mouth === null) return true; last = m.begun.length; return false }); assert.deepEqual(m.begun.slice(first, last).filter((q) => /^shaft|^mouth|^round|^gong$/.test(q) || q === 'crossings' || P.PLAN.bells.some((k) => (k.id as string) === q)), [], `${id}: something begins that its doors do not wait for`); assert.equal(m.h.mouth, null, `${id}: it never opens`); for (const q of [...P.PLAN.bells.map((k) => k.id), 'outside', 'lip', 'hold-out', 'crossings', 'hold-engine']) { const s = m.by(q); if (s) assert.ok(here(m, s), `${id}: it opens without ${q}`) }
+    m.h.holdDoors(1000, () => false); m.h.holdDoors(1000 + 2000 * LONG, () => false); for (const g of gates) assert.ok(!stops(g), `${id}: still held`); m.by('outside').state = 'away'; m.h.stream(P.SEES[zone], m.e.sight); assert.equal(m.h.mouth, null, `${id}: closed on foot`)
+  }
+})
+test('whoever is set down in the hall below waits for nothing behind its closed doors: the leaves to the small rooms hide the bridges and the bells until all of it is here', () => {
+  const m = museum(), [x, z, yaw, , y] = arriveAt('round'); P.dockFor(x, y, z); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); const zone = m.at(x, y, z); set({ phase: 'walk' }); m.by('round').state = 'here'
+  const leaf = (to: string) => ({ userData: { dusk: to, leaf: { way: { from: 'round', to, at: [0, to.endsWith('south') ? 21 : -21], out: [0, to.endsWith('south') ? 1 : -1], wide: 3 }, level: 0 } }, material: { uniforms: { uDusk: { value: 1 } } } }), leaves = ['mouth-north', 'mouth-south'].map(leaf); Object.assign(m.by('round').places[0], { steps: leaves })
+  const waits = () => [...new Set([...m.h.awaits(zone, m.e.sight, false, true), ...m.h.missing(m.e.camera.position).map((s) => s.id)])].sort(); assert.deepEqual(waits().filter((id) => !/^shaft-|^gong$/.test(id)), []); assert.ok(waits().includes('gong') && waits().includes('shaft-mouth-far'), `the shaft is open here: ${waits()}`); assert.deepEqual(m.h.awaits(zone, m.e.sight), [], 'nor is it dark on foot')
+  for (const l of leaves) l.material.uniforms.uDusk.value = 0; for (const k of ['mouth-up-east', 'mouth-up-west']) m.by(k).state = 'here'; assert.ok(waits().includes('outside'), 'through open leaves all of it counts')
+})
+test('the hall one is set down in begins at once, whatever is on its way already from the start of the page', () => {
+  for (const id of ['cymbals', 'round', 'fire'] as const) { const m = museum(), [x, z, yaw, , y] = arriveAt(id); P.dockFor(x, y, z); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); for (const k of ['copper-far', 'crossings-far', 'gold-far', 'silver-far']) m.by(k).state = 'coming'; const zone = m.at(x, y, z); set({ phase: 'walk' }); const on = P.SIGHT.standing(m.e.camera.position); m.h.stream(P.SEES[zone], m.e.sight); assert.ok(m.begun.length && m.by(m.begun[0]).places[0].covers.some((c) => on.includes(c)), `${id}: ${m.begun}`) }
+})
+test('behind the closed doors to the bridges it does not grow dark again when the Round comes, in both small rooms, whichever way one looks', () => {
+  for (const [id, room, stair] of [['treasury', 'mouth-south', 'mouth-up-west'], ['drawers', 'mouth-north', 'mouth-up-east']] as const) for (const stop of ['mouth', 'house']) {
+    const m = museum(), [x, z, yaw, , y] = arriveAt(id); P.THE_GONG.set(stop); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); const zone = m.at(x, y, z), way = room === 'mouth-south' ? 1 : -1; set({ phase: 'walk' }); assert.ok(P.SIGHT.standing(m.e.camera.position).includes(room), id); m.e.hidden = m.e.unseen = false; m.e.post.fade = 1
+    const to = way > 0 ? 'cross-4' : 'cross-0'; Object.assign(m.by(stair).places[0], { steps: [{ userData: { dusk: to, air: true, leaf: { way: { from: room, to, at: [0, way * 25.5], out: [0, way], wide: 2.4 }, level: 0 } }, material: { uniforms: { uDusk: { value: 1 } } } }] }); m.by(stair).state = 'here'
+    for (const k of ['round', 'fire-up-west', 'fire-up-east', 'gong', 'mouth-up-east', 'mouth-up-west'] as const) { if (k !== stair && k.startsWith('mouth-up')) continue; const s = m.by(k); if (s) s.state = 'here'; for (let a = 0; a < 8; a++) { m.e.camera.rotation.set(0, (a * Math.PI) / 4, 0, 'YXZ'); m.e.camera.updateMatrixWorld(); assert.deepEqual(m.h.awaits(zone, m.e.sight).filter((q) => !q.startsWith('fire-up')), [], `${id}, the gong at ${stop}, after ${k}`) } }
+  }
+  P.THE_GONG.set('mouth')
+})
+test('the band as the museum builds it is closed all round every bell, and no railing comes through it at a corner', () => {
+  const shapes = new Map(P.LAYOUT.rooms.map((r) => [r.id as string, outline(r.shape)])), holds = (id: string, x: number, z: number) => !!shapes.get(id)?.holds(x, z), h = Object.create(House.prototype) as { closedRound(w: object, floor: number, rise?: number): { band: { position: number[]; index: number[] }; depth: [number, number] } }
+  for (const { id, centre } of P.PLAN.bells) {
+    const doors: number[][] = [], band_: number[][] = []; for (const d of P.LAYOUT.doors) { const from = d.a === id ? d.b : d.b === id ? d.a : null; if (!from) continue; const way = atBell(ends([d], new Set([from]), () => false, holds)[0], holds), { band, depth } = h.closedRound(way, 0, 1.2), c = underRim(way, 0, depth, 1.2); doors.push([c[0], c[2], c[3], c[5]]); for (let i = 0; i < band.index.length; i += 6) band_.push([band.index[i], band.index[i + 1]].flatMap((k) => [band.position[k * 3], band.position[k * 3 + 2]])) }
+    const walls = [...doors, ...band_]; for (let a = 0; a < 720; a++) { const u = Math.sin((a * Math.PI) / 360), w = Math.cos((a * Math.PI) / 360); assert.ok(walls.some(([x0, z0, x1, z1]) => { const ax = x0 - centre[0], az = z0 - centre[1], ex = x1 - x0, ez = z1 - z0, D = u * ez - w * ex, k = (ax * ez - az * ex) / D, m = (ax * w - az * u) / D; return k > 0 && m > -1e-3 && m < 1.001 }), `${id}: open at ${a / 2} degrees`) }
+    const o = shapes.get(id)!; for (const [x0, z0, x1, z1] of band_) for (const k of [0, 0.5, 1]) { const x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k; assert.ok(o.depth(x, z) > 0.36, `${id}: ${o.depth(x, z)} from the edge`) }
+  }
 })

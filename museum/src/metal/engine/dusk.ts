@@ -45,8 +45,8 @@ export function behindLeaf({ at, out, wide }: Pick<End, 'at' | 'out' | 'wide'>, 
 /** The way into a bell: it has no frame, for the bell hangs over its gallery, and one goes in under its rim between the two ends of the railing. Measured on all sixteen ways: the gap is 2.48 m wide and the rim hangs 2.15 m over the deck, half a metre to a metre behind the edge of the gallery; at Gold it is 2.26 m and 2.1 m. The door fills this gap and nothing more. `back`: the door and the band beside it stand so far inside the edge of the gallery, just behind the railing. */
 export const GAP = { half: 1.24, high: 2.15, back: 0.38 }, GOLD = { half: 1.13, high: 2.1 }
 /** `depth`: how far its left and its right edge lie behind the middle of the way at the edge of the gallery, which seldom runs square to the bridge. */
-export function underRim({ at, out, to }: End, floor: number, depth: readonly [number, number] = [GAP.back, GAP.back]): number[] {
-  const { half, high } = to === 'gold' ? GOLD : GAP
+export function underRim({ at, out, to }: End, floor: number, depth: readonly [number, number] = [GAP.back, GAP.back], rise = 0): number[] {
+  const { half, high: gap } = to === 'gold' ? GOLD : GAP, high = gap + rise
   const p = (x: number, y: number) => { const k = depth[x < 0 ? 0 : 1]; return [at[0] - out[1] * x + out[0] * k, floor + y, at[1] + out[0] * x + out[1] * k] }
   return [...p(-half, -0.02), ...p(half, -0.02), ...p(half, high), ...p(-half, high)]
 }
