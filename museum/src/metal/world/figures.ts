@@ -13,6 +13,8 @@ export const SANDS: Record<string, Sands> = Object.fromEntries(Object.entries(PL
 
 /** The strikers of all plates where they stand in the museum: as high as a hand. */
 export const STRIKERS: readonly { id: string; i: number; x: number; z: number; y: number }[] = Object.entries(SANDS).flatMap(([id, s]) => s.strikers.map(([u, v], i) => { const a = (s.way * Math.PI) / 180; return { id, i, x: s.at[0] + (Math.sin(a) * u + Math.cos(a) * v) * s.half, z: s.at[1] + (-Math.cos(a) * u + Math.sin(a) * v) * s.half, y: s.y } }))
+/** How long the grains run after a stroke, seconds. */
+export const RUNS = 5
 export const HIGH = 0.84, BROAD = 0.1
 /** Which striker a line of sight meets and how far off it is; it is a little easier to hit than it is wide. */
 export function strikerOn(o: readonly number[], d: readonly number[]): { n: number; t: number } | null {

@@ -1,15 +1,15 @@
 import * as THREE from 'three'
-import { HIGH, SANDS, STRIKERS, swings, wideAt, type Sands } from '../world/figures'
+import { HIGH, RUNS, SANDS, STRIKERS, swings, wideAt, type Sands } from '../world/figures'
 import { tell } from './events'
 import { GIVE, HEAD, raw, type Uniforms } from './glsl'
 import { LOOK } from './metal'
 
-const RUNS = 5, N = 128, RIM = 0.045
+const N = 128, RIM = 0.045
 /** The stroke that was heard last on each plate: which figure the sand runs to, from which, and since when. */
 const heard = new Map<string, { to: number; from: number; at: number }>()
 const now = () => performance.now() / 1000
 /** `still`: for whoever wants less motion the other figure is there at once. */
-export function strikeSand(id: string, i: number, still = false, at = now()) { const s = SANDS[id], was = heard.get(id); if (!s?.figures[i] || (was && at - was.at < 0.3)) return false; heard.set(id, { to: i, from: was?.to ?? 0, at: still ? at - RUNS : at }); tell({ k: 'sand', id, i }); return true }
+export function strikeSand(id: string, i: number, still = false, at = now()) { const s = SANDS[id], was = heard.get(id); if (!s?.figures[i] || (was && at - was.at < 0.3)) return false; heard.set(id, { to: i, from: was?.to ?? 0, at: still ? at - RUNS : at }); tell({ k: 'sand', id, i, ...(still && { still }) }); return true }
 
 const VS = `${HEAD}in vec3 position;in vec3 normal;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vP;out vec3 vW;out vec3 vN;void main(){vP=position;vN=mat3(modelMatrix)*normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
 /** Bronze that mirrors the panorama of its room, and the two lights that the lamps of the room throw on the place. */
@@ -53,8 +53,8 @@ export function sandOf(id: string, u: Uniforms, light: Uniforms, lamps: LitFrom,
   const run = new THREE.Vector4(0, 0, 1, 0), all = { ...u, ...light, uKey: { value: lamps.key }, uKeyDir: { value: lamps.keyFrom }, uRim: { value: lamps.rim }, uRimDir: { value: lamps.rimFrom } }, way = { value: new THREE.Vector2(Math.cos(turn), Math.sin(turn)) }
   const m = new THREE.Mesh(plateOf(s), raw(VS, FS, { ...all, uSwing: { value: t }, uRun: { value: run }, uWay: way, uForm: { value: new THREE.Vector2(s.half, s.b) } }, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }))
   m.name = 'sand'; m.renderOrder = 1; m.onBeforeRender = () => { const h = heard.get(id); if (!h) return; const a = Math.min(1, Math.max(0, now() - h.at) / RUNS); run.set(h.to, h.from, a, a < 1 ? Math.exp(-a * 2) : 0) }
-  const bell = bellOf(), skin = raw(VS, BELL, all, { side: THREE.DoubleSide }), own = STRIKERS.filter((q) => q.id === id).map((_, i) => { const p = new THREE.Mesh(bell, skin), [x, z] = s.strikers[i]; p.position.set(x * s.half, 0, z * s.half); p.name = `striker ${i}`; return p }); g.add(m, ...own)
-  const free = () => { t.dispose(); (m.material as THREE.Material).dispose(); skin.dispose(); bell.dispose() }; m.geometry.addEventListener('dispose', free)
+  const bell = bellOf(), skin = raw(VS, BELL, all, { side: THREE.DoubleSide }), own = STRIKERS.filter((q) => q.id === id).map((_, i) => { const p = new THREE.Mesh(bell, skin), [x, z] = s.strikers[i]; p.position.set(x * s.half, 0, z * s.half); p.name = `striker ${i}`; return p }), knob = knobOf(), knobs = [-1, 1].map((x) => { const p = new THREE.Mesh(knob, skin); p.position.set(x * (s.half - 0.03), 0.004, 0); p.name = 'point'; return p }); g.add(m, ...own, ...knobs)
+  const free = () => { t.dispose(); (m.material as THREE.Material).dispose(); skin.dispose(); bell.dispose(); knob.dispose() }; m.geometry.addEventListener('dispose', free)
   if (floor) {
     const shape = new THREE.ShapeGeometry(new THREE.Shape(floor.map(([x, z]) => new THREE.Vector2(x, -z)))); shape.rotateX(-Math.PI / 2); shape.translate(0, s.y + 0.003, 0)
     const f = new THREE.Mesh(shape, raw(VS, SHEEN, { ...u, ...light, uShare: { value: 0.16 } }, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); f.name = 'folds in the floor'; f.renderOrder = 2; f.matrixAutoUpdate = false; f.matrix.copy(new THREE.Matrix4().compose(g.position, g.quaternion, g.scale).invert()); g.add(f); shape.addEventListener('dispose', () => (f.material as THREE.Material).dispose())
@@ -65,6 +65,8 @@ function plateOf(s: Sands) {
   const n = 64, at: number[] = [], ix: number[] = []; for (let k = 0; k <= n; k++) { const x = -Math.cos((k / n) * Math.PI), z = wideAt(s.b, x) * s.half; at.push(x * s.half, 0.006, -z, x * s.half, 0.006, z); if (k) { const i = k * 2; ix.push(i - 2, i - 1, i, i - 1, i + 1, i) } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(at.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(ix); return g
 }
+/** A knob on each point of the plate, so that the eye sees from the door that the almond is meant. */
+const knobOf = () => new THREE.LatheGeometry([[0.001, 0.15], [0.012, 0.143], [0.02, 0.128], [0.046, 0.105], [0.055, 0.082], [0.046, 0.06], [0.024, 0.044], [0.024, 0.034], [0.06, 0.022], [0.085, 0.012], [0.09, 0]].reverse().map(([r, y]) => new THREE.Vector2(r, y)), 28)
 /** A small bell of the same almond plan, its mouth upward on a slim stem, the mouth hollowed between its two points. */
 function bellOf() {
   const rows: [y: number, r: number, almond: number, dip: number][] = [[0, 0.001, 0, 0], [0, 0.085, 0, 0], [0.008, 0.085, 0, 0], [0.018, 0.03, 0, 0], [0.05, 0.013, 0, 0], [0.56, 0.011, 0, 0], [0.575, 0.02, 0, 0], [0.59, 0.012, 0, 0], [0.62, 0.014, 0.2, 0], [0.628, 0.05, 0.8, 0], [0.645, 0.058, 1, 0], [0.72, 0.071, 1, 0], [HIGH - 0.03, 0.082, 1, 0.5], [HIGH, 0.086, 1, 1], [HIGH - 0.002, 0.079, 1, 1], [0.72, 0.064, 1, 0], [0.64, 0.05, 1, 0], [0.636, 0.001, 1, 0]]
