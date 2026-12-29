@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { House } from '../../src/metal/engine/house'
-import { floorOf, Pit } from '../../src/metal/engine/pit'
+import { floorOf, Pit, TOP, topOf } from '../../src/metal/engine/pit'
 import { look } from '../../src/metal/engine/sight'
 import * as P from '../../src/metal/world/plan'
 
@@ -51,4 +51,13 @@ test('the house lays the floor as wide as the shaft, seen from above, at the Hou
 test('from the Fire one looks up the shaft into the Round, as the list of rooms says: it is in sight wherever the gong stands higher', () => {
   P.SIGHT.pit(['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], -1, ['round'])
   for (const g of STOPS.filter((s) => s.id !== 'fire')) for (const r of [11.9, 14.6, 17]) for (const way of [1, -1]) { P.THE_GONG.set(g.id); assert.ok(look({ x: 0, y: yOf('fire') + P.EYE, z: r * way })!.rooms.has('round'), `gong at ${g.id}, ${r} m`) } P.THE_GONG.set('mouth')
+})
+test('from the Fire one never looks into the open sky: until the Round is drawn a closed ceiling lies in the opening of its roof, and it is gone in the same picture; who rides or stands higher does not meet it', () => {
+  const low = yOf('fire') + P.EYE; for (const r of [0, 8, 11.07, 15.5, 25]) { assert.ok(topOf({ r, y: low }, true, false)); assert.ok(!topOf({ r, y: low }, true, true)); assert.ok(!topOf({ r, y: low }, false, false), 'no ceiling alone in the air') }
+  for (const y of [TOP.y - 1, TOP.y, P.EYE, yOf('house') + P.EYE]) assert.ok(!topOf({ r: 8, y }, true, false)); assert.ok(!topOf({ r: 40, y: low }, true, false), 'nor for anybody outside')
+  P.THE_GONG.set('market'); const root = new THREE.Group(), eye = new THREE.Vector3(0, low, 15.5), place = () => [{ root: { visible: true } }], round = { id: 'round', state: 'coming', places: place() }
+  const h = Object.create(House.prototype) as { closePit(sight: unknown): void }; Object.assign(h, { suites: [{ id: 'fire', state: 'here', places: place() }, round, { id: 'gong', state: 'here', places: place() }], root, floor_: null, top_: null, e: { camera: { position: eye }, u: { uExpo: { value: 1 } } } })
+  h.closePit(look(eye)); const m = root.children.find((q) => /ceiling/.test(q.name)) as THREE.Mesh; assert.ok(m.visible); m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!; assert.ok(b.max.x > 10.86 && b.max.x < 10.95, 'it ends within the ring of girders'); assert.ok(b.min.y > -1.78 && b.max.y < -0.76, 'and at their height')
+  const at = m.geometry.getAttribute('position'), i = m.geometry.getIndex()!, [p, q, r] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(at, i.getX(k))); assert.ok(q.sub(p).cross(r.sub(p)).y < 0, 'seen from below')
+  round.state = 'here'; h.closePit(look(eye)); assert.ok(!m.visible, 'gone with the Round'); round.places[0].root.visible = false; h.closePit(look(eye)); assert.ok(m.visible); h.closePit(null); assert.ok(!m.visible); P.THE_GONG.set('mouth')
 })

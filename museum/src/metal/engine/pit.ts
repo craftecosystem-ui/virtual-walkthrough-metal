@@ -17,6 +17,10 @@ export function floorOf(at: { r: number; y: number }, stops: readonly { id: stri
   let k = 0; stops.forEach((s, i) => { if (s.y <= at.y + 0.9) k = i }); while (k > 0 && drawn(stops[k - 1].id) && stops[k - 1].id !== GROUND) k--
   if (k === 0) return null; const y = stops[k].y; return gong.here && gong.y > y - PASSES && gong.y < y + 0.1 ? null : y
 }
+/** The opening in the roof of the Fire, within its ring of girders: how wide it is and where a plain ceiling closes it, metres. */
+export const TOP = { r: 10.9, y: -0.9 }
+/** Whether that ceiling is there. Over the Fire one looks up between its roof and the shaft into the Round: until that hall is drawn there was the open sky. Only for an eye well below it, so that nobody who rides meets it. */
+export const topOf = (eye: { r: number; y: number }, fire: boolean, round: boolean) => fire && !round && eye.y < TOP.y - 1.5 && eye.r < 30
 /** So long the gate takes to go down once the gong is here, seconds. */
 const DOWN = 1.4
 /** While the great gong is not here yet its place is an empty pit. The gate before it stays up then and stops whoever comes from outside; the way to it is still found, for it will be open. Who stands on the plate already is not touched. */

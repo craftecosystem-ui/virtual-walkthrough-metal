@@ -30,12 +30,12 @@ import { byTheStairs, enclosed, firstIn, grounded, inHall, inward } from './inwa
 import { ANEW, PASSED, SOON, entersIn, later, likely, mayFetch, settles, tight } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
 import { BEHIND, bronze, doorOf, face, banded, faced } from './door'
-import { builtAt, closet, cover, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt, type End } from './shut'
+import { builtAt, closet, cover, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt, type End, type Sheet } from './shut'
 import { levelAt } from './foot'
 import { doorway, dusk, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
 import { skirt } from './skirt'
 import { Held, holdGates, NORTH } from './held'
-import { floorOf, GROUND, Pit, SUNKEN } from './pit'
+import { floorOf, GROUND, Pit, SUNKEN, TOP, topOf } from './pit'
 import { OPEN_AIR } from './plain'
 import { LAYER, HIGH, RIDES, mirrors, reflected, type Polished } from './polish'
 import { between } from './storeys'
@@ -217,11 +217,15 @@ export class House {
   readonly pit = new Pit(P.THE_GONG)
   /** A plain floor of bronze that closes the pit wherever something below it is not drawn: over the closed gate, and through it, one saw the open sky. */
   private floor_: THREE.Mesh | null = null
+  /** The same over the Fire, as long as the Round is not drawn there. */
+  private top_: THREE.Mesh | null = null
+  private plate(s: Sheet, name: string) { const m = doorOf(s, new THREE.Matrix4(), bronze({ from: '', to: GONG, at: [0, 0], out: [0, 1], wide: 0 }, 0, this.e.u.uExpo as { value: number }, 0, FLOOR), name); this.root.add(m); return m }
   private closePit(sight: Seen | null) {
     const c = this.e.camera.position, gong = P.THE_GONG, drawn = (id: string) => this.suites.some((q) => q.state === 'here' && (q.id === id || q.far?.id === id) && q.places.some((p) => p.root.visible || p.hid)), down = (id: string) => (id === gong.stops[0].id ? drawn(id) || drawn(`shaft-${GROUND}`) : drawn(`shaft-${id}`))
+    const over = !!sight && topOf({ r: Math.hypot(c.x, c.z), y: c.y }, drawn('fire'), drawn('round')); if (over && !this.top_) { const m = (this.top_ = this.plate(lid(TOP.r, TOP.y, 96), 'closed ceiling over the Fire')); ((m.material as THREE.RawShaderMaterial).uniforms.uLamp.value as THREE.Vector3).y = TOP.y - 3 } if (this.top_) this.top_.visible = over
     const y = sight?.rooms.has(TUBE) ? floorOf({ r: Math.hypot(c.x, c.z), y: c.y - P.EYE }, gong.stops, { y: gong.y, here: this.suites.some((q) => q.id === GONG && q.state === 'here') }, down, P.SHAFT.r) : null
     if (y === null) { if (this.floor_) this.floor_.visible = false; return }
-    if (!this.floor_) { this.floor_ = doorOf(cover(P.SHAFT.r), new THREE.Matrix4(), bronze({ from: '', to: GONG, at: [0, 0], out: [0, 1], wide: 0 }, 0, this.e.u.uExpo as { value: number }, 0, FLOOR), 'closed floor over the pit'); this.root.add(this.floor_) }
+    this.floor_ ??= this.plate(cover(P.SHAFT.r), 'closed floor over the pit')
     const m = this.floor_; m.visible = true; m.position.y = y - SUNKEN; ((m.material as THREE.RawShaderMaterial).uniforms.uLamp.value as THREE.Vector3).y = y + 3; m.updateMatrixWorld(true)
   }
   /** Whether the closed door in a doorway goes: the room behind it is here, or it will not come and its far form stands there. */
