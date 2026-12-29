@@ -572,27 +572,6 @@
    "zen17749998": "d59296385ee2"
   }
  },
- "f-games": {
-  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
-  "asked": "67391d7c8e3d",
-  "rooms": {
-   "fire": {
-    "archive": "37210fe4427f",
-    "packed": "12eac72362ba"
-   },
-   "fire-up-east": {
-    "archive": "0255932445c9",
-    "packed": "5d48e216e09d"
-   },
-   "round": {
-    "archive": "dca1ebc92525",
-    "packed": "e11710b47974"
-   }
-  },
-  "works": {
-   "f3d8ee85": "4392f6bfcb98"
-  }
- },
  "f-gong": {
   "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
   "asked": "f9542160a754",

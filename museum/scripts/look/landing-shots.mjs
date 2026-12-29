@@ -21,8 +21,8 @@ export const SHOTS = [
   { name: 'brass', room: 'brass', at: [-33.421, -10.416, 336, 6, 0], lens: 55.4, hour: 'gold', clear: 4 },
   // from the door, by day, when the net throws its shadow over the floor
   { name: 'thread', room: 'thread', at: [-11.25, -27.16, 333, -3, 0], lens: 60, hour: 'day', clear: 4 },
-  // from the door: the tree, the coins and the shafts of light
-  { name: 'iron', room: 'iron', at: [11.25, -27.16, 22.5, 0, 0], lens: 60, hour: 'gold', clear: 4 },
+  // near the trunk, which is hot at its foot and in its forks, with a red lamp at each side; or a step nearer
+  { name: 'iron', room: 'iron', at: [11.58, -31.97, 42.5, 2, 0], lens: 60, hour: 'gold', clear: 4, more: [{ at: [12.2, -32.6, 42.5, 6, 0], lens: 56 }] },
   // the coil in the first bead, from the way in
   { name: 'body', room: 'body', at: [4.613, -17.709, 107.9, 0, 40.4], lens: 60, hour: 'gold', clear: 4 },
   { name: 'fire', room: 'fire', at: [12.002, -3.194, 150.5, 17.4, -9], lens: 37.4, hour: 'gold', clear: 4 },
@@ -61,6 +61,6 @@ export const PANELS = [
   /* of the eight animals of the trail: the cranes */ { name: 'f-trail', link: '#object=46a7d32c', needs: '.st-piece', part: [0.1, 0.2, 0.54] },
   /* on the gong, looking at the lamps of the Round, with the microphone on */ { name: 'f-echo', link: '?room=round', at: [2, 5.5, 0, -5, 0], lens: 60, gong: 'mouth', hour: 'gold', act: 'echo', needs: '.gv[data-on]', over: '.gc', part: [0.2, 0.1, 0.8] },
   { name: 'f-aloft', link: '?room=link', act: 'aloft', needs: '.st-aloft__bar' },
-  { name: 'f-piece', link: '#object=55a10e60', needs: '.st-piece' }, { name: 'f-closer', link: '#object=81a15818', act: 'closer', needs: '.st-closer', keys: ['-', 'turn', 'turn', 'turn', 'turn'] }, { name: 'f-games', link: '#do=game-strike', again: true },
+  { name: 'f-piece', link: '#object=55a10e60', needs: '.st-piece' }, { name: 'f-closer', link: '#object=81a15818', act: 'closer', needs: '.st-closer', keys: ['-', 'turn', 'turn', 'turn', 'turn'] } /* f-games is a picture of the game itself, taken by game.mjs: from here only the empty smithy behind it would come */,
   { name: 'f-passport', link: '?at=-4.021,30.574,246,6,0', act: 'passport', needs: '[role="dialog"], dialog[open]', over: '.st-seals', top: true }, { name: 'f-photo', link: '?at=10.639,25.684,157.5,6,0', act: 'photo', needs: '.ui-photo__bar' },
 ]
