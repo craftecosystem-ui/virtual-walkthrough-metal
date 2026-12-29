@@ -137,7 +137,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     setPage({ sheet: null }); setTier(want); if (want === tier) setRound((n) => n + 1)
   }, [prefs.quality, forced, tier, pinned])
   useEffect(() => { const h = document.documentElement, was = h.lang; h.lang = bcp47(lang); h.dir = dirOf(lang); return () => { h.lang = was; h.removeAttribute('dir') } }, [lang])
-  useEffect(() => { const c = document.documentElement.classList; c.toggle('a11y-contrast', prefs.contrast); c.toggle('a11y-large', prefs.large); c.toggle('a11y-reduce-motion', prefs.still); return () => c.remove('a11y-contrast', 'a11y-large', 'a11y-reduce-motion') }, [prefs.contrast, prefs.large, prefs.still])
+  useEffect(() => { const c = document.documentElement.classList; c.toggle('a11y-contrast', prefs.contrast); c.toggle('a11y-large', prefs.large); c.toggle('a11y-reduce-motion', prefs.still); c.toggle('own-pointer', prefs.pointer); return () => c.remove('a11y-contrast', 'a11y-large', 'a11y-reduce-motion', 'own-pointer') }, [prefs.contrast, prefs.large, prefs.still, prefs.pointer])
   const built = phase !== 'loading'
   useEffect(() => {
     const el = host.current, signs = current()?.signs; if (!built || !el || !signs) return

@@ -7,10 +7,10 @@ import { held, setting } from '../sutradhar/lines'
 export type Quality = Tier | 'auto' | 'ultra'
 /** The floors on the face of a brass dial, the plan on paper that all our museums share, or only what is round the visitor. */
 export type MapView = 'dial' | 'plan' | 'near'
-export interface Prefs { quality: Quality; still: boolean; captions: boolean; heard: boolean; labels: boolean; sound: boolean; voice: boolean; volume: number; seen: boolean; sense: number; buzz: boolean; plan: boolean | null; map: MapView; /** the hand the map is drawn in: the last of the two that was chosen */ hand: 'dial' | 'plan'; contrast: boolean; large: boolean; lang: Lang; company: boolean; fade: boolean | null; /** has ridden by the map once, and needs no line about it any more */ rode: boolean }
+export interface Prefs { quality: Quality; still: boolean; captions: boolean; heard: boolean; labels: boolean; sound: boolean; voice: boolean; volume: number; seen: boolean; sense: number; buzz: boolean; plan: boolean | null; map: MapView; /** the hand the map is drawn in: the last of the two that was chosen */ hand: 'dial' | 'plan'; contrast: boolean; large: boolean; /** The system's own pointer instead of the museum's. */ pointer: boolean; lang: Lang; company: boolean; fade: boolean | null; /** has ridden by the map once, and needs no line about it any more */ rode: boolean }
 const KEY = 'metal.prefs'
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-export const DEFAULTS: Readonly<Prefs> = { quality: 'auto', still: false, captions: true, heard: false, labels: true, sound: true, voice: false, volume: 0.7, seen: false, sense: 1, buzz: true, plan: null, map: 'dial', hand: 'dial', contrast: false, large: false, lang: 'en', company: true, fade: null, rode: false }
+export const DEFAULTS: Readonly<Prefs> = { quality: 'auto', still: false, captions: true, heard: false, labels: true, sound: true, voice: false, volume: 0.7, seen: false, sense: 1, buzz: true, plan: null, map: 'dial', hand: 'dial', contrast: false, large: false, pointer: false, lang: 'en', company: true, fade: null, rode: false }
 let prefs: Prefs = DEFAULTS
 let read = false
 /** What the curators begin with, where nobody has chosen yet. */

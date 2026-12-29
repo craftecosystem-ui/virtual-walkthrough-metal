@@ -3,7 +3,7 @@ import { HEAD, raw } from './glsl'
 import { inAir, openingIn, type End } from './shut'
 
 /** Where a finished room leads to one that is still on its way, its doorway shows a quiet dark until that room is there: no plain walls, and no hole in the building. */
-const HIGH = 2.6, /** So far behind the end of the way the plate stands, metres. */ DEPTH = 0.12, MORE = 0.8, UNDER = 0.3, PORCH = [1.5, 4.3]
+const HIGH = 2.6, /** So far behind the end of the way the plate stands, metres. */ DEPTH = 0.12, MORE = 0.8, UNDER = 0.3, /** Before the hall below the wall of the great Bell stands 0.4 m behind the end of the way, with an opening 2.8 m wide and 3.2 m high, and the arch of the landing 0.6 m behind it. The plate stands between the two and reaches a little past that opening: before the wall, and higher than its opening, it was a bare slab that hid the frame. */ PORCH = { half: 1.5, high: 3.4, back: 0.5 }
 /** So long a door takes to open, seconds. */
 export const LONG = 0.7
 /** Ways into the open air stay open, for the sky and the valley are what one sees there. A bell is no open air: its doorway is dark. And from the landing under the great bell the way out is dark until the crossing is there: without its floor one looked past the porch into the air. */
@@ -35,7 +35,7 @@ export function doorway(end: End, floor: number, each: Parameters<typeof opening
     half = Math.max(w0 + 0.03, half - 0.04); top = Math.max(t0 + 0.03, top - 0.04)
   }
   /* From a crossing one looks into the landing through a second opening above the door as well. */
-  if (porch) { half = Math.max(half, PORCH[0]); top = Math.max(top, PORCH[1]) }
+  if (porch) { half = PORCH.half; top = PORCH.high; BACK = PORCH.back }
   /* The floor ends a hand's breadth before the plate: whoever stands before it or comes down a flight towards it looks under an edge that ends at the floor. */
   const w = half, high = top, low = -UNDER, p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * BACK, floor + y, at[1] + out[0] * x + out[1] * BACK]
   return [...p(-w, low), ...p(w, low), ...p(w, high), ...p(-w, high)]

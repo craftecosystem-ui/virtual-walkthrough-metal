@@ -180,6 +180,7 @@ export const en = {
   'help.contrast.note': 'Solid panels and darker text',
   'help.large': 'Larger text',
   'help.large.note': 'Enlarges the text on screen',
+  'help.pointer': 'Use my system’s pointer',
   'hint.look': 'to look',
   'hint.walk': 'to walk',
   'hint.work': 'to see it close',
