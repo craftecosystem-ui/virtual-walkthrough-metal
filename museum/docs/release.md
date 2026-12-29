@@ -6,7 +6,8 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 |---|---|---|---|---|
 | First | 29 December 2026, 05:31 | `3f8f28d6` | not noted here | all rooms, 671 works |
 | Second | 29 December 2026, 17:19 | `4c57f81d` | `16938c81b928`: 6,967 files of 57 rooms and 2,045 of works, 11,735 MB | see below |
-| Third | 29 December 2026, evening | named by `/api/health` | `16938c81b928`, the same files | see below |
+| Third | 29 December 2026, 18:14 | `21c5acfb` | `16938c81b928`, the same files | see below |
+| Fourth | 29 December 2026, evening | named by `/api/health` | `16938c81b928`, the same files | see below |
 
 `https://great-bell.vercel.app/api/health` names the commit that is live.
 
@@ -25,6 +26,14 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **Slow machines.** Under the cover the pause between two pictures runs from the end of a picture, so that a machine that draws slowly comes to set up its rooms.
 - **The home page.** New pictures: the shore, the view and the night with the new clouds, the Body and the Iron Bell as they are now, and two more.
 - **Checks.** The unit tests run on six machines, 4 minutes instead of 8, with a count at the end that every file has run once. A sending to the store that breaks off begins again by itself.
+
+**What the fourth release brought**
+
+- **The opening film.** Each small bell has its own outline and colours from the first picture on, by day, in the evening and at night, and the change to a nearer form is soft.
+- **On foot.** The dark on foot no longer ends while the hall ahead is missing, and a leaf that is still shut stops the feet.
+- **The sea of clouds.** The crests are no longer torn into bands.
+- **The gates at the Lamp and at the Mouth.** The thin black line beside them is gone.
+- **The home page.** It opens with the great bell in the evening; its card shows the bell by day.
 
 What is left: [After the release](#after-the-release).
 
@@ -189,7 +198,7 @@ It holds for later releases as well, but for the points on the opening itself.
 15. **Gold's far shape** keeps the light of its neighbours on about 20 m² of its three gold arcs: stored nearly black, baked at 0.25 to 0.30. It is drawn only from 30 m on, where Gold's own wall should hide them. The packer takes the used places of the light from `room.glb` alone, except for the flights and `outside`. When Gold is packed next, the line in `museum/scripts/rooms/pack.mjs` should hold for it too, and the pictures want a new look. Measured on the files, not seen by eye.
 16. **The bells' outer walls.** The engine makes a bell's outer face from the skins named in `outer.walls.of` of `museum/scripts/rooms/added.json`. A skin that is not named there leaves a hole through which one looks into the bell from outside: Gold's twelve recesses, its dome and its crown were open like that. `museum/tests/unit/metal-outer-wall.test.ts` looks at all eight bells from every side, on the packed files, and names a missing skin. Left as they are: thin joints between the Iron Bell's plates (at most 0.7 m² of its whole side) and the boss on top of the Gold Bell, under its hanger, which only a bird would see from inside.
 17. **The limits of the heavy views** (`scripts/look/heavy.json`) are entered where the final count is known: 5 % above it, each with its cause, and with a number for High of its own where a view goes over only there. They steer the looks only and change nothing for a visitor. Still without a final count: `bidri-make`, `hold-water-from-quiet`, `house-arrive-north`, `iron-near-4`, and the views on High that were not drawn before the opening. `brass-hand`, `brass-middle`, `bronze-near`, `market-middle` and `market-south` go over as well and have no frame time on Low yet.
-18. **A thin black upright line in the Mouth's hall,** one or two pixels wide, at the left of the view `shaft-mouth-gate`, while storeys of the shaft are still missing. The check of the looks names it `plain gong`: an edge of the plain shaft. On a hosted Mac with an older state (`72319f7c`) it stood there even at rest; on the Macs of `b32632ee` and `d0524fe0` it was absent. The cause is not known; look first in `museum/src/metal/engine/plain.ts`.
+18. **The thin black upright line in the Mouth's hall** is mended together with point 47: the edge of the plain shaft that stands in while storeys are missing.
 19. **After the armour in The Hold was opened and closed,** two short darks of 0.3 and 0.6 seconds were measured on walking on, at the door to the steam hall and on the west bridge: rooms given up for want of memory are asked for a little late.
 20. **The Crown seen from below.** Its light form, which is drawn from the Lamp, has neither floor nor stands, so its works are drawn only together with its full form (`museum/src/metal/engine/stood.ts`). A light form with the stands and the underside of the floor in it would show both from afar; it wants a packing. In the full form the pillar in the middle stands over an open hole as long as the gong is at another storey.
 21. **The plain floor in the pit.** Where the storey below a gate, or the Round under the House, is not drawn, a plain closed floor of bronze lies in the pit (`closePit` in `museum/src/metal/engine/house.ts`); on phones it always lies at the House. From close by, looking down, it reads more like earth or leather than like bronze.
@@ -214,7 +223,7 @@ It holds for later releases as well, but for the points on the opening itself.
 40. **Lamps still to come:** those at the works of the Sky. The round bowls near the visitor were looked at from eye height and from above, and timed on a Radeon on Low: 22.8 ms.
 41. **The second button of the cover** says "Go to the entrance" on a tablet where "Go back" is meant, and also at the entrance itself.
 42. **The sea of clouds in closed halls: measured, left.** Its corners are sent to the graphics card there too when the eye looks steeply down. At the Fire on Low, on a Radeon, this costs at most 0.67 ms, and nothing when looking straight ahead. Both cures would be seen: leaving the sea out shows the painted one for a picture or two when sky comes into view, and drawing it from a quarter of its corners changes single points by up to 110 of 255.
-43. **A streaky band in the sea of clouds,** seen from close by on a phone.
+43. **The streaky band in the sea of clouds** is mended: a step over a crest is cut into three, so that its edge is not torn.
 44. **A file that is stuck** keeps its place in the queue until its waiting time is over. The loader should give the place back sooner, so that the files behind it come first.
 45. **Walking into the Fire on foot** while the shaft's lowest storey has not come: to be covered by a test.
 46. **The dark at the opening** once lasted 20.9 s on a Radeon on Low with a line of 20 Mbit/s; the limit for one dark is 20 s.
