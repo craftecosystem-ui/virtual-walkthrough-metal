@@ -9,6 +9,7 @@ import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
 import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
 import { LIVE, MOLTEN } from './molten'
+import { THROWN } from './thrown'
 import { TREMBLE } from './keys/tremble'
 import { WAVES_FS, WAVES_VS } from './waves'
 import { VAGUE_GLSL } from './vague'
@@ -208,6 +209,9 @@ ${MOMENT_GOLD}
 #endif
 #ifdef WAVES
 ${WAVES_FS}
+#endif
+#ifdef THROWN
+${THROWN}
 #endif
 void main(){
 #ifdef FOLK
@@ -422,6 +426,9 @@ ${FOUR}
   if(uMolten>0.)own=runs(vP,own);else o3+=molten(vP,n,v,base,rough,metal)*(.35+.65*open);
 #endif
   o3+=own;
+#ifdef THROWN
+  o3+=throwOn(uMany>0?1.6:1.,vP,N,n,v,base,metal,rough);
+#endif
 #ifdef GLINTS
   if(uMoment.x>=0.)o3=o3*(1.+uMoment.w)+base*glint(vP.y,1.);
 #endif
@@ -443,6 +450,9 @@ void main(){o=only(give(uGlow*max(1.016-texture(uColour,vUv*uTile).a*1.032,0.)))
 const WORK_VS = `${HEAD}in vec3 position;in vec3 normal;in vec2 uv;in vec4 color;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vW;out vec3 vN;out vec2 vUv;out vec4 vC;
 void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vUv=uv;vC=color;gl_Position=projectionMatrix*viewMatrix*w;}`
 export const WORK_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec4 vC;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uMap;uniform sampler2D uNrm;uniform sampler2D uMR;uniform vec4 uHas;uniform vec3 uDye;uniform vec2 uGrain;uniform vec4 uShine;uniform float uDull;uniform vec3 uKeyDir;uniform vec3 uRimDir;uniform vec3 uKey;uniform vec3 uRim;uniform vec4 uKeyAt;uniform vec4 uRimAt;uniform vec2 uSpan;uniform float uLampOn;uniform vec3 uLampP;${GIVE}${LOOK}
+#ifdef THROWN
+${THROWN}
+#endif
 vec3 lit(vec3 c,vec3 l,vec3 v,vec3 n,float nv,vec3 base,vec3 f0,float f9,float metal,float a,vec3 more){float nl=dot(n,l);if(nl<=0.)return vec3(0.);vec3 h=normalize(l+v);float nh=max(dot(n,h),0.),vh=max(dot(v,h),0.);vec3 f=f0+(f9-f0)*pow(1.-vh,5.);return c*nl*((1.-metal)*base*(1.-f)*uDull+f*more*ggx(a,nh)*seen(a,nl,nv));}
 void main(){
   vec3 v=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;vec4 b=uHas.x>.5?texture(uMap,vUv):vec4(1.);vec3 m=uHas.z>.5?texture(uMR,vUv).rgb:vec3(1.),n=N;m.gb*=uGrain;
@@ -456,6 +466,9 @@ void main(){
   c+=discSpread(p,M,mat3(uFrame)*v,nv,rough)*f0*more*so;
   if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
   if(uTorch.w>0.){vec3 l=uTorch.xyz-vW;float d2=dot(l,l);c+=lit(vec3(1.,.80,.56)*uTorch.w/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
+#ifdef THROWN
+  c+=throwOn(uMany>0?7.:1.,p,mat3(uFrame)*N,M,mat3(uFrame)*v,base,metal,rough);
+#endif
   o=give(c);
 }`
 
