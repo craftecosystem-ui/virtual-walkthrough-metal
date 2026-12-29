@@ -1,3 +1,4 @@
+import { fetched } from './rowsfile'
 import * as THREE from 'three'
 import { GIVE, HEAD, raw, type Uniforms } from './glsl'
 import { OVER_CUT, STILL, TURN_OVER, TURNED } from './doubled'
@@ -7,6 +8,7 @@ import { ROWS_ON } from './rowson'
 /**
  * The two halls of the Lamp: their side walls are set with rows of small burning lamps on wooden laths, and round each niche runs a bow of them, as round the sanctuaries of Kerala (sources.md of the room).
  * No file and no bake: where the lamps are is reckoned here, bowls and laths are one drawing, and the light they throw on walls, vault, floor and pillars is reckoned once when the room comes and read from two small pictures.
+ * That light lies ready in public/world/lamp (scripts/lamp/rows.ts writes it); only where the file does not come is it reckoned on the visitor's machine.
  * Lengths are metres; `r` is the distance from the axis of the museum along a wall, heights are from the floor.
  */
 export const FLOOR = 56
@@ -48,7 +50,10 @@ export function rowsOfHalf(): Row[] {
 /** The other half is its mirror, and the north hall is the south hall turned about. */
 export const mirrored = (half: readonly Row[], halls: readonly (1 | -1)[] = [1, -1]): Row[] => halls.flatMap((h) => [1, -1].flatMap((s) => half.map((l) => ({ ...l, x: l.x * s, nx: l.nx * s, z: l.z * h, nz: l.nz * h }))))
 /** The lamps of a hall by what they hang on, so that a wall behind the visitor is not drawn: either side wall, and all about the gate. */
-export const wallsOf = (hall: readonly Row[]): Row[][] => [hall.filter((l) => Math.abs(l.z) < 20.9 && l.x > 0), hall.filter((l) => Math.abs(l.z) < 20.9 && l.x < 0), hall.filter((l) => Math.abs(l.z) >= 20.9)]
+export const wallsOf = (hall: readonly Row[]): Row[][] => { const wall = hall.filter((l) => Math.abs(l.z) < 20.9); return [...[1, -1].flatMap((s) => { const own = wall.filter((l) => l.x * s > 0), low = own.filter((l) => l.y < REACH); return [low.filter((l) => Math.abs(l.z) < 16), low.filter((l) => Math.abs(l.z) >= 16), own.filter((l) => l.y >= REACH)] }), hall.filter((l) => Math.abs(l.z) >= 20.9)] }
+/** Nobody's eyes come near these: their bowls are drawn with fewer corners on the smallest step. */
+export const isHigh = (l: readonly Row[]) => l.every((q) => q.y >= REACH)
+const REACH = 3.3
 /** The flames as the engine takes them: where the wick is, how high the flame. */
 export const flamesOf = (rows: readonly Row[]) => Float32Array.from(rows.flatMap((l) => [l.x + l.nx * FLAME_OFF, FLOOR + l.y + 0.004, l.z + l.nz * FLAME_OFF, l.high]))
 
@@ -96,10 +101,12 @@ export async function lightIn(half: readonly Row[], breathe: () => Promise<unkno
   }
   return { room, wall }
 }
+/** How many values the two pictures of the light hold. */
+export const SIZES = { room: ROOM[0] * ROOM[1] * ROOM[2] * 4, wall: WALL[0] * WALL[1] * SIDES * 4 }
 /** How bright one lamp is, and its colour. */
 export const ROWS_TONE: readonly [number, number, number] = [0.042, 0.0245, 0.0108]
 export async function rowsLight(half: readonly Row[], rest?: () => Promise<unknown>): Promise<Uniforms & { uRows: THREE.IUniform; uRowsWall: THREE.IUniform; uRowsTone: THREE.IUniform }> {
-  const { room, wall } = await lightIn(half, rest), set = <T extends THREE.Texture>(t: T) => { t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t }
+  const { room, wall } = (await fetched(SIZES, rest)) ?? (await lightIn(half, rest)), set = <T extends THREE.Texture>(t: T) => { t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t }
   return { uRows: { value: set(new THREE.Data3DTexture(room, ...ROOM)) }, uRowsWall: { value: set(new THREE.DataArrayTexture(wall, ...WALL, SIDES)) }, uRowsTone: { value: new THREE.Vector3(...ROWS_TONE) } }
 }
 
@@ -141,6 +148,6 @@ const UNDER_VS = VS.replace('uniform mat4 uFrame;', 'uniform mat4 uFrame;uniform
 const UNDER_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec3 vO;in vec3 vW;flat in float vOf;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec3 uShows;${GIVE}${ROWS_ON}
 void main(){${OVER_CUT}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z);vec3 n=normalize(vN);
   o=vec4(give((vOf>.5?vec3(.08,.038,.016):vec3(.5,.32,.13))*(rowsOn(vP,n,n)*1.5+uRowsTone*3.)).rgb*k,.7*(1.-smoothstep(3.,7.,up)));}`
-export function rowsUnder(rows: readonly Row[], u: Uniforms, light: Lighting): THREE.Mesh {
-  const s = STILL.lamp, m = new THREE.Mesh(lampShape(rows, 6), raw(UNDER_VS, UNDER_FS, { ...u, ...light, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, uMiddle: { value: new THREE.Vector2(...TURNED.lamp.middle) }, uShows: { value: new THREE.Vector3(...TURNED.lamp.shows) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); m.name = 'rows of lamps under the oil'; m.renderOrder = 11.6; { const b = m.geometry.boundingSphere!; b.radius += b.center.y - FLOOR; b.center.y = FLOOR } m.raycast = () => {}; return m
+export function rowsUnder(all: readonly Row[], u: Uniforms, light: Lighting): THREE.Mesh {
+  const s = STILL.lamp, rows = all.filter((l) => l.y < 5.6) /* what hangs higher the oil no longer shows */, m = new THREE.Mesh(lampShape(rows, 6), raw(UNDER_VS, UNDER_FS, { ...u, ...light, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, uMiddle: { value: new THREE.Vector2(...TURNED.lamp.middle) }, uShows: { value: new THREE.Vector3(...TURNED.lamp.shows) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); m.name = 'rows of lamps under the oil'; m.renderOrder = 11.6; { const b = m.geometry.boundingSphere!; b.radius += b.center.y - FLOOR; b.center.y = FLOOR } m.raycast = () => {}; return m
 }
