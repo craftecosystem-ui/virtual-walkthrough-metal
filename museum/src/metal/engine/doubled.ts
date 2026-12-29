@@ -46,7 +46,7 @@ void main(){own=lit;fire=0.;q=vec2(0.);k=0.;id=0.;at_=vec3(0.);gl_Position=vec4(
   vec4 c=viewMatrix*vec4(F.x,2.*uStill.x-F.y,F.z,1.);if(c.z>-.05)return;
   vec3 high=normalize(mat3(viewMatrix)*vec3(0.,1.,0.)),side=normalize(cross(high,-c.xyz)),lean=side*(.05*sin(uTime*3.1+id*63.)+.03*sin(uTime*7.9+id*29.))*tall;
   float px=2.*-c.z/(projectionMatrix[1][1]*uTall),wide=max(tall,px*1.6);vec2 more=sqrt(1.+vec2(e*steep/(.33*wide),e/wide)*vec2(e*steep/(.33*wide),e/wide));
-  k=tall/wide;k*=seen*(.5+.5*pow(1.-steep,3.));q=vec2(position.x*2.,position.y);float breath=1.+.13*sin(uTime*.9+id*51.)+.06*sin(uTime*2.3+id*83.),long_=tall*4.6*breath*max(1.,more.y*.6);
+  k=tall/wide;k*=uSkin.z*seen*(.5+.5*pow(1.-steep,3.));q=vec2(position.x*2.,position.y);float breath=1.+.13*sin(uTime*.9+id*51.)+.06*sin(uTime*2.3+id*83.),long_=tall*4.6*breath*max(1.,more.y*.6);
   vec3 p=c.xyz+side*(q.x*wide*1.5*more.x)-high*(q.y*1.18-.18)*max(long_,wide*3.)+lean*q.y;vec4 s=projectionMatrix*vec4(p,1.);
   /* It stands under the floor and is seen on it: each point has the depth of the floor before it, three millimetres up. So whatever stands on the floor hides it. */
   vec3 ray=vec3((s.x/s.w+projectionMatrix[2][0])/projectionMatrix[0][0],(s.y/s.w+projectionMatrix[2][1])/projectionMatrix[1][1],-1.);float z=-projectionMatrix[2][2]-projectionMatrix[3][2]*dot(high,ray)/(eye-.003);
@@ -60,9 +60,9 @@ void main(){float t=(q.y-.153)/.847,d=max(t,0.),x=q.x+.10*d*sin(d*17.-uTime*1.7+
   vec3 c=mix(vec3(1.,.62,.22),vec3(.85,.27,.045),smoothstep(0.,.55,d))*(uFlame.x*.42*body*edge)+vec3(1.,.47,.13)*(.16*halo);o=only(give(c*k*own));}`
 
 /** Takes the flames as they are drawn, the same list, and gives them back in the floor. They go together: the program with the shape. */
-export function doubled(room: string, flames: THREE.Mesh): THREE.Mesh | null {
+export function doubled(room: string, flames: THREE.Mesh, share = 1): THREE.Mesh | null {
   const s = STILL[room]; if (!s) return null
-  const m = new THREE.Mesh(flames.geometry, raw(VS, FS, { ...(flames.material as THREE.RawShaderMaterial).uniforms, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, uWalls: { value: new THREE.Vector4((s.wall * Math.PI) / 180, ...s.door) }, uSkin: { value: new THREE.Vector3(s.f0, s.sharp, 0) } }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor }))
+  const m = new THREE.Mesh(flames.geometry, raw(VS, FS, { ...(flames.material as THREE.RawShaderMaterial).uniforms, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, uWalls: { value: new THREE.Vector4((s.wall * Math.PI) / 180, ...s.door) }, uSkin: { value: new THREE.Vector3(s.f0, s.sharp, share) } }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor }))
   m.name = `${flames.name} in the floor`; m.frustumCulled = false; m.renderOrder = 12; flames.geometry.addEventListener('dispose', () => (m.material as THREE.Material).dispose()); return m
 }
 
@@ -77,12 +77,15 @@ export const TURN_OVER = `w.y=2.*uStill.x-w.y;vec4 s=projectionMatrix*(viewMatri
 const OVER_VS = `${HEAD}in vec3 position;in vec3 normal;in vec2 uv;in vec2 uv1;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uStill;out vec3 vW;out vec3 vN;out vec2 vUv;out vec2 vL;invariant gl_Position;
 void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vUv=uv;vL=uv1;${TURN_OVER}}`
 export const OVER_CUT = `if(vW.y<uStill.x+.004)discard;vec3 go=vW-cameraPosition;float up=vW.y-uStill.x,eye=cameraPosition.y-uStill.x;vec2 on=cameraPosition.xz+go.xz*(eye/(eye+up));float rr=length(on);if(eye<.05||rr<uStill.y||rr>uStill.z)discard;`
-const DEEP_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;void main(){${OVER_CUT}o=vec4(0.);}`
+/** The floor of the two halls tells itself what stands over it (rowson.ts); here it is left out. */
+const NOT_HALLS = 'if(atan(abs(on.x),abs(on.y))<.193)discard;'
+const inHall = (m: THREE.Mesh) => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld), z = Math.min(Math.abs(b.min.z), Math.abs(b.max.z)); return b.min.z * b.max.z > 0 && Math.max(Math.abs(b.min.x), Math.abs(b.max.x)) < Math.max(z, 11) * 0.23 }
+const DEEP_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;void main(){${OVER_CUT}${NOT_HALLS}o=vec4(0.);}`
 const OVER_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec3 uShows;uniform sampler2D uLight;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uTint;${GIVE}
 #ifdef ROWS
 ${ROWS_ON}
 #endif
-void main(){${OVER_CUT}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z);
+void main(){${OVER_CUT}${NOT_HALLS}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z);
   vec3 c=textureLod(uColour,vUv*uTile,4.).rgb*uTint*(textureLod(uLight,vL,1.).rgb
 #ifdef ROWS
   +rowsOn(vW,normalize(vN),normalize(vN))
@@ -92,7 +95,7 @@ void main(){${OVER_CUT}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uSh
 /** Gives the shapes that the oil shows a second, dark drawing under the floor. It is shown and taken away with the shape. */
 export function turnedOver(room: string, root: THREE.Object3D): THREE.Mesh[] {
   const s = STILL[room], own: THREE.Mesh[] = []; if (!s) return own
-  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.name.startsWith(UNDER) && s.skins.includes((m.material as THREE.Material).userData?.skin) && m.geometry.getAttribute('uv1') && !m.children.some((c) => c.name.startsWith(UNDER))) own.push(m) })
+  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.name.startsWith(UNDER) && s.skins.includes((m.material as THREE.Material).userData?.skin) && m.geometry.getAttribute('uv1') && !inHall(m) && !m.children.some((c) => c.name.startsWith(UNDER))) own.push(m) })
   const still = { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, back = THREE.BackSide /* turned over, a face looks the other way */
   const deep = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: OVER_VS, fragmentShader: DEEP_FS, uniforms: { uStill: still }, colorWrite: false, transparent: true, side: back }), made = new Map<THREE.Material, THREE.RawShaderMaterial>()
   const copy = (m: THREE.Mesh, stuff: THREE.Material, order: number) => { const d = new THREE.Mesh(m.geometry, stuff); d.name = `${UNDER} ${m.name}`; d.renderOrder = order; d.frustumCulled = false; d.raycast = () => {}; d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.matrixWorld = m.matrixWorld; m.add(d); return d }

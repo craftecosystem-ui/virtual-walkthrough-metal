@@ -403,6 +403,9 @@ ${FOUR}
   }
 #if defined(ROWS)&&!defined(OUTER)
   o3+=base*rowsOn(vP,N,n)*(open*mix(1.,.45+.55*rub,metal)*(1.+.8*smoothstep(.2,.8,-N.y)));o3*=1.-rowsSoot;
+#ifndef POLISHED
+  if(N.y>.98)o3+=(base*ab.x+ab.y)*rowsMirror(vP,r)*2.;
+#endif
 #endif
 #if defined(FEW)||defined(OUTER)
   if(uStorm.z>0.)o3+=vec3(.60,.72,.96)*uStorm.z*bare_*(base*open*(.10+.42*max(dot(n,uBolt.xyz),0.)));

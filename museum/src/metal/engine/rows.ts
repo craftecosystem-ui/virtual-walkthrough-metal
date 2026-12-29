@@ -113,7 +113,7 @@ void main(){vec3 v=normalize((uFrame*vec4(cameraPosition,1.)).xyz-vP),n=normaliz
   float f=pow(1.-nv,5.);o=give((base+(1.-base)*f)*L);}`
 interface Shape { position: number[]; normal: number[]; of: number[]; index: number[] }
 function bowl(s: Shape, sides: number) {
-  const line = sides < 16 ? [[0.01, -0.06], [0.04, -0.044], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.001, -0.021]] : [[0.01, -0.06], [0.026, -0.055], [0.044, -0.04], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.036, -0.018], [0.001, -0.021]], n0 = s.position.length / 3
+  const line = sides < 20 ? [[0.01, -0.06], [0.04, -0.044], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.001, -0.021]] : [[0.01, -0.06], [0.026, -0.055], [0.044, -0.04], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.036, -0.018], [0.001, -0.021]], n0 = s.position.length / 3
   line.forEach(([r, y], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], dy = b[1] - y + (y - a[1]), dr = b[0] - a[0], k = Math.hypot(dy, dr) || 1; for (let j = 0; j <= sides; j++) { const g = (2 * Math.PI * j) / sides, c = Math.cos(g), z = Math.sin(g); s.position.push(r * z, y, r * c); s.normal.push((dy / k) * z, -dr / k, (dy / k) * c); s.of.push(0) } })
   for (let i = 0; i < line.length - 1; i++) for (let j = 0; j < sides; j++) { const a = n0 + i * (sides + 1) + j, b = a + sides + 1; s.index.push(a, a + 1, b, b, a + 1, b + 1) }
 }
@@ -140,5 +140,5 @@ const UNDER_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec3 vO;in vec3 vW;flat in flo
 void main(){${OVER_CUT}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z);vec3 n=normalize(vN);
   o=vec4(give((vOf>.5?vec3(.08,.038,.016):vec3(.5,.32,.13))*(rowsOn(vP,n,n)*1.5+uRowsTone*3.)).rgb*k,.7*(1.-smoothstep(3.,7.,up)));}`
 export function rowsUnder(rows: readonly Row[], u: Uniforms, light: Lighting): THREE.Mesh {
-  const s = STILL.lamp, m = new THREE.Mesh(lampShape(rows, 6), raw(UNDER_VS, UNDER_FS, { ...u, ...light, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, uShows: { value: new THREE.Vector3(...s.shows) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); m.name = 'rows of lamps under the oil'; m.renderOrder = 11.6; m.frustumCulled = false; m.raycast = () => {}; return m
+  const s = STILL.lamp, m = new THREE.Mesh(lampShape(rows, 6), raw(UNDER_VS, UNDER_FS, { ...u, ...light, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, uShows: { value: new THREE.Vector3(...s.shows) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); m.name = 'rows of lamps under the oil'; m.renderOrder = 11.6; { const b = m.geometry.boundingSphere!; b.radius += b.center.y - FLOOR; b.center.y = FLOOR } m.raycast = () => {}; return m
 }

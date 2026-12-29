@@ -17,7 +17,7 @@ it('light the wall and the room evenly, without holes', async () => {
   const { room, wall } = await lightIn(half), v = DataUtils.fromHalfFloat, at = (r: number, y: number) => v(wall[(Math.round((y / 7.8) * 127) * 160 + Math.round(((r - 11.3) / 11.4) * 159)) * 4])
   assert.ok(room.every((q) => Number.isFinite(v(q)))); assert.ok(at(13.4, 3) > 15 && at(13.4, 3) < 120, String(at(13.4, 3))); assert.ok(at(17, 1) < at(13.4, 2.4))
 })
-it('are one drawing of few triangles', () => { const g = lampShape(hall, 13); assert.ok(((g.index?.count ?? 0) / 3) * hall.length < 80000 && hall.length > 400) })
+it('are one drawing of few triangles', () => { const g = lampShape(hall, 18); assert.ok(((g.index?.count ?? 0) / 3) * hall.length < 100000 && hall.length > 400) })
 it('stay clear of the arch of the gate, and the wall beside it hides their light', () => {
   for (const l of half) if (Math.hypot(l.x, l.z) > 22 && !l.lath) { const g = 1.55 + 0.8 * (1 - (l.x / 1.45) ** 2); assert.ok(l.y > g, `${l.x} ${l.y}`); assert.ok(l.y + l.high < 2.8) }
   assert.equal(hidden(0, 57, 18, 0, 57, 22), false); assert.equal(hidden(2.3, 57, 20, 1.6, 57, 22), true); assert.equal(hidden(2.9, 57, 21.8, 2.9, 57, 18), false); assert.equal(hidden(2.9, 57, 21.8, 1.6, 57, 21.6), true)
