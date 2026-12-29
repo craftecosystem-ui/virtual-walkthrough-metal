@@ -63,3 +63,16 @@ test('taken at its stand alone the middle would be wrong, so this test can fail'
   const off = all.filter((q) => new V(q.slot.x, q.slot.y + q.tall / 2, q.slot.z).distanceTo(q.mid) > 0.01); assert.ok(off.length > 80, `${off.length}`)
   const s = { x: 1, y: 1, z: 1, yaw: 180, shift: [0.2, 0.1, 0.05] }, { mid } = middleOf(s, [0.02, 0.02, 0.02], 0.02); assert.ok(mid.distanceTo(new V(1.2, 1.11, 1.05)) < 1e-9, `${mid.toArray()}`)
 })
+test('on a phone the label lies over the lower part of the picture: the whole of every work stands above it, and the eye goes there as soon as the label comes', (t) => {
+  const FREE = 0.36, [fov, aspect] = SHAPES.phone, bad: string[] = []; let farther = 0, same = 0
+  const label = (c: THREE.PerspectiveCamera, free: number) => c.setViewOffset(390, 844, 0, (844 * (1 - free)) / 2, 390, 844)
+  for (const q of open) {
+    const { camera } = opened(q, SHAPES.phone), was = camera.position.clone(), m = Object.create(Engine.prototype) as Engine, o = m as unknown as { inspectFrame(dt: number): void; inspect: { dist: number } }, c = new THREE.PerspectiveCamera(fov, aspect, 0.12, 100), who = `${q.piece.id} on ${q.slot.id}`
+    for (const [k, value] of Object.entries({ camera: c, scale: 1, works, unwind: new Map(), stood: () => q, visitor: { pos: new V(), yaw: 0, pitch: 0, body: null }, last: null, inspect: null, fov })) Object.defineProperty(m, k, { value, writable: true, configurable: true })
+    m.openPiece(q.piece.id); o.inspectFrame(1); label(c, FREE); for (let i = 0; i < 40; i++) o.inspectFrame(1); c.updateMatrixWorld(true); const b = boxOf(drawn(q).map((p) => p.project(c)))
+    if (b.max.y > 1.001 || b.min.y < 1 - 2 * FREE - 0.001 || Math.max(-b.min.x, b.max.x) > 1.001) bad.push(`${who}: from ${b.max.y.toFixed(2)} to ${b.min.y.toFixed(2)}`); if (c.position.distanceTo(was) > 1e-3) farther++; else same++
+    /* whoever has come nearer or turned it is left alone */ m.zoom(0.8); const own = o.inspect.dist; label(c, 0.9); o.inspectFrame(1); assert.equal(o.inspect.dist, own, who)
+    /* in the dark the eye does not stop half way */ m.zoom(1.2); o.inspectFrame(0); const there = c.position.clone(); o.inspectFrame(1); assert.ok(c.position.distanceTo(there) < 1e-6, who)
+  }
+  t.diagnostic(`${same} from where they were seen before, ${farther} from farther back`); assert.deepEqual(bad, []); assert.ok(same > 200 && farther > 200, `${same} ${farther}`)
+})
