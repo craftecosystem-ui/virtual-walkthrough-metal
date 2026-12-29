@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FieldError, normalizeFilm } from '../../../metal/content/check'
-import type { FilmStop, Hour } from '../../../metal/content/types'
+import { STOREYS, type FilmStop, type Hour, type Sky, type Storey } from '../../../metal/content/types'
 import { zoneAt, ZONES } from '../../../metal/world/plan'
 import { Button, Field, Input, Select, Textarea, errMsg, useConfirm, useToast, useUnsavedGuard } from '../../ui'
 import { fieldOf, stoneApi } from './api'
 
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`
 const HOUR: Record<Hour, string> = { day: 'Day', gold: 'Evening', night: 'Night' }
-const roomOf = (s: FilmStop) => (s.p[1] > 14 ? 'In the air' : (ZONES.find((z) => z.id === zoneAt(s.p[0], s.p[2], s.p[1]))?.name ?? ''))
+const SKY: Record<Sky, string> = { clear: 'Clear', rain: 'Rain', storm: 'Storm' }, storey = (s: Storey) => (s === 'mouth' ? 'Ground floor' : s[0].toUpperCase() + s.slice(1))
+const roomOf = (s: FilmStop) => (s.p[1] > 67 || Math.hypot(s.p[0], s.p[2]) > 66 && s.p[1] > 6 ? 'In the air' : (ZONES.find((z) => z.id === zoneAt(s.p[0], s.p[2], s.p[1]))?.name ?? ''))
 const problemOf = (f: FilmStop[]) => { try { normalizeFilm(f); return null } catch (e) { return e instanceof FieldError ? { field: e.field, message: e.message } : { field: '', message: errMsg(e) } } }
 
 export function FilmEditor({ film, onDraft, onSaved, onPlay }: { film: FilmStop[]; onDraft: (f: FilmStop[] | null) => void; onSaved: () => Promise<void>; onPlay: (t: number) => void }) {
@@ -34,7 +35,7 @@ export function FilmEditor({ film, onDraft, onSaved, onPlay }: { film: FilmStop[
     <div className="stone-film">
       <ol className="stone-stops" aria-label="Stops">
         {stops.map((x, i) => (
-          <li key={i}><button type="button" aria-current={i === at || undefined} className={i === bad ? 'bad' : ''} onClick={() => setAt(i)}><span className="mono">{clock(x.t)}</span><span><strong>{x.say ?? <em className="muted">No words</em>}</strong><small className="muted">{roomOf(x)}{x.hour ? ` · turns to ${HOUR[x.hour].toLowerCase()}` : ''}</small></span></button></li>
+          <li key={i}><button type="button" aria-current={i === at || undefined} className={i === bad ? 'bad' : ''} onClick={() => setAt(i)}><span className="mono">{clock(x.t)}</span><span><strong>{x.say ?? <em className="muted">No words</em>}</strong><small className="muted">{roomOf(x)}{x.cut ? ' · after a cut' : ''}{x.hour ? ` · turns to ${HOUR[x.hour].toLowerCase()}` : ''}{x.sky ? ` · ${SKY[x.sky].toLowerCase()}` : ''}{x.gong ? ` · the gong at ${storey(x.gong)}` : ''}</small></span></button></li>
         ))}
       </ol>
       <section className="card">
@@ -44,7 +45,11 @@ export function FilmEditor({ film, onDraft, onSaved, onPlay }: { film: FilmStop[
         <div className="stone-cols two">
           <Field label="At (seconds)" hint="Later stops move with it." error={problem?.field === `film[${at}].t` ? problem.message : undefined}>{(w) => <Input {...w} type="number" step="0.5" min={0} disabled={at === 0} value={s.t} onChange={(e) => retime(e.target.valueAsNumber)} />}</Field>
           <Field group label="Hour turns to">{(w) => <Select {...w} value={s.hour ?? ''} clearable placeholder="No change" onChange={(h) => edit({ hour: (h || undefined) as Hour | undefined })} options={(Object.keys(HOUR) as Hour[]).map((h) => ({ value: h, label: HOUR[h] }))} />}</Field>
+          <Field group label="Weather turns to">{(w) => <Select {...w} value={s.sky ?? ''} clearable placeholder="No change" onChange={(h) => edit({ sky: (h || undefined) as Sky | undefined })} options={(Object.keys(SKY) as Sky[]).map((h) => ({ value: h, label: SKY[h] }))} />}</Field>
+          <Field group label="The gong stands at" hint="Between two stops with different floors it rides, and carries whoever stands on it.">{(w) => <Select {...w} value={s.gong ?? ''} clearable placeholder="Nothing said" onChange={(h) => edit({ gong: (h || undefined) as Storey | undefined })} options={STOREYS.map((h) => ({ value: h, label: storey(h) }))} />}</Field>
         </div>
+        <label className="small"><input type="checkbox" disabled={at === 0} checked={!!s.cut} onChange={(e) => edit({ cut: e.target.checked || undefined })} /> A cut before this stop: it grows dark for a moment, and the camera does not fly here</label>
+        <label className="small"><input type="checkbox" checked={!!s.strike} onChange={(e) => edit({ strike: e.target.checked || undefined })} /> The gong is struck here</label>
         {vec('p', 'Camera', 'Metres from the centre of the court. Negative south is north.')}
         {vec('l', 'Looks at', 'The point in the middle of the picture.')}
         <div className="btn-row"><Button size="sm" icon="plus" onClick={add}>Add a stop after this</Button><Button size="sm" variant="danger" icon="trash" disabled={stops.length <= 2} onClick={drop}>Remove this stop</Button></div>

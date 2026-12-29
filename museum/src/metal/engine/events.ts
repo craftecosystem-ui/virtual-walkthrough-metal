@@ -24,6 +24,8 @@ export type Moment =
   /** The plate of sand in a bell sounds its first or its second tone. */
   | { k: 'sand'; id: string; i: number; /** No grain runs: the other figure is there at once. */ still?: true }
   | { k: 'gong'; to: string }
+  /** The great gong is struck, in the film. */
+  | { k: 'struck' }
   | { k: 'leaves'; open: boolean }
   /** A gate of the gong on the visitor's own floor starts to move, or comes to rest; `y`: that floor. */
   | ({ k: 'gate' } & Leaf)

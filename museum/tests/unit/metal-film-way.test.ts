@@ -15,11 +15,11 @@ test('the eye of the film passes through no wall, leaf, rail or work', () => {
 })
 test('that test sees a wall, a floor, a work, the plate and a closed gate', () => {
   const says = (stops: FilmStop[]) => nearOn(stops).map((n) => n.what).join('; ')
-  assert.match(says([stop(0, [0, 3, 0]), stop(4, [0, -4, 0])]), /floor|plate/)
+  assert.match(says([stop(0, [15, 3, 0]), stop(4, [15, -4, 0])]), /floor|plate/)
   const s = SLOTS.find((q) => q.room === 'gold')!; assert.notEqual(says([stop(0, [s.x - 2, s.y + 0.02, s.z]), stop(4, [s.x + 2, s.y + 0.02, s.z])]), '')
   assert.match(says([stop(0, [0, 1.62, 14]), stop(4, [0, 1.62, 7], { gong: 'lamp' })]), /closed gate/)
   assert.doesNotMatch(says([stop(0, [0, 1.62, 14], { gong: 'mouth' }), stop(4, [0, 1.62, 7])]), /closed gate|rail/)
-  assert.match(says([stop(0, [0, 20, 90]), stop(4, [0, 20, 0])]), /./, 'through the side of the great Bell')
+  assert.match(says([stop(0, [90, 40, 0]), stop(4, [30, 40, 0]), stop(8, [15, 40, 0])]), /./, 'through the side of the great Bell')
 })
 test('over a cut nothing is flown, and the pieces on both sides know nothing of each other', () => {
   const a = [stop(0, [0, 0, 0]), stop(4, [0, 0, 8]), stop(5, [500, 0, 0], { cut: true }), stop(9, [500, 0, 8])]
