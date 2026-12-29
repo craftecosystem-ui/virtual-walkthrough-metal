@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Plan-JavaScript_data-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Plan: JavaScript data">
-  <img src="https://img.shields.io/badge/Shapes-Python_3.13-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Shapes: Python 3.13">
+  <img src="https://img.shields.io/badge/Shapes-Python_3.15-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Shapes: Python 3.15">
   <img src="https://img.shields.io/badge/Light-Blender_5.2-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Light: Blender 5.2">
   <img src="https://img.shields.io/badge/Rooms-glTF-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Rooms: glTF">
   <img src="https://img.shields.io/badge/Opening-29_December_2026-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Opening: 29 December 2026">
@@ -174,7 +174,7 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 | Part | With |
 |---|---|
 | Plan, its tests and its drawings | plain JavaScript modules on Node.js, `sharp` for the sheets |
-| Shapes and skins | Python 3.13, NumPy, SciPy, Pillow |
+| Shapes and skins | Python 3.15, NumPy, SciPy, Pillow |
 | Light, reflections, pictures | Blender 5.2, Cycles, on GitHub's own machines |
 | Room files and checks | glTF, glTF Transform, meshoptimizer, Three.js with three-mesh-bvh |
 
@@ -197,7 +197,7 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
    node export.mjs
    ```
 
-3. Build the shapes and skins of one room. This needs Python 3.13, some gigabytes of memory and a few minutes.
+3. Build the shapes and skins of one room. This needs Python 3.15, some gigabytes of memory and a few minutes.
 
    ```bash
    cd ../scenes/rooms/tools

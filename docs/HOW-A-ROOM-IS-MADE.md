@@ -102,6 +102,8 @@ gh run list --branch rooms/9-<name> --limit 1
 gh run download <run> --dir <folder>
 ```
 
+The shapes and skins are made with Python 3.15 and the packages in [`requirements.txt`](../outbox/9/scenes/rooms/tools/requirements.txt). The scripts of `bake` and `draw` run inside Blender, which brings a Python of its own; that one changes only with Blender.
+
 Pictures and reports lie there for 3 days, the bake for 14 days and, if it holds, in the release.
 
 ## 6. The room check
