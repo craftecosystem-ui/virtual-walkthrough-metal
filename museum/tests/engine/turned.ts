@@ -15,7 +15,7 @@ function museum(spoilt = 0) {
   const shown: string[] = [], m = Object.create(Pictures.prototype) as Pictures, plan: string[] = []; let hour = 'gold', bad = spoilt
   const texture = () => new THREE.CompressedTexture([], 4, 4)
   Object.assign(m, { all: new Map(), empty: { light: new THREE.Texture() }, busy: 0, less: 0, dead: false, line: Promise.resolve(), quick_: true, helpers: null, walks: false, hourly: () => hour, gl: { initTexture: () => {} }, soften: () => {},
-    async part(url: string, from: number, to: number) { const b = HOURS[url].slice(from, to); if (from > 0 && bad-- > 0) b.fill(99); await null; const next = plan.shift(); for (const h of next ? next.split(' ') : []) { hour = h; m.turn() } return { from, b } },
+    async part({ url }: { url: string }, from: number, to: number) { const b = HOURS[url].slice(from, to); if (from > 0 && bad-- > 0) b.fill(99); await null; const next = plan.shift(); for (const h of next ? next.split(' ') : []) { hour = h; m.turn() } return { from, b } },
     ktx: { parse: (b: ArrayBuffer, ok: (t: THREE.Texture) => void, no: (x: Error) => void) => { const l = new Uint8Array(b, new DataView(b).getUint32(HEAD, true), new DataView(b).getUint32(HEAD + 8, true)), one = l.every((x) => x === l[0]) && l[0] < 9; if (!one) return no(new Error('.transcodeImage failed.')); shown.push(Object.keys(HOURS)[l[0] - 1]); ok(texture()) } } })
   const p = m.take('gold', 'light'); Object.assign(p, { want: 0, gate: 0, near: 1 })
   return { m, p, shown, plan, turn: (to: string) => { hour = to; m.turn() }, rest: async () => { for (let i = 0; i < 40; i++) { p.want = p.gate = 0; m.stream(4); await new Promise((r) => setTimeout(r, 2)); if (m.turnable) m.turned() } } }

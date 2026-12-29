@@ -9,7 +9,7 @@ import { THE_GONG, type ZoneId } from '../world/plan'
 import { useMapSize } from './column'
 import { SheetFrame } from './Frame'
 import { IconMap, IconMinus } from './icons'
-import { CONE, FAN, floorKey, isOpen, useCount, useFloorName, useFloors, useGo, useGongAt, useNames, useOthers, useShut, useWorks, visit, type Hot, type Kind, type Shown } from './mapParts'
+import { CONE, FAN, floorKey, isOpen, useCount, useFloorName, useFloorRide, useFloors, useGo, useGongAt, useNames, useOthers, useShut, useWorks, visit, type Hot, type Kind, type Shown } from './mapParts'
 import { CardSwitch, ViewChoice } from './MapSwitch'
 import { ASPECT, Paper } from './Paper'
 import { BELLS, FLOOR, floorAt, frameOf, GROUND, LISTED, OPEN, PLACES, RIM, SECTION, type FloorId, type Frame, type Place } from './plan2d'
@@ -28,22 +28,24 @@ let fetched = false
 const fetchPlates = () => { if (fetched) return; fetched = true; for (const f of RIM) new Image().src = `/map/${f.id}.svg` }
 
 const arrows: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
-const roving = (choose: (f: FloorId) => void) => (e: KeyboardEvent, id: FloorId) => {
-  const by = arrows[e.key], next = by ? RIM[(INDEX[id] + by + RIM.length) % RIM.length].id : e.key === 'Home' ? RIM[0].id : e.key === 'End' ? RIM[RIM.length - 1].id : e.key === 'Enter' || e.key === ' ' ? id : null
+const roving = (choose: (f: FloorId) => void, ride: (f: FloorId) => void) => (e: KeyboardEvent, id: FloorId) => {
+  const by = arrows[e.key], next = by ? RIM[(INDEX[id] + by + RIM.length) % RIM.length].id : e.key === 'Home' ? RIM[0].id : e.key === 'End' ? RIM[RIM.length - 1].id : null
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) ride(id); return }
   if (!next) return
   e.preventDefault(); e.stopPropagation(); choose(next); e.currentTarget.closest('[role="radiogroup"]')?.querySelector<SVGElement | HTMLElement>(`[data-floor="${next}"]`)?.focus()
 }
 
-function Rim({ uid, here, shown, choose, quiet }: { uid: string; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; quiet?: boolean }) {
-  const { t } = useT(), said = useFloorName(), keys = roving(choose), [turn, setTurn] = useState({ to: here, deg: INDEX[here] * TURN })
+type Floors = ReturnType<typeof useFloorRide>
+function Rim({ uid, here, shown, choose, by, quiet }: { uid: string; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; by: Floors; quiet?: boolean }) {
+  const { t } = useT(), said = useFloorName(), keys = roving(choose, by.ride), [turn, setTurn] = useState({ to: here, deg: INDEX[here] * TURN })
   if (turn.to !== here) setTurn({ to: here, deg: turn.deg + ((((INDEX[here] * TURN - turn.deg) % 360) + 540) % 360) - 180 })
   return (
     <svg className="mm-rim" viewBox="-101 -139 202 240" {...(quiet ? { 'aria-hidden': true } : { role: 'radiogroup', 'aria-label': t('map.floors') })}>
       <defs>{RIM.map((f, i) => <path key={f.id} id={`${uid}-${f.id}`} d={baseline(i * TURN)} />)}</defs>
       {RIM.map((f, i) => (
         <g key={f.id} className="mm-field" data-floor={f.id} data-shown={shown === f.id || undefined} data-here={here === f.id || undefined} data-shut={!OPEN[f.id] || undefined}
-          {...(quiet ? {} : { role: 'radio', tabIndex: shown === f.id ? 0 : -1, 'aria-checked': shown === f.id, 'aria-label': said(f.id), onKeyDown: (e: KeyboardEvent) => keys(e, f.id) })} onClick={() => choose(f.id)}>
-          <path d={sector(86.4, 96.1, i * TURN, 16.6)} /><title>{said(f.id)}</title>
+          {...(quiet ? {} : { role: 'radio', tabIndex: shown === f.id ? 0 : -1, 'aria-checked': shown === f.id, 'aria-label': said(f.id), onKeyDown: (e: KeyboardEvent) => keys(e, f.id) })} onClick={() => by.ride(f.id)} onPointerEnter={(e) => by.peek(f.id, e)} onPointerLeave={() => by.peek(null)}>
+          <path d={sector(86.4, 96.1, i * TURN, 16.6)} /><title>{here === f.id || !OPEN[f.id] ? said(f.id) : t('map.ride', { floor: said(f.id) })}</title>
           <text aria-hidden="true" style={{ fontSize: LETTER, '--fit': fitRim(t(floorKey(f.id))) } as CSSProperties}><textPath href={`#${uid}-${f.id}`} startOffset="50%">{t(floorKey(f.id))}</textPath></text>
         </g>
       ))}
@@ -53,7 +55,7 @@ function Rim({ uid, here, shown, choose, quiet }: { uid: string; here: FloorId; 
 }
 
 const LETTERS: Record<Kind, number> = { whole: 5.5, round: 2.6, full: 4.55 }, DOTS: Record<Kind, number> = { whole: 0.0145, round: 0.026, full: 0.0125 }
-function Astrolabe({ kind, here, shown, choose, works, hot, onHot, go }: { kind: Kind; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void }) {
+function Astrolabe({ kind, here, shown, choose, by, works, hot, onHot, go }: { kind: Kind; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; by: Floors; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void }) {
   const zone = useStone((s) => s.zone), { t, station, lang } = useT(), nameOf = useNames(), say = useShut(), others = useOthers(), gongAt = useGongAt(), done = useStamps(), north = northOf(t('map.north')), uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const slab = useRef<HTMLDivElement>(null), me = useRef<HTMLDivElement>(null), full = kind === 'full', close = kind === 'round' && shown === here, floor = FLOOR[shown], base = close ? floor.near : floor.reach, { sheet } = floor, wide = full ? 1 : setting('map', 'span'), dot = base * DOTS[close ? 'round' : full ? 'full' : 'whole']
   useEffect(() => { const k = setTimeout(fetchPlates, 1200); return () => clearTimeout(k) }, [])
@@ -98,7 +100,7 @@ function Astrolabe({ kind, here, shown, choose, works, hot, onHot, go }: { kind:
         {!OPEN[shown] && <p className="mm-shut">{t('map.shut')}</p>}
       </div>
       <img className="mm-case" src="/map/case.svg" alt="" draggable={false} />
-      <Rim uid={uid} here={here} shown={shown} choose={choose} quiet={full} />
+      <Rim uid={uid} here={here} shown={shown} choose={choose} by={by} quiet={full} />
       <svg className="mm-north" viewBox="-13 -10 26 24" aria-hidden="true"><path d="M0 -9L4 3 0 .6 -4 3Z" fill="#6f665c" />{north > 0 && <text className="ui-map__north" y="12" style={{ fontSize: `${north}px` }}>{t('map.north')}</text>}</svg>
     </div>
   )
@@ -108,18 +110,18 @@ export const narrow = () => innerWidth <= 720
 export { planShown }
 const SHAPE = { dial: (202 / 240).toFixed(3), plan: ASPECT }
 function Corner({ small }: { small: boolean }) {
-  const { map, hand } = usePrefs(), near = map === 'near', { t, lang } = useT(), { here, shown, choose } = useFloors(), works = useWorks(), nameOf = useNames(), zone = useStone((s) => s.zone), go = useGo(() => { if (small) setPrefs({ plan: false }) }), [hot, setHot] = useState<Hot | null>(null)
+  const { map, hand } = usePrefs(), near = map === 'near', { t, lang } = useT(), { here, shown, choose } = useFloors(), works = useWorks(), nameOf = useNames(), zone = useStone((s) => s.zone), go = useGo(() => { if (small) setPrefs({ plan: false }) }), [hot, setHot] = useState<Hot | null>(null), by = useFloorRide(here, choose, () => { if (small) setPrefs({ plan: false }) })
   const short = (id: ZoneId) => shortOf(id, lang) || nameOf(id), room = hot?.zone ? short(hot.zone) : shown === here ? short(zone) : null, shut = hot?.zone ? !PLACES[shown].some((p) => p.id === hot.zone && isOpen(p)) : shown !== here && !OPEN[shown]
   return (
-    <div className="ui-map__card ui-panel ui-interactive" data-style={hand} data-view={map} style={{ '--map-aspect': SHAPE[hand] } as CSSProperties}>
+    <div className="ui-map__card ui-panel ui-interactive" data-style={hand} data-view={map} onPointerLeave={by.leave} style={{ '--map-aspect': SHAPE[hand] } as CSSProperties}>
       <div className="ui-map__head">
         <span className="ui-kicker">{t('map.button')}</span>
         <CardSwitch />
         <button type="button" className="ui-icon-btn" data-map="full" aria-label={t('map.full')} title={t('map.full')} aria-keyshortcuts="Shift+M" onClick={() => setPage({ sheet: 'map' })}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg></button>
         <button type="button" className="ui-icon-btn" aria-label={t('hud.mapHide')} title={t('hud.mapHide')} onClick={() => setPrefs({ plan: false })}><IconMinus /></button>
       </div>
-      {hand === 'plan' ? (near ? <div className="st-round"><Paper kind="round" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="whole" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />)
-        : <><Astrolabe kind={near ? 'round' : 'whole'} here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />
+      {hand === 'plan' ? (near ? <div className="st-round"><Paper kind="round" here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="whole" here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} />)
+        : <><Astrolabe kind={near ? 'round' : 'whole'} here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} />
         <p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{room && <span>{room}</span>}{shut && <i>{t('map.shut')}</i>}</p></>}
     </div>
   )
@@ -135,7 +137,7 @@ export function MapCard({ yields }: { yields: boolean }) {
 }
 
 /** The bell cut through the middle: how the floors lie over each other, which one is shown, where the visitor and the gong are. The names stand in the list beside it, which is also the way for the keyboard. */
-function Bell({ here, shown, choose, over, onOver }: { here: FloorId; shown: FloorId; choose: (f: FloorId) => void; over: FloorId | null; onOver: (f: FloorId | null) => void }) {
+function Bell({ here, shown, by, over, onOver }: { here: FloorId; shown: FloorId; by: Floors; over: FloorId | null; onOver: (f: FloorId | null) => void }) {
   const said = useFloorName(), gong = useRef<SVGGElement>(null), me = useRef<SVGGElement>(null), uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   useEffect(() => {
     let raf = 0, a = NaN, b = ''
@@ -151,14 +153,14 @@ function Bell({ here, shown, choose, over, onOver }: { here: FloorId; shown: Flo
       <defs><pattern id={`${uid}-rock`} width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="3" height="3" fill="#d9cbb6" /><path d="M0 0H3" stroke="#a8917a" strokeWidth=".8" /></pattern></defs>
       <image href="/map/section.svg" x="-66" y="-100" width="132" height="119" /><path className="mm-axis" d="M0 14.4V-64.8" />
       {RIM.map((f) => <path key={f.id} className={OPEN[f.id] ? 'ui-map__floor' : 'mm-closed'} style={OPEN[f.id] ? undefined : { fill: `url(#${uid}-rock)` }} d={SECTION[f.id].d} />)}
-      {RIM.map((f) => <path key={f.id} className="ui-map__zone" data-floor={f.id} data-shown={shown === f.id || undefined} data-here={here === f.id || undefined} data-hot={over === f.id || undefined} d={SECTION[f.id].d} onClick={() => choose(f.id)} onPointerEnter={() => onOver(f.id)} onPointerLeave={() => onOver(null)}><title>{said(f.id)}</title></path>)}
+      {RIM.map((f) => <path key={f.id} className="ui-map__zone" data-floor={f.id} data-shown={shown === f.id || undefined} data-here={here === f.id || undefined} data-hot={over === f.id || undefined} d={SECTION[f.id].d} onClick={() => by.ride(f.id)} onPointerEnter={(e) => { onOver(f.id); by.peek(f.id, e) }} onPointerLeave={() => { onOver(null); by.peek(null) }}><title>{said(f.id)}</title></path>)}
       <g ref={gong} className="mm-disc"><path d="M-10 .9Q0 -1.2 10 .9L9.2 2.2H-9.2Z" /></g>
       <g ref={me} className="st-me"><circle className="ui-map__dot" r="3" /></g>
     </svg>
   )
 }
 
-function Rooms({ here, shown, choose, works, hot, onHot, go, over, onOver }: { here: FloorId; shown: FloorId; choose: (f: FloorId) => void; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void; over: FloorId | null; onOver: (f: FloorId | null) => void }) {
+function Rooms({ here, shown, choose, works, hot, onHot, go, over, onOver, ways }: { ways: Floors; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void; over: FloorId | null; onOver: (f: FloorId | null) => void }) {
   const zone = useStone((s) => s.zone), { t, room } = useT(), nameOf = useNames(), say = useShut(), count = useCount(), uid = useId(), order = roomsShown().map((z) => z.id), rank = (p: Place) => { const i = order.indexOf(p.id); return i < 0 ? order.length : i }, listed = setting('rooms', 'order').length ? [...LISTED[shown]].sort((a, b) => rank(a) - rank(b)) : LISTED[shown], [unfolded, unfold] = useState<ReadonlySet<ZoneId>>(() => new Set())
   const by = useMemo(() => { const m = new Map<ZoneId, Shown[]>(); for (const w of works) if (w.floor === shown) m.set(w.zone, [...(m.get(w.zone) ?? []), w]); return m }, [works, shown])
   const toggle = (z: ZoneId) => unfold((was) => { const next = new Set(was); if (!next.delete(z)) next.add(z); return next })
@@ -180,7 +182,7 @@ function Rooms({ here, shown, choose, works, hot, onHot, go, over, onOver }: { h
     <ul className="mm-floors" aria-label={t('map.floors')}>
       {RIM.map((f) => {
         const mine = shown === f.id, n = count(works.filter((w) => w.floor === f.id))
-        return <li key={f.id}><button type="button" className="mm-floor" data-floor={f.id} data-shut={!OPEN[f.id] || undefined} data-hot={over === f.id || undefined} aria-expanded={mine} onClick={() => choose(f.id)} onPointerEnter={() => onOver(f.id)} onPointerLeave={() => onOver(null)}><span className="ui-kicker">{t(floorKey(f.id))}</span><small>{here === f.id ? t('plan.here') : OPEN[f.id] ? n || t('map.noWorks') : t('map.shut')}</small></button>
+        return <li key={f.id}><div className="mm-row"><button type="button" className="mm-floor" data-floor={f.id} data-shown={mine || undefined} data-shut={!OPEN[f.id] || undefined} data-hot={over === f.id || undefined} title={here === f.id || !OPEN[f.id] ? undefined : t('map.ride', { floor: t(floorKey(f.id)) })} aria-current={here === f.id ? 'location' : undefined} onClick={() => ways.ride(f.id)} onPointerEnter={() => onOver(f.id)} onPointerLeave={() => onOver(null)}><span className="ui-kicker">{t(floorKey(f.id))}</span><small>{here === f.id ? t('plan.here') : OPEN[f.id] ? n || t('map.noWorks') : t('map.shut')}</small></button><button type="button" className="mm-unfold mm-look" data-look={f.id} aria-expanded={mine} aria-label={t('map.look', { floor: t(floorKey(f.id)) })} title={t('map.look', { floor: t(floorKey(f.id)) })} onClick={() => choose(f.id)}><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" /></svg></button></div>
           {mine && <>{!OPEN[f.id] && f.id !== 'crown' && <p className="st-hint">{t('map.ways')}</p>}{rooms}</>}</li>
       })}
     </ul>
@@ -189,17 +191,17 @@ function Rooms({ here, shown, choose, works, hot, onHot, go, over, onOver }: { h
 
 /** The whole plan over the screen, with a list of the floors and their rooms beside it. */
 export function MapSheet() {
-  const { map, hand } = usePrefs(), { t } = useT(), { here, shown, choose } = useFloors(), near = map === 'near' && shown === here, works = useWorks(), others = useOthers(), nameOf = useNames(), go = useGo(), [hot, setHot] = useState<Hot | null>(null), [over, setOver] = useState<FloorId | null>(null)
+  const { map, hand, rode } = usePrefs(), { t } = useT(), { here, shown, choose } = useFloors(), by = useFloorRide(here, choose), near = map === 'near' && shown === here, works = useWorks(), others = useOthers(), nameOf = useNames(), go = useGo(), [hot, setHot] = useState<Hot | null>(null), [over, setOver] = useState<FloorId | null>(null)
   const said = hot?.work ? works.find((w) => w.id === hot.work)?.title : hot?.zone ? nameOf(hot.zone) : null
   return (
     <SheetFrame title={t('plan.title')} kicker={t('map.button')} full>
       <div className="st-map" data-style={hand} data-view={map}>
         <ViewChoice />
-        {hand === 'plan' ? (near ? <div className="st-round mm-wide"><Paper kind="round" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="full" here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} />) : <div className="st-planbox--full mm-full" style={{ '--map-aspect': SHAPE.dial } as CSSProperties}><Astrolabe kind={near ? 'round' : 'full'} here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} /><p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{said && <span>{said}</span>}</p></div>}
+        {hand === 'plan' ? (near ? <div className="st-round mm-wide"><Paper kind="round" here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="full" here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} />) : <div className="st-planbox--full mm-full" style={{ '--map-aspect': SHAPE.dial } as CSSProperties}><Astrolabe kind={near ? 'round' : 'full'} here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} /><p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{said && <span>{said}</span>}</p></div>}
         <div className="st-map__side">
           <ul className="st-legend"><li><i className="st-key-me" />{t('plan.here')}</li><li><i className="st-key-work" />{t('bar.works')}</li><li><i className="st-key-do" />{t('bar.todo')}</li>{others.length > 0 && <li><i className="st-key-other" />{t('live.title')}</li>}</ul>
-          <p className="st-hint">{t('plan.key')}</p>
-          <div className="mm-beside"><Bell here={here} shown={shown} choose={choose} over={over} onOver={setOver} /><Rooms key={shown} here={here} shown={shown} choose={choose} works={works} hot={hot} onHot={setHot} go={go} over={over} onOver={setOver} /></div>
+          <p className="st-hint">{t('plan.key')}{!rode && ` ${t('map.rides')}`}</p>
+          <div className="mm-beside" onPointerLeave={by.leave}><Bell here={here} shown={shown} by={by} over={over} onOver={setOver} /><Rooms key={shown} here={here} shown={shown} choose={choose} ways={by} works={works} hot={hot} onHot={setHot} go={go} over={over} onOver={setOver} /></div>
         </div>
       </div>
     </SheetFrame>

@@ -21,6 +21,11 @@ export function floorOf(at: { r: number; y: number }, stops: readonly { id: stri
 export const TOP = { r: 10.9, y: -0.9 }
 /** Whether that ceiling is there. Over the Fire one looks up between its roof and the shaft into the Round: until that hall is drawn there was the open sky. Only for an eye well below it, so that nobody who rides meets it. */
 export const topOf = (eye: { r: number; y: number }, fire: boolean, round: boolean) => fire && !round && eye.y < TOP.y - 1.5 && eye.r < 30
+/** Where the shaft is closed above an eye: under the first storey over its own that is not drawn yet. Without that one looked up past the last wall into the black, with the stump of the post in it. `low`: where a storey begins; null for one that does not exist, for nothing is missing there. */
+export function ceilingOf(floor: number, stops: readonly { id: string; y: number }[], drawn: (id: string) => boolean, low: (id: string) => number | null): number | null {
+  const l = [...stops].sort((a, b) => a.y - b.y), at = l.filter((s) => s.y <= floor + 0.5).length - 1; if (at < 0 || l[at].id === 'fire' || !drawn(l[at].id)) return null
+  for (const s of l.slice(at + 1)) { const y = low(s.id); if (y === null) return null; if (!drawn(s.id)) return y } return null
+}
 /** So long the gate takes to go down once the gong is here, seconds. */
 const DOWN = 1.4
 /** While the great gong is not here yet its place is an empty pit. The gate before it stays up then and stops whoever comes from outside; the way to it is still found, for it will be open. Who stands on the plate already is not touched. */

@@ -59,6 +59,16 @@ test('while nothing is seen more helpers work, and each fetches the next picture
   } finally { h?.stop(); globalThis.Worker = was; Object.assign(globalThis, { location: place }) }
 })
 
+test('a picture that is broken off leaves the line, and the helper that fetches it is told', async () => {
+  const was = globalThis.Worker, place = (globalThis as { location?: unknown }).location, told: { n?: number; stop?: boolean }[] = []
+  class Quiet { onmessage: ((e: { data: unknown }) => void) | null = null; onerror: unknown; postMessage(m: { ask?: boolean; n?: number; stop?: boolean }) { if (m.ask) queueMicrotask(() => this.onmessage?.({ data: { up: true, can: true } })); else { told.push(m); if (m.stop) queueMicrotask(() => this.onmessage?.({ data: { n: m.n, bad: 'stopped' } })) } } terminate() {} }
+  globalThis.Worker = Quiet as unknown as typeof Worker; Object.assign(globalThis, { location: { href: 'http://x/' } }); let h: Helpers | null = null
+  try { h = new Helpers({ calm: 1, all: 1 }); assert.ok(await h.up); const stops = [0, 1, 2, 3].map(() => new AbortController()), made = stops.map((s, i) => h!.make([`/${i}`], 512, false, () => i, s.signal)); made.forEach((p) => p.catch(() => {})); assert.deepEqual(told.map((m) => m.n), [0, 1])
+    stops[2].abort(); await assert.rejects(made[2], /broken off/); assert.equal(told.length, 2, 'it was still in the line'); stops[0].abort(); await assert.rejects(made[0], /stopped/); assert.ok(told[2].stop && told[2].n === 0); assert.equal(told[3].n, 3, 'its place goes to the next')
+  } finally { h?.stop(); globalThis.Worker = was; Object.assign(globalThis, { location: place }) }
+  assert.match(readFileSync(new URL('../../public/helpers/skin.js', import.meta.url), 'utf8'), /if \(data\.stop\) \{ cuts\.get\(data\.n\)\?\.abort\(\); return \}/)
+})
+
 test('no file of the rooms is fetched without an end', () => {
   for (const f of ['house', 'works', 'light']) assert.doesNotMatch(readFileSync(new URL(`../../src/metal/engine/${f}.ts`, import.meta.url), 'utf8'), /await fetch\(/, f)
 })

@@ -19,9 +19,9 @@ export const QUIET = 0.034
 /** What is left of the plain shaft for whoever stands in a finished room: nothing but the dark. It is not left out, for behind it there is only the sky. */
 export const NIGHT = 0.0012
 /** The one look of every part of the museum that has no bake yet: a quiet dark metal. It is not lit by the room and takes no colour from it, so that no exposure makes it bright. */
-const FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec2 uGone[${MOST}];uniform float uTube;uniform float uNight;${GIVE}
+const FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec2 uGone[${MOST}];uniform float uTube;uniform float uNight;uniform vec3 uGate;${GIVE}
 float rule(vec2 p){vec2 w=fwidth(p),g=abs(fract(p-.5)-.5)/max(w,1e-4);return (1.-clamp(min(g.x,g.y)-.3,0.,1.))*clamp(1.4-2.6*max(w.x,w.y),0.,1.);}
-void main(){if(length(vW.xz)<uTube)for(int i=0;i<${MOST};i++)if(vW.y>uGone[i].x&&vW.y<uGone[i].y)discard;if(uNight>.5){o=give(vec3(${NIGHT.toFixed(4)}/max(uExpo,1e-4)));return;}vec3 n=normalize(cross(dFdx(vW),dFdy(vW))),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;
+void main(){if(length(vW.xz)<uTube)for(int i=0;i<${MOST};i++)if(vW.y>uGone[i].x&&vW.y<uGone[i].y)discard;if(uTube>0.&&vW.y>uGate.x&&vW.y<uGate.y&&abs(vW.x)<3.&&abs(vW.z)>uGate.z)discard;if(uNight>.5){o=give(vec3(${NIGHT.toFixed(4)}/max(uExpo,1e-4)));return;}vec3 n=normalize(cross(dFdx(vW),dFdy(vW))),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;
 vec2 p=abs(n.y)>.7?vW.xz:vec2(length(vW.xz)>1.?atan(vW.x,-vW.z)*max(length(vW.xz),1.):vW.x,vW.y);
 float f=max(dot(n,v),0.),e=.7+.3*n.y+.8*pow(f,6.)+.5*pow(1.-f,4.);o=give(vec3(1.,.94,.88)*e*(1.-.35*rule(p))*${QUIET.toFixed(4)}/max(uExpo,1e-4));}`
 
@@ -34,6 +34,7 @@ export class Plain {
   private heights = { value: Array.from({ length: MOST }, () => new THREE.Vector2(1, -1)) }
   private veiled: ReadonlySet<string> = new Set()
   private night = { value: 0 }
+  private before = { value: new THREE.Vector3(1, -1, 0) }
   private gong = new THREE.Group()
   private outside = new THREE.Group()
   private post = new THREE.Mesh()
@@ -50,7 +51,7 @@ export class Plain {
     this.makeGong(); this.makeOutside(); this.root.add(this.gong, this.outside)
   }
   private shape(z: ZoneId) { const l = (this.spaces.get(z) ?? []).filter((s) => !hidden(s.of, this.gone, this.veiled)), all = new Float32Array(l.reduce((n, s) => n + s.places.length, 0)); let o = 0; for (const s of l) { all.set(s.places, o); o += s.places.length } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(all, 3)); g.computeBoundingSphere(); return g }
-  private skin(tube = false, shaft = tube) { return raw(VS, FS, { ...this.u, uGone: this.heights, uTube: { value: tube ? SHAFT.r + SHAFT.wall + 0.3 : 0 }, uNight: shaft ? this.night : { value: 0 } }, { side: THREE.DoubleSide }) }
+  private skin(tube = false, shaft = tube) { return raw(VS, FS, { ...this.u, uGone: this.heights, uGate: this.before, uTube: { value: tube ? SHAFT.r + SHAFT.wall + 0.3 : 0 }, uNight: shaft ? this.night : { value: 0 } }, { side: THREE.DoubleSide }) }
   private lathe(points: [number, number][], from = 0, turn = Math.PI * 2, n = 96) { return new THREE.Mesh(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(Math.max(r, 1e-3), y)), n, from, turn), this.skin()) }
   private stands(z: ZoneId) {
     const g = this.posts(z), m = new THREE.Mesh(g, this.skin()); m.name = `stands ${z}`; m.matrixAutoUpdate = false; return m
@@ -82,6 +83,8 @@ export class Plain {
   }
   /** The heights of the shaft whose storeys are not here: dark for whoever stands in a finished room, plain metal for everybody else. */
   dim(on: boolean) { this.night.value = on ? 1 : 0 }
+  /** Told by the closed gate somebody stands before: between these heights nothing of the plain shaft is drawn on his side of the leaves, `r` metres from the middle. */
+  gate(at: { low: number; high: number; r: number } | null) { if (at) this.before.value.set(at.low, at.high, at.r); else this.before.value.set(1, -1, 0) }
   /** Rooms whose plain walls would stand in front of a piece that stands in for them. Told anew for every picture; built anew only when it changes. */
   veil(ids: ReadonlySet<string>) { const was = this.veiled, turned = [...new Set([...was, ...ids])].filter((id) => was.has(id) !== ids.has(id)); if (!turned.length) return; this.veiled = new Set(ids); this.again(turned) }
   private away(id: string) { return this.gone.has(id) || this.veiled.has(id) }

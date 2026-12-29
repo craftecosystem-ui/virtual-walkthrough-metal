@@ -26,4 +26,4 @@ export function later<T>(all: readonly T[], covers: (q: T) => readonly string[],
 /** How soon a room that the visitor walks towards is entered, seconds; never, when one stands or goes elsewhere. `speed` in metres a second, `toward`: how much of it leads to the room, -1 to 1. */
 export const entersIn = (away: number, speed: number, toward: number) => (speed > 0.3 && speed < 12 && toward > 0.5 ? away / (speed * toward) : Infinity)
 /** The room ahead begins beside others that are still on their way when it is entered sooner than `begins`; its first pictures go before finer sizes of what is here when it is entered sooner than `first`. One that has taken the turn for longer than `long` ms no longer holds up the next. */
-export const SOON = { begins: 10, first: 5, long: 4000 }
+export const SOON = { begins: 10, first: 5, long: 4000, /** So long a room one is about to step on has the line for itself, ms. */ steps: 20000 }

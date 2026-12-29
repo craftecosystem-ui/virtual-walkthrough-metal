@@ -3,17 +3,21 @@ import { HEAD, raw } from './glsl'
 import { inAir, openingIn, type End } from './shut'
 
 /** Where a finished room leads to one that is still on its way, its doorway shows a quiet dark until that room is there: no plain walls, and no hole in the building. */
-const HIGH = 2.6, BACK = 0.12, MORE = 0.8, UNDER = 0.3, PORCH = [1.5, 4.3]
+const HIGH = 2.6, /** So far behind the end of the way the plate stands, metres. */ DEPTH = 0.12, MORE = 0.8, UNDER = 0.3, PORCH = [1.5, 4.3]
 /** So long a door takes to open, seconds. */
 export const LONG = 0.7
 /** Ways into the open air stay open, for the sky and the valley are what one sees there. A bell is no open air: its doorway is dark. And from the landing under the great bell the way out is dark until the crossing is there: without its floor one looked past the porch into the air. */
 export const dusky = (from: string, to: string, open: (id: string) => boolean) => to !== 'gong' && from !== 'gong' && (inAir(to) || from.startsWith('mouth-') || !open(to))
+/** Behind the closed gate of a storey stands a second, darker plate: past the scallops of its arch one saw from the side between leaf and wall into the black. */
+export const SECOND = { back: 0.4, keep: 0.35 }
+/** Where the plate of a closed gate stands, metres from the middle of the shaft along the way. */
+export const plateAt = ({ at }: Pick<End, 'at'>) => Math.hypot(at[0], at[1]) - DEPTH
 /** The two doorways of the hall below. Through the bridge behind them one sees the Chain, the shore and the bells: with the bridge alone one looked past its end into the bare sky. So they stay closed until the open air is here too. */
 export const toTheAir = (from: string, to: string) => /^mouth-(north|south)$/.test(from) && to.startsWith('cross-')
 /** How dark a doorway is after `dt` seconds more: at once while its room is missing, and softly gone when it has come. */
 export const dusk = (now: number, here: boolean, dt: number, still = false) => (here ? (still ? 0 : Math.max(0, now - dt / LONG)) : 1)
 /** The doorway as the room's own shapes leave it free; null where a wall stands there. Where no frame closes it at the end of the way, the plate is larger than the plan's door on every side: the frame before it, the walls and the floor cover what is too much, and nothing is seen past its edge. */
-export function doorway(end: End, floor: number, each: Parameters<typeof openingIn>[0]): number[] | null {
+export function doorway(end: End, floor: number, each: Parameters<typeof openingIn>[0], BACK = DEPTH): number[] | null {
   const o = openingIn(each, end, floor); if (o === 'shut') return null
   const { at, out } = end, free = typeof o === 'object' ? o : null, porch = end.from.startsWith('cross-') && end.to.startsWith('mouth-')
   /* The narrowest place of a frame lies before the plate, and past it one sees more than its width: the plate goes on behind the frame as far as the frame hides it. */
@@ -26,8 +30,15 @@ export function doorway(end: End, floor: number, each: Parameters<typeof opening
   }
   /* From a crossing one looks into the landing through a second opening above the door as well. */
   if (porch) { half = Math.max(half, PORCH[0]); top = Math.max(top, PORCH[1]) }
-  const w = half, high = top, low = free ? -0.02 : -UNDER, p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * BACK, floor + y, at[1] + out[0] * x + out[1] * BACK]
+  /* The floor ends a hand's breadth before the plate: whoever stands before it or comes down a flight towards it looks under an edge that ends at the floor. */
+  const w = half, high = top, low = -UNDER, p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * BACK, floor + y, at[1] + out[0] * x + out[1] * BACK]
   return [...p(-w, low), ...p(w, low), ...p(w, high), ...p(-w, high)]
+}
+/** So near before the closed leaf nobody comes: half a step on the eye would be in it, and what lies behind it is not here. `far`: farther behind it the border of the next room has been passed at every door. */
+const LEAF = { near: 0.2, far: 2.5, side: 0.5 }
+/** How far an eye is behind the place where it would touch the closed leaf at the end of a way, metres, below nought before it; null beside the way and on another storey. */
+export function behindLeaf({ at, out, wide }: Pick<End, 'at' | 'out' | 'wide'>, floor: number, eye: { x: number; y: number; z: number }): number | null {
+  const x = eye.x - at[0], z = eye.z - at[1], k = x * out[0] + z * out[1] - (DEPTH - LEAF.near); return Math.abs(z * out[0] - x * out[1]) < wide / 2 + LEAF.side && eye.y > floor && eye.y < floor + HIGH && k > -LEAF.far && k < LEAF.far ? k : null
 }
 /** The way into a bell: it has no frame, for the bell hangs over its gallery, and one goes in under its rim between the two ends of the railing. Measured on all sixteen ways: the gap is 2.48 m wide and the rim hangs 2.15 m over the deck, half a metre to a metre behind the edge of the gallery; at Gold it is 2.26 m and 2.1 m. The door fills this gap and nothing more. `back`: the door and the band beside it stand so far inside the edge of the gallery, just behind the railing. */
 export const GAP = { half: 1.24, high: 2.15, back: 0.38 }, GOLD = { half: 1.13, high: 2.1 }
