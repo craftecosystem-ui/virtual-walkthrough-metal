@@ -3,7 +3,7 @@ import { type Gong, GATE_WIDE, SILL } from '../world/gong'
 
 /** The plain floor lies so much lower than the great gong, so that it does not flicker through the sills. */
 export const SUNKEN = 0.05
-/** While the table of the gong goes through the plain floor the floor is away: the gong closes the pit by then. */
+/** While the table of the gong goes through the plain floor the floor is away: the gong closes the pit by then. Under a gong that has come to rest lower down it lies again, for between its rim and the wall a narrow ring stays open. */
 const PASSES = 1.5
 /** The storey of the Round, the only one whose piece of the shaft is open round about. */
 export const GROUND = 'mouth'
@@ -14,8 +14,8 @@ export const GROUND = 'mouth'
  */
 export function floorOf(at: { r: number; y: number }, stops: readonly { id: string; y: number }[], gong: { y: number; here: boolean }, drawn: (id: string) => boolean, edge: number, round = false): number | null {
   if (!gong.here && (at.r < edge || Math.abs(gong.y - at.y) < 1.5)) return gong.y; if (at.r < edge) return null
-  let k = 0; stops.forEach((s, i) => { if (s.y <= at.y + 0.9) k = i }); while (k > 0 && drawn(stops[k - 1].id) && (round || stops[k - 1].id !== GROUND)) k--
-  if (k === 0) return null; const y = stops[k].y; return gong.here && gong.y > y - PASSES && gong.y < y + 0.1 ? null : y
+  let k = 0; stops.forEach((s, i) => { if (s.y <= at.y + 0.9) k = i }); const own = k; while (k > 0 && drawn(stops[k - 1].id) && (round || stops[k - 1].id !== GROUND)) k--
+  if (k === 0) return null; const y = stops[k].y; return gong.here && gong.y > y - PASSES && gong.y < (k === own ? y + 0.1 : y - 0.02) ? null : y
 }
 /** The opening in the roof of the Fire, within its ring of girders: how wide it is and where a plain ceiling closes it, metres. */
 export const TOP = { r: 10.9, y: -0.9 }

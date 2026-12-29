@@ -28,7 +28,7 @@ const EDGE = P.SHAFT.r, STOPS = P.THE_GONG.stops, yOf = (id: string) => STOPS.fi
 test('from no gate above the Mouth one sees past the shaft into the open: a closed floor lies in the pit, with the gong above, below or not here', () => {
   const all = () => true; for (const f of STOPS.filter((s) => s.y > 0.5)) for (const g of STOPS) for (const here of [true, false]) for (const r of [10.9, 11.07, 11.35, 11.45, 14.6, 17]) {
     const y = floorOf({ r, y: f.y }, STOPS, { y: g.y, here }, all, EDGE), docked = g.id === f.id
-    if (docked && !here) assert.equal(y, f.y, `${f.id}: in the place of the gong`); else if (here && g.id === 'house') assert.equal(y, null, 'the gong closes it there'); else assert.equal(y, yOf('house'), `${f.id}, gong at ${g.id}`)
+    if (docked && !here) assert.equal(y, f.y, `${f.id}: in the place of the gong`); else if (here && docked && g.id === 'house') assert.equal(y, null, 'the gong closes it there'); else assert.equal(y, yOf('house'), `${f.id}, gong at ${g.id}`)
   }
 })
 test('a storey that is not drawn is closed off above it, and the floor is gone when it is drawn', () => {
@@ -69,4 +69,7 @@ test('from the storey over the Mouth one looks down into the Round, but not past
 test('where the Round is drawn no closed floor lies over the Mouth; without it the floor is there', () => {
   const at = { r: 14.6, y: yOf('house') }, y = (round: boolean, drawn = (_: string) => true) => floorOf(at, STOPS, { y: yOf('market'), here: true }, drawn, EDGE, round)
   assert.equal(y(false), at.y); assert.equal(y(true), null); assert.equal(y(true, (id) => id !== 'mouth'), at.y, 'nor without the piece of the shaft'); assert.equal(y(true, (id) => id !== 'fire'), 0, 'the Fire is not there: closed at the Mouth')
+})
+test('under a gong at rest one storey down the floor lies, for a narrow ring is open round it; while it comes through, and before the feet, it does not', () => {
+  const h = yOf('house'), y = (g: number, y = yOf('market')) => floorOf({ r: 11.07, y }, STOPS, { y: g, here: true }, () => true, EDGE); assert.equal(y(h), h); assert.equal(y(h + 0.05), h); for (const g of [h - 0.05, h - 1.4]) assert.equal(y(g), null); assert.equal(y(h, h), null)
 })
