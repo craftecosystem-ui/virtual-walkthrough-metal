@@ -9,12 +9,12 @@ const PASSES = 1.5
 export const GROUND = 'mouth'
 /**
  * At which height a plain floor closes the pit for somebody at the height `y` of the feet, `r` metres from the middle of the shaft; null where none is needed. It lies at the first storey below him whose piece of the shaft is
- * not drawn. Between the Mouth and the storey above it the shaft is open to the Round, which is not drawn for anybody higher up: there one looked past it into the open sky, so from above the pit ends over the Mouth.
+ * not drawn. Between the Mouth and the storey above it the shaft is open to the Round: where that hall is not drawn either (`round`) one looked past the Mouth's piece into the open sky, so from above the pit ends over it.
  * Whoever is in the shaft himself, nearer to its middle than `edge`, sees all of it, and only a gong that is not here is replaced. Right up to the closed gate one is not in it yet: the floor went away there at the last step.
  */
-export function floorOf(at: { r: number; y: number }, stops: readonly { id: string; y: number }[], gong: { y: number; here: boolean }, drawn: (id: string) => boolean, edge: number): number | null {
+export function floorOf(at: { r: number; y: number }, stops: readonly { id: string; y: number }[], gong: { y: number; here: boolean }, drawn: (id: string) => boolean, edge: number, round = false): number | null {
   if (!gong.here && (at.r < edge || Math.abs(gong.y - at.y) < 1.5)) return gong.y; if (at.r < edge) return null
-  let k = 0; stops.forEach((s, i) => { if (s.y <= at.y + 0.9) k = i }); while (k > 0 && drawn(stops[k - 1].id) && stops[k - 1].id !== GROUND) k--
+  let k = 0; stops.forEach((s, i) => { if (s.y <= at.y + 0.9) k = i }); while (k > 0 && drawn(stops[k - 1].id) && (round || stops[k - 1].id !== GROUND)) k--
   if (k === 0) return null; const y = stops[k].y; return gong.here && gong.y > y - PASSES && gong.y < y + 0.1 ? null : y
 }
 /** The opening in the roof of the Fire, within its ring of girders: how wide it is and where a plain ceiling closes it, metres. */

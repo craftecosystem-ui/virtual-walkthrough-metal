@@ -1,4 +1,5 @@
 import { FLOORS, SHAFT, SIGHT, THE_GONG, zoneOfRoom, type ZoneId } from '../world/plan'
+import { GROUND } from './pit'
 import { GONG, TUBE, type Eye, type Seen } from '../world/sight'
 
 /** The highest edge under which one looks into the shaft: its distance from the middle of the shaft and its height over the floor, in metres. */
@@ -32,3 +33,10 @@ function lookUp(e: Eye): Seen<ZoneId> | null {
   if (THE_GONG.y + TALL >= s.low && THE_GONG.y - 1 <= high) rooms.add(GONG)
   return { rooms, zones: [...zones], low: s.low, high }
 }
+
+/** From the storey over the Mouth one looks down the shaft, open round about below it, into the Round. The table of the plan does not say so, and a closed floor lies in the pit until that hall is here. Only for the picture: no cover and no door waits for it. */
+export function groundIn(e: Eye, s: Seen<ZoneId> | null): Seen<ZoneId> | null {
+  const k = THE_GONG.stops.findIndex((q) => q.id === GROUND) + 1, stop = THE_GONG.stops[k], r = Math.hypot(e.x, e.z), up = e.y - stop.y; if (!s || !s.rooms.has(TUBE) || s.rooms.has(GROUND_HALL) || r <= SHAFT.r || r > HALLS || !before(e) || up < 0 || up > 3 || s.low > stop.y || Math.abs(THE_GONG.y - stop.y) < 1.5) return s
+  const z = zoneOfRoom(GROUND_HALL); return { ...s, rooms: new Set([...s.rooms, GROUND_HALL]), zones: z && !s.zones.includes(z) ? [...s.zones, z] : s.zones }
+}
+const GROUND_HALL = 'round'

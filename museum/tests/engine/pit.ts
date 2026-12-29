@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import * as THREE from 'three'
 import { House } from '../../src/metal/engine/house'
 import { floorOf, Pit, TOP, topOf } from '../../src/metal/engine/pit'
-import { look } from '../../src/metal/engine/sight'
+import { groundIn, look } from '../../src/metal/engine/sight'
 import * as P from '../../src/metal/world/plan'
 
 /* Whoever is set down before the gong does not look through its open gate into an empty pit. */
@@ -60,4 +60,13 @@ test('from the Fire one never looks into the open sky: until the Round is drawn 
   h.closePit(look(eye)); const m = root.children.find((q) => /ceiling/.test(q.name)) as THREE.Mesh; assert.ok(m.visible); m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!; assert.ok(b.max.x > 10.86 && b.max.x < 10.95, 'it ends within the ring of girders'); assert.ok(b.min.y > -1.78 && b.max.y < -0.76, 'and at their height')
   const at = m.geometry.getAttribute('position'), i = m.geometry.getIndex()!, [p, q, r] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(at, i.getX(k))); assert.ok(q.sub(p).cross(r.sub(p)).y < 0, 'seen from below')
   round.state = 'here'; h.closePit(look(eye)); assert.ok(!m.visible, 'gone with the Round'); round.places[0].root.visible = false; h.closePit(look(eye)); assert.ok(m.visible); h.closePit(null); assert.ok(!m.visible); P.THE_GONG.set('mouth')
+})
+test('from the storey over the Mouth one looks down into the Round, but not past a gong that stands there, and from no other storey', () => {
+  const at = (id: string, r: number, x = 0) => { const e = { x, y: yOf(id) + P.EYE, z: r }, was = look(e)!; return { was, is: groundIn(e, was)! } }
+  for (const g of STOPS) for (const r of [11.45, 14.6, 17, -11.45, -14.6]) { P.THE_GONG.set(g.id); const { was, is } = at('house', r); assert.ok(!was.rooms.has('round')); assert.equal(is.rooms.has('round'), g.id !== 'house', `gong at ${g.id}, ${r} m`); assert.equal(is.zones.includes('round'), g.id !== 'house'); assert.equal(is.low, was.low) }
+  P.THE_GONG.set('mouth'); for (const s of STOPS) if (s.id !== 'house') { const { was, is } = at(s.id, 14.6); assert.equal(is, was, s.id) } assert.equal(groundIn({ x: 0, y: 10, z: 14 }, null), null)
+})
+test('where the Round is drawn no closed floor lies over the Mouth; without it the floor is there', () => {
+  const at = { r: 14.6, y: yOf('house') }, y = (round: boolean, drawn = (_: string) => true) => floorOf(at, STOPS, { y: yOf('market'), here: true }, drawn, EDGE, round)
+  assert.equal(y(false), at.y); assert.equal(y(true), null); assert.equal(y(true, (id) => id !== 'mouth'), at.y, 'nor without the piece of the shaft'); assert.equal(y(true, (id) => id !== 'fire'), 0, 'the Fire is not there: closed at the Mouth')
 })
