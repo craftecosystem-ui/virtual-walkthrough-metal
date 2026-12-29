@@ -12,7 +12,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Plan-JavaScript_data-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Plan: JavaScript data">
-  <img src="https://img.shields.io/badge/Shapes-Python_3.13-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Shapes: Python 3.13">
+  <img src="https://img.shields.io/badge/Shapes-Python_3.15-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Shapes: Python 3.15">
   <img src="https://img.shields.io/badge/Light-Blender_5.2-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Light: Blender 5.2">
   <img src="https://img.shields.io/badge/Rooms-glTF-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Rooms: glTF">
   <img src="https://img.shields.io/badge/Opening-29_December_2026-1E1B2E?style=for-the-badge&labelColor=762CB1" alt="Opening: 29 December 2026">
@@ -49,10 +49,9 @@ the post and stops at every ring.
   <img src="docs/readme-kit/assets/cards-light.svg" width="100%" alt="What the museum holds: the arrival, eight bells, seven rings, the fire, the crown and the works">
 </picture>
 
-![Section through the Great Bell from south to north: the chain bridge on the left, the bells under the lip, seven rings one over the other round the shaft, the dancer at the top and the fire below](docs/images/section.jpg)
+[![Section through the Great Bell from south to north: the chain bridge on the left, the bells under the lip, seven rings one over the other round the shaft, the dancer at the top and the fire below](docs/images/section.jpg)](docs/architecture/index.html)
 
-*Section, the first drawing from the plan's own data. The full sheets are in
-[`outbox/9/design`](outbox/9/design/README.md).*
+*Section, drawn from the building's own data. All drawings on one page: [docs/architecture](docs/architecture/index.html), to be opened in a browser.*
 
 ### Eleven levels
 
@@ -72,9 +71,9 @@ the post and stops at every ring.
 
 ### Eight bells on the lowest level
 
-![Plan of the lowest level: eight bells round the shaft, each with another outline, joined by bridges, with the chain bridge and the gate in the south](docs/images/level-lowest.jpg)
+![Plan of the lowest level: eight bells round the shaft, each with another outline, joined by bridges, with The Hold in the north and the chain bridge and the gate in the south](docs/images/level-lowest.jpg)
 
-*First drawing. The works of the Gold, the Copper and the Brass Bell stand in new places since; `plan.json` has them.*
+*The lowest level with every stand as it is in the museum today. In the north, under the lip, lies The Hold. Larger: [SVG](docs/architecture/plan.svg), [PNG](docs/architecture/plan.png).*
 
 | Bell | How metal is worked there |
 |---|---|
@@ -174,7 +173,7 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
 | Part | With |
 |---|---|
 | Plan, its tests and its drawings | plain JavaScript modules on Node.js, `sharp` for the sheets |
-| Shapes and skins | Python 3.13, NumPy, SciPy, Pillow |
+| Shapes and skins | Python 3.15, NumPy, SciPy, Pillow |
 | Light, reflections, pictures | Blender 5.2, Cycles, on GitHub's own machines |
 | Room files and checks | glTF, glTF Transform, meshoptimizer, Three.js with three-mesh-bvh |
 
@@ -197,7 +196,7 @@ Step by step, with the files a room hands over: [docs/HOW-A-ROOM-IS-MADE.md](doc
    node export.mjs
    ```
 
-3. Build the shapes and skins of one room. This needs Python 3.13, some gigabytes of memory and a few minutes.
+3. Build the shapes and skins of one room. This needs Python 3.15, some gigabytes of memory and a few minutes.
 
    ```bash
    cd ../scenes/rooms/tools
@@ -258,6 +257,7 @@ All budgets, the rooms as they are packed today, and how long a jump takes: [doc
 |---|---|
 | Where is what, and why is the folder called `outbox/9`? | [docs/README.md](docs/README.md) |
 | How do plan, rooms, releases and the museum's program fit together? | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| How does the building look, level by level? | [docs/architecture](docs/architecture/index.html) |
 | How do I make a room? | [docs/HOW-A-ROOM-IS-MADE.md](docs/HOW-A-ROOM-IS-MADE.md) |
 | What did the first rooms teach? | [HOW-GOLD-WAS-MADE.md](outbox/9/design/HOW-GOLD-WAS-MADE.md) |
 | Which works, whose, under which licence? | [docs/WORKS-AND-LICENCES.md](docs/WORKS-AND-LICENCES.md) |

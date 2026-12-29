@@ -1,6 +1,6 @@
 # The Bell: layout of the metal museum
 
-**Drawings** (each as `.png` and `.svg`): `section` long section, `level-lowest` the eight bells, `rings` all seven rings, `ring-voice` one ring, `crown` the hall of the dancer, `map` the map in the visitor's hand.
+**Drawings** (each as `.png` and `.svg`): `section` long section, `level-lowest` the eight bells, `rings` all seven rings, `ring-voice` one ring, `crown` the hall of the dancer, `map` the map in the visitor's hand. These here are the first drawings, of 24 December; as the museum stands today they are in [`docs/architecture`](../../../docs/architecture/index.html).
 
 **Words and figures**
 - `WALK.md`: the walk step by step, what the older museums have and where it is here, open questions
@@ -15,5 +15,5 @@
 - `plan.mjs`: every floor, ring, bell, ramp, stair, door, stand and step of the walk, in this one file; `crown.json`: the places of the thirteen works round the dancer
 - `check.mjs`: the building's own tests, `node check.mjs`
 - `export.mjs`: writes the plan with every curve as points, for the makers of rooms
-- `cost.mjs`, `tell.mjs`: count what is seen; `section.mjs`, `sheets.mjs`, `map.mjs`: draw the sheets (they need `sharp`)
+- `cost.mjs`, `tell.mjs`: count what is seen; `section.mjs`, `sheets.mjs`, `map.mjs`: draw the sheets (they need `sharp`); `live.mjs`: what the museum shows today, for the sheets; `page.mjs`: writes `docs/architecture`
 - `lib/`: geometry, tests and drawing helpers
