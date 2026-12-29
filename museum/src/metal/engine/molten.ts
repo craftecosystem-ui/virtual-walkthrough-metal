@@ -20,7 +20,7 @@ export const MOLTEN = `uniform float uMolten;
 float hash2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float cloud(vec2 p){vec2 i=floor(p),k=p-i;k=k*k*(3.-2.*k);return mix(mix(hash2(i),hash2(i+vec2(1.,0.)),k.x),mix(hash2(i+vec2(0.,1.)),hash2(i+vec2(1.)),k.x),k.y);}
 vec4 spoke(vec3 p,vec2 d,float far,float from,float k,vec4 was){float r=clamp(dot(p.xz,d),${f(RING)},far),w=dot(p.xz,vec2(-d.y,d.x));vec2 q=d*r;float o=distance(p.xz,q);return o<abs(was.w)?vec4(q,from+r*k,w<0.?-o:o):was;}
-vec4 channel(vec3 p){float r=max(length(p.xz),.01),a=atan(p.x,-p.z);vec2 d=p.xz/r;float turn=abs(mod(a-${f(rad(TAP - 360))}+3.14159,6.28318)-3.14159);vec4 run=vec4(d*${f(RING)},${f(BACK - RING)}+turn*${f(RING)},r-${f(RING)});
+vec4 channel(vec3 p){float r=max(length(p.xz),.01),a=atan(p.x,-p.z);vec2 d=p.xz/r;float turn=abs(mod(a+${f(rad(360 - TAP))}+3.14159,6.28318)-3.14159);vec4 run=vec4(d*${f(RING)},${f(BACK - RING)}+turn*${f(RING)},r-${f(RING)});
   if(p.x>0.&&p.z<0.&&abs(r-${f(BOW)})<abs(run.w))run=vec4(d*${f(BOW)},${f(runTo(0) + BOW - RING)}+a*${f(BOW)},r-${f(BOW)});
   ${WAYS.map((a) => spoke(a, 1)).join('\n  ')}
   ${spoke(TAP, -1)}

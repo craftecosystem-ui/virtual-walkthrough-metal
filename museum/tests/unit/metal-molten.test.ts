@@ -17,7 +17,7 @@ it('more sparks at the tapping hole and the pour, and nowhere else', () => {
 })
 it('its part of the room program is whole and takes no name that the program has already', () => {
   for (const [a, b] of ['()', '{}', '[]']) assert.equal(MOLTEN.split(a).length, MOLTEN.split(b).length, a + b)
-  const defined = (s: string) => [...s.matchAll(/^\s*(?:float|vec[234]|void|mat3)\s+(\w+)\s*\(/gm)].map((m) => m[1]), own = defined(MOLTEN); assert.ok(own.includes('molten') && own.includes('runs'))
+  const defined = (s: string) => [...s.matchAll(/^\s*(?:float|vec[234]|void|mat3)\s+(\w+)\s*\(/gm)].map((m) => m[1]), own = defined(MOLTEN); assert.ok(own.includes('molten') && own.includes('runs')); assert.ok(!/--|\+\+/.test(MOLTEN), 'a minus before a negative number is another sign')
   const rest = new Set(defined(fs.readFileSync('src/metal/engine/metal.ts', 'utf8'))); for (const f of own) assert.ok(!rest.has(f), f)
 })
 it('in the Fire and the Ironworks one arrives on firm floor of the room itself, and no tree stands right before the eyes', () => {
