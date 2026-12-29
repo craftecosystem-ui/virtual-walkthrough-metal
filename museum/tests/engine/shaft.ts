@@ -29,7 +29,7 @@ const arrive = (z: ZoneId, stop = 'mouth') => { THE_GONG.set(stop); const { arri
 
 test('a jump into the Lamp: the cover waits for the storeys in sight, their light far forms are enough, and no other is asked for', () => {
   const { h, e, by, begun, held, run } = museum(), { eye, sight } = arrive('lamps'); e.camera.position.copy(eye); for (const k of Object.keys(HIGH)) held.add(`shaft-${k}`) // the storeys themselves are held back
-  by('lamp-halls').state = 'here'; assert.equal(h.there('lamps', sight), true, 'the hall alone is here'); assert.equal(h.there('lamps', sight, false, true), false, 'and one would see that nothing stands behind its gate')
+  by('lamp-halls').state = 'here'; assert.equal(h.there('lamps', sight), false, 'the hall alone is here'); assert.equal(h.there('lamps', sight, false, true), false, 'and one would see that nothing stands behind its gate')
   assert.deepEqual(h.awaits('lamps', sight, false, true).sort(), ['shaft-lamp-far', 'shaft-sky-far']); assert.ok(h.share('lamps', sight, false, true) < 1); run('lamps', sight)
   assert.equal(h.there('lamps', sight, false, true), true, `waits for ever for ${h.awaits('lamps', sight, false, true)}`); assert.notEqual(by('shaft-lamp').state, 'here'); assert.deepEqual(begun.filter((id) => id.endsWith('-far')).sort(), ['shaft-lamp-far', 'shaft-sky-far'], 'nothing out of sight begins under the cover')
   assert.ok(h.seen(by('shaft-lamp-far'), by('shaft-lamp-far').places[0], SEES.lamps, sight), 'it is what one sees')
@@ -118,4 +118,12 @@ test('the hall at the goal and the rooms the shaft is open to are asked for as s
   h.stream(SEES.gong, s); assert.ok(!begun.includes('fire'), 'before the order nobody needs it so early'); by('round').state = 'away'; begun.length = 0; for (const x of l) if (x.state === 'coming') x.state = 'away'
   q.way = [20.8, 56]; q.goal = 'field'; assert.equal(q.wayThere, true, 'no wait for the hall at the goal'); h.stream(SEES.gong, s); assert.equal(begun[0], 'field'); for (const x of l) if (x.state === 'coming') x.state = 'here'; begun.length = 0
   q.way = [-9, 56]; q.goal = 'fire'; assert.equal(q.wayThere, false); for (let i = 0; i < 3; i++) { h.stream(SEES.gong, s); for (const x of l) if (x.state === 'coming') x.state = 'here' } assert.deepEqual([...begun].sort(), ['fire', 'round']); assert.equal(q.wayThere, true)
+})
+test('on foot before a gate the view is dark until the light form of that one storey is here, which is asked for in the dark; no other storey counts, and one that will not come holds nobody', () => {
+  for (const [z, k] of [['lamps', 'lamp'], ['counter', 'market'], ['table', 'house']] as const) for (const stop of ['mouth', 'lamp']) {
+    const { h, e, by, begun } = museum(), { eye, sight } = arrive(z, stop); eye.set(0, eye.y, 15.5); const s = SIGHT.look(eye) ?? sight; e.camera.position.copy(eye); Object.assign(e, { hidden: true, unseen: true, post: { shut: 0, fade: 1 } }); by('lamp-halls').state = 'here'; by('round').state = 'coming' // the view is dark, and another room is still on its way
+    assert.deepEqual(h.awaits(z, s).filter((q) => q.startsWith('shaft')), [`shaft-${k}-far`], `${z}, the gong at ${stop}`); for (let i = 0; i < 40; i++) h.stream(SEES[z], s); assert.deepEqual(begun, [`shaft-${k}-far`], `${z}: it alone is asked for, beside what is on its way`)
+    const q = by(`shaft-${k}-far`); q.gave = true; assert.deepEqual(h.awaits(z, s).filter((w) => w.startsWith('shaft')), []); q.gave = undefined; by(`shaft-${k}`).state = 'here'; assert.deepEqual(h.awaits(z, s).filter((w) => w.startsWith('shaft')), [], 'the storey itself does as well')
+  }
+  const { h, e } = museum(), eye = new THREE.Vector3(0, 17, 26.5), s = SIGHT.look(eye); e.camera.position.copy(eye); set({ zone: 'treasury' }); if (s) assert.deepEqual(h.awaits('treasury', s).filter((q) => q.startsWith('shaft')), [], 'nor does anybody wait for it on the stairs or a landing')
 })
