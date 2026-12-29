@@ -178,13 +178,15 @@ export class Clouds {
   whole = false
   /** Whether the next picture has clouds. They are left out only of one that nobody sees, under the cover; how far they have come in goes on beside it, so that they are whole in the first picture that is seen. */
   drawn(on: boolean) { this.uniforms.uClouds.value = on ? this.shown : NONE }
+  /** Whether walls hide the sea from the eye (walled.ts). It stays made and ready, and none of its parts is drawn. */
+  walled?: boolean
   /** The sea as a surface: its near part before the sky, its last stretch right after it and before all that one looks through. */
   surface(u: Uniforms): THREE.Mesh[] {
     const parts = Array.from({ length: PARTS }, () => 0), own = { ...u, ...this.uniforms, uPart: { value: parts } }, over = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } as const
     return ([['sea of clouds', false, 9.5], ['sea of clouds, far', true, 10.5]] as const).map(([name, last, order]) => {
       const { at, index } = fanOf(this.tier, last), g = new THREE.InstancedBufferGeometry(); g.setAttribute('aAt', new THREE.BufferAttribute(at, 2)); g.setIndex(new THREE.BufferAttribute(index, 1)); g.instanceCount = 0
       const m = raw(SEA_VS(this.tier), SEA_FS(this.tier), own, last ? over : {}), mesh = new THREE.Mesh(g, m)
-      mesh.name = name; mesh.frustumCulled = false; mesh.renderOrder = order; mesh.onBeforeRender = (_gl, _s, camera) => { g.instanceCount = (this.uniforms.uClouds.value as THREE.Vector2).y > 0 ? partsBefore(camera, parts) : 0; m.uniformsNeedUpdate = true }; return mesh
+      mesh.name = name; mesh.frustumCulled = false; mesh.renderOrder = order; mesh.onBeforeRender = (_gl, _s, camera) => { g.instanceCount = !this.walled && (this.uniforms.uClouds.value as THREE.Vector2).y > 0 ? partsBefore(camera, parts) : 0; m.uniformsNeedUpdate = true }; return mesh
     })
   }
   private made: THREE.WebGLRenderTarget[] = []
