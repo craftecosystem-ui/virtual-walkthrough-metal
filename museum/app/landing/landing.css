@@ -650,7 +650,7 @@
 }
 .lp-hero__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) fit-content(600px);
   align-items: end;
   gap: 48px;
   padding-top: calc(var(--lp-nav-h) + 48px);
@@ -1669,6 +1669,12 @@
 .lp:not(:lang(en)) .lp-hero__title {
   font-size: clamp(46px, 7.4vw, 122px);
   line-height: 1.25;
+}
+/* The facts are longer in other languages. In a narrow column they break their lines, so that the name and the way in keep their room (Tamil stood one word to a row). */
+@media (min-width: 1081px) {
+  .lp:not(:lang(en)) .lp-hero__inner {
+    grid-template-columns: minmax(0, 1fr) fit-content(300px);
+  }
 }
 .lp:not(:lang(en)) .lp-hero__sub {
   font-style: normal;

@@ -66,7 +66,7 @@ function DayDial() {
   const key = (e: ReactKeyboardEvent) => { const by = ({ ArrowRight: 0.25, ArrowUp: 0.25, ArrowLeft: -0.25, ArrowDown: -0.25, PageUp: 1, PageDown: -1 } as Record<string, number>)[e.key], to = by ? d.hours + by : e.key === 'Home' ? curve.rise : e.key === 'End' ? curve.set : null; if (to === null) return; e.preventDefault(); e.stopPropagation(); holdTime((to + 24) % 24) }
   return (
     <div className="ui-daydial">
-      <div className="ui-daydial__clock" aria-hidden="true"><span className="ui-daydial__time">{text}</span><small>{d.live ? (d.place.exact ? t('hour.here') : city ? t('hour.near', { place: city }) : t('hour.yours')) : t('hour.chosen')}</small></div>
+      <div className="ui-daydial__clock" aria-hidden="true"><span className="ui-daydial__time">{text}</span><small>{d.live ? (d.place.exact ? t('hour.here') : city ? t('hour.near', { place: city }) : t('hour.yours')) : t(d.fixed ? `hour.${d.fixed}` : 'hour.chosen')}</small></div>
       <svg ref={svg} className="ui-daydial__svg" viewBox={`0 0 ${W} ${H}`} role="slider" tabIndex={0} aria-label={t('hour.sun')} aria-valuemin={0} aria-valuemax={24} aria-valuenow={Math.round(d.hours * 100) / 100} aria-valuetext={text} onKeyDown={key}
         onPointerDown={(e) => { held.current = true; e.currentTarget.setPointerCapture(e.pointerId); drag(e) }} onPointerMove={(e) => { if (held.current) drag(e) }} onPointerUp={() => { held.current = false }} onPointerCancel={() => { held.current = false }}>
         <defs><linearGradient id="ui-daydial-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e0a06a" stopOpacity=".38" /><stop offset="1" stopColor="#c96a58" stopOpacity=".06" /></linearGradient></defs>

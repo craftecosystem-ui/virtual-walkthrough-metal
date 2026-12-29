@@ -38,7 +38,13 @@ test('a visit begins in the evening as made, at the hour the curators set, and b
   const pieces = bundledContent().pieces.slice(0, 1), read = (opening: unknown) => readContent({ release: 1, pieces, film: [], opening })?.opening
   assert.equal(read('local'), 'local'); assert.equal(read('night'), 'night'); assert.equal(read(undefined), 'gold'); assert.equal(read('noon'), 'gold')
   assert.match(readFileSync('src/metal/ui/StoneApp.tsx', 'utf8'), /openDaylight\(e, back \? 'keep' : opensAt\(readLink\(\)\.hour, content\.opening\)\)/)
-  assert.match(readFileSync('src/metal/ui/daylight.ts', 'utf8'), /\{ live: !fixed, fixed, hours: hoursOf\(new Date\(\)\), place \}/)
+})
+test('the dial and its words say the hour that is on, also when nobody has chosen one', () => {
+  const s = readFileSync('src/metal/ui/daylight.ts', 'utf8')
+  assert.match(s, /AT: Record<Hour, number> = \{ day: 13, gold: 17\.25, night: 21\.5 \}/)
+  assert.match(s, /\{ live: !fixed, fixed, hours: fixed \? AT\[fixed\] : hoursOf\(new Date\(\)\), place \}/); assert.match(s, /\{ live: false, fixed: h, hours: AT\[h\] \}/)
+  // "a time you chose" is said only of a time that was set on the dial by hand
+  assert.match(s, /\{ live: false, fixed: null, hours: Math\.min/); assert.match(readFileSync('src/metal/ui/Menus.tsx', 'utf8'), /t\(d\.fixed \? `hour\.\$\{d\.fixed\}` : 'hour\.chosen'\)/)
 })
 
 test('by day the leaves of the crown show less of their light, by night the deck of the Lip more; by evening the exposure is the number it was', () => {

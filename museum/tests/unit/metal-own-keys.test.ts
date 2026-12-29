@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -32,4 +33,10 @@ test('no two parts beside each other have the same key, so that nothing of the w
   const all = [...pages('src'), ...pages('app')]
   assert.ok(all.length > 40)
   assert.deepEqual(all.flatMap((f) => twice(f, readFileSync(f, 'utf8'))), [])
+})
+test('Next, Next, Previous: under each title stands one text, that of its own work', () => {
+  const { steps, twice } = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', 'tests/unit/panel/steps.mjs', 'c19129f7'], { encoding: 'utf8', timeout: 120000, env: { ...process.env, NODE_OPTIONS: '' } })) as { steps: { id: string; title: string; called: string; texts: number; own: boolean; others: string[] }[]; twice: string[] }
+  assert.equal(steps.length, 4); assert.equal(new Set(steps.map((s) => s.id)).size, 3); assert.equal(steps[3].id, steps[1].id)
+  for (const s of steps) { assert.equal(s.title, s.called); assert.equal(s.texts, 1, `${s.title}: ${s.texts} texts`); assert.ok(s.own, s.title); assert.deepEqual(s.others, [], s.title) }
+  assert.deepEqual(twice, [])
 })

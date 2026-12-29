@@ -6,6 +6,8 @@ import { atHour, hourAt, HOURS_OPEN, hoursOf, lightAt, openHour, sunHeight } fro
 
 export interface Daylight { live: boolean; hours: number; fixed: Hour | null; place: Place }
 const KEY = 'metal.place'
+/** Where the sun of the dial stands while an hour is held. */
+const AT: Record<Hour, number> = { day: 13, gold: 17.25, night: 21.5 }
 let engine: Engine | null = null, tick: ReturnType<typeof setInterval> | 0 = 0
 let state: Daylight = { live: true, hours: 12, fixed: null, place: { lat: 23, lon: 88, name: '' } }
 const subs = new Set<() => void>(), put = (p: Partial<Daylight>) => { state = { ...state, ...p }; subs.forEach((f) => f()) }
@@ -17,13 +19,13 @@ export function bringBack(was: Pick<Daylight, 'live' | 'fixed' | 'hours'>) { put
 export function openDaylight(e: Engine, fixed: Hour | null | 'keep') {
   engine = e; let place = placeOf()
   try { const p = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Place | null; if (p && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180) place = { lat: p.lat, lon: p.lon, name: '', exact: true } } catch { }
-  put(fixed === 'keep' ? { place } : { live: !fixed, fixed, hours: hoursOf(new Date()), place }); shine(false)
+  put(fixed === 'keep' ? { place } : { live: !fixed, fixed, hours: fixed ? AT[fixed] : hoursOf(new Date()), place }); shine(false)
   clearInterval(tick); tick = setInterval(() => { if (state.live && !e.film.hours) { put({ hours: hoursOf(new Date()) }); shine(false) } }, 20000)
   return () => { clearInterval(tick); if (engine === e) engine = null }
 }
 export function recall(was: Daylight) { put(was.live ? { live: true, fixed: null, hours: hoursOf(new Date()) } : { live: false, fixed: was.fixed, hours: was.hours }); shine() }
 export function followClock() { put({ live: true, fixed: null, hours: hoursOf(new Date()) }); shine() }
-export function holdHour(h: Hour) { put({ live: false, fixed: h, hours: h === 'day' ? 13 : h === 'gold' ? 17.25 : 21.5 }); shine() }
+export function holdHour(h: Hour) { put({ live: false, fixed: h, hours: AT[h] }); shine() }
 export function holdTime(hours: number) { put({ live: false, fixed: null, hours: Math.min(23.98, Math.max(0, hours)) }); shine(false) }
 export const canLocate = () => typeof navigator !== 'undefined' && !!navigator.geolocation && window.isSecureContext
 export const locate = () => new Promise<boolean>((done) => navigator.geolocation.getCurrentPosition((g) => {
