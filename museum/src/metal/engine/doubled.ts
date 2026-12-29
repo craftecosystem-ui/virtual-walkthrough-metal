@@ -27,6 +27,8 @@ export interface Turned {
 /** As the rooms were built: `DOORS`, `DOOR` and `EDGE` in the Lamp's lamp.py, `f0` of its floor in its skin.py. The oil is sharper than the ground under it (there 0.16 and more, squared): else no flame would be left of a flame. */
 export const STILL: Readonly<Record<string, Still>> = { lamp: { y: 56, from: 11.36, to: 21.4, core: 11.3, wall: 12.2, door: [17.05, 1.5, 3], f0: 0.05, sharp: 0.008 } }
 /** In the Lamp the golden terrace and the walls, and the lit gates of the shaft, the brightest thing for one who arrives. Under Bidri's canopy the ribbon with its inlaid fields and the dark leaves, and nothing of the stars. */
+/** A room and its light form, which stands in while the whole one is on its way, wear the same skins and stand alike in a floor. */
+export const turnedIn = (room: string): Turned | undefined => TURNED[room.replace(/-far$/, '')]
 export const TURNED: Readonly<Record<string, Turned>> = {
   lamp: { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim', 'l-bronze', 'l-inner', 'l-wall', 'l-niche', 'l-niche2', 'l-vault', 'l-stand'], shows: [0.34, 0.6, 2.4], clear: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim'], soft: 3 },
   'shaft-lamp': { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['shaft-mould', 'shaft-reveal', 'shaft-spandrel', 'shaft-polish', 'shaft-quiet', 'shaft-leaf', 'shaft-shutter'], shows: [0.34, 0.6, 2.4], lit: [10.9, 1.5, 3.4], soft: 2 },
@@ -126,7 +128,7 @@ function seenBelow(m: THREE.Mesh, y: number): THREE.BufferGeometry {
 const sideOf = (m: THREE.Mesh) => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld); return b.min.x > -0.5 ? 1 : b.max.x < 0.5 ? -1 : 0 }
 /** Gives the shapes that the oil shows a second, dark drawing under the floor. It is shown and taken away with the shape. */
 export function turnedOver(room: string, root: THREE.Object3D, small: boolean): THREE.Mesh[] {
-  const s = TURNED[room], own: THREE.Mesh[] = [], halls = room === 'lamp', only = halls ? { HALLS: '' } : {}; if (!s || (s.small && !small)) return own
+  const s = turnedIn(room), own: THREE.Mesh[] = [], halls = room === 'lamp', only = halls ? { HALLS: '' } : {}; if (!s || (s.small && !small)) return own
   root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.name.startsWith(UNDER) && s.skins.includes((m.material as THREE.Material).userData?.skin) && m.geometry.getAttribute('uv1') && !(halls && inHall(m)) && !m.children.some((c) => c.name.startsWith(UNDER))) own.push(m) })
   const still = { value: new THREE.Vector4(s.y, s.from, s.to, 0) }, middle = { value: new THREE.Vector2(...s.middle) }, back = THREE.BackSide /* turned over, a face looks the other way */
   const depth = (side: THREE.Side) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: OVER_VS, fragmentShader: DEEP_FS, uniforms: { uStill: still, uMiddle: middle }, defines: only, colorWrite: false, transparent: true, side }), deep = depth(back), both = depth(THREE.DoubleSide), made = new Map<THREE.Material, THREE.RawShaderMaterial>()
@@ -166,7 +168,7 @@ function blackOf(s: Turned): THREE.Mesh {
 }
 /** The shine of the lit openings of a room, both in one shape, as loud as the frames about them, or the black of a floor; null where there is neither. */
 export function shineOf(room: string, root: THREE.Object3D, small: boolean): THREE.Mesh | null {
-  const s = TURNED[room]; if (!s || (s.small && !small)) return null; if (s.black) return blackOf(s); if (!s.lit) return null
+  const s = turnedIn(room); if (!s || (s.small && !small)) return null; if (s.black) return blackOf(s); if (!s.lit) return null
   let expo: THREE.IUniform | undefined; root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.RawShaderMaterial | undefined; if (!expo && s.skins.includes(m?.userData?.skin)) expo = m!.uniforms?.uExpo }); if (!expo) return null
   const [at, half, high] = s.lit, P: number[] = [], U: number[] = [], I: number[] = []
   for (const way of [-1, 1]) for (const [glow, far, w, h] of [[0, at, half * 1.1, high], [1, s.from + 0.005, half * 1.9, high * 1.3]] as const) { const n = P.length / 3; for (const [x, y] of [[-w, 0], [w, 0], [w, h], [-w, h]]) { P.push(s.middle[0] + x, s.y + y, s.middle[1] + way * far); U.push(glow, 0) } I.push(n, n + 1, n + 2, n, n + 2, n + 3) }
