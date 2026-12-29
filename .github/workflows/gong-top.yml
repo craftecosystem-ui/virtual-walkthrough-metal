@@ -1,0 +1,76 @@
+# The top of the gong's post and the ceiling over the Lamp, one machine for each picture: scripts/look/gong-top.mjs. Only pictures come out of it.
+name: the top of the gong
+
+on:
+  push:
+    branches: ['halls/gong-top*']
+    paths: ['.github/workflows/gong-top.yml', 'museum/scripts/look/gong-top.mjs', 'museum/src/metal/engine/ceiling.ts']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: gong-top-${{ github.sha }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+defaults:
+  run:
+    working-directory: museum
+
+jobs:
+  look:
+    name: ${{ matrix.view }}, ${{ matrix.hour }}
+    strategy:
+      fail-fast: false
+      matrix:
+        hour: [gold]
+        view: [lamp-45, lamp-sill, lamp-under, half, crown-shut, crown-eye]
+        include: [{ hour: night, view: lamp-45 }, { hour: night, view: lamp-sill }]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci
+      - name: the rooms and works as they were packed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: 52406128427
+        run: |
+          bash scripts/deploy/patient.sh gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n kept -D "$RUNNER_TEMP/kept"
+          bash scripts/deploy/patient.sh gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n delivery -D "$RUNNER_TEMP/delivery"
+          cp "$RUNNER_TEMP/kept/index.json" public/rooms/index.json
+          cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json
+          cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
+      - name: a store on this machine, and the site built for it
+        run: |
+          nohup node scripts/look/store.mjs "$RUNNER_TEMP/delivery" 4100 > store.log 2>&1 &
+          sleep 3; cat store.log
+          npm run vercel-build
+        env:
+          S3_PUBLIC_BASE_URL: http://localhost:4100
+      - run: |
+          node -e 'const f = "public/rooms/index.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); for (const r of Object.values(v.rooms)) delete r.waits; fs.writeFileSync(f, JSON.stringify(v))'
+          nohup npm run start -- -p 3000 > start.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
+          cat start.log; exit 1
+      - run: node scripts/look/gong-top.mjs http://localhost:3000 "$RUNNER_TEMP/out" low ${{ matrix.hour }} '${{ matrix.view }}'
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: top-${{ matrix.view }}-${{ matrix.hour }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 14

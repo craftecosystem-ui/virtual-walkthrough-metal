@@ -44,6 +44,7 @@ import { builtAt, closet, cover, dimmed, ends, inAir, leaves, LID, lid, plate, s
 import { levelAt } from './foot'
 import { lay } from './laid'
 import { relight } from './relit'
+import { ceiling, rideCeiling } from './ceiling'
 import { behindLeaf, doorway, dusk, plateAt, SECOND, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
 import { skirt } from './skirt'
 import { HALL, Held, holdGates, NORTH, STOREY } from './held'
@@ -649,7 +650,7 @@ export class House {
     s.state = 'coming'; s.since = performance.now(); const stop = (s.stop = new AbortController()); this.count++; const page = { id: s.id, at: [] as [string, number][] }, mark = (step: string) => { if (step !== 'asked') s.steps = (s.steps ?? 0) + 1; s.made = step === 'asked' ? 0 : Math.max(s.made ?? 0, (MADE as Record<string, number>)[step] ?? 0); page.at.push([step, Math.round(performance.now())]) }; mark('asked'); DIARY.push(page); if (DIARY.length > 40) DIARY.shift()
     try {
       const list = s.info.flames ? this.spare(s.info.flames.file, bytes(s.info.flames.file, { signal: this.leave.signal }).then((b) => new Float32Array(b))) : null, lists = listsOf(s.info), late = laterOf(lists); s.got = 0; s.late = late; const scenes = await Promise.all(lists.map((_, k) => (k === late ? Promise.resolve(new THREE.Group()) : this.form(lists, k, stop.signal)).then((o) => { s.got++; return o }))), scene = scenes[askedOf(s.info, late)], names = new Set<string>(); s.stop = null; if (this.dead) return
-      for (const o of scenes) relight(s.id, o, named)
+      for (const o of scenes) { relight(s.id, o, named); ceiling(s.id, o) }
       const folk = s.info.crowd ? await this.spare(s.info.crowd.file, this.shape(s.info.crowd.file)) : null; if (this.dead) return; s.solid = bytesOf(...scenes, folk); let skin = ''; folk?.traverse((n) => { if ((n as THREE.Mesh).isMesh) skin = nameOf(n as THREE.Mesh) })
       for (const o of scenes) o.traverse((n) => { if ((n as THREE.Mesh).isMesh) names.add(nameOf(n as THREE.Mesh)) })
       mark('shapes'); const covers = new Map<string, Cover>(), own = new Map<string, Picture[]>(); for (const n of names) { const c = this.cover(s, n); covers.set(n, c.cover); own.set(n, c.own) }
@@ -981,6 +982,7 @@ export class House {
       if (p.hinges.some((h) => !h.door)) { p.called = docked && hall ? p.called + dt : 0; const open = p.called > LEAVES_WAIT; if (open !== p.open) { p.open = open; tell({ k: 'leaves', open }) } }
       for (const h of p.hinges) { const want = h.door ? (!this.shut(h) && Math.hypot(eye.x - h.world.x, eye.z - h.world.z) < 3.4 && Math.abs(eye.y - h.world.y) < 3 ? 1 : 0) : p.open ? 1 : 0, was = h.open; h.open += Math.sign(want - h.open) * Math.min(Math.abs(want - h.open), dt / (h.door ? 1.1 : 6)); if (h.open === was) continue; const k = h.open * h.open * (3 - 2 * h.open); h.node.matrix.copy(h.base).premultiply(new THREE.Matrix4().makeTranslation(-h.at.x, -h.at.y, -h.at.z)).premultiply(new THREE.Matrix4().makeRotationAxis(h.axis, h.turn * k)).premultiply(new THREE.Matrix4().makeTranslation(h.at.x, h.at.y, h.at.z)); h.node.updateMatrixWorld(true) }
     }
+    for (const s of this.suites) if (/^shaft-lamp(-far)?$/.test(s.id)) for (const p of s.places) if (p.root.visible) rideCeiling(p.root, gong.y, eye)
     this.closePit(sight) /* after the storeys, so that it is gone in the same picture in which the last of them is drawn */
     const veiled = new Set<string>(this.outdoors ? this.raw : []); if (Math.abs(eye.y) < BEYOND.level && this.halls) for (const c of INNER) veiled.add(c)
     for (const c of this.unbuiltFrom(eye)) veiled.add(c); if (this.suites.some((s) => this.lone(s))) veiled.add(BRIDGE)
