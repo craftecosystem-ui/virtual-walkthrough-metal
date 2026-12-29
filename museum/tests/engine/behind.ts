@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { Held, holdGates, northGate, NORTH } from '../../src/metal/engine/held'
+import { isLanding, Held, holdGates, northGate, NORTH } from '../../src/metal/engine/held'
 import { House } from '../../src/metal/engine/house'
 import { ahead, onward } from '../../src/metal/engine/onward'
 import { set } from '../../src/metal/engine/state'
@@ -60,8 +60,9 @@ test('what a better place before an opened work needs comes when nothing else is
   assert.ok(quiet > 0, `${quiet}`)
 })
 test('of two closed doors close together the nearest is the one that is asked for', () => {
-  const m = museum(), d = m.h.doors, bells = new Set(P.PLAN.bells.map((b) => b.id as string)), g = GATES.find((q) => q.to === 'hold-bridge')!; d.on = true; d.step(0, () => true, () => false, () => 0, 0); const p = { x: g.at[0], y: 0, z: g.at[1] + 0.36 }
-  assert.ok(d.gates.some((q) => bells.has(q.to) && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < 3), 'a bell is near too'); assert.ok(d.shove(p, 0.3, 1.7, 0.3)); assert.equal(d.asks, 'hold-bridge'); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), NORTH); d.step(1, (id) => id !== NORTH, () => false, () => 0, 0); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), 'hold-bridge', 'from the landing on')
+  const m = museum(), d = m.h.doors, bells = new Set(P.PLAN.bells.map((b) => b.id as string)), g = GATES.find((q) => q.to === 'hold-bridge')!; d.on = true; d.step(0, (id) => !isLanding(id) /* the hall is here */, () => false, () => 0, 0); const p = { x: g.at[0], y: 0, z: g.at[1] + 0.36 }
+  assert.ok(d.gates.some((q) => bells.has(q.to) && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < 3), 'a bell is near too'); assert.ok(d.shove(p, 0.3, 1.7, 0.3)); assert.equal(d.asks, 'hold-bridge'); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), NORTH); d.step(1, (id) => id !== NORTH && !isLanding(id), () => false, () => 0, 0); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), 'hold-bridge', 'from the landing on')
+  d.step(2, () => true, () => false, () => 0, 0); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.3 }), 'round ahead', 'with the hall missing too, its own door is the nearest here'); assert.equal(d.before({ x: 0, y: P.EYE, z: -24.6 }), NORTH)
 })
 test('what the door hides begins beside rooms that are still on their way, three at a time', () => {
   const m = museum(), g = GATES.find((q) => q.to === 'hold-bridge')!; m.stand(g, 1); m.step(0); for (const s of m.l.filter((q) => q.id.startsWith('shaft')).slice(0, 4)) s.state = 'coming'; for (let i = 0; i < 40; i++) m.turn()
@@ -193,7 +194,7 @@ test('light forms that are held back for another take no place in the row: the o
 })
 test('while the leaf waits for the works behind it they are fetched, though the dark keeps the line for the zone before it', async () => {
   const { Engine } = await import('../../src/metal/engine/engine'), { Works } = await import('../../src/metal/engine/works'), asked: string[] = [], work = (id: string, zone: string, z: number) => ({ id, far: null, near: null, full: null, lost: -1e9, state: 0, radius: 0.5, slot: { room: zone, zone, x: 0, y: 15.4, z } }), here = work('on the landing', 'treasury', -23), there = work('in the hall', 'counter', -17), all = [here, there]
-  const w = Object.create(Works.prototype) as { stream(s: readonly string[], most: number, v: object | null): void; lacks(e: object, z: string[], r: null): boolean }; Object.assign(w, { busy: 0, placed: new Map(all.map((q) => [q.id, q])), large: new Map(), e: { camera: { position: { x: 0, y: 17, z: -20 }, matrixWorld: { elements: [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1] } } } /* it looks at the leaf */, tidy: () => {}, due: () => () => 'far', folded: () => false, apart: (q: { slot: { z: number } }) => Math.abs(q.slot.z + 20), fetch: (q: { id: string; state: number }) => { asked.push(q.id); q.state = 3 } })
+  const w = Object.create(Works.prototype) as { stream(s: readonly string[], most: number, v: object | null): void; lacks(e: object, z: string[], r: null): boolean }; Object.assign(w, { busy: 0, placed: new Map(all.map((q) => [q.id, q])), large: new Map(), e: { house: { hallFirst: false }, camera: { position: { x: 0, y: 17, z: -20 }, matrixWorld: { elements: [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1] } } } /* it looks at the leaf */, tidy: () => {}, due: () => () => 'far', folded: () => false, apart: (q: { slot: { z: number } }) => Math.abs(q.slot.z + 20), fetch: (q: { id: string; state: number }) => { asked.push(q.id); q.state = 3 } })
   const eye = { x: 0, y: 17, z: -19 }, house = { wanted: { eye, zone: 'counter' } as object | null, halts: true, keeps: true, waitedIn: () => null }, e = Object.create(Engine.prototype) as { behindLeaf(z: string): { zones: string[] } | null }, own = { are: true }; Object.assign(e, { house, own: () => own.are })
   const before = { eye: { ...eye, z: -21 }, zones: ['treasury'], rooms: null, only: 'treasury' }; Object.assign(here, { far: {} }); assert.ok(w.lacks(eye, ['counter'], null)); w.stream(['treasury', 'counter'], 12, before); assert.deepEqual(asked, [], 'that was the idle line'); w.stream(['treasury', 'counter'], 12, e.behindLeaf('treasury')); assert.deepEqual(asked, ['in the hall'])
   house.halts = false; assert.deepEqual(e.behindLeaf('treasury')?.zones, ['counter'], 'on the way to the leaf already'); own.are = false; assert.equal(e.behindLeaf('treasury'), null, 'but after those where one stands'); own.are = true; house.keeps = false; assert.equal(e.behindLeaf('treasury'), null); house.wanted = null; house.halts = true; assert.equal(e.behindLeaf('treasury'), null)

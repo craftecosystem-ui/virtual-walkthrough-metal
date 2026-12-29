@@ -1,6 +1,19 @@
 /** Under the cover the museum is drawn only now and then. The pause runs from the end of a picture, not from its start: a machine that needs longer than the pause for one picture would otherwise draw one after the other and never come to set up the rooms for which the cover waits. */
 export const PAUSE = 1000
 
+/** On foot, on a machine that needs longer than this for one picture, setting up a room took one step a picture: the hall behind a closed door was ready after many minutes. */
+export const LONG = 200
+/** The part of a picture's time that is then given to the room the visitor waits for, before the next picture, and the most of it, ms. */
+const PART = 0.5, MOST = 1000
+export class Spare {
+  private from = 0
+  private end = 0
+  private fresh = false
+  /** Whether the next picture waits a little longer. `waited`: a room somebody stands before, or in the dark for, is being set up. */
+  holds(now: number, waited: boolean): boolean { if (this.fresh) { this.fresh = false; this.end = now } const took = this.end - this.from; return waited && took > LONG && now - this.end < Math.min(MOST, took * PART) }
+  /** A picture has begun; the card may be at work on it until the engine is called again. */
+  drew(now: number) { this.from = now; this.fresh = true }
+}
 export class Pause {
   private end = -Infinity
   private fresh = false

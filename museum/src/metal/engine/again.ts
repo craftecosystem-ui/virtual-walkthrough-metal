@@ -10,6 +10,8 @@ export interface Asking {
   signal?: AbortSignal
   /** Behind everything else that is on its way. */
   low?: boolean
+  /** Told when the store has answered and the first bytes are on the line, in every try. */
+  began?: () => void
   within?: number
   silent?: number
   queued?: number
@@ -40,7 +42,7 @@ async function once(url: string, o: Asking, past: boolean): Promise<{ body: Arra
   o.signal?.addEventListener('abort', off, { once: true }); bell = setTimeout(watch, silent)
   const over = new Promise<never>((_, no) => stop.signal.addEventListener('abort', () => no(ended(stop.signal)), { once: true })); over.catch(() => {})
   try {
-    const r = await Promise.race([(o.get ?? fetch)(url, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(o.only ? { headers: { Range: `bytes=${o.only[0]}-${o.only[1] - 1}` } } : {}) }), over]); last = came(url)
+    const r = await Promise.race([(o.get ?? fetch)(url, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(o.only ? { headers: { Range: `bytes=${o.only[0]}-${o.only[1] - 1}` } } : {}) }), over]); last = came(url); if (r.ok) o.began?.()
     if (!r.ok) { void r.body?.cancel().catch(() => {}); throw new Lost(url, r.status, String(r.status)) }
     const from = o.only && r.status === 206 ? o.only[0] : 0, type = r.headers.get('content-type') ?? '', packed = !!r.headers.get('content-encoding'), whole = packed ? 0 : Number(r.headers.get('content-length')) || 0
     if (!r.body) { const body = await Promise.race([r.arrayBuffer(), over]); return { body, type, from } }
