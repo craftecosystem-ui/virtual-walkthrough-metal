@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { BufferAttribute } from 'three'
-import { amongPetals, bladesLast } from '../../src/metal/engine/blades'
+import { amongPetals, bladesLast, byTheFire, leftOut } from '../../src/metal/engine/blades'
 
 /** A face of a petal `deg` degrees round the great Bell. */
 const face = (deg: number, r: number, y: number) => [[deg, r, y], [deg + 1, r + 0.5, y + 0.6], [deg - 1, r, y]].flatMap(([d, q, h]) => [q * Math.sin((d * Math.PI) / 180), h, q * Math.cos((d * Math.PI) / 180)])
@@ -23,5 +23,12 @@ test('an eye on the stairs or in the Bell goes without them, and every eye outsi
 })
 test('the house leaves them out by where the eye stands, in every form of the Outside', () => {
   const house = readFileSync(new URL('../../src/metal/engine/house.ts', import.meta.url), 'utf8')
-  assert.ok(house.includes("if (s.id === 'outside') this.throughDrum(place, o, true)")); assert.ok(house.includes('const among = amongPetals(eye.x, eye.y, eye.z); for (const t of p.blades) t.g.setDrawRange(0, among ? t.within : Infinity)'))
+  assert.ok(house.includes("if (s.id === 'outside') this.throughDrum(place, o, true)")); assert.ok(house.includes('if (p.blades) for (const t of p.blades) t.g.setDrawRange(0, t.out(eye.x, eye.y, eye.z) ? t.within : Infinity)'))
+})
+test('the shell of the Fire is left out whole for whoever is on the stairs down to it, on both sides, and for nobody else', () => {
+  const p = new BufferAttribute(new Float32Array(face(122, 23.7, -1)), 3), all = Uint16Array.from([0, 1, 2]); for (const n of ['bronze@fire', 'gilt@fire']) { const q = bladesLast(n, p, all)!; assert.equal(q.within, 0); assert.deepEqual([...q.index], [0, 1, 2]); assert.equal(leftOut(n), byTheFire) } assert.equal(leftOut('petal-gilt@core'), amongPetals)
+  // where the copper stood in the way, the same on the other side, the landings above and below
+  for (const e of [[20, -1.2, 12.7], [-20, -1.2, 12.7], [20, -1.2, -12.7], [23.7, 0.8, 1], [1, 1.62, 24], [1, -7.38, -24]]) assert.ok(byTheFire(e[0], e[1], e[2]), `${e} is on the stairs`)
+  // the hall of the Fire, the Round, the bridges and the open air, the flight up from the Mouth
+  for (const e of [[0, -7.38, 15.5], [0, 1.62, 20], [0, 1.62, 27], [0, -14, 40], [30, -3, 30], [20, 4, 12.7]]) assert.ok(!byTheFire(e[0], e[1], e[2]), `${e} is not`)
 })

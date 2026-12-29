@@ -5,8 +5,15 @@ const PETALS = 'petal-gilt@core', SKIN = 'core@core', ACROSS = { [PETALS]: 6.95,
 const TALL = [12, 24], ROUND = 29.35, DOOR = 27.2, WIDE = 3.6, FIELD = 20, ABOVE = 30.6
 /** Whether an eye is in the flights up from the Market, or in the Bell beside them. */
 export const amongPetals = (x: number, y: number, z: number) => y > TALL[0] && y < TALL[1] && Math.hypot(x, z) < (Math.abs(x) > WIDE ? ROUND : y > FIELD ? ABOVE : DOOR)
+/** The shell of the Fire as the open air sees it: its upper plate reaches out to 26 m a metre below the Mouth, through the two flights down to the Fire, and hung there under their vault. */
+const SHELL: readonly string[] = ['bronze@fire', 'gilt@fire'], FLIGHT = [22, 25.5], DEEP = [-10.5, 2.2]
+/** Whether an eye is in the flights between the Mouth and the Fire, or on a landing at their ends. They have no window, and from the Mouth's doorways the sill hides the plate, so nobody sees the shell go. */
+export const byTheFire = (x: number, y: number, z: number) => { const r = Math.hypot(x, z); return r > FLIGHT[0] && r < FLIGHT[1] && y > DEEP[0] && y < DEEP[1] }
+/** From where such a mesh is left out, in part or whole. */
+export const leftOut = (name: string) => (SHELL.includes(name) ? byTheFire : amongPetals)
 /** The faces of such a mesh, first those that stay, then those that stand in a flight: an eye within the Bell sees only the first `within` corners. Nothing for every other mesh. */
 export function bladesLast<T extends Uint8Array | Uint16Array | Uint32Array>(name: string, at: Points, index: T): { index: T; within: number } | null {
+  if (SHELL.includes(name)) return { index, within: 0 }
   const across = ACROSS[name]; if (!across) return null
   const blade = (i: number) => { for (let k = i; k < i + 3; k++) { const y = at.getY(index[k]); if (Math.abs(at.getX(index[k])) < across || y < 15.4 || y > UNDER || Math.hypot(at.getX(index[k]), at.getZ(index[k])) > 31) return false } return true }
   const stay: number[] = [], go: number[] = []; for (let i = 0; i < index.length; i += 3) (blade(i) ? go : stay).push(index[i], index[i + 1], index[i + 2])
