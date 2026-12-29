@@ -4,7 +4,7 @@ import { dimsOf } from '../content/fit'
 import type { FilmStop } from '../content/types'
 import { bundledContent } from '../content/seed'
 import { seat } from '../engine/seat'
-import { gongForm, storeyDoors, type Blocked } from './flownPlan'
+import { gongForm, storeyDoors, type Blocked, type Moves } from './flownPlan'
 import type { Post } from './collide'
 import { outOf } from './plot'
 import * as P from './plan'
@@ -20,7 +20,7 @@ export const LEAST = 0.3
 const TAKES = 1.3
 const V = THREE.Vector3
 
-export function around(index: { rooms: Record<string, { covers?: string[]; stands?: Record<string, { top: number; at?: number[]; turn?: number; tilt?: P.Tilt }>; blocked?: Blocked[]; hull?: { axis: number[]; profile: number[][] } }> }) {
+export function around(index: { rooms: Record<string, { covers?: string[]; stands?: Record<string, { top: number; at?: number[]; turn?: number; tilt?: P.Tilt }>; blocked?: Blocked[]; moves?: Moves; hull?: { axis: number[]; profile: number[][] } }> }) {
   for (const r of Object.values(index.rooms)) for (const [slot, s] of Object.entries(r.stands ?? {})) (P.raise as (...a: unknown[]) => void)(slot, s.top, s.at, s.turn, s.tilt, s)
   const rough = roughOf(P.MUSEUM, { r: P.SHAFT.r, wall: P.SHAFT.wall, low: P.FLOORS.fire - 1, high: P.FLOORS.crown - 0.4, gong: P.THE_GONG, stops: P.THE_GONG.stops.map((s) => ({ ...s })) }), walls = colliderOf(rough), own = walls.bvh.geometry.index!
   const partOf = (face: number) => { const k = Math.floor(own.getX(face * 3) / 3); let i = rough.from.findIndex((f) => f > k); if (i < 0) i = rough.from.length; return rough.of[i - 1] }
@@ -36,7 +36,7 @@ export function around(index: { rooms: Record<string, { covers?: string[]; stand
   const great = P.PLAN.profile as unknown as readonly [number, number][]
   const point = new V()
   const things = (x: number, y: number, z: number, most: number): { distance: number; what: string }[] => {
-    const out: { distance: number; what: string }[] = [], hit = walls.bvh.closestPointToPoint(point.set(x, y, z), undefined, 0, most); if (hit) out.push({ distance: hit.distance, what: `a wall or a floor of ${partOf(hit.faceIndex)}` })
+    const out: { distance: number; what: string }[] = [], hit = walls.bvh.closestPointToPoint(point.set(x, y, z), undefined, 0, most); if (hit && hit.distance < most) out.push({ distance: hit.distance, what: `a wall or a floor of ${partOf(hit.faceIndex)}` })
     for (const w of works) { if (Math.hypot(x - w.slot.x, y - w.slot.y, z - w.slot.z) > w.r + most) continue; const d = w.box.distanceToPoint(point.set(x, y, z).applyMatrix4(w.back)) * w.k; if (d < most) out.push({ distance: d, what: `${w.title} (${w.id}, ${w.slot.id})` }) }
     for (const o of posts) { const up = Math.max(0, o.y0 - y, y - o.y1); if (up >= most) continue; const side = Math.max(0, o.poly ? outOf(o, x, z).gap : Math.hypot(x - o.x, z - o.z) - o.r), d = Math.hypot(up, side); if (d < most) out.push({ distance: d, what: o.what }) }
     for (const s of shells) { const r = Math.hypot(x - s.axis[0], z - s.axis[1]); if (r > 16) continue; for (let i = 0; i + 1 < s.line.length; i++) { const [r0, y0] = s.line[i], [r1, y1] = s.line[i + 1], k = Math.max(0, Math.min(1, ((r - r0) * (r1 - r0) + (y - y0) * (y1 - y0)) / ((r1 - r0) ** 2 + (y1 - y0) ** 2))), d = Math.hypot(r - r0 - k * (r1 - r0), y - y0 - k * (y1 - y0)); if (d < most && y > 2.6) out.push({ distance: d, what: `the shell of ${s.id}` }) } }
@@ -50,7 +50,7 @@ export function around(index: { rooms: Record<string, { covers?: string[]; stand
   return function nearOn(stops: readonly FilmStop[], least = LEAST, step = 1 / 20): Near[] {
     const out: Near[] = [], open = new Map<string, Near & { last: number }>(), end = stops[stops.length - 1].t, rides = ridesOf(stops), form = gongForm()
     const say = (t: number, p: readonly number[], distance: number, what: string) => { const was = open.get(what), now = { t: +t.toFixed(2), p: p.map((v) => +v.toFixed(2)) as Near['p'], distance: +distance.toFixed(2), what }; if (was && t - was.last < 1) { was.last = t; if (now.distance < was.distance) Object.assign(was, now); return } const n = { ...now, last: t }; open.set(what, n); out.push(n) }
-    const doors = storeyDoors(); let was: number[] | null = null, opened = 0
+    const doors = storeyDoors(index.rooms); let was: number[] | null = null, opened = 0
     for (let k = 0; k * step <= end + 1e-9; k++) {
       const t = Math.min(end, k * step), next = cutAfter(stops, t - step), rests = !!next && t > next.from && t < next.to; if (rests) { was = null; continue }
       if (stops.some((s) => s.cut && s.t > t - step && s.t <= t)) { was = null; opened = t }

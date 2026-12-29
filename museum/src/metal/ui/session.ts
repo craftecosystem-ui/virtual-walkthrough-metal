@@ -5,7 +5,7 @@ import { placesOf, plainId } from '../world/twins'
 import { daylight, holdHour, shine } from './daylight'
 import { Vector3 } from 'three'
 import type { Engine } from '../engine/engine'
-import { KEYS } from '../engine/film'
+import { ARRIVAL, KEYS } from '../engine/film'
 import * as FILM from '../content/film'
 import { get, set, setWeather, subscribe, weatherOf, type Hour, type Weather } from '../engine/state'
 import { HOURS_OPEN, OPEN, openHour, openSky } from '../sky/sun'
@@ -36,6 +36,8 @@ export const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t
 export const ARRIVED = (FILM as { ARRIVED?: number }).ARRIVED ?? 24
 
 export type Sheet = 'menu' | 'live' | 'trail' | 'staff' | 'map' | 'works' | 'todo' | 'passport' | 'book' | 'account' | 'options' | null
+/** The end of what plays now. */
+export const playEnd = () => (page.film === 'arrival' ? ARRIVED : filmEnd())
 export interface Shot { stage: 'preparing' | 'tracing' | 'stopping' | 'done'; k: number; url: string; room: string; name: string }
 export interface Card { url: string; name: string; title: string; link: string; blob: Blob }
 export interface Page { sheet: Sheet; film: 'arrival' | 'tour' | null; paused: boolean; toast: string; photo: Shot | null; near: string | null; station: string | null; card: Card | null; shoot: boolean; kept: boolean; guide: Guide | null; closer: boolean; view: string | null; live: { k: number } | null; /** The place in the air one has been lifted to (src/metal/aloft). */ aloft: PerchId | null }
@@ -58,15 +60,17 @@ let idle = 0
 const linked = (l = readLink()) => getPrefs().still || !!(l.at || l.piece || l.zone || l.station)
 export function attach(e: Engine) {
   engine = e; e.films = !linked(); e.visitor.onStation = openStation; e.visitor.onWare = openWare; e.visitor.onBeside = () => { if (page.shoot || tapSpent()) return; if (page.sheet) setPage({ sheet: null }); else closePiece() }
-  const step = e.film.update.bind(e.film); let clock = 0
+  const step = e.film.update.bind(e.film); let clock = 0, line = -1, stood = -1; e.film.dips = cut
+  const saidAt = (t: number) => { let at = 0; for (const k of KEYS) if (k.say && k.t <= t) at = k.t; return at }
   e.film.update = (dt) => {
     if (get().phase === 'loading') return step(0)
     if (get().phase === 'ready') { idle += dt; e.film.t = 1.6 - 1.6 * Math.cos(idle * 0.09); return step(0) }
     if (page.paused) return step(0)
     if (!get().still) { clock = e.film.t; return step(dt) }
+    /* whoever wants no movement sees the film as pictures, one for each line, and each comes under the dark */ if (e.film.tour) { if (e.hidden || e.post.fade < 1) return step(0); if (e.film.t !== stood) { clock = stood = e.film.t; line = saidAt(clock) } clock += dt; if (clock >= e.film.end) return cut(() => e.film.leave()); const at = saidAt(clock); if (at !== line) { line = at; stood = at; e.film.go(at) } return step(0) }
     if (Math.abs(clock - e.film.t) > 14) clock = e.film.t
     clock += dt; if (clock >= e.film.end) { e.film.t = e.film.end; return step(0) }
-    let at = 0; for (const k of KEYS) if (k.say && k.t <= clock) at = k.t
+    let at = 0; for (const k of ARRIVAL) if (k.say && k.t <= clock) at = k.t
     e.film.t = at; step(0)
   }
   let was = get()
@@ -77,7 +81,7 @@ export function attach(e: Engine) {
 }
 /** The museum lies behind the home page, which opens its door once the great Bell, the first thing the film shows, is here; `then`: what a link asks for after that. */
 export function backdrop(then?: () => void) {
-  const e = engine; if (!e) return; e.film.play(0, filmEnd()); set({ phase: 'loading' }); e.start(); const l = readLink(), limit = new Patience(LATEST)
+  const e = engine; if (!e) return; e.film.play(); set({ phase: 'loading' }); e.start(); const l = readLink(), limit = new Patience(LATEST)
   openWhenHere({ linked: linked(l), here: () => !!e.arrived, share: () => e.house.airShare, ended: (k) => limit.ended(true, 'the great Bell', k, lastByte(), performance.now()), alive: () => e === engine, tell: (progress) => set({ progress }), open: () => { set({ progress: 1, phase: 'ready' }); then?.() }, next: (f) => void requestAnimationFrame(f) })
 }
 
@@ -145,18 +149,18 @@ export function enter({ arrival = true }: { arrival?: boolean } = {}) {
   const l = readLink(); if (l.hour) holdHour(l.hour); const sky = l.sky ?? openSky(setting('sky', 'weather'), skiesShown()); if (sky !== 'clear') setWeather(sky)
   if (l.at || l.piece || l.zone || l.station) return cut(() => { walk(); if (l.at) e.teleport(...l.at); else if (l.piece && get().pieces.some((p) => p.id === l.piece)) { standBefore(l.piece); e.openPiece(l.piece) } else if (l.station) { standAt(l.station); if (MACHINE_BY_ID[l.station]) openStation(l.station) } else goRoom(l.zone ?? 'link') })
   if (!arrival || getPrefs().still || !e.arrived) return cut(() => { walk(); goRoom('link') })
-  setPage({ film: 'arrival', paused: false }); e.film.play(Math.min(e.film.t, 4), Math.min(ARRIVED, filmEnd()))
+  setPage({ film: 'arrival', paused: false }); e.film.play(Math.min(e.film.t, 4), ARRIVED)
 }
-export function playFilm() { const e = engine; if (!e) return; if (get().phase === 'ready' && !e.arrived) return enter({ arrival: false }) /* the home page gave up waiting for the great Bell: no film shows a plain dark one */; cut(() => { walk(); setPage({ film: 'tour', paused: false, sheet: null }); e.film.hours = true; e.film.play(0, filmEnd()) }) }
+export function playFilm() { const e = engine; if (!e) return; if (get().phase === 'ready' && !e.arrived) return enter({ arrival: false }) /* the home page gave up waiting for the great Bell: no film shows a plain dark one */; cut(() => { walk(); setPage({ film: 'tour', paused: false, sheet: null }); e.film.show() }) }
 export function relive(id: MomentId) {
   const e = engine, m = MOMENTS.find((q) => q.id === id); if (!e || !m) return
   setPage({ sheet: null })
-  if (id === 'arrival' && !getPrefs().still) return cut(() => { walk(); holdHour(m.hour); setPage({ film: 'arrival', paused: false }); e.film.hours = false; e.film.play(0, Math.min(ARRIVED, filmEnd())) })
+  if (id === 'arrival' && !getPrefs().still) return cut(() => { walk(); holdHour(m.hour); setPage({ film: 'arrival', paused: false }); e.film.hours = false; e.film.play(0, ARRIVED) })
   travel(() => { holdHour(m.hour); if (m.at) e.teleport(...m.at); else goRoom('link') })
 }
-export function playFrom(t: number) { const e = engine; if (!e) return; cut(() => { walk(); setPage({ film: 'tour', paused: false, sheet: null }); e.film.hours = true; e.film.play(Math.max(0, Math.min(t, filmEnd() - 1)), filmEnd()) }) }
+export function playFrom(t: number) { const e = engine; if (!e) return; cut(() => { walk(); setPage({ film: 'tour', paused: false, sheet: null }); e.film.show(Math.max(0, Math.min(t, filmEnd() - 1))) }) }
 export function leaveFilm() { const e = engine; if (!e?.film.playing) return; const arrival = page.film === 'arrival'; cut(() => { if (arrival) { walk(); goRoom('link') } else e.film.leave() }) }
-export function seekFilm(k: number) { if (engine?.film.playing) engine.film.t = Math.max(0, Math.min(filmEnd() - 0.2, k * filmEnd())) }
+export function seekFilm(k: number) { if (engine?.film.playing && engine.film.tour) engine.film.go(k * filmEnd()) }
 
 function goRoom(z: ZoneId) { engine!.visitor.goTo(z) }
 /** “The Treasury: closed at the moment”. True when it is. */
