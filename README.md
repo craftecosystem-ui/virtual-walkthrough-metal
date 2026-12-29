@@ -49,10 +49,9 @@ the post and stops at every ring.
   <img src="docs/readme-kit/assets/cards-light.svg" width="100%" alt="What the museum holds: the arrival, eight bells, seven rings, the fire, the crown and the works">
 </picture>
 
-![Section through the Great Bell from south to north: the chain bridge on the left, the bells under the lip, seven rings one over the other round the shaft, the dancer at the top and the fire below](docs/images/section.jpg)
+[![Section through the Great Bell from south to north: the chain bridge on the left, the bells under the lip, seven rings one over the other round the shaft, the dancer at the top and the fire below](docs/images/section.jpg)](docs/architecture/index.html)
 
-*Section, the first drawing from the plan's own data. The full sheets are in
-[`outbox/9/design`](outbox/9/design/README.md).*
+*Section, drawn from the building's own data. All drawings on one page: [docs/architecture](docs/architecture/index.html), to be opened in a browser.*
 
 ### Eleven levels
 
@@ -72,9 +71,9 @@ the post and stops at every ring.
 
 ### Eight bells on the lowest level
 
-![Plan of the lowest level: eight bells round the shaft, each with another outline, joined by bridges, with the chain bridge and the gate in the south](docs/images/level-lowest.jpg)
+![Plan of the lowest level: eight bells round the shaft, each with another outline, joined by bridges, with The Hold in the north and the chain bridge and the gate in the south](docs/images/level-lowest.jpg)
 
-*First drawing. The works of the Gold, the Copper and the Brass Bell stand in new places since; `plan.json` has them.*
+*The lowest level with every stand as it is in the museum today. In the north, under the lip, lies The Hold. Larger: [SVG](docs/architecture/plan.svg), [PNG](docs/architecture/plan.png).*
 
 | Bell | How metal is worked there |
 |---|---|
@@ -258,6 +257,7 @@ All budgets, the rooms as they are packed today, and how long a jump takes: [doc
 |---|---|
 | Where is what, and why is the folder called `outbox/9`? | [docs/README.md](docs/README.md) |
 | How do plan, rooms, releases and the museum's program fit together? | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| How does the building look, level by level? | [docs/architecture](docs/architecture/index.html) |
 | How do I make a room? | [docs/HOW-A-ROOM-IS-MADE.md](docs/HOW-A-ROOM-IS-MADE.md) |
 | What did the first rooms teach? | [HOW-GOLD-WAS-MADE.md](outbox/9/design/HOW-GOLD-WAS-MADE.md) |
 | Which works, whose, under which licence? | [docs/WORKS-AND-LICENCES.md](docs/WORKS-AND-LICENCES.md) |

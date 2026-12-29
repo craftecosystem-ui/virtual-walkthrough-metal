@@ -1,6 +1,7 @@
 import * as P from './plan.mjs'
 import * as D from './lib/draw-lib.mjs'
 import * as G from './lib/plan-lib.mjs'
+import { HOLD, STANDS } from './live.mjs'
 
 const { f, esc, save, view, arcText, attrs } = D, { at, strip, circle, sector } = G, F = P.FLOORS, O = [0, 0]
 const steps = (a, b, n) => [...Array(n + 1)].map((_, i) => a + ((b - a) * i) / n), rad = (a) => (a * Math.PI) / 180
@@ -10,7 +11,7 @@ const disc = (v, r, stops, o = {}) => { const id = `m${++uid}`; return `<radialG
 const brass = [[0, '#fff0bd'], [0.35, '#e6bd66'], [0.7, '#b98838'], [1, '#7f5920']], silver = [[0, '#ffffff'], [0.5, '#dfe2e2'], [1, '#a9adb0']]
 const T = (x, y, s, size, o = {}) => `<text x="${f(x)}" y="${f(y)}"${attrs({ fontFamily: D.SERIF, fontSize: size, fill: CREAM, ...o })}>${esc(s)}</text>`
 
-export const PLATES = [['crown', 'Crown', 18.5], ['lamp', 'Lamp', 31], ['sky', 'Sky', 32], ['body', 'Body', 32.5], ['voice', 'Voice', 33.5], ['field', 'Field', 33.5], ['market', 'Market', 31], ['house', 'House', 31], ['mouth', 'Bells', 67.5], ['fire', 'Fire', 28.5]]
+export const PLATES = [['crown', 'Dancer', 18.5], ['lamp', 'Lamp', 31], ['sky', 'Sky', 32], ['body', 'Body', 32.5], ['voice', 'Voice', 33.5], ['field', 'Field', 33.5], ['market', 'Market', 31], ['house', 'House', 31], ['mouth', 'Bells', 67.5], ['fire', 'Fire', 28.5]]
 const NAMES = { house: ['The Table', 'The House'], market: ['The Counter', 'The Scales'], field: ['The Blade', 'The Shield'], voice: ['The Struck', 'The Blown'], body: ['The Necklace', 'The Mirror'], sky: ['The Heavens', 'The Hours'], lamp: ['The Lamps', 'The Images'], fire: ['The Fire', 'The Ironworks'] }
 const EAST = { house: 16.4, market: 17, field: 18.6, voice: 21, body: 18.6, sky: 16.6, lamp: 17.4, fire: 16.2 }
 
@@ -25,7 +26,8 @@ export const plate = (id, v, o = {}) => { const k = v.k, R = PLATES.find((p) => 
   for (const q of P.FLAT.doors.filter((q) => q.level === id && !['chain', 'start'].includes(q.b) && q.a !== 'chain')) g.push(door(q))
   if (id === 'crown') { for (let i = 0; i < 8; i++) { const a = 22.5 + i * 45; g.push(v.path([...steps(-19.5, 19.5, 16).map((b) => at(O, 11.9, a + b)), at(O, 10.9, a + 19.5), ...steps(19.5, -19.5, 16).map((b) => at(O, 10.9 - 0.7 * (1 - (b / 19.5) ** 2), a + b))], { fill: BRASS, stroke: NIELLO, strokeWidth: 0.09 * k })) } g.push(v.circle(O, 4.45, { fill: '#f4d99a', stroke: NIELLO, strokeWidth: 0.1 * k }), v.circle(O, 1.55, { fill: RED, stroke: NIELLO, strokeWidth: 0.1 * k })) }
   else g.push(v.circle(O, 10.5, { fill: '#f4d99a', stroke: NIELLO, strokeWidth: 0.26 * k }), v.circle(O, 9.4, { fill: 'none', stroke: LINE, strokeWidth: 0.12 * k }), v.circle(O, 4.4, { fill: BRASS, stroke: LINE, strokeWidth: 0.16 * k }), v.circle(O, 1.6, { fill: NIELLO }))
-  if (o.stands) g.push(v.circles(P.FLAT.stands.filter((s) => (s.level === id || (id === 'mouth' && s.level === 'lip')) && !(o.names && P.BELLS.some((b) => Math.abs(s.x - b.c[0]) < 6.4 && Math.abs(s.z - b.c[1]) < 1.7))).map((s) => [s.x, s.z]), 0.34 * u, { fill: NIELLO, opacity: 0.75 }))
+  if (id === 'mouth') for (const r of HOLD) g.push(v.path(r.p, { fill: r.id.includes('bridge') ? '#eef0ee' : '#e9d3a4', stroke: NIELLO, strokeWidth: 0.14 * k }))
+  if (o.stands) g.push(v.circles(STANDS.filter((s) => (s.level === id || (id === 'mouth' && s.level === 'lip')) && !(o.names && P.BELLS.some((b) => Math.abs(s.x - b.c[0]) < 6.4 && Math.abs(s.z - b.c[1]) < 1.7))).map((s) => [s.x, s.z]), 0.34 * u, { fill: NIELLO, opacity: 0.75 }))
   if (o.names) { if (NAMES[id]) for (const [i, az] of [[0, 90], [1, 270]]) g.push(arcText(v, O, EAST[id], az, NAMES[id][i].toUpperCase(), 0.98 * k, { fill: NIELLO, fontWeight: 700, track: 0.22, halo: SILVER }))
     if (id === 'mouth') for (const b of P.BELLS) g.push(v.text([b.c[0], b.c[1] + 0.75], b.name.replace(/^The | Bell$/g, '').toUpperCase(), 2.3 * k, { fontWeight: 700, letterSpacing: 0.14 * k, fill: ['bidri', 'iron'].includes(b.id) ? SILVER : NIELLO, halo: { bidri: '#2c2d36', iron: '#6f7178', silver: '#ffffff', copper: '#c8724a', bronze: '#b98a44', brass: '#e8c25c', thread: '#cda55c', gold: '#f2c63f' }[b.id] })) }
   return D.clip(v, circle(O, R, 180), g.join('')) }

@@ -49,6 +49,31 @@ What `check.mjs` tests:
 | The outer rings | never touch the building, also while they turn |
 | Works in one view on a ring | at most 14; up to 17 on the first 5.5 m of the walk inside the east door of the Body, where twelve stand in a row on the first pins |
 
+## The drawings
+
+![Plan of the lowest level: the Round in the middle, eight bells round it, The Hold in the north, the gate and the bridge of links in the south](images/level-lowest.jpg)
+
+All drawings on one page: [architecture/index.html](architecture/index.html), to be opened in a browser.
+
+| Drawing | Shows |
+|---|---|
+| [Section](architecture/section.png) ([SVG](architecture/section.svg)) | from south to north, all eleven levels |
+| [Lowest level](architecture/plan.png) ([SVG](architecture/plan.svg)) | the Round, the eight bells, The Hold, the gate and the Chain |
+| [Levels](architecture/levels.png) ([SVG](architecture/levels.svg)) | the Dancer, the seven rings and the Fire at one scale |
+| [The Dancer](architecture/dancer.png) ([SVG](architecture/dancer.svg)) | the hall at the top and its twelve works |
+| [Map](architecture/map.png) ([SVG](architecture/map.svg)) | the design of the map in the visitor's hand |
+
+The walls are those of `plan.mjs`. The stands, The Hold and the names of the works are read from the museum's own files by
+[`live.mjs`](../outbox/9/design/live.mjs), because The Hold was built after the plan. To draw anew, run these in `museum/`:
+
+```bash
+mkdir -p ../outbox/9/design/out
+WIDE=2600 node ../outbox/9/design/section.mjs
+WIDE=2400 node ../outbox/9/design/sheets.mjs mouth rings crown
+node ../outbox/9/design/map.mjs
+node ../outbox/9/design/page.mjs
+```
+
 ## The spaces
 
 ```mermaid

@@ -3,6 +3,7 @@
 | Question | Read |
 |---|---|
 | How do plan, rooms, releases and the museum's program fit together? | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| How does the building look, level by level? | [architecture/index.html](architecture/index.html), to be opened in a browser |
 | How do I make a room? | [HOW-A-ROOM-IS-MADE.md](HOW-A-ROOM-IS-MADE.md) |
 | Which works, whose, under which licence? | [WORKS-AND-LICENCES.md](WORKS-AND-LICENCES.md) |
 | What may a room weigh, and how fast is the museum? | [BUDGETS.md](BUDGETS.md) |
@@ -34,6 +35,15 @@ workflow and all branches of rooms use this path, so it stays until the rooms ar
 
 The older scripts in `bells`, `bells2`, `hall` and `outside` are kept as a record. They expect the folder layout of that time and files that
 are not here, so they do not run as they lie; the rooms do not need them. What runs everywhere is `design/` and `scenes/rooms/`.
+
+## Packages held back
+
+Looked up on 30 December 2026. These two of the museum's own packages wait:
+
+| Package | Stays at | Newest | Why |
+|---|---|---|---|
+| `typescript` (TypeScript 6, for ESLint and `next build`) | 6.0.2 | 7.1.2 | `typescript-eslint` 8.79.0 refuses it. npm says: `peer typescript@">=4.8.4 <6.1.0" from typescript-eslint@8.79.0`. The type check itself runs on 7.1.2, under the name `@typescript/native` |
+| `tsx` | 4.23.16 | 4.23.18 | the packer of the rooms runs with it, and with another version every room is packed anew |
 
 ## In a room's folder
 
