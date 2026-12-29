@@ -44,7 +44,7 @@ const en: PageWords = {
     gong: 'Step on the great disc in the middle of the Round. One long note, and it carries you up through seven storeys, past golden niches, to the lamps.',
     echo: ['Hear your own voice in the gong', 'Say something, and the great bell gives it back. Your voice stays on your device.'],
     terrace: ['Walk above the clouds', 'The terrace goes all the way round the great bell. Eight small bells hang from one bent arm, and beyond the rail there are only clouds and the evening sky.'],
-    film: ['A flight to the bell', 'Sit back and be carried over the clouds to the beginning of the chain, with captions that can be read aloud. Pause it, move along it, or step out and walk.'],
+    film: ['A film through the great bell', 'Sit back for seven minutes and be carried over the clouds, past the fire and up through the rings to the crown, with captions that can be read aloud. Pause it, move along it, or step out and walk.'],
     guide: ['Be shown round', 'Take the guided tour and you are walked from room to room, told what to look at, and waited for. Pause it, skip a stop, or wander off and be led back.'],
     aloft: ['Rise above it', 'Be lifted over the great bell or over its eight bells, turn it under you, and be set down where you stood.'],
     headset: ['Walk it in a headset', 'Where the browser offers it, the bell opens at true scale: point to walk, pull the trigger to read about a work. This part has not yet been tried on a real headset.'],
