@@ -1,4 +1,5 @@
 import { FILM } from '../i18n/en'
+import tour from './tour.json'
 import type { FilmStop } from './types'
 
 export { filmAt, plateAt } from './course'
@@ -12,8 +13,8 @@ export const FILM_STOPS: FilmStop[] = [
   { t: 21, p: [-3.5, 4.6, 166], l: [0, 12, 80] },
   { t: 24, p: [0, 1.62, 150], l: [0, 1.62, 110] },
 ]
-/** The film: from the air through all levels. The arrival alone is `FILM_STOPS`. */
-export const TOUR_STOPS: FilmStop[] = FILM_STOPS
+/** The film: from the air through all levels, as scripts/film/path.ts draws it. The arrival alone is `FILM_STOPS`. */
+export const TOUR_STOPS: FilmStop[] = tour as unknown as FilmStop[]
 export const ARRIVED = FILM_STOPS[FILM_STOPS.length - 1].t
 
 export interface Line { t: number; end: number; say: string }

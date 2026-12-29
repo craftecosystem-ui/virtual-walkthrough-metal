@@ -1,0 +1,64 @@
+# The film through the museum as it is drawn, in twelve stretches on machines of their own, and one with a slow line: scripts/look/film.mjs. Only pictures and lines come out of it.
+name: the film through the museum
+
+on:
+  push:
+    branches: ['film-look/**']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: film-look-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  ROOMS_RUN: 52586240508
+
+defaults:
+  run:
+    working-directory: museum
+
+jobs:
+  film:
+    name: from ${{ matrix.at }}
+    strategy:
+      fail-fast: false
+      matrix:
+        at: ['24 62', '62 98', '98 134', '134 170', '170 206', '206 242', '242 278', '278 308', '308 346', '346 372', '372 397', '397 440', '160 215 low 700000']
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci
+      - name: the rooms as they were packed, a store on this machine, and the site built for it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          S3_PUBLIC_BASE_URL: http://localhost:4100
+        run: |
+          for n in kept delivery; do bash scripts/deploy/patient.sh gh run download "$ROOMS_RUN" -R "$GITHUB_REPOSITORY" -n $n -D "$RUNNER_TEMP/$n"; done
+          cp "$RUNNER_TEMP/kept/index.json" public/rooms/index.json; cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json; cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
+          nohup node scripts/look/store.mjs "$RUNNER_TEMP/delivery" 4100 > store.log 2>&1 &
+          sleep 3; npm run vercel-build
+          node -e 'const f = "public/rooms/index.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); for (const [k, r] of Object.entries(v.rooms)) if (!/^(shaft-mouth|mouth-up-)/.test(k)) delete r.waits; fs.writeFileSync(f, JSON.stringify(v))'
+          nohup npm run start -- -p 3000 > start.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done; cat start.log; exit 1
+      - run: node scripts/look/film.mjs http://localhost:3000 "$RUNNER_TEMP/out" ${{ matrix.at }}
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: film-${{ matrix.at }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+          retention-days: 7
