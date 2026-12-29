@@ -79,7 +79,7 @@ ${FEET.map((f) => `  l=vec3(${f},.55).xzy-P;d=dot(l,l);e+=max(dot(n,l)/sqrt(d+1e
 /* The iron of the tree itself. o: how it is lit; what comes back is also what it gives. */
 vec3 inHeat(vec3 o,vec3 P,vec3 v,vec3 n,vec3 base){
   float g=forged(P*vec3(9.,5.,9.))*.6+forged(P*vec3(31.,17.,31.))*.4,t=heatAt(P)+(g-.5)*.22,nv=max(dot(n,v),0.);
-  o*=mix(vec3(1.),mix(vec3(1.35,.95,.6),vec3(.55,.8,1.95),smoothstep(.30,.16,t)),smoothstep(-.02,.12,t)*smoothstep(.46,.34,t));
+  o*=mix(vec3(1.),mix(vec3(.55,.8,1.95),vec3(1.35,.95,.6),smoothstep(.16,.30,t)),smoothstep(-.02,.12,t)*(1.-smoothstep(.34,.46,t)));
   float scale=mix(.22,1.,smoothstep(.32,.62,g+dot(base,vec3(.5))));return o+ironAt(t)*scale*(.55+.45*nv)*uHeat/uExpo;}
 vec3 leafRim(vec3 v,vec3 n){return vec3(1.,.55,.26)*(.30*pow(1.-clamp(dot(n,v),0.,1.),3.5))/uExpo;}
 `
