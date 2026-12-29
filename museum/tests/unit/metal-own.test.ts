@@ -45,7 +45,7 @@ test('one to five works lie in a row, and a shift counts from the place in it', 
 })
 
 test('the click and the close look find a work at its own place', () => {
-  const w: Lying = { size: COIN, own: { turn: [-90, 0, 0], shift: [0.1, 0, 0.1] } }, [slot] = layOut(home, [w]), { m } = box(slot, w), q = { slot, radius: 0.0133, tall: 0.004 }, down = { d: [0, -1, 0] as const }
+  const w: Lying = { size: COIN, own: { turn: [-90, 0, 0], shift: [0.1, 0, 0.1] } }, [slot] = layOut(home, [w]), { m } = box(slot, w), q = { mid: m, radius: 0.0133, tall: 0.004 }, down = { d: [0, -1, 0] as const }
   near(slot.x, m.x); near(slot.z, m.z); assert.equal(beside(q, { o: [m.x, home.y + 1, m.z], ...down }), false); assert.equal(beside(q, { o: [home.x, home.y + 1, home.z], ...down }), true)
 })
 

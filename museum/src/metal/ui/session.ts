@@ -223,7 +223,7 @@ export function facing(): string | null {
     const dx = q.slot.x - v.pos.x, dz = q.slot.z - v.pos.z, d = Math.hypot(dx, dz), gap = d - q.radius; if (gap > 3.4 || d < 0.2) continue
     const ahead = (dx * fx + dz * fz) / d; if (ahead < 0.55) continue
     const k = Math.max(0.2, gap) * (2 - ahead); if (k >= score) continue
-    eye.set(v.pos.x, v.pos.y + 1.66, v.pos.z); dir.set(q.slot.x, q.slot.y + q.tall / 2, q.slot.z).sub(eye); const l = dir.length(); if (c.cast(eye, dir.divideScalar(l), Math.max(0.1, l - q.radius - 0.2)) !== Infinity) continue
+    eye.set(v.pos.x, v.pos.y + 1.66, v.pos.z); dir.copy(q.mid).sub(eye); const l = dir.length(); if (c.cast(eye, dir.divideScalar(l), Math.max(0.1, l - q.radius - 0.2)) !== Infinity) continue
     score = k; best = plainId(q.piece.id)
   }
   return best

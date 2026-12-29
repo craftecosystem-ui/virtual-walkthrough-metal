@@ -4,7 +4,8 @@ import type { Light } from '../sky/sun'
 import { Body } from '../world/body'
 import type { Piece } from '../world/collection'
 import { pointed, type Spot3 } from '../world/cases'
-import { beside, faceOf, NEAR, nearOf, viewOf, type View } from '../world/near'
+import { beside, faceOf, NEAR, nearOf, viewOf, wholeFrom, type View } from '../world/near'
+import { cornersOf, isHeld } from './seat'
 import * as P from '../world/plan'
 import { colliderOf } from '../world/rough'
 import type { Seen } from '../world/sight'
@@ -159,12 +160,12 @@ export class Engine {
     const all = this.works.bodies, own = [...this.placed.values()], c = this.visitor.body?.c, at = new THREE.Vector3()
     return {
       rounds: [...own.flatMap((q) => this.floorOf(q).map((o) => ({ ...o, r: o.r / 1.15, y1: q.slot.y }))), ...this.house.furniture],
-      works: all.map((q) => ({ x: q.slot.x, z: q.slot.z, r: q.radius, y0: q.slot.y, y1: q.slot.y + q.tall })),
+      works: all.map((q) => ({ x: q.mid.x, z: q.mid.z, r: q.radius, y0: q.mid.y - q.tall / 2, y1: q.mid.y + q.tall / 2 })),
       cases: [...new Set(all.map((q) => P.SLOT_BY_ID[q.slot.id] ?? q.slot))].filter((s) => s.case), wall,
     }
   }
   pick(ndc: THREE.Vector2, max = 16) { return this.works.pick(ndc, this.sees(get().zone), max) }
-  pickCase(o: Spot3, d: Spot3) { const sees = this.sees(get().zone); return pointed([...this.works.aims].filter((q) => sees.includes(q.slot.zone) && pressOf(plainId(q.piece.id)) !== 'none'), o, d, (q) => P.SLOT_BY_ID[q.slot.id] ?? q.slot) }
+  pickCase(o: Spot3, d: Spot3) { const sees = this.sees(get().zone); const l = [...this.works.aims].filter((q) => sees.includes(q.slot.zone) && pressOf(plainId(q.piece.id)) !== 'none').map((q) => ({ q, slot: { ...q.slot, x: q.mid.x, y: q.mid.y - q.tall / 2, z: q.mid.z }, radius: q.radius, tall: q.tall })), hit = pointed(l, o, d, (k) => P.SLOT_BY_ID[k.slot.id] ?? k.q.slot); return hit && { t: hit.t, q: hit.q.q } }
   /** Whether a point of the picture lies beside the work that is held close. */
   beside(ndc: THREE.Vector2) { const q = this.held; if (!q) return false; const r = new THREE.Raycaster(); r.setFromCamera(ndc, this.camera); return beside(q, { o: r.ray.origin.toArray(), d: r.ray.direction.toArray() }) }
   private settlePosts() { const c = this.visitor.body?.c; if (c) c.posts = this.obstacles().map((o) => ({ ...o, y0: o.y0 ?? 0, y1: o.y1 ?? 0 })) }
@@ -226,6 +227,7 @@ export class Engine {
     const q = this.stood(id); if (!q) return
     if (this.scale < 1 && !this.eyes) { this.scale = 1; this.times.length = this.span = 0; this.fit() }
     const v = this.visitor, view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect, q.dims ? faceOf([q.dims.w, q.dims.h, q.dims.d], q.slot.pose) : undefined); this.last = q; this.inspect = { piece: q, view, yaw: (this.faces(q) * Math.PI) / 180, pitch: view.pitch, spin: 0, to: 0, on: 0, more: 0, dist: view.dist, lamp: new THREE.Vector2(-0.62, 0.42), back: { p: v.pos.clone(), yaw: v.yaw, pitch: v.pitch } }
+    if (q.dims && isHeld(q.slot)) { const i = this.inspect, k = q.piece.height / q.height; i.dist = view.dist = Math.max(view.dist, wholeFrom(cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn), i.yaw, i.pitch, this.fov, this.camera.aspect)); view.most = Math.max(view.most, view.dist) }
     q.used = performance.now(); set({ open: plainId(id), phase: 'inspect' })
   }
   closePiece() {
@@ -237,8 +239,8 @@ export class Engine {
   lamp(x: number, y: number) { this.inspect?.lamp.set(x, y) }
   light(o: { lamp?: boolean; more?: number }) { const i = this.inspect; if (!i) return; if (o.lamp !== undefined) i.on = o.lamp ? 1 : 0; if (o.more !== undefined) i.more = o.more }
   private inspectFrame(dt: number) {
-    const i = this.inspect!, q = i.piece, h = q.tall, mid = new V(q.slot.x, q.slot.y + h * 0.5, q.slot.z), c = this.camera
-    const at = new V(Math.sin(i.yaw) * Math.cos(i.pitch), Math.sin(i.pitch), -Math.cos(i.yaw) * Math.cos(i.pitch)).multiplyScalar(i.dist).add(mid); at.y = Math.max(i.view.small ? q.slot.y + i.view.lift : P.groundY(q.slot.x, q.slot.z, q.slot.y) + 0.15, at.y)
+    const i = this.inspect!, q = i.piece, h = q.tall, mid = q.mid.clone(), c = this.camera
+    const at = new V(Math.sin(i.yaw) * Math.cos(i.pitch), Math.sin(i.pitch), -Math.cos(i.yaw) * Math.cos(i.pitch)).multiplyScalar(i.dist).add(mid); at.y = Math.max(i.view.small ? Math.max(q.slot.y, q.low) + i.view.lift : P.groundY(q.slot.x, q.slot.z, q.slot.y) + 0.15, at.y)
     const b = this.visitor.body, d = at.clone().sub(mid), l = d.length(), hit = b ? b.c.cast(mid, d.divideScalar(l), l + 0.25) : Infinity; if (hit < l + 0.25 && hit > 0.5) at.copy(mid).addScaledVector(d, hit - 0.25)
     i.spin += (i.to - i.spin) * (1 - Math.exp(-dt * 12)); this.works.turn(q, i.spin); this.unwind.delete(q)
     c.position.lerp(at, 1 - Math.exp(-dt * 6)); c.up.set(0, 1, 0); c.lookAt(mid); c.updateMatrixWorld()
@@ -295,7 +297,7 @@ export class Engine {
     this.seenOnce = true; if (step === undefined && real > 0) this.pace(real * 1000)
   }
   /** Close to a small work the picture begins nearer to the eye, and as it was when the eye has gone away again. */
-  private lens() { const q = this.last, c = this.camera; if (!q) return; const n = nearOf(q.tall, q.radius, c.position.distanceTo(new V(q.slot.x, q.slot.y + q.tall / 2, q.slot.z))); if (Math.abs(n - c.near) > 1e-5) { c.near = n; c.updateProjectionMatrix() } if (!this.inspect && n === NEAR) this.last = null }
+  private lens() { const q = this.last, c = this.camera; if (!q) return; const n = nearOf(q.tall, q.radius, c.position.distanceTo(q.mid)); if (Math.abs(n - c.near) > 1e-5) { c.near = n; c.updateProjectionMatrix() } if (!this.inspect && n === NEAR) this.last = null }
   private carried = 0
   /** The visitor's lamp, held out to the right so that raised work throws its relief. Its flame is never quite still, but for whoever wants less motion. */
   private carry(dt: number, on: boolean) {

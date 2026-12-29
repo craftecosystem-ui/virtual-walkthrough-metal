@@ -45,7 +45,7 @@ test('small works fill the picture and nothing of them is cut off; large ones ar
 })
 
 test('a click beside the work is told from one on it', () => {
-  const q = works[1], o = front().toArray(), to = (p: THREE.Vector3) => p.clone().sub(front()).normalize().toArray(); assert.equal(beside(q, { o, d: to(mid(q)) }), false); assert.equal(beside(q, { o, d: to(mid(q).add(new THREE.Vector3(0, 0.1, 0))) }), true)
+  const q = { ...works[1], mid: mid(works[1]) }, o = front().toArray(), to = (p: THREE.Vector3) => p.clone().sub(front()).normalize().toArray(); assert.equal(beside(q, { o, d: to(mid(q)) }), false); assert.equal(beside(q, { o, d: to(mid(q).add(new THREE.Vector3(0, 0.1, 0))) }), true)
 })
 
 test('one is led nearer to a small work than to a large one', () => {

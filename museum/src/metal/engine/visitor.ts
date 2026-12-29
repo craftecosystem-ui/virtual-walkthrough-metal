@@ -126,7 +126,7 @@ export class Visitor {
     const d = this.leant ? this.middle(this.leant).sub(this.upright) : null, away = d?.length() ?? 0, free = q && d ? freeWay(this.upright.toArray(), d.divideScalar(away || 1).toArray(), Math.min(LEAN, away), this.e.about(), this.space) : 0
     const l = closer({ into: this.into, lens: this.lean2 }, k, away, free); this.into = l.into; this.lean2 = l.lens
   }
-  private middle(q: Placed) { return new THREE.Vector3(q.slot.x, q.slot.y + q.tall / 2, q.slot.z) }
+  private middle(q: Placed) { return q.mid.clone() }
   private get space() { return room(upright(this.e.camera.aspect, this.e.fov) + Math.max(0, this.wide), this.e.camera.aspect) }
   /** The work that is looked at and within reach. An enlargement and its work share a name; the one nearer to the line of sight is meant. */
   private seen(): Placed | null {
