@@ -15,7 +15,7 @@ import type { Crowd } from '../world/crowd'
 import { aboveRim, beneath, layersOf, outsideOf, turnedOut, unfinished, wornBy, type Outer } from '../world/shell'
 import { DRAWN, PAIRS, pairsOf, apartOf, calmOf, opposed, namesFrom, gridSliced, lampsForWorks, lampsOf, lampsOnly, merged, nearOf, pairAt, shareAt, type Apart, type Beam, type Grid } from './beams'
 import { Embers } from './embers'
-import { catches, rivalOf, thrownIn, yields } from './thrown'
+import { catches, givesWay, rivalOf, thrownIn, yields } from './thrown'
 import { Folk, peopled } from './folk'
 import { atStand, capOf, heightsOf, pairOf, thirdOf, type Cap } from './caps'
 import type { Engine } from './engine'
@@ -240,7 +240,7 @@ export class House {
   private top_: THREE.Mesh | null = null
   /** And over the shaft, as long as a storey above is not drawn. */
   private lid_: THREE.Mesh | null = null
-  private plate(s: Sheet, name: string) { const m = doorOf(s, new THREE.Matrix4(), bronze({ from: '', to: GONG, at: [0, 0], out: [0, 1], wide: 0 }, 0, this.e.u.uExpo as { value: number }, 0, FLOOR), name); this.root.add(m); return m }
+  private plate(s: Sheet, name: string) { const m = doorOf(s, new THREE.Matrix4(), bronze({ from: '', to: GONG, at: [0, 0], out: [0, 1], wide: 0 }, 0, this.e.u.uExpo as { value: number }, 0, FLOOR), name); this.root.add(m); return givesWay(m, '') }
   private closePit(sight: Seen | null) {
     const c = this.e.camera.position, gong = P.THE_GONG, drawn = (id: string) => this.suites.some((q) => q.state === 'here' && (q.id === id || q.far?.id === id) && q.places.some((p) => p.root.visible || p.hid)), down = (id: string) => (id === gong.stops[0].id ? drawn(id) || drawn(`shaft-${GROUND}`) : drawn(`shaft-${id}`))
     const over = !!sight && topOf({ r: Math.hypot(c.x, c.z), y: c.y }, drawn('fire'), drawn('round')); if (over && !this.top_) { const m = (this.top_ = this.plate(lid(TOP.r, TOP.y, 96), 'closed ceiling over the Fire')); ((m.material as THREE.RawShaderMaterial).uniforms.uLamp.value as THREE.Vector3).y = TOP.y - 3 } if (this.top_) this.top_.visible = over
@@ -489,15 +489,15 @@ export class House {
     for (const way of this.ways(new Set(p.covers))) {
       const q = way.pit ? way : sized(way, way.floor, each); if (!q) continue
       if (q.pit) { put(plate(q, q.floor), faceNear(walls, [q.at[0] + q.out[1] * (q.wide / 2 + 0.8), q.floor + 0.3, q.at[1] - q.out[0] * (q.wide / 2 + 0.8)], [-q.out[0], 0, -q.out[1]]), `closed gap before ${q.to}`, 1); continue }
-      const expo = this.given(p).uExpo as { value: number }, back = p.turn.clone().invert(); for (const [sheet, keep, name] of [[closet(q, q.floor), BEHIND, 'way'], [leaves(q, q.floor), 1, 'door']] as const) { const m = doorOf(sheet, back, bronze(q, q.floor, expo, s.info.expose ?? 0.5, keep), `closed ${name} to ${q.to}`); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
+      const expo = this.given(p).uExpo as { value: number }, back = p.turn.clone().invert(); for (const [sheet, keep, name] of [[closet(q, q.floor), BEHIND, 'way'], [leaves(q, q.floor), 1, 'door']] as const) { const m = doorOf(sheet, back, bronze(q, q.floor, expo, s.info.expose ?? 0.5, keep), `closed ${name} to ${q.to}`); givesWay(m, p.id); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
     }
     const own = new Set(p.covers); const holds = (id: string, x: number, z: number) => !!ROOM.get(id)?.holds(x, z); for (const end of ends(P.LAYOUT.doors, own, (id) => own.has(id) || !this.built(id) || s.places.some((r) => r.covers.includes(id)), holds)) { const way = atBell(end, holds)
       if (!dusky(way.from, way.to, (id) => OPEN_AIR.includes(ROOM.get(id)?.zone ?? 'link') || id.startsWith('cross-'))) continue; const level = ROOM.get(end.from)?.floor(...end.at) ?? 0, round_ = BELLS.includes(way.to) ? this.closedRound(way, level) : null, c = round_ ? underRim(way, level, round_.depth) : doorway(way, level, each); if (!c) continue
-      const back = p.turn.clone().invert(), tell = [p.turn, this.given(p).uExpo as { value: number }, s.info.expose ?? 0.5] as const; if (round_) { const { band } = round_, b = banded(duskOf(band.position, way.to, back, s.info.dusk, band.index), band, way, level, tell[0], way.to === 'gold' ? GOLD : GAP, tell[1], tell[2]); b.name = `closed mouth of ${way.to}`; p.steps.push(b); p.root.add(b); b.updateMatrixWorld(true) }
-      const m = faced(duskOf(c, way.to, back, s.info.dusk), way, level, ...tell); m.userData.air = toTheAir(way.from, way.to); if (!round_) m.userData.leaf = { way, level } satisfies Leaf; p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
+      const back = p.turn.clone().invert(), tell = [p.turn, this.given(p).uExpo as { value: number }, s.info.expose ?? 0.5] as const; if (round_) { const { band } = round_, b = banded(duskOf(band.position, way.to, back, s.info.dusk, band.index), band, way, level, tell[0], way.to === 'gold' ? GOLD : GAP, tell[1], tell[2]); b.name = `closed mouth of ${way.to}`; givesWay(b, p.id); p.steps.push(b); p.root.add(b); b.updateMatrixWorld(true) }
+      const m = faced(duskOf(c, way.to, back, s.info.dusk), way, level, ...tell); givesWay(m, p.id); m.userData.air = toTheAir(way.from, way.to); if (!round_) m.userData.leaf = { way, level } satisfies Leaf; p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
     }
     for (const { way, floor } of this.doors.gates) { if (!way || !own.has(way.from) || !P.LAYOUT.rooms.some((r) => r.id === way.from)) continue; const c = doorway(way, floor, each), expo_ = this.given(p).uExpo as { value: number }; if (!c) continue
-      const m = faced(duskOf(c, way.to, p.turn.clone().invert(), s.info.dusk), way, floor, p.turn, expo_, s.info.expose ?? 0.5); m.name = `closed gate to ${way.to}`; p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
+      const m = faced(duskOf(c, way.to, p.turn.clone().invert(), s.info.dusk), way, floor, p.turn, expo_, s.info.expose ?? 0.5); m.name = `closed gate to ${way.to}`; givesWay(m, p.id); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
       const far = doorway(way, floor, each, SECOND.back); if (far) { const n = faced(duskOf(far, way.to, p.turn.clone().invert(), s.info.dusk), way, floor, p.turn, expo_, s.info.expose ?? 0.5); (n.material as THREE.RawShaderMaterial).uniforms.uKeep.value = SECOND.keep; n.renderOrder = 5; n.name = `behind the closed gate to ${way.to}`; p.steps.push(n); p.root.add(n); n.updateMatrixWorld(true) }
     }
     const { pit, sees } = s.info; if (pit !== undefined && sees?.length && !sees.some((id) => this.built(id))) { const r = P.SHAFT.r + P.SHAFT.wall; put(lid(r, pit), faceNear(walls, [r + 1, pit, 0], [0, -1, 0]), 'closed opening above', LID) }

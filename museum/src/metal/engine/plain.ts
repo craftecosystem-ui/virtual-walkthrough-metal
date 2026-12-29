@@ -5,6 +5,7 @@ import { PIECES } from '../world/collection'
 import { belongs, hidden } from '../world/belong'
 import { roughOf, type Rough } from '../world/rough'
 import { GIVE, HEAD, raw, type Uniforms } from './glsl'
+import { rivalOf } from './thrown'
 import { Swing } from './rings'
 import { get } from './state'
 import { MOST, Storeys } from './storeys'
@@ -46,12 +47,12 @@ export class Plain {
     this.root.name = 'plain'; scene.add(this.root)
     const zoneOf = new Map<string, ZoneId>([...LAYOUT.rooms.map((r) => [r.id, r.zone] as const), ...MUSEUM.spaces.map((s) => [s.id, s.zone] as const), ['solid', 'cymbals'], ['shaft', 'gong']]), parts = this.spaces
     rough.of.forEach((id, i) => { const z = zoneOf.get(id) ?? 'gong', a = rough.from[i] * 9, b = (rough.from[i + 1] ?? rough.places.length / 9) * 9, l = parts.get(z) ?? []; const places = rough.places.subarray(a, b); l.push({ of: belongs(id, places), places }); parts.set(z, l) })
-    for (const z of parts.keys()) { const m = new THREE.Mesh(this.shape(z), this.skin(z === 'gong')); m.name = `plain ${z}`; m.matrixAutoUpdate = false; this.zones.set(z, m); this.root.add(m) }
+    for (const z of parts.keys()) { const m = new THREE.Mesh(this.shape(z), this.skin(z === 'gong', z === 'gong', z)); m.name = `plain ${z}`; m.matrixAutoUpdate = false; this.zones.set(z, m); this.root.add(m) }
     for (const [z, m] of this.zones) m.add(this.stands(z))
     this.makeGong(); this.makeOutside(); this.root.add(this.gong, this.outside)
   }
   private shape(z: ZoneId) { const l = (this.spaces.get(z) ?? []).filter((s) => !hidden(s.of, this.gone, this.veiled)), all = new Float32Array(l.reduce((n, s) => n + s.places.length, 0)); let o = 0; for (const s of l) { all.set(s.places, o); o += s.places.length } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(all, 3)); g.computeBoundingSphere(); return g }
-  private skin(tube = false, shaft = tube) { return raw(VS, FS, { ...this.u, uGone: this.heights, uGate: this.before, uTube: { value: tube ? SHAFT.r + SHAFT.wall + 0.3 : 0 }, uNight: shaft ? this.night : { value: 0 } }, { side: THREE.DoubleSide }) }
+  private skin(tube = false, shaft = tube, room = '') { return raw(VS, FS, { ...this.u, uRival: rivalOf(room), uGone: this.heights, uGate: this.before, uTube: { value: tube ? SHAFT.r + SHAFT.wall + 0.3 : 0 }, uNight: shaft ? this.night : { value: 0 } }, { side: THREE.DoubleSide }) }
   private lathe(points: [number, number][], from = 0, turn = Math.PI * 2, n = 96) { return new THREE.Mesh(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(Math.max(r, 1e-3), y)), n, from, turn), this.skin()) }
   private stands(z: ZoneId) {
     const g = this.posts(z), m = new THREE.Mesh(g, this.skin()); m.name = `stands ${z}`; m.matrixAutoUpdate = false; return m
