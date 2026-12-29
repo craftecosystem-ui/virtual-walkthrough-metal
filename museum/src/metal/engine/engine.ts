@@ -29,6 +29,7 @@ import { LAYER, Polish } from './polish'
 import { Post } from './post'
 import { Ready } from './ready'
 import { groundIn, look } from './sight'
+import { Pause } from './pause'
 import { CLOUDS, Clouds } from './clouds'
 import { Sky } from './sky'
 import { DAY_EYE, Hours } from './hours'
@@ -59,8 +60,6 @@ const OPEN_SKY: readonly P.ZoneId[] = [...OPEN_AIR, 'dancer']
 
 /** Milliseconds a picture from which the museum no longer moves but steps. */
 const CRAWL = 45
-/** Behind the cover the museum is drawn so seldom, ms: every picture nobody sees would take its time from what is being brought. */
-const BEHIND = 1000
 /** How much stronger the visitor's own lamp is held to a work the more light that work has already: beside the strong lamps over the gold a small one was not to be seen, and over a dark bronze the same lamp would burn it pale. Silver and the other pale metals throw most of it back and would burn white: they get less. `material`: the first metal it names is the one most of the work is made of. Measured on four works. */
 export const besideOwn = (own: number, material = '') => Math.min(PALE.test(material) ? 4 : 16, Math.max(2, 1.6 * Math.sqrt(own)))
 const PALE = /^(nickel silver|silver|tin|pewter|platinum|palladium|alumini?um|chrom|nickel)\b/i
@@ -243,7 +242,7 @@ export class Engine {
   get unseen() { return !this.stocked || this.hidden }
   /** Whether nothing of the picture is seen: the cover is down. Then nothing has to wait its turn for the sake of a steady picture, and the museum is not drawn behind the cover more often than now and then. */
   get hidden() { return !this.eyes && this.stocked && (this.post.shut <= 0 || this.post.fade <= 0) }
-  private drew = 0
+  private rest = new Pause()
   get settled() { return this.hours.settled(get().hour) && this.weather.settled(get().rain, get().storm) && this.house.idle && this.house.entire && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
   /** How much of the room around the visitor is here, 0 to 1. */
   get share() { const e = this.visitor.pos; const z = P.zoneIn(e.x, e.y + 1, e.z); return this.hidden ? Math.min(this.house.share(...this.round(z)), this.house.hereOf(this.lacksHall)) : this.house.share(z, this.sightIn(z)) }
@@ -385,12 +384,12 @@ export class Engine {
     this.works.show(sees); this.stall.show(sees); this.marks.update(dt, sees); this.house.show(sees, dt, this.sight); this.works.stand(); this.sky.show(this.house.sky, dt, BELLS.has(zone)); if (this.plain) { this.plain.afar = this.afar.show(this.house.airHere, this.film.playing, step ?? Math.min(0.05, real), this.house.ringsHere); this.plain.show(zone, sees, dt) } this.signs?.show(sees); for (const f of this.onFrame) f(dt)
     this.heavens.show(sees.includes('heavens') || sees.includes('hours'))
     const draw = (cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget | null) => { this.gl.setClearColor(0x020202, 1); this.gl.setRenderTarget(this.post.scene); this.gl.clear(); this.gl.render(this.scene, cam); this.post.lid = this.visitor.lid * this.hours.lid; this.post.run(to) }
-    if (step === undefined && this.hidden && this.seenOnce) { if (t0 - this.drew < BEHIND) { this.gl.setRenderTarget(null); this.gl.setClearColor(0x000000, 1); this.gl.clear(); this.times.length = this.span = 0; return } this.drew = t0 }
-    this.sky.clouds?.drawn(!(step === undefined && this.hidden && this.seenOnce)) /* asked anew in each picture, after the cover has moved: the first one that is seen has them */
+    const under = step === undefined && this.hidden && this.seenOnce; if (!under) this.rest.up(); else if (!this.rest.due(t0)) { this.gl.setRenderTarget(null); this.gl.setClearColor(0x000000, 1); this.gl.clear(); this.times.length = this.span = 0; return }
+    this.sky.clouds?.drawn(!under) /* asked anew in each picture, after the cover has moved: the first one that is seen has them */
     const floor = this.eyes ? null : this.house.floorAt(zone); if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.works.mirrored(true); this.house.mirrored(true); this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.works.mirrored(false); this.house.mirrored(false); this.sky.above.value = 0 }
     if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null); this.sky.clouds?.drawn(true)
     this.heavens.show(false); this.stats = { calls: this.gl.info.render.calls, triangles: this.gl.info.render.triangles, programs: this.gl.info.programs?.length ?? 0, ms: performance.now() - t0, scale: this.scale }
-    this.seenOnce = true; if (step === undefined && real > 0) this.pace(real * 1000)
+    this.seenOnce = true; if (under) this.rest.drew(performance.now()); if (step === undefined && real > 0) this.pace(real * 1000)
   }
   /** Close to a small work the picture begins nearer to the eye, and as it was when the eye has gone away again. */
   private lens() { const q = this.last, c = this.camera; if (!q) return; const n = nearOf(q.tall, q.radius, c.position.distanceTo(q.mid)); if (Math.abs(n - c.near) > 1e-5) { c.near = n; c.updateProjectionMatrix() } if (!this.inspect && n === NEAR) this.last = null }

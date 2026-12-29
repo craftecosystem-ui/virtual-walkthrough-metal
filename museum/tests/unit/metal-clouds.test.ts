@@ -42,6 +42,6 @@ test('no cloud is drawn under the cover, all of them are in the first picture th
   c.drawn(true); assert.deepEqual(parts(), all); assert.deepEqual((c.uniforms.uClouds.value as THREE.Vector2).toArray(), [1, 1])
 })
 test('whether the clouds are drawn is asked in the very picture, after the cover has moved: never left out of the first picture, of a photograph or for two eyes', () => {
-  const s = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'), frame = s.slice(s.indexOf('  frame(step?: number) {')), at = frame.indexOf('this.sky.clouds?.drawn(!(step === undefined && this.hidden && this.seenOnce))'); assert.ok(at > 0); assert.equal(s.split('clouds?.drawn(').length, 3)
-  assert.ok(at > frame.lastIndexOf('this.post.shut = ')); assert.ok(at < frame.indexOf('this.polish.draw(') && at < frame.indexOf('else draw(c, null)')); assert.ok(frame.includes('else draw(c, null); this.sky.clouds?.drawn(true)')); assert.match(s, /get hidden\(\) \{ return !this\.eyes && /)
+  const s = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'), frame = s.slice(s.indexOf('  frame(step?: number) {')), at = frame.indexOf('this.sky.clouds?.drawn(!under)'), asked = frame.indexOf('const under = step === undefined && this.hidden && this.seenOnce;'); assert.ok(asked > 0 && at > asked); assert.equal(s.split('clouds?.drawn(').length, 3)
+  assert.ok(asked > frame.lastIndexOf('this.post.shut = ')); assert.ok(at < frame.indexOf('this.polish.draw(') && at < frame.indexOf('else draw(c, null)')); assert.ok(frame.includes('else draw(c, null); this.sky.clouds?.drawn(true)')); assert.match(s, /get hidden\(\) \{ return !this\.eyes && /)
 })
