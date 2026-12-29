@@ -25,14 +25,14 @@ await wait(1500); await whole()
 await p.waitForFunction(() => { const e = window.__museum.engine, h = e.house, l = [...new Set(h.suites.filter((s) => h.farBell(s)).map((s) => s.far))]; for (const s of l) { s.seen = performance.now(); if (s.state === 'away') void h.bring(s) } return e.plain.small.every((m) => !m.visible) && l.every((s) => s.state === 'here') }, { timeout: 600000, polling: 500 })
 await wait(12000); await whole(); const seen = await noted(p, HERO)
 // the best moment of a day for the rings, as for the still, and nobody at all: thousands of small steps would be seen to repeat
-await arranging({ wait, whole, frames: () => wait(200) })(p, { ...HERO, clear: 1e9 }); const AT = await p.evaluate(() => { const t = Date.now(); window.__at = t; Date.now = () => window.__at; return t }); console.log('from', new Date(AT).toISOString())
+await arranging({ wait, whole, frames: () => wait(200) })(p, { ...HERO, clear: 1e9, span: N / FPS }); const AT = await p.evaluate(() => { const t = Date.now(); window.__at = t; Date.now = () => window.__at; return t }); console.log('from', new Date(AT).toISOString())
 await p.evaluate((far) => {
   const e = window.__museum.engine, c = e.camera
   // from here on nothing moves but by our steps
   cancelAnimationFrame(e.raf); e.paused = true; const from = c.position.clone(), to = c.getWorldDirection(from.clone()).multiplyScalar(far).add(from), own = from.clone()
-  e.rig = () => { const a = window.__turn; own.copy(from); own.z -= 1.9 * (1 - Math.cos(a)); own.x += 1.1 * Math.sin(a); own.y += 0.22 * (1 - Math.cos(a)); c.position.copy(own); c.up.set(0, 1, 0); c.lookAt(to); c.updateMatrixWorld() }
+  e.rig = () => { const a = window.__turn; own.copy(from); own.z -= 1.9 * (1 - Math.cos(a)); own.x += 0.5 * Math.sin(a); own.y += 0.22 * (1 - Math.cos(a)); c.position.copy(own); c.up.set(0, 1, 0); c.lookAt(to); c.updateMatrixWorld() }
   e.u.uTime.value = 60
-}, 130)
+}, 100)
 const one = (i) => p.evaluate((k, n, fps, at) => { const e = window.__museum.engine; window.__at = at + (k / fps) * 1000; window.__turn = ((k % n) / n) * 2 * Math.PI; e.frame(1 / fps); return k < n + 1 ? e.canvas.toDataURL('image/png').split(',')[1] : '' }, i, N, FPS, AT)
 const began = Date.now(); console.log('canvas', await p.evaluate(() => { const c = window.__museum.engine.canvas; return `${c.width}x${c.height}` }))
 for (let i = -OVER - 60; i < N; i++) { const png = await one(i); if (i >= -OVER) fs.writeFileSync(path.join(dir, `${String(i + OVER).padStart(4, '0')}.png`), Buffer.from(png, 'base64')); if (i % 60 === 0) console.log('picture', i, 'of', N, `${Math.round((Date.now() - began) / 1000)} s`) }

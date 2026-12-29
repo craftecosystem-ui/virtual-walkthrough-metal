@@ -65,6 +65,9 @@ jobs:
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
           cat start.log; exit 1
       - run: node scripts/look/hero-film.mjs http://localhost:3000 "$RUNNER_TEMP/out"
+      # the tall one for phones, and the bell by day for its card
+      - if: always()
+        run: node scripts/look/home.mjs http://localhost:3000 "$RUNNER_TEMP/out" high hero-gold-tall,f-bell
       - run: tail -n 30 start.log
         if: always()
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
