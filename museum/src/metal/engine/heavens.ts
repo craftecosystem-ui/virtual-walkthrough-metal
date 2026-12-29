@@ -32,7 +32,7 @@ float tick(float deg,float r){return abs(fract(deg+.5)-.5)*r*.0174533;}
 void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,vec3 mean,out vec3 shine){
   float r=length(p.xz),a=atan(p.x,-p.z),gold=0.,own=0.,worn=clamp(lum(base)/max(lum(mean),1e-3),.35,1.6),edge=pow(1.-clamp(dot(n,v),0.,1.),2.5);shine=vec3(0.);
 #if CHART==4
-  base=vec3(.40,.265,.10)*worn;orm.g=max(orm.g,.32);orm.b=1.;return;
+  base=vec3(.40,.265,.10)*worn;orm.g=max(orm.g,.32);orm.b=1.;shine=GOLD*.045*worn;return;/* the top of a stand glows a little, as from the lamp over its work */
 #endif
 #if CHART==6
   base=mix(vec3(.030,.058,.155)*worn,vec3(.095,.060,.20),edge*.6);orm.g=min(orm.g,.30);orm.b=.95;
@@ -43,7 +43,7 @@ void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,ve
 #endif
 #if CHART==5
   /* the crossed lines of the etched iron are let in with gold wire */
-  gold=1.-smoothstep(.45,.80,worn);base=mix(mix(vec3(.046,.078,.185)*worn,vec3(.08,.05,.17),edge*.6),GOLD*.7,gold);orm.g=mix(min(orm.g,.34),.32,gold);orm.b=mix(.95,1.,gold);shine=GOLD*gold*.03;return;
+  gold=1.-smoothstep(.45,.80,worn);base=mix(mix(vec3(.075,.125,.29)*worn,vec3(.11,.07,.23),edge*.6),GOLD*.7,gold);orm.g=mix(min(orm.g,.34),.32,gold);orm.b=mix(.95,1.,gold);shine=mix(vec3(.0075,.0165,.046)*worn*mix(.55,1.,smoothstep(0.,1.1,p.y-${Y})),GOLD*.05,gold);return;/* a stand in the shade of the drum keeps the blue of its steel, most below its work */
 #endif
 #if CHART==3
   {float deg=a*57.29578,f=fwidth(r)+1e-4;vec2 along=vec2(cos(a),sin(a));float g=abs(dot(dFdx(p.xz),along))+abs(dot(dFdy(p.xz),along))+1e-4;
