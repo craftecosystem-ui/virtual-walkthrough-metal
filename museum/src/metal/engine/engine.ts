@@ -252,7 +252,7 @@ export class Engine {
   }
   closePiece() {
     const i = this.inspect; if (!i) return; this.works.clear(null)
-    i.piece.uniforms.uLampOn.value = 0; this.visitor.yaw = i.back.yaw; this.visitor.pitch = i.back.pitch; this.visitor.from(this.camera); this.unwind.set(i.piece, Math.atan2(Math.sin(i.spin), Math.cos(i.spin))); this.inspect = null; set({ open: null, phase: 'walk' })
+    this.works.lamp(i.piece); this.visitor.yaw = i.back.yaw; this.visitor.pitch = i.back.pitch; this.visitor.from(this.camera); this.unwind.set(i.piece, Math.atan2(Math.sin(i.spin), Math.cos(i.spin))); this.inspect = null; set({ open: null, phase: 'walk' })
   }
   orbit(dx: number, dy: number) { const i = this.inspect; if (i) { i.to -= dx; i.pitch = Math.max(-0.35, Math.min(i.view.high, i.pitch + dy)) } }
   zoom(f: number) { const i = this.inspect; if (i) i.dist = Math.max(i.view.least, Math.min(i.view.most, i.dist * f)) }
@@ -264,7 +264,7 @@ export class Engine {
     if (q.dims && !(i.from && i.from.distanceTo(at) < 0.05 * i.dist)) { if (!i.from) this.works.clear(null); const k = q.piece.height / q.height; i.from = at.clone(); this.works.clear(q, at, cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn)) }
     i.spin += (i.to - i.spin) * (1 - Math.exp(-dt * 12)); this.works.turn(q, i.spin); this.unwind.delete(q)
     c.position.lerp(at, 1 - Math.exp(-dt * 6)); c.up.set(0, 1, 0); c.lookAt(mid); c.updateMatrixWorld()
-    const u = q.uniforms; if (!i.on) { u.uLampOn.value = 0; return }
+    const u = q.uniforms; if (!i.on) { this.works.lamp(q); return }
     const R = new V(1, 0, 0).applyQuaternion(c.quaternion), F = new V(0, 0, 1).applyQuaternion(c.quaternion), r = Math.max(h, q.radius * 2) * 0.62
     u.uLampOn.value = (4 * r * r + 2) * besideOwn((u.uKey.value as THREE.Vector3).length(), q.piece.material); (u.uLampP.value as THREE.Vector3).copy(mid).addScaledVector(R, i.lamp.x * r * 2.1).add(new V(0, i.lamp.y * r * 2.1, 0)).addScaledVector(F, r * (1.25 - Math.min(0.95, i.lamp.length() * 0.75)))
   }

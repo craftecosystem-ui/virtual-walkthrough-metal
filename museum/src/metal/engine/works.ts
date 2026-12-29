@@ -18,6 +18,7 @@ import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
 import { gleamOf } from './gleam'
 import { sizeOf } from './keys/pose'
+import { spotOn } from './spot'
 import { roomOnly } from '../world/roomOnly'
 import { LAYER, SHARE } from './polish'
 import { OUTER_SIDE, isClear, isGlass, ownOf, shineOf, workGlass, alongV, workMaterial } from './metal'
@@ -153,9 +154,13 @@ export class Works {
     ;(u.uKeyAt.value as THREE.Vector4).fromArray(l[0].gets); (u.uRimAt.value as THREE.Vector4).fromArray(l[1]?.gets ?? [1, 1, 1, 1]); (u.uSpan.value as THREE.Vector2).set(mid, half && 1 / half)
     q.lamps = { uKey: l[0].light, uRim: l[1]?.light ?? [0, 0, 0] }; u.uDull.value = 1 / Math.PI; for (const [k, i] of [['uKey', 0], ['uRim', 1]] as const) { (u[k].value as THREE.Vector3).fromArray(q.lamps[k]); (u[`${k}Dir`].value as THREE.Vector3).copy(l[i]?.from ?? none.set(0, 1, 0)) }
   }
+  /** The work's own small lamp, where its room has such lamps; else none. */
+  lamp(q: Placed) {
+    const u = q.uniforms, l = q.lamps && spotOn(q.slot.room, plainId(q.piece.id), q.mid.toArray(), q.tall, q.radius, (this.e.faces(q) * Math.PI) / 180, [q.lamps.uKey, q.lamps.uRim]); u.uLampOn.value = l?.on ?? 0; if (l) (u.uLampP.value as THREE.Vector3).fromArray(l.at)
+  }
   turn(q: Placed, spin: number) {
     const { piece: pc, slot, root, uniforms: u } = q, k = pc.height / (q.height || pc.height); if (!spin) { const m = middleOf(slot, q.dims && [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.tall, pc.turn, q.real); q.mid = m.mid; q.low = m.low } const facing = spun(root, slot, pc.turn ?? 0, spin, q.mid); root.scale.setScalar(pc.height / (q.height || pc.height)); root.updateMatrixWorld(true)
-    ;(u.uKeyDir.value as THREE.Vector3).copy(KEY).applyQuaternion(facing); (u.uRimDir.value as THREE.Vector3).copy(RIM).applyQuaternion(facing); this.aimed(q)
+    ;(u.uKeyDir.value as THREE.Vector3).copy(KEY).applyQuaternion(facing); (u.uRimDir.value as THREE.Vector3).copy(RIM).applyQuaternion(facing); this.aimed(q); this.lamp(q)
   }
 
   private free(o: THREE.Object3D) { o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); const x = m.material as THREE.RawShaderMaterial; for (const k of ['uMap', 'uNrm', 'uMR', 'uHue', 'uForce']) (x.uniforms[k]?.value as THREE.Texture | null)?.dispose(); x.dispose() }); o.removeFromParent() }
