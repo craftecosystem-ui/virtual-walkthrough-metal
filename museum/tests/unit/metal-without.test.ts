@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { beforeEach, test } from 'node:test'
-import { Lost } from '../../src/metal/engine/again'
+import { lastByte, Lost } from '../../src/metal/engine/again'
 import { crewOf, Helpers } from '../../src/metal/engine/helpers'
 import { came, fell, goOn, MOST, Patience, TIMES, without } from '../../src/metal/engine/without'
 
@@ -64,6 +64,7 @@ test('a picture that is broken off leaves the line, and the helper that fetches 
   class Quiet { onmessage: ((e: { data: unknown }) => void) | null = null; onerror: unknown; postMessage(m: { ask?: boolean; n?: number; stop?: boolean }) { if (m.ask) queueMicrotask(() => this.onmessage?.({ data: { up: true, can: true } })); else { told.push(m); if (m.stop) queueMicrotask(() => this.onmessage?.({ data: { n: m.n, bad: 'stopped' } })) } } terminate() {} }
   globalThis.Worker = Quiet as unknown as typeof Worker; Object.assign(globalThis, { location: { href: 'http://x/' } }); let h: Helpers | null = null
   try { h = new Helpers({ calm: 1, all: 1 }); assert.ok(await h.up); const stops = [0, 1, 2, 3].map(() => new AbortController()), made = stops.map((s, i) => h!.make([`/${i}`], 512, false, () => i, s.signal)); made.forEach((p) => p.catch(() => {})); assert.deepEqual(told.map((m) => m.n), [0, 1])
+    const before = lastByte(), some = made.map((p) => p.catch(() => 'over')); (h as unknown as { all: { worker: Quiet }[] }).all[0].worker.onmessage!({ data: { heard: true } }); assert.ok(lastByte() > before, 'the skins are heard as well'); assert.equal(await Promise.race([...some, Promise.resolve('on its way')]), 'on its way'); assert.equal(told.length, 2)
     stops[2].abort(); await assert.rejects(made[2], /broken off/); assert.equal(told.length, 2, 'it was still in the line'); stops[0].abort(); await assert.rejects(made[0], /stopped/); assert.ok(told[2].stop && told[2].n === 0); assert.equal(told[3].n, 3, 'its place goes to the next')
   } finally { h?.stop(); globalThis.Worker = was; Object.assign(globalThis, { location: place }) }
   assert.match(readFileSync(new URL('../../public/helpers/skin.js', import.meta.url), 'utf8'), /if \(data\.stop\) \{ cuts\.get\(data\.n\)\?\.abort\(\); return \}/)

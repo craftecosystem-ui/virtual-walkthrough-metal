@@ -27,6 +27,8 @@ export const goneFor = (x: unknown) => x instanceof Lost && !x.passing
 const ended = (s: AbortSignal) => (s.reason instanceof Error ? s.reason : new DOMException('stopped', 'AbortError'))
 let heard = 0
 export const lastByte = () => heard
+/** The helpers fetch the skins outside this file, and tell of their bytes here. */
+export const hear = () => { heard = performance.now() }
 
 async function once(url: string, o: Asking, past: boolean): Promise<{ body: ArrayBuffer; type: string; from: number }> {
   const stop = new AbortController(), off = () => stop.abort(ended(o.signal!)), silent = o.silent ?? SILENT, queued = Math.max(silent, o.queued ?? QUEUED)
