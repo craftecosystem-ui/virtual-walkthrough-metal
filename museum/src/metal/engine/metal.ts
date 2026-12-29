@@ -263,7 +263,9 @@ void main(){
   vec3 r=reflect(-v,n);float low=dot(r,N);if(low<0.){r=normalize(r-N*(low*1.02));low=clamp(1.+low*2.,0.,1.);}else low=1.;
   vec2 lx=dFdx(vL),ly=dFdy(vL);vec3 E=texture(uLight,vL).rgb;if(texture(uPart,vL).r<.5){vec2 z=vec2(textureSize(uLight,0));lx*=z;ly*=z;E=textureLod(uLight,vL,max(1.,.5*log2(max(max(dot(lx,lx),dot(ly,ly)),1e-9)))).rgb;}
 #if defined(CHART)
-#if CHART<3
+#if CHART==3
+  E=mix(E,calmed(E,textureLod(uLight,vec2(.5),20.).rgb,vP),.6);
+#elif CHART<3
   E=calmed(E,textureLod(uLight,vec2(.5),20.).rgb,vP);{float b_=smoothstep(.9,3.2,lum(E)/max(lum(textureLod(uLight,vec2(.5),20.).rgb),1e-3));base=mix(base,vec3(.21,.150,.125),b_*.30*step(base.r,base.b));}/* near a lamp the blue turns to straw */
 #endif
 #endif

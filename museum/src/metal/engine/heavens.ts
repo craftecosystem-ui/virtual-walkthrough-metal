@@ -38,13 +38,13 @@ void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,ve
 #if CHART==6
   base=mix(vec3(.030,.058,.155)*worn,vec3(.095,.060,.20),edge*.6);orm.g=min(orm.g,.30);orm.b=.95;
   {vec3 q=(p-${vec(PLATE)})*vec3(-1.,1.,1.);const vec3 up=${vec([-UP[0], UP[1], UP[2]])},e1=${vec([Math.sin((105 * Math.PI) / 180), 0, -Math.cos((105 * Math.PI) / 180)])};
-  if(abs(dot(q,up))<.05&&length(q)<2.5){vec2 k=vec2(dot(q,e1),dot(q,cross(up,e1)));float e=length(k),f=fwidth(e),ra=atan(k.y,k.x);vec3 c=texture(uChart,laid(e*${n(EQUATOR / OWN)},-ra)).rgb;float in_=1.-smoothstep(2.28,2.32,e),st=drawn(c.r)*in_,li=drawn(c.g)*in_;
-    float rings=max(ruled(abs(e-${n(OWN)}),.005,f),max(ruled(abs(e-${n(OWN * Math.tan(Math.PI / 6))}),.005,f),ruled(abs(e-2.27),.007,f)));gold=max(smoothstep(2.31,2.33,e),max(rings,li)*.8);base=mix(base,GOLD*.85,gold);orm.b=1.;shine=vec3(1.,.86,.62)*(st*1.5+.28*smoothstep(.18,.5,c.r)*in_)+GOLD*gold*.05;}}
+  if(abs(dot(q,up))<.05&&length(q)<2.5){vec2 k=vec2(dot(q,e1),dot(q,cross(up,e1)));float e=length(k),f=fwidth(e),ra=atan(k.y,k.x);vec3 c=texture(uChart,laid(e*${n(EQUATOR / OWN)},-ra)).rgb;float in_=1.-smoothstep(2.28,2.32,e),st=drawn(c.r-.10)*in_,li=drawn(c.g)*in_;
+    float rings=max(ruled(abs(e-${n(OWN)}),.005,f),max(ruled(abs(e-${n(OWN * Math.tan(Math.PI / 6))}),.005,f),ruled(abs(e-2.27),.007,f)));gold=max(smoothstep(2.31,2.33,e),max(rings,li)*.8);base=mix(base,GOLD*.85,gold);orm.b=1.;shine=vec3(1.,.86,.62)*(st*1.5+.28*smoothstep(.56,.70,c.r)*in_)+GOLD*gold*.05;}}
   return;
 #endif
 #if CHART==5
   /* the crossed lines of the etched iron are let in with gold wire */
-  gold=1.-smoothstep(.45,.80,worn);base=mix(mix(vec3(.026,.046,.115)*worn,vec3(.08,.05,.17),edge*.6),GOLD*.7,gold);orm.g=mix(min(orm.g,.34),.32,gold);orm.b=mix(.95,1.,gold);shine=GOLD*gold*.03;return;
+  gold=1.-smoothstep(.45,.80,worn);base=mix(mix(vec3(.046,.078,.185)*worn,vec3(.08,.05,.17),edge*.6),GOLD*.7,gold);orm.g=mix(min(orm.g,.34),.32,gold);orm.b=mix(.95,1.,gold);shine=GOLD*gold*.03;return;
 #endif
 #if CHART==3
   {float deg=a*57.29578,f=fwidth(r)+1e-4;vec2 along=vec2(cos(a),sin(a));float g=abs(dot(dFdx(p.xz),along))+abs(dot(dFdy(p.xz),along))+1e-4;
@@ -53,7 +53,7 @@ void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,ve
   gold=max(gold,max(max(ruled(abs(r-16.36),.010,f),ruled(abs(r-17.84),.010,f)),max(ruled(abs(r-18.),.028,f),ruled(abs(r-19.6),.012,f))));
   float hour=ruled(tick(deg/15.,r)*15.,.012,g);gold=max(gold,hour*max(step(11.6,r)*step(r,15.85),step(18.,r)*step(r,19.6)));
   gold=max(gold,max(ruled(tick(deg,r),.010,g),ruled(tick(deg/5.,r)*5.,.020,g))*step(16.02,r)*step(r,16.36));gold=max(gold,ruled(tick(deg/3.75,r)*3.75,.010,g)*step(12.15,r)*step(r,12.55));}
-  base=mix(vec3(.030,.042,.076)*worn,vec3(.60,.40,.145),gold);orm.g=mix(orm.g,.30,gold);orm.b=mix(orm.b,1.,gold);
+  base=mix(vec3(.046,.063,.108)*worn,vec3(.60,.40,.145),gold);orm.g=mix(orm.g,.30,gold);orm.b=mix(orm.b,1.,gold);
   float b=a-uTurned.y;vec2 q=vec2(sin(b)*r,cos(b)*r-${n(DIAL)});float e=length(q*vec2(1.,.80));
   shine=uRay.rgb*((1.-smoothstep(.47,.66,e))*(.60*worn+1.2*gold)+exp(-e*e*.5)*(.09+.75*gold));shine+=GOLD*gold*.028;return;
 #endif
@@ -62,7 +62,7 @@ void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,ve
   shaft=false;round_=true;down=0.;
 #endif
   /* blued steel: darker towards the vault, violet where one looks along it */
-  worn=mix(1.,worn,.8);base=mix(mix(vec3(.034,.080,.215),vec3(.019,.043,.150),smoothstep(.5,6.5,h))*worn,vec3(.090,.058,.205)*worn,edge*.7);base=mix(base,GOLD*.40,(1.-smoothstep(.45,.80,worn))*.30);orm.g=clamp(orm.g*.85,.24,.42);orm.b=.94;shine=vec3(.0030,.0068,.0225)*smoothstep(3.,7.,h);
+  worn=mix(1.,worn,.8);base=mix(mix(vec3(.048,.110,.285),vec3(.028,.063,.205),smoothstep(.5,6.5,h))*worn,vec3(.090,.058,.205)*worn,edge*.7);base=mix(base,GOLD*.40,(1.-smoothstep(.45,.80,worn))*.30);orm.g=clamp(orm.g*.85,.24,.42);orm.b=.94;shine=vec3(.0045,.0100,.0320)*smoothstep(3.,7.,h);
   if(shaft){/* the drum in the middle carries a scale of 360 degrees, and the lines of the hours go up it */
     float deg=a*57.29578,f=fwidth(p.y)+1e-4,g=length(fwidth(p.xz))+1e-4,y=h-3.02,band=step(abs(y),.20);
     gold=max(max(ruled(abs(abs(y)-.20),.012,f),ruled(abs(h-.95),.012,f)),band*max(ruled(tick(deg,r),.012,g)*step(-.02,y),ruled(tick(deg/5.,r)*5.,.018,g)));gold=max(gold,ruled(tick(deg/15.,r)*15.,.010,g)*step(.95,h)*.9);own=.04*gold;
@@ -76,7 +76,7 @@ void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,ve
   base=mix(base,GOLD*.85,gold);orm.g=mix(orm.g,.32,gold);orm.b=mix(orm.b,1.,gold);n=normalize(mix(n,N,gold*.8));shine+=GOLD*own;
 }
 /* The room was baked for grey iron, and its lamps left dark patches there that nothing seems to throw. What is darker than the room's mean is brought nearer to it; the shadows of the great ring sphere in the two halls keep more. */
-vec3 calmed(vec3 E,vec3 mean,vec3 p){float k=max(lum(mean),1e-3)*1.2,e=max(lum(E),k*.012);return E*pow(max(k/e,1.),abs(p.x)<4.2?.28:.52)+mean*.04;}
+vec3 calmed(vec3 E,vec3 mean,vec3 p){float k=max(lum(mean),1e-3)*1.2,e=max(lum(E),k*.012);return E*pow(max(k/e,1.),abs(p.x)<4.2?.32:p.x>0.?.68:.52)+mean*(p.x>4.2?.12:.05);}
 `
 /** Right ascension and declination of the sun, in degrees: good to a fiftieth of a degree. */
 export function sunOn(day: Date) {
@@ -107,7 +107,7 @@ export class Heavens {
     this.beam = new THREE.Mesh(g, raw(`${HEAD}in vec3 position;in vec3 normal;uniform vec3 uFrom;uniform vec3 uTo;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vP;out vec3 vN;out float vT;
 void main(){float t=.5-position.y;vec3 w=normalize(uTo-uFrom),s=normalize(cross(w,vec3(0.,1.,0.))),k=cross(s,w);vec3 o=s*position.x+k*position.z;vN=o;vT=t;vP=mix(uFrom,uTo,t)+o*mix(.30,.52,t);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
     `${HEAD}in vec3 vP;in vec3 vN;in float vT;out vec4 o;uniform vec3 cameraPosition;uniform vec3 uFrom;uniform vec3 uTo;uniform vec3 uTone;${GIVE}${ONLY}
-void main(){vec3 v=normalize(cameraPosition-vP),w=normalize(uTo-uFrom);v=normalize(v-w*dot(v,w));float k=abs(dot(normalize(vN),v));o=only(give(uTone*(k*k*(.55+.45*(1.-vT)))*smoothstep(0.,.03,vT)*smoothstep(1.,.97,vT)));}`,
+void main(){vec3 v=normalize(cameraPosition-vP),w=normalize(uTo-uFrom);v=normalize(v-w*dot(v,w));float k=abs(dot(normalize(vN),v));o=only(give(uTone*(k*k*(.55+.45*(1.-vT)))*smoothstep(0.,.16,vT)*smoothstep(1.,.97,vT)));}`,
     { uExpo: u.uExpo, uFrom: { value: new THREE.Vector3() }, uTo: { value: new THREE.Vector3() }, uTone: { value: this.tone } }, { side: THREE.FrontSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor }))
     this.beam.name = 'beam of the hour'; this.beam.frustumCulled = false; this.beam.renderOrder = 11; this.beam.visible = false; this.at(17.25)
     /* What shines through the holes of the pierced plate. */

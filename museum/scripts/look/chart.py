@@ -79,18 +79,18 @@ for f in json.loads((SRC / "constellations.lines.json").read_text())["features"]
             l = np.linalg.norm(q - p)
             if l > .5 and np.hypot(*p) < HALF and np.hypot(*q) < HALF:
                 g = (q - p) / l * .17
-                seg("g", p + g, q - g, .020)
+                seg("g", p + g, q - g, max(.018, M * .59))
 # the sun's path: a double line with the borders of the twelve signs and their thirds
 ob = math.radians(23.44)
 ecl = lambda l, off=0: sky(math.degrees(math.atan2(math.sin(l) * math.cos(ob), math.cos(l))), math.degrees(math.asin(math.sin(ob) * math.sin(l))) + off)
 g = np.radians(np.arange(0, 361, 1.0))
 for off in (-1.1, 1.1):
     for a, b in zip(g, g[1:]):
-        seg("g", ecl(a, off), ecl(b, off), .016)
+        seg("g", ecl(a, off), ecl(b, off), max(.018, M * .59))
 for d in range(0, 360, 2):
     a = math.radians(d)
-    seg("g", ecl(a, 1.1), ecl(a, -1.1 if d % 30 == 0 else .1 if d % 10 == 0 else .7), .016 if d % 30 == 0 else .008)
-ring("g", EQ, .010)
+    seg("g", ecl(a, 1.1), ecl(a, -1.1 if d % 30 == 0 else .1 if d % 10 == 0 else .7), max(.020, M * .59) if d % 30 == 0 else max(.012, M * .50))
+ring("g", EQ, max(.014, M * .59))
 
 # the floor (its rings and lines are drawn by the program, engine/heavens.ts): the hours round the shaft, noon in the south. A numeral stands upright for whoever walks with the sun
 at = lambda r, b: (r * math.sin(math.radians(b)), -r * math.cos(math.radians(b)))
@@ -112,13 +112,13 @@ for h in range(24):
             seg("b", q(L(m_), -H), q(L(m_), H), .040)
         if c == "V":
             seg("b", q(L(a + i), H), q(L(m_), -H), .044)
-            seg("b", q(L(z - i), H), q(L(m_), -H), .018)
+            seg("b", q(L(z - i), H), q(L(m_), -H), max(.022, M * .62))
         if c == "X":
             seg("b", q(L(a + i), H), q(L(z - i), -H), .044)
-            seg("b", q(L(z - i), H), q(L(a + i), -H), .018)
+            seg("b", q(L(z - i), H), q(L(a + i), -H), max(.022, M * .62))
         for v in (-H, H):
             for e_ in ([m_] if c == "I" else [a + i, z - i] if c == "X" or v > 0 else [m_]):
-                seg("b", q(L(e_ - .085 * k), v), q(L(e_ + .085 * k), v), .012)
+                seg("b", q(L(e_ - .085 * k), v), q(L(e_ + .085 * k), v), max(.014, M * .55))
         u += wide[c]
 img = np.stack([np.clip(.5 - F[k] / (2 * REACH), 0, 1) for k in "rgb"], -1)
 Image.fromarray((img * 255 + .5).astype(np.uint8)).save(OUT, optimize=True)

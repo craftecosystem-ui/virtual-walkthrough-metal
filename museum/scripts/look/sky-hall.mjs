@@ -15,7 +15,7 @@ for (const room of (process.env.ROOMS ?? 'hours heavens').split(' ')) if (['hour
   await p.addStyleTag({ content: 'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important }' })
   for (const v of VIEWS.filter((v) => (v.room ?? 'hours') === room).sort((x, y) => !!y.room - !!x.room)) {
     if (v.eye) await p.evaluate(({ eye, at }) => { const e = window.__museum.engine, c = e.camera; e.teleport(eye[0], eye[2], 0, 0, eye[1] - 1.65); e.rig = () => { c.position.set(...eye); c.up.set(0, 1, 0); c.lookAt(...at); c.updateMatrixWorld() } }, v)
-    const end = Date.now() + 150000; let was = null, rest = false
+    const end = Date.now() + 240000; let was = null, rest = false
     while (Date.now() < end) { await wait(4000); const ok = await p.evaluate(() => { const e = window.__museum.engine; return e.house.idle && e.works.idle && e.whole && e.post.fade >= 1 }), now = await sharp(await p.screenshot()).greyscale().resize(220).raw().toBuffer(); if (ok && was && now.reduce((s, x, i) => s + Math.abs(x - was[i]), 0) / now.length < 0.6) { rest = true; break } was = now }
     await p.screenshot({ path: path.join(out, `${v.name}-${hour}-${tier}.png`) }); const g = await sharp(path.join(out, `${v.name}-${hour}-${tier}.png`)).greyscale().raw().toBuffer(), s = [...g].sort((x, y) => x - y)
     console.log(v.name, hour, tier, rest ? 'at rest' : 'NOT AT REST', 'median', s[s.length >> 1], 'under 16', ((100 * s.findIndex((x) => x >= 16)) / s.length).toFixed(1) + ' %', JSON.stringify(await p.evaluate(() => { const e = window.__museum.engine; return { ...e.stats, chart: !!e.heavens?.u.uChart.value, pos: e.camera.position.toArray().map((x) => +x.toFixed(2)), fov: e.camera.fov } })))
