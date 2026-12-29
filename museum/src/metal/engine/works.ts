@@ -205,6 +205,11 @@ export class Works {
     for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); const on = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT && !(away && roomOnly(q.piece.id)) && !this.roomless(q); q.hid = on && this.behind(q); q.root.visible = on && !q.hid; if (q.root.visible) { this.present(q, due(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
     for (const [id, m] of this.props) m.visible = !!(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))?.root.visible
   }
+  /** After the rooms have chosen their forms for this picture: a work whose stand is not drawn is not drawn either, so both come and go in the same picture. */
+  stand() {
+    let some = false; for (const q of this.all) if (q.root.visible && this.e.held !== q && !this.e.house.stood(q.slot)) { some = true; q.root.visible = false; if (q.foot_?.mesh) q.foot_.mesh.visible = false }
+    if (some) for (const [id, m] of this.props) if (m.visible) m.visible = !!(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))?.root.visible
+  }
   private near(q: Placed, sees: readonly P.ZoneId[]) { return sees.includes(q.slot.zone) || Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.y - this.e.camera.position.y, q.slot.z - this.e.camera.position.z) < 30 }
   /** How many works are here or known not to come. While this number grows, something is moving. */
   get settled() { let n = 0; for (const q of this.all) if (q.far || q.lost >= 0) n++; return n }

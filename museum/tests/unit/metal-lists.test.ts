@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { askedOf, cellOf, choose, FROM, laterOf, listsOf, metresOf, reach, besideIt, standing } from '../../src/metal/engine/lists'
+import { STANDLESS, stoodIn } from '../../src/metal/engine/stood'
 
 type Choose = typeof choose
 const STOREY = listsOf({ glb: 'room', distant: 'distant' }), BELL = listsOf({ glb: 'room', mid: 'mid', far: 'far' }), from = (l: { from: number }[]) => l.map((x) => x.from)
@@ -52,4 +53,13 @@ test('only a middle form between a near and a far one comes after the door has o
 
 test('walls and floors are asked of a shape that is there: never of the one still on its way', () => {
   const r = { glb: '/b', lists: { files: ['/a', '/b', '/c'], cells: {} } }, late = laterOf(listsOf(r)); assert.equal(late, 1); assert.equal(askedOf(r, late), 0); assert.equal(askedOf(r, -1), 1, 'once it is here it answers itself'); assert.equal(askedOf({ glb: '/a', far: '/c' }, -1), 0)
+})
+
+test('a work of the crown is drawn only while the form with its stand is drawn; no other room is asked', () => {
+  const crown = listsOf({ glb: 'room', far: 'far' }), asked = askedOf({ glb: 'room', far: 'far' }, laterOf(crown))
+  assert.equal(asked, 0); assert.deepEqual([...STANDLESS], ['crown'])
+  assert.ok(stoodIn('crown', true, [0], asked)); assert.ok(!stoodIn('crown', true, [1], asked), 'light form'); assert.ok(!stoodIn('crown', false, [0], asked), 'room not drawn'); assert.ok(!stoodIn('crown', true, [0, 1], asked))
+  for (const forms of [[1], [2], [0]]) assert.ok(stoodIn('market', true, forms, 0) && stoodIn('market', false, forms, 0))
+  /* The floor of the crown lies 7.2 m over the eye of whoever stands at the Lamp: the light form, on an ordinary screen. In the crown it is the full one, coming and going. */
+  const at = from(crown); assert.equal(choose(at, 7.2, -1), 1); assert.equal(choose(at, 0, 1), 0); assert.equal(choose(at, 7.2, 0), 1)
 })
