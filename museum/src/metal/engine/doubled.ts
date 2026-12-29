@@ -21,6 +21,7 @@ export interface Turned {
   /** What stays as clear further down: the gold under the flames, or they would hang in the dark. */ clear?: readonly string[]
   /** Lit openings north and south: how far from the axis they stand, half their width and their height. What is behind them is not drawn again; a soft warm shine stands for it. */ lit?: readonly [at: number, half: number, high: number]
   /** How much of its loose grey gleam the stone gives up where one looks along it, so that it is black again and what stands in it is seen. */ black?: number
+  /** The colour of the mirror itself, where the stone cools what stands in it. */ tone?: readonly [number, number, number]
   /** How soft it is, in steps of its pictures: a fine pattern needs less. */ soft: number
 }
 /** As the rooms were built: `DOORS`, `DOOR` and `EDGE` in the Lamp's lamp.py, `f0` of its floor in its skin.py. The oil is sharper than the ground under it (there 0.16 and more, squared): else no flame would be left of a flame. */
@@ -29,7 +30,7 @@ export const STILL: Readonly<Record<string, Still>> = { lamp: { y: 56, from: 11.
 export const TURNED: Readonly<Record<string, Turned>> = {
   lamp: { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim', 'l-bronze', 'l-inner', 'l-wall', 'l-niche', 'l-niche2', 'l-vault', 'l-stand'], shows: [0.34, 0.6, 2.4], clear: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim'], soft: 3 },
   'shaft-lamp': { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['shaft-mould', 'shaft-reveal', 'shaft-spandrel', 'shaft-polish', 'shaft-quiet', 'shaft-leaf', 'shaft-shutter'], shows: [0.34, 0.6, 2.4], lit: [10.9, 1.5, 3.4], soft: 2 },
-  bidri: { y: 0, middle: [35.292, -14.618], from: 0, to: 7.7, small: true, skins: ['garden0', 'garden1', 'garden2', 'garden3', 'calm', 'lattice', 'scales', 'chevron', 'make0', 'make1', 'makeback', 'satin', 'edge', 'filed'], shows: [0.62, 0.92, 1.7], black: 0.6, soft: 1.5 },
+  bidri: { y: 0, middle: [35.292, -14.618], from: 0, to: 7.7, small: true, skins: ['garden0', 'garden1', 'garden2', 'garden3', 'calm', 'lattice', 'scales', 'chevron', 'make0', 'make1', 'makeback', 'satin', 'edge', 'filed'], shows: [0.62, 0.92, 1.7], black: 0.6, tone: [0.9, 0.97, 1.1], soft: 1.5 },
 }
 
 /** How much longer and wider a flame of this height stands in the floor than in the air. `far`: from the place in the floor to the flame; `steep`: the sine of the angle under which one looks down. */
@@ -103,7 +104,7 @@ if(atan(abs(on.x),abs(on.y))<.193)discard;
 `
 const inHall = (m: THREE.Mesh) => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld), z = Math.min(Math.abs(b.min.z), Math.abs(b.max.z)); return b.min.z * b.max.z > 0 && Math.max(Math.abs(b.min.x), Math.abs(b.max.x)) < Math.max(z, 11) * 0.23 }
 const DEEP_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;void main(){${OVER_CUT}${NOT_HALLS}o=vec4(0.);}`
-const OVER_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec4 uShows;uniform sampler2D uLight;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uTint;${GIVE}
+const OVER_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec4 uShows;uniform vec3 uTone;uniform sampler2D uLight;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uTint;${GIVE}
 #ifdef ROWS
 ${ROWS_ON}
 #endif
@@ -112,7 +113,7 @@ void main(){${OVER_CUT}${NOT_HALLS}float steep=(eye+up)/length(vec3(go.xz,eye+up
 #ifdef ROWS
   +rowsOn(vW,normalize(vN),normalize(vN))
 #endif
-  )*2.;o=vec4(give(c).rgb*k,k);}`
+  )*2.*uTone;o=vec4(give(c).rgb*k,k);}`
 
 /** The same shape, known by where its mirrored picture lies: so what is out of sight in the floor is not drawn. */
 function seenBelow(m: THREE.Mesh, y: number): THREE.BufferGeometry {
@@ -132,7 +133,7 @@ export function turnedOver(room: string, root: THREE.Object3D, small: boolean): 
   const copy = (m: THREE.Mesh, stuff: THREE.Material, order: number) => { const d = new THREE.Mesh(seenBelow(m, s.y), stuff); d.name = `${UNDER} ${m.name}`; d.renderOrder = order; d.raycast = () => {}; d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.matrixWorld = m.matrixWorld; d.userData.side = sideOf(m); m.add(d); return d }
   return own.flatMap((m) => {
     const from = m.material as THREE.RawShaderMaterial, { uLight, uColour, uTile, uTint, uExpo } = from.uniforms; let x = made.get(from)
-    if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, ...(from.uniforms.uRival && { uRival: from.uniforms.uRival }), uStill: still, uMiddle: middle, uShows: { value: new THREE.Vector4(s.shows[0], s.shows[1], s.shows[2] * (s.clear?.includes(from.userData.skin) ? 3 : 1), s.soft) }, ...(from.uniforms.uRows && { uRows: from.uniforms.uRows, uRowsWall: from.uniforms.uRowsWall, uRowsTone: from.uniforms.uRowsTone }) }, { defines: from.uniforms.uRows ? { ...only, ROWS: '' } : only, side: from.side === THREE.DoubleSide ? THREE.DoubleSide : back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose(); both.dispose() }) }
+    if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, ...(from.uniforms.uRival && { uRival: from.uniforms.uRival }), uStill: still, uMiddle: middle, uTone: { value: new THREE.Vector3(...(s.tone ?? [1, 1, 1])) }, uShows: { value: new THREE.Vector4(s.shows[0], s.shows[1], s.shows[2] * (s.clear?.includes(from.userData.skin) ? 3 : 1), s.soft) }, ...(from.uniforms.uRows && { uRows: from.uniforms.uRows, uRowsWall: from.uniforms.uRowsWall, uRowsTone: from.uniforms.uRowsTone }) }, { defines: from.uniforms.uRows ? { ...only, ROWS: '' } : only, side: from.side === THREE.DoubleSide ? THREE.DoubleSide : back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose(); both.dispose() }) }
     return [copy(m, from.side === THREE.DoubleSide ? both : deep, 11.4), copy(m, x, 11.5)]
   })
 }
@@ -149,9 +150,11 @@ export function throughDoors(room: string, shapes: readonly THREE.Mesh[], camera
 const LIT_FS = `${HEAD}in vec3 vW;in vec2 vUv;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec4 uShows;uniform vec3 uLit;${GIVE}
 void main(){${OVER_CUT}if((cameraPosition.z-vW.z)*vW.z<=0.)discard;float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z),x=abs(vW.x-uMiddle.x)/uLit.y,h=up/uLit.z;
   if(vUv.x>.5){k*=.30*exp(-x*x*1.1)*(1.-smoothstep(1.2,1.9,x))*(1.-smoothstep(.5,1.3,h));o=vec4(give(vec3(.42,.235,.095)).rgb*k,k*.4);return;}
-  /* The great lamp stands in the middle: tiers of white and gold, each a little softer than the one below it; beside it the dusk of the storey, and at the sill the pale floor. */
-  float deep_=.5+.5*h,lamp=(1.-smoothstep(.62-.30*deep_,.62+.22*deep_,x))*smoothstep(.10,.24,h)*(1.-smoothstep(.72,1.,h)),tier=.62+.38*smoothstep(-.5-deep_,1.,cos(h*21.+.6)),sill=(1.-smoothstep(.05,.26,h));
-  k*=(1.-smoothstep(.75,1.1,x))*(1.-smoothstep(.66,1.05,h));vec3 c=vec3(.17,.105,.055)+vec3(1.05,.70,.33)*lamp*tier+vec3(.62,.46,.30)*sill;o=vec4(give(c).rgb*k,k);}`
+  /* What one sees through the gate, as soft as oil shows it: the pale floor at the sill, the dark edge of the table, on it the great lamp in two tiers of gold, four lit niches below and three above with a flame at the foot of each, and the blue of the night in the lattice beside it. */
+#define G(a,s) exp(-(a)*(a)/((s)*(s)))
+  float tower=(1.-smoothstep(.37,.47,x))*smoothstep(.38,.46,h),niche=(G(x-.14,.062)+G(x-.37,.055))*G(h-.555,.06)+(G(x,.065)+G(x-.28,.062))*G(h-.80,.06),flame=(G(x-.14,.028)+G(x-.37,.026))*G(h-.515,.035)+(G(x,.028)+G(x-.28,.028))*G(h-.76,.035),band=G(h-.675,.028)+.8*G(h-.455,.022),open=(1.-smoothstep(.80,1.1,x))*(1.-smoothstep(.86,1.12,h));
+  vec3 c=vec3(.50,.40,.29)*(1.-smoothstep(.10,.30,h))+vec3(.16,.085,.03)*smoothstep(.24,.32,h)*(1.-smoothstep(.38,.44,h))+tower*(vec3(.17,.095,.035)+vec3(.62,.40,.17)*band+vec3(2.6,1.65,.70)*niche)+vec3(.035,.06,.13)*smoothstep(.47,.6,x)*smoothstep(.36,.5,h);
+  k*=open;o=vec4(give(c).rgb*k+give(vec3(6.,4.,1.8)).rgb*k*exp(up/uShows.z*.67)*flame*tower,k);}`
 
 const BLACK_VS = `${HEAD}in vec3 position;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}`
 const BLACK_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform float uBlack;void main(){vec3 d=normalize(cameraPosition-vW);o=vec4(0.,0.,0.,uBlack*pow(1.-clamp(d.y,0.,1.),2.)*(1.-smoothstep(uStill.z-.06,uStill.z,length(vW.xz-uMiddle))));}`
