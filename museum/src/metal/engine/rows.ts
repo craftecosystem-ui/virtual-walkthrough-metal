@@ -49,25 +49,25 @@ const ROOM = [40, 14, 30] as const, WALL = [208, 160] as const, IN = [11.3, 11.4
 /** Under a bowl lies its shadow. */
 const past = (down: number) => { const t = Math.min(1, Math.max(0, (down + 0.92) / 0.5)); return t * t * (3 - 2 * t) }
 /** `x`: along `r`; `y`: the bearing, from the middle to the wall; `z`: the height. */
-export function lightIn(half: readonly Row[]): { room: Uint16Array; wall: Uint16Array } {
+export async function lightIn(half: readonly Row[], rest: () => Promise<unknown> = async () => {}): Promise<{ room: Uint16Array; wall: Uint16Array }> {
   const all = mirrored(half, [1]), F = flamesOf(all), n = all.length, h = THREE.DataUtils.toHalfFloat, [X, Y, Z] = ROOM, room = new Uint16Array(X * Y * Z * 4), wall = new Uint16Array(WALL[0] * WALL[1] * 2 * 4)
-  for (let k = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) {
+  for (let k = 0; k < Z; k++) { await rest(); for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) {
     const r = IN[0] + (IN[1] * i) / (X - 1), a = (BEARING * j) / (Y - 1), px = r * Math.sin(a), pz = r * Math.cos(a), py = FLOOR + (TOP * k) / (Z - 1); let vx = 0, vy = 0, vz = 0, s = 0
     for (let f = 0; f < n; f++) { const dx = F[f * 4] - px, dy = F[f * 4 + 1] + 0.05 - py, dz = F[f * 4 + 2] - pz, q = dx * dx + dy * dy + dz * dz, d = Math.sqrt(q) + 1e-4, l = all[f], out = -(dx * l.nx + dz * l.nz) / d; if (out <= 0) continue; const e = past(-dy / d) / (q + 0.12); vx += (dx / d) * e; vy += (dy / d) * e; vz += (dz / d) * e; s += e }
     const o = ((k * Y + j) * X + i) * 4; room[o] = h(vx); room[o + 1] = h(vy); room[o + 2] = h(vz); room[o + 3] = h(s)
-  }
+  } }
   const [W, H] = WALL
-  for (let side = 0; side < 2; side++) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+  for (let side = 0; side < 2; side++) for (let j = 0; j < H; j++) { if (j % 4 === 0) await rest(); for (let i = 0; i < W; i++) {
     const u = i / (W - 1), py = FLOOR + (TOP * j) / (H - 1), r = IN[0] + IN[1] * u, px = side ? 4.5 * u : r * S, pz = side ? FACE : r * C, nx = side ? 0 : -C, nz = side ? -1 : S; let e = 0
     for (let f = 0; f < n; f++) { const dx = F[f * 4] - px, dy = F[f * 4 + 1] + 0.05 - py, dz = F[f * 4 + 2] - pz, q = dx * dx + dy * dy + dz * dz; const nl = dx * nx + dz * nz; if (nl <= 0) continue; const d = Math.sqrt(q); e += (nl * past(-dy / d)) / (d * (q + 0.002)) }
     wall[((side * H + j) * W + i) * 4] = h(e)
-  }
+  } }
   return { room, wall }
 }
 /** How bright one lamp is, and its colour. */
 export const ROWS_TONE: readonly [number, number, number] = [0.03, 0.0172, 0.0074]
-export function rowsLight(half: readonly Row[]): Uniforms & { uRows: THREE.IUniform; uRowsWall: THREE.IUniform; uRowsTone: THREE.IUniform } {
-  const { room, wall } = lightIn(half), set = <T extends THREE.Texture>(t: T) => { t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t }
+export async function rowsLight(half: readonly Row[], rest?: () => Promise<unknown>): Promise<Uniforms & { uRows: THREE.IUniform; uRowsWall: THREE.IUniform; uRowsTone: THREE.IUniform }> {
+  const { room, wall } = await lightIn(half, rest), set = <T extends THREE.Texture>(t: T) => { t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t }
   return { uRows: { value: set(new THREE.Data3DTexture(room, ...ROOM)) }, uRowsWall: { value: set(new THREE.DataArrayTexture(wall, ...WALL, 2)) }, uRowsTone: { value: new THREE.Vector3(...ROWS_TONE) } }
 }
 

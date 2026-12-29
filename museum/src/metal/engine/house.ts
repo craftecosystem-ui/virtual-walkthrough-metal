@@ -551,7 +551,7 @@ export class House {
       if (this.e.tier === 'medium' && !s.apart && PAIRS[s.id]) { const value = pairsOf(s.id, s.info.beams ?? []); if (value) s.pairs = { skins: PAIRS[s.id].skins, light: { uPair: { value: 1 }, uLamps: { value } } } }
       { const q = mirrors(this.e.tier, s.info.polished) ? s.info.polished.panes : undefined; if (q && s.info.beams && !s.apart) { const g = await gridSliced(rest, () => this.dead, () => !this.e.unseen, s.info.beams.filter((_, i) => i < q[0] || i > q[1]), s.box); if (!g) return; s.grids.push(g); s.bare = g } }
       const small = smallFlames(fire); if (small.length) { const g = nearOf(small); s.grids.push(g); for (const p of s.places) Object.assign(p.light, { uNear: { value: g.vector }, uNearLow: { value: g.low }, uNearPer: { value: g.per }, uNearTone: { value: g.tone } }); await rest() }
-      const rows = s.id === 'lamp' ? rowsOfHalf() : null; if (rows) { const l = rowsLight(rows); s.grids.push({ vector: l.uRows.value, colour: l.uRowsWall.value } as never); for (const p of s.places) Object.assign(p.light, l); await rest() }
+      const rows = s.id === 'lamp' ? rowsOfHalf() : null; if (rows) { const l = await rowsLight(rows, rest); if (this.dead) return; s.grids.push({ vector: l.uRows.value, colour: l.uRowsWall.value } as never); for (const p of s.places) Object.assign(p.light, l); await rest() }
       mark('lamps'); const all = new Map<Place, Map<string, THREE.RawShaderMaterial>>()
       for (const p of s.places) {
         const made = new Map<string, THREE.RawShaderMaterial>(); all.set(p, made); p.cubes = cubes; p.shapes = scenes.map((o) => this.dress(s, p, o, covers, made)); this.sort(s, p, lists)

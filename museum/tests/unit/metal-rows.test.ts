@@ -13,8 +13,8 @@ it('burn on the inner side of the wall, every hall alike', () => {
   const f = flamesOf(mirrored(half)); assert.equal(f.length, 844 * 4)
   for (let i = 0; i < f.length; i += 4) { const x = Math.abs(f[i]), z = Math.abs(f[i + 2]); assert.ok(Math.atan2(x, z) < (11 * Math.PI) / 180); assert.ok(z < 21.05); assert.ok(f[i + 1] > FLOOR + 0.5); assert.ok(f[i + 3] < 0.13) }
 })
-it('light the wall and the room evenly, without holes', () => {
-  const { room, wall } = lightIn(half), v = DataUtils.fromHalfFloat, at = (r: number, y: number) => v(wall[(Math.round((y / 7.8) * 159) * 208 + Math.round(((r - 11.3) / 11.4) * 207)) * 4])
+it('light the wall and the room evenly, without holes', async () => {
+  const { room, wall } = await lightIn(half), v = DataUtils.fromHalfFloat, at = (r: number, y: number) => v(wall[(Math.round((y / 7.8) * 159) * 208 + Math.round(((r - 11.3) / 11.4) * 207)) * 4])
   assert.ok(room.every((q) => Number.isFinite(v(q)))); assert.ok(at(13.4, 3) > 15 && at(13.4, 3) < 120, String(at(13.4, 3))); assert.ok(at(17, 1) < at(13.4, 2.4))
 })
 it('are one drawing of few triangles', () => { const g = lampShape(hall, 9); assert.ok(((g.index?.count ?? 0) / 3) * hall.length < 80000) })
