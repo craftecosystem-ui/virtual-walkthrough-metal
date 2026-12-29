@@ -41,7 +41,7 @@ export const AIR = `vec3 airAt(vec3 a,vec2 to){if(uHours.x>0.)a=mix(a,mix(vec3(.
 const FACE = `vec3 moonFace(vec3 c,vec3 d,float m){
   vec3 F=-vec3(viewMatrix[0].z,viewMatrix[1].z,viewMatrix[2].z),U=cross(MOON_R,MOON);float z=max(dot(MOON,F),.1);U-=F*dot(U,F);U/=max(length(U),1e-4);vec3 o=d*(z/max(dot(d,F),.05))-MOON;/* round on the screen, where the lens would draw it out towards the corners */
   vec2 p=vec2(dot(o,cross(F,U)),dot(o,U))*sqrt(z)/${n(Math.tan((MOON_WIDE / 2) * (Math.PI / 180)) * 2.06)};float r=length(p)*2.06;if(r>1.4)return c;
-  vec3 f=texture(uMoon,vec2(p.x,-p.y)+.5).rgb;return mix(c,pow(f,vec3(3.))*vec3(.93,.86,.71)+c*.6,clamp((1.-r)/max(fwidth(r),1e-5)+.5,0.,1.)*uMoonOn);}
+  vec3 l=pow(texture(uMoon,vec2(p.x,-p.y)+.5).rgb,vec3(3.))*vec3(.93,.86,.71);return mix(c,l+c*(1.-.4*smoothstep(0.,.25,l.g))/* what the sun does not reach takes the colour of the sky round it */,clamp((1.-r)/max(fwidth(r),1e-5)+.5,0.,1.)*uMoonOn);}
 `
 const LIGHTS = `    if(d.y>.04){vec2 q=d.xz/(d.y+.35)*160.,i=floor(q);float h=skyHash(i);if(h>.972){vec2 f=fract(q)-.5-.3*(vec2(skyHash(i+7.),skyHash(i+3.))-.5);float own=skyHash(i+11.);c+=mix(vec3(.75,.85,1.),vec3(1.,.9,.74),own*own)*(1.-smoothstep(0.,.12,length(f)))*smoothstep(.04,.4,d.y)*(1.-exp(-max(a-${n(MOON_WIDE / 2 + 0.5)},0.)/16.))*(h-.972)*22.*(.8+.2*sin(uTime*(1.+2.*own)+own*40.));}}
     if(uMoonOn>0.&&m>.98)c=moonFace(c,d,m);`

@@ -89,7 +89,11 @@ export function throat(light: Light) {
   const s = new Sheet(light), n = 128, y = [THROAT.from, LID.y + 0.24, LID.y + 0.46, THROAT.to], v = [7.72 - LID.eye, 7.42 - LID.eye, 7.72 - LID.eye, 7.42 - LID.eye]
   for (let k = 0; k < 3; k++) s.lay(1, n, (i, j) => ({ a: j / n, r: THROAT.r, y: y[k + i], u: (j / n) * TAU * LID.of * (20 / LID.leaves), v: v[k + i] }), () => [-1, 0]); return s.made()
 }
-export function capital(light: Light) {
+/** So far the capital's mirror is turned towards the lid's own, straight down. Turned to the side, as its petals stand, the gold mirrored the blue tiles of the wall. */
+export const DOWN = 0.6
+/** Never so far that a corner would look into its own sheet. */
+function lean(g: THREE.BufferGeometry, k: number) { const n = g.getAttribute('normal') as THREE.BufferAttribute, v = new THREE.Vector3(); for (let i = 0; i < n.count; i++) { v.fromBufferAttribute(n, i); const own = Math.min(k, v.y > 0 ? 0.75 / (1 + v.y) : 1); v.multiplyScalar(1 - own); v.y -= own; v.normalize(); n.setXYZ(i, v.x, v.y, v.z) } return g }
+export function capital(light: Light, down: number = DOWN) {
   const s = new Sheet(light)
   { const l = NECK, d = lengths(l), n = 72; s.lay(l.length - 1, n, (i, j) => ({ a: j / n, r: l[i][0], y: l[i][1], u: (j / n) * TAU * LID.of * (8 / LID.leaves), v: BEADS[0] - 0.12 + d[i] * 0.42 }), (i) => side(l, i)) }
   { const l = BUD, d = lengths(l), n = 56, all = d[d.length - 1]; s.lay(l.length - 1, n, (i, j) => ({ a: j / n, r: l[i][0], y: l[i][1], u: (j / n) * TAU * LID.of * (8 / LID.leaves), v: 0.25 + (d[i] / all) * 2.4 }), (i) => side(l, i)) }
@@ -98,7 +102,7 @@ export function capital(light: Light) {
     const mid = (t: number) => { let i = 1; while (i < l.length - 1 && d[i] < t * all) i++; const k = (t * all - d[i - 1]) / (d[i] - d[i - 1]); return { r: l[i - 1][0] + (l[i][0] - l[i - 1][0]) * k, y: l[i - 1][1] + (l[i][1] - l[i - 1][1]) * k, out: side(l, i) } }
     for (let k = 0; k < row.n; k++) s.lay(rows, across, (i, j) => { const t = i / rows, w = (j / across) * 2 - 1, q = mid(t), half = along(PETAL, t), cup = 0.07 * w * w * half; return { a: (k + row.turn + (w * half * row.wide) / 2) / row.n, r: q.r - cup, y: q.y + cup * 0.8, u: (k + 0.5) * SECTOR + w * half * SECTOR * 0.485, v: 4.77 - LID.eye + t * 2.12 } }, (i) => mid(i / rows).out)
   }
-  return s.made()
+  return lean(s.made(), down)
 }
 
 export const NAMES = { ring: 'ceiling ring', eye: 'ceiling eye', capital: 'ceiling capital' } as const
