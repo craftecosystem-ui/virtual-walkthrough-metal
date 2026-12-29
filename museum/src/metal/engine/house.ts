@@ -553,6 +553,7 @@ export class House {
     if (!s || s.state === 'away') this.worn.shown = null; else if (on) for (const of of [on.from, on.to]) if (of) need.add(of)
     for (const of of need) if (!this.mirrors.has(of)) this.mirrors.set(of, { p: this.pictures.take(of, 'cap'), at: this.storeys.flatMap((q) => q.s.info.captures ?? []).find((c) => c.file === of)!.at })
     for (const [of, m] of this.mirrors) if (!need.has(of)) { this.mirrors.delete(of); this.pictures.give(m.p) }
+    for (const [of, { p }] of this.mirrors) { /* what the storeys asked for last counts too, where they still ask */ const asked = p.round >= this.round - 1; p.want = asked ? Math.min(p.want, WORN_AT) : WORN_AT; p.gate = Math.min(p.gate, WORN_AT); p.near = asked ? Math.min(p.near, AT_GONG) : AT_GONG; p.aside = false; if (!this.worthy(of)) p.urgent = true }
   }
   /** The gong mirrors the storey it is at, and on the way the two it is between. A storey that has not come yet is left out, and what was mirrored until then stays (worn.ts). */
   private ride(p: Place) {
@@ -789,7 +790,7 @@ export class House {
         p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(p.root, this.e.tier === 'high')]; if (p.waves) p.root.add(p.waves.early)
       }
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
-      mark('dressed'); if (s.id === GONG) this.reflect(); this.aim(); for (let i = 0; i < 4800 && !this.dead && (s.pictures.some((p) => this.waitsFor(s, p)) || (s.id === GONG && this.unmirrored)); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.quick = this.e.unseen; this.pictures.stream(8) }
+      mark('dressed'); this.aim(); if (s.id === GONG) this.reflect(); for (let i = 0; i < 4800 && !this.dead && (s.pictures.some((p) => this.waitsFor(s, p)) || (s.id === GONG && this.unmirrored)); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.quick = this.e.unseen; this.pictures.stream(8) }
       mark('pictures'); await this.whole(s); if (this.dead) return; mark('place')
       const kinds = new Set<string>(), step = (from: number, part: number) => { s.made = Math.max(s.made ?? 0, from + part) }; for (const p of s.places) p.root.traverse((n) => { const m = (n as THREE.Mesh).isMesh ? (n as THREE.Mesh).material : null; for (const q of Array.isArray(m) ? m : m ? [m] : []) kinds.add(recipe(q)) }); let made = 0
       this.lend(); for (const p of s.places) await oneByOne(patient(this.e.gl), p.root, this.e.camera, this.e.scene, () => { made += this.e.hidden ? 8 : 1; step(MADE.dressed, (MADE.programs - MADE.dressed) * Math.min(1, made / Math.max(1, kinds.size))); return this.turn(s) }, () => this.dead, recipe, () => this.e.hidden); if (this.dead) return
@@ -898,7 +899,6 @@ export class House {
     }
     /* a storey of the shaft and its far form share one picture of their light: what the storey on its way waits for is asked for, however coarse the far form wants it, or it would wait for ever */
     for (const s of this.suites) if (s.state === 'coming' && s.light) s.light.want = Math.min(s.light.want, s.light.gate)
-    for (const [of, { p }] of this.mirrors) { if (p.round !== this.round) { p.want = 99; p.near = 1e9; p.round = this.round } p.want = Math.min(p.want, WORN_AT); p.gate = Math.min(p.gate, WORN_AT); p.near = Math.min(p.near, AT_GONG); p.aside = false; if (!this.worthy(of)) p.urgent = true }
     this.round++
   }
   private round = 1

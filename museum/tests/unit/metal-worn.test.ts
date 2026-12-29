@@ -29,7 +29,7 @@ test('on every ride, up and down and turned round on the way, no step is greater
 })
 test('the house shows no gong before that panorama is here, takes it whatever form of the storey is here, and mirrors it alike in every size', () => {
   const h = readFileSync('src/metal/engine/house.ts', 'utf8'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { captures?: { at: number[] }[] }>
-  assert.match(h, /\|\| \(s\.id === GONG && this\.unmirrored\)/); assert.match(h, /this\.pictures\.take\(of, 'cap'\)/); assert.ok(h.includes('p.want = Math.min(p.want, WORN_AT); p.gate = Math.min(p.gate, WORN_AT)')); assert.ok(WORN_AT <= 3)
+  assert.match(h, /\|\| \(s\.id === GONG && this\.unmirrored\)/); assert.match(h, /this\.pictures\.take\(of, 'cap'\)/); assert.ok(h.includes('p.want = asked ? Math.min(p.want, WORN_AT) : WORN_AT; p.gate = Math.min(p.gate, WORN_AT)')); assert.ok(WORN_AT <= 3)
   assert.ok(rooms['shaft-mouth'].captures!.some((c) => c.at[1] > 0 && c.at[1] < 2)); assert.ok(h.includes('set(lacks(from), lacks(to))'))
   for (const part of ['#define STEP1(l) max((l)-uLods.x,0.)', '#define STEP2(l) max((l)-uLods.y,0.)', '#define STEP1(l) (l)', 'textureLod(uCap,soft(vP,N),STEP1(7.))', 'STEP2(7.*sqrt(']) assert.ok(ROOM_FS.includes(part), part)
 })
