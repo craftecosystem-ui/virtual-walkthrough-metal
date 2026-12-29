@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { best, crosses, inTheWay, SIDES, spread } from '../../src/metal/engine/clear'
+import { best, crosses, inTheWay, meets, SIDES, spread } from '../../src/metal/engine/clear'
 import { Engine } from '../../src/metal/engine/engine'
 import { cornersOf } from '../../src/metal/engine/seat'
 import { Works, type Placed } from '../../src/metal/engine/works'
+import { beforeWork } from '../../src/metal/world/before'
 import { PIECES } from '../../src/metal/world/collection'
 import * as P from '../../src/metal/world/plan'
 import built from './opened.stands.json'
@@ -50,4 +51,18 @@ test('with nothing in the way the eye stands exactly as it did, and a wall or a 
 test('the sides are tried from the middle outwards, and a side has to be clearly better', () => {
   const l = SIDES.map((k) => ({ yaw: k, dist: 1 })); assert.equal(best(l, () => 0.5).yaw, 0); assert.equal(best(l, (p) => (p.yaw === 0 ? 0.08 : 0)).yaw, 0); assert.equal(best([{ yaw: 0, dist: 1 }, { yaw: 0.3, dist: 1 }, { yaw: 0.7, dist: 1 }], (p) => (p.yaw < 0.5 ? 0.9 : 0)).yaw, 0.7)
   const q = { x: 0, z: 0, r: 0.5, y0: 0, y1: 1 }, a = new V(-2, 0.5, 0), b = new V(2, 0.5, 0); assert.ok(crosses(q, a, b)); assert.ok(!crosses(q, a.clone().setY(1.2), b.clone().setY(1.2))); assert.ok(!crosses(q, a.clone().setZ(0.6), b.clone().setZ(0.6))); assert.ok(!crosses(q, a, new V(-1, 0.5, 0))); assert.ok(crosses(q, a.clone().setY(3), b.clone().setY(-2)))
+})
+test('a press on the middle of a work opens that work, from where one stands before it, unless another really stands before it', (t) => {
+  const wrong: string[] = []; let n = 0, before = 0
+  for (const back of [0, 0.5, 1]) for (const q of own.filter((k) => k.dims)) {
+    const p = beforeWork([], q.slot, q.tall, q.piece.front); if (!p) continue; const dx = p[0] - q.mid.x, dz = p[1] - q.mid.z, l = Math.hypot(dx, dz) || 1
+    camera.position.set(p[0] + (dx / l) * back, P.groundY(p[0], p[1], q.slot.y) + 1.62, p[1] + (dz / l) * back); camera.lookAt(q.mid); camera.updateMatrixWorld(); n++
+    const got = works.pick(new THREE.Vector2(), [q.slot.zone]); if (got === q) continue
+    const to = q.mid.clone().sub(camera.position), a = got?.dims ? meets(solid(got), camera.position, to) : Infinity, b = meets(solid(q), camera.position, to); if (a < b && a < to.length()) before++; else wrong.push(`${q.piece.id} on ${q.slot.id} opens ${got?.piece.id}`)
+  }
+  t.diagnostic(`${n} presses, ${before} meet a work that stands before it`); assert.deepEqual(wrong, []); assert.ok(before < 30)
+})
+test('the coins of the tray in the Market, pressed from beside it', () => {
+  camera.position.set(13.86, 17.02, -16.16); for (const id of ['1f5a0ce9', '45ba53ef', 'b571a7de', '960e5355', 'f0b54bc9']) { const q = by(id); camera.lookAt(q.mid); camera.updateMatrixWorld(); assert.equal(works.pick(new THREE.Vector2(), [q.slot.zone])?.piece.id, id) }
+  const q = by('1f5a0ce9'), at = q.mid.clone(); at.y += 0.012; camera.lookAt(at); camera.updateMatrixWorld(); assert.equal(works.pick(new THREE.Vector2(), [q.slot.zone])?.piece.id, '1f5a0ce9', 'a finger a little beside it finds it still')
 })

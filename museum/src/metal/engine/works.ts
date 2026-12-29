@@ -30,7 +30,7 @@ import { bytesOf } from './keys/warm'
 import { sizeAt, spreadOf } from './sizes'
 import { came, fell } from './without'
 import heavy from '../content/heavy.json'
-import { inTheWay, spread, type Solid } from './clear'
+import { inTheWay, meets, spread, type Solid } from './clear'
 import { finest, lossOf, over, stepOf, together, USUAL, type Lod } from './step'
 
 const V = THREE.Vector3
@@ -339,9 +339,13 @@ export class Works {
   floorOf(q: Placed) { const s = q.slot, y0 = P.groundY(s.x, s.z, s.y) - 0.2, y1 = s.y + q.tall; return rounds(s, standOf(s, q.radius, q.foot)).map((o) => ({ ...o, y0, y1 })) }
   obstacles() { return [...this.placed.values()].flatMap((q) => this.floorOf(q)) }
   stood(id: string): Placed | undefined { const a = this.placed.get(plainId(id)), b = this.placed.get(twinId(plainId(id))), v = this.e.visitor.pos, d = (q: Placed) => Math.hypot(q.slot.x - v.x, q.slot.z - v.z) + Math.abs(q.slot.y - v.y); return a && b ? (d(b) < d(a) ? b : a) : a ?? b }
+  /** The work under a point of the picture. Small ones have room about them, so that a finger finds them; where the rooms of several overlap, as on a tray of coins, the one that is really met is meant, and beside all of them the one that is missed by least. */
   pick(ndc: THREE.Vector2, sees: readonly P.ZoneId[], max = 16): Placed | null {
-    const r = new THREE.Raycaster(); r.setFromCamera(ndc, this.e.camera); let best: Placed | null = null, bd = max; const b = new THREE.Box3(), h = new V()
-    for (const q of this.placed.values()) { if (!sees.includes(q.slot.zone)) continue; const rr = q.radius * 0.9 + 0.05; b.min.set(q.mid.x - rr, q.mid.y - q.tall / 2 - 0.1, q.mid.z - rr); b.max.set(q.mid.x + rr, q.mid.y + q.tall / 2, q.mid.z + rr); if (r.ray.intersectBox(b, h)) { const d = h.distanceTo(r.ray.origin); if (d < bd) { bd = d; best = q } } }
+    const r = new THREE.Raycaster(); r.setFromCamera(ndc, this.e.camera); const b = new THREE.Box3(), h = new V(), o = r.ray.origin, l: { q: Placed; t: number }[] = []
+    for (const q of this.placed.values()) { if (!sees.includes(q.slot.zone)) continue; const rr = q.radius * 0.9 + 0.05; b.min.set(q.mid.x - rr, q.mid.y - q.tall / 2 - 0.1, q.mid.z - rr); b.max.set(q.mid.x + rr, q.mid.y + q.tall / 2, q.mid.z + rr); const t = b.containsPoint(o) ? 0 : r.ray.intersectBox(b, h) ? h.distanceTo(o) : Infinity; if (t < max) l.push({ q, t }) }
+    if (l.length < 2) return l[0]?.q ?? null
+    const first = l.reduce((p, k) => (k.t < p.t ? k : p)), near = l.filter((k) => k.t < first.t + 4); let best = first.q, least = Infinity
+    for (const { q } of near) { const s = this.solid(q), t = s ? meets(s, o, r.ray.direction) : Infinity, k = t < Infinity ? t - 1e6 : r.ray.distanceToPoint(q.mid) - Math.max(q.radius, q.tall / 2); if (k < least) { least = k; best = q } }
     return best
   }
   dispose() { this.dead = true; this.leave.abort(); for (const q of this.all) this.drop(q); for (const id of [...this.props.keys()]) this.unprop(id); this.placed.clear(); this.large.clear() }
