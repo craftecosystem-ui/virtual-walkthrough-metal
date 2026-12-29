@@ -34,6 +34,8 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **The sea of clouds.** The crests are no longer torn into bands.
 - **The Sky.** The stands of the works keep the blue of their steel in the shade.
 - **The Fire and the Iron.** The vaults over the Fire get more light, and the Iron's three feet show their forging.
+- **The moon and the gong's post.** The moon's unlit edge takes the colour of the sky round it, and the lotus of the post mirrors the gold below it.
+- **Small controls.** Switches answer to a finger over 44 points, the label with the QR code fits from a width of 360, and the cards beside the gong say only what can be done at that moment.
 - **The gates at the Lamp and at the Mouth.** The thin black line beside them is gone.
 - **The home page.** It opens with the great bell in the evening, as a picture and as a new film; its card shows the bell by day.
 - **For the curators.** Sutradhar can set the sky for each of the three hours, the moon and its phase, rain, the loudness of each sound, the stops of the tours, and the most important place of a picture. Where nothing is set, all is as made.
