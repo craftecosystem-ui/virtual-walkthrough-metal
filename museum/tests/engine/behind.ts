@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { Held, holdGates, northGate, NORTH } from '../../src/metal/engine/held'
+import { isLanding, Held, holdGates, northGate, NORTH } from '../../src/metal/engine/held'
 import { House } from '../../src/metal/engine/house'
 import { ahead, onward } from '../../src/metal/engine/onward'
 import { set } from '../../src/metal/engine/state'
@@ -60,8 +60,9 @@ test('what a better place before an opened work needs comes when nothing else is
   assert.ok(quiet > 0, `${quiet}`)
 })
 test('of two closed doors close together the nearest is the one that is asked for', () => {
-  const m = museum(), d = m.h.doors, bells = new Set(P.PLAN.bells.map((b) => b.id as string)), g = GATES.find((q) => q.to === 'hold-bridge')!; d.on = true; d.step(0, () => true, () => false, () => 0, 0); const p = { x: g.at[0], y: 0, z: g.at[1] + 0.36 }
-  assert.ok(d.gates.some((q) => bells.has(q.to) && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < 3), 'a bell is near too'); assert.ok(d.shove(p, 0.3, 1.7, 0.3)); assert.equal(d.asks, 'hold-bridge'); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), NORTH); d.step(1, (id) => id !== NORTH, () => false, () => 0, 0); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), 'hold-bridge', 'from the landing on')
+  const m = museum(), d = m.h.doors, bells = new Set(P.PLAN.bells.map((b) => b.id as string)), g = GATES.find((q) => q.to === 'hold-bridge')!; d.on = true; d.step(0, (id) => !isLanding(id) /* the hall is here */, () => false, () => 0, 0); const p = { x: g.at[0], y: 0, z: g.at[1] + 0.36 }
+  assert.ok(d.gates.some((q) => bells.has(q.to) && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < 3), 'a bell is near too'); assert.ok(d.shove(p, 0.3, 1.7, 0.3)); assert.equal(d.asks, 'hold-bridge'); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), NORTH); d.step(1, (id) => id !== NORTH && !isLanding(id), () => false, () => 0, 0); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), 'hold-bridge', 'from the landing on')
+  d.step(2, () => true, () => false, () => 0, 0); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.3 }), 'round ahead', 'with the hall missing too, its own door is the nearest here'); assert.equal(d.before({ x: 0, y: P.EYE, z: -24.6 }), NORTH)
 })
 test('what the door hides begins beside rooms that are still on their way, three at a time', () => {
   const m = museum(), g = GATES.find((q) => q.to === 'hold-bridge')!; m.stand(g, 1); m.step(0); for (const s of m.l.filter((q) => q.id.startsWith('shaft')).slice(0, 4)) s.state = 'coming'; for (let i = 0; i < 40; i++) m.turn()

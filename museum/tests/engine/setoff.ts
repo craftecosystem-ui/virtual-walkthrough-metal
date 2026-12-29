@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import * as THREE from 'three'
+import { behindIt, Held, isLanding, landingGates } from '../../src/metal/engine/held'
+import { acrossAir, House } from '../../src/metal/engine/house'
+import { LONG, Spare } from '../../src/metal/engine/pause'
+import { groundIn, look } from '../../src/metal/engine/sight'
+import { set } from '../../src/metal/engine/state'
+import { arriveAt } from '../../src/metal/sutradhar/shown'
+import { PLACES } from '../../src/metal/ui/plan2d'
+import { outline } from '../../src/metal/world/outline'
+import * as P from '../../src/metal/world/plan'
+import type { Seen } from '../../src/metal/world/sight'
+
+/* The rooms as they are packed, with their true covers and their light forms, but without a single file: what is here and what is not is said by the test. */
+interface Packed { covers: string[]; far?: string; outer?: unknown; pit?: number; bounds: { min: number[]; max: number[] } }
+interface Part { id: string; state: string; far?: Part; gave?: boolean; lost: number; places: { covers: string[]; zones: Set<string>; root: THREE.Object3D }[] }
+interface Inside { doors: Held; bareOf: readonly Part[]; there(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): boolean; awaits(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): string[]; hollow(z: P.ZoneId, s: Seen | null): Part[]; missing(e: THREE.Vector3): Part[]; stream(z: readonly P.ZoneId[], s: Seen | null): void; stands(s: Part, p: object, on: boolean): void; holdDoors(t: number, l: () => boolean): void; opens(id: string): boolean; keepsAsking(l: readonly Part[], now: number): void; tryGate(now?: number): void; refused: boolean; gateWaits: number | null; gateTo: string; gateStalls(now: number, share: number | null): boolean }
+const ROOMS = (JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, Packed> }).rooms, LIST = Object.entries(ROOMS)
+const museum = () => {
+  const l: Part[] = [], begun: string[] = [], camera = new THREE.PerspectiveCamera(60, 16 / 9), e = { hidden: true, unseen: true, tier: 'low', sight: null as Seen | null, camera, plain: { cover: () => {} }, post: { fade: 0, shut: 1 } }
+  const one = (id: string, info: Packed, far?: Part) => { const s = { id, far, state: 'away', seen: 0, freed: 0, lost: -1e9, got: 0, solid: 0, pictures: [], box: new THREE.Box3(new THREE.Vector3(...info.bounds.min), new THREE.Vector3(...info.bounds.max)), info: { ...info, glb: `/rooms/${id}.glb` }, places: [{ zones: new Set(info.covers.map((c) => (P.LAYOUT.rooms.find((r) => r.id === c)?.zone as string | undefined) ?? (c.startsWith('hold') ? 'hold' : 'gong'))), covers: far ? [] : info.covers, root: new THREE.Group(), steps: [], light: { uFrame: { value: new THREE.Matrix4() } } }] } as unknown as Part; l.push(s); return s }
+  for (const [id, info] of LIST) { const s = one(id, info); if (info.far && (info.covers.includes('shaft') || acrossAir({ ...info, glb: '' } as never, info.covers))) one(`${id}-far`, info, s) }
+  const h = Object.create(House.prototype) as Inside; Object.assign(h, { doors: new Held(), raw: new Set(), suites: l, e, awaited: new Map(), calls: 0, bareOf: [], askedAgain: -1e9, stall: null, going: new THREE.Vector3(), pictures: { stream: () => {}, trim: () => {}, weight: 0 }, next: { want: () => {} }, way: null, goal: null, stands: () => {}, clear: (s: Part) => { s.state = 'away' }, bring: (s: Part) => { begun.push(s.id); s.state = 'coming' } })
+  for (const [k, v] of [['held', 0], ['most', 3e9], ['small', false]] as const) Object.defineProperty(h, k, { value: v, configurable: true }); Object.defineProperty(h, 'count', { get: () => l.filter((s) => s.state === 'coming').length })
+  const at = (x: number, y: number, z: number) => { camera.position.set(x, y + P.EYE, z); camera.updateMatrixWorld(); const zone = P.zoneIn(x, y + 1, z) as P.ZoneId; set({ zone }); e.sight = look(camera.position); return zone }
+  return { h, e, l, begun, at, by: (id: string) => l.find((s) => s.id === id)! }
+}
+type M = ReturnType<typeof museum>
+const ARRIVALS: [string, number[]][] = [...P.ZONES.map((z): [string, number[]] => [z.id, arriveAt(z.id)]), ...Object.entries(PLACES).flatMap(([f, l]) => (l as { id: string; pose?: number[] }[]).flatMap((p): [string, number[]][] => (p.pose ? [[`${f} ${p.id}`, p.pose]] : [])))]
+/** Under the cover: only what it waits for comes, and it lifts in the very picture in which that is here. */
+const lands = (m: M, [name, [x, z, yaw, , y]]: [string, number[]]) => {
+  P.dockFor(x, y, z); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); const zone = m.at(x, y, z), all = zone === 'gong', sight = all ? look(m.e.camera.position) : m.e.sight
+  const lacks = () => [...new Set([...m.h.awaits(zone, sight, all, true), ...m.h.missing(m.e.camera.position).map((s) => s.id)])]
+  for (let i = 0; i < 400 && lacks().length; i++) { const id = lacks()[0], s = m.by(id); s.state = 'here'; m.h.stands(s, s.places[0], true) }
+  assert.deepEqual(lacks(), [], `${name}: the cover never lifts`); m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; set({ phase: 'walk' }); m.h.doors.on = true; return zone
+}
+const here = (m: M, s: Part) => s.state === 'here' || m.l.some((q) => (q.far === s || s.far === q) && q.state === 'here')
+/** Whether something of the museum lies under these feet: the room of the plan one stands in, in either form. */
+const floored = (m: M, x: number, y: number, z: number) => { const on = P.SIGHT.standing({ x, y: y + P.EYE, z }), own = m.l.filter((s) => !s.far && s.places[0].covers.some((c) => on.includes(c) && c !== 'shaft')); return !own.length || own.some((s) => here(m, s)) }
+const FLOOR = new Map(P.LAYOUT.rooms.map((r) => [r.id as string, { out: outline(r.shape), y: (x: number, z: number) => (typeof r.y === 'function' ? r.y(x, z) : (r.y ?? 0)) }]))
+/** The way through a door, a step before it to a step behind it, in steps of twenty centimetres. */
+const through = (d: (typeof P.LAYOUT.doors)[number], from: string) => {
+  const [s, e] = d.a === from ? [d.p, d.q] : [d.q, d.p], to = d.a === from ? d.b : d.a, l = Math.hypot(e[0] - s[0], e[1] - s[1]) || 1, u = [(e[0] - s[0]) / l, (e[1] - s[1]) / l], way: [number, number, number][] = []
+  for (let k = -1.5; k <= l + 1.5; k += 0.2) { const x = s[0] + u[0] * k, z = s[1] + u[1] * k, on = [from, to].find((id) => FLOOR.get(id)?.out.holds(x, z)) ?? (k < l / 2 ? from : to); way.push([x, FLOOR.get(on)!.y(x, z), z]) }
+  return { to, way }
+}
+
+test('whoever sets off right after the lift, from every place one arrives in and through every door, with every neighbour five minutes late: the feet stop before a closed door, or it is dark and says so; never a place without a floor in the light', () => {
+  let doors = 0, stopped = 0, dark = 0; const same = new Set<string>()
+  for (const a of ARRIVALS) {
+    const m = museum(); lands(m, a); const [x, z, , , y] = a[1]; m.h.holdDoors(0, () => false); m.at(x, y, z); assert.ok(floored(m, x, y, z), `${a[0]}: set down on nothing`)
+    const start = P.SIGHT.standing(m.e.camera.position).join() + m.l.filter((s) => s.state === 'here').map((s) => s.id).join(); if (same.has(start)) continue; same.add(start) /* the same museum round the same room */; const seen = new Set<string>(), row = P.SIGHT.standing(m.e.camera.position).filter((id) => FLOOR.has(id)).slice(0, 1).map((id) => ({ id, far: 0 }))
+    for (let next = row.shift(); next; next = row.shift()) { const { id: from, far } = next
+      if (seen.has(from) || far > 1) continue; seen.add(from) // two doors on
+      for (const d of P.LAYOUT.doors) {
+        if (d.a !== from && d.b !== from) continue; if (d.a === 'gong' || d.b === 'gong') continue /* the storeys and the halls from the gong have their own tests in shaft.ts */; const { to, way } = through(d, from); let past = true; doors++
+        for (const [px, py, pz] of way) {
+          if (m.h.doors.shove({ x: px, y: py, z: pz }, 0.3, 1.7, 0.3)) { stopped++; past = false; break }
+          const zone = m.at(px, py, pz), sight = m.e.sight && groundIn(m.e.camera.position, m.e.sight as never), hollow = m.h.hollow(zone, sight)
+          if (hollow.length) { dark++; past = false; break }
+          assert.ok(floored(m, px, py, pz), `${a[0]}: from ${from} to ${to} one stands on nothing at ${[px, py, pz].map((v) => v.toFixed(1))}, five minutes on`)
+        }
+        if (past) row.push({ id: to, far: far + 1 })
+      }
+    }
+  }
+  assert.ok(doors > 200 && stopped > 12 && dark > 20, `${doors} doors, ${stopped} stopped, ${dark} dark`)
+})
+test('the doors from the small rooms by the stairs: the feet stop before each until the hall behind it is here, whatever the time; the way out of the hall is free, and it opens by itself', () => {
+  const gates = landingGates(P.LAYOUT.doors); assert.equal(gates.length, 19); assert.ok(gates.every((g) => isLanding(g.to)))
+  for (const g of gates) {
+    const m = museum(), id = behindIt(g.to), p = (k: number) => ({ x: g.at[0] + g.out[0] * k, y: g.floor, z: g.at[1] + g.out[1] * k }), own = m.l.find((s) => !s.far && s.places[0].covers.includes(id))!; for (const s of m.l) s.state = 'here'; own.state = 'away'; for (const s of m.l) if (s.far === own) s.state = 'away'
+    m.h.doors.on = true; m.e.hidden = m.e.unseen = false; set({ phase: 'walk' }); const q = p(-0.5); m.e.camera.rotation.set(0, Math.atan2(-g.out[0], -g.out[1]), 0); m.at(q.x, q.y, q.z); for (let t = 0; t < 1200000; t += 5000) m.h.holdDoors(t, () => false)
+    assert.ok(m.h.doors.shut(g.to), id); const s = m.h.doors.shove(p(0.1), 0.3, 1.7, 0.3); assert.ok(s && s.x * g.out[0] + s.z * g.out[1] < 0, `${id}: through the closed door`); assert.ok(!m.h.doors.lets(p(-1), p(1.5)), 'no leap either'); assert.ok(m.h.doors.lets(p(1.5), p(-1)), 'and out one may leap')
+    assert.equal(typeof m.h.gateWaits, 'number', `${id}: no words before it`); assert.equal(m.h.gateTo, P.LAYOUT.rooms.find((r) => r.id === id)!.zone, `${id} ${JSON.stringify(q)}`); m.begun.length = 0; m.h.stream(P.SEES[P.zoneIn(q.x, q.y + 1, q.z) as P.ZoneId], m.e.sight); assert.ok(m.begun[0] === own.id || m.begun[0] === `${own.id}-far`, `${id}: first comes ${m.begun[0]}`)
+    m.e.camera.rotation.y += Math.PI; m.at(q.x, q.y, q.z); assert.equal(m.h.gateWaits, null, `${id}: words for a door behind one's back`); m.e.camera.rotation.y -= Math.PI; m.at(q.x, q.y, q.z)
+    m.h.gateStalls(1e6, 0); own.state = 'coming'; assert.equal(m.h.gateStalls(1.2e6, 0), true, 'one may ask anew'); assert.equal(m.h.refused, false, `${id}: it is only slow, nothing was refused`); own.lost = 1.1e6; assert.equal(m.h.refused, true, 'a try has failed'); own.state = 'here'; m.h.holdDoors(1300000, () => false); m.h.holdDoors(1305000, () => false) /* the leaves have swung open */; assert.ok(!m.h.doors.shut(g.to), id); assert.equal(m.h.doors.shove(p(0.1), 0.3, 1.7, 0.3), null, `${id}: it is open and still stops the feet`)
+  }
+})
+test('the dark on foot has no end while the room one stands in or walks into is here in no form, given up or not; the button asks for it at once, and any form of it is enough', () => {
+  const m = museum(), [x, z, , , y] = arriveAt('table'), house = m.by('house'), zone = m.at(x, y, z); m.e.hidden = m.e.unseen = false; for (const s of m.l) s.state = 'here'; assert.deepEqual(m.h.hollow(zone, m.e.sight), [])
+  house.state = 'away'; assert.deepEqual(m.h.hollow(zone, m.e.sight), [house]); house.gave = true; house.lost = Infinity; assert.deepEqual(m.h.hollow(zone, m.e.sight), [house], 'given up is not here')
+  m.h.bareOf = [house]; m.h.keepsAsking([house], 1000); assert.deepEqual(m.begun, ['house']); house.state = 'away'; m.h.keepsAsking([house], 30000); assert.equal(m.begun.length, 1); m.h.tryGate(31000); assert.equal(m.begun.length, 2, 'the button does not wait'); house.state = 'here'; assert.deepEqual(m.h.hollow(zone, m.e.sight), [])
+  const c = m.by('crossings'), far = m.by('crossings-far'); m.at(0, 0, 27); const on = P.SIGHT.standing(m.e.camera.position); assert.ok(on.some((id) => id.startsWith('cross-'))); const at = P.zoneIn(0, 1, 27) as P.ZoneId; c.state = far.state = 'away'; assert.ok(m.h.hollow(at, m.e.sight).includes(c)); far.state = 'here'; assert.ok(!m.h.hollow(at, m.e.sight).includes(c))
+  const engine = readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.match(engine, /ended = over && !hollow\.length/); assert.match(engine, /stalled = over && hollow\.length > 0/)
+})
+test('the hall behind a closed door is asked for as soon as one is in the small room before it, by whichever door one wants to leave, and however slow the pictures are', (c) => {
+  for (const [name, x, z] of [['drawers', 0.6, -24.3], ['treasury', -0.6, 24.3]] as const) {
+    let now = 1e6; c.mock.method(performance, 'now', () => now); const m = museum(); lands(m, [name, [x, z, 0, 0, 0]]); m.at(x, 0, z); m.h.holdDoors(now, () => false); m.begun.length = 0; Object.assign(m.h, { askedAt: 0 })
+    for (let i = 0; i < 3 && !m.begun.includes('round'); i++) { now += 8000; m.h.holdDoors(now, () => false); m.h.stream(P.SEES[P.zoneIn(x, 1, z) as P.ZoneId], m.e.sight) } assert.ok(m.begun.includes('round'), `${name}, three pictures of eight seconds: ${m.begun}`); c.mock.restoreAll()
+  }
+})
+test('a room somebody waits for before its door is set up first, the others stand still meanwhile and go on after it', async () => {
+  const m = museum(); m.at(0.6, 0, -24.3); m.e.hidden = m.e.unseen = false; set({ phase: 'walk' }); for (const s of m.l) s.state = 'here'; const round = m.by('round') as Part & { made: number }, iron = m.by('iron') as Part & { made: number }; round.state = iron.state = 'coming'; m.h.holdDoors(0, () => false)
+  const g = globalThis as { requestAnimationFrame?: unknown }, was = g.requestAnimationFrame; g.requestAnimationFrame = (f: () => void) => setTimeout(f, 1); const turn = (s: Part) => (m.h as unknown as { turn(s: Part): Promise<void> }).turn(s), sets = () => (m.h as unknown as { setsUp: boolean }).setsUp
+  try {
+    round.made = 0; iron.made = 0.3; assert.equal(sets(), false, 'its files are still coming: nobody stands still for that'); await turn(iron); round.made = 0.3; assert.equal(sets(), true); let went = false; const other = turn(iron).then(() => { went = true }); for (let i = 0; i < 5; i++) await turn(round); await new Promise((r) => setTimeout(r, 30)); assert.equal(went, false); round.state = 'here'; await other; assert.equal(went, true); assert.equal(sets(), false)
+  } finally { g.requestAnimationFrame = was }
+})
+test('on a slow machine a part of the time of a picture goes to the room that is waited for, on a quick one nothing', () => {
+  const run = (took: number, waited: boolean) => { const s = new Spare(); s.drew(1000); let now = 1000 + took, n = 0; while (s.holds(now, waited)) { now += 16; n++ } return n * 16 }
+  assert.equal(run(16, true), 0); assert.equal(run(LONG, true), 0); assert.ok(run(400, true) >= 200 && run(400, true) < 220); assert.ok(run(8000, true) >= 1000 && run(8000, true) < 1020, 'a second at most'); assert.equal(run(8000, false), 0)
+  const s = new Spare(); assert.equal(s.holds(5, true), false, 'the first picture of all')
+})
