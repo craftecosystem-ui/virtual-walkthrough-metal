@@ -23,7 +23,7 @@ const museum = (full = [0, 1e9]) => {
     l.push(s); if (acrossAir(info, covers)) l.push(one(`${id}-far`, s))
   }
   const e = { hidden: true, unseen: true, tier: 'medium', plain: { cover: (_: string[], on: boolean) => covered.push([_[0], on]) }, camera: new THREE.PerspectiveCamera(60), post: { fade: 0 } }, h = Object.create(House.prototype) as Inside, begun: string[] = []
-  Object.assign(h, { doors: { asks: '' }, raw: new Set(), suites: l, e, awaited: new Map(), calls: 0, pictures: { stream: () => {}, trim: () => {}, weight: 0 }, next: { want: () => {} }, clear: (s: Part) => { s.state = 'away' }, bring: (s: Part) => { begun.push(s.id); s.state = 'coming' } }); for (const [k, v] of [['held', full[0]], ['most', full[1]], ['small', false]] as const) Object.defineProperty(h, k, { value: v }); Object.defineProperty(h, 'count', { get: () => l.filter((s) => s.state === 'coming').length })
+  Object.assign(h, { doors: { asks: '', before: () => null, shut: () => false }, raw: new Set(), suites: l, e, awaited: new Map(), calls: 0, pictures: { stream: () => {}, trim: () => {}, weight: 0 }, next: { want: () => {} }, clear: (s: Part) => { s.state = 'away' }, bring: (s: Part) => { begun.push(s.id); s.state = 'coming' } }); for (const [k, v] of [['held', full[0]], ['most', full[1]], ['small', false]] as const) Object.defineProperty(h, k, { value: v }); Object.defineProperty(h, 'count', { get: () => l.filter((s) => s.state === 'coming').length })
   return { h, e, l, begun, covered, by: (id: string) => l.find((q) => q.id === id)! }
 }
 /** Every place one can be set down in: each room by its name, and each point of the map. */
@@ -130,7 +130,7 @@ test('whoever is set down on a bridge may turn right round: the great Bell and a
 })
 test('the bell whose closed door holds the visitor comes before all others, though the feet stand still', () => {
   const x = 20.33, z = 20.33, m = museum(); P.dockFor(x, 0, z); const zone = P.zoneIn(x, 1, z) as P.ZoneId, sight = P.SIGHT.look({ x, y: 1.62, z })!; set({ zone }); m.e.camera.position.set(x, 1.62, z); shows(m, 0); loads(m, zone, sight); m.e.hidden = m.e.unseen = false; m.e.post.fade = 1
-  const near = [...BELLS].filter((q) => m.by(q).state === 'away'), last = near.at(-1)!; assert.ok(near.length > 3); Object.assign(m.h, { doors: { asks: last } }); m.begun.length = 0; m.h.stream(P.SEES[zone], sight); m.h.stream(P.SEES[zone], sight); assert.ok(m.begun.slice(0, 2).includes(last), `${last}: ${m.begun}`)
+  const near = [...BELLS].filter((q) => m.by(q).state === 'away'), last = near.at(-1)!; assert.ok(near.length > 3); Object.assign(m.h, { doors: { asks: last, before: () => null, shut: () => true } }); m.begun.length = 0; m.h.stream(P.SEES[zone], sight); m.h.stream(P.SEES[zone], sight); assert.ok(m.begun.slice(0, 2).includes(last), `${last}: ${m.begun}`)
 })
 test('the eight light forms begin side by side as soon as the visitor has chosen the ride to the bridges, before any hall out of sight, and before anything goes', () => {
   const m = museum(), a = arrive(ARRIVALS.find(([n]) => n === 'gong')!), h = m.h as unknown as { way: readonly [number, number] | null; goal: string | null }; m.e.camera.position.copy(a.eye); m.e.camera.position.y = 12; m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; set({ zone: 'gong' as P.ZoneId }); for (const s of m.l) s.box = new THREE.Box3(new THREE.Vector3(60, 0, 60), new THREE.Vector3(70, 5, 70))
