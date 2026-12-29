@@ -93,7 +93,7 @@ export class Plain {
   veil(ids: ReadonlySet<string>) { const was = this.veiled, turned = [...new Set([...was, ...ids])].filter((id) => was.has(id) !== ids.has(id)); if (!turned.length) return; this.veiled = new Set(ids); this.again(turned) }
   private away(id: string) { return this.gone.has(id) || this.veiled.has(id) }
   private kept: ReadonlySet<string> | null = null
-  /** In the film: the small bells that have no form of their own on the screen yet. Their shells stand, and no others, whether or not a finished room is about. `null`: as everywhere else. */
+  /** In the open air: the small bells that have no form of their own on the screen yet. Their shells stand, and no others, whether or not a finished room is about. `null`: as everywhere else. */
   shells(ids: ReadonlySet<string> | null) { if (!ids && !this.kept) return; this.kept = ids; this.domes() }
   private domes() { for (const [id, m] of this.bells) m.visible = this.kept ? this.kept.has(id) : !this.gone.has(id) && !this.veiled.has(id) }
   private again(ids: readonly string[]) {

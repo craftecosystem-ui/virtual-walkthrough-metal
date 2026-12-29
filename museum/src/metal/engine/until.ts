@@ -3,7 +3,7 @@ interface Shown<T> { at: number; lists: readonly (readonly T[])[] }
 /** Whether a piece that stands in for another room is shown: only while that room is not, and then only if the step it belongs to is the one shown. `cell` is null where the steps change as a whole. */
 export const standsIn = <T>(node: T, there: boolean, cell: Shown<T> | null) => !there && (!cell || !!cell.lists[cell.at]?.includes(node))
 
-/** The small bells whose plain shell stands in the film: each until a form of its own is drawn, its light one or the true one, whatever else is here already. The railings of the bridges come with the great Bell, and hung round nothing where a bell was still on its way. `forms`: what is drawn, or stands behind the core. */
+/** The small bells whose plain shell stands for an eye in the open air, in the film and on foot, never for one inside it: each until a form of its own is drawn, its light one or the true one, whatever else is here already. The railings of the bridges come with the great Bell, and hung round nothing where a bell was still on its way. `forms`: what is drawn, or stands behind the core. */
 export const shellsOf = (bells: readonly string[], forms: readonly { covers: readonly string[]; drawn: boolean }[]) => new Set(bells.filter((b) => !forms.some((f) => f.drawn && f.covers.includes(b))))
 
 /** The rooms a visitor may see. One that waits is packed and listed, but nobody has looked at it yet; until then its plain walls stand. */
