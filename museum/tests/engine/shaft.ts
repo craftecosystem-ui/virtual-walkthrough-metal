@@ -231,7 +231,7 @@ test('after a jump to any hall that is held back or given up the cover never lif
   let t = 1e7, n = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {})
   for (const { id } of ZONES) for (const way of ['late', 'given up', 'gone for good'] as const) {
     if (id === 'gong') continue; const m = museum(), { h, e, l, begun } = m, { eye, sight } = arrive(id); l.length = 0; e.camera.position.copy(eye)
-    for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) l.push(part(k, LAYOUT.rooms.find((q) => r.covers.includes(q.id))!.zone, r.covers, [0, 1], 'here'))
+    for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) l.push(part(k, LAYOUT.rooms.find((q) => r.covers.includes(q.id))?.zone ?? 'hold' /* its upper deck is no room of the plan */, r.covers, [0, 1], 'here'))
     const on = SIGHT.standing(eye), hall = l.filter((s) => rooms[s.id].covers.some((q) => on.includes(q))); assert.ok(hall.length, `${id}: nobody asks for its hall`); n++; Object.assign(h, { askedAgain: -1e9 })
     const own = hall[0] as Part & { lost: number }, away = () => Object.assign(own, way === 'late' ? { state: 'coming' } : { state: 'away', gave: true, lost: way === 'given up' ? t : Infinity }); away()
     const x = Object.assign(Object.create(Engine.prototype), { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, cover: new Patience(), lifted: false, coverHeld: false, post: { shut: 0, fade: 0 }, stocked: true, eyes: false, sight, house: h, works: { lacks: () => false, settled: 0 }, stands: () => true }) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean; readonly share: number; coverHeld: boolean; lifted: boolean }
