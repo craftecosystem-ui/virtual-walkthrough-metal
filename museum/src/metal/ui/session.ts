@@ -73,7 +73,7 @@ export function attach(e: Engine) {
 /** The museum lies behind the home page, which opens its door once the great Bell, the first thing the film shows, is here; `then`: what a link asks for after that. */
 export function backdrop(then?: () => void) {
   const e = engine; if (!e) return; e.film.play(0, filmEnd()); set({ phase: 'loading' }); e.start(); const l = readLink(), limit = new Patience(LATEST)
-  openWhenHere({ linked: getPrefs().still || !!(l.at || l.piece || l.zone || l.station), here: () => e.house.airHere, share: () => e.house.airShare, ended: (k) => limit.ended(true, 'the great Bell', k, lastByte(), performance.now()), alive: () => e === engine, tell: (progress) => set({ progress }), open: () => { set({ progress: 1, phase: 'ready' }); then?.() }, next: requestAnimationFrame })
+  openWhenHere({ linked: getPrefs().still || !!(l.at || l.piece || l.zone || l.station), here: () => e.house.airHere, share: () => e.house.airShare, ended: (k) => limit.ended(true, 'the great Bell', k, lastByte(), performance.now()), alive: () => e === engine, tell: (progress) => set({ progress }), open: () => { set({ progress: 1, phase: 'ready' }); then?.() }, next: (f) => void requestAnimationFrame(f) })
 }
 
 let fading = 0, began = 0, dark = 0, pending: (() => void) | null = null, before: Pose | null = null
