@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
+import { unasked } from './unasked.mjs'
 
 const [base, out, only] = process.argv.slice(2), HOURS = only ? [only] : ['day', 'gold', 'night'], TIMES = [0, 3, 6, 9, 12.5], PICTURE = 7.5, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let bad = 0
 const say = (ok, what, more = '') => { console.log(ok === null ? 'note ' : ok ? 'ok   ' : 'WRONG', what, more); if (ok === false) bad++ }
@@ -73,7 +74,7 @@ const show = (light) => {
 }
 const made = { shapes: [], points: 0, colours: {}, pictures: {}, from: [] }
 for (const hour of HOURS) {
-  const p = await browser.newPage(); p.on('pageerror', (e) => say(false, `${hour}: an error of the page`, String(e).slice(0, 300))); await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=low&hour=${hour}`, { waitUntil: 'domcontentloaded', timeout: 180000 })
+  const p = await browser.newPage(); await unasked(p, hour, () => bad++); p.on('pageerror', (e) => say(false, `${hour}: an error of the page`, String(e).slice(0, 300))); await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=low&hour=${hour}`, { waitUntil: 'domcontentloaded', timeout: 180000 })
   await p.waitForFunction(() => window.__museum?.engine.house.airHere && window.__museum.store.getState().phase !== 'loading', { timeout: 900000, polling: 500 }); await p.evaluate((h) => { window.__museum.store.setState({ still: true }); window.__museum.engine.setHour(h) }, hour)
   const rest = async (t) => { await p.evaluate(hold, t); await wait(2500); const ok = await p.waitForFunction(() => window.__museum.engine.settled, { timeout: 600000, polling: 500 }).then(() => true, () => false); if (!ok) say(null, `${hour} ${t}`, 'not everything was sharp'); await wait(1500) }
   await rest(0); const is = await p.evaluate(prepare); say(is.rings === 7 && is.bells === 8, `${hour}: the light shapes`, JSON.stringify(is)); made.shapes = is.shapes; made.points = is.points

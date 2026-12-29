@@ -28,9 +28,12 @@ export class Afar {
   bells: { mesh: THREE.Mesh; plain: THREE.Material | THREE.Material[] }[] = []
   here = false
   private stays = { value: 1 }
+  /** The rings are a file of their own and come a little later than the great Bell: their light form stays until then. */
+  private turning = { value: 1 }
   private over = false
   private photo = { uFrom: { value: new THREE.Matrix4() }, uHas: { value: 0 }, uPicture: { value: new THREE.Texture() as THREE.Texture } }
   private skin = raw(VS, FS, { uStays: this.stays, ...this.photo }, { side: THREE.DoubleSide, transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+  private band = raw(VS, FS, { uStays: this.turning, ...this.photo }, { side: THREE.DoubleSide, transparent: true, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
   private worn = raw(VS, FS, { uStays: { value: 1 }, ...this.photo }, { side: THREE.DoubleSide })
   constructor(scene: THREE.Scene, private made: Colours) { this.root.name = 'the Bell from afar'; this.root.visible = false; scene.add(this.root) }
   /** `bells`: the plain shapes of the eight small bells, which are coloured too. Whatever fails here leaves everything as it was without it. */
@@ -52,16 +55,16 @@ export class Afar {
   private add(l: readonly THREE.Mesh[], turns: Part['turns']) {
     const from: number[] = [], places: number[] = [], index: number[] = [], v = new THREE.Vector3()
     for (const m of l) { const p = m.geometry.getAttribute('position'), ix = m.geometry.getIndex(), first = places.length / 3; from.push(first); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); places.push(v.x, v.y, v.z) } for (let i = 0, n = ix ? ix.count : p.count; i < n; i++) index.push(first + (ix ? ix.getX(i) : i)) }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(places), 3)); g.setIndex(index); g.computeBoundingSphere(); const mesh = new THREE.Mesh(g, this.skin); mesh.matrixAutoUpdate = false; mesh.renderOrder = 5; this.parts.push({ mesh, from, turns }); this.root.add(mesh)
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(places), 3)); g.setIndex(index); g.computeBoundingSphere(); const mesh = new THREE.Mesh(g, turns ? this.band : this.skin); mesh.matrixAutoUpdate = false; mesh.renderOrder = 5; this.parts.push({ mesh, from, turns }); this.root.add(mesh)
   }
-  /** Tells whether it stands in for the true Bell in this picture. `true_`: whether that one is here; `films`: whether one looks from the air. */
-  show(true_: boolean, films: boolean, dt: number): boolean {
-    if (!films) this.undress(); if (this.over || (!this.here && !true_)) return false; if (true_ && (!films || !this.here || (this.stays.value = Math.max(0, this.stays.value - dt / FADES)) <= 0)) { this.dispose(); return false }
-    this.root.visible = films; if (!films) return false; this.skin.depthWrite = this.stays.value >= 1; const now = Date.now() / 1000, { still } = get()
+  /** Tells whether it stands in for the true Bell in this picture. `true_`: whether that one is here; `films`: whether one looks from the air; `rings`: whether the true rings are here too. */
+  show(true_: boolean, films: boolean, dt: number, rings = true_): boolean {
+    if (!films) this.undress(); if (this.over || (!this.here && !true_)) return false; if (true_) { const less = (v: { value: number }) => { v.value = Math.max(0, v.value - dt / FADES) }; less(this.stays); if (rings) less(this.turning); if (!films || !this.here || this.stays.value + this.turning.value <= 0) { this.dispose(); return false } }
+    this.root.visible = films; if (!films) return false; this.skin.depthWrite = this.stays.value >= 1; this.band.depthWrite = this.turning.value >= 1; for (const { mesh, turns } of this.parts) mesh.visible = (turns ? this.turning : this.stays).value > 0; const now = Date.now() / 1000, { still } = get()
     for (const { mesh, turns } of this.parts) if (turns) { const { ring, swing } = turns, [x, y, z] = ring.at; mesh.matrix.makeRotationAxis(new THREE.Vector3(...ring.axis).normalize(), ((swing.step(now, dt, still) - ring.start) * Math.PI) / 180).premultiply(new THREE.Matrix4().makeTranslation(x, y, z)).multiply(new THREE.Matrix4().makeTranslation(-x, -y, -z)); mesh.matrixWorldNeedsUpdate = true }
     return true
   }
   private undress() { for (const b of this.bells) b.mesh.material = b.plain; if (this.bells.length) this.photo.uPicture.value.dispose(); this.bells = [] }
-  dispose() { this.over = true; this.here = false; this.root.removeFromParent(); for (const { mesh } of this.parts) mesh.geometry.dispose(); this.parts.length = 0; this.skin.dispose() }
+  dispose() { this.over = true; this.here = false; this.root.removeFromParent(); for (const { mesh } of this.parts) mesh.geometry.dispose(); this.parts.length = 0; this.skin.dispose(); this.band.dispose() }
 }
 const nameOf = (m: THREE.Mesh) => (m.material as THREE.Material).name || m.name

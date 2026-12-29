@@ -3,13 +3,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
+import { unasked } from './unasked.mjs'
 
 const [base, out, hour, after, phone] = process.argv.slice(2), LATE = Number(after), wait = (ms) => new Promise((f) => setTimeout(f, ms)), name = `${hour}-${after}${phone ? '-phone' : ''}`; let bad = 0
 const say = (ok, what, more = '') => { console.log(ok === null ? 'note ' : ok ? 'ok   ' : 'WRONG', what, more); if (ok === false) bad++ }
 fs.mkdirSync(out, { recursive: true })
 const view = phone ? { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : { width: 1280, height: 720, deviceScaleFactor: 1 }
 const browser = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 1800000, defaultViewport: view, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage', '--use-angle=swiftshader'] })
-const p = await browser.newPage(), errors = []; p.on('pageerror', (e) => errors.push(String(e).slice(0, 300)))
+const p = await browser.newPage(), errors = []; await unasked(p, name, () => bad++); p.on('pageerror', (e) => errors.push(String(e).slice(0, 300)))
 let shut = true; const held = []; await p.setRequestInterception(true)
 p.on('request', (q) => { const u = q.url(); if (shut && /\/rooms\/outside\//.test(u) && !/\/(far|rings-far)\./.test(u)) held.push(q); else q.continue().catch(() => {}) })
 await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=low&hour=${hour}`, { waitUntil: 'domcontentloaded', timeout: 180000 }); const t0 = Date.now(), since = () => ((Date.now() - t0) / 1000).toFixed(1)
@@ -19,10 +20,10 @@ await p.evaluate(() => {
   const e = window.__museum.engine, own = e.frame, S = (window.__seen = { kept: [], log: [], after: 0, over: false, film: 0 }); let before = null, first = null, was = 1
   e.frame = function (...a) {
     const r = own.apply(e, a); if (!e.film.playing || S.over || window.__museum.store.getState().phase !== 'film') return r
-    const stays = e.afar.here ? e.afar.stays.value : 0, t = e.film.t; S.film = t; S.log.push([+t.toFixed(2), e.arrived, +stays.toFixed(2)]); const shot = (what) => ({ what, t: +t.toFixed(2), stays: +stays.toFixed(2), url: e.canvas.toDataURL('image/jpeg', 0.9) })
+    const stays = e.afar.here ? (e.afar.stays.value + e.afar.turning.value) / 2 : 0, t = e.film.t; S.film = t; S.log.push([+t.toFixed(2), e.arrived, +stays.toFixed(2)]); const shot = (what) => ({ what, t: +t.toFixed(2), stays: +stays.toFixed(2), url: e.canvas.toDataURL('image/jpeg', 0.9) })
     if (!first) S.kept.push((first = shot('first')))
     if (stays >= 1) before = shot('before')
-    else { if (was >= 1 && before) S.kept.push(before); if (stays > 0) S.kept.push(shot('change')); else { S.after++; if ([1, 4, 20, 60].includes(S.after)) S.kept.push(shot('after')); if (S.after >= 60) S.over = true } }
+    else { if (was >= 1 && before) S.kept.push(before); if (stays > 0) S.kept.push(shot('change')); else { S.after++; if ([1, 2, 4, 20, 60].includes(S.after)) S.kept.push(shot('after')); if (S.after >= 60) S.over = true } }
     was = stays; return r
   }
 })

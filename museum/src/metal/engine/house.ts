@@ -250,6 +250,7 @@ export class House {
   get airShare() { const s = this.suites.find((q) => q.id === 'outside'); return s ? this.partHere(s) : 1 }
   /** The light shapes of the open air and of its rings, and how the rings turn. */
   get afar() { const i = this.suites.find((q) => q.id === 'outside')?.info, far = i?.far, rings = i?.rings; return far && rings?.lists ? { shapes: [far, rings.lists.files[rings.lists.files.length - 1]], turns: rings.turns ?? {} } : null }
+  get ringsHere() { return !this.suites.some((s) => s.id === 'outside-rings' && s.state !== 'here') }
   get airHere() { return !this.suites.some((s) => s.id === 'outside' && s.state !== 'here') }
   /** The Hold as one sees it from outside. The bridge ends at its door, and without it that door stands alone in the open sky. Its light far form is enough, and one that will not come is not waited for. */
   private isHull(s: Suite) { return s.places.some((p) => p.covers.includes(OUTER)) }
