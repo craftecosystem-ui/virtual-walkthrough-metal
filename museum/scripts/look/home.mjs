@@ -41,6 +41,16 @@ const size = (p, k) => p.evaluate((n) => { const e = window.__museum.engine; e.f
 const frames = (p, n = SLOW ? 12 : 2) => p.evaluate((k) => new Promise((done) => { const f = () => (k-- ? requestAnimationFrame(f) : done()); f() }), n)
 /** Everything in sight is here, and the dark between two rooms is over. */
 const whole = (p) => p.waitForFunction(() => { const e = window.__museum?.engine; return e?.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: SLOW ? 1200000 : 420000, polling: 500 }).then(() => true, () => false)
+/** The small bells seen from outside: the true ones are fetched too, and the picture waits until none stands there as a plain shell. Says in which form each is drawn. */
+const bells = async (p, name) => {
+  const ok = await p.waitForFunction(() => {
+    const e = window.__museum.engine, h = e.house, true_ = [...new Set(h.suites.filter((s) => h.farBell(s)).map((s) => s.far))]; for (const s of true_) { s.seen = performance.now(); if (s.state === 'away') void h.bring(s) }
+    return e.plain.small.every((m) => !m.visible) && true_.every((s) => s.state === 'here' || s.gave)
+  }, { timeout: SLOW ? 1200000 : 420000, polling: 500 }).then(() => true, () => false)
+  await whole(p); await frames(p, 4)
+  const said = await p.evaluate(() => { const e = window.__museum.engine, h = e.house, on = (s) => `${s.state}${s.places.some((q) => q.root.visible) ? ' drawn' : s.places.some((q) => q.hid) ? ' behind' : ''}`; return { shells: [...e.plain.bells].filter(([, m]) => m.visible && e.plain.outside.visible).map(([id]) => id), forms: h.suites.filter((s) => h.farBell(s)).map((s) => `${s.far.id}: true ${on(s.far)}, light ${on(s)}`), settled: e.settled } })
+  console.log('      bells', name, JSON.stringify(said)); return ok && !said.shells.length
+}
 /** For one picture: `clear`, nobody stands nearer than so many metres; `free`, corners in the window (0 to 1) between which no ring passes before the bell, or as little as can be, and `bare`, none passes at all, near or far (the moon): of the rings' own timetable the best moment of a day is taken, and held; `when` names the moment itself. What it gives back puts both right again. */
 const arranged = async (p, { clear = 0, free = null, bare = null, when = null }) => {
   if (!clear && !free && !bare && !when) return async () => {}
@@ -116,12 +126,12 @@ for (const s of all) {
     await size(p, 1); if (s.act) await ACT[s.act](p, s)
     if (SLOW && !['strike', 'stop'].includes(s.act)) { await whole(p); await size(p, 1) } await frames(p); if (/^(photo|views)$/.test(s.act ?? '')) { await p.evaluate(() => { setInterval(() => dispatchEvent(new PointerEvent('pointermove')), 400) }); await wait(3000); await frames(p) }
     if (s.panel) { await alone(p, s.over, !!s.part); await wait(400); await frames(p) }
-    let right = await arranged(p, s); const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', captureBeyondViewport: false, ...(s.over && !s.part ? { clip: await round(p, s.top) } : to.part ? { clip: { x: to.part[0] * w, y: to.part[1] * h, width: to.part[2] * w, height: to.part[2] * h } } : {}) }); return own ? png : fitted(p, png) }
-    const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await picture(), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && black < 0.6 && !without; if (!ok) wrong++; const seen = ok && path.resolve(out) !== path.resolve(HOME) ? await noted(p, s).catch((e) => void console.log(`      not noted what it shows: ${String(e.message ?? e).slice(0, 200)}`)) : null; await right()
+    let right = await arranged(p, s); const rung = !s.bells || (await bells(p, s.name)); const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', captureBeyondViewport: false, ...(s.over && !s.part ? { clip: await round(p, s.top) } : to.part ? { clip: { x: to.part[0] * w, y: to.part[1] * h, width: to.part[2] * w, height: to.part[2] * h } } : {}) }); return own ? png : fitted(p, png) }
+    const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await picture(), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && rung && black < 0.6 && !without; if (!ok) wrong++; const seen = ok && path.resolve(out) !== path.resolve(HOME) ? await noted(p, s).catch((e) => void console.log(`      not noted what it shows: ${String(e.message ?? e).slice(0, 200)}`)) : null; await right()
     if (seen) fs.writeFileSync(path.join(out, `${s.name}.json`), `${JSON.stringify(seen)}\n`)
     // one that is wrong is kept beside the others to be looked at, never among the pictures of the page
     if (ok || path.resolve(out) !== path.resolve(HOME)) fs.writeFileSync(path.join(out, `${ok ? '' : 'wrong-'}${s.name}.webp`), Buffer.from(taken, 'base64'))
-    console.log(ok ? 'ok   ' : 'WRONG', s.name, rest ? '' : 'not all of it is here', there ? '' : `nothing of ${s.works ?? s.needs}`, black < 0.6 ? '' : `${Math.round(black * 100)} % of it is black`)
+    console.log(ok ? 'ok   ' : 'WRONG', s.name, rest ? '' : 'not all of it is here', rung ? '' : 'a small bell is a plain shell or did not come', there ? '' : `nothing of ${s.works ?? s.needs}`, black < 0.6 ? '' : `${Math.round(black * 100)} % of it is black`)
     // other places for the same card: only beside a trial, never among the pictures of the page
     if (path.resolve(out) !== path.resolve(HOME)) for (const [k, m] of (s.more ?? []).entries()) { to = m; await size(p, SLOW ? 0.2 : 1); await stand(); await wait(1500); const all = await whole(p); await wait(1500); await size(p, 1); await whole(p); await frames(p); right = await arranged(p, { ...s, ...m }); fs.writeFileSync(path.join(out, `${s.name}-${k + 2}.webp`), Buffer.from(await picture(), 'base64')); await right(); console.log(all ? 'more ' : 'MORE, not all of it is here', `${s.name}-${k + 2}`) }
     if (alike) { walk = p; walked = alike } else await p.browserContext().close()
