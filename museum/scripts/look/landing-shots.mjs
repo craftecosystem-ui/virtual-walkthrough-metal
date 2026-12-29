@@ -19,18 +19,24 @@ export const SHOTS = [
   // the hammered pot in the middle of the bell, against the open side
   { name: 'copper', room: 'copper', at: [-13.38, 32.33, 202.5, -4, 0], lens: 46, hour: 'gold', clear: 4 },
   { name: 'brass', room: 'brass', at: [-33.421, -10.416, 336, 6, 0], lens: 55.4, hour: 'gold', clear: 4 },
-  { name: 'thread', room: 'thread', at: [-4.204, -30.655, 294, 7, 0], lens: 50.5, hour: 'gold', clear: 4 },
-  { name: 'iron', room: 'iron', at: [20.816, -31.231, 96.522, -16.676, 0], lens: 37.4, hour: 'gold', clear: 4 },
-  { name: 'body', room: 'body', at: [4.613, -17.709, 104.313, -0.081, 40.4], lens: 45.9, hour: 'gold', clear: 4 },
+  // from the door, by day, when the net throws its shadow over the floor
+  { name: 'thread', room: 'thread', at: [-11.25, -27.16, 333, -3, 0], lens: 60, hour: 'day', clear: 4 },
+  // from the door: the tree, the coins and the shafts of light
+  { name: 'iron', room: 'iron', at: [11.25, -27.16, 22.5, 0, 0], lens: 60, hour: 'gold', clear: 4 },
+  // the coil in the first bead, from the way in
+  { name: 'body', room: 'body', at: [4.613, -17.709, 107.9, 0, 40.4], lens: 60, hour: 'gold', clear: 4 },
   { name: 'fire', room: 'fire', at: [12.002, -3.194, 150.5, 17.4, -9], lens: 37.4, hour: 'gold', clear: 4 },
   { name: 'voice', room: 'voice', at: [4.971, -17.924, 121.5, 3.52, 29.8], lens: 50.5, hour: 'gold', clear: 4 },
-  { name: 'bronze', room: 'bronze', at: [-33.259, 13.777, 247.5, 4, 0], lens: 44.5, hour: 'gold', clear: 4 },
+  // the plate with the sand in front, the drapery behind it
+  { name: 'bronze', room: 'bronze', at: [-27.16, 11.25, 247.5, -7, 0], lens: 60, hour: 'gold', clear: 4 },
   { name: 'market', room: 'market', at: [3.88, -15.01, 116.45, 0.67, 15.4], lens: 53.7, hour: 'gold', clear: 4 },
   { name: 'silver', room: 'silver', at: [32.292, 14.051, 102, 4, 0], lens: 40.1, hour: 'gold', clear: 4 },
-  { name: 'sky', room: 'sky', at: [11.364, 7.101, 175.19, 3.74, 46.4], lens: 57, hour: 'gold', clear: 4 },
-  // the coins from Witów with their large one, and the lamp with the goose's neck, each from straight before its stand
+  // the beam on the hour dial, under the vault
+  { name: 'sky', room: 'sky', at: [-12.14, 11.321, 335.6, 6, 46.4], lens: 60, hour: 'gold', clear: 4, more: [{ at: [-14.01, 10.653, 340, 5.5, 46.4], lens: 60 }] },
+  // the coins from Witów with their large one, from straight before their stand
   { name: 'gold', room: 'gold', at: [17.391, 34.928, 82.51, -6.5, 0], lens: 18.3, hour: 'gold', clear: 4, more: [{ at: [17.391, 34.928, 82.51, -7.5, 0], lens: 23.2 }] },
-  { name: 'lamp', room: 'lamp', at: [8.024, -19.273, 210, -10, 56], lens: 32.6, hour: 'gold', clear: 4, more: [{ at: [7.774, -18.84, 210, -12, 56], lens: 38 }] },
+  // back to the gong between the walls of lamps; or the flames in the oil, from the door in the north
+  { name: 'lamp', room: 'lamp', at: [0, 20.2, 340, 3, 56], lens: 60, hour: 'gold', clear: 4, more: [{ at: [4.26, -16.35, 110.68, -12, 56], lens: 60 }] },
   { name: 'bidri', room: 'bidri', at: [34.426, -13.862, 228.89, -24, 0], lens: 65.8, hour: 'gold', clear: 4 },
   // places to look for, and the headset's view at the height of the eyes
   { name: 'f-india', room: 'cymbals', at: [3.2, 58, 270, 14, 0], lens: 60 },
