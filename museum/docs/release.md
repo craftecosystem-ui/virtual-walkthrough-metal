@@ -218,7 +218,7 @@ It holds for later releases as well, but for the points on the opening itself.
 44. **A file that is stuck** keeps its place in the queue until its waiting time is over. The loader should give the place back sooner, so that the files behind it come first.
 45. **Walking into the Fire on foot** while the shaft's lowest storey has not come: to be covered by a test.
 46. **The dark at the opening** once lasted 20.9 s on a Radeon on Low with a line of 20 Mbit/s; the limit for one dark is 20 s.
-47. **A thin black line at the Lamp's gate:** a slit between the stand-in shaft and the gate.
+47. **The thin black line at the Lamp's gate** is mended: it was an edge of the plain shaft that stands in while a storey is missing.
 48. **The percentage under the cover** stays at 0 on a slow line while a hall is awaited (seen from 36 to 121 s), although its files come in.
 49. **The card after 120 s** says that the museum keeps trying, with "Try now", also where nothing failed and it is only slow.
 50. **The open air has no light form.** The comment on `WALL` in `museum/src/metal/engine/house.ts` and the test "in either form" (`packed()` in `museum/tests/engine/shaft.ts`, which also makes a light form for the Round and other rooms the engine gives none) speak of a form of `outside` that does not exist. Mend both, or have the engine make the light form of `outside`. Until then the cover at a small bell waits for the full open air, 61.7 MB for its first form.
