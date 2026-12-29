@@ -8,10 +8,10 @@ const wall = (name: string) => { const at: number[] = [], uv: number[] = [], ix:
 const named = (o: THREE.Object3D) => o.name, deg = (u: number) => u * 360 - 180
 /** Which degrees of the light picture are shown at each corner, with the degrees where the corner stands. */
 const shown = (m: THREE.Mesh) => { const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, p = g.getAttribute('position'), l = g.getAttribute('uv1'); return Array.from({ length: p.count }, (_, i) => ({ at: Math.atan2(p.getX(i), -p.getZ(i)) * 180 / Math.PI, light: deg(l.getX(i)), v: l.getY(i), y: p.getY(i) })) }
-test('nothing of the spoiled part of the light is shown any more, the rest stays as it was, and there is no step at its edges', () => {
-  const { from, to } = RELIT['shaft-mouth']; for (const room of ['shaft-mouth', 'shaft-mouth-far']) {
-    const { o, m } = wall('pit-lining'); assert.equal(relight(room, o, named), 12); const l = shown(m); assert.equal(l.length, 48 * 6)
-    for (const q of l) { assert.ok(q.light <= from + 0.01 || q.light >= to - 0.01, `${q.at}: ${q.light}`); assert.ok(Math.abs(q.v - (q.y < -5 ? 0.8 : 0.3)) < 1e-6); if (q.at < from - 0.1 || q.at > to + 0.1) assert.ok(Math.abs(q.light - q.at) < 0.01 || Math.abs(Math.abs(q.at) - 180) < 0.01); if (Math.abs(q.at - from) < 0.1 || Math.abs(q.at - to) < 0.1) assert.ok(Math.abs(q.light - q.at) < 0.01, 'no step at the edge') }
+test('nothing of the spoiled part of the light is shown any more: it takes that of the west, and the rest stays as it was', () => {
+  const { from, to } = RELIT['shaft-mouth']; assert.ok(from <= 82 && to >= 142, 'the furnace and the tree lie within it'); assert.equal(from % 30 + to % 30, 0, 'its edges lie between the pools of light'); for (const room of ['shaft-mouth', 'shaft-mouth-far']) {
+    const { o, m } = wall('pit-lining'); assert.equal(relight(room, o, named), 24); const g = m.geometry, l = shown(m); assert.equal(g.index, null); assert.equal(l.length, 48 * 6)
+    for (let t = 0; t < l.length; t += 3) { const q = l.slice(t, t + 3), mid = q.reduce((n, k) => n + k.at, 0) / 3, spoiled = mid > from && mid < to; for (const k of q) { assert.ok(Math.abs(k.v - (k.y < -5 ? 0.8 : 0.3)) < 1e-6); if (Math.abs(k.at) < 179) assert.ok(Math.abs(k.light - (spoiled ? -k.at : k.at)) < 0.01, `${k.at}: ${k.light}`) } }
   }
 })
 test('no other piece and no other room is touched', () => { const a = wall('shaft-pit'), was = a.m.geometry; assert.equal(relight('shaft-mouth', a.o, named), 0); assert.equal(a.m.geometry, was); const b = wall('pit-lining'); assert.equal(relight('fire', b.o, named), 0) })
