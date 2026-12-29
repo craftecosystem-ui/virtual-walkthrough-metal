@@ -354,7 +354,7 @@ export class House {
   hereOf(l: readonly Suite[]) { return l.length ? l.reduce((n, s) => n + this.partHere(s), 0) / l.length : 1 }
   private askedAgain = -1e9
   /** What the dark round a visitor on foot will not end without, once its time is over; see `hollow`. */
-  bareOf: readonly Suite[] = []
+  bareOf?: readonly Suite[]
   /** Under the cover: what was given up is asked for again, once a minute and whenever the visitor wants it, and is then waited for like any other room. */
   askAgain(l: readonly Suite[], now: number) { this.askedAgain = now; for (const s of l) if (s.state === 'away') { s.gave = false; void this.bring(s) } }
   keepsAsking(l: readonly Suite[], now: number) { if (now - this.askedAgain > 60000 && l.some((s) => s.state === 'away' && (s.gave || s.lost === Infinity))) this.askAgain(l, now) }
@@ -369,7 +369,7 @@ export class House {
     return (g.said ||= now - g.since > STALLS && (now - g.moved > STALLS || now - g.since > STALLS_ALL || (away && l.some((s) => !!s.gave))))
   }
   /** Asks at once for what keeps the gate closed, past every pause; for nothing twice while it is on its way. */
-  tryGate(now = performance.now()) { if (this.e.hidden) return this.askAgain(this.missing(this.e.camera.position), now); if (this.bareOf.length) return this.askAgain(this.bareOf, now); const g = this.stall; if (!g) return; g.asked = g.moved = now; for (const s of this.keepsShut(g.id)) if (s.state === 'away') void this.bring(s) }
+  tryGate(now = performance.now()) { if (this.e.hidden) return this.askAgain(this.missing(this.e.camera.position), now); if (this.bareOf?.length) return this.askAgain(this.bareOf, now); const g = this.stall; if (!g) return; g.asked = g.moved = now; for (const s of this.keepsShut(g.id)) if (s.state === 'away') void this.bring(s) }
   /** The light form of the storey behind the gate one is about to come to: that of the hall one is in, and on the stairs those next to one. It fills the picture as soon as the gate is in sight, and stood behind far bells and storeys far below. One that was given up is asked for again here after its pause, for the gate stays closed until then. On the ground floor the hall has its own order, `early`. */
   private gateNext(s: Suite) {
     if (!s.far || !inShaft(s.far) || s.far.state === 'here' || s.far.box.isEmpty() || this.way || this.e.hidden || get().zone === GONG) return false
