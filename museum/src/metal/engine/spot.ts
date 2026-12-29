@@ -5,7 +5,7 @@ type V3 = [number, number, number]
  */
 export interface Spots { share: number; /** How much of the gleam of the lamps the skins behind the works keep, so that the works stand out before them. */ behind?: Readonly<Record<string, number>>; own?: Readonly<Record<string, number>> }
 export const SPOTS: Readonly<Record<string, Spots>> = {
-  bronze: { share: 1.6, behind: { wall: 0.88 }, own: { de43d186: 1.25, '399da740': 2.2, '39a6a95b': 0.7, af15e798: 0.8, zen18949215: 0.6, met485529: 0.4, dc468842: 0.9, met244454: 1, cf5710fa: 1.3, '7785f990': 1.3 } },
+  bronze: { share: 1.6, behind: { wall: 0.88 }, own: { de43d186: 0.45, '399da740': 2.2, '39a6a95b': 0.7, af15e798: 0.8, zen18949215: 0.6, met485529: 0.4, dc468842: 0.9, met244454: 1, cf5710fa: 1.3, '7785f990': 1.3 } },
 }
 /** What a skin behind the works shows of the lamps: less, where its room says so. */
 export const behindWorks = <T extends { gleam?: number }>(room: string, skin: string, c: T): T => { const k = SPOTS[room]?.behind?.[skin]; return k === undefined ? c : { ...c, gleam: (c.gleam ?? 1) * k } }
