@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { leaveBare } from '../../src/metal/world/bare'
 import { beforeWork } from '../../src/metal/world/before'
 import { PIECES } from '../../src/metal/world/collection'
+import { clearedBy } from '../../src/metal/engine/open'
 import * as P from '../../src/metal/world/plan'
 import { isThing } from '../../src/metal/world/things'
 import { plainId } from '../../src/metal/world/twins'
@@ -21,7 +22,7 @@ const { rooms } = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as
 for (const r of Object.values(rooms)) { for (const [id, s] of Object.entries(r.stands ?? {})) P.raise(id, s.top, s.at, s.turn, s.tilt, s); leaveBare(r.stands, r.covers) }
 const V = THREE.Vector3, camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.12, 200), body = { c: colliderOf(theRough()), wet: 'dry', p: new V() }, pos = new V(), opened: unknown[][] = []
 const e = Object.create(Engine.prototype) as InstanceType<typeof Engine>
-for (const [k, value] of Object.entries({ camera, scene: new THREE.Scene(), u: { uExpo: { value: 1 } }, lights: { expo: () => ({ value: 1 }) }, house: { ofSlot: () => ({}), lampsOn: () => null, furniture: Object.values(rooms).flatMap((r) => r.blocked ?? []) }, inspect: null, sight: null, stall: { aim: () => null }, visitor: { pos, body }, openPiece: (...a: unknown[]) => opened.push(a) })) Object.defineProperty(e, k, { value, writable: true, configurable: true })
+for (const [k, value] of Object.entries({ camera, scene: new THREE.Scene(), u: { uExpo: { value: 1 } }, lights: { expo: () => ({ value: 1 }) }, house: { clearTo: () => true, ofSlot: () => ({}), lampsOn: () => null, furniture: Object.values(rooms).flatMap((r) => r.blocked ?? []) }, inspect: null, sight: null, stall: { aim: () => null }, visitor: { pos, body }, openPiece: (...a: unknown[]) => opened.push(a) })) Object.defineProperty(e, k, { value, writable: true, configurable: true })
 const works = new Works(e); Object.defineProperty(e, 'works', { value: works }); works.set(PIECES)
 const aims = [...works.aims], large = aims.filter((q) => q.root.name.endsWith('*')), obstacles = e.obstacles(), solid = (q: Placed) => (works as unknown as { solid(q: Placed): Solid }).solid(q)
 /** The eye before a work, looking at its middle, as one arrives there; the state still says another hall. */
@@ -56,4 +57,16 @@ test('the stands are asked only where the ray comes near them, and answer as if 
     assert.equal(near?.k, all?.k); if (near?.k === 'work' && all?.k === 'work') { hits++; assert.equal(near.id, all.id) }
   } }
   put(floorOf); assert.ok(hits > 20, `${hits} works among ${n}`); assert.ok(asked / n < stands.length / 6, `${asked / n} stands asked for one ray`)
+})
+test('where two works lie on one ray their drawn forms are asked: one looks through a ring at what stands behind it', () => {
+  const w = Object.create(Works.prototype) as InstanceType<typeof Works>, made = (id: string, z: number, g: THREE.BufferGeometry | null) => { const root = new THREE.Group(); root.position.set(0, 0, z); const far = g && new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); if (far) root.add(far); root.updateMatrixWorld(true); return { piece: { id }, root, far, slot: { zone: 'round' }, dims: { w: 2, h: 2, d: 0.2 }, mid: new V(0, 1, z), radius: 1, tall: 2 } as unknown as Placed }
+  const ring = made('ring', 4, new THREE.TorusGeometry(0.9, 0.08, 8, 48).translate(0, 1, 0)), behind = made('behind', 2, new THREE.BoxGeometry(1.8, 1.8, 0.1).translate(0, 1, 0)); let all = [behind, ring]; Object.defineProperty(w, 'aims', { get: () => all })
+  const at = (x: number, y: number) => w.struck(new THREE.Ray(new V(x, y, 9), new V(0, 0, -1)), ['round'])?.q.piece.id; assert.equal(at(0, 1), 'behind'); assert.equal(at(0.9, 1), 'ring'); assert.equal(at(0.97, 1.9), 'ring', 'where neither is struck the first box counts')
+  all = [behind, made('ring', 4, null)]; assert.equal(at(0, 1), 'ring', 'one whose form is not here counts with its box'); assert.equal(w.struck(new THREE.Ray(new V(0, 1, 9), new V(0, 0, -1)), ['gong']), null)
+})
+test('through a mouth that is drawn open one points at what lies behind it, and through a drawn wall not', () => {
+  const side = (x: number, w: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 4, 0.2).translate(x, 2, 0)); m.position.z = 5; m.updateMatrixWorld(true); return m }, wall = [side(-2, 2), side(2, 2)], seen = (x: number, far: number) => clearedBy(wall, new THREE.Ray(new V(x, 1.5, 9), new V(0, 0, -1)), far)
+  assert.equal(seen(0, 20), true); assert.equal(seen(2, 20), false); assert.equal(seen(2, 3), true, 'what stands before the wall is seen'); const g = wall[0].geometry; assert.deepEqual([...g.index!.array], [...new THREE.BoxGeometry(1, 1, 1).index!.array], 'its own index stays')
+  const e = Object.create(Engine.prototype) as InstanceType<typeof Engine>, put = (k: string, value: unknown) => Object.defineProperty(e, k, { value }), here = { t: 12 }, before = { t: 3 }; let open = true, asked = 0; put('seenHere', []); put('works', { struck: (_r: unknown, _s: unknown, max: number) => (max > here.t ? here : before) }); put('house', { clearTo: () => { asked++; return open } }); const r = new THREE.Ray()
+  assert.equal(e.strike(r, 4), here); open = false; assert.equal(e.strike(r, 4), before, 'behind a wall that is drawn it is not seen, and one before it is'); here.t = 4.2; asked = 0; assert.equal(e.strike(r, 4), here); assert.equal(asked, 0, 'the rooms are not asked where no wall is in the way')
 })

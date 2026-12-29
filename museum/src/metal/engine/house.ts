@@ -67,6 +67,7 @@ import { bytesOf, oneByOne, recipe } from './keys/warm'
 import { CUTS, Pictures, type Picture, type Source } from './light'
 import { depthFirst, sparing } from './deep'
 import { jointOf } from './joint'
+import { clearedBy, meshesOf } from './open'
 import { askedOf, cellIn, cellOf, choose, laterOf, listsOf, metresOf, besideIt, reach, standing, type ListInfo } from './lists'
 import { wallsFrom } from './walls'
 import { STANDLESS, stoodIn } from './stood'
@@ -471,6 +472,8 @@ export class House {
       const l: THREE.Mesh[] = []; from.traverse((n) => { if ((n as THREE.Mesh).isMesh) l.push(n as THREE.Mesh) }); yield* l
     }
   }
+  /** Whether one looks through what is drawn of the rooms as far as `far`; their lightest forms are asked, with every opening in them. */
+  clearTo(ray: THREE.Ray, far: number) { const l: THREE.Object3D[] = []; for (const s of this.suites) if (s.state === 'here') for (const p of s.places) { const o = p.root.visible ? p.shapes.filter(Boolean).at(-1) : null; if (o) l.push(o) } return clearedBy(meshesOf(l), ray, far) }
   /** Where furniture stands in the rooms, as posts: the visitor, the finder of ways and the map all ask here, whether the room is loaded or not. */
   readonly furniture: Post[] = []
   private lightOf(s: Suite, turn: THREE.Matrix4): Lighting {
