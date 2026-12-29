@@ -21,12 +21,12 @@ vec4 channel(vec3 p){vec2 d=p.xz/max(length(p.xz),.01),q=d*${RING};vec4 run=vec4
   return run;}
 vec3 one(vec3 l,float d,vec3 e,vec3 n,vec3 v,vec3 base,float rough,float metal){float nl=max(dot(n,l),0.);vec3 H=normalize(l+v);float al=clamp(rough*rough+.08,.05,1.);return e*((1.-metal)*base*(.8*nl+.2*max(.5+.5*dot(n,l),0.))+mix(vec3(.05),base,metal)*(nl*ggx(al,max(dot(n,H),0.))*seen(al,max(nl,1e-3),max(dot(n,v),.03))*3.14159));}
 /* the metal itself: dull red where it cools, yellow where it comes hot, and the hot places run along */
-vec3 runs(vec3 p,vec3 own){float h=clamp(heat(channel(p).z)-.42,0.,.75)/.75;return dot(own,vec3(.6,.35,.05))*mix(vec3(.9,.10,.004),vec3(1.5,.62,.085),h*h*(3.-2.*h));}
+vec3 runs(vec3 p,vec3 own){float h=clamp(heat(channel(p).z)-.42,0.,.75)/.75;return dot(own,vec3(.6,.35,.05))*mix(vec3(.9,.10,.004),vec3(1.35,.72,.06),h*h*(3.-2.*h));}
 vec3 molten(vec3 p,vec3 n,vec3 v,vec3 skin,float rough,float metal){
   /* sooty iron takes at least this much of it, so that a black machine shows its shape */
   vec3 base=max(skin,vec3(.13,.12,.11));
   vec4 run=channel(p);vec3 to=vec3(run.x,-8.98,run.y)-p;to.y=min(to.y,-.02);float d=length(to);vec3 l=to/d;
-  vec3 all=one(l,d,vec3(1.,.36,.085)*(uLive.x*heat(run.z)*(.22-l.y*.78)/(d+.35)*exp(-d*.09)),n,v,base,rough,metal);
+  vec3 all=one(l,d,vec3(1.,.42,.08)*(uLive.x*heat(run.z)*(.22-l.y*.78)/(d+.35)*exp(-d*.09)),n,v,base,rough,metal);
   float t=uTime,flick=1.+.10*sin(t*11.)*sin(t*7.7)+.06*sin(t*23.);
   to=vec3(-10.157,-8.45,-17.807)-p;d=length(to);all+=one(to/d,d,vec3(1.,.42,.12)*(uLive.y*flick/(d*d+.5)),n,v,base,rough,metal);
   float w=pouring();if(w>0.){to=vec3(13.85,-6.1,0.)-p;d=length(to);all+=one(to/d,d,vec3(1.,.50,.17)*(uLive.z*w*flick/(d*d+.6)),n,v,base,rough,metal);}
