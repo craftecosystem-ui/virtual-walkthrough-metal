@@ -88,7 +88,7 @@ const own = `uniform vec4 uThrow;uniform vec3 uThrowTone;uniform vec4 uCone;unif
 export const THROWN = `${own}
 /* The net: two sets of slanting wires, none quite straight or quite as thick as the next, with a knot where two cross. */
 float netAt(float turn,float y,float soft_){float a=turn*17.188734,b=y*1.83;vec2 u=vec2(a+b,a-b);u+=.09*vec2(sin(turn*31.+y*2.3),sin(turn*23.-y*2.9+1.7))+.05*vec2(sin(turn*67.-y*5.1),sin(turn*71.+y*4.3));vec2 k=floor(u+.5),c=abs(u-k);k=mod(k,108.);vec2 w=.062+.026*sin(k*vec2(2.4,3.7)+vec2(.3,1.1));vec2 l=1.-smoothstep(w-soft_,w+soft_,c);return max(max(l.x,l.y),1.-smoothstep(.15-soft_*1.4,.15+soft_*1.4,length(c)));}
-float discAt(vec2 q,vec4 h){return 1.-smoothstep(h.w*.82,h.w,distance(q,h.xy));}
+float discAt(vec2 q,vec4 h){return 1.-smoothstep(h.w*.5,h.w*1.12,distance(q,h.xy));}
 /* The double row is found by its place along the row: two holes are asked, never all. */
 float coinsAt(vec2 q,float w){if(uCoins<2)return 0.;float n=float(uCoins/2-1);int i=int(clamp(floor(dot(q-uRow.xy,uRow.zw)*n+.5),0.,n))*2+uMany;vec4 a=uHoles[i],b=uHoles[i+1];return max(discAt(q,a)*step(a.z,w),discAt(q,b)*step(b.z,w));}
 float thrown(vec3 P){
@@ -99,9 +99,17 @@ float thrown(vec3 P){
 #ifdef HEARTH
 ${HEAT}
 #endif
-vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float rough){
-  vec3 o=vec3(0.);float g=dot(N,uThrow.xyz),round_=gain>2.?.7:0.;/* a work stands in its own light: what the leaf behind it throws back reaches its near side too */if(g>-round_){float s=thrown(P);if(s>0.){float nl=max((dot(n,uThrow.xyz)+round_)/(1.+round_),0.)*smoothstep(-round_,.22-round_,g);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)+vec3(.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
 #ifdef HEARTH
+/* The hole itself: on the wall that turns its back to the light, where the way of a shaft comes through it. A small bright opening with a soft glow round it. */
+float holeAt(vec3 P,float g){
+  if(g>0.||P.y<2.4||length(P.xz-uCone.xy)<.78*(uCone.z-uCone.w*P.y))return 0.;vec2 q=vec2(dot(P,uThrowU),dot(P,uThrowV));float d=9.;for(int i=0;i<12;i++){if(i>=uMany)break;if(dot(P,uThrow.xyz)>uHoles[i].z)d=min(d,distance(q,uHoles[i].xy));}
+  if(uCoins>1){float n=float(uCoins/2-1);int i=int(clamp(floor(dot(q-uRow.xy,uRow.zw)*n+.5),0.,n))*2+uMany;d=min(d,min(distance(q,uHoles[i].xy),distance(q,uHoles[i+1].xy)));}
+  return exp(-d*d*1100.)*1.5+exp(-d*d*70.)*.13;}
+#endif
+vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float rough){
+  vec3 o=vec3(0.);float g=dot(N,uThrow.xyz),round_=gain>2.?.7:0.;/* a work stands in its own light: what the leaf behind it throws back reaches its near side too */if(g>-round_){float s=thrown(P);if(s>0.){float nl=max((dot(n,uThrow.xyz)+round_)/(1.+round_),0.)*smoothstep(-round_,.22-round_,g);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)*(uMany>0?1.5:1.)+vec3(uMany>0?.006:.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
+#ifdef HEARTH
+  o+=uThrowTone*holeAt(P,g);
   o+=hearth(P,n)*(base*mix(1.,.75,metal)+vec3(.035));
 #endif
 #ifdef THREADS
@@ -114,7 +122,7 @@ vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float 
 const SHAFT_VS = `${HEAD}in vec3 position;in vec4 from;in vec4 to;out float vFaint;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uThrow;out vec2 at;out float vLong;
 void main(){float l=distance(from.xyz,to.xyz);vec3 d=uThrow.xyz,a=from.w>.5?from.xyz:to.xyz+d*l,b=a-d*l,p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*1.35*mix(.022,to.w,position.y));at=vec2(position.x,position.y);vLong=l*position.y;float r=mix(.022,to.w,position.y);vFaint=(from.w>.5?.24:1.)*sqrt(.05/(.03+r))*smoothstep(.6,3.5,distance(cameraPosition,p));gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
 const SHAFT_FS = `${HEAD}in vec2 at;in float vLong;in float vFaint;out vec4 o;uniform vec3 uThrowTone;uniform vec4 uThrow;uniform float uTime;${GIVE}
-void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(x*x*(.35+.9*exp(-at.x*at.x*7.))*dust*vFaint*.055*uThrow.w*(mix(1.5,.5,sqrt(at.y))+7.*exp(-vLong*5.))/uExpo)).rgb,0.);}`
+void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(x*x*(.35+.9*exp(-at.x*at.x*7.))*dust*vFaint*.055*uThrow.w*mix(1.6,.5,sqrt(at.y))*smoothstep(0.,.9,vLong)/uExpo)).rgb,0.);}`
 
 /** What throws the light in one room. */
 export class Thrown {
