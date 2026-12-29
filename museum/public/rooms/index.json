@@ -2512,7 +2512,7 @@
    }
   },
   "body": {
-   "archive": "1c773db0d7eb",
+   "archive": "ddce058812e7",
    "covers": [
     "body-hall-north",
     "body-hall-south",
@@ -19234,8 +19234,8 @@
      "y1": 42.9
     }
    ],
-   "glb": "/rooms/body/room.205b82ad.glb",
-   "tris": 413982,
+   "glb": "/rooms/body/room.6be99254.glb",
+   "tris": 425924,
    "bounds": {
     "min": [
      -24.93,
@@ -19248,14 +19248,14 @@
      25.3
     ]
    },
-   "mid": "/rooms/body/middle.35b43b6f.glb",
-   "midTris": 268011,
+   "mid": "/rooms/body/middle.ccd964ca.glb",
+   "midTris": 279953,
    "far": "/rooms/body/far.1f307e08.glb",
    "farTris": 33509,
    "lists": {
     "files": [
-     "/rooms/body/room.205b82ad.glb",
-     "/rooms/body/middle.35b43b6f.glb",
+     "/rooms/body/room.6be99254.glb",
+     "/rooms/body/middle.ccd964ca.glb",
      "/rooms/body/far.1f307e08.glb"
     ],
     "cells": {
@@ -19613,12 +19613,12 @@
      ]
     }
    },
-   "light": "/rooms/body/light.c25cdd18.ktx2",
+   "light": "/rooms/body/light.c9227a91.ktx2",
    "apart": true,
-   "named": "/rooms/body/named.0f7eb1c5.bin",
+   "named": "/rooms/body/named.b6389e9e.bin",
    "captures": [
     {
-     "file": "/rooms/body/cap-1.df578e5c.ktx2",
+     "file": "/rooms/body/cap-1.f61c1593.ktx2",
      "at": [
       9.624,
       42.02,
@@ -19627,7 +19627,7 @@
      "size": 512
     },
     {
-     "file": "/rooms/body/cap-5.cc31e2d8.ktx2",
+     "file": "/rooms/body/cap-5.f72fd055.ktx2",
      "at": [
       -7.843,
       42.1,
@@ -19744,8 +19744,8 @@
     "b-worn": "body-b-worn"
    },
    "bytes": {
-    "ktx2": 78244497,
-    "first": 25781486,
+    "ktx2": 78565207,
+    "first": 26102196,
     "fine": 9034357
    }
   },

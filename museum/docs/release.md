@@ -7,7 +7,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 | First | 29 December 2026, 05:31 | `3f8f28d6` | not noted here | all rooms, 671 works |
 | Second | 29 December 2026, 17:19 | `4c57f81d` | `16938c81b928`: 6,967 files of 57 rooms and 2,045 of works, 11,735 MB | see below |
 | Third | 29 December 2026, 18:14 | `21c5acfb` | `16938c81b928`, the same files | see below |
-| Fourth | 29 December 2026, evening | named by `/api/health` | `16938c81b928`, the same files | see below |
+| Fourth | 29 December 2026, evening | named by `/api/health` | the same files, and six of the Body anew | see below |
 
 `https://great-bell.vercel.app/api/health` names the commit that is live.
 
@@ -30,6 +30,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 **What the fourth release brought**
 
 - **The opening film.** Each small bell has its own outline and colours from the first picture on, by day, in the evening and at night, and the change to a nearer form is soft.
+- **The Body.** The studs and drops on the beads and shields are round, plain gold wires run along the borders, the two great shields mirror the hall without torn spots, the sills of the south door are calm, and there is light before the great mirror.
 - **The sea of clouds.** The crests are no longer torn into bands.
 - **The Sky.** The stands of the works keep the blue of their steel in the shade.
 - **The gates at the Lamp and at the Mouth.** The thin black line beside them is gone.
@@ -237,6 +238,6 @@ It holds for later releases as well, but for the points on the opening itself.
 52. **High on this list: the cover waits for what a closed door hides.** On the landings of the Treasury and the Drawers it waits for all eight bells, the ways between them and the open air, although the visitor stands between a stair and a closed door. On a machine without a graphics card, on Low, it stayed for 333.6 seconds, of which the landing's own stair took 17.2. On a Radeon on Medium at 20 Mbit/s it was 68.2 seconds. What a closed door hides should not be awaited.
 53. **The engine's own dark has no end of its own.** Its two minutes start anew with every room that arrives (`museum/src/metal/engine/without.ts`), so on a slow machine it can last longer.
 54. **The light form of the ways between the bells** shares at least one file with their full form. With the files of the full form held back it came only after 89 seconds.
-55. **The Body, small faults:** close by, the studs and drops on the beads' roundels look angular; the rope on the upper gold band breaks into dashes; on Low the floor is dark and plain; the mirror in the two great shields has a torn spot; the line of the ceiling is wavy; the sills of the south door are white; the arrival at the mirror is dark. On High the hall has not been looked at yet.
+55. **The Body, what is left:** on Low the floor is dark and plain, and the line of the ceiling is wavy. The studs, the wires, the shields, the sills and the light before the mirror are mended. No view of the hall has been counted on the state of the release, and on High nobody has looked at it yet.
 56. **The opening film:** one of the light rings has a black piece behind the crown until the true rings are here, and the upper sky is blurred until second 11, at 20 Mbit/s until second 33.
 57. **The dearest view out of doors on Medium,** from the bridge towards the Round: 33.8 ms on a Radeon, with 2,111,585 triangles. The first walk through the Lamp's south hall stutters.
