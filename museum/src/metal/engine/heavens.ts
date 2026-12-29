@@ -96,6 +96,12 @@ export function placeIn(from: number, a: number): THREE.Vector3 {
   return at(q, FLOORS.sky + 2)
 }
 
+/** Which way the wall looks at the opening. */
+export function leaning(a: number): THREE.Vector3 {
+  const up = placeIn(OPENING - 0.3, a).sub(placeIn(OPENING + 0.3, a)), side = placeIn(OPENING, a + 0.04).sub(placeIn(OPENING, a - 0.04)), out = up.cross(side).normalize(), p = placeIn(OPENING, a)
+  return out.x * p.x + out.z * p.z > 0 ? out.negate() : out
+}
+
 export class Heavens {
   readonly u: Uniforms = { uChart: { value: null }, uHourSigns: { value: null }, uTurned: { value: new THREE.Vector4(0, 0, 18, 0) }, uRay: { value: new THREE.Vector4(1, 0.8, 0.5, 1) } }
   readonly beam: THREE.Mesh
@@ -105,9 +111,9 @@ export class Heavens {
     const g = new THREE.CylinderGeometry(1, 1, 1, 40, 1, true)
     this.beam = new THREE.Mesh(g, raw(`${HEAD}in vec3 position;in vec3 normal;uniform vec3 uFrom;uniform vec3 uTo;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vP;out vec3 vN;out float vT;
 void main(){float t=.5-position.y;vec3 w=normalize(uTo-uFrom),s=normalize(cross(w,vec3(0.,1.,0.))),k=cross(s,w);vec3 o=s*position.x+k*position.z;vN=o;vT=t;vP=mix(uFrom,uTo,t)+o*mix(.30,.52,t);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
-    `${HEAD}in vec3 vP;in vec3 vN;in float vT;out vec4 o;uniform vec3 cameraPosition;uniform vec3 uFrom;uniform vec3 uTo;uniform vec3 uTone;${GIVE}${ONLY}
-void main(){vec3 v=normalize(cameraPosition-vP),w=normalize(uTo-uFrom);v=normalize(v-w*dot(v,w));float k=abs(dot(normalize(vN),v));o=only(give(uTone*(k*k*(.55+.45*(1.-vT)))*smoothstep(0.,.16,vT)*(1.-smoothstep(.97,1.,vT))));}`,
-    { uExpo: u.uExpo, uFrom: { value: new THREE.Vector3() }, uTo: { value: new THREE.Vector3() }, uTone: { value: this.tone } }, { side: THREE.FrontSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor }))
+    `${HEAD}in vec3 vP;in vec3 vN;in float vT;out vec4 o;uniform vec3 cameraPosition;uniform vec3 uFrom;uniform vec3 uTo;uniform vec3 uTone;uniform vec3 uWall;${GIVE}${ONLY}
+void main(){vec3 v=normalize(cameraPosition-vP),w=normalize(uTo-uFrom);v=normalize(v-w*dot(v,w));float k=abs(dot(normalize(vN),v));o=only(give(uTone*(k*k*(.55+.45*(1.-vT)))*smoothstep(.10,.75,dot(vP-uFrom,uWall))*(1.-smoothstep(.97,1.,vT))));}`,
+    { uExpo: u.uExpo, uFrom: { value: new THREE.Vector3() }, uTo: { value: new THREE.Vector3() }, uTone: { value: this.tone }, uWall: { value: new THREE.Vector3() } }, { side: THREE.FrontSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor }))
     this.beam.name = 'beam of the hour'; this.beam.frustumCulled = false; this.beam.renderOrder = 11; this.beam.visible = false; this.at(17.25)
     /* What shines through the holes of the pierced plate. */
     const g2 = new THREE.CircleGeometry(REACH - 0.06, 48), lit = raw(`${HEAD}in vec3 position;uniform mat4 modelViewMatrix;uniform mat4 projectionMatrix;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, `${HEAD}out vec4 o;${GIVE}void main(){o=give(vec3(3.4,2.9,2.1));}`, { uExpo: u.uExpo }, { side: THREE.DoubleSide })
@@ -125,6 +131,8 @@ void main(){vec3 v=normalize(cameraPosition-vP),w=normalize(uTo-uFrom);v=normali
     const s = standing(hours, when, lon), low = THREE.MathUtils.smoothstep(Math.abs(hours - 12), 3, 6), m = (this.beam.material as THREE.RawShaderMaterial).uniforms, [r, g, b] = up ? [1.45, 1.12 - 0.27 * low, 0.72 - 0.34 * low] : [0.6, 0.76, 1.12]
     ;(this.u.uTurned.value as THREE.Vector4).set(s.turn, s.bearing, s.path, s.sun); (this.u.uRay.value as THREE.Vector4).set(r, g, b, up ? 1 : 0); this.tone.set(r, g, b).multiplyScalar(up ? 0.22 : 0.17)
     ;(m.uFrom.value as THREE.Vector3).copy(placeIn(OPENING, s.bearing)); (m.uTo.value as THREE.Vector3).set(Math.sin(s.bearing) * DIAL, FLOORS.sky + 0.01, -Math.cos(s.bearing) * DIAL)
+    /* the beam grows out of the wall from nothing: its strength goes by the way from the wall, or the wall would cut a hard edge into it */
+    ;(m.uWall.value as THREE.Vector3).copy(leaning(s.bearing))
   }
   /** Before a picture is drawn: whether the hall is in it. */
   show(on: boolean) { this.beam.visible = this.lamp.visible = on }
