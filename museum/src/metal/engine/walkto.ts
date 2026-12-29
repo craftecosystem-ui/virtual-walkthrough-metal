@@ -12,10 +12,11 @@ import { ringDue } from './voice'
 import type { Ware } from '../market/wares'
 import type { Engine } from './engine'
 import { HEAD } from './glsl'
+import type { Placed } from './works'
 
 const V = THREE.Vector3
 export type Aim =
-  | { k: 'work'; id: string; far: boolean }
+  | { k: 'work'; id: string; far: boolean; of?: Placed }
   | { k: 'station'; id: string }
   | { k: 'ware'; ware: Ware }
   | { k: 'gong' }
@@ -30,21 +31,25 @@ function cylinder(o: THREE.Vector3, d: THREE.Vector3, x: number, z: number, r: n
   const top = d.y < 0 && o.y > y1 ? (y1 - o.y) / d.y : Infinity; if (top < Infinity && Math.hypot(px + d.x * top, pz + d.z * top) <= r) return top
   const q = b * b - a * c; if (a < 1e-9 || q < 0) return Infinity; const t = (-b - Math.sqrt(q)) / a, y = o.y + d.y * t; return t > 0 && y >= y0 && y <= y1 ? t : Infinity
 }
+/** Where a work is as it is drawn: beside its place where the stand holds it so. */
+const at = (q: Placed) => q.mid ?? q.slot
+/** An enlargement answers with the name of its work, and says that it is the one that is meant. */
+const works = (q: Placed, far: boolean): Aim => ({ k: 'work', id: plainId(q.piece.id), far, ...(q.root?.name.endsWith('*') ? { of: q } : {}) })
 export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
   const c = e.visitor.body?.c; if (!c) return null
   ray.setFromCamera(ndc, e.camera); const { origin: o, direction: d } = ray.ray, wall = c.cast(o, d, DEEP, face), up = face.y > 0.6
-  const over = e.pick(ndc, 40), g = e.pickCase(o.toArray(), d.toArray()), q = over && g && (over.slot.id === g.q.slot.id || g.t * Math.hypot(d.x, d.z) < Math.hypot(over.slot.x - o.x, over.slot.z - o.z) - over.radius) ? null : over
-  const b = bellOn(o.toArray(), d.toArray()); if (b && b.t < wall + 0.4 && !(q && Math.hypot(q.slot.x - o.x, q.slot.z - o.z) < b.t * Math.hypot(d.x, d.z) - 1)) return { k: 'chime', n: b.i + 1 }
-  const big = sounderOn(o.toArray(), d.toArray()), first = big && big.t < wall + 1.3 && !(g && g.t < big.t) && !(q && Math.hypot(q.slot.x - o.x, q.slot.z - o.z) < big.t * Math.hypot(d.x, d.z) - 0.6); if (first) return { k: 'sounder', i: big.i }
-  const s = strikerOn(o.toArray(), d.toArray()); if (s && s.t < wall + 0.3 && !(q && Math.hypot(q.slot.x - o.x, q.slot.z - o.z) < s.t * Math.hypot(d.x, d.z) - 0.6)) return { k: 'striker', n: s.n }
+  const over = e.pick(ndc, 40), g = e.pickCase(o.toArray(), d.toArray()), q = over && g && (over.slot.id === g.q.slot.id || g.t * Math.hypot(d.x, d.z) < Math.hypot(at(over).x - o.x, at(over).z - o.z) - over.radius) ? null : over
+  const b = bellOn(o.toArray(), d.toArray()); if (b && b.t < wall + 0.4 && !(q && Math.hypot(at(q).x - o.x, at(q).z - o.z) < b.t * Math.hypot(d.x, d.z) - 1)) return { k: 'chime', n: b.i + 1 }
+  const big = sounderOn(o.toArray(), d.toArray()), first = big && big.t < wall + 1.3 && !(g && g.t < big.t) && !(q && Math.hypot(at(q).x - o.x, at(q).z - o.z) < big.t * Math.hypot(d.x, d.z) - 0.6); if (first) return { k: 'sounder', i: big.i }
+  const s = strikerOn(o.toArray(), d.toArray()); if (s && s.t < wall + 0.3 && !(q && Math.hypot(at(q).x - o.x, at(q).z - o.z) < s.t * Math.hypot(d.x, d.z) - 0.6)) return { k: 'striker', n: s.n }
   if (q && pressOf(plainId(q.piece.id)) !== 'none') {
-    const dx = q.slot.x - o.x, dz = q.slot.z - o.z, l = Math.hypot(d.x, d.z) || 1, off = Math.abs(dx * d.z - dz * d.x) / l, along = (dx * d.x + dz * d.z) / l, far = off > q.radius * 1.5 + 0.3 || along < 0
-    if (far ? true : Math.hypot(dx, dz) - q.radius * 1.3 < wall * l + 0.3) return { k: 'work', id: plainId(q.piece.id), far }
+    const dx = at(q).x - o.x, dz = at(q).z - o.z, l = Math.hypot(d.x, d.z) || 1, off = Math.abs(dx * d.z - dz * d.x) / l, along = (dx * d.x + dz * d.z) / l, far = off > q.radius * 1.5 + 0.3 || along < 0
+    if (far ? true : Math.hypot(dx, dz) - q.radius * 1.3 < wall * l + 0.3) return works(q, far)
   }
   // the wares lie on a table whose rough form in the body of the museum reaches over them
   const ware = stationsShown().some((s) => s.id === 'market') ? e.stall.aim(ray.ray) : null; if (ware && ware.t < wall + 1.3) return { k: 'ware', ware: ware.ware }
   let best = Math.min(wall + 0.05, DEEP), hit: Aim | null = null
-  if (g && g.t < best) { best = g.t; hit = { k: 'work', id: plainId(g.q.piece.id), far: false } }
+  if (g && g.t < best) { best = g.t; hit = works(g.q, false) }
   for (const s of e.placed.values()) { if (pressOf(plainId(s.piece.id)) === 'none') continue; const y = groundY(s.slot.x, s.slot.z, s.slot.y); for (const f of e.floorOf(s)) { const t = cylinder(o, d, f.x, f.z, f.r / 1.15, y, s.slot.y); if (t < best) { best = t; hit = { k: 'work', id: plainId(s.piece.id), far: false } } } }
   for (const s of stationsShown()) { const t = cylinder(o, d, s.x, s.z, s.r, s.y, s.y + (s.kind === 'making' ? 1.7 : 1.25)); if (t < best && Math.abs(s.x - o.x) + Math.abs(s.z - o.z) < 60) { best = t; hit = { k: 'station', id: s.id } } }
   for (const m of machinesShown()) { const t = cylinder(o, d, m.x, m.z, m.r / 1.15, m.y, m.y + MACHINE_TOP); if (t < best && Math.abs(m.x - o.x) + Math.abs(m.z - o.z) < 60) { best = t; hit = { k: 'station', id: m.id } } }

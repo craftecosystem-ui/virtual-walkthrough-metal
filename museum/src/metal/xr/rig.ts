@@ -48,7 +48,7 @@ export async function runHeadset(e: Engine, session: XRSession, onEnd: () => voi
     const t = ev.frame.getPose(ev.inputSource.targetRaySpace, space)?.transform; if (!t) return
     const o = new THREE.Object3D(); place(o, t); const [from, dir] = pointing(o); ray.set(new THREE.Vector3(...from), new THREE.Vector3(...dir))
     if (slab.visible && ray.intersectObject(slab).length) return close()
-    const id = pointedAt(from, dir, [...e.placed.values()].filter((k) => k.far && !k.piece.held).map((k) => ({ id: plainId(k.piece.id), slot: k.slot.id, height: k.tall, radius: k.radius, x: k.mid.x, y: k.mid.y - k.tall / 2, z: k.mid.z })))
+    const id = pointedAt(from, dir, [...e.works.aims].filter((k) => k.far && !k.piece.held).map((k) => ({ id: plainId(k.piece.id), slot: k.slot.id, height: k.tall, radius: k.radius, x: k.mid.x, y: k.mid.y - k.tall / 2, z: k.mid.z })))
     if (id) { if (id === story) close(); else void tell(id) } else { const a = arc(from, dir, e.obstacles(), 11); if (a.land) go(a.land) }
   }
   session.addEventListener('select', press)
