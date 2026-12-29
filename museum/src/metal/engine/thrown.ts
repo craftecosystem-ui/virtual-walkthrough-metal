@@ -58,6 +58,31 @@ export function shaftsOf(r: Room, d: V3): Shaft[] {
   return [...out, ...((r.seams ?? []).map(rows).sort((a, b) => near(a) - near(b))[0] ?? [])].slice(0, HOLES)
 }
 
+/**
+ * The tree of the Iron Bell is in heat, as under a smith's hand: orange and yellow at the root, cherry red up the trunk and into the first forks, then black iron with the blue of tempering, and the leaves cold.
+ * The three smaller pieces with embers in their feet have the same in small. How hot a place is follows from where it is on the tree (measured on room.glb) and from the grain of the forging; there is no picture for it.
+ */
+const TRUNK = 'vec3(15.7,2.9,-36.95)', FEET = ['vec2(17.05,-41.16)', 'vec2(9.27,-38.32)', 'vec2(20.54,-33.65)']
+export const HEAT = `uniform float uHeat;
+float forged(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 k=vec4(0.,57.,113.,170.)+dot(i,vec3(1.,57.,113.));vec4 a=fract(sin(k)*43758.5453),b=fract(sin(k+1.)*43758.5453),c=mix(a,b,f.x);vec2 d=mix(c.xz,c.yw,f.y);return mix(d.x,d.y,f.z);}
+float heatAt(vec3 P){
+  float r=distance(P.xz,${TRUNK}.xz),s=P.y+max(r-.65,0.)*.95,t=(1.04-s*.158)*(1.-smoothstep(.75,1.05,r)*(1.-smoothstep(2.3,2.8,P.y)))*(1.-smoothstep(3.2,4.2,r));
+${FEET.map((f) => `  r=distance(P.xz,${f});t=max(t,(.98-.42*(P.y+max(r-.42,0.)*1.3))*(1.-smoothstep(.9,1.5,r)));`).join('\n')}
+  return t;}
+/* What iron of that heat gives of itself: nothing below a dark red. */
+vec3 ironAt(float t){return vec3(.62,.035,.003)*smoothstep(.36,.58,t)+vec3(1.5,.36,.02)*smoothstep(.55,.86,t)+vec3(1.9,1.25,.22)*smoothstep(.82,1.05,t);}
+/* The light of the hot trunk, a standing line, and of the three feet, on whatever stands round them. */
+vec3 hearth(vec3 P,vec3 n){
+  vec3 l=vec3(${TRUNK}.x,clamp(P.y,.25,2.9),${TRUNK}.z)-P;float d=dot(l,l);float e=max(dot(n,l)/sqrt(d+1e-4)+.12,0.)*1.5/(.55+d*.62)*(1.-smoothstep(25.,49.,d));
+${FEET.map((f) => `  l=vec3(${f},.55).xzy-P;d=dot(l,l);e+=max(dot(n,l)/sqrt(d+1e-4)+.12,0.)*.3/(.3+d)*(1.-smoothstep(4.,9.,d));`).join('\n')}
+  return vec3(1.,.36,.085)*e*uHeat;}
+/* The iron of the tree itself. o: how it is lit; what comes back is also what it gives. */
+vec3 inHeat(vec3 o,vec3 P,vec3 v,vec3 n,vec3 base){
+  float g=forged(P*vec3(9.,5.,9.))*.6+forged(P*vec3(31.,17.,31.))*.4,t=heatAt(P)+(g-.5)*.22,nv=max(dot(n,v),0.);
+  o*=mix(vec3(1.),mix(vec3(1.35,.95,.6),vec3(.55,.8,1.95),smoothstep(.30,.16,t)),smoothstep(-.02,.12,t)*smoothstep(.46,.34,t));
+  float scale=mix(.22,1.,smoothstep(.32,.62,g+dot(base,vec3(.5))));return o+ironAt(t)*scale*(.55+.45*nv)*uHeat/uExpo;}
+vec3 leafRim(vec3 v,vec3 n){return vec3(1.,.55,.26)*(.30*pow(1.-clamp(dot(n,v),0.,1.),3.5))/uExpo;}
+`
 const own = `uniform vec4 uThrow;uniform vec3 uThrowTone;uniform vec4 uCone;uniform vec4 uHoles[${HOLES}];uniform vec3 uThrowU;uniform vec3 uThrowV;uniform int uMany;uniform int uCoins;uniform vec4 uRow;`
 /** `thrown`: how much of the light comes through the wall to a place. Where the wall itself is made of threads, the upper side of each shines. */
 export const THROWN = `${own}
@@ -71,8 +96,14 @@ float thrown(vec3 P){
   vec2 x=P.xz-uCone.xy;float m=uCone.z-uCone.w*P.y;vec3 d=uThrow.xyz;float a=dot(d.xz,d.xz)-uCone.w*uCone.w*d.y*d.y,b=dot(x,d.xz)+m*uCone.w*d.y,c=dot(x,x)-m*m,t=(-b+sqrt(max(b*b-a*c,0.)))/a;
   if(t<.6)return 0.;vec3 H=P+d*t;vec2 h=H.xz-uCone.xy;return (1.-netAt(atan(h.y,h.x),H.y,.02+t*.005))*smoothstep(2.1,2.5,H.y)*(1.-smoothstep(11.6,12.4,H.y));
 }
+#ifdef HEARTH
+${HEAT}
+#endif
 vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float rough){
   vec3 o=vec3(0.);float g=dot(N,uThrow.xyz),round_=gain>2.?.7:0.;/* a work stands in its own light: what the leaf behind it throws back reaches its near side too */if(g>-round_){float s=thrown(P);if(s>0.){float nl=max((dot(n,uThrow.xyz)+round_)/(1.+round_),0.);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)+vec3(.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
+#ifdef HEARTH
+  o+=hearth(P,n)*(base*mix(1.,.75,metal)+vec3(.035));
+#endif
 #ifdef THREADS
   {float f=clamp((n.y-N.y)*1.6,0.,1.);vec2 w=normalize(P.xz-uCone.xy);o+=uThrowTone*vec3(1.,.72,.38)*(f*f*.9*(.12+smoothstep(-.1,.9,sin(P.y*1.9+1.3*sin(3.*atan(w.y,w.x))))*(.5+.5*dot(w,normalize(uThrow.xz)))));}
 #endif
@@ -91,7 +122,7 @@ export class Thrown {
   private hour = ''
   private shape: THREE.InstancedBufferGeometry | null = null
   constructor(private room: Room, public strength = 1) {
-    const c = room.cone; this.u = { uThrow: { value: new THREE.Vector4(...room.low, 0) }, uThrowTone: { value: new THREE.Vector3() }, uCone: { value: new THREE.Vector4(c.at[0], c.at[1], c.r, c.k) }, uHoles: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) }, uThrowU: { value: new THREE.Vector3() }, uThrowV: { value: new THREE.Vector3() }, uMany: { value: 0 }, uCoins: { value: 0 }, uRow: { value: new THREE.Vector4() } }
+    const c = room.cone; this.u = { uThrow: { value: new THREE.Vector4(...room.low, 0) }, uThrowTone: { value: new THREE.Vector3() }, uCone: { value: new THREE.Vector4(c.at[0], c.at[1], c.r, c.k) }, uHoles: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) }, uThrowU: { value: new THREE.Vector3() }, uThrowV: { value: new THREE.Vector3() }, uMany: { value: 0 }, uCoins: { value: 0 }, uHeat: { value: 1 }, uRow: { value: new THREE.Vector4() } }
     this.step(0, { x: 0, y: 0 }, true)
   }
   private list: Shaft[] = []
@@ -99,6 +130,7 @@ export class Thrown {
     const h = hour.x > 0.5 ? 'night' : hour.y > 0.5 ? 'day' : 'gold', d0: V3 = h === 'night' ? [...MOON_AT] : h === 'day' ? [...DAY_AT] : this.room.low, a = still ? 0 : ((SWING * Math.PI) / 180) * Math.sin((seconds / ROUND) * 2 * Math.PI), D = new THREE.Vector3(d0[0] * Math.cos(a) - d0[2] * Math.sin(a), d0[1], d0[0] * Math.sin(a) + d0[2] * Math.cos(a))
     if (h !== this.hour) { this.hour = h; (this.u.uThrowTone.value as THREE.Vector3).set(...TONE[h]); this.list = this.room.on ? shaftsOf(this.room, d0) : []; const coins = this.list.filter((s) => s.coin).length; this.u.uMany.value = this.list.length - coins; this.u.uCoins.value = coins; this.lay() }
     const U = new THREE.Vector3(-D.z, 0, D.x).normalize(), V = new THREE.Vector3().crossVectors(D, U), p = new THREE.Vector3(); (this.u.uThrow.value as THREE.Vector4).set(D.x, D.y, D.z, this.strength * (h === 'night' && this.room.on ? 1.9 : 1)); (this.u.uThrowU.value as THREE.Vector3).copy(U); (this.u.uThrowV.value as THREE.Vector3).copy(V)
+    this.u.uHeat.value = still ? 1 : 1 + 0.09 * Math.sin((seconds / 9) * 2 * Math.PI) + 0.03 * Math.sin((seconds / 3.7) * 2 * Math.PI)
     const holes = this.u.uHoles.value as THREE.Vector4[]; this.list.forEach((s, i) => { p.set(...(s.coin ? s.from : s.to)); const end = p.dot(D) - (s.coin ? p.distanceTo(new THREE.Vector3(...s.to)) : 0); holes[i].set(p.dot(U), p.dot(V), end - 0.6, s.wide) }) // the light of a coin turns about its hole and walks over the floor; that of a work turns about the work and stays on it
     const many = this.u.uMany.value as number, coins = this.u.uCoins.value as number; if (coins > 1) { const a = holes[many], b = holes[many + coins - 2], x = b.x - a.x, y = b.y - a.y, l = x * x + y * y; (this.u.uRow.value as THREE.Vector4).set((a.x + holes[many + 1].x) / 2, (a.y + holes[many + 1].y) / 2, x / l, y / l) }
   }
@@ -119,5 +151,7 @@ export const rivalOf = (room: string) => (room === DARK ? none : rival)
 const made = new Map<string, Thrown>()
 /** The one of a room; null for a room whose wall lets no light through. Its walls, its works and its shafts share it, so that they always show the same light. */
 export function thrownIn(room: string): Thrown | null { const r = ROOMS[room]; if (!r) return null; let t = made.get(room); if (!t) made.set(room, (t = new Thrown(r, room === 'iron' ? 2.2 : 1.35))); return t }
+/** What the tree and the smaller pieces are made of. */
+const TREE: readonly string[] = ['forged', 'filed', 'fork', 'slit', 'slit0', 'slit90', 'slit270', 'leaf']
 /** Lets a material of such a room show the light. Before its first picture only: it changes the program. */
-export function catches<T extends THREE.RawShaderMaterial>(m: T, room: string, skin = ''): T { const t = thrownIn(room); if (t) { Object.assign(m.uniforms, t.u); m.defines = { ...m.defines, THROWN: '', ...(room === 'thread' && skin === 'wall' && { THREADS: '' }) } } return m }
+export function catches<T extends THREE.RawShaderMaterial>(m: T, room: string, skin = ''): T { const t = thrownIn(room), base = skin.split('@')[0]; if (t) { Object.assign(m.uniforms, t.u); m.defines = { ...m.defines, THROWN: '', ...(room === 'thread' && base === 'wall' && { THREADS: '' }), ...(room === 'iron' && { HEARTH: '', ...(TREE.includes(base) && { INHEAT: '' }), ...(base === 'leaf' && { LEAF: '' }) }) } } return m }

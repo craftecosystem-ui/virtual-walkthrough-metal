@@ -416,6 +416,12 @@ ${FOUR}
   o3+=own;
 #ifdef THROWN
   o3+=throwOn(uMany>0?1.6:1.,vP,N,n,v,base,metal,rough);
+#ifdef INHEAT
+  o3=inHeat(o3,vP,v,n,base);
+#endif
+#ifdef LEAF
+  o3+=leafRim(v,n);
+#endif
 #endif
 #ifdef GLINTS
   if(uMoment.x>=0.)o3=o3*(1.+uMoment.w)+base*glint(vP.y,1.);
@@ -455,6 +461,9 @@ void main(){
   if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
   if(uTorch.w>0.){vec3 l=uTorch.xyz-vW;float d2=dot(l,l);c+=lit(vec3(1.,.80,.56)*uTorch.w/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
 #ifdef THROWN
+#ifdef HEARTH
+  c*=mix(1.,2.8,smoothstep(8.5,13.5,distance(p.xz,vec2(11.25,-27.16))));/* the lamps of the works far from the door */
+#endif
   c+=throwOn(uMany>0?7.:1.,p,mat3(uFrame)*N,M,mat3(uFrame)*v,base,metal,rough);
 #endif
   o=give(c);
