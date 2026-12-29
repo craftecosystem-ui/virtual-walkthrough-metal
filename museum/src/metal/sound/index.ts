@@ -309,6 +309,7 @@ export class Soundscape {
     else if (m.k === 'chime') this.chime(m.n - 1)
     else if (m.k === 'sounder') this.sounder(m.i)
     else if (m.k === 'sand') this.sand(m.id, m.i, m.still)
+    else if (m.k === 'struck') this.strike(l)
     else if (m.k === 'cymbals') { if (this.again('cymbals', 0.4)) this.any('cymbals', { at: GATE, home: 'hollow', gain: 0.75 * this.set(l).bells, wide: 9, wet: 0.5 }) }
     else if (m.k === 'gate') this.leaf(m.open, m.part, m.y)
     else if (m.k === 'wake') this.hush(m.loud)

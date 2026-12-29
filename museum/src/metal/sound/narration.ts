@@ -8,11 +8,11 @@ export const NARRATION: Line[] = linesOf(FILM_STOPS)
 export class Narrator {
   enabled = false
   private said = -1
-  constructor(private onSpeak: (speaking: boolean) => void = () => {}, private stops: readonly FilmStop[] = FILM_STOPS) {}
+  constructor(private onSpeak: (speaking: boolean) => void = () => {}, private stops: readonly FilmStop[] | (() => readonly FilmStop[]) = FILM_STOPS) {}
   static get available() { return typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined' }
   setEnabled(on: boolean) { this.enabled = on && Narrator.available; if (!this.enabled) this.stop() }
   update(t: number): string {
-    const lines = linesOf(this.stops), i = lines.findIndex((l) => t >= l.t && t < l.end)
+    const lines = linesOf(typeof this.stops === 'function' ? this.stops() : this.stops), i = lines.findIndex((l) => t >= l.t && t < l.end)
     if (i >= 0 && i !== this.said) { this.said = i; if (this.enabled) this.speak(lines[i].say) }
     return i < 0 ? '' : lines[i].say
   }

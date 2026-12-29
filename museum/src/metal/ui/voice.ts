@@ -32,11 +32,11 @@ export function readOut(recording: string, text: string, l: Lang, done: () => vo
 export class Speaker {
   static get available() { return !!synth() && typeof SpeechSynthesisUtterance !== 'undefined' }
   private said = -1
-  constructor(private stops: readonly FilmStop[], private onSpeak: (on: boolean) => void) {}
+  constructor(private of: () => readonly FilmStop[], private onSpeak: (on: boolean) => void) {}
   update(t: number, w: Tongue) {
-    const i = linesOf(this.stops).findIndex((l) => t >= l.t && t < l.end); if (i < 0 || i === this.said) return
+    const stops = this.of(), i = linesOf(stops).findIndex((l) => t >= l.t && t < l.end); if (i < 0 || i === this.said) return
     this.said = i; const v = pick(w.lang), s = synth(); if (!v || !s) return
-    const u = new SpeechSynthesisUtterance(linesOf(filmIn(this.stops, w))[i].say); u.voice = v; u.lang = bcp47(w.lang); u.rate = 0.95 * setting('sound', 'pace', { lang: w.lang })
+    const u = new SpeechSynthesisUtterance(linesOf(filmIn(stops, w))[i].say); u.voice = v; u.lang = bcp47(w.lang); u.rate = 0.95 * setting('sound', 'pace', { lang: w.lang })
     u.onstart = () => this.onSpeak(true); u.onend = u.onerror = () => { if (!s.speaking) this.onSpeak(false) }
     s.cancel(); s.speak(u)
   }
