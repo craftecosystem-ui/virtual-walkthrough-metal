@@ -161,6 +161,7 @@ html:not(:lang(en)) .st-where p { line-height: 1.4; }
 .st-heard { position: absolute; z-index: 5; left: 50%; translate: -50% 0; bottom: calc(var(--edge) + var(--safe-b) + 76px); display: grid; justify-items: center; gap: 4px; pointer-events: none; width: max-content; max-width: calc(100vw - 32px); } .st-heard p { margin: 0; padding: 4px 12px; font-size: 14px; color: var(--text); background: var(--slab); border-radius: var(--radius-sm); }
 .st:has(.st-guide) .st-heard { bottom: calc(var(--edge) + var(--safe-b) + 250px); }
 @media (min-width: 641px) { .st:has(.ui-hint.is-visible) .st-heard { bottom: calc(var(--edge) + var(--safe-b) + 140px); } }
+/* a panel opened over a work covers the sheet of that work, which waits under it */ .st:has(.ui-drawer) .st-piece { visibility: hidden; }
 @media (max-width: 720px) { .st:has(.ui-drawer) .st-heard { visibility: hidden; } .st-heard { max-width: 46vw; inset-inline-start: var(--edge); translate: none; justify-items: start; } }
 .st-trail { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 12px; } .st-trail li { padding: 10px 0 12px; border-bottom: 1px solid var(--line); } .st-trail li p { margin: 0 0 6px; } .st-trail li[data-on] p { opacity: .7; }
 

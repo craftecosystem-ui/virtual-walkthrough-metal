@@ -54,7 +54,7 @@ export const cue = (c: Cue) => { if (getPrefs().sound) noise?.(c) }
 
 let idle = 0
 export function attach(e: Engine) {
-  engine = e; e.visitor.onStation = openStation; e.visitor.onWare = openWare; e.visitor.onBeside = () => { if (!page.shoot && !tapSpent()) closePiece() }
+  engine = e; e.visitor.onStation = openStation; e.visitor.onWare = openWare; e.visitor.onBeside = () => { if (page.shoot || tapSpent()) return; if (page.sheet) setPage({ sheet: null }); else closePiece() }
   const step = e.film.update.bind(e.film); let clock = 0
   e.film.update = (dt) => {
     if (get().phase === 'loading') return step(0)
@@ -68,6 +68,7 @@ export function attach(e: Engine) {
   }
   let was = get()
   const off = subscribe(() => { const s = get(); if (s.open !== was.open) { cue(s.open ? 'inspect-open' : 'inspect-close'); if (s.open && pressOf(s.open) === 'closer') setPage({ closer: true }) }
+     /* a panel that was open gives way to the work that opens; one opened over the work stays */ if (s.open && s.open !== was.open && page.sheet && !modal(page.sheet)) setPage({ sheet: null })
      if (page.closer && s.phase !== 'inspect') setPage({ closer: false }); if (page.aloft && s.phase !== 'walk') land(); if (s.hour !== was.hour && s.phase !== 'loading') cue('hour'); was = s; if (e.film.hours && !e.film.playing) { e.film.hours = false; shine() } if (page.film && get().phase !== 'film') setPage({ film: null, paused: false }) })
   return () => { off(); shutter?.abort(); closePhoto(); cancelAnimationFrame(fading); pending = null; dark = 0; before = null; if (engine === e) engine = null; setPage({ aloft: null, view: null, live: null, closer: false, guide: null, shoot: false, film: null, sheet: null, paused: false, station: null, near: null }) }
 }

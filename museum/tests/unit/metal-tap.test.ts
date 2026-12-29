@@ -10,6 +10,6 @@ test('the tap that folds the row of buttons does not close the work as well, and
     page.dispatchEvent(new Event(end)); assert.equal(tapSpent(), false, `free again after ${end}`)
   }
   const hud = readFileSync('src/metal/ui/Hud.tsx', 'utf8'), session = readFileSync('src/metal/ui/session.ts', 'utf8')
-  assert.match(hud, /\{ spendTap\(\); fold\(\) \}/); assert.match(session, /onBeside = \(\) => \{[^\n]*!tapSpent\(\)/)
+  assert.match(hud, /\{ spendTap\(\); fold\(\) \}/); assert.match(session, /onBeside = \(\) => \{[^\n]*tapSpent\(\)/)
   assert.doesNotMatch(/const down = [^\n]*spendTap[^\n]*/.exec(hud)![0], /stopPropagation|preventDefault/, 'a drag that begins there still turns the work')
 })

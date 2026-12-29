@@ -55,7 +55,7 @@ function useRow(work: string | null, shutFold: () => void) {
     const fold = () => { setRow(false); shut.current() }
     const down = (e: PointerEvent) => { const on = e.target as Element; if (!ref.current?.contains(on) && !on.closest?.('dialog, [role="dialog"]')) { spendTap(); fold() } }
     // the menus of the row close first, each by itself
-    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape' || document.querySelector('dialog[open], .ui-hud__right :is(.ui-quality__menu, .ui-atmos__panel)')) return; e.stopPropagation(); fold(); menu.current?.focus({ preventScroll: true }) }
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape' || document.querySelector('dialog[open], .ui-drawer, .ui-hud__right :is(.ui-quality__menu, .ui-atmos__panel)')) return; e.stopPropagation(); fold(); menu.current?.focus({ preventScroll: true }) }
     addEventListener('pointerdown', down, true); addEventListener('keydown', key, true)
     return () => { removeEventListener('pointerdown', down, true); removeEventListener('keydown', key, true) }
   }, [row])
