@@ -45,7 +45,7 @@ import { levelAt } from './foot'
 import { lay } from './laid'
 import { relight } from './relit'
 import { ceiling, rideCeiling } from './ceiling'
-import { behindLeaf, doorway, dusk, plateAt, SECOND, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
+import { behindLeaf, doorway, dusk, GATE, plateAt, SECOND, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
 import { skirt } from './skirt'
 import { HALL, Held, holdGates, NORTH, STOREY } from './held'
 import { ceilingOf, floorOf, GROUND, Pit, SUNKEN, TOP, topOf } from './pit'
@@ -547,7 +547,7 @@ export class House {
       const back = p.turn.clone().invert(), tell = [p.turn, this.given(p).uExpo as { value: number }, s.info.expose ?? 0.5] as const; if (round_) { const { band } = round_, b = banded(duskOf(band.position, way.to, back, s.info.dusk, band.index), band, way, level, tell[0], way.to === 'gold' ? GOLD : GAP, tell[1], tell[2]); b.name = `closed mouth of ${way.to}`; givesWay(b, p.id); p.steps.push(b); p.root.add(b); b.updateMatrixWorld(true) }
       const m = faced(duskOf(c, way.to, back, s.info.dusk), way, level, ...tell); givesWay(m, p.id); m.userData.air = toTheAir(way.from, way.to); if (!round_) m.userData.leaf = { way, level } satisfies Leaf; p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
     }
-    for (const { way, floor } of this.doors.gates) { if (!way || !own.has(way.from) || !P.LAYOUT.rooms.some((r) => r.id === way.from)) continue; const c = doorway(way, floor, each), expo_ = this.given(p).uExpo as { value: number }; if (!c) continue
+    for (const { way, floor } of this.doors.gates) { if (!way || !own.has(way.from) || !P.LAYOUT.rooms.some((r) => r.id === way.from)) continue; const c = doorway(way, floor, each, GATE), expo_ = this.given(p).uExpo as { value: number }; if (!c) continue
       const m = faced(duskOf(c, way.to, p.turn.clone().invert(), s.info.dusk), way, floor, p.turn, expo_, s.info.expose ?? 0.5); m.name = `closed gate to ${way.to}`; givesWay(m, p.id); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true)
       const far = doorway(way, floor, each, SECOND.back); if (far) { const n = faced(duskOf(far, way.to, p.turn.clone().invert(), s.info.dusk), way, floor, p.turn, expo_, s.info.expose ?? 0.5); (n.material as THREE.RawShaderMaterial).uniforms.uKeep.value = SECOND.keep; n.renderOrder = 5; n.name = `behind the closed gate to ${way.to}`; p.steps.push(n); p.root.add(n); n.updateMatrixWorld(true) }
     }

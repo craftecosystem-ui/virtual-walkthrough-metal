@@ -10,8 +10,10 @@ export const LONG = 0.7
 export const dusky = (from: string, to: string, open: (id: string) => boolean) => to !== 'gong' && from !== 'gong' && (inAir(to) || from.startsWith('mouth-') || !open(to))
 /** Behind the closed gate of a storey stands a second, darker plate: past the scallops of its arch one saw from the side between leaf and wall into the black. */
 export const SECOND = { back: 0.4, keep: 0.35 }
+/** The plate of a closed gate stands a little farther behind the end of its way than other plates. The wall of the core is round and falls away from the hall: at the two edges of the arch it lies 13 cm behind its middle, and the plate stood out of it there as two dark strips above the leaves. */
+export const GATE = 0.17
 /** Where the plate of a closed gate stands, metres from the middle of the shaft along the way. */
-export const plateAt = ({ at }: Pick<End, 'at'>) => Math.hypot(at[0], at[1]) - DEPTH
+export const plateAt = ({ at }: Pick<End, 'at'>) => Math.hypot(at[0], at[1]) - GATE
 /** The two doorways of the hall below. Through the bridge behind them one sees the Chain, the shore and the bells: with the bridge alone one looked past its end into the bare sky. So they stay closed until the open air is here too. */
 export const toTheAir = (from: string, to: string) => /^mouth-(north|south)$/.test(from) && to.startsWith('cross-')
 /** How dark a doorway is after `dt` seconds more: at once while its room is missing, and softly gone when it has come. */
