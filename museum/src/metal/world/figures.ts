@@ -11,6 +11,16 @@ const PLACES: Record<string, Omit<Sands, 'b' | 'figures'>> = {
 }
 export const SANDS: Record<string, Sands> = Object.fromEntries(Object.entries(PLACES).map(([id, p]) => [id, { ...p, ...(told as Record<string, { b: number; figures: Figure[] }>)[id] }]))
 
+/** The strikers of all plates where they stand in the museum: as high as a hand. */
+export const STRIKERS: readonly { id: string; i: number; x: number; z: number; y: number }[] = Object.entries(SANDS).flatMap(([id, s]) => s.strikers.map(([u, v], i) => { const a = (s.way * Math.PI) / 180; return { id, i, x: s.at[0] + (Math.sin(a) * u + Math.cos(a) * v) * s.half, z: s.at[1] + (-Math.cos(a) * u + Math.sin(a) * v) * s.half, y: s.y } }))
+export const HIGH = 0.75, BROAD = 0.13
+/** Which striker a line of sight meets and how far off it is; it is a little easier to hit than it is wide. */
+export function strikerOn(o: readonly number[], d: readonly number[]): { n: number; t: number } | null {
+  let best: { n: number; t: number } | null = null; const l = Math.hypot(d[0], d[1], d[2]), g = Math.hypot(d[0], d[2]); if (g < 1e-6) return null
+  STRIKERS.forEach((s, n) => { const x = s.x - o[0], z = s.z - o[2], t = (x * d[0] + z * d[2]) / (g * g), y = o[1] + d[1] * t - s.y; if (t <= 0 || t * l > 16 || y < 0.1 || y > HIGH + 0.12 || Math.abs(x * d[2] - z * d[0]) / g > BROAD + 0.1) return; if (!best || t * l < best.t) best = { n, t: t * l } })
+  return best
+}
+
 const legendre = (n: number, t: number) => { let a = 1, b = t; if (!n) return 1; for (let k = 1; k < n; k++) [a, b] = [b, ((2 * k + 1) * t * b - k * a) / (k + 1)]; return b }
 /** How far the plate swings at a place: x along its longer half, 1 at the tip; the mean of the square over the plate is 1. */
 export function swing(f: Figure, b: number, x: number, y: number) { let s = 0; for (const [i, j, c] of f.of) s += c * legendre(i, x) * legendre(j, y / b); return s }

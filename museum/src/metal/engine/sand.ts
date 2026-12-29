@@ -1,12 +1,14 @@
 import * as THREE from 'three'
 import { SANDS, swings, wideAt, type Sands } from '../world/figures'
+import { tell } from './events'
 import { GIVE, HEAD, raw, type Uniforms } from './glsl'
 
-const N = 128, RIM = 0.03
+const RUNS = 5, N = 128, RIM = 0.03
 /** The stroke that was heard last on each plate: which figure the sand runs to, from which, and since when. */
 const heard = new Map<string, { to: number; from: number; at: number }>()
 const now = () => performance.now() / 1000
-export function strikeSand(id: string, i: number, at = now()) { const s = SANDS[id]; if (!s || !s.figures[i]) return false; heard.set(id, { to: i, from: heard.get(id)?.to ?? 0, at }); return true }
+/** `still`: for whoever wants less motion the other figure is there at once. */
+export function strikeSand(id: string, i: number, still = false, at = now()) { const s = SANDS[id], was = heard.get(id); if (!s?.figures[i] || (was && at - was.at < 0.3)) return false; heard.set(id, { to: i, from: was?.to ?? 0, at: still ? at - RUNS : at }); tell({ k: 'sand', id, i }); return true }
 
 const VS = `${HEAD}in vec3 position;in vec3 normal;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vP;out vec3 vW;out vec3 vN;void main(){vP=position;vN=normal;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
 const FS = `${HEAD}in vec3 vP;in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uSwing;uniform vec4 uRun;uniform vec2 uForm;${GIVE}
@@ -28,7 +30,7 @@ export function sandOf(id: string, u: Uniforms): THREE.Group | null {
   const g = new THREE.Group(); g.name = `sand ${id}`; g.position.set(s.at[0], s.y, s.at[1]); g.rotation.y = Math.PI / 2 - (s.way * Math.PI) / 180
   const w = swings(s, N), half = Uint16Array.from(w, (v) => THREE.DataUtils.toHalfFloat(v)), t = new THREE.DataTexture(half, N, N, THREE.RGFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true
   const run = new THREE.Vector4(0, 0, 1, 0), m = new THREE.Mesh(plateOf(s), raw(VS, FS, { ...u, uSwing: { value: t }, uRun: { value: run }, uForm: { value: new THREE.Vector2(s.half, s.b) } }, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }))
-  m.name = 'sand'; m.onBeforeRender = () => { const h = heard.get(id); if (!h) return; const a = Math.min(1, (now() - h.at) / 5); run.set(h.to, h.from, a, a < 1 ? Math.exp(-a * 2) : 0) }
+  m.name = 'sand'; m.onBeforeRender = () => { const h = heard.get(id); if (!h) return; const a = Math.min(1, (now() - h.at) / RUNS); run.set(h.to, h.from, a, a < 1 ? Math.exp(-a * 2) : 0) }
   const post = new THREE.LatheGeometry([[0, 0], [0.11, 0], [0.11, 0.02], [0.035, 0.05], [0.028, 0.5], [0.05, 0.52], [0.13, 0.56], [0.125, 0.6], [0.1, 0.68], [0.06, 0.73], [0, 0.745]].map(([x, y]) => new THREE.Vector2(x, y)), 28), skin = raw(VS, POST, { ...u })
   g.add(m, ...s.strikers.map(([x, z], i) => { const p = new THREE.Mesh(post, skin); p.position.set(x * s.half, 0, z * s.half); p.name = `striker ${i}`; return p })); return g
 }

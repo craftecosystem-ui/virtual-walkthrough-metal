@@ -34,6 +34,7 @@ import { lastByte } from './again'
 import { goOn, MOST, Patience, without } from './without'
 import { Visitor } from './visitor'
 import { percent, SAY, SLOW } from './cover'
+import { BROAD, HIGH, STRIKERS } from '../world/figures'
 import { Works, type Placed, type InSight } from './works'
 import { ofGrade, RoomLight } from '../sutradhar/light'
 import { setting, stand, touched } from '../sutradhar/lines'
@@ -149,7 +150,7 @@ export class Engine {
   fresh(roots: readonly THREE.Object3D[]) { return this.ready?.fresh(roots) ?? [] }
   drawOnce(m: THREE.Mesh) { this.ready?.once(m, this.post.scene) }
   setPieces(list: Piece[]) { this.works.set(list) }
-  obstacles() { return [...this.works.obstacles(), ...this.house.furniture] }
+  obstacles() { return [...this.works.obstacles(), ...this.house.furniture, ...STRIKERS.map((s) => ({ x: s.x, z: s.z, r: BROAD, y0: s.y, y1: s.y + HIGH }))] }
   floorOf(q: Placed) { return this.works.floorOf(q) }
   stood(id: string) { return this.works.stood(id) }
   private close = { at: new THREE.Vector3(1e9, 0, 0), when: 0, of: [] as THREE.Mesh[], shape: null as ReturnType<typeof shapeOf> }
