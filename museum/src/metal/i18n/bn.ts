@@ -180,6 +180,7 @@ export const bn: Words = {
     'help.contrast.note': 'নিরেট প্যানেল ও গাঢ় লেখা',
     'help.large': 'বড় লেখা',
     'help.large.note': 'পর্দার লেখা বড় করে',
+    'help.pointer': 'আমার যন্ত্রের নিজের পয়েন্টার ব্যবহার করুন',
     'hint.look': 'দেখার জন্য',
     'hint.walk': 'হাঁটার জন্য',
     'hint.work': 'কাছ থেকে দেখতে',
