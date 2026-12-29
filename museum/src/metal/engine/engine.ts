@@ -222,7 +222,7 @@ export class Engine {
   private viewAt(eye: { x: number; y: number; z: number }): InSight { const s = look(eye); return { eye: { x: eye.x, y: eye.y, z: eye.z }, zones: s ? s.zones : P.SEES[P.zoneIn(eye.x, eye.y - P.EYE + 1, eye.z)], rooms: s?.rooms ?? null, only: null } }
   /** Whether everything is here that the film shows from this place, but for works too small to be seen from there. */
   hereAt(eye: { x: number; y: number; z: number }) { const v = this.viewAt(eye); return this.house.hereFor(eye) && !this.works.lacks(v.eye, v.zones, v.rooms, (6 * 2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.post.scene.height || 720)) }
-  private viewFrom(z: P.ZoneId): InSight { const e = this.feet, eye = { x: e.x, y: e.y + 1.62, z: e.z }, s = look(eye); return { eye, zones: s ? [...s.zones, z] : P.SEES[z], rooms: s ? this.house.waitedIn(s.rooms, z, s) : null, only: OUT_OF_DOORS.includes(z) ? z : null } }
+  private viewFrom(z: P.ZoneId): InSight { const e = this.feet, eye = { x: e.x, y: e.y + 1.62, z: e.z }, s = look(eye); return { eye, zones: s ? [...s.zones, z] : P.SEES[z], rooms: s ? this.house.waitedIn(s.rooms, z, s, true) : null, only: OUT_OF_DOORS.includes(z) ? z : null } }
   /** From the gong a work smaller than four points of the screen is not waited for. */
   private stands(z: P.ZoneId) { const { eye, zones, rooms } = this.viewFrom(z); return !this.works.lacks(eye, zones, rooms, z === 'gong' ? (4 * 2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.post.scene.height || 720) : 0) }
   /** Whether the room goes dark for want of a work: only for one that can be seen from here, as the cover over an arrival waits for no other. A zone may have many rooms, and one that had just opened went black again for a work two rooms away. */

@@ -32,7 +32,7 @@ import type { Uniforms } from './glsl'
 import { shownAt, type Turning as Hourly } from './hours'
 import type { Files } from './helpers'
 import { evenOf } from './even'
-import { softOf } from './soft'
+import { postOf, softOf } from './soft'
 import { FADES } from './afar'
 import { appear } from './appear'
 import { moltenOf, sparksWith } from './molten'
@@ -51,7 +51,7 @@ import { relight } from './relit'
 import { ceiling, rideCeiling } from './ceiling'
 import { behindLeaf, doorway, dusk, ownLeaves, GATE, plateAt, SECOND, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
 import { skirt } from './skirt'
-import { behindIt, HALL, Held, holdGates, isLanding, mouthGates, NORTH, OUTWARD, STOREY, storeyGates } from './held'
+import { behindIt, HALL, Held, holdGates, isLanding, mouthGates, NORTH, OUTWARD, PORCH, STOREY, storeyGates } from './held'
 import { ceilingOf, floorOf, GROUND, Pit, SUNKEN, TOP, topOf } from './pit'
 import { OPEN_AIR } from './plain'
 import { LAYER, HIGH, RIDES, mirrors, reflected, type Polished } from './polish'
@@ -340,7 +340,7 @@ export class House {
     if (rooms.has(GONG)) rooms.add(TUBE); /* in the open air no wall and no leaf hides anything */ const seen = [...rooms].some((id) => id.startsWith('cross-')) ? null : rooms; this.open_ = { sight: sight!, key, rooms: seen }; return seen
   }
   private open_: { sight: Seen; key: string; rooms: ReadonlySet<string> | null } | null = null
-  private behindShut(s: Suite, sight: Seen | null) { if (this.mouth && this.lacksWays(s, get().zone)) return false /* by the door of a bell the ways reach in under the feet, before its closed mouth */; const rooms = this.openFrom(sight); return !!rooms && !(s.of ?? s.far ?? s).places.some((p) => p.covers.some((c) => rooms.has(c))) }
+  private behindShut(s: Suite, sight: Seen | null) { if (this.mouth && this.lacksWays(s, get().zone)) return false /* by the door of a bell the ways reach in under the feet, before its closed mouth */; if (!this.covered && this.onBridge && (s.of ?? s.far ?? s).places.every((p) => p.covers.length > 0 && p.covers.every((c) => BEHIND_PORCH.test(c))) && this.porchShut) return true /* on a bridge the hall was waited for in the dark, though its door is closed and hides it */; const rooms = this.openFrom(sight); return !!rooms && !(s.of ?? s.far ?? s).places.some((p) => p.covers.some((c) => rooms.has(c))) }
   /** Told in every picture where the eye is, or null for all that does not walk. Only who comes from the near side walks into a leaf. */
   passes(eye: THREE.Vector3 | null) {
     const was = this.past, from = this.trod; this.past = null; this.trod = eye ? (from ?? new THREE.Vector3()) : null; if (!eye) return
@@ -364,7 +364,7 @@ export class House {
   /** What the words before a closed gate speak of: all but the storeys of the shaft. */
   private waitedHall(id: string) { if (!HALL.test(id) && id !== 'round' && id !== SOUTH) return this.suites.filter((s) => this.behindDoor(s, id)) /* a bell, the north door, a door of the Hold */; return [...this.hallOf(id), ...(id.startsWith('cross-') ? this.suites.filter((s) => s.id === WALL) : [])] }
   /** Whose name stands over the words before that gate. */
-  get gateTo(): P.ZoneId { const id = this.gateAt(); if (id && OUTWARD.test(id)) return 'round'; return (id && !STOREY.test(id) && P.LAYOUT.rooms.find((r) => r.id === id)?.zone as P.ZoneId | undefined) || GONG }
+  get gateTo(): P.ZoneId { const id = this.gateAt(); if (id && (OUTWARD.test(id) || PORCH.test(id))) return 'round'; return (id && !STOREY.test(id) && P.LAYOUT.rooms.find((r) => r.id === id)?.zone as P.ZoneId | undefined) || GONG }
   /** Whether a storey of the shaft stands there, itself or in its light form. One that is in no packing hides nothing. */
   private storeyHere(id: string) { const s = this.suites.find((q) => q.id === id); return !s || s.state === 'here' || this.suites.some((q) => q.far === s && q.state === 'here') }
   /** The storeys above one, the next first, as far as there are any: through the arch of a gate one sees two of them at once, and from the rail three. */
@@ -435,10 +435,10 @@ export class House {
   /** Told before the feet move. `lacks`: whether a work of a bell that can be seen from here is missing. A bell that will not come stops nobody. */
   holdDoors(now: number, lacks: (id: string) => boolean) {
     const of = (id: string) => this.suites.filter((s) => !s.far && !s.of && s.places.some((p) => p.covers.includes(id))), late = (s: Suite) => s.state !== 'here' && !s.gave, bare = (id: string) => of(id).some(late), all = (id: string) => this.suites.filter((s) => this.behindDoor(s, id))
-    this.doors.step(now, (id) => (isLanding(id) ? this.landingShut(behindIt(id)) : HALL.test(id) ? this.hallShut(id) : STOREY.test(id) ? !this.storeyHere(id) : bare(id) || (id === NORTH ? !this.airHere || !this.hullHere : id === BRIDGE && get().zone !== 'hold' && !this.hullHere)), (id) => (isLanding(id) || HALL.test(id) ? false : STOREY.test(id) ? this.lacksMore(id) : OVER.has(id) ? get().zone !== 'hold' && all(id).some(late) : lacks(id)), (id) => { const l = all(behindIt(id)); return l.length ? l.reduce((n, s) => n + this.partHere(s), 0) / l.length : 1 }, lastByte(), get().still, (id) => isLanding(id) || STOREY.test(id) || HALL.test(id) || ((OVER.has(id) || id === NORTH) && bare(id)))
+    this.doors.step(now, (id) => (isLanding(id) ? this.landingShut(behindIt(id)) : HALL.test(id) ? this.hallShut(id) : STOREY.test(id) ? !this.storeyHere(id) : bare(id) || (id === NORTH ? !this.airHere || !this.hullHere : id === BRIDGE && get().zone !== 'hold' && !this.hullHere)), (id) => (isLanding(id) || HALL.test(id) ? false : STOREY.test(id) ? this.lacksMore(id) : PORCH.test(id) ? this.outside && of('round').some(late) /* seen from the bridges its leaves open onto the hall, not onto a second closed door */ : OVER.has(id) ? get().zone !== 'hold' && all(id).some(late) : lacks(id)), (id) => { const l = all(behindIt(id)); return l.length ? l.reduce((n, s) => n + this.partHere(s), 0) / l.length : 1 }, lastByte(), get().still, (id) => isLanding(id) || STOREY.test(id) || HALL.test(id) || ((OVER.has(id) || id === NORTH || PORCH.test(id)) && bare(id)))
   }
   /** Whether a room is among those one stands in or looks into right behind a closed door: a bell alone, and on a bridge of the Hold all that the view waits for there. */
-  private behindDoor(s: Suite, id: string) { if (OUTWARD.test(id)) return this.looksOut(s, id.replace(OUTWARD, '')); if (this.isHull(s.far ?? s)) return (id === NORTH || id === BRIDGE) && !this.hullHere && (!!s.far || !this.suites.some((q) => q.far === s && !q.gave)); if (id === SOUTH) return !s.far && !s.of && (s.id === WALL || s.places.some((p) => p.covers.includes(SOUTH))); if (id === NORTH) return !s.far && !s.of && (s.id === 'outside' || s.places.some((p) => p.covers.includes(NORTH) || p.covers.includes(BRIDGE))); const l = OVER.get(id); return !s.far && !s.of && s.places.some((p) => p.covers.some((c) => c === id || !!l?.has(c))) }
+  private behindDoor(s: Suite, id: string) { if (OUTWARD.test(id)) return this.looksOut(s, id.replace(OUTWARD, '')); if (this.isHull(s.far ?? s)) return (id === NORTH || id === BRIDGE) && !this.hullHere && (!!s.far || !this.suites.some((q) => q.far === s && !q.gave)); if (PORCH.test(id)) return !s.far && !s.of && s.places.some((p) => p.covers.includes(id) || p.covers.includes('round')); if (id === SOUTH) return !s.far && !s.of && (s.id === WALL || s.places.some((p) => p.covers.includes(SOUTH))); if (id === NORTH) return !s.far && !s.of && (s.id === 'outside' || s.places.some((p) => p.covers.includes(NORTH) || p.covers.includes(BRIDGE))); const l = OVER.get(id); return !s.far && !s.of && s.places.some((p) => p.covers.some((c) => c === id || !!l?.has(c))) }
   /** What lies behind the closed door before which the visitor stands is as good as entered: it comes before the far storeys of the shaft and all else that is merely in sight, and is not given back. */
   private atDoor(s: Suite) { const id = this.doorAt; if (id && this.behindDoor(s, id)) return true; return !this.e.hidden && !this.way && (this.doors.entered?.(this.e.camera.position) ?? []).some((to) => this.behindDoor(s, to)) }
   /** The rooms somebody waits for on foot, before their closed door or in the dark, that have all their files and are only being set up. */
@@ -459,8 +459,9 @@ export class House {
   private floored(x: number, y: number, z: number) { for (const r of ROOM.values()) if (r.holds(x, z) && Math.abs(r.floor(x, z) - y) < 0.7 && this.built(r.id)) return true; return false }
   private ways(own: ReadonlySet<string>) { return ends([...P.LAYOUT.doors, ...P.BEYOND], own, (id) => ROOM.has(id) && this.built(id), (id, x, z) => !!ROOM.get(id)?.holds(x, z)).filter((q) => ROOM.has(q.from)).map((q) => ({ ...q, floor: ROOM.get(q.from)?.floor(...q.at) ?? 0, early: !ROOM.has(q.to), pit: inAir(q.to) || (q.to === GONG && this.suites.some((s) => s.info.pit !== undefined && s.places.some((p) => p.covers.includes(q.from)))) })) }
   /** Whether the true room is shown here, and not only plain walls. */
-  /** Of the rooms in sight from a place in the open air, those the cover waits for: a work is not waited for in a room that is not drawn yet. A room that no packing holds is kept. */
-  waitedIn(rooms: ReadonlySet<string>, zone: P.ZoneId, sight: Seen | null): ReadonlySet<string> {
+  /** Of the rooms in sight from a place in the open air, those the cover waits for: a work is not waited for in a room that is not drawn yet. A room that no packing holds is kept. `own`: the place is that of the visitor. */
+  waitedIn(rooms: ReadonlySet<string>, zone: P.ZoneId, sight: Seen | null, own = false): ReadonlySet<string> {
+    if (own && !this.covered && this.onBridge && this.porchShut) return new Set([...rooms].filter((r) => !BEHIND_PORCH.test(r))) /* the works of the hall below, behind its closed door */
     if (!OUT_OF_DOORS.includes(zone)) { const open = this.openFrom(sight); return open ? new Set([...rooms].filter((r) => open.has(r))) : rooms } const on = new Set<string>(), known = new Set<string>()
     for (const s of this.suites) { const own = s.far ?? s, yes = s.state === 'here' || this.needed(s, zone, sight, false, true); for (const p of own.places) for (const c of p.covers) { known.add(c); if (yes) on.add(c) } }
     return new Set([...rooms].filter((r) => on.has(r) || !known.has(r)))
@@ -549,7 +550,7 @@ export class House {
   private picture(s: Suite, source: Source, kind: 'light' | 'cap' | 'skin') { const p = this.pictures.take(source, kind); s.pictures.push(p); return p }
   private cover(s: Suite, name: string): { cover: Cover; own: Picture[] } {
     const k: PackedSkin = this.index.skins[s.info.skins[name]] ?? { metres: [1, 1] }, own: Picture[] = [], f = this.pictures.helped ? k.files : undefined, pic = (source?: Source) => { if (!source) return null; const p = this.picture(s, source, 'skin'); p.once = !!k.once; own.push(p); return p.held }
-    return { own, cover: behindWorks(s.id, name, { colour: pic(f?.colour ?? k.colour), normal: pic(f?.normal ?? k.normal), orm: pic(f?.rm ?? k.orm), rm: !!f?.rm, metres: k.metres, normalScale: k.normalScale ?? 1, tint: k.colourFactor ?? [0.4, 0.36, 0.3], rough: k.roughFactor ?? 0.5, metal: k.metalFactor ?? 0, f0: k.f0 ?? 0.04, cut: k.cut ?? 0, glow: stripIn(s.id, name) ?? k.glowColour ?? null, glowAll: k.glowFactor ?? null, twoSided: k.twoSided ?? !!k.cut, adds: k.blend === 'add', ball: !!k.ball, breathes: s.info.motion?.embers?.skin === name, gleam: s.info.gleams?.[name] ?? 1, even: evenOf(s.id, name), soft: softOf(s.id, name), molten: moltenOf(s.id, name) }) }
+    return { own, cover: behindWorks(s.id, name, { colour: pic(f?.colour ?? k.colour), normal: pic(f?.normal ?? k.normal), orm: pic(f?.rm ?? k.orm), rm: !!f?.rm, metres: k.metres, normalScale: k.normalScale ?? 1, tint: k.colourFactor ?? [0.4, 0.36, 0.3], rough: k.roughFactor ?? 0.5, metal: k.metalFactor ?? 0, f0: k.f0 ?? 0.04, cut: k.cut ?? 0, glow: stripIn(s.id, name) ?? k.glowColour ?? null, glowAll: k.glowFactor ?? null, twoSided: k.twoSided ?? !!k.cut, adds: k.blend === 'add', ball: !!k.ball, breathes: s.info.motion?.embers?.skin === name, gleam: s.info.gleams?.[name] ?? 1, even: evenOf(s.id, name), soft: softOf(s.id, name), post: postOf(s.id, name), molten: moltenOf(s.id, name) }) }
   }
   /** The low steps in the cases of a place, in a skin of the room. Each takes the baked light of the felt it stands on, point for point. */
   private async step(s: Suite, p: Place, covers: Map<string, Cover>) {
@@ -912,11 +913,15 @@ export class House {
   private farBell(s: Suite) { return !!s.far && s.far.places.some((p) => p.covers.some((c) => BELLS.includes(c))) }
   /** Whether one gets from here onto the bridges between the bells without a cover: then all eight are on their way before one steps out. On the gong while it stands at the Round or goes there, on the Hold's decks near its upper bridges. */
   private get toBells() { const z = get().zone; return TO_BELLS.includes(z) || z === 'link' || z === 'chain' || ((z === 'gong' || z === 'hold') && (this.e.camera.position.y > -3 && this.e.camera.position.y < 5 || (!!this.way && this.goal === 'mouth'))) }
+  /** Whether the hall below is closed to whoever stands on the bridges on this side of it: its own door is held shut, or the leaf behind the small room is. */
+  private get porchShut() { const c = this.e.camera.position, id = c.z > 0 ? 'mouth-south' : 'mouth-north', s = this.suites.find((q) => !q.far && !q.of && q.places.some((p) => p.covers.includes(id))); return (this.doors.shut(id) && !this.doors.waited?.(id)) || (s?.state === 'here' && this.leafShut(id, 'round')) }
   /** Whether a bell is in the picture as one looks now: some of it lies between the edges, and nearer bells leave some of it open. */
   private inPicture(s: Suite) {
-    /* what the eye is in hides nothing */ const b = P.PLAN.bells.find((q) => s.far!.places.some((p) => p.covers.includes(q.id))), c = this.e.camera; if (!b) return true; const v = c.getWorldDirection(new THREE.Vector3()), x = b.centre[0] - c.position.x, z = b.centre[1] - c.position.z, d = Math.hypot(x, z), l = Math.hypot(v.x, v.z)
-    return d <= BELL || (l < 0.1 && !this.allRound) || ((this.allRound || Math.acos(Math.max(-1, Math.min(1, (x * v.x + z * v.z) / (d * l)))) < Math.atan(Math.tan((c.fov * Math.PI) / 360) * c.aspect) + Math.asin(BELL / d)) && openTo(c.position, { x: b.centre[0], z: b.centre[1], r: BELL }, [{ x: 0, z: 0, r: CORE.r }, ...P.PLAN.bells.filter((q) => q !== b).map((q) => ({ x: q.centre[0], z: q.centre[1], r: BELL * 0.8 }))].filter((q) => Math.hypot(q.x - c.position.x, q.z - c.position.z) > (q.r === CORE.r ? q.r : BELL) + 2)) > PAST)
+    /* what the eye is in hides nothing, but for the core whose door is closed before it: there it grew dark for the four bells behind it */ const b = P.PLAN.bells.find((q) => s.far!.places.some((p) => p.covers.includes(q.id))), c = this.e.camera; if (!b) return true; const v = c.getWorldDirection(new THREE.Vector3()), x = b.centre[0] - c.position.x, z = b.centre[1] - c.position.z, d = Math.hypot(x, z), l = Math.hypot(v.x, v.z)
+    return d <= BELL || (l < 0.1 && !this.allRound) || ((this.allRound || Math.acos(Math.max(-1, Math.min(1, (x * v.x + z * v.z) / (d * l)))) < Math.atan(Math.tan((c.fov * Math.PI) / 360) * c.aspect) + Math.asin(BELL / d)) && openTo(c.position, { x: b.centre[0], z: b.centre[1], r: BELL }, [{ x: 0, z: 0, r: CORE.r }, ...P.PLAN.bells.filter((q) => q !== b).map((q) => ({ x: q.centre[0], z: q.centre[1], r: BELL * 0.8 }))].filter((q) => { const off = Math.hypot(q.x - c.position.x, q.z - c.position.z); return off > (q.r === CORE.r ? q.r : BELL) + 2 || (q.r === CORE.r && off > CORE.door && this.porchShut) })) > PAST)
   }
+  /** Whether the visitor is outside the core of the great Bell. */
+  private get outside() { const c = this.e.camera.position; return Math.hypot(c.x, c.z) > CORE.r }
   /** Whether the visitor stands on a bridge or before a bell, round the core of the great Bell: from there one step or one turn shows any of the bells and the great Bell itself. */
   private get onBridge() { const c = this.e.camera.position; return get().zone === 'round' && Math.hypot(c.x, c.z) > CORE.r }
   /** The light form of a bell where the visitor is on the bridges or about to be, or whose near form would have to go: a few megabytes that no want of memory keeps back, for without them a closed door would stand there with no bell round it. */
@@ -939,7 +944,7 @@ export class House {
   /** A cover lies over the museum: it opens, or somebody arrives. */
   private get covered() { return this.e.hidden && !this.dim }
   /** Something of the hall one walks to, or stands in, has no form yet: the small room, the hall, the gong or the light form of a storey. */
-  private get hallAhead() { return !this.covered && !this.wayFirst /* on the landing somebody turns to the stairs, not to the hall */ && !this.suites.some((s) => s.state !== 'here' && !s.gave && this.atDoor(s)) /* whoever stands before a closed door has turned from the hall, and what the door hides goes first */ && inward(get().zone, this.e.camera.position) !== null && this.suites.some((s) => { if (s.state === 'here' || s.gave) return false; const k = this.early(s); return k !== null && k < 100 }) }
+  private get hallAhead() { return !this.covered && !this.wayFirst /* on the landing somebody turns to the stairs, not to the hall */ && (PORCH.test(this.doorAt ?? '') || !this.suites.some((s) => s.state !== 'here' && !s.gave && this.atDoor(s))) /* whoever stands before a closed door that is not the hall's own has turned from the hall, and what the door hides goes first */ && inward(get().zone, this.e.camera.position) !== null && this.suites.some((s) => { if (s.state === 'here' || s.gave) return false; const k = this.early(s); return k !== null && k < 100 }) }
   /** The light form of a storey of the shaft next to the flight the visitor is on. */
   private besideStairs(s: Suite) { return s.far && inShaft(s.far) && !this.way && !s.far.box.isEmpty() ? byTheStairs(get().zone, this.e.camera.position.y, { low: s.far.box.min.y, top: s.far.box.max.y, light: true }) : null }
   /** On the way into the hall: what of it comes beside all else, and in which order. Its first pictures go before finer sizes of the rooms one has passed: behind those they stood for ten seconds, and the hall was dark at its door. */
@@ -1229,7 +1234,7 @@ const HIDDEN_BY = new Map<string, boolean>(), passes = (a: readonly number[], b:
 const SOUTH = 'cross-4'
 const STAIRS: readonly string[] = ['treasury', 'drawers']
 /** The two small rooms before the hall, and the ways out of them that a leaf can close. */
-const MOUTH_ROOM = /^mouth-(north|south)$/, MOUTH_WAYS = P.LAYOUT.doors.flatMap(({ a, b }) => [[a, b], [b, a]] as const).filter(([a, b]) => MOUTH_ROOM.test(a) && !b.startsWith('mouth-up-')), /** From the hall below: its own leaves to the small rooms, and theirs to the bridges. */ HALL_WAYS = P.LAYOUT.doors.flatMap(({ a, b }) => [[a, b], [b, a]] as const).filter(([a, b]) => (a === 'round' && MOUTH_ROOM.test(b)) || (MOUTH_ROOM.test(a) && b.startsWith('cross-'))), /** The storey behind the gates of each hall round the shaft, by the rooms of that hall. */ GATED = new Map(storeyGates(P.LAYOUT.doors).flatMap((g) => { const k = g.way!.from.split('-')[0]; return P.LAYOUT.rooms.filter((r) => new RegExp(`^${k}-(?:hall-)?(?:north|south|east|west)$`).test(r.id)).map((r) => [r.id as string, g.to] as const) }))
+const MOUTH_ROOM = /^mouth-(north|south)$/, /** The hall below with the small rooms before it. */ BEHIND_PORCH = /^(?:round$|mouth-)/, MOUTH_WAYS = P.LAYOUT.doors.flatMap(({ a, b }) => [[a, b], [b, a]] as const).filter(([a, b]) => MOUTH_ROOM.test(a) && !b.startsWith('mouth-up-')), /** From the hall below: its own leaves to the small rooms, and theirs to the bridges. */ HALL_WAYS = P.LAYOUT.doors.flatMap(({ a, b }) => [[a, b], [b, a]] as const).filter(([a, b]) => (a === 'round' && MOUTH_ROOM.test(b)) || (MOUTH_ROOM.test(a) && b.startsWith('cross-'))), /** The storey behind the gates of each hall round the shaft, by the rooms of that hall. */ GATED = new Map(storeyGates(P.LAYOUT.doors).flatMap((g) => { const k = g.way!.from.split('-')[0]; return P.LAYOUT.rooms.filter((r) => new RegExp(`^${k}-(?:hall-)?(?:north|south|east|west)$`).test(r.id)).map((r) => [r.id as string, g.to] as const) }))
 const inShaft = (s: Suite) => s.places.some((p) => p.covers.includes(TUBE))
 /** What one sees across the open air, with nothing to close the view: no door is shut before it and no doorway dark, so where it is missing there is only the sky. */
 export const acrossAir = (o: PackedRoom, covers: readonly string[]) => !!o.outer || covers.some((c) => /^(lip|cross|hold-(out|bridge|east|west))(-|$)/.test(c))

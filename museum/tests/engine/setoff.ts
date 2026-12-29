@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { behindIt, Held, isLanding, landingGates, mouthGates } from '../../src/metal/engine/held'
+import { behindIt, Held, isLanding, landingGates, mouthGates, porchGates } from '../../src/metal/engine/held'
 import { underRim } from '../../src/metal/engine/dusk'
 import { acrossAir, atBell, behindTheCore, House } from '../../src/metal/engine/house'
 import { LONG, Spare } from '../../src/metal/engine/pause'
@@ -166,6 +166,18 @@ test('whoever is set down in the hall below waits for nothing behind its closed 
   const leaf = (to: string) => ({ userData: { dusk: to, leaf: { way: { from: 'round', to, at: [0, to.endsWith('south') ? 21 : -21], out: [0, to.endsWith('south') ? 1 : -1], wide: 3 }, level: 0 } }, material: { uniforms: { uDusk: { value: 1 } } } }), leaves = ['mouth-north', 'mouth-south'].map(leaf); Object.assign(m.by('round').places[0], { steps: leaves })
   const waits = () => [...new Set([...m.h.awaits(zone, m.e.sight, false, true), ...m.h.missing(m.e.camera.position).map((s) => s.id)])].sort(); assert.deepEqual(waits().filter((id) => !/^shaft-|^gong$/.test(id)), []); assert.ok(waits().includes('gong') && waits().includes('shaft-mouth-far'), `the shaft is open here: ${waits()}`); assert.deepEqual(m.h.awaits(zone, m.e.sight), [], 'nor is it dark on foot')
   for (const l of leaves) l.material.uniforms.uDusk.value = 0; for (const k of ['mouth-up-east', 'mouth-up-west']) m.by(k).state = 'here'; assert.ok(waits().includes('outside'), 'through open leaves all of it counts')
+})
+test('before the closed door of the hall below, on both bridges, it never grows dark: the feet stop, the hall comes at once, nothing behind that door or behind the great Bell is waited for, and the door opens onto the hall', () => {
+  const gates = porchGates(P.LAYOUT.doors); assert.deepEqual(gates.map((g) => g.to).sort(), ['mouth-north', 'mouth-south'])
+  for (const g of gates) {
+    const way = g.to === 'mouth-south' ? 1 : -1, own = way > 0 ? 'mouth-up-west' : 'mouth-up-east', p = (k: number) => ({ x: g.at[0] + g.out[0] * k, y: 0, z: g.at[1] + g.out[1] * k }), m = museum(); P.dockFor(0, 0, way * 28); m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; set({ phase: 'walk' }); m.h.doors.on = true; for (const k of ['outside', 'crossings']) m.by(k).state = 'here'
+    m.e.camera.rotation.set(0, way > 0 ? 0 : Math.PI, 0, 'YXZ'); m.at(0, 0, way * 29); m.h.holdDoors(0, () => false); assert.ok(m.h.doors.shut(g.to), g.to)
+    for (const r of [28.9, 28, 27.4, 26.95]) { const zone = m.at(0, 0, way * r); assert.equal(zone, 'round'); assert.deepEqual([m.h.awaits(zone, m.e.sight), m.h.hollow(zone, m.e.sight).map((s) => s.id)], [[], []], `${g.to}, ${r}: dark`) }
+    const s = m.h.doors.shove(p(0.1), 0.3, 1.7, 0.3); assert.ok(s && s.x * g.out[0] + s.z * g.out[1] < 0, `${g.to}: through the closed door`); assert.ok(!m.h.doors.lets(p(-1), p(1.5))); assert.ok(m.h.doors.lets(p(1.5), p(-1)), 'and out one may go'); assert.equal(m.h.gateTo, 'round')
+    m.h.stream(P.SEES.round, m.e.sight); assert.ok(m.begun.includes(own) && m.begun.includes('round'), `${g.to}: ${m.begun}`)
+    m.by(own).state = 'here'; m.h.holdDoors(1000, () => false); assert.ok(m.h.doors.shut(g.to), 'the hall itself is still on its way'); m.by('round').state = 'here'; m.h.holdDoors(2000, () => false); assert.ok(!m.h.doors.shut(g.to), `${g.to}: the hall is here`)
+    m.by('round').state = 'away'; m.h.holdDoors(3000, () => false); assert.ok(!m.h.doors.shut(g.to), 'closed before one\'s eyes')
+  }
 })
 test('the hall one is set down in begins at once, whatever is on its way already from the start of the page', () => {
   for (const id of ['cymbals', 'round', 'fire'] as const) { const m = museum(), [x, z, yaw, , y] = arriveAt(id); P.dockFor(x, y, z); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); for (const k of ['copper-far', 'crossings-far', 'gold-far', 'silver-far']) m.by(k).state = 'coming'; const zone = m.at(x, y, z); set({ phase: 'walk' }); const on = P.SIGHT.standing(m.e.camera.position); m.h.stream(P.SEES[zone], m.e.sight); assert.ok(m.begun.length && m.by(m.begun[0]).places[0].covers.some((c) => on.includes(c)), `${id}: ${m.begun}`) }

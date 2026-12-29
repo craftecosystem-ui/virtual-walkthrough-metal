@@ -7,7 +7,7 @@ import { Patience } from './without'
 
 interface Spot { x: number; y: number; z: number }
 interface Gate extends Bar { to: string; /** The zone one is in behind it. */ zone: string; /** It stops whoever comes from the near side and nobody who comes from behind it. */ inward?: boolean; /** Where the way really ends, and in which room: there its closed leaves stand. */ way?: End }
-const STEP = 0.05, /** So far before the outline of the bell, where its closed door stands, the bar begins: the feet stop 1.2 m before the door, so that it is seen as a door, metres. */ BEFORE = 0.6, /** The landing before the north door is short, and the flight begins beside it. */ NARROW = 0.3, /** So far from the middle of a gate one still leans against it. */ NEAR = 3, /** Who was stopped so short a time ago is still being stopped, ms. */ JUST = 500, /** Whoever comes so near to a closed door is about to go through it, metres. */ BEFORE_IT = 4, /** Behind a door of the Hold lie several rooms: they are asked for from the landing on, metres. */ BEFORE_HOLD = 8, /** From farther off no leap ends behind a door of the Hold. */ LEAP = 12
+const STEP = 0.05, /** So far behind the end of the crossing the bar of its door to the hall stands, 1.1 m before the closed leaves, metres. */ SHORT = 0.4, /** So far before the outline of the bell, where its closed door stands, the bar begins: the feet stop 1.2 m before the door, so that it is seen as a door, metres. */ BEFORE = 0.6, /** The landing before the north door is short, and the flight begins beside it. */ NARROW = 0.3, /** So far from the middle of a gate one still leans against it. */ NEAR = 3, /** Who was stopped so short a time ago is still being stopped, ms. */ JUST = 500, /** Whoever comes so near to a closed door is about to go through it, metres. */ BEFORE_IT = 4, /** Behind a door of the Hold lie several rooms: they are asked for from the landing on, metres. */ BEFORE_HOLD = 8, /** From farther off no leap ends behind a door of the Hold. */ LEAP = 12
 const BELLS = new Map(LAYOUT.rooms.filter((r) => PLAN.bells.some((b) => b.id === r.id)).map((r) => [r.id as string, outline(r.shape)]))
 /** Where the feet stop on the ways to the bells: a little before the closed door, and in any case before the place at which the visitor would count as being in the bell, and so would stand in the dark while it is not here. */
 export function gatesOf(doors: readonly { a: string; b: string; p: readonly number[]; q: readonly number[]; w: number }[], bells: readonly string[], zone: (x: number, y: number, z: number) => string = zoneIn, holds = (id: string, x: number, z: number) => !!BELLS.get(id)?.holds(x, z)): Gate[] {
@@ -56,6 +56,15 @@ export function landingGates(doors: Parameters<typeof storeyGates>[0], floorOf =
     return ends([{ ...d, p: [d.p[0], d.p[1]], q: [d.q[0], d.q[1]] }], new Set([from]), () => false, (id, x, z) => !!SHAPES.get(id)?.holds(x, z)).map(({ at, out, wide }) => ({ at: [at[0] - out[0] * NARROW, at[1] - out[1] * NARROW] as const, out, wide, floor: floorOf(from, ...at), pit: true, to: to + LANDING, zone: 'landing', inward: true }))
   })
 }
+/** The two doors from the crossings into the small rooms before the hall below. Their leaves were closed, but the feet went through them, and behind them the picture was black until the hall was here. So they stop in the last piece of the bridge; who comes out is not stopped. */
+export const PORCH = /^mouth-(?:north|south)$/
+export function porchGates(doors: Parameters<typeof gatesOf>[0]): Gate[] {
+  return doors.flatMap((d) => {
+    const to = [d.a, d.b].find((id) => PORCH.test(id)), from = [d.a, d.b].find((id) => id.startsWith('cross-')); if (!to || !from) return []
+    const [s, e] = from === d.a ? [d.p, d.q] : [d.q, d.p], l = Math.hypot(e[0] - s[0], e[1] - s[1]), out = [(e[0] - s[0]) / l, (e[1] - s[1]) / l] as const
+    return [{ at: [s[0] + out[0] * SHORT, s[1] + out[1] * SHORT] as const, out, wide: d.w, floor: 0, pit: true, to, zone: 'landing', inward: true }]
+  })
+}
 /** The two ways out of a small bell. Whoever is set down in it by a link or a jump finds its mouth closed from within until the bells and the great Bell outside are here (`House.mouth`): the feet stop before the doors, and whoever comes in from the bridge is not stopped. */
 export const OUTWARD = / out$/
 export function mouthGates(doors: Parameters<typeof gatesOf>[0]): Gate[] {
@@ -82,7 +91,7 @@ export class Held extends Barred {
   private last_ = -1e9
   private now = 0
   private patience = new Patience()
-  constructor(readonly gates: readonly Gate[] = [...gatesOf(LAYOUT.doors, PLAN.bells.map((b) => b.id)), ...holdGates(LAYOUT.doors), ...northGate(LAYOUT.doors), ...storeyGates(LAYOUT.doors), ...hallGates(LAYOUT.doors), ...landingGates(LAYOUT.doors), ...mouthGates(LAYOUT.doors)]) { super() }
+  constructor(readonly gates: readonly Gate[] = [...gatesOf(LAYOUT.doors, PLAN.bells.map((b) => b.id)), ...holdGates(LAYOUT.doors), ...northGate(LAYOUT.doors), ...storeyGates(LAYOUT.doors), ...hallGates(LAYOUT.doors), ...landingGates(LAYOUT.doors), ...mouthGates(LAYOUT.doors), ...porchGates(LAYOUT.doors)]) { super() }
   /** `missing`: the bell, or the bridge of the Hold, or what the north door hides, is not here. `lacks`: something behind it that would be seen from the door is not; it keeps a closed door closed and closes none. `bare`: there is no floor behind it. No waiting opens such a door: the bridge comes, or is given up and then missing no more. */
   step(now: number, missing: (id: string) => boolean, lacks: (id: string) => boolean, share: (id: string) => number, heard: number, still = false, bare: (id: string) => boolean = () => false) {
     this.now = now; const bars: Gate[] = []
