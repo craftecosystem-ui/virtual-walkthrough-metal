@@ -14,7 +14,7 @@
 /* on a phone it stands at the end of the line on which the label of a work begins, and the label is narrower there. The first hints take that place whole, and it comes after them. */
 @media (max-width: 640px) {
   .st:has(.ui-hint.is-visible) .cp-far { display: none; }
-  .st:has(.cp-far):not(:has(.ui-hint.is-visible)) .ui-prompt { box-sizing: border-box; max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r) - 124px); } .st:has(.cp-far[data-rides]) .ui-prompt { visibility: hidden; }
+  .st:has(.cp-far):not(:has(.ui-hint.is-visible)) .ui-prompt { box-sizing: border-box; max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r) - 124px); } .st:has(.cp-far) .ui-hud__title.st-where[data-low] { max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r) - 124px); } .st:has(.cp-far[data-rides]) .ui-prompt { visibility: hidden; }
 }
 html.a11y-reduce-motion .cp-far { animation: none; } @media (prefers-reduced-motion: reduce) { .cp-far { animation: none; } }
 @media (forced-colors: active) { .cp-to { fill: Highlight; } .cp-far { border: 1px solid; } }

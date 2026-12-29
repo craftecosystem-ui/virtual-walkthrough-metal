@@ -32,6 +32,7 @@ test('on a phone the row of buttons waits behind one button while a work is open
 })
 test('the label of a work ends before the compass to the gong on a phone, and the name of the room does not lie over an open work', () => {
   const c = css('Compass'); assert.match(c, /\.st:has\(\.cp-far\):not\(:has\(\.ui-hint\.is-visible\)\) \.ui-prompt \{ box-sizing: border-box; max-width: calc\([^;]* - 124px\); \}/); assert.ok(c.includes('.st:has(.ui-hint.is-visible) .cp-far { display: none; }'))
+  assert.match(c, /\.ui-hud__title\.st-where\[data-low\] \{ max-width: calc\([^;]* - 124px\); \}/, 'the name of a room below the row ends before the compass too'); assert.match(readFileSync('src/metal/ui/column.ts', 'utf8'), /offsetHeight > BESIDE \|\| broken\(el\)/)
   assert.match(css('stone-ui'), /@media \(max-width: 640px\) \{ \.ui-prompt:has\(\.ui-prompt__mark\) \{ box-sizing: border-box; flex-wrap: wrap;/, 'the words about the tap go below a long name: beside it they broke it into letters')
   assert.ok(css('stone-ui').includes("@media (max-width: 980px), (max-height: 560px) { .st[data-phase='inspect'] .st-where { visibility: hidden; } }"))
 })

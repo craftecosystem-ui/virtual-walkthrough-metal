@@ -5,9 +5,12 @@
  */
 import { useLayoutEffect, type RefObject } from 'react'
 
-/** Taller than this beside the toolbar of a phone, the box has too narrow a column: it goes below the toolbar, where it has the whole width. */
+/** Taller than this beside the toolbar of a phone, or with a word broken inside, the box has too narrow a column: it goes below the toolbar, where it has the whole width; and a word too long for that is written smaller. */
 const BESIDE = 120, GAP = 8
 const put = (st: HTMLElement, k: string, n: number) => { const v = `${Math.ceil(n)}px`; if (st.style.getPropertyValue(k) !== v) st.style.setProperty(k, v) }
+
+/** Whether a word is wider than the box, so that it would be broken inside. */
+const broken = (el: HTMLElement) => ([...el.children] as HTMLElement[]).some((c) => { c.style.overflowWrap = 'normal'; const wide = c.scrollWidth > c.clientWidth; c.style.overflowWrap = ''; return wide })
 
 /** The box with the room's name keeps clear of the toolbar, and says where it ends. */
 export function useNameBox(ref: RefObject<HTMLElement | null>) {
@@ -15,7 +18,7 @@ export function useNameBox(ref: RefObject<HTMLElement | null>) {
     const el = ref.current, st = el?.closest<HTMLElement>('.st'), bar = el?.parentElement?.querySelector<HTMLElement>('.ui-hud__right'); if (!el || !st || !bar) return
     const place = () => {
       put(st, '--bar-w', bar.offsetWidth); put(st, '--bar-h', bar.offsetHeight); delete el.dataset.low
-      if (innerWidth <= 600 && el.offsetHeight > BESIDE) el.dataset.low = ''
+      if (innerWidth <= 600 && (el.offsetHeight > BESIDE || broken(el))) { el.dataset.low = ''; if (broken(el)) el.dataset.low = 'small' }
       put(st, '--under', el.offsetTop + el.offsetHeight + GAP)
     }
     const seen = new ResizeObserver(place); seen.observe(el); seen.observe(bar); addEventListener('resize', place); place()
