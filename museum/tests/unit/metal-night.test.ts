@@ -8,7 +8,7 @@ import { FLOORS, PLAN, SHAFT } from '../../src/metal/world/plan'
 
 /* The tests run without the part of React that a page has; the plain building asks for it only by way of the page's state. */
 registerHooks({ resolve: (name, at, next) => (name === 'react' ? { url: 'data:text/javascript,export const useSyncExternalStore=()=>undefined', format: 'module', shortCircuit: true } : next(name, at)) })
-const { NIGHT, Plain, QUIET, theRough } = await import('../../src/metal/engine/plain')
+const { NIGHT, Plain, QUIET, theRough, TUBE_R } = await import('../../src/metal/engine/plain')
 
 const made = () => { const rough = theRough(), plain = new Plain(new THREE.Scene(), { uExpo: { value: 1 } }, rough), all: { name: string; far: number; night: () => number; mesh: THREE.Mesh }[] = []; plain.root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const g = m.geometry; g.computeBoundingBox(); const b = g.boundingBox!; all.push({ name: m.name, far: Math.max(b.max.x, b.max.z), mesh: m, night: () => (m.material as THREE.RawShaderMaterial).uniforms.uNight.value as number }) }); return { plain, all, rough } }
 const wall = (l: ReturnType<typeof made>['all']) => l.find((m) => m.name === 'plain gong')!
@@ -43,3 +43,7 @@ for (const id of SMALL) test(`the shell of ${id} goes in the picture in which a 
   plain.shells(shellsOf(SMALL, forms(SMALL.filter((b) => b !== id)))); assert.deepEqual(hulls(plain), [id]); plain.shells(shellsOf(SMALL, forms([id]))); assert.deepEqual(hulls(plain), SMALL.filter((b) => b !== id)); plain.dispose()
 })
 test('what is drawn is asked after the rooms of this picture are known', () => { const h = readFileSync('src/metal/engine/house.ts', 'utf8'), at = h.indexOf('plain?.shells(this.e.film?.playing || this.outdoors ? shellsOf('); assert.ok(at > h.indexOf('p.root.visible = on && !p.hid')); assert.match(h.slice(at, at + 280), /!\(eye\.y > b\.lip && eye\.y < b\.high && Math\.hypot\(eye\.x - b\.centre\[0\], eye\.z - b\.centre\[1\]\) < BELL \+ 1\)/, 'not from inside'); assert.match(h.slice(at, at + 600), /drawn: s\.state === 'here' && \(p\.root\.visible \|\| !!p\.hid\)/) })
+test('a storey that is here takes the whole plain shaft with it, the corners of its square doorways too: they stood in the finished arch as a thin black line', () => {
+  const r = theRough(), i = r.of.indexOf('shaft'), l = r.places.subarray(r.from[i] * 9, (r.from[i + 1] ?? r.places.length / 9) * 9); let far = 0; for (let k = 0; k < l.length; k += 3) far = Math.max(far, Math.hypot(l[k], l[k + 2]))
+  assert.ok(far > 11.4, `the corners reach ${far}`); assert.ok(TUBE_R > far + 0.01 && TUBE_R < far + 0.05, `${TUBE_R} ${far}`)
+})

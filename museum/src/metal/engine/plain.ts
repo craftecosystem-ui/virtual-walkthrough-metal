@@ -12,6 +12,8 @@ import { MOST, Storeys } from './storeys'
 
 export const OPEN_AIR: readonly ZoneId[] = ['link', 'chain', 'cymbals', 'carillon', 'bazaar']
 const shaft = () => ({ r: SHAFT.r, wall: SHAFT.wall, low: FLOORS.fire - 1, high: FLOORS.crown - 0.4, gong: THE_GONG, stops: THE_GONG.stops.map((s) => ({ ...s })) })
+/** So far from the middle the plain shaft gives way to a storey that is here: to the outer corners of its square doorways, which reach a little farther than its round wall. Two centimetres of those corners stood in the arch of every finished gate as a thin black line. */
+export const TUBE_R = Math.hypot(SHAFT.r + SHAFT.wall + 0.25, GATE_WIDE / 2) + 0.02
 export const theRough = (): Rough => roughOf(MUSEUM, shaft())
 
 const VS = `${HEAD}in vec3 position;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`
@@ -55,7 +57,7 @@ export class Plain {
     this.makeGong(); this.makeOutside(); this.root.add(this.gong, this.outside)
   }
   private shape(z: ZoneId) { const l = (this.spaces.get(z) ?? []).filter((s) => !hidden(s.of, this.gone, this.veiled)), all = new Float32Array(l.reduce((n, s) => n + s.places.length, 0)); let o = 0; for (const s of l) { all.set(s.places, o); o += s.places.length } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(all, 3)); g.computeBoundingSphere(); return g }
-  private skin(tube = false, shaft = tube, room = '') { return raw(VS, FS, { ...this.u, uRival: rivalOf(room), uGone: this.heights, uGate: this.before, uTube: { value: tube ? SHAFT.r + SHAFT.wall + 0.3 : 0 }, uNight: shaft ? this.night : { value: 0 } }, { side: THREE.DoubleSide }) }
+  private skin(tube = false, shaft = tube, room = '') { return raw(VS, FS, { ...this.u, uRival: rivalOf(room), uGone: this.heights, uGate: this.before, uTube: { value: tube ? TUBE_R : 0 }, uNight: shaft ? this.night : { value: 0 } }, { side: THREE.DoubleSide }) }
   private lathe(points: [number, number][], from = 0, turn = Math.PI * 2, n = 96) { return new THREE.Mesh(new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(Math.max(r, 1e-3), y)), n, from, turn), this.skin()) }
   private stands(z: ZoneId) {
     const g = this.posts(z), m = new THREE.Mesh(g, this.skin()); m.name = `stands ${z}`; m.matrixAutoUpdate = false; return m
