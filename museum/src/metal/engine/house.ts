@@ -46,7 +46,7 @@ import { lay } from './laid'
 import { relight } from './relit'
 import { behindLeaf, doorway, dusk, plateAt, SECOND, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
 import { skirt } from './skirt'
-import { Held, holdGates, NORTH, STOREY } from './held'
+import { HALL, Held, holdGates, NORTH, STOREY } from './held'
 import { ceilingOf, floorOf, GROUND, Pit, SUNKEN, TOP, topOf } from './pit'
 import { OPEN_AIR } from './plain'
 import { LAYER, HIGH, RIDES, mirrors, reflected, type Polished } from './polish'
@@ -167,6 +167,8 @@ const AHEAD: Record<Tier, number> = { low: 40, medium: 100, high: 200 }
 
 /** So long, ms, no byte may come while something is waited for in the dark; and so long what was held back is let go then. */
 const IDLE = 1500, FREED = 5000
+/** Metres from the middle. */
+const AT_GONG = 12
 /** After so long before a closed gate, ms, it is said that its storey cannot be fetched just now. */
 const STALLS = 30000, STALLS_ALL = 120000
 export class House {
@@ -310,7 +312,17 @@ export class House {
     }
     this.trod!.copy(eye)
   }
-  private opens(id: string) { if (STOREY.test(id)) return this.storeyHere(id) && !(this.doors.shut(id) && this.lacksAbove(id)); if (this.doors.shut(id) && !this.doors.waited(id)) return false; const of = this.suites.filter((s) => (s.far ?? s).places.some((p) => p.covers.includes(id))); return of.some((s) => s.state === 'here' && (!s.far || (this.farBell(s) && (this.doors.waited(id) || !!s.far.gave)))) }
+  private opens(id: string) { if (HALL.test(id)) return this.hallHere(id); if (STOREY.test(id)) return this.storeyHere(id) && !(this.doors.shut(id) && this.lacksAbove(id)); if (this.doors.shut(id) && !this.doors.waited(id)) return false; const of = this.suites.filter((s) => (s.far ?? s).places.some((p) => p.covers.includes(id))); return of.some((s) => s.state === 'here' && (!s.far || (this.farBell(s) && (this.doors.waited(id) || !!s.far.gave)))) }
+  /** The rooms of a hall round the shaft. Its leaves towards the gong stand nearer to the middle than `AT_GONG`, those towards the stairs farther out. */
+  private hallOf(id: string) { return this.suites.filter((s) => !s.far && !s.of && s.places.some((p) => p.covers.includes(id))) }
+  /** Whether a hall stands there, and nothing of it is still on its way. One that will not come at all is not here: no gate opens onto the dark. */
+  private hallHere(id: string) { const l = this.hallOf(id); return l.some((s) => s.state === 'here') && !l.some((s) => s.state !== 'here' && !s.gave) }
+  /** Whether nobody may go from the gong into this hall yet: it is not here, or its leaves stay closed for its works, for as long as they do. What is in no packing has its own closed end. */
+  private hallShut(id: string) { return this.hallOf(id).length > 0 && (!this.hallHere(id) || this.suites.some((s) => s.state === 'here' && s.places.some((p) => p.steps?.some((m) => m.userData.dusk === id && !!m.userData.leaf && Math.hypot(...(m.userData.leaf as Leaf).way.at) < AT_GONG && this.bareBehind(m))))) }
+  /** The closed gate somebody stands at: from the hall the storey behind it, from the gong the hall. */
+  private gateAt() { const eye = this.e.camera.position, id = this.doors.storey(eye); if (id) return id; const hall = P.THE_GONG.still ? this.doors.hall(eye) : null; return hall && !this.hallHere(hall) ? hall : null }
+  /** Whose name stands over the words before that gate. */
+  get gateTo(): P.ZoneId { const id = this.gateAt(); return (id && HALL.test(id) && P.LAYOUT.rooms.find((r) => r.id === id)?.zone as P.ZoneId | undefined) || GONG }
   /** Whether a storey of the shaft stands there, itself or in its light form. One that is in no packing hides nothing. */
   private storeyHere(id: string) { const s = this.suites.find((q) => q.id === id); return !s || s.state === 'here' || this.suites.some((q) => q.far === s && q.state === 'here') }
   /** The storeys above one, the next first, as far as there are any: through the arch of a gate one sees two of them at once, and from the rail three. */
@@ -318,13 +330,13 @@ export class House {
   /** Whether the storey over the one behind a gate is still on its way: it keeps a closed gate closed, and closes no open one. One that will not come holds nobody, for a ceiling stands there. */
   private lacksAbove(id: string) { const [k] = this.aboveIt(id); return k !== undefined && !this.storeyHere(k) && !this.suites.some((s) => (s.id === k || s.far?.id === k) && s.gave) }
   /** The closed gate somebody comes up to: how much of the storey behind it is here, 0 to 1; null where none is closed. */
-  get gateWaits(): number | null { if (this.e.hidden || this.way) return null; const id = this.doors.storey(this.e.camera.position); if (!id || !this.suites.some((q) => q.id === id)) return null; const l = [id, ...this.aboveIt(id).slice(0, 1)].map((k) => Math.max(...this.suites.filter((q) => q.id === k || q.far?.id === k).map((q) => this.partHere(q)))); return l.reduce((a, b) => a + b, 0) / l.length }
+  get gateWaits(): number | null { if (this.e.hidden || this.way) return null; const id = this.gateAt(); if (id && HALL.test(id)) { const l = this.hallOf(id); return l.reduce((n, s) => n + this.partHere(s), 0) / l.length } if (!id || !this.suites.some((q) => q.id === id)) return null; const l = [id, ...this.aboveIt(id).slice(0, 1)].map((k) => Math.max(...this.suites.filter((q) => q.id === k || q.far?.id === k).map((q) => this.partHere(q)))); return l.reduce((a, b) => a + b, 0) / l.length }
   /** What keeps this gate closed: the light form first, then the storey itself, and the one above only where it is that which is missing. */
-  private keepsShut(id: string) { return [id, ...(this.lacksAbove(id) ? this.aboveIt(id).slice(0, 1) : [])].filter((k) => !this.storeyHere(k)).flatMap((k) => this.suites.filter((s) => s.id === k || s.far?.id === k)).sort((a, b) => Number(!!b.far) - Number(!!a.far)) }
+  private keepsShut(id: string) { if (HALL.test(id)) return this.hallOf(id).filter((s) => s.state !== 'here'); return [id, ...(this.lacksAbove(id) ? this.aboveIt(id).slice(0, 1) : [])].filter((k) => !this.storeyHere(k)).flatMap((k) => this.suites.filter((s) => s.id === k || s.far?.id === k)).sort((a, b) => Number(!!b.far) - Number(!!a.far)) }
   private stall: { id: string; since: number; seen: number; share: number; moved: number; asked: number; said: boolean } | null = null
   /** Whether somebody has stood before this closed gate for half a minute and nothing of its storey has come for as long, or for two minutes in all, or it was given up. What comes for other rooms does not count. Once said it stays said until the gate opens or the visitor has walked away: the words went again before one could read them. `share`: how much of it is here, null where no gate is closed. What the store does not have is asked for again here once a minute; elsewhere it never is. */
   gateStalls(now: number, share: number | null): boolean {
-    const id = share === null ? null : this.doors.storey(this.e.camera.position); if (share === null || !id) { if (this.stall && now - this.stall.seen > 3000) this.stall = null; return false }
+    const id = share === null ? null : this.gateAt(); if (share === null || !id) { if (this.stall && now - this.stall.seen > 3000) this.stall = null; return false }
     const g = this.stall?.id === id ? this.stall : (this.stall = { id, since: now, seen: now, share, moved: now, asked: now, said: false }), l = this.keepsShut(id), away = l.length > 0 && l.every((s) => s.state === 'away'); g.seen = now; if (share > g.share) { g.share = share; g.moved = now }
     g.moved = Math.max(g.moved, ...l.map((s) => lastByte((s.far ?? s).id))); if (away && l.some((s) => s.lost === Infinity) && now - g.asked > 60000) this.tryGate(now)
     return (g.said ||= now - g.since > STALLS && (now - g.moved > STALLS || now - g.since > STALLS_ALL || (away && l.some((s) => !!s.gave))))
@@ -341,7 +353,7 @@ export class House {
   /** Told before the feet move. `lacks`: whether a work of a bell that can be seen from here is missing. A bell that will not come stops nobody. */
   holdDoors(now: number, lacks: (id: string) => boolean) {
     const of = (id: string) => this.suites.filter((s) => !s.far && !s.of && s.places.some((p) => p.covers.includes(id))), late = (s: Suite) => s.state !== 'here' && !s.gave, bare = (id: string) => of(id).some(late), all = (id: string) => this.suites.filter((s) => this.behindDoor(s, id))
-    this.doors.step(now, (id) => (STOREY.test(id) ? !this.storeyHere(id) : bare(id) || (id === NORTH ? !this.airHere || !this.hullHere : id === BRIDGE && get().zone !== 'hold' && !this.hullHere)), (id) => (STOREY.test(id) ? this.lacksAbove(id) : OVER.has(id) ? get().zone !== 'hold' && all(id).some(late) : lacks(id)), (id) => { const l = all(id); return l.length ? l.reduce((n, s) => n + this.partHere(s), 0) / l.length : 1 }, lastByte(), get().still, (id) => STOREY.test(id) || ((OVER.has(id) || id === NORTH) && bare(id)))
+    this.doors.step(now, (id) => (HALL.test(id) ? this.hallShut(id) : STOREY.test(id) ? !this.storeyHere(id) : bare(id) || (id === NORTH ? !this.airHere || !this.hullHere : id === BRIDGE && get().zone !== 'hold' && !this.hullHere)), (id) => (HALL.test(id) ? false : STOREY.test(id) ? this.lacksAbove(id) : OVER.has(id) ? get().zone !== 'hold' && all(id).some(late) : lacks(id)), (id) => { const l = all(id); return l.length ? l.reduce((n, s) => n + this.partHere(s), 0) / l.length : 1 }, lastByte(), get().still, (id) => STOREY.test(id) || HALL.test(id) || ((OVER.has(id) || id === NORTH) && bare(id)))
   }
   /** Whether a room is among those one stands in or looks into right behind a closed door: a bell alone, and on a bridge of the Hold all that the view waits for there. */
   private behindDoor(s: Suite, id: string) { if (this.isHull(s.far ?? s)) return (id === NORTH || id === BRIDGE) && !this.hullHere && (!!s.far || !this.suites.some((q) => q.far === s && !q.gave)); if (id === NORTH) return !s.far && !s.of && (s.id === 'outside' || s.places.some((p) => p.covers.includes(NORTH) || p.covers.includes(BRIDGE))); const l = OVER.get(id); return !s.far && !s.of && s.places.some((p) => p.covers.some((c) => c === id || !!l?.has(c))) }

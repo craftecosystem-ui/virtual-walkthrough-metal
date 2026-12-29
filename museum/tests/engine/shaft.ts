@@ -3,13 +3,13 @@ import { test } from 'node:test'
 import * as THREE from 'three'
 import { coverOf } from '../../src/metal/engine/cover'
 import { ceilingOf } from '../../src/metal/engine/pit'
-import { Held, STOREY, storeyGates } from '../../src/metal/engine/held'
+import { HALL, hallGates, Held, STOREY, storeyGates } from '../../src/metal/engine/held'
 import { farOf, House } from '../../src/metal/engine/house'
 import { Plain, theRough } from '../../src/metal/engine/plain'
 import { set } from '../../src/metal/engine/state'
 import { bedGoes, wallless } from '../../src/metal/engine/until'
 import { Patience } from '../../src/metal/engine/without'
-import { LAYOUT, THE_GONG, ZONES, SEES, SIGHT, type ZoneId } from '../../src/metal/world/plan'
+import { LAYOUT, THE_GONG, zoneIn, ZONES, SEES, SIGHT, type ZoneId } from '../../src/metal/world/plan'
 import type { Seen } from '../../src/metal/world/sight'
 
 /* The storeys as high as each reaches, each with its light far form beside it, and the rooms one arrives in. */
@@ -193,4 +193,36 @@ test('before a closed gate the first skins of what keeps it closed go before all
 test('the shaft has a ceiling under the first storey that is not drawn yet, so that nobody looks up into the black', () => {
   const l = THE_GONG.stops, low = (id: string) => l.find((s) => s.id === id)!.y - 0.6, is = (floor: number, not: string[]) => ceilingOf(floor, l, (id) => !not.includes(id), low), y = (id: string) => l.find((s) => s.id === id)!.y
   assert.equal(is(y('market'), []), null); assert.equal(is(y('market'), ['voice', 'sky']), low('voice')); assert.equal(is(y('market'), ['house']), null, 'what is below has its floor'); assert.equal(is(y('market'), ['market']), null, 'the gate is closed'); assert.equal(is(y('fire'), ['house']), null); assert.equal(ceilingOf(y('sky'), l, (id) => id === 'sky', () => null), null, 'what does not exist is not missing')
+})
+/** The museum with a hall of its own on every storey that has gates, and its gates. */
+const halls = () => {
+  const m = museum(), held = new Held(), gates = hallGates(LAYOUT.doors), own = (id: string) => m.l.find((s) => !s.far && (s as unknown as { places: { covers: string[] }[] }).places[0].covers.includes(id))!; held.on = true
+  for (const g of gates) if (!own(g.to)) m.l.push(part(g.to, LAYOUT.rooms.find((r) => r.id === g.to)!.zone, [g.to], [g.floor, g.floor + 4])); for (const s of m.l) if (/^shaft/.test(s.id)) s.state = 'here'
+  const h = Object.assign(m.h, { doors: held, stall: null }) as unknown as { opens(id: string): boolean; holdDoors(t: number, lacks: (id: string) => boolean): void; gateWaits: number | null; gateTo: string; gateStalls(t: number, share: number | null): boolean; tryGate(t?: number): void; allFrom?: () => boolean }; set({ zone: 'gong' }); Object.assign(m.e, { hidden: false, unseen: false, post: { shut: 1, fade: 1 } }); return { ...m, h, held, gates, own }
+}
+/** A place so far from the middle of the gong, on the way to this gate. */
+const out = (g: { at: readonly number[]; floor: number }, r: number) => { const k = r / Math.hypot(g.at[0], g.at[1]); return { x: g.at[0] * k, y: g.floor, z: g.at[1] * k } }
+test('whoever steps off the gong is stopped in the light before the closed leaves of a hall that is not here, at every storey; the way back is free, nobody is held between the leaves, and the gate opens by itself', () => {
+  const m = halls(), { h, held, gates } = m, step = (t: number) => h.holdDoors(t, () => false); assert.equal(gates.length, 14); assert.ok(gates.every((g) => HALL.test(g.to)))
+  for (let t = 1000; t < 1200000; t += 5000) step(t) // twenty minutes
+  for (const g of gates) {
+    const own = m.own(g.to), radius = (p: { x: number; z: number }) => Math.hypot(p.x, p.z), walk = (from: number, to: number) => { const p = out(g, from), by = Math.sign(to - from) * 0.05; for (let i = 0; i < Math.abs(to - from) / 0.05; i++) { const u = out(g, 1); p.x += u.x * by; p.z += u.z * by; const s = held.shove(p, 0.3, 1.7, 0.3); if (s) { p.x += s.x * s.dep; p.z += s.z * s.dep } if (from < 10) assert.equal(zoneIn(p.x, g.floor + 0.2, p.z), 'gong', `${g.to}: in the dark at ${radius(p)}`) } return radius(p) }
+    assert.ok(held.shut(g.to) && !h.opens(g.to), g.to); const at = walk(8, 13); assert.ok(at > 9.6 && at < 10.25, `${g.to}: stopped at ${at}`); assert.equal(held.asks, g.to, 'its hall comes first now'); assert.ok(walk(at, 7) < 7.1, 'back onto the gong')
+    for (let r = 9.2; r < 13; r += 0.05) { const p = out(g, r), s = held.shove(p, 0.3, 1.7, 0.3); if (!s) continue; const to = radius({ x: p.x + s.x * s.dep, z: p.z + s.z * s.dep }); assert.ok(r < 10.8 && to < 10.25 && to > 9.6, `${g.to}: from ${r} to ${to}`) }
+    assert.ok(walk(12.9, 8) < 8.1, 'whoever is behind it comes out'); assert.equal(held.shove({ ...out(g, 10.3), y: g.floor + 5 }, 0.3, 1.7, 0.3), null, 'on another floor'); assert.equal(held.lets(out(g, 8), out(g, 12.5)), false, 'no leap either'); assert.ok(held.lets(out(g, 12.5), out(g, 8)), 'and out one may leap')
+    assert.equal(held.before({ ...out(g, 9.8), y: g.floor + 1.62 }), null, 'it is no door of the Hold')
+    own.gave = true; step(1300000); assert.ok(held.shut(g.to) && !h.opens(g.to), 'given up is not here'); own.gave = false; own.state = 'here'; step(1301000); step(1303000); assert.ok(!held.shut(g.to) && h.opens(g.to), g.to); assert.ok(walk(8, 12.5) > 12.4, 'the way is free'); assert.ok(held.lets(out(g, 8), out(g, 12.5))); own.state = 'away'; step(1304000)
+  }
+})
+test('a hall that is here but whose leaves wait for its works stops the feet as long as they are closed, half a minute at most', (c) => {
+  let now = 1e6; c.mock.method(performance, 'now', () => now); const m = halls(), { h, held } = m, g = m.gates.find((q) => q.to === 'house-hall-south')!, way = storeyGates(LAYOUT.doors).find((q) => q.way!.from === g.to)!.way!, leaf = new THREE.Object3D(); for (const s of m.l) if (HALL.test(s.id)) s.state = 'here'
+  Object.assign(leaf.userData, { dusk: g.to, leaf: { way: { ...way, from: 'gong', to: g.to }, level: g.floor } }); Object.assign(m.by('shaft-house').places[0], { steps: [leaf] }); let all = false; h.allFrom = () => all; const eye = out(g, 9.6); m.e.camera.position.set(eye.x, g.floor + 1.62, eye.z)
+  h.holdDoors(now, () => false); assert.ok(held.shut(g.to)); assert.ok(!held.shut('house-hall-north')); assert.equal(h.gateWaits, null, 'no words for that'); all = true; now += 1000; h.holdDoors(now, () => false); assert.ok(!held.shut(g.to)); all = false; leaf.userData.near = 0; now += 1000; h.holdDoors(now, () => false); assert.ok(held.shut(g.to)); now += 31000; h.holdDoors(now, () => false); assert.ok(!held.shut(g.to), 'no longer than half a minute')
+})
+test('on the sill it is said which hall is waited for, after half a minute that it cannot be fetched, and the button asks for it; on a ride past it nothing is said', () => {
+  for (const g of hallGates(LAYOUT.doors)) {
+    const m = halls(), { h } = m, own = m.own(g.to), room = LAYOUT.rooms.find((r) => r.id === g.to)!, stop = THE_GONG.stops.find((s) => Math.abs(s.y - g.floor) < 0.01)!; THE_GONG.set(stop.id); const eye = out(g, 9.8); m.e.camera.position.set(eye.x, g.floor + 1.62, eye.z); h.holdDoors(1000, () => false)
+    assert.equal(typeof h.gateWaits, 'number', g.to); assert.equal(h.gateTo, room.zone); assert.equal(h.gateStalls(1e6, 0), false); assert.equal(h.gateStalls(1e6 + 29000, 0), false); assert.equal(h.gateStalls(1e6 + 31000, 0), true); m.begun.length = 0; h.tryGate(1e6 + 32000); assert.deepEqual(m.begun, [own.id]); assert.equal(h.gateStalls(1e6 + 33000, 0.1), true, 'the words stay')
+    THE_GONG.state = 'moving'; assert.equal(h.gateWaits, null, 'on a ride'); THE_GONG.state = 'open'; m.e.camera.position.set(0, g.floor + 1.62, 0); assert.equal(h.gateWaits, null, 'in the middle of the gong'); m.e.camera.position.set(eye.x, g.floor + 1.62, eye.z); own.state = 'here'; h.holdDoors(1e6 + 40000, () => false); assert.equal(h.gateWaits, null, 'it is here'); assert.equal(h.gateTo, 'gong')
+  } THE_GONG.set('mouth')
 })
