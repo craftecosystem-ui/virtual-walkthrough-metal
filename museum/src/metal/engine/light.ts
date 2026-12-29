@@ -165,6 +165,8 @@ export class Pictures {
     const h = Helpers.can(gl) ? new Helpers() : null; this.ready = h ? h.up.then((ok) => { if (ok && !this.dead) this.helpers = h; else h.stop() }) : Promise.resolve()
   }
   get helped() { return this.helpers !== null }
+  /** One packed picture that belongs to no room. */
+  unpack(b: ArrayBuffer): Promise<THREE.Texture> { return new Promise((ok, no) => this.ktx.parse(b, ok as (t: THREE.CompressedTexture) => void, no)) }
 
   take(source: Source, kind: Kind): Picture {
     const p = new Picture(source, kind, this.empty[kind]), had = this.all.get(p.base); if (had) { had.users++; return had }

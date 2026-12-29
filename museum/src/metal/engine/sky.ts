@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { skied } from '../sutradhar/light'
 import { GIVE, HEAD, raw, type Uniforms } from './glsl'
 import { DAY, HOURS, type Hours, NIGHT } from './hours'
+import { type Clouds, skyWith } from './clouds'
 import { COVERED, GREY, WEATHER } from './wet'
 
 export const SUN = new THREE.Vector3(...((az, el) => [Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)] as const)((292 * Math.PI) / 180, (3 * Math.PI) / 180))
@@ -43,10 +44,18 @@ export class Sky {
     u.uSun = { value: SUN.clone() }
     this.mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 4), raw(VS, skied(FS), { ...u, ...hours.uniforms, uSky: this.map, uSkyOn: this.on, uHaze: this.haze, uAbove: this.above }, { side: THREE.BackSide, depthWrite: false })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 10; this.mesh.name = 'sky'; scene.add(this.mesh)
   }
+  clouds: Clouds | null = null
+  /** Gives the sky clouds with a body, before anything of it has been drawn. */
+  cloud(clouds: Clouds) {
+    const m = this.mesh.material as THREE.RawShaderMaterial; this.clouds = clouds; m.fragmentShader = skyWith(m.fragmentShader); Object.assign(m.uniforms, clouds.uniforms); m.needsUpdate = true; const size = new THREE.Vector4(); this.mesh.onBeforeRender = (gl, _s, camera) => { gl.getCurrentViewport(size); clouds.lens.set(camera, size.z, size.w); m.uniformsNeedUpdate = true }
+    this.sea = clouds.surface(m.uniforms); this.mesh.add(...this.sea)
+  }
+  private sea: THREE.Mesh[] = []
   show(picture: THREE.Texture | null, dt: number, within = false) {
+    this.clouds?.fade(dt)
     const haze = within ? HAZE_BELL : HAZE_OPEN; this.haze.value += (haze - this.haze.value) * (dt ? 1 - Math.exp(-dt * 2.2) : 1)
     if (picture) this.map.value = picture; else { this.map.value = null; this.on.value = 0; return }
     this.on.value = dt ? Math.min(1, (this.on.value as number) + dt / 1.5) : 1
   }
-  dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose() }
+  dispose() { this.clouds?.dispose(); for (const m of this.sea) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose() }
 }

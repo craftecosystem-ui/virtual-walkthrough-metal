@@ -28,6 +28,7 @@ import { LAYER, Polish } from './polish'
 import { Post } from './post'
 import { Ready } from './ready'
 import { groundIn, look } from './sight'
+import { CLOUDS, Clouds } from './clouds'
 import { Sky } from './sky'
 import { DAY_EYE, Hours } from './hours'
 import { Weather, weatherUniforms } from './weather'
@@ -138,6 +139,7 @@ export class Engine {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false }); firstCorner(this.gl)
     this.gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'; this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.toneMapping = THREE.NoToneMapping; this.gl.info.autoReset = false
     const own = ownGleam(tier, new URLSearchParams(location.search).get('gleam')); this.lone = !!own; if (own) APART.value.set(...own, APART.value.w); else this.u.uCalm = { value: 0 }; if (!own) this.u.uWide = { value: 0 }; this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.hours = new Hours(this.u, tier); this.weather = new Weather(this.scene, this.gl, this.u, tier); this.sky = new Sky(this.scene, this.u, this.hours); this.heavens = new Heavens(this.u); this.scene.add(this.heavens.beam, this.heavens.lamp); this.house = new House(this); this.works = new Works(this); this.stall = new Stall(this); this.marks = new Marks(this); this.visitor = new Visitor(this); this.film = new Film(this)
+    if (CLOUDS[tier] && new URLSearchParams(location.search).get('clouds') !== 'off') this.sky.cloud(new Clouds(this.gl, tier, this.u.uStorm as { value: THREE.Vector4 }))
     this.works.onMoved = () => this.settlePosts()
     this.ro = new ResizeObserver(() => { this.resize(); if (this.blank && this.seenOnce && !this.paused) this.frame(0.0001); this.blank = false }); this.ro.observe(canvas.parentElement ?? canvas); this.resize()
   }
@@ -147,11 +149,14 @@ export class Engine {
 
   async load(pieces: Piece[], onProgress: (n: number) => void) {
     onProgress(0.02); await Promise.all([MeshoptDecoder.ready, this.house.open(), this.post.develop().catch((x) => console.warn('[metal] film', x))]); if (this.dead) return
+    const far = this.sky.clouds?.bring((b) => this.house.pictures.unpack(b))
+    while (this.sky.clouds?.step() === false) { await breath(); if (this.dead) return } /* before the museum opens: no cloud is ever seen half made */
     const rough = theRough(); onProgress(0.12); await breath(); if (this.dead) return
     const collider = colliderOf(rough); collider.movers = [this.gong, this.house.barred, this.house.doors, this.house.pit]; this.plain = new Plain(this.scene, this.u, rough); this.fromAfar(); this.visitor.attach(new Body(collider)); onProgress(0.3); await breath(); if (this.dead) return
     this.ready = new Ready(this.gl, this.u, this.house.first, this.house.pictures.helped, [this.house.flames.light(new Float32Array([0, 0, 0, 0.06]), 'first')]); await this.ready.draw(this.post.scene); if (this.dead) return; this.post.run(null); onProgress(0.4)
     this.works.set(pieces); await this.gl.compileAsync(this.scene, this.camera).catch(() => {}); if (this.dead) return; onProgress(0.5)
     const first = [...this.placed.values()].filter((q) => FIRST_SEEN.includes(q.slot.zone)); await this.works.furnish(first, (k) => onProgress(0.5 + 0.48 * k)); if (this.dead) return
+    await Promise.race([far, new Promise((r) => setTimeout(r, 6000))]); if (this.dead) return; this.sky.clouds?.fade(0); this.sky.clouds?.fade(0) /* the far clouds were on their way beside all this, and are up when the museum opens */
     this.stocked = true; onProgress(1)
   }
 

@@ -61,6 +61,7 @@ const nextConfig: NextConfig = {
       { source: `/world/lamp/${HASHED}`, headers: forever },
       { source: '/basis/:path*', headers: immutable },
       { source: '/world/:file.webp', headers: immutable },
+      { source: '/world/:file.ktx2', headers: forever },
       { source: '/rooms/index.json', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
       // the way to the store leads to another folder with each new set of works; what lies there is kept for a year
       { source: '/pieces/:path*', headers: store ? [{ key: 'Cache-Control', value: 'public, max-age=300' }] : immutable },

@@ -66,10 +66,11 @@ export const DAY = `
 const vec3 NOON=vec3(${DAY_AT.map(n).join(',')});
 float wisp(vec3 d){float l=log2(float(textureSize(uSky,0).x)/48.);vec3 a=normalize(cross(d,vec3(0.,1.,0.))+1e-5),b=cross(a,d);float s=0.;for(int i=0;i<6;i++){float t=float(i)*1.0472;vec3 q=normalize(d+(a*cos(t)+b*sin(t))*.16);q.y=max(q.y,.02);s+=dot(textureLod(uSky,q,l).rgb,vec3(.2126,.7152,.0722));}return dot(textureLod(uSky,d,0.).rgb,vec3(.2126,.7152,.0722))*6./max(s,1e-4);}
 vec3 dayAt(vec3 d,float picture){
-  float e=degrees(asin(clamp(d.y,-1.,1.)));vec3 low=vec3(.25,.36,.52),deep=vec3(.022,.072,.24);
+  float e=degrees(asin(clamp(d.y,-1.,1.)));vec3 low=vec3(.25,.36,.52),deep=vec3(.022,.072,.24),k;
   if(e>0.){float a=degrees(acos(clamp(dot(d,NOON),-1.,1.)));vec3 c=deep+(low-deep)*exp(-e/13.)+vec3(.40,.37,.31)*exp(-a/5.)+vec3(.10,.11,.12)*exp(-a/24.)+vec3(12.,11.4,10.3)*(1.-smoothstep(.9,1.15,a));
-    return picture>0.?mix(c,vec3(.50,.53,.58),smoothstep(1.,1.75,wisp(d))*smoothstep(1.5,8.,e)*.8*picture):c;}
-  float r=picture>0.?mix(1.,pow(billow(d),2.2),picture):1.;return mix(vec3(.27,.305,.365)*clamp(r,.3,1.9),low,exp(min(e+.25,0.)/2.2));}
+    k=picture>0.?mix(c,vec3(.50,.53,.58),smoothstep(1.,1.75,wisp(d))*smoothstep(1.5,8.,e)*.8*picture):c;}
+  else{float r=picture>0.?mix(1.,pow(billow(d),2.2),picture):1.;k=mix(vec3(.27,.305,.365)*clamp(r,.3,1.9),low,exp(min(e+.25,0.)/2.2));}
+  return k;}
 `
 
 /** What the house has to do when the hour changes. */
