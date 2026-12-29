@@ -232,6 +232,32 @@ test('while the film plays each small bell that is loaded is drawn, in one form 
   film(true); for (const b of bells) assert.ok(flown(`${b}-far`), b); film(false); for (const b of bells) assert.ok(!flown(`${b}-far`) && !flown(b), b)
   film(true); l.find((q) => q.id === 'gold')!.state = 'here'; assert.ok(flown('gold') && !flown('gold-far'), 'the true bell takes the place of its light form'); l.push(part('round', 'round', ['round'], [0, 9], 'here')); assert.ok(!flown('round'))
   Object.assign(h, { raw: new Set(['iron']) }); assert.ok(!flown('iron-far') && !flown('iron'), 'one nobody has accepted stays away')
+test('after a jump into a hall that is open to the shaft, the Fire or the Round, the cover never lifts while a storey in sight has no form; its light form is enough', async (c) => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'), { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[]; pit?: number; sees?: string[]; bounds: { min: number[]; max: number[] } }>
+  let t = 1e7; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {}); SIGHT.pit(rooms.fire.covers, rooms.fire.pit!, rooms.fire.sees); const named: Record<string, string[]> = {}
+  for (const { id } of ZONES) {
+    if (id === 'gong') continue; const m = museum(), { h, e, l, begun } = m, { eye, sight } = arrive(id, id === 'fire' || id === 'treasury' ? 'fire' : 'mouth'); l.length = 0; e.camera.position.copy(eye)
+    for (const [k, r] of Object.entries(rooms)) { if (k === 'gong') continue; const s = part(k, k.startsWith('shaft-') ? 'gong' : (LAYOUT.rooms.find((q) => r.covers.includes(q.id))?.zone ?? 'hold'), r.covers, [r.bounds.min[1], r.bounds.max[1]], 'here'); Object.assign((s as unknown as { info: object }).info, { pit: r.pit }); l.push(s); if (k.startsWith('shaft-')) l.push(part(`${k}-far`, 'gong', r.covers, [r.bounds.min[1], r.bounds.max[1]], 'here', s)) }
+    const missing = () => (h as unknown as { missing(eye: object): Part[] }).missing(eye).map((s) => s.id), all = l.filter((s) => s.far); assert.deepEqual(missing(), [])
+    for (const far of all) { far.state = far.far!.state = 'away'; const lacks = missing(); far.state = far.far!.state = 'here'; if (lacks.length) { assert.deepEqual(lacks, [far.id]); (named[id] ??= []).push(far.far!.id) } }
+    for (const k of named[id] ?? []) for (const way of ['late', 'given up', 'gone for good'] as const) {
+      const far = m.by(`${k}-far`) as Part & { lost: number }, near = m.by(k) as Part & { lost: number }, away = (s: typeof far) => Object.assign(s, way === 'late' ? { state: 'coming' } : { state: 'away', gave: true, lost: way === 'given up' ? t : Infinity }); away(far); away(near); Object.assign(h, { askedAgain: -1e9 })
+      const x = Object.assign(Object.create(Engine.prototype), { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, cover: new Patience(), lifted: false, coverHeld: false, post: { shut: 0, fade: 0 }, stocked: true, eyes: false, sight, house: h, works: { lacks: () => false, settled: 0 }, stands: () => true }) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean; coverHeld: boolean }
+      const from = t, stays = () => coverOf(x.fitToSee, t - from, x.coverEnded(t - from)).stays; let said = 0, asks = 0
+      for (; t - from < 300000; t += 1000) { assert.ok(stays(), `${id} without ${k}, ${way}: it lifts on the black after ${t - from} ms`); if (x.coverHeld) said ||= t - from; if (way !== 'late' && far.state === 'coming' && t % 5000 === 0) { asks++; away(far) } }
+      assert.ok(said > 0 && said <= 121000, `${id} without ${k}, ${way}: said after ${said}`); if (way !== 'late') assert.ok(asks >= 4, `${id} without ${k}: asked ${asks} times`)
+      if (way !== 'late') { away(far); begun.length = 0; (h as unknown as { tryGate(t?: number): void }).tryGate(t); assert.deepEqual(begun, [far.id], 'at once') }
+      Object.assign(far, { state: 'here', gave: false }); assert.ok(!stays() && !x.coverHeld, `${id}, ${k}: its light form is enough`); Object.assign(near, { state: 'here', gave: false }); t += 1e6
+    }
+  }
+  THE_GONG.set('mouth'); assert.ok(named.fire?.includes('shaft-mouth') && named.fire.includes('shaft-fire'), `the Fire: ${named.fire}`); assert.ok(named.round?.includes('shaft-mouth'), `the Round: ${named.round}`); c.diagnostic(JSON.stringify(named))
+  for (const id of ['house', 'market', 'field', 'voice', 'body', 'sky', 'lamps']) assert.equal(named[id], undefined, `${id}: a closed gate stands there`)
+})
+test('nor does it lift for whoever is set down on the gong while the storey round it has no form, or the hall where that has no wall', async () => {
+  const { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[]; pit?: number; bounds: { min: number[]; max: number[] } }>, m = museum(), { h, l } = m; l.length = 0
+  for (const [k, r] of Object.entries(rooms)) { const s = part(k, 'gong', r.covers, [r.bounds.min[1], r.bounds.max[1]]); Object.assign((s as unknown as { info: object }).info, { pit: r.pit }); l.push(s); if (k.startsWith('shaft-')) l.push(part(`${k}-far`, 'gong', r.covers, [r.bounds.min[1], r.bounds.max[1]], 'away', s)) }
+  const missing = (y: number) => (h as unknown as { missing(eye: object): Part[] }).missing({ x: 4.6, y: y + 1.62, z: 7.6 }).map((s) => s.id).sort()
+  for (const { id, y } of THE_GONG.stops) { const own = id === 'fire' ? 'mouth' : id, hall = id === 'fire' ? ['fire'] : id === 'mouth' ? ['round'] : []; assert.deepEqual(missing(y), [...hall, `shaft-${own}-far`].sort(), id); m.by(`shaft-${own}-far`).state = 'here'; for (const k of hall) m.by(k).state = 'here'; assert.deepEqual(missing(y), [], `${id}: its light form is enough`); m.by(`shaft-${own}-far`).state = 'away' }
 })
 test('after a jump to any hall that is held back or given up the cover never lifts: it says so, asks again once a minute and at once when wanted, and lifts by itself when the hall is here', async (c) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'), { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[] }>

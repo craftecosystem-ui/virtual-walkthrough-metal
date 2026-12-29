@@ -332,10 +332,13 @@ export class House {
   private lacksAbove(id: string) { const [k] = this.aboveIt(id); return k !== undefined && !this.storeyHere(k) && !this.suites.some((s) => (s.id === k || s.far?.id === k) && s.gave) }
   /** The closed gate somebody comes up to: how much of the storey behind it is here, 0 to 1; null where none is closed. */
   get gateWaits(): number | null { if (this.e.hidden || this.way) return null; const id = this.gateAt(); if (id && HALL.test(id)) { const l = this.hallOf(id); return l.reduce((n, s) => n + this.partHere(s), 0) / l.length } if (!id || !this.suites.some((q) => q.id === id)) return null; const l = [id, ...this.aboveIt(id).slice(0, 1)].map((k) => Math.max(...this.suites.filter((q) => q.id === k || q.far?.id === k).map((q) => this.partHere(q)))); return l.reduce((a, b) => a + b, 0) / l.length }
-  /** What is not here of the rooms round this eye, given up or not: the cover over a jump never lifts on that. The shaft is not asked, nor the gong, for which a plain one stands in. */
+  /** What is not here of the rooms round this eye, given up or not: the cover over a jump never lifts on that. Before the shaft stand closed gates, and for the gong there is a plain one. Only a hall without a wall towards the shaft, the Fire and the Round, needs the storeys in sight as well, each in one of its forms: a quarter of the picture was black there. And whoever stands on the gong needs the storey round him, and the hall where it has no wall: the storeys over and under it have a plain ceiling and floor. */
   missing(eye: { x: number; y: number; z: number }) {
-    const l = this.suites.filter((s) => s.state !== 'here' && !s.far && !s.of && s.id !== GONG && !inShaft(s)); if (!l.length) return l
-    const on = P.SIGHT.standing(eye); return l.filter((s) => s.places.some((p) => p.covers.some((c) => on.includes(c))))
+    const l = this.suites.filter((s) => s.state !== 'here' && !s.of && s.id !== GONG); if (!l.length) return l
+    const on = P.SIGHT.standing(eye), round = (s: Suite) => !s.far && !inShaft(s) && s.places.some((p) => p.covers.some((c) => on.includes(c))), halls = l.filter(round), bare = (s: Suite) => { const own = s.far ?? s; return inShaft(own) && !this.storeyHere(own.id) && (!!s.far || !this.suites.some((q) => q.far === s)) }
+    if (Math.hypot(eye.x, eye.z) < P.SHAFT.r) return l.filter((s) => round(s) || (bare(s) && (s.far ?? s).box.min.y < eye.y && (s.far ?? s).box.max.y > eye.y) || (!s.far && !inShaft(s) && wallless(s.info, eye.y)))
+    if (!l.some((s) => inShaft(s.far ?? s)) || !this.suites.some((s) => round(s) && wallless(s.info, eye.y))) return halls
+    const sight = look(eye); return [...halls, ...l.filter((s) => bare(s) && this.seen(s.far ?? s, (s.far ?? s).places[0], [], sight))]
   }
   /** How much of these is here, 0 to 1. */
   hereOf(l: readonly Suite[]) { return l.length ? l.reduce((n, s) => n + this.partHere(s), 0) / l.length : 1 }
