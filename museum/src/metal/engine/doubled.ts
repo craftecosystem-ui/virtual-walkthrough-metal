@@ -17,13 +17,15 @@ export interface Turned {
   /** Only on the smallest step of quality: the others have the mirrored picture of this floor, and it shows the same. */ small?: true
   /** The skins that stand in it, and how much of their light it gives back when one looks down and when one looks along it; so many metres up it has fallen to a third. */ skins: readonly string[]; shows: readonly [down: number, along: number, high: number]
   /** What stays as clear further down: the gold under the flames, or they would hang in the dark. */ clear?: readonly string[]
+  /** Lit openings north and south: how far from the axis they stand, half their width and their height. What is behind them is not drawn again; a soft warm shine stands for it. */ lit?: readonly [at: number, half: number, high: number]
   /** How soft it is, in steps of its pictures: a fine pattern needs less. */ soft: number
 }
 /** As the rooms were built: `DOORS`, `DOOR` and `EDGE` in the Lamp's lamp.py, `f0` of its floor in its skin.py. The oil is sharper than the ground under it (there 0.16 and more, squared): else no flame would be left of a flame. */
 export const STILL: Readonly<Record<string, Still>> = { lamp: { y: 56, from: 11.36, to: 21.4, core: 11.3, wall: 12.2, door: [17.05, 1.5, 3], f0: 0.05, sharp: 0.008 } }
-/** In the Lamp the golden terrace and the walls. Under Bidri's canopy the ribbon with its inlaid fields and the dark leaves, and nothing of the stars. */
+/** In the Lamp the golden terrace and the walls, and the lit gates of the shaft, the brightest thing for one who arrives. Under Bidri's canopy the ribbon with its inlaid fields and the dark leaves, and nothing of the stars. */
 export const TURNED: Readonly<Record<string, Turned>> = {
   lamp: { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim', 'l-bronze', 'l-inner', 'l-wall', 'l-niche', 'l-niche2', 'l-vault', 'l-stand'], shows: [0.34, 0.6, 2.4], clear: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim'], soft: 3 },
+  'shaft-lamp': { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['shaft-mould', 'shaft-reveal', 'shaft-spandrel', 'shaft-polish', 'shaft-quiet', 'shaft-leaf', 'shaft-shutter'], shows: [0.34, 0.6, 2.4], lit: [10.9, 1.5, 3.4], soft: 2 },
   bidri: { y: 0, middle: [35.292, -14.618], from: 0, to: 7.7, small: true, skins: ['garden0', 'garden1', 'garden2', 'garden3', 'calm', 'lattice', 'scales', 'chevron', 'make0', 'make1', 'makeback', 'satin', 'edge', 'filed'], shows: [0.4, 0.62, 1.7], soft: 1.5 },
 }
 
@@ -110,4 +112,19 @@ export function turnedOver(room: string, root: THREE.Object3D, small: boolean): 
     if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, uStill: still, uMiddle: middle, uShows: { value: new THREE.Vector4(s.shows[0], s.shows[1], s.shows[2] * (s.clear?.includes(from.userData.skin) ? 3 : 1), s.soft) } }, { side: from.side === THREE.DoubleSide ? THREE.DoubleSide : back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose(); both.dispose() }) }
     return [copy(m, from.side === THREE.DoubleSide ? both : deep, 11.4), copy(m, x, 11.5)]
   })
+}
+
+/** The light of an opening as the oil shows it: the colour of the storey behind it, brightest at the sill, without an edge; and a faint glow about it, which also takes the hardness from the strips of wall beside the gate. */
+const LIT_FS = `${HEAD}in vec3 vW;in vec2 vUv;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec4 uShows;uniform vec3 uLit;${GIVE}
+void main(){${OVER_CUT}if((cameraPosition.z-vW.z)*vW.z<=0.)discard;float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z),x=abs(vW.x-uMiddle.x)/uLit.y,h=up/uLit.z;
+  k*=vUv.x>.5?.30*exp(-x*x*1.1)*(1.-smoothstep(1.2,1.9,x))*(1.-smoothstep(.5,1.3,h)):(1.-smoothstep(.55,1.05,x))*(1.-smoothstep(.35,1.,h));o=vec4(give(vec3(.42,.235,.095)).rgb*k,k*(vUv.x>.5?.4:1.));}`
+
+/** The shine of the lit openings of a room, both in one shape; null where there are none. It goes with the room. */
+export function shineOf(room: string, expo: { value: unknown }): THREE.Mesh | null {
+  const s = TURNED[room]; if (!s?.lit) return null
+  const [at, half, high] = s.lit, P: number[] = [], U: number[] = [], I: number[] = []
+  for (const way of [-1, 1]) for (const [glow, far, w, h] of [[0, at, half * 1.1, high], [1, s.from + 0.005, half * 1.9, high * 1.3]] as const) { const n = P.length / 3; for (const [x, y] of [[-w, 0], [w, 0], [w, h], [-w, h]]) { P.push(s.middle[0] + x, s.y + y, s.middle[1] + way * far); U.push(glow, 0) } I.push(n, n + 1, n + 2, n, n + 2, n + 3) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('uv1', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I)
+  const m = new THREE.Mesh(g, raw(OVER_VS, LIT_FS, { uExpo: expo, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, 0) }, uMiddle: { value: new THREE.Vector2(...s.middle) }, uShows: { value: new THREE.Vector4(...s.shows, s.soft) }, uLit: { value: new THREE.Vector3(at, half, high) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))
+  m.name = `${UNDER} the lit gates`; m.frustumCulled = false; m.renderOrder = 11.6; m.raycast = () => {}; return m
 }

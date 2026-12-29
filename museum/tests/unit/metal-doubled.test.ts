@@ -23,5 +23,5 @@ test('a flame close over the oil keeps its shape, one far above it grows longer 
 })
 test('what stands turned over in a floor is a skin of its room, and never the floor itself', () => {
   const rooms = JSON.parse(readFileSync(new URL('../../public/rooms/index.json', import.meta.url), 'utf8')).rooms
-  for (const [id, t] of Object.entries(TURNED)) { for (const k of t.skins) { assert.ok(k in rooms[id].skins, `${id} ${k}`); assert.ok(!rooms[id].polished.skins.includes(k), `${id} ${k}`) } for (const k of t.clear ?? []) assert.ok(t.skins.includes(k), k); assert.equal(rooms[id].polished.y, t.y, id) }
+  for (const [id, t] of Object.entries(TURNED)) { const floor = rooms[id === 'shaft-lamp' ? 'lamp' : id].polished; for (const k of t.skins) { assert.ok(k in rooms[id].skins, `${id} ${k}`); assert.ok(!floor.skins.includes(k), `${id} ${k}`) } for (const k of t.clear ?? []) assert.ok(t.skins.includes(k), k); assert.equal(floor.y, t.y, id) }
 })
