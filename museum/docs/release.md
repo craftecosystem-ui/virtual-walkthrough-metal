@@ -161,3 +161,10 @@ A visitor never stands still for a file. Each one is asked for three times; then
 23. **Dark on foot at 20 Mbit/s.** From the Market down to the House, on a Radeon, Low: 22.1 seconds in the dark right after the start and 15.0 seconds at the House's door on `242a7be9`, 21.1 and 14.5 with the first small update (one walk each); the aims are 20 for one and 30 in all. On arrival by link at the House the cover stayed 82 seconds.
 24. **The page "The picture was interrupted"** hides the buttons of the bar and the map, but they can still be clicked.
 25. **Two smaller things on Medium:** the floor at the view `bidri-make` mirrors a pink sky, and the guard `05ba93c6` stays in its middle form.
+26. **The Lamp's gate asks for the storey too early.** A trial that asked for the far form of the shaft at the Lamp only on the last flight made two tests of the loading order red, and was taken out again. It may come back when both hold: the next room first, and the far bell before the storey. The gate stood shut for 16 seconds in one walk on a Radeon.
+27. **A new far form of the hull.** From far away black strips and brown stripes stand on the outer wall, and the collar of the Crown has a torn patch. The cause lies in the packed far file; when it is made anew, look whether `museum/src/metal/engine/walls.ts` can go.
+28. **Large light files at the Fire's door.** Rooms that share the line ask for their large lights while the picture is dark, 31.5 MB at that door, and some are broken off halfway.
+29. **A flash of 0.2 seconds on the stairs to the Market,** when the far forms of Gold and Copper change.
+30. **Dark on the middle bridge of The Hold:** 8.5 seconds in one walk.
+31. **Small things of the interface and the halls:** the headset button stays while a work is open; a hairline shows at the leaves of the doors; one striker in the Bronze is dark; the gong's card says "Step onto it" while its doors are still shut.
+32. **To be tried by hand on the live site:** the voice on an iPhone and an iPad, "Open it in your room" on a real phone, the notes under a work, the curators' hour, and the headers of the files under `/world`, which should be kept for a year.
