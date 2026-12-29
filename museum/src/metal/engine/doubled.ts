@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { GIVE, HEAD, ONLY, raw } from './glsl'
 import { ROWS_ON } from './rowson'
+import { rivalOf } from './thrown'
 
 /**
  * The small flames a second time, in the floor under them: the Lamp's floor is dark oil that stands still. The mirrored picture of the finer steps loses them, for they are smaller than its softness, and the smallest step has no such picture; so on every step each flame is drawn once more, where the floor shows it.
@@ -127,7 +128,7 @@ export function turnedOver(room: string, root: THREE.Object3D, small: boolean): 
   const copy = (m: THREE.Mesh, stuff: THREE.Material, order: number) => { const d = new THREE.Mesh(seenBelow(m, s.y), stuff); d.name = `${UNDER} ${m.name}`; d.renderOrder = order; d.raycast = () => {}; d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.matrixWorld = m.matrixWorld; m.add(d); return d }
   return own.flatMap((m) => {
     const from = m.material as THREE.RawShaderMaterial, { uLight, uColour, uTile, uTint, uExpo } = from.uniforms; let x = made.get(from)
-    if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, uStill: still, uMiddle: middle, uShows: { value: new THREE.Vector4(s.shows[0], s.shows[1], s.shows[2] * (s.clear?.includes(from.userData.skin) ? 3 : 1), s.soft) }, ...(from.uniforms.uRows && { uRows: from.uniforms.uRows, uRowsWall: from.uniforms.uRowsWall, uRowsTone: from.uniforms.uRowsTone }) }, { defines: from.uniforms.uRows ? { ...only, ROWS: '' } : only, side: from.side === THREE.DoubleSide ? THREE.DoubleSide : back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose(); both.dispose() }) }
+    if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, ...(from.uniforms.uRival && { uRival: from.uniforms.uRival }), uStill: still, uMiddle: middle, uShows: { value: new THREE.Vector4(s.shows[0], s.shows[1], s.shows[2] * (s.clear?.includes(from.userData.skin) ? 3 : 1), s.soft) }, ...(from.uniforms.uRows && { uRows: from.uniforms.uRows, uRowsWall: from.uniforms.uRowsWall, uRowsTone: from.uniforms.uRowsTone }) }, { defines: from.uniforms.uRows ? { ...only, ROWS: '' } : only, side: from.side === THREE.DoubleSide ? THREE.DoubleSide : back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose(); both.dispose() }) }
     return [copy(m, from.side === THREE.DoubleSide ? both : deep, 11.4), copy(m, x, 11.5)]
   })
 }
@@ -155,6 +156,6 @@ export function shineOf(room: string, root: THREE.Object3D, small: boolean): THR
   const [at, half, high] = s.lit, P: number[] = [], U: number[] = [], I: number[] = []
   for (const way of [-1, 1]) for (const [glow, far, w, h] of [[0, at, half * 1.1, high], [1, s.from + 0.005, half * 1.9, high * 1.3]] as const) { const n = P.length / 3; for (const [x, y] of [[-w, 0], [w, 0], [w, h], [-w, h]]) { P.push(s.middle[0] + x, s.y + y, s.middle[1] + way * far); U.push(glow, 0) } I.push(n, n + 1, n + 2, n, n + 2, n + 3) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('uv1', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I)
-  const m = new THREE.Mesh(g, raw(OVER_VS, LIT_FS, { uExpo: expo, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, 0) }, uMiddle: { value: new THREE.Vector2(...s.middle) }, uShows: { value: new THREE.Vector4(...s.shows, s.soft) }, uLit: { value: new THREE.Vector3(at, half, high) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))
+  const m = new THREE.Mesh(g, raw(OVER_VS, LIT_FS, { uExpo: expo, uRival: rivalOf(room), uStill: { value: new THREE.Vector4(s.y, s.from, s.to, 0) }, uMiddle: { value: new THREE.Vector2(...s.middle) }, uShows: { value: new THREE.Vector4(...s.shows, s.soft) }, uLit: { value: new THREE.Vector3(at, half, high) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))
   m.name = `${UNDER} the lit gates`; m.frustumCulled = false; m.renderOrder = 11.6; m.raycast = () => {}; return m
 }
