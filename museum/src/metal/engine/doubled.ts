@@ -138,10 +138,11 @@ export function turnedOver(room: string, root: THREE.Object3D, small: boolean): 
 const LIT_FS = `${HEAD}in vec3 vW;in vec2 vUv;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec4 uShows;uniform vec3 uLit;${GIVE}
 void main(){${OVER_CUT}if((cameraPosition.z-vW.z)*vW.z<=0.)discard;float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z),x=abs(vW.x-uMiddle.x)/uLit.y,h=up/uLit.z;
   if(vUv.x>.5){k*=.30*exp(-x*x*1.1)*(1.-smoothstep(1.2,1.9,x))*(1.-smoothstep(.5,1.3,h));o=vec4(give(vec3(.42,.235,.095)).rgb*k,k*.4);return;}
-  /* What one sees through the gate, as soft as oil shows it: the pale floor at the sill, the dark edge of the table, on it the great lamp in two tiers of white and gold with their lit niches, and the blue of the night in the lattice beside it. */
-  float tower=(1.-smoothstep(.42,.60,x))*smoothstep(.36,.44,h),low_=exp(-pow((h-.52)/.075,2.)),high_=exp(-pow((h-.77)/.075,2.)),niche=.45+.55*pow(.5+.5*cos(x*18.),1.5);
-  vec3 c=vec3(.50,.40,.29)*(1.-smoothstep(.10,.30,h))+vec3(.16,.085,.03)*smoothstep(.24,.32,h)*(1.-smoothstep(.36,.42,h))+vec3(.20,.11,.04)*tower+vec3(1.9,1.25,.58)*tower*(low_+high_)*niche+vec3(.035,.06,.13)*smoothstep(.55,.7,x)*smoothstep(.36,.5,h);
-  k*=(1.-smoothstep(.80,1.1,x))*(1.-smoothstep(.80,1.1,h));o=vec4(give(c).rgb*k,k);}`
+  /* What one sees through the gate, as soft as oil shows it: the pale floor at the sill, the dark edge of the table, on it the great lamp in two tiers of gold, four lit niches below and three above with a flame at the foot of each, and the blue of the night in the lattice beside it. */
+#define G(a,s) exp(-(a)*(a)/((s)*(s)))
+  float tower=(1.-smoothstep(.37,.47,x))*smoothstep(.38,.46,h),niche=(G(x-.14,.062)+G(x-.37,.055))*G(h-.555,.06)+(G(x,.065)+G(x-.28,.062))*G(h-.80,.06),flame=(G(x-.14,.028)+G(x-.37,.026))*G(h-.515,.035)+(G(x,.028)+G(x-.28,.028))*G(h-.76,.035),band=G(h-.675,.028)+.8*G(h-.455,.022),open=(1.-smoothstep(.80,1.1,x))*(1.-smoothstep(.86,1.12,h));
+  vec3 c=vec3(.50,.40,.29)*(1.-smoothstep(.10,.30,h))+vec3(.16,.085,.03)*smoothstep(.24,.32,h)*(1.-smoothstep(.38,.44,h))+tower*(vec3(.17,.095,.035)+vec3(.62,.40,.17)*band+vec3(2.6,1.65,.70)*niche)+vec3(.035,.06,.13)*smoothstep(.47,.6,x)*smoothstep(.36,.5,h);
+  k*=open;o=vec4(give(c).rgb*k+give(vec3(6.,4.,1.8)).rgb*k*exp(up/uShows.z*.67)*flame*tower,k);}`
 
 const BLACK_VS = `${HEAD}in vec3 position;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}`
 const BLACK_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform float uBlack;void main(){vec3 d=normalize(cameraPosition-vW);o=vec4(0.,0.,0.,uBlack*pow(1.-clamp(d.y,0.,1.),2.)*(1.-smoothstep(uStill.z-.06,uStill.z,length(vW.xz-uMiddle))));}`
