@@ -210,9 +210,14 @@ export class Works {
   /** A work as a ray meets it, as it lies on its stand. */
   private solid(q: Placed): Solid | null { if (!q.dims) return null; const { w, h, d } = q.dims; q.root.updateMatrixWorld(true); return { inv: q.root.matrixWorld.clone().invert(), box: new THREE.Box3(new V(-w / 2, 0, -d / 2), new V(w / 2, h, d / 2)) } }
   /** Takes away what stands between `eye` and a work, its own enlargement too. Null: all of them are back. */
+  /** Whether a post at this place belongs to the opened work itself, or to another that stands on the floor and is taken aside when it is in the way: the rooms keep a long machine as a row of rounds under it. */
+  within(q: Placed, far: number) {
+    const l = this.all.filter((o) => o === q || (o.dims && o.mid.distanceTo(q.mid) < far + Math.hypot(o.radius, o.tall) + 0.3 && o.low - P.groundY(o.slot.x, o.slot.z, o.slot.y) < 0.6)).flatMap((o) => { const s = this.solid(o); return s ? [{ s, o, k: o.piece.height / o.height, r: Math.hypot(o.radius, o.tall) + 0.3 }] : [] }), p = new V()
+    return (x: number, z: number) => l.some(({ s, o, k, r }) => Math.hypot(x - o.mid.x, z - o.mid.z) < r && s.box.distanceToPoint(p.set(x, o.mid.y, z).applyMatrix4(s.inv)) * k < 0.2)
+  }
   clear(q: Placed | null, eye?: THREE.Vector3, corners: readonly THREE.Vector3[] = []) {
     if (!q || !eye) { this.aside.clear(); return }
-    const far = eye.distanceTo(q.mid), l = this.all.filter((o) => o !== q && !this.aside.has(o) && o.root.visible && o.mid.distanceTo(q.mid) < far + Math.hypot(o.radius, o.tall)).flatMap((o) => { const solid = this.solid(o); return solid ? [{ of: o, solid }] : [] })
+    const far = eye.distanceTo(q.mid), l = this.all.filter((o) => o !== q && !this.aside.has(o) && o.mid.distanceTo(q.mid) < far + Math.hypot(o.radius, o.tall)).flatMap((o) => { const solid = this.solid(o); return solid ? [{ of: o, solid }] : [] })
     for (const o of inTheWay(eye, spread(q.mid, corners), l)) this.aside.add(o)
   }
   show(sees: readonly P.ZoneId[], all = false) {
