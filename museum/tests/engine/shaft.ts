@@ -9,7 +9,7 @@ import { Plain, theRough } from '../../src/metal/engine/plain'
 import { set } from '../../src/metal/engine/state'
 import { bedGoes, wallless } from '../../src/metal/engine/until'
 import { Patience } from '../../src/metal/engine/without'
-import { LAYOUT, THE_GONG, zoneIn, ZONES, SEES, SIGHT, type ZoneId } from '../../src/metal/world/plan'
+import { LAYOUT, PLAN, THE_GONG, zoneIn, ZONES, SEES, SIGHT, type ZoneId } from '../../src/metal/world/plan'
 import type { Seen } from '../../src/metal/world/sight'
 
 /* The storeys as high as each reaches, each with its light far form beside it, and the rooms one arrives in. */
@@ -225,6 +225,13 @@ test('on the sill it is said which hall is waited for, after half a minute that 
     assert.equal(typeof h.gateWaits, 'number', g.to); assert.equal(h.gateTo, room.zone); assert.equal(h.gateStalls(1e6, 0), false); assert.equal(h.gateStalls(1e6 + 29000, 0), false); assert.equal(h.gateStalls(1e6 + 31000, 0), true); m.begun.length = 0; h.tryGate(1e6 + 32000); assert.deepEqual(m.begun, [own.id]); assert.equal(h.gateStalls(1e6 + 33000, 0.1), true, 'the words stay')
     THE_GONG.state = 'moving'; assert.equal(h.gateWaits, null, 'on a ride'); THE_GONG.state = 'open'; m.e.camera.position.set(0, g.floor + 1.62, 0); assert.equal(h.gateWaits, null, 'in the middle of the gong'); m.e.camera.position.set(eye.x, g.floor + 1.62, eye.z); own.state = 'here'; h.holdDoors(1e6 + 40000, () => false); assert.equal(h.gateWaits, null, 'it is here'); assert.equal(h.gateTo, 'gong')
   } THE_GONG.set('mouth')
+})
+test('while the film plays each small bell that is loaded is drawn, in one form only; without the film the table of sights decides as before', () => {
+  const bells = PLAN.bells.map((b) => b.id), { h, l, e } = museum(); l.length = 0; for (const b of bells) { const s = part(b, b, [b], [0, 9]); l.push(s, part(`${b}-far`, b, [b], [0, 9], 'here', s)) }
+  const flown = (id: string) => { const s = l.find((q) => q.id === id)!; return (h as unknown as { flown(s: Part, p: unknown): boolean }).flown(s, s.places[0]) }, film = (playing: boolean) => Object.assign(e, { film: { playing } }); assert.equal(bells.length, 8)
+  film(true); for (const b of bells) assert.ok(flown(`${b}-far`), b); film(false); for (const b of bells) assert.ok(!flown(`${b}-far`) && !flown(b), b)
+  film(true); l.find((q) => q.id === 'gold')!.state = 'here'; assert.ok(flown('gold') && !flown('gold-far'), 'the true bell takes the place of its light form'); l.push(part('round', 'round', ['round'], [0, 9], 'here')); assert.ok(!flown('round'))
+  Object.assign(h, { raw: new Set(['iron']) }); assert.ok(!flown('iron-far') && !flown('iron'), 'one nobody has accepted stays away')
 })
 test('after a jump to any hall that is held back or given up the cover never lifts: it says so, asks again once a minute and at once when wanted, and lifts by itself when the hall is here', async (c) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'), { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[] }>
