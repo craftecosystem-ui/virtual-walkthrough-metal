@@ -19,6 +19,7 @@ const TOOLS: [title: string, by: string, url: string, licence: string][] = [
   ['Cormorant Garamond', 'Christian Thalmann', 'https://fonts.google.com/specimen/Cormorant+Garamond', 'SIL OFL'], ['Inter', 'Rasmus Andersson', 'https://fonts.google.com/specimen/Inter', 'SIL OFL'], ['Marcellus', 'Brian J. Bonislawsky', 'https://fonts.google.com/specimen/Marcellus', 'SIL OFL'],
   ...TYPEFACES.map(({ name, by, href }): [string, string, string, string] => [name, by, href, 'SIL OFL']),
   ['three.js', 'three.js authors', 'https://threejs.org', 'MIT'], ['meshoptimizer', 'Arseny Kapoulkine', 'https://meshoptimizer.org', 'MIT'],
+  ['d3-celestial, places of the stars', 'Olaf Frohn', '/world/sky/LICENSE.txt', 'BSD 3-Clause'],
 ]
 
 export default async function CreditsPage({ searchParams }: Props) {

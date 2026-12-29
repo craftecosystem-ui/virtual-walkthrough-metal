@@ -251,7 +251,7 @@ void main(){
   orm.g=uEven.x+(orm.g-uEven.x)*uEven.y;
 #endif
 #ifdef CHART
-  vec3 shine_;heavens(vP,N,base,orm,n,
+  vec3 shine_;heavens(vP,N,v,base,orm,n,
 #ifdef COLOUR
   textureLod(uColour,t,12.).rgb
 #else
@@ -262,6 +262,11 @@ void main(){
   float rough=clamp(orm.g,.04,1.),metal=orm.b,open=orm.r,nv=dot(n,v);if(nv<.03){n=normalize(n+v*(.03-nv));nv=.03;}
   vec3 r=reflect(-v,n);float low=dot(r,N);if(low<0.){r=normalize(r-N*(low*1.02));low=clamp(1.+low*2.,0.,1.);}else low=1.;
   vec2 lx=dFdx(vL),ly=dFdy(vL);vec3 E=texture(uLight,vL).rgb;if(texture(uPart,vL).r<.5){vec2 z=vec2(textureSize(uLight,0));lx*=z;ly*=z;E=textureLod(uLight,vL,max(1.,.5*log2(max(max(dot(lx,lx),dot(ly,ly)),1e-9)))).rgb;}
+#if defined(CHART)
+#if CHART<3
+  E=calmed(E,textureLod(uLight,vec2(.5),20.).rgb,vP);{float b_=smoothstep(.9,3.2,lum(E)/max(lum(textureLod(uLight,vec2(.5),20.).rgb),1e-3));base=mix(base,vec3(.21,.150,.125),b_*.30*step(base.r,base.b));}/* near a lamp the blue turns to straw */
+#endif
+#endif
   vec3 S7=textureLod(uCap,soft(vP,N),7.).rgb+discOn(vP,N);
 #ifdef TWO
   if(uMix>0.)S7=mix(S7,textureLod(uCap2,N*4.+vP-uCapAt2,7.).rgb,uMix);

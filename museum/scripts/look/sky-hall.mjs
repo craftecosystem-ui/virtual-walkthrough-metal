@@ -2,10 +2,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 const [, , site, out, tier, hour] = process.argv, { default: pp } = await import('puppeteer-core'), { default: sharp } = await import('sharp'), wait = (ms) => new Promise((f) => setTimeout(f, ms))
-const Y = JSON.parse(fs.readFileSync(new URL('../../src/metal/world/drawn.json', import.meta.url), 'utf8')).floors.sky, AT = { day: 13, gold: 17.7, night: 21.5 }[hour]
+const Y = JSON.parse(fs.readFileSync(new URL('../../src/metal/world/drawn.json', import.meta.url), 'utf8')).floors.sky, AT = { day: 13, gold: 17.25, night: 21.5 }[hour]
 const pt = (r, b, y) => [r * Math.sin((b * Math.PI) / 180), Y + y, -r * Math.cos((b * Math.PI) / 180)], sun = 180 + (AT - 12) * 15
 /** Where the pictures are taken: the two ways in that the museum itself sets (`room`), and places to stand and look. */
-const VIEWS = [{ name: 'west', eye: pt(16.6, 227, 1.65), at: pt(16.4, 262, 2.7) }, { name: 'door', room: 'hours' }, { name: 'east', room: 'heavens' }, { name: 'beam', eye: pt(17.6, sun - 26, 1.65), at: pt(16.2, sun, 2.4) }, { name: 'up', eye: pt(15.4, sun - 12, 1.65), at: pt(17.0, sun + 8, 6.6) }, { name: 'south', eye: pt(22.2, 180, 1.65), at: pt(12, 180, 2.6) }, { name: 'floor', eye: pt(17.8, sun - 13, 1.65), at: pt(15.4, sun, 0) }]
+const VIEWS = [{ name: 'west', eye: pt(16.6, 227, 1.65), at: pt(16.4, 262, 2.7) }, { name: 'door', eye: pt(17.2, 195.5, 1.65), at: pt(16.6, 250, 2.2) }, { name: 'east', room: 'heavens' }, { name: 'beam', eye: pt(17.6, sun - 26, 1.65), at: pt(17.0, sun, 2.4) }, { name: 'up', eye: pt(15.4, sun - 12, 1.65), at: pt(17.0, sun + 8, 6.6) }, { name: 'south', eye: pt(22.2, 180, 1.65), at: pt(12, 180, 2.6) }, { name: 'floor', eye: pt(17.8, sun - 13, 1.65), at: pt(17.1, sun, 0) }]
 fs.mkdirSync(out, { recursive: true })
 const browser = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 2400000, defaultViewport: { width: 1100, height: 648, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 let wrong = 0
