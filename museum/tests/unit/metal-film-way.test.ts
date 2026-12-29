@@ -33,7 +33,7 @@ test('the gong carries whoever stands on it: he keeps his height over the plate,
   const beside = [stop(0, [0, 1.62, 14], { gong: 'mouth' }), stop(30, [0, 1.62, 16], { gong: 'lamp' })]; assert.ok(Math.abs(filmAt(beside, 15).p[1] - 1.62) < 1e-6, 'who stands beside the shaft stays there')
 })
 test('the film: long enough, its lines can be read out before the next one, and its rides are no faster than the gong goes', () => {
-  assert.ok(FILM_STOPS[FILM_STOPS.length - 1].t === 24); const lines = linesOf(TOUR_STOPS)
+  assert.ok(FILM_STOPS[FILM_STOPS.length - 1].t === 24); const long = TOUR_STOPS[TOUR_STOPS.length - 1].t; assert.ok(long >= 360 && long <= 440, `${long} s`); assert.deepEqual(TOUR_STOPS.slice(0, 7).map((s) => s.p), FILM_STOPS.map((s) => s.p), 'it begins as one arrives'); const lines = linesOf(TOUR_STOPS)
   for (const l of lines) assert.ok(l.end - l.t >= l.say.split(/\s+/).length / 2.6, `“${l.say}” has ${(l.end - l.t).toFixed(1)} s`)
   for (const r of ridesOf(TOUR_STOPS)) for (let t = r.t0; t < r.t1; t += 0.1) assert.ok(Math.abs(plateAt(TOUR_STOPS, t + 0.1) - plateAt(TOUR_STOPS, t)) < 0.34, `the ride at ${r.t0} s is too fast`)
   assert.deepEqual(moodAt([stop(0, [0, 0, 0], { hour: 'gold' }), stop(3, [0, 0, 1], { sky: 'rain' })], 4), { hour: 'gold', sky: 'rain' })
