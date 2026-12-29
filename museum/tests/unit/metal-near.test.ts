@@ -16,7 +16,7 @@ type Over = (typeof works)[number] | null
 /** The pointer over a point, with a floor or wall `wall` metres away and `over` as the work the old search finds. */
 function aim(at: THREE.Vector3, { all = works, wall = 9, over = null }: { all?: typeof works; wall?: number; over?: Over } = {}) {
   const camera = new THREE.PerspectiveCamera(60, 1.6, 0.12, 100); camera.position.copy(front()); camera.lookAt(at); camera.updateMatrixWorld(true)
-  const e = { camera, visitor: { pos: new THREE.Vector3(home.x, home.y - 1, home.z), body: { c: { cast: () => wall } } }, placed: new Map(), floorOf: () => [], stall: { aim: () => null }, pick: () => over, pickCase: (o: [number, number, number], d: [number, number, number]) => pointed(all, o, d, () => home) }
+  const e = { camera, visitor: { pos: new THREE.Vector3(home.x, home.y - 1, home.z), body: { c: { cast: () => wall } } }, placed: new Map(), floorOf: () => [], stall: { aim: () => null }, strike: () => null, pick: () => over, pickCase: (o: [number, number, number], d: [number, number, number]) => pointed(all, o, d, () => home) }
   return aimAt(e as unknown as Engine, new THREE.Vector2(0, 0))
 }
 const mid = (q: (typeof works)[number]) => new THREE.Vector3(q.slot.x, q.slot.y + q.tall / 2, q.slot.z)
