@@ -386,8 +386,9 @@ export class Engine {
     this.heavens.show(sees.includes('heavens') || sees.includes('hours'))
     const draw = (cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget | null) => { this.gl.setClearColor(0x020202, 1); this.gl.setRenderTarget(this.post.scene); this.gl.clear(); this.gl.render(this.scene, cam); this.post.lid = this.visitor.lid * this.hours.lid; this.post.run(to) }
     if (step === undefined && this.hidden && this.seenOnce) { if (t0 - this.drew < BEHIND) { this.gl.setRenderTarget(null); this.gl.setClearColor(0x000000, 1); this.gl.clear(); this.times.length = this.span = 0; return } this.drew = t0 }
+    this.sky.clouds?.drawn(!(step === undefined && this.hidden && this.seenOnce)) /* asked anew in each picture, after the cover has moved: the first one that is seen has them */
     const floor = this.eyes ? null : this.house.floorAt(zone); if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.works.mirrored(true); this.house.mirrored(true); this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.works.mirrored(false); this.house.mirrored(false); this.sky.above.value = 0 }
-    if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null)
+    if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null); this.sky.clouds?.drawn(true)
     this.heavens.show(false); this.stats = { calls: this.gl.info.render.calls, triangles: this.gl.info.render.triangles, programs: this.gl.info.programs?.length ?? 0, ms: performance.now() - t0, scale: this.scale }
     this.seenOnce = true; if (step === undefined && real > 0) this.pace(real * 1000)
   }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { FAR, FAR_AT, fanOf, Lens, partsBefore, SEA, skyWith, weightOf } from '../../src/metal/engine/clouds'
+import { Clouds, FAR, FAR_AT, fanOf, Lens, partsBefore, SEA, skyWith, weightOf } from '../../src/metal/engine/clouds'
 import { FS } from '../../src/metal/engine/sky'
 import { TWEAKED, tweak } from '../../src/metal/sutradhar/tweak'
 
@@ -34,4 +34,14 @@ test('how far apart two points of the picture look is what the picture itself sa
   const cam = new THREE.PerspectiveCamera(62, 1920 / 1080, 0.1, 9000); cam.position.set(3, 2, 1); cam.rotation.set(0.35, 0.8, 0, 'YXZ'); cam.updateMatrixWorld(); const l = new Lens(); l.set(cam, 1920, 1080)
   const way = (x: number, y: number) => new THREE.Vector3((2 * x) / 1920 - 1, (2 * y) / 1080 - 1, 0.5).unproject(cam).sub(cam.position).normalize(), { uAcross: { value: a }, uUpward: { value: b }, uFore: { value: f } } = l.uniforms, abs = (v: THREE.Vector3) => new THREE.Vector3(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z))
   for (const [x, y] of [[960, 540], [10, 10], [1900, 1070], [300, 1000]] as const) { const d = way(x, y), seen = abs(way(x + 0.5, y).sub(way(x - 0.5, y))).add(abs(way(x, y + 0.5).sub(way(x, y - 0.5)))).length(), on = (v: THREE.Vector3) => abs(v.clone().addScaledVector(d, -d.dot(v))), said = d.dot(f) * on(a).add(on(b)).length(); assert.ok(Math.abs(said / seen - 1) < 0.002, `${x} ${y}: ${said} ${seen}`) }
+})
+test('no cloud is drawn under the cover, all of them are in the first picture that is seen, and they go on coming in meanwhile', () => {
+  const shown = new THREE.Vector2(1, 1), c = Object.assign(Object.create(Clouds.prototype) as object, { shown, tier: 'low', uniforms: { uClouds: { value: shown } } }) as unknown as Clouds, sea = c.surface({}), cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 9000); cam.position.set(0, 20, 0); cam.rotation.set(-0.4, 0, 0); cam.updateMatrixWorld()
+  const parts = () => sea.map((m) => { (m.onBeforeRender as unknown as (g: null, s: null, c: THREE.Camera) => void)(null, null, cam); return (m.geometry as THREE.InstancedBufferGeometry).instanceCount }), all = parts(); assert.ok(all.every((n) => n > 0))
+  shown.set(0.4, 0.4); c.drawn(false); assert.deepEqual(parts(), [0, 0]); assert.deepEqual((c.uniforms.uClouds.value as THREE.Vector2).toArray(), [0, 0]); shown.set(1, 1); assert.deepEqual(parts(), [0, 0])
+  c.drawn(true); assert.deepEqual(parts(), all); assert.deepEqual((c.uniforms.uClouds.value as THREE.Vector2).toArray(), [1, 1])
+})
+test('whether the clouds are drawn is asked in the very picture, after the cover has moved: never left out of the first picture, of a photograph or for two eyes', () => {
+  const s = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'), frame = s.slice(s.indexOf('  frame(step?: number) {')), at = frame.indexOf('this.sky.clouds?.drawn(!(step === undefined && this.hidden && this.seenOnce))'); assert.ok(at > 0); assert.equal(s.split('clouds?.drawn(').length, 3)
+  assert.ok(at > frame.lastIndexOf('this.post.shut = ')); assert.ok(at < frame.indexOf('this.polish.draw(') && at < frame.indexOf('else draw(c, null)')); assert.ok(frame.includes('else draw(c, null); this.sky.clouds?.drawn(true)')); assert.match(s, /get hidden\(\) \{ return !this\.eyes && /)
 })
