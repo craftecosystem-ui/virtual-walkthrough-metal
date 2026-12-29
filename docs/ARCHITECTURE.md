@@ -90,7 +90,18 @@ The form is described in [`ROOMS.md`](../outbox/9/design/ROOMS.md), its newer ke
 simple outline of the room; the stored light says how bright it is there; and the lamps of the scene are given along as a
 list, so that polished metal shows their highlights.
 
+## What a visitor waits for
+
+Rooms come one after another while a visitor walks. Two things hide what is not here yet:
+
+- **The cover** falls over every jump, by the map or by a link. It lifts when all that is in sight is here, and after two minutes at the latest, but never while one of these is missing: the hall one stands in, a room without which the picture would go dark at once, and by the small bells the wall of the great Bell. Then it says so and offers to ask again.
+- **The dark on foot** closes when the next room is not here. Doors and gates stay shut, and the feet stop before them, until what lies behind has come.
+
+Both ask by one rule (`missing` and `needed` in [`house.ts`](../museum/src/metal/engine/house.ts)), so that one does not close behind the other. For the small bells, the ways between them, the Lip and parts of The Hold a light form is enough at first. Measured times: [BUDGETS.md](BUDGETS.md#what-it-costs).
+
 ## The releases
+
+These are the archives of baked rooms and works on GitHub. The releases of the museum itself stand in [release.md](../museum/docs/release.md).
 
 | Release | Holds | Named |
 |---|---|---|

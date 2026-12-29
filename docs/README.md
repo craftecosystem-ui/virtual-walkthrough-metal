@@ -5,7 +5,8 @@
 | How do plan, rooms, releases and the museum's program fit together? | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | How do I make a room? | [HOW-A-ROOM-IS-MADE.md](HOW-A-ROOM-IS-MADE.md) |
 | Which works, whose, under which licence? | [WORKS-AND-LICENCES.md](WORKS-AND-LICENCES.md) |
-| What may a room weigh? | [BUDGETS.md](BUDGETS.md) |
+| What may a room weigh, and how fast is the museum? | [BUDGETS.md](BUDGETS.md) |
+| What did each release bring, and what is still open? | [release.md](../museum/docs/release.md) |
 | Which room is how far, and does its metal get its light? | [ROOMS.md](ROOMS.md) |
 | How are day and night made, and what stands round each room? | [HOURS.md](HOURS.md) |
 | How is the README built? | [readme-kit/README_STYLE.md](readme-kit/README_STYLE.md) |

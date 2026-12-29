@@ -25,8 +25,8 @@ building as data, the scripts that shape its rooms, the workflow that lights, ch
 in which one walks through them, in [`museum/`](museum).
 
 > [!IMPORTANT]
-> The museum opens on **29 December 2026** at [great-bell.vercel.app](https://great-bell.vercel.app), with all its rooms and 671 works:
-> 665 made by people, and 6 pieces that nature made. See [Status](#status-of-the-rooms).
+> The museum is open since **29 December 2026** at [great-bell.vercel.app](https://great-bell.vercel.app), with all its rooms and 671 works:
+> 665 made by people, and 6 pieces that nature made. Its second release is live since the evening of the same day. See [Status](#status-of-the-rooms).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/stats-dark.svg">
@@ -59,16 +59,16 @@ the post and stops at every ring.
 | Level | Height | What it is | Its character |
 |---|---:|---|---|
 | The Dancer | +64.8&nbsp;m | the crown hall | an open lotus: eight leaves, each worked as the bell below it, round the dancer in a ring of oil lamps |
-| 7 Lamp | +56.0&nbsp;m | worship | flames only; nobody walks above or below the images |
-| 6 Sky | +46.4&nbsp;m | sky and time | walls like a cut meteorite, a window of glowing olivine, stars on the floor |
-| 5 Body | +40.4&nbsp;m | adornment | small dark rooms like beads on a string |
+| 7 Lamp | +56.0&nbsp;m | worship | flames only, in rows of small brass lamps, mirrored in a floor of oil; nobody walks above or below the images |
+| 6 Sky | +46.4&nbsp;m | sky and time | one astrolabe: the true stars in blued steel, a dial of 24 hours in the floor, a beam of light that falls on the hour |
+| 5 Body | +40.4&nbsp;m | adornment | five great gold beads to walk through, and a dress pin larger than a person |
 | 4 Voice | +29.8&nbsp;m | music | a vault that opens like a horn over a waving wall; strike a gong, and a wave runs through 846 golden leaves |
 | 3 Field | +20.8&nbsp;m | arms and tools of the field, shown as craft | iron grain, walls in the colours of heated steel |
 | 2 Market | +15.4&nbsp;m | trade and weights | a lane between walls of stacked vessels, great scales overhead |
 | The lip | +15.4&nbsp;m | a round above the clouds | a bazaar in the west, a carillon in the east |
 | 1 House | +8.6&nbsp;m | table and house | hearth light under hanging bowls |
 | The mouth | 0&nbsp;m | arrival, eight bells and the Round | where one looks up 56 m along the shaft |
-| The Fire | -9.0&nbsp;m | making | a casting floor, great machines, games at their benches |
+| The Fire | -9.0&nbsp;m | making | a casting floor where the metal runs, great machines, games at their benches |
 
 ### Eight bells on the lowest level
 
@@ -242,14 +242,15 @@ label says what is not known. All counts, and the credits that CC BY asks for:
 
 The museum has to run on the small graphics chip of an ordinary notebook, at 30 pictures a second.
 
-| | Budget | Gold Bell | Copper Bell | Brass Bell |
+| At the bake, before the groups of furniture that came later | Budget | Gold Bell | Copper Bell | Brass Bell |
 |---|---:|---:|---:|---:|
 | Triangles, from inside | 120,000 | 119,798 | 117,693 | 126,895 (agreed for this room) |
 | Triangles, from its neighbours | 24,000 | 22,038 | 21,565 | 23,972 |
 | Lamps that polished metal mirrors | no limit | 88 | 151 | 76 |
 | Surface without light of its own | 1 % | 0.00 % | 0.00 % | 0.00 % |
 
-All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
+Measured on such a notebook on the lowest step: at most 24.6 ms for one picture in the Body, 26.5 ms on a ride of the gong; the limit is 33 ms.
+All budgets, the rooms as they are packed today, and how long a jump takes: [docs/BUDGETS.md](docs/BUDGETS.md).
 
 ## <img src="docs/readme-kit/assets/icons/book-open.svg" width="32" align="top" alt="">&nbsp; Documentation
 
@@ -260,7 +261,8 @@ All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
 | How do I make a room? | [docs/HOW-A-ROOM-IS-MADE.md](docs/HOW-A-ROOM-IS-MADE.md) |
 | What did the first rooms teach? | [HOW-GOLD-WAS-MADE.md](outbox/9/design/HOW-GOLD-WAS-MADE.md) |
 | Which works, whose, under which licence? | [docs/WORKS-AND-LICENCES.md](docs/WORKS-AND-LICENCES.md) |
-| What may a room weigh? | [docs/BUDGETS.md](docs/BUDGETS.md) |
+| What may a room weigh, and how fast is the museum? | [docs/BUDGETS.md](docs/BUDGETS.md) |
+| What did each release bring, and what is left to do? | [release.md](museum/docs/release.md) |
 | How does one walk through the museum? | [WALK.md](outbox/9/design/WALK.md) |
 | What does each shared tool do? | [the tools' README](outbox/9/scenes/rooms/tools/README.md) |
 | How is this README built? | [docs/readme-kit/README_STYLE.md](docs/readme-kit/README_STYLE.md) |
@@ -272,7 +274,7 @@ All budgets and how they were found: [docs/BUDGETS.md](docs/BUDGETS.md).
   <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="How the museum was made: the plan on 24 December, first versions of the rooms on 25 December, the light of seventeen rooms finished on 26 December, the last rooms and the last packing on 28 December, the opening on 29 December 2026">
 </picture>
 
-As of 29 December 2026:
+As of 29 December 2026, second release:
 
 | Part | State |
 |---|---|
@@ -280,8 +282,9 @@ As of 29 December 2026:
 | Gold, Copper, Brass, Thread, Bidri, Bronze, Iron and Silver Bell, House, Market, Field, Sky, the Fire, Voice, Body, Lamp, the Dancer in the crown | **finished**, with real works |
 | The Round, the shaft with the gong, The Hold, the lip with its bazaar and carillon | **finished** |
 | The crossings between the bells, the stairs in the wall, the bell from outside | **finished** |
+| New in the second release | the Body with its five great beads; running metal in the Fire; the Iron Bell in heat; the Thread Bell's net of light; sand that shows a tone in the Bronze Bell; the Sky as an astrolabe; the Lamp's rows of flames over oil; clouds with a body; the gong as the way to another floor from the map, and as an echo for one's own voice |
 | In the museum | two walks with a guide, a short one of about five minutes and a long one through every open room (107 stops, about 55 minutes), which can be left and taken up again; eight games at the benches; a stall of the Bazaar. The words of 22 languages are drafts until people who speak them have read them |
-| The museum's program | in [`museum/`](museum); what is left for after the opening stands in [release.md](museum/docs/release.md#after-the-release) |
+| The museum's program | in [`museum/`](museum); what each release brought and what is still open stands in [release.md](museum/docs/release.md) |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/footer-dark.svg">

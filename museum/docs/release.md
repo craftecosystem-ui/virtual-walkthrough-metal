@@ -1,4 +1,28 @@
-# The first release: what has to be there
+# The releases
+
+The museum is open at https://great-bell.vercel.app since 29 December 2026.
+
+| Release | Live since (UTC) | Commit | Release in the store | What came with it |
+|---|---|---|---|---|
+| First | 29 December 2026, 05:31 | `3f8f28d6` | not noted here | all rooms, 671 works |
+| Second | 29 December 2026, 17:19 | `4c57f81d` | `16938c81b928`: 6,967 files of 57 rooms and 2,045 of works, 11,735 MB | see below |
+
+`https://great-bell.vercel.app/api/health` names the commit that is live.
+
+**What the second release brought**
+
+- **Halls.** The Body anew, with five great gold beads to walk through. In the Fire the metal runs as liquid from the tapping hole and lights brick and machines. The Iron Bell stands in heat, with a tree of glowing iron. Light falls through the Thread Bell's wall as a net. In the Bronze Bell a polished plate with sand on it: a click on a striker, and the sand runs into the figure of that tone. The Sky is one astrolabe, with the true stars, a dial of the hours and a beam that falls on the hour. In the Lamp rows of small brass lamps, and a floor of oil that mirrors their flames.
+- **The gong.** A click on another floor in the map takes the visitor there by the gong, and a compass leads to it. Its gate is heard, and it gives back a voice spoken into the microphone, if the visitor allows that.
+- **The open air.** Clouds with a body, far heaps and a sea below ([HOURS.md](../../docs/HOURS.md#the-clouds)). In the opening film each small bell keeps its shell until a form of its own is drawn.
+- **Opened works.** The eye goes to the side from which a work is seen best, and a great work stays on its floor while it is turned.
+- **Waiting.** After a jump the cover no longer lifts on a black picture or on open sky ([ARCHITECTURE.md](../../docs/ARCHITECTURE.md#what-a-visitor-waits-for)), and nobody steps off the gong into a hall that is not here.
+- **Words.** Bodo, Manipuri and Santali labels are whole, as marked first drafts, but for two texts that wait in English for a reader.
+
+What is left: [After the release](#after-the-release).
+
+# The first release: what had to be there
+
+**A record of the days before the opening, up to [After the release](#after-the-release).** The names of bakes and the open points in it are those of 27 December 2026; what is packed today stands in [ROOMS.md](../../docs/ROOMS.md).
 
 What opens is decided by `openOf` in `src/metal/world/plan.ts`: the way over the chain, the round hall with its eight bells, the lamps and the crown.
 A bell opens with its name under `finished` in `drawn.json`, in the same commit as what lies in `kept`. A room counts only when its bake is entered in `scripts/deploy/sources.json`;
@@ -116,13 +140,15 @@ A visitor never stands still for a file. Each one is asked for three times; then
 
 ## The order on the day
 
+It holds for later releases as well, but for the points on the opening itself.
+
 0. Look what the published content says: does anything of metal stand there at all, and is its `opening` still `local`? It is the hour visits begin in; where nothing is published, that is the evening. A `local` left from before must be put to `gold` first.
 1. `rooms` and `look` are green, the pictures have been looked at, and what lies in `kept` is committed with the opening (`final-open`) on `site/release`.
 2. The works that lie in no archive go first (the cryostat and the hearth), from the computer that has them: `store` looks for them from outside and leaves the release unfinished while they are missing. No run on GitHub can check them and each says so (`not checked: cryostat, hearth`), so that computer does it, on the very files that are sent: `OWN_WORKS=<folder> node_modules/.bin/tsx --conditions=react-server --test tests/unit/metal-workglass.test.ts tests/unit/metal-alone.test.ts`. It must say `checked: 6 files of 2 works`, and both tests "the same for the works shown by permission" must have run. The two tests on the other works are skipped there; they run on the packed files in `rooms`. Then `pieces.mjs own <folder>`, on the commit of `site/release`, with the six files side by side in the folder.
    Then `store`, by hand, on `site/release`, with the number of the run of `rooms`. It looks into every file (`dry`) before it sends one, and refuses while works of the collection have no file, unless `incomplete` is ticked. GitHub offers a workflow that has never run only when its file lies on `main`: `store.yml` therefore goes to `main` by itself, before this step.
 3. The list of what nobody can see from the open ways is made on these very files and committed as a file of its own. It holds only for them; without it everything is drawn.
 4. The branch goes to `main`.
-5. `deploy`, by hand. It stops before the database is touched if the store does not hold this release.
+5. `deploy`, by hand. It stops before the database is touched if the store does not hold this release. It goes live by itself: to hold it, cancel it before `database migrations` has ended. `gh run rerun <run> --failed` goes on from there, as long as `main` has not moved.
 6. `curl -sI https://great-bell.vercel.app/sutradhar` must not answer 308: that would mean the site was built without `SUTRADHAR_URL`.
 7. Every room is walked once on the live site.
 
@@ -139,7 +165,7 @@ A visitor never stands still for a file. Each one is asked for three times; then
 **First of all: the bells in the opening film.** In the first 4 to 11 seconds the shells of the small bells are black until the finished bells are there. They should take the colours of the great Bell, and each bell should change softly, not in one hard step. In the opening film on Low up to 1,015,634 triangles are allowed, for the film only; measured at 23.3 ms in the mean.
 
 1. **Memory and a short black on the way from the entrance to The Hold.** The aim stays 2,950 MB. For this release alone up to 3,250 MB, up to 8 s over 2,950 MB, and up to 1.2 s of black on the first step into The Hold are borne. This limit was moved three times in the night of the release (3,000, 3,150, 3,250 MB), because of three walks on one computer with a Radeon, Low, evening: peaks of 3,139, 3,168 (one sample 3,211) and 3,143 MB; 3.0, 6.7 and 5.3 s in one stretch; black 0.87, 0 and 1.04 s. The figure is no target. Cards with less memory: not measured. The Iron Bell is over these limits as well; nothing was lost there. On foot from the entrance, five minutes at rest, on the same Radeon, 29 December 2026: on Low a peak of 3,387 MB, 13.2 s over 2,950 MB in one stretch, 2,715 MB at rest; on Medium a peak of 3,884 MB and 3,457 MB at rest (one minute), against its own limit of 2,900 MB, and it falls only on leaving. The Thread Bell on Low: 3,149 MB, 4.3 s, 2,575 MB. In both bells the works of The Hold weigh more than their own: 780 MB against 274 MB in Iron, 549 MB against 258 MB in Thread. Cause of the black: three rooms may load at once, and with House, Fire and Brass on their way the full `hold-out` waits. First cure: its light form, which stands there already, is enough to step in. That does nothing for the peak; its largest item is the works, 1,578 MB.
-2. **What stands in an opening when a wait has run out.** Nobody waits for ever: when nothing more comes for a while, the cover opens all the same (`museum/src/metal/engine/without.ts`, 30 seconds of standstill, 2 minutes in all). Where the room behind an opening is still missing then, the sky shows through it: seen on High at the Fire from the gong, on a hosted machine without a graphics card, where the Fire had not come after four and a half minutes. A plain closed wall or gate has to stand there instead, and the room is asked for again.
+2. **What stands in an opening when a wait has run out.** Since the second release the cover over a jump stays on a hall that is not here, on whatever would make the picture go dark, and by the small bells on the wall of the great Bell; it says so and offers to ask again. For everything else in sight it still opens after a while (`museum/src/metal/engine/without.ts`, 30 seconds of standstill, 2 minutes in all), and where a room behind an opening is missing then, the sky can show through it. Before that release it was seen on High at the Fire from the gong, on a hosted machine without a graphics card, where the Fire had not come after four and a half minutes. A plain closed wall or gate has to stand there instead, and the room is asked for again.
 3. **Leave the unseen rooms out of the picture.** First of all in three views that only High draws beyond two million triangles: `outside-core`, `copper-dish` and `lip-stalls`; each has a number for High of its own in `scripts/look/heavy.json`, for the first release only. From the gong the table of what is seen counts every storey as open, with all rooms behind its gate, and close to a work in a bell the rooms behind its walls are drawn too. Counted on Medium, 28 December 2026: of the triangles in `shaft-fire-north` 86 % belong to pieces of which no point reaches the picture, in `shaft-fire-south` 84 %, `gold-near-3` 76 %, `gold-near-8` 75 %, `shaft-house-up` 74 %, `shaft-house-rim` 41 %. In the Brass Bell it is about a third of the picture (`brass-near-9`, `-10`, `-11`, `brass-hand`); the works of The Hold are really seen there through the door, those of the Lip mostly not. In `hold-water-from-quiet` the whole Iron Bell and the Quiet Room are drawn unseen, in `iron-near-4` the whole causeway. It costs time on the graphics card and is no fault in the picture. The limits of these six views in `scripts/look/heavy.json` hold for the first release only and go away with the mend. All arrivals, rides and edges are walked again after it.
 4. **The stem in the Fire on Medium.** On Medium the Fire's stem is still duller than on High and has soft reddish clouds. High gives each lamp its own highlight, Medium one for all; look first at that shared highlight, not at the roughness. The cause of the remaining clouds is not proven.
 5. **Smaller faults, agreed with the other computer:** the traction engine and Balzac from behind, the baluster stands in the Quiet Room, the inner frames of the drum windows, the edge of the grain in the vault, light patches on the floor of the Lamp's halls, the dark balls of the torc, the floor line of the Silver Bell, the corners on the Voice's horn and shades.
@@ -175,9 +201,9 @@ A visitor never stands still for a file. Each one is asked for three times; then
 35. **Great works on weak machines.** On phones, small touch tablets and machines with 4 GB or less the opened furnace `d6a39f45` and the mills `23b0ede9` turn about themselves, as before, and the furnace floats while it turns. Everywhere else they stay on their floor and the eye goes round them.
 36. **The gong's chip in Tamil at 360 × 640** lies over an empty corner of the card.
 37. **What was not tried one by one:** the rooms on the upper stairs that have no view in the list were not entered singly, and the gates of the storeys other than those walked are covered by tests only.
-38. **The full count of all views** follows after the release; until then only the views that already have a limit are counted.
+38. **The full count of all views** is still to be made. The heaviest 34 and the Body's 22 are counted first, on the live state. On `5b63c4dc`, a state before the release, nine of them did not come to rest within the waiting time on GitHub's machines; such views are counted on a computer with a graphics card, and no waiting time is changed for them.
 39. **The scripts that take the pictures** end green although a page reported an error. They should end red.
-40. **Lamps still to come:** those at the works of the Sky. The change from simple to round bowls at the Lamp was not looked at while walking, nor timed on a Radeon.
+40. **Lamps still to come:** those at the works of the Sky. The round bowls near the visitor were looked at from eye height and from above, and timed on a Radeon on Low: 22.8 ms.
 41. **The second button of the cover** says "Go to the entrance" on a tablet where "Go back" is meant, and also at the entrance itself.
 42. **The sea of clouds in closed halls:** its corners are sent to the graphics card there too when the eye looks down. At the Fire on Low, on a Radeon, this costs 0.7 ms.
 43. **A streaky band in the sea of clouds,** seen from close by on a phone.
@@ -187,3 +213,13 @@ A visitor never stands still for a file. Each one is asked for three times; then
 47. **A thin black line at the Lamp's gate:** a slit between the stand-in shaft and the gate.
 48. **The percentage under the cover** stays at 0 on a slow line while a hall is awaited (seen from 36 to 121 s), although its files come in.
 49. **The card after 120 s** says that the museum keeps trying, with "Try now", also where nothing failed and it is only slow.
+50. **The open air has no light form.** The comment on `WALL` in `museum/src/metal/engine/house.ts` and the test "in either form" (`packed()` in `museum/tests/engine/shaft.ts`, which also makes a light form for the Round and other rooms the engine gives none) speak of a form of `outside` that does not exist. Mend both, or have the engine make the light form of `outside`. Until then the cover at a small bell waits for the full open air, 61.7 MB for its first form.
+51. **A link to a place on the gong lands at the Mouth.** Whoever shares a link while the gong lies at a higher storey, or opens such a link (tried with `at=4.6,7.6,328.87,-4.46,15.4`, the Market), stands on the gong at the Mouth instead. The first release did the same. Read in the code, not proven: `readPose` in `museum/src/metal/world/before.ts` asks the plan for the ground at that point, and the plan knows the gong only at rest, at height 0. In the same trial the cover lay about 10 seconds longer than any room was awaited; the cause is not known.
+52. **High on this list: the cover waits for what a closed door hides.** On the landings of the Treasury and the Drawers it waits for all eight bells, the ways between them and the open air, although the visitor stands between a stair and a closed door. On a machine without a graphics card, on Low, it stayed for 333.6 seconds, of which the landing's own stair took 17.2. On a Radeon on Medium at 20 Mbit/s it was 68.2 seconds. What a closed door hides should not be awaited.
+53. **The engine's own dark has no end of its own.** Its two minutes start anew with every room that arrives (`museum/src/metal/engine/without.ts`), so on a slow machine it can last longer.
+54. **The light form of the ways between the bells** shares at least one file with their full form. With the files of the full form held back it came only after 89 seconds.
+55. **The Body, small faults:** close by, the studs and drops on the beads' roundels look angular; the rope on the upper gold band breaks into dashes; on Low the floor is dark and plain; the mirror in the two great shields has a torn spot; the line of the ceiling is wavy; the sills of the south door are white; the arrival at the mirror is dark. On High the hall has not been looked at yet. Its picture on the home page still shows the hall as it was.
+56. **The opening film:** one of the light rings has a black piece behind the crown until the true rings are here, and the upper sky is blurred until second 11, at 20 Mbit/s until second 33.
+57. **The dearest view out of doors on Medium,** from the bridge towards the Round: 33.8 ms on a Radeon, with 2,111,585 triangles. The first walk through the Lamp's south hall stutters.
+58. **A sending that breaks off.** `store` sends each release in one go, and one answer of the storage service with a fault of its own ended it, twice for this release. The third try began again by itself in the same run and went through. That change to `.github/workflows/store.yml` is not on `main` yet.
+59. **The unit tests take eight minutes,** the longest part of the check before a release. They can be dealt out by file over several machines; this was prepared and not yet timed.
