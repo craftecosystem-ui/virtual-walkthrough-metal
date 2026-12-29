@@ -6,7 +6,6 @@ import type { Piece } from '../world/collection'
 import { pointed, type Spot3 } from '../world/cases'
 import { beside, faceOf, NEAR, nearOf, viewOf, wholeFrom, type View } from '../world/near'
 import { best, crosses, SIDES, spread, type Place } from './clear'
-import { ahead, CLEAR, great, LOOKS, reach, roundStep } from './round'
 import { cornersOf, isHeld } from './seat'
 import * as P from '../world/plan'
 import { colliderOf } from '../world/rough'
@@ -69,7 +68,7 @@ const RIDE = 20000
 export interface Signs { write(name: (z: P.ZoneId) => string, font: string): void; show(zones: readonly P.ZoneId[]): void; dispose(): void }
 /** What a place outside the hall of a work counts, against one from which a part of the work is lost. */
 const AWAY = 0.35, NONE: ReadonlySet<string> = new Set()
-interface Hand { piece: Placed; /** From where it was last seen to that nothing stands before it. */ from?: THREE.Vector3; /** What of the height of the picture was free when its place was chosen; the visitor's own hand ends that. */ free?: number; own?: boolean; /** When its place was last chosen; the better place whose rooms are not here yet; and whether it was placed under the cover, before they were. */ chosen?: number; wish?: Place | null; blind?: boolean; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; /** How far the eye still has to go round a great work, radians, and for which side its rooms were last looked for. */ round?: number; looked?: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
+interface Hand { piece: Placed; /** From where it was last seen to that nothing stands before it. */ from?: THREE.Vector3; /** What of the height of the picture was free when its place was chosen; the visitor's own hand ends that. */ free?: number; own?: boolean; /** When its place was last chosen; the better place whose rooms are not here yet; and whether it was placed under the cover, before they were. */ chosen?: number; wish?: Place | null; blind?: boolean; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
 
 export class Engine {
   gl: THREE.WebGLRenderer
@@ -295,27 +294,14 @@ export class Engine {
     const i = this.inspect; if (!i) return; this.works.clear(null); this.house.beside = NONE
     this.works.lamp(i.piece); this.visitor.yaw = i.back.yaw; this.visitor.pitch = i.back.pitch; this.visitor.from(this.camera); this.unwind.set(i.piece, Math.atan2(Math.sin(i.spin), Math.cos(i.spin))); this.inspect = null; set({ open: null, phase: 'walk' })
   }
-  orbit(dx: number, dy: number) { const i = this.inspect; if (i) { i.own = true; if (great(i.piece)) i.round = ahead(i.round, -dx); else i.to -= dx; i.pitch = Math.max(-0.35, Math.min(i.view.high, i.pitch + dy)) } }
+  orbit(dx: number, dy: number) { const i = this.inspect; if (i) { i.own = true; i.to -= dx; i.pitch = Math.max(-0.35, Math.min(i.view.high, i.pitch + dy)) } }
   zoom(f: number) { const i = this.inspect; if (i) { i.own = true; i.dist = Math.max(i.view.least, Math.min(i.view.most, i.dist * f)) } }
   lamp(x: number, y: number) { this.inspect?.lamp.set(x, y) }
   light(o: { lamp?: boolean; more?: number }) { const i = this.inspect; if (!i) return; if (o.lamp !== undefined) i.on = o.lamp ? 1 : 0; if (o.more !== undefined) i.more = o.more }
-  /** A great work stays on its floor when it is turned, and the eye goes round it: turned about itself a furnace of twenty metres swung out over the rail of its deck and hung in the air, with its shadow left behind. The eye stops where a wall would press it into the work, and before a place whose rooms are not here; those are asked for then. */
-  private goRound(dt: number) {
-    const i = this.inspect!, q = i.piece, by = roundStep(i.round!, dt); i.round! -= by; if (!by || !q.dims) return
-    const k = q.piece.height / q.height, l = cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn), yaw = i.yaw + by, dist = Math.max(i.dist, reach(l, yaw, i.pitch) + CLEAR)
-    const room = (y: number, d: number) => this.eyeOf(y, d, new V()).distanceTo(q.mid) - reach(l, y, i.pitch)
-    if (i.looked === undefined || Math.abs(yaw - i.looked) > LOOKS / 2) {
-      const next = yaw + Math.sign(by) * LOOKS, lacks = this.lackAt({ yaw: next, dist: Math.max(dist, reach(l, next, i.pitch) + CLEAR) }); if (lacks.length && !this.lackAt(i).length) { i.round = 0; i.looked = undefined; this.house.beside = new Set(lacks); return }
-      i.looked = yaw; this.house.beside = NONE
-    }
-    if (room(yaw, dist) < Math.min(CLEAR / 3, room(i.yaw, i.dist) - 1e-6)) { i.round = 0; return }
-    i.yaw = yaw; i.dist = dist; i.view.most = Math.max(i.view.most, dist)
-  }
   private inspectFrame(dt: number) {
     const i = this.inspect!, q = i.piece, h = q.tall, mid = q.mid.clone(), c = this.camera; const now = performance.now()
     if (!i.own && (Math.abs(this.free - (i.free ?? 1)) > 0.02 || (i.blind && !this.covered) || (i.wish && this.covered))) this.placeEye()
     else if (i.wish && !i.own && now - (i.chosen ?? now) > 1000) { i.chosen = now; const l = this.lackAt(i.wish); if (l.length) this.house.beside = new Set(l); else this.placeEye() }
-    if (i.round) this.goRound(dt)
     const at = this.eyeOf(i.yaw, i.dist, new V())
     if (q.dims && !(i.from && i.from.distanceTo(at) < 0.05 * i.dist)) { if (!i.from) this.works.clear(null); const k = q.piece.height / q.height; i.from = at.clone(); this.works.clear(q, at, cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn)) }
     i.spin += (i.to - i.spin) * (1 - Math.exp(-dt * 12)); this.works.turn(q, i.spin); this.unwind.delete(q)
