@@ -32,8 +32,8 @@ test('in the small room before the hall nobody is put into the dark for the land
     const m = museum(), { zone, sight } = m.at(0, s * z); m.by('crossings').state = 'here'; assert.equal(zone, 'treasury', `${z}`); assert.deepEqual(m.h.awaits(zone, sight), [own], `${mouth} ${z}`); m.by(own).state = 'here'; assert.ok(m.h.there(zone, sight))
   }
 })
-test('a cover over an arrival there still waits as before, and where nothing closes one room against the other one waits for all in sight', () => {
-  const m = museum(), { zone, sight } = m.at(0, 25.5); m.e.hidden = m.e.unseen = true; assert.ok(m.h.awaits(zone, sight, false, true).length > 1)
+test('a cover over an arrival there waits for that room alone until its leaves are here, and for all in sight where none is closed; where nothing closes one room against the other one waits for all in sight', () => {
+  const m = museum(), { zone, sight } = m.at(0, 25.5); m.e.hidden = m.e.unseen = true; assert.deepEqual(m.h.awaits(zone, sight, false, true), ['mouth-up-west']); m.by('mouth-up-west').state = 'here'; assert.ok(m.h.awaits(zone, sight, false, true).length > 1)
   assert.deepEqual(grounded('treasury', () => ['mouth-south', 'round']), ['mouth-south', 'round']); for (const l of [['cross-4'], ['cross-4', 'mouth-south']]) assert.equal(grounded('round', () => l), null, 'from a bridge the hall is seen under the great bell'); assert.equal(grounded('treasury', () => ['cross-4']), null, 'where the plan cannot tell the room, all in sight counts'); for (const z of ['chain', 'bazaar', 'hold', 'gong']) assert.equal(grounded(z, () => ['chain']), null, z)
 })
 test('on the way over the Chain the small room, the hall, the gong and the light forms of the storeys over them come first, two at a time, beside one other room', () => {
