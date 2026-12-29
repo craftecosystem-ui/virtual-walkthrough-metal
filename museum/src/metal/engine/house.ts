@@ -23,6 +23,7 @@ import type { Uniforms } from './glsl'
 import { shownAt, type Turning as Hourly } from './hours'
 import type { Files } from './helpers'
 import { evenOf } from './even'
+import { moltenOf, sparksWith } from './molten'
 import { lampsFirst } from './within'
 import { bladesLast, leftOut } from './blades'
 import { Glass } from './glass'
@@ -354,7 +355,7 @@ export class House {
   private picture(s: Suite, source: Source, kind: 'light' | 'cap' | 'skin') { const p = this.pictures.take(source, kind); s.pictures.push(p); return p }
   private cover(s: Suite, name: string): { cover: Cover; own: Picture[] } {
     const k: PackedSkin = this.index.skins[s.info.skins[name]] ?? { metres: [1, 1] }, own: Picture[] = [], f = this.pictures.helped ? k.files : undefined, pic = (source?: Source) => { if (!source) return null; const p = this.picture(s, source, 'skin'); p.once = !!k.once; own.push(p); return p.held }
-    return { own, cover: { colour: pic(f?.colour ?? k.colour), normal: pic(f?.normal ?? k.normal), orm: pic(f?.rm ?? k.orm), rm: !!f?.rm, metres: k.metres, normalScale: k.normalScale ?? 1, tint: k.colourFactor ?? [0.4, 0.36, 0.3], rough: k.roughFactor ?? 0.5, metal: k.metalFactor ?? 0, f0: k.f0 ?? 0.04, cut: k.cut ?? 0, glow: k.glowColour ?? null, glowAll: k.glowFactor ?? null, twoSided: k.twoSided ?? !!k.cut, adds: k.blend === 'add', ball: !!k.ball, breathes: s.info.motion?.embers?.skin === name, gleam: s.info.gleams?.[name] ?? 1, even: evenOf(s.id, name) } }
+    return { own, cover: { colour: pic(f?.colour ?? k.colour), normal: pic(f?.normal ?? k.normal), orm: pic(f?.rm ?? k.orm), rm: !!f?.rm, metres: k.metres, normalScale: k.normalScale ?? 1, tint: k.colourFactor ?? [0.4, 0.36, 0.3], rough: k.roughFactor ?? 0.5, metal: k.metalFactor ?? 0, f0: k.f0 ?? 0.04, cut: k.cut ?? 0, glow: k.glowColour ?? null, glowAll: k.glowFactor ?? null, twoSided: k.twoSided ?? !!k.cut, adds: k.blend === 'add', ball: !!k.ball, breathes: s.info.motion?.embers?.skin === name, gleam: s.info.gleams?.[name] ?? 1, even: evenOf(s.id, name), molten: moltenOf(s.id, name) } }
   }
   /** The low steps in the cases of a place, in a skin of the room. Each takes the baked light of the felt it stands on, point for point. */
   private async step(s: Suite, p: Place, covers: Map<string, Cover>) {
@@ -552,7 +553,7 @@ export class House {
       mark('lamps'); const all = new Map<Place, Map<string, THREE.RawShaderMaterial>>()
       for (const p of s.places) {
         const made = new Map<string, THREE.RawShaderMaterial>(); all.set(p, made); p.cubes = cubes; p.shapes = scenes.map((o) => this.dress(s, p, o, covers, made)); this.sort(s, p, lists)
-        const moves = s.info.motion; if (moves?.parts?.length) { p.motion = [new Motion(moves.parts, p.shapes, partOf)]; if (p.motion[0].missing.length) console.warn('[metal] nothing is called', s.id, p.motion[0].missing) } if (moves?.sparks?.length && !get().still) { p.sparks = this.embers.rise(moves.sparks, p.id); p.root.add(p.sparks); p.sparks.updateMatrixWorld(true) }
+        const moves = s.info.motion; if (moves?.parts?.length) { p.motion = [new Motion(moves.parts, p.shapes, partOf)]; if (p.motion[0].missing.length) console.warn('[metal] nothing is called', s.id, p.motion[0].missing) } if (moves?.sparks?.length && !get().still) { p.sparks = this.embers.rise(sparksWith(s.id, moves.sparks), p.id); p.root.add(p.sparks); p.sparks.updateMatrixWorld(true) }
         const floor = mirrors(this.e.tier, s.info.polished) ? s.info.polished : null, shown = this.e.tier !== 'high' ? floor?.panes : undefined, wide = floor?.lamps ? wideOf(s.info.beams ?? []) : shown ? (s.info.beams ?? []).slice(shown[0], shown[1] + 1) : []; if (wide.length) { const m = panesShown(wide, this.given(p)); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
         if (fire.length) { p.flames = this.flames.light(fire, p.id, s.id === 'outside', s.info.expose); if (sorted && sorted.within < fire.length / 4) p.lampsIn = [sorted.within, fire.length / 4]; p.flames.visible = false; if (s.info.covers.includes('shaft')) p.flames.traverse((n) => n.layers.enable(RIDES)); else if (mirrors(this.e.tier, s.info.polished) && !s.info.polished.rides) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
         if (folk && worn && s.info.crowd) { p.folk = new Folk(folk, s.info.crowd, roomMaterial(this.given(p), this.lit(s, p, skin), { value: this.pictures.blank.light }, worn.cover, { value: this.pictures.whole }, null, null, { uFade: { value: new THREE.Vector2(...s.info.crowd.fade) } }), named); p.root.add(p.folk.root); if (mirrors(this.e.tier, s.info.polished)) p.folk.root.traverse((o) => { if (o.name !== 'folk feet') o.layers.enable(LAYER) }) }
