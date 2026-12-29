@@ -1,6 +1,6 @@
 """The chart of the Sky, one picture for its vault, its walls and its floor: the true sky as an astrolabe lays it out, the pole in the shaft.
-red: stars; green: lines of the constellations, the equator and the sun's path; blue: the dial of the 24 hours on the floor. Each channel tells the distance to the drawn edge, so that it stays sharp from near.
-usage: chart.py <folder with stars.6.json and constellations.lines.json> <points> <out.png>"""
+chart.png: stars and the lines of the constellations, the equator and the sun's path; hours.png: the twelve numerals side by side. Each tells the distance to the drawn edge, so that it stays sharp from near; a star is known by lying deeper than half a line.
+usage: chart.py <folder with stars.6.json and constellations.lines.json> <points> <folder for chart.png and hours.png>"""
 import json
 import math
 import sys
@@ -15,7 +15,7 @@ REACH = .30                               # metres that the distance reaches to 
 M = 2 * HALF / N
 x = (np.arange(N) + .5) * M - HALF
 X, Z = np.meshgrid(x, x)
-F = {k: np.full((N, N), REACH, np.float32) for k in "rgb"}
+F = {k: np.full((N, N), REACH, np.float32) for k in "s"}
 
 
 def near(p, r):
@@ -44,14 +44,14 @@ def star(p, R):
     px, pz = X[s] - p[0], Z[s] - p[1]
     r, a = np.hypot(px, pz), np.arctan2(pz, px)
     if R < .10:
-        return put("r", s, r - R * .62)
+        return put("s", s, r - R * .62)
     d = r - R * .30
     for k in range(8):
         long, g = R * (1 if k % 2 == 0 else .62), k * math.pi / 4
         u, v = px * math.cos(g) + pz * math.sin(g), abs(-px * math.sin(g) + pz * math.cos(g))
         w = R * .15
         d = np.minimum(d, np.where(u > 0, (v - w * (1 - u / long)) * long / math.hypot(long, w), REACH))
-    put("r", s, d)
+    put("s", s, d)
 
 
 def sky(ra, dec):
@@ -79,46 +79,54 @@ for f in json.loads((SRC / "constellations.lines.json").read_text())["features"]
             l = np.linalg.norm(q - p)
             if l > .5 and np.hypot(*p) < HALF and np.hypot(*q) < HALF:
                 g = (q - p) / l * .17
-                seg("g", p + g, q - g, max(.018, M * .59))
+                seg("s", p + g, q - g, .018)
 # the sun's path: a double line with the borders of the twelve signs and their thirds
 ob = math.radians(23.44)
 ecl = lambda l, off=0: sky(math.degrees(math.atan2(math.sin(l) * math.cos(ob), math.cos(l))), math.degrees(math.asin(math.sin(ob) * math.sin(l))) + off)
 g = np.radians(np.arange(0, 361, 1.0))
 for off in (-1.1, 1.1):
     for a, b in zip(g, g[1:]):
-        seg("g", ecl(a, off), ecl(b, off), max(.018, M * .59))
+        seg("s", ecl(a, off), ecl(b, off), .018)
 for d in range(0, 360, 2):
     a = math.radians(d)
-    seg("g", ecl(a, 1.1), ecl(a, -1.1 if d % 30 == 0 else .1 if d % 10 == 0 else .7), max(.020, M * .59) if d % 30 == 0 else max(.012, M * .50))
-ring("g", EQ, max(.014, M * .59))
+    seg("s", ecl(a, 1.1), ecl(a, -1.1 if d % 30 == 0 else .1 if d % 10 == 0 else .7), .020 if d % 30 == 0 else .012)
+ring("s", EQ, .014)
 
-# the floor (its rings and lines are drawn by the program, engine/heavens.ts): the hours round the shaft, noon in the south. A numeral stands upright for whoever walks with the sun
-at = lambda r, b: (r * math.sin(math.radians(b)), -r * math.cos(math.radians(b)))
-for h in range(24):
-    b = 180 + (h - 12) * 15
-    r, e = 17.10, math.radians(b)
-    out, on = np.array([math.sin(e), -math.cos(e)]), np.array([math.cos(e), math.sin(e)])      # outwards; with the sun
-    put_ = lambda u, v: np.array(at(r, b)) - out * u * -1 * -1 + on * v
-    text = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"][h % 12]
-    H, wide = .52, {"I": .24, "V": .50, "X": .50}
-    u = -sum(wide[c] for c in text) / 2
-    k = min(1, .62 / -u)                         # the longest, VIII, is drawn narrower
+Image.fromarray((np.clip(.5 - F["s"] / (2 * REACH), 0, 1) * 255 + .5).astype(np.uint8)).save(OUT + "/chart.png", optimize=True)
+
+# the numerals of the floor: twelve cells of 1.4 m, upright for whoever walks with the sun; to the right of the cell the sun goes on, downwards it is farther from the shaft
+C, H = 160, .52
+step = 1.4 / C
+sheet = np.zeros((C, 12 * C), np.float32)
+u, w = np.meshgrid((np.arange(C) + .5) * step - .7, (np.arange(C) + .5) * step - .7)
+for h, text in enumerate(["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"]):
+    d = np.full((C, C), 1., np.float32)
+
+    def cut(a, b, half):                             # a, b: (to the reader's right, up). The reader walks with the sun: up is on, right is towards the shaft
+        global d
+        a, b = np.array([a[1], -a[0]]), np.array([b[1], -b[0]])
+        e = b - a
+        t = np.clip(((u - a[0]) * e[0] + (w - a[1]) * e[1]) / (e @ e), 0, 1)
+        d = np.minimum(d, np.hypot(u - a[0] - t * e[0], w - a[1] - t * e[1]) - half)
+
+    wide = {"I": .24, "V": .50, "X": .50}
+    total = sum(wide[c] for c in text)
+    k = min(1, 1.20 / total)
+    x0 = -total * k / 2
     for c in text:
-        w, a, z = wide[c] * k, u * k, u * k + wide[c] * k
-        q = lambda s, v: np.array(at(r, b)) + out * s + on * v      # walking with the sun, the right hand is towards the shaft
-        L = lambda s: -s
-        m_, i = (a + z) / 2, .05 * k
+        a, z = x0 + .05 * k, x0 + (wide[c] - .05) * k
+        m = (a + z) / 2
         if c == "I":
-            seg("b", q(L(m_), -H), q(L(m_), H), .040)
+            cut((m, -H), (m, H), .040)
         if c == "V":
-            seg("b", q(L(a + i), H), q(L(m_), -H), .044)
-            seg("b", q(L(z - i), H), q(L(m_), -H), max(.022, M * .62))
+            cut((a, H), (m, -H), .042)
+            cut((z, H), (m, -H), .017)
         if c == "X":
-            seg("b", q(L(a + i), H), q(L(z - i), -H), .044)
-            seg("b", q(L(z - i), H), q(L(a + i), -H), max(.022, M * .62))
+            cut((a, H), (z, -H), .042)
+            cut((z, H), (a, -H), .017)
         for v in (-H, H):
-            for e_ in ([m_] if c == "I" else [a + i, z - i] if c == "X" or v > 0 else [m_]):
-                seg("b", q(L(e_ - .085 * k), v), q(L(e_ + .085 * k), v), max(.014, M * .55))
-        u += wide[c]
-img = np.stack([np.clip(.5 - F[k] / (2 * REACH), 0, 1) for k in "rgb"], -1)
-Image.fromarray((img * 255 + .5).astype(np.uint8)).save(OUT, optimize=True)
+            for q in ([m] if c == "I" else [a, z] if c == "X" or v > 0 else [m]):
+                cut((q - .085 * k, v), (q + .085 * k, v), .011)
+        x0 += wide[c] * k
+    sheet[:, h * C:(h + 1) * C] = np.clip(.5 - d / .2, 0, 1)
+Image.fromarray((sheet * 255 + .5).astype(np.uint8)).save(OUT + "/hours.png", optimize=True)

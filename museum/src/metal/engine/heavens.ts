@@ -5,7 +5,6 @@
 import * as THREE from 'three'
 import { FLOORS } from '../world/plan'
 import { GIVE, HEAD, ONLY, raw, type Uniforms } from './glsl'
-import type { Tier } from './state'
 
 /** Which kind of surface each skin of the hall is: 1 wall, 2 vault, 3 floor, 4 the edges and tops of the stands, 5 their sides, 6 the plain steel of ledges and doors and of the pierced plate. */
 const KIND: Readonly<Record<string, number>> = { iron: 1, dark: 1, gate: 1, dusk: 1, vault: 2, floor: 3, top: 4, block: 5, steel: 6 }
@@ -22,7 +21,7 @@ const UP = [Math.sin(SIDE) * Math.sin(TILT), Math.cos(TILT), Math.cos(SIDE) * Ma
 const OPENING = 20.4
 
 export const HEAVENS = `
-uniform sampler2D uChart;uniform vec4 uTurned;/* the sky's turn, the bearing of the hour, and of the sun on its path: its way from the pole, its bearing */uniform vec4 uRay;/* the beam's colour, and how much it is day */
+uniform sampler2D uChart;uniform sampler2D uHourSigns;uniform vec4 uTurned;/* the sky's turn, the bearing of the hour, and of the sun on its path: its way from the pole, its bearing */uniform vec4 uRay;/* the beam's colour, and how much it is day */
 const vec3 GOLD=vec3(1.,.70,.27);
 float vaultAt(float r){return ${Y}+8.6-4.4*pow(max(r-11.3,0.)/12.2,1.6);}
 vec2 laid(float r,float a){return vec2(sin(a),-cos(a))*r/${n(2 * HALF)}+.5;}
@@ -38,8 +37,8 @@ void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,ve
 #if CHART==6
   base=mix(vec3(.030,.058,.155)*worn,vec3(.095,.060,.20),edge*.6);orm.g=min(orm.g,.30);orm.b=.95;
   {vec3 q=(p-${vec(PLATE)})*vec3(-1.,1.,1.);const vec3 up=${vec([-UP[0], UP[1], UP[2]])},e1=${vec([Math.sin((105 * Math.PI) / 180), 0, -Math.cos((105 * Math.PI) / 180)])};
-  if(abs(dot(q,up))<.05&&length(q)<2.5){vec2 k=vec2(dot(q,e1),dot(q,cross(up,e1)));float e=length(k),f=fwidth(e),ra=atan(k.y,k.x);vec3 c=texture(uChart,laid(e*${n(EQUATOR / OWN)},-ra)).rgb;float in_=1.-smoothstep(2.28,2.32,e),st=drawn(c.r-.10)*in_,li=drawn(c.g)*in_;
-    float rings=max(ruled(abs(e-${n(OWN)}),.005,f),max(ruled(abs(e-${n(OWN * Math.tan(Math.PI / 6))}),.005,f),ruled(abs(e-2.27),.007,f)));gold=max(smoothstep(2.31,2.33,e),max(rings,li)*.8);base=mix(base,GOLD*.85,gold);orm.b=1.;shine=vec3(1.,.86,.62)*(st*1.5+.28*smoothstep(.56,.70,c.r)*in_)+GOLD*gold*.05;}}
+  if(abs(dot(q,up))<.05&&length(q)<2.5){vec2 k=vec2(dot(q,e1),dot(q,cross(up,e1)));float e=length(k),f=fwidth(e),ra=atan(k.y,k.x);float c=texture(uChart,laid(e*${n(EQUATOR / OWN)},-ra)).r;float in_=1.-smoothstep(2.28,2.32,e),st=drawn(c-.085)*in_,li=drawn(c)*in_;
+    float rings=max(ruled(abs(e-${n(OWN)}),.005,f),max(ruled(abs(e-${n(OWN * Math.tan(Math.PI / 6))}),.005,f),ruled(abs(e-2.27),.007,f)));gold=max(smoothstep(2.31,2.33,e),max(rings,li)*.8);base=mix(base,GOLD*.85,gold);orm.b=1.;shine=vec3(1.,.86,.62)*(st*1.5+.28*smoothstep(.55,.68,c)*in_)+GOLD*gold*.05+vec3(.0050,.0105,.0300)*in_;}}
   return;
 #endif
 #if CHART==5
@@ -48,7 +47,7 @@ void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,ve
 #endif
 #if CHART==3
   {float deg=a*57.29578,f=fwidth(r)+1e-4;vec2 along=vec2(cos(a),sin(a));float g=abs(dot(dFdx(p.xz),along))+abs(dot(dFdy(p.xz),along))+1e-4;
-  gold=drawn(texture(uChart,laid(r,a)).b)*step(16.3,r)*step(r,17.9);
+  float o=deg/15.+12.,hr=floor(o+.5),u=(o-hr)*.2617994*r;gold=clamp((textureGrad(uHourSigns,vec2((mod(hr,12.)+.5+u/1.4)/12.,.5+(r-17.1)/1.4),vec2(dFdx(p.x),dFdx(p.z))/vec2(16.8,1.4),vec2(dFdy(p.x),dFdy(p.z))/vec2(16.8,1.4)).r-.5)*.2/max(length(fwidth(p.xz))*.5,.001)+.5,0.,1.)*step(16.42,r)*step(r,17.78)*step(abs(u),.68);
   gold=max(gold,max(max(ruled(abs(r-12.15),.012,f),ruled(abs(r-12.55),.028,f)),max(ruled(abs(r-15.85),.012,f),ruled(abs(r-16.02),.028,f))));
   gold=max(gold,max(max(ruled(abs(r-16.36),.010,f),ruled(abs(r-17.84),.010,f)),max(ruled(abs(r-18.),.028,f),ruled(abs(r-19.6),.012,f))));
   float hour=ruled(tick(deg/15.,r)*15.,.012,g);gold=max(gold,hour*max(step(11.6,r)*step(r,15.85),step(18.,r)*step(r,19.6)));
@@ -67,7 +66,7 @@ void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,ve
     float deg=a*57.29578,f=fwidth(p.y)+1e-4,g=length(fwidth(p.xz))+1e-4,y=h-3.02,band=step(abs(y),.20);
     gold=max(max(ruled(abs(abs(y)-.20),.012,f),ruled(abs(h-.95),.012,f)),band*max(ruled(tick(deg,r),.012,g)*step(-.02,y),ruled(tick(deg/5.,r)*5.,.018,g)));gold=max(gold,ruled(tick(deg/15.,r)*15.,.010,g)*step(.95,h)*.9);own=.04*gold;
   }else if(round_){
-    float rho=r+down,keep=smoothstep(4.3,5.3,h);vec2 at=laid(rho,a-uTurned.x);vec3 c=texture(uChart,at).rgb;float st=drawn(c.r)*keep,li=drawn(c.g)*keep;gold=max(st,li*.8);own=max(st*.95,li*.09);
+    float rho=r+down,keep=smoothstep(4.3,5.3,h);vec2 at=laid(rho,a-uTurned.x);float c=texture(uChart,at).r,li=drawn(c)*keep,st=drawn(c-.040)*keep;gold=max(st,li*.85);own=max(st*.95,li*.09);/* lines are thinner than stars: what lies deeper inside an edge than half a line is a star */
     float b=a-uTurned.y;vec2 q=vec2(sin(b)*rho,cos(b)*rho-${n(OPENING)}),k=vec2(sin(a-uTurned.w)*rho,cos(a-uTurned.w)*rho-uTurned.z);float l=length(q),g=atan(q.y,q.x),ray=abs(fract(g*3.8197)-.5)*2.;
     float w=fwidth(l)+.003,disc=1.-smoothstep(.42,.42+w,l),rays=(1.-smoothstep(.0,.06,ray*l-.30*(.95-l)))*step(.50,l)*step(l,.95)*uRay.w;
     float ball=(1.-smoothstep(.17,.17+w,length(k)))*step(1.,l);/* where the sun truly stands on its path, beside the opening */
@@ -76,7 +75,7 @@ void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,ve
   base=mix(base,GOLD*.85,gold);orm.g=mix(orm.g,.32,gold);orm.b=mix(orm.b,1.,gold);n=normalize(mix(n,N,gold*.8));shine+=GOLD*own;
 }
 /* The room was baked for grey iron, and its lamps left dark patches there that nothing seems to throw. What is darker than the room's mean is brought nearer to it; the shadows of the great ring sphere in the two halls keep more. */
-vec3 calmed(vec3 E,vec3 mean,vec3 p){float k=max(lum(mean),1e-3)*1.2,e=max(lum(E),k*.012);return E*pow(max(k/e,1.),abs(p.x)<4.2?.32:p.x>0.?.68:.52)+mean*(p.x>4.2?.12:.05);}
+vec3 calmed(vec3 E,vec3 mean,vec3 p){float s=p.x/length(p.xz),east=step(.215,s),k=max(lum(mean),1e-3)*1.2,e=max(lum(E),k*.012);return (E*pow(max(k/e,1.),abs(s)<.215?.32:mix(.52,.68,east))+mean*mix(.05,.12,east))*(1.+.95*east);}
 `
 /** Right ascension and declination of the sun, in degrees: good to a fiftieth of a degree. */
 export function sunOn(day: Date) {
@@ -98,11 +97,11 @@ export function placeIn(from: number, a: number): THREE.Vector3 {
 }
 
 export class Heavens {
-  readonly u: Uniforms = { uChart: { value: null }, uTurned: { value: new THREE.Vector4(0, 0, 18, 0) }, uRay: { value: new THREE.Vector4(1, 0.8, 0.5, 1) } }
+  readonly u: Uniforms = { uChart: { value: null }, uHourSigns: { value: null }, uTurned: { value: new THREE.Vector4(0, 0, 18, 0) }, uRay: { value: new THREE.Vector4(1, 0.8, 0.5, 1) } }
   readonly beam: THREE.Mesh
   readonly lamp: THREE.Mesh
   private tone = new THREE.Vector3()
-  constructor(u: Uniforms, private tier: Tier) {
+  constructor(u: Uniforms) {
     const g = new THREE.CylinderGeometry(1, 1, 1, 40, 1, true)
     this.beam = new THREE.Mesh(g, raw(`${HEAD}in vec3 position;in vec3 normal;uniform vec3 uFrom;uniform vec3 uTo;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vP;out vec3 vN;out float vT;
 void main(){float t=.5-position.y;vec3 w=normalize(uTo-uFrom),s=normalize(cross(w,vec3(0.,1.,0.))),k=cross(s,w);vec3 o=s*position.x+k*position.z;vN=o;vT=t;vP=mix(uFrom,uTo,t)+o*mix(.30,.52,t);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
@@ -116,7 +115,11 @@ void main(){vec3 v=normalize(cameraPosition-vP),w=normalize(uTo-uFrom);v=normali
   }
   private asked = false
   /** Only who comes near the hall fetches its chart. */
-  fetch() { if (this.asked) return; this.asked = true; new THREE.TextureLoader().load(`/world/sky/chart-${this.tier === 'low' ? '1k' : '2k'}.png`, (t) => { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; this.u.uChart.value = t }) }
+  fetch() {
+    if (this.asked) return; this.asked = true
+    for (const [name, file] of [['uChart', 'chart'], ['uHourSigns', 'hours']] as const) new THREE.TextureLoader().load(`/world/sky/${file}.png`, (t) => { t.colorSpace = THREE.NoColorSpace; t.format = THREE.RedFormat; t.unpackAlignment = 1; t.flipY = false; t.anisotropy = 4; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; this.u[name].value = t }, undefined, () => { this.asked = false })
+  }
+  dispose() { for (const k of ['uChart', 'uHourSigns']) { (this.u[k].value as THREE.Texture | null)?.dispose(); this.u[k].value = null } }
   /** `up`: whether the sun is over the horizon; without it the light is the moon's. */
   at(hours: number, up = hours > 5.75 && hours < 18.25, when = new Date(), lon = 88) {
     const s = standing(hours, when, lon), low = THREE.MathUtils.smoothstep(Math.abs(hours - 12), 3, 6), m = (this.beam.material as THREE.RawShaderMaterial).uniforms, [r, g, b] = up ? [1.45, 1.12 - 0.27 * low, 0.72 - 0.34 * low] : [0.6, 0.76, 1.12]
