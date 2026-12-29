@@ -984,7 +984,7 @@ export class House {
   /** Whether the film flies outside, where the light forms stand for the small bells. Within the museum it sees them as a visitor does. */
   private get filmed() { const f = this.e.film; return !!f?.playing && (f.flies ?? true) }
   /** Whether the eye is over a floor of the plan. */
-  get stands() { return this.standing.length > 0 }
+  get onFloor() { return this.standing.length > 0 }
   /** What the film needs in the next seconds, the first of it first. It is fetched before all that is merely in sight, and stays. */
   trip: readonly Suite[] = []
   /** What has to be here for an eye at this place, wherever it looks: the rooms round it, and of those farther off their light form where there is one. */

@@ -63,7 +63,7 @@ export class Film {
   constructor(private e: Engine) {}
   get aerial() { return false }
   /** The eye flies over open ground: there the table of sights, which knows only floors, names nothing. */
-  get flies() { return this.playing && (!this.tour || this.e.camera.position.y > 0 && Math.hypot(this.e.camera.position.x, this.e.camera.position.z) > 60 && !this.e.house.stands) }
+  get flies() { return this.playing && (!this.tour || this.e.camera.position.y > 0 && Math.hypot(this.e.camera.position.x, this.e.camera.position.z) > 60 && !this.e.house.onFloor) }
   get stops(): readonly FilmStop[] { return this.tour ? KEYS : ARRIVAL }
   get length() { const l = this.stops; return l[l.length - 1].t }
   play(from = 0, to = ARRIVAL[ARRIVAL.length - 1].t, then: (() => void) | null = null) { this.tour = false; this.begin(from, to, then) }
