@@ -185,3 +185,5 @@ A visitor never stands still for a file. Each one is asked for three times; then
 45. **Walking into the Fire on foot** while the shaft's lowest storey has not come: to be covered by a test.
 46. **The dark at the opening** once lasted 20.9 s on a Radeon on Low with a line of 20 Mbit/s; the limit for one dark is 20 s.
 47. **A thin black line at the Lamp's gate:** a slit between the stand-in shaft and the gate.
+48. **The percentage under the cover** stays at 0 on a slow line while a hall is awaited (seen from 36 to 121 s), although its files come in.
+49. **The card after 120 s** says that the museum keeps trying, with "Try now", also where nothing failed and it is only slow.
