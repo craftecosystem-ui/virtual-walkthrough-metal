@@ -303,7 +303,7 @@ export class House {
   /** Whether the true room round a stand is here. */
   ready(slot: P.Slot) { const p = this.bySpace.get(slot.room); return !!p && this.suites.some((q) => q.state === 'here' && q.places.includes(p)) }
   /** Whether the stand of a work is in what is drawn of its room now. It is asked only for the rooms whose light form has none. */
-  stood(slot: P.Slot) { if (!STANDLESS.has(slot.room)) return true; const p = this.bySpace.get(slot.room), s = p && this.suites.find((q) => q.places.includes(p)); return !p || !s || stoodIn(slot.room, p.root.visible, p.cells.map((c) => c.at), askedOf(s.info, s.late)) }
+  holdsStand(slot: P.Slot) { if (!STANDLESS.has(slot.room)) return true; const p = this.bySpace.get(slot.room), s = p && this.suites.find((q) => q.places.includes(p)); return !p || !s || stoodIn(slot.room, p.root.visible, p.cells.map((c) => c.at), askedOf(s.info, s.late)) }
   /** The level triangles of a room at the height of a stand, in the museum, inside a rectangle. */
   level(slot: P.Slot, y: number, min: readonly [number, number], max: readonly [number, number]): number[] {
     const p = this.bySpace.get(slot.room), out: number[] = [], box = new THREE.Box3(), v = new THREE.Vector3(); if (!p) return out

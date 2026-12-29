@@ -207,7 +207,7 @@ export class Works {
   }
   /** After the rooms have chosen their forms for this picture: a work whose stand is not drawn is not drawn either, so both come and go in the same picture. */
   stand() {
-    let some = false; for (const q of this.all) if (q.root.visible && this.e.held !== q && !this.e.house.stood(q.slot)) { some = true; q.root.visible = false; if (q.foot_?.mesh) q.foot_.mesh.visible = false }
+    let some = false; for (const q of this.all) if (q.root.visible && this.e.held !== q && !this.e.house.holdsStand(q.slot)) { some = true; q.root.visible = false; if (q.foot_?.mesh) q.foot_.mesh.visible = false }
     if (some) for (const [id, m] of this.props) if (m.visible) m.visible = !!(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))?.root.visible
   }
   private near(q: Placed, sees: readonly P.ZoneId[]) { return sees.includes(q.slot.zone) || Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.y - this.e.camera.position.y, q.slot.z - this.e.camera.position.z) < 30 }
