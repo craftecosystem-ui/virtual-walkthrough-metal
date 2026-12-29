@@ -47,6 +47,8 @@ export function rowsOfHalf(): Row[] {
 }
 /** The other half is its mirror, and the north hall is the south hall turned about. */
 export const mirrored = (half: readonly Row[], halls: readonly (1 | -1)[] = [1, -1]): Row[] => halls.flatMap((h) => [1, -1].flatMap((s) => half.map((l) => ({ ...l, x: l.x * s, nx: l.nx * s, z: l.z * h, nz: l.nz * h }))))
+/** The lamps of a hall by what they hang on, so that a wall behind the visitor is not drawn: either side wall, and all about the gate. */
+export const wallsOf = (hall: readonly Row[]): Row[][] => [hall.filter((l) => Math.abs(l.z) < 20.9 && l.x > 0), hall.filter((l) => Math.abs(l.z) < 20.9 && l.x < 0), hall.filter((l) => Math.abs(l.z) >= 20.9)]
 /** The flames as the engine takes them: where the wick is, how high the flame. */
 export const flamesOf = (rows: readonly Row[]) => Float32Array.from(rows.flatMap((l) => [l.x + l.nx * FLAME_OFF, FLOOR + l.y + 0.004, l.z + l.nz * FLAME_OFF, l.high]))
 
@@ -113,7 +115,7 @@ void main(){vec3 v=normalize((uFrame*vec4(cameraPosition,1.)).xyz-vP),n=normaliz
   float f=pow(1.-nv,5.);o=give((base+(1.-base)*f)*L);}`
 interface Shape { position: number[]; normal: number[]; of: number[]; index: number[] }
 function bowl(s: Shape, sides: number) {
-  const line = sides < 20 ? [[0.01, -0.06], [0.04, -0.044], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.001, -0.021]] : [[0.01, -0.06], [0.026, -0.055], [0.044, -0.04], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.036, -0.018], [0.001, -0.021]], n0 = s.position.length / 3
+  const line = sides < 8 ? [[0.01, -0.06], [0.05, -0.03], [0.056, -0.004]] : sides < 20 ? [[0.01, -0.06], [0.04, -0.044], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.001, -0.021]] : [[0.01, -0.06], [0.026, -0.055], [0.044, -0.04], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.036, -0.018], [0.001, -0.021]], n0 = s.position.length / 3
   line.forEach(([r, y], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], dy = b[1] - y + (y - a[1]), dr = b[0] - a[0], k = Math.hypot(dy, dr) || 1; for (let j = 0; j <= sides; j++) { const g = (2 * Math.PI * j) / sides, c = Math.cos(g), z = Math.sin(g); s.position.push(r * z, y, r * c); s.normal.push((dy / k) * z, -dr / k, (dy / k) * c); s.of.push(0) } })
   for (let i = 0; i < line.length - 1; i++) for (let j = 0; j < sides; j++) { const a = n0 + i * (sides + 1) + j, b = a + sides + 1; s.index.push(a, a + 1, b, b, a + 1, b + 1) }
 }
