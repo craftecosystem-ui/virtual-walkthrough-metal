@@ -20,6 +20,8 @@ export const ARRIVAL: readonly FilmStop[] = FILM_STOPS
 const BEFORE = 0.8
 /** So far ahead the film asks for its rooms, and at such steps it looks along its way, seconds. */
 const AHEAD = 14, LOOK = 0.7
+/** What comes later is asked for as far as there is memory for it, at fixed seconds, so that each of these views is looked up only once. */
+const LATER = 90, EACH = 2
 /** It looks again so often, and grows slower over so many seconds before a place that is not here yet. */
 const AGAIN = 0.25, SLOWS = 2.5
 /** The dark before a cut begins so long before it, seconds. */
@@ -119,7 +121,8 @@ export class Film {
       this.at(u, p, l); wish.push(p.clone()); if (!open) continue; if (!this.open(u)) { this.shut = true; clear = Math.max(this.t, u - LOOK); open = false; continue } if (u - this.t < 3.2) this.soon.push(p.clone())
       const shut = u > this.t && !e.house.doors.clearWay(was, p), leaves = rides.some((r) => u >= r.t0 && u - LOOK < r.t0) && !e.house.wayThere, here = !shut && !leaves && e.hereAt(p); if (!here) { clear = Math.max(this.t, u - LOOK); open = false; this.next = p.clone() } was.copy(p)
     }
-    this.clear = clear; e.house.wish(wish)
+    const later: THREE.Vector3[] = []; if (!dark) for (let u = (Math.floor(last / EACH) + 1) * EACH; u <= Math.min(this.end, last + LATER); u += EACH) if (this.open(u)) { this.at(u, p, l); later.push(p.clone()) }
+    this.clear = clear; e.house.wish(wish, later)
   }
   update(dt: number) {
     if (this.tour) return this.through(dt)

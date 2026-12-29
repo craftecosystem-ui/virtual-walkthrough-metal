@@ -988,8 +988,8 @@ export class House {
   /** What the film needs in the next seconds, the first of it first. It is fetched before all that is merely in sight, and stays. */
   trip: readonly Suite[] = []
   /** What has to be here for an eye at this place, wherever it looks: the rooms round it, and of those farther off their light form where there is one. */
-  private asksAt(eye: { x: number; y: number; z: number }): Suite[] {
-    const sight = look(eye), on = P.SIGHT.standing(eye), out: { s: Suite; d: number }[] = [], at = new THREE.Vector3(eye.x, eye.y, eye.z)
+  private asksAt(eye: { x: number; y: number; z: number }, kept?: { sight: Seen | null; on: string[] }): Suite[] {
+    const { sight, on } = kept ?? { sight: look(eye), on: P.SIGHT.standing(eye) }, out: { s: Suite; d: number }[] = [], at = new THREE.Vector3(eye.x, eye.y, eye.z)
     if (!sight) return this.suites.filter((s) => s.id === 'outside' || s.of?.id === 'outside' || (this.farBell(s) && s.far!.state !== 'here'))
     for (const s of this.suites) {
       if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s); if (!own && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue
@@ -1003,13 +1003,19 @@ export class House {
   /** Whether all of that is here. */
   hereFor(eye: { x: number; y: number; z: number }) { return this.asksAt(eye).every((s) => s.state === 'here') }
   /** The places the film comes to next, in their order. */
-  wish(way: readonly { x: number; y: number; z: number }[]) { this.trip = [...new Set(way.flatMap((p) => this.asksAt(p)))] }
-  private get lacksTrip() { return this.trip.some((s) => s.state !== 'here' && !s.gave) }
+  wish(way: readonly { x: number; y: number; z: number }[], later: readonly { x: number; y: number; z: number }[]) {
+    const near = new Set(way.flatMap((p) => this.asksAt(p))); this.tripNear = near.size
+    const views = this.views, all = later.flatMap((p) => { const id = `${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}`; let v = views.get(id); if (!v) views.set(id, (v = { sight: look(p), on: [...P.SIGHT.standing(p)] })); return this.asksAt(p, v) }); this.trip = [...new Set([...near, ...all])]
+  }
+  private views = new Map<string, { sight: Seen | null; on: string[] }>()
+  /** So many of these are needed in the next seconds; the others are fetched only into memory that is free. */
+  private tripNear = 0
+  private get lacksTrip() { return this.trip.slice(0, this.tripNear).some((s) => s.state !== 'here' && !s.gave) }
   private bringTrip(now: number) {
-    if (!this.trip.length) return; let on = 0; for (const s of this.trip) { if (s.state === 'here') s.seen = now; else if (s.state === 'coming') on++ }
-    for (const [i, s] of this.trip.filter((q) => q.state !== 'here').entries()) {
+    if (!this.trip.length) return; let on = 0; for (const s of this.trip) { if (s.state === 'here') { if (this.trip.indexOf(s) < this.tripNear) s.seen = now } else if (s.state === 'coming') on++ }
+    const soon = new Set(this.trip.slice(0, this.tripNear)); for (const [i, s] of this.trip.filter((q) => q.state !== 'here').entries()) {
       if (on >= (this.small ? 2 : 4)) return; if (s.state !== 'away' || now - s.lost <= (s.gave ? 60000 : 15000)) continue
-      const need = this.cost(s); if (!mayFetch(need, true, this.held, this.most)) { this.roomFor(need); if (i > 0 && !mayFetch(need, true, this.held, this.most)) return } on++; void this.bring(s)
+      const need = this.cost(s); if (!mayFetch(need, true, this.held, this.most)) { if (!soon.has(s)) return; this.roomFor(need); if (i > 0 && !mayFetch(need, true, this.held, this.most)) return } on++; void this.bring(s)
     }
   }
   private small8(p: Place) { return p.covers.some((c) => BELLS.includes(c)) }
