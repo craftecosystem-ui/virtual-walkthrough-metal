@@ -12,6 +12,8 @@ import { colliderOf } from '../world/rough'
 import type { Seen } from '../world/sight'
 import { plainId } from '../world/twins'
 import { Film } from './film'
+import { Afar } from './afar'
+import afar from '../content/afar.json'
 import { firstCorner, type Uniforms } from './glsl'
 import { APART, House, OUT_OF_DOORS } from './house'
 import type { About } from './leaning'
@@ -139,13 +141,19 @@ export class Engine {
   async load(pieces: Piece[], onProgress: (n: number) => void) {
     onProgress(0.02); await Promise.all([MeshoptDecoder.ready, this.house.open(), this.post.develop().catch((x) => console.warn('[metal] film', x))]); if (this.dead) return
     const rough = theRough(); onProgress(0.12); await breath(); if (this.dead) return
-    const collider = colliderOf(rough); collider.movers = [this.gong, this.house.barred, this.house.doors, this.house.pit]; this.plain = new Plain(this.scene, this.u, rough); this.visitor.attach(new Body(collider)); onProgress(0.3); await breath(); if (this.dead) return
+    const collider = colliderOf(rough); collider.movers = [this.gong, this.house.barred, this.house.doors, this.house.pit]; this.plain = new Plain(this.scene, this.u, rough); this.fromAfar(); this.visitor.attach(new Body(collider)); onProgress(0.3); await breath(); if (this.dead) return
     this.ready = new Ready(this.gl, this.u, this.house.first, this.house.pictures.helped, [this.house.flames.light(new Float32Array([0, 0, 0, 0.06]), 'first')]); await this.ready.draw(this.post.scene); if (this.dead) return; this.post.run(null); onProgress(0.4)
     this.works.set(pieces); await this.gl.compileAsync(this.scene, this.camera).catch(() => {}); if (this.dead) return; onProgress(0.5)
     const first = [...this.placed.values()].filter((q) => FIRST_SEEN.includes(q.slot.zone)); await this.works.furnish(first, (k) => onProgress(0.5 + 0.48 * k)); if (this.dead) return
     this.stocked = true; onProgress(1)
   }
 
+  private afar = new Afar(this.scene, afar)
+  /** The light form of the great Bell is asked for before everything else, for whoever comes in through the film. */
+  private fromAfar() { const l = this.house.afar; if (l && this.films) void this.afar.open(l.shapes, l.turns, this.plain!.small).catch((x) => console.warn('[metal] the Bell from afar', x)) }
+  films = true
+  /** What there is of the great Bell for the film: the true one, its light form, or nothing. */
+  get arrived(): 'whole' | 'afar' | null { return this.house.airHere ? 'whole' : this.afar.here ? 'afar' : null }
   fresh(roots: readonly THREE.Object3D[]) { return this.ready?.fresh(roots) ?? [] }
   drawOnce(m: THREE.Mesh) { this.ready?.once(m, this.post.scene) }
   setPieces(list: Piece[]) { this.works.set(list) }
@@ -307,7 +315,7 @@ export class Engine {
     const target = (this.house.exposure(zone) ?? EXPO[zone] ?? INSIDE) * setting('rooms', 'exposure') * (this.hours.at.y > 0 && OPEN_SKY.includes(zone) ? DAY_EYE : 1); this.expo *= Math.pow(target / this.expo, step === 0 || this.hours.lid === 0 ? 1 : 1 - Math.exp(-dt * 2.2)); if (step === 0) this.post.snap = true; this.u.uExpo.value = this.expo; if (ours) this.lights.frame(this.expo, zone, this.post.wb, this.placed.values(), plainId, dt)
     this.sight = this.flight ? null : this.house.small ? look(c.position) : groundIn(c.position, look(c.position)) /* from the air everything out of doors is meant, wherever the eye goes */; const sees = this.sees(zone); if (step === undefined || this.eyes) { const dark = this.hidden || this.post.fade <= 0; this.works.stream(sees, dark ? 12 : 2, this.house.keeps ? { ...this.viewFrom(zone), zones: [zone], only: zone } : dark ? this.viewFrom(zone) : null); this.house.stream(sees, this.sight) }
     { const pass = step ?? Math.max(1e-4, Math.min(0.05, real)); this.hours.step(s.hour, pass, this.house.turning); this.carry(pass, s.torch && s.phase !== 'film' && !this.film.playing); this.weather.step(pass, { rain: s.rain, storm: s.storm, hour: s.hour, eye: c.position, open: OPEN_SKY.some((z) => sees.includes(z)), still: s.still }) }
-    this.works.show(sees); this.stall.show(sees); this.marks.update(dt, sees); this.house.show(sees, dt, this.sight); this.works.stand(); this.sky.show(this.house.sky, dt, BELLS.has(zone)); this.plain?.show(zone, sees, dt); this.signs?.show(sees); for (const f of this.onFrame) f(dt)
+    this.works.show(sees); this.stall.show(sees); this.marks.update(dt, sees); this.house.show(sees, dt, this.sight); this.works.stand(); this.sky.show(this.house.sky, dt, BELLS.has(zone)); if (this.plain) { this.plain.afar = this.afar.show(this.house.airHere, this.film.playing, step ?? Math.min(0.05, real)); this.plain.show(zone, sees, dt) } this.signs?.show(sees); for (const f of this.onFrame) f(dt)
     const draw = (cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget | null) => { this.gl.setClearColor(0x020202, 1); this.gl.setRenderTarget(this.post.scene); this.gl.clear(); this.gl.render(this.scene, cam); this.post.lid = this.visitor.lid * this.hours.lid; this.post.run(to) }
     if (step === undefined && this.hidden && this.seenOnce) { if (t0 - this.drew < BEHIND) { this.gl.setRenderTarget(null); this.gl.setClearColor(0x000000, 1); this.gl.clear(); this.times.length = this.span = 0; return } this.drew = t0 }
     const floor = this.eyes ? null : this.house.floorAt(zone); if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.works.mirrored(true); this.house.mirrored(true); this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.works.mirrored(false); this.house.mirrored(false); this.sky.above.value = 0 }
@@ -336,7 +344,7 @@ export class Engine {
   teleport(x: number, z: number, yaw: number, pitch: number, y: number) {
     this.film.stop(); this.visitor.jump(x, z, yaw, pitch, y)
   }
-  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.signs?.dispose(); this.works.dispose(); this.stall.dispose(); this.marks.dispose(); this.ready?.dispose(); this.house.dispose(); this.plain?.dispose(); this.polish.dispose(); this.sky.dispose(); this.hours.dispose(); this.weather.dispose(); this.visitor.dispose(); this.clock.dispose(); this.post.dispose(); this.gl.dispose() }
+  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.signs?.dispose(); this.works.dispose(); this.stall.dispose(); this.marks.dispose(); this.ready?.dispose(); this.house.dispose(); this.afar.dispose(); this.plain?.dispose(); this.polish.dispose(); this.sky.dispose(); this.hours.dispose(); this.weather.dispose(); this.visitor.dispose(); this.clock.dispose(); this.post.dispose(); this.gl.dispose() }
 }
 const breath = () => new Promise((r) => setTimeout(r, 0))
 const FIRST_SEEN: P.ZoneId[] = P.SEES.link

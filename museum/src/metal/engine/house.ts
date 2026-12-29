@@ -232,6 +232,8 @@ export class House {
   /** Whether the open air is here, or belongs to no room of this museum. */
   /** How much of the open air with the great Bell is here, 0 to 1. */
   get airShare() { const s = this.suites.find((q) => q.id === 'outside'); return s ? this.partHere(s) : 1 }
+  /** The light shapes of the open air and of its rings, and how the rings turn. */
+  get afar() { const i = this.suites.find((q) => q.id === 'outside')?.info, far = i?.far, rings = i?.rings; return far && rings?.lists ? { shapes: [far, rings.lists.files[rings.lists.files.length - 1]], turns: rings.turns ?? {} } : null }
   get airHere() { return !this.suites.some((s) => s.id === 'outside' && s.state !== 'here') }
   /** The Hold as one sees it from outside. The bridge ends at its door, and without it that door stands alone in the open sky. Its light far form is enough, and one that will not come is not waited for. */
   private isHull(s: Suite) { return s.places.some((p) => p.covers.includes(OUTER)) }

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { paceAt, WAITS } from './afar'
 import { captionAt, FILM_STOPS, filmAt, linesOf } from '../content/film'
 import type { FilmStop } from '../content/types'
 import { openHour } from '../sky/sun'
@@ -15,16 +16,19 @@ export class Film {
   end = 0
   private then: (() => void) | null = null
   private hour: Hour | null = null
+  private pace = 1
+  private waited = 0
   hours = false
   constructor(private e: Engine) {}
   get aerial() { return false }
-  play(from = 0, to = KEYS[KEYS.length - 1].t, then: (() => void) | null = null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; set({ phase: 'film', open: null }); this.update(0) }
+  play(from = 0, to = KEYS[KEYS.length - 1].t, then: (() => void) | null = null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; this.pace = 1; this.waited = 0; set({ phase: 'film', open: null }); this.update(0) }
   stop() { if (!this.playing) return; this.playing = false; set({ caption: '', phase: 'walk' }) }
   leave() { this.stop(); this.e.visitor.jump(...arrival('link')) }
   at(t: number, p: THREE.Vector3, l: THREE.Vector3) {
     const v = filmAt(KEYS, t); p.fromArray(v.p); l.fromArray(v.l); return v.i
   }
   update(dt: number) {
+    /* While the great Bell is seen in its light form only, the flight stays far away from it, slower and slower. */ const here = this.e.arrived !== 'afar'; if (!here && dt > 0 && (this.waited += dt) > WAITS) this.t = this.end; this.pace += (paceAt(this.t, here) - this.pace) * (1 - Math.exp(-dt * 1.5)); dt *= Math.min(this.pace, here ? 1 : paceAt(this.t, false))
     const next = new THREE.Vector3(), c = this.e.camera, l = new THREE.Vector3(); if (dt > 0 && this.t > 0) this.at(Math.min(this.end, this.t + BEFORE), next, l)
     if (!(dt > 0 && this.t > 0) || this.e.house.doors.lets(c.position, next)) this.t = Math.min(this.end, this.t + dt)
     const i = this.at(this.t, c.position, l)
