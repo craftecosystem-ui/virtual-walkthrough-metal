@@ -175,4 +175,4 @@ A visitor never stands still for a file. Each one is asked for three times; then
 37. **What was not tried one by one:** the rooms on the upper stairs that have no view in the list were not entered singly, and the gates of the storeys other than those walked are covered by tests only.
 38. **The full count of all views** follows after the release; until then only the views that already have a limit are counted.
 39. **The scripts that take the pictures** end green although a page reported an error. They should end red.
-40. **Lamps still to come:** the round bowls of the Lamp, whose first cure made the hall black in the pictures, and the lamps at the works of the Sky.
+40. **Lamps still to come:** those at the works of the Sky. The change from simple to round bowls at the Lamp was not looked at while walking, nor timed on a Radeon.
