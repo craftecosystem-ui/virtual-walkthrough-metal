@@ -98,6 +98,8 @@ export class Held extends Barred {
   /** Whether it is the door of a bell. Of these only the one that somebody leans against is asked for: on the way into the hall one passes two of them close by, and what the hall needs would wait behind bells that nobody wants to enter. */
   bell(id: string) { return this.gates.some((g) => g.to === id && g.zone === id && !g.inward) }
   /** What lies behind the closed door somebody stands before or comes up to, on its outer side: a door of the Hold, or the hall's north door. */
+  /** The halls behind the closed doors of the small room somebody has entered, whichever way he faces: they are asked for as soon as he is in it, not only at the door. */
+  entered(p: { x: number; y: number; z: number }): string[] { return this.gates.filter((g) => isLanding(g.to) && this.shut(g.to) && Math.abs(p.y - g.floor) < 3 && Math.hypot(p.x - g.at[0], p.z - g.at[1]) < BEFORE_IT && (p.x - g.at[0]) * g.out[0] + (p.z - g.at[1]) * g.out[1] < 0.6).map((g) => behindIt(g.to)) }
   before(p: { x: number; y: number; z: number }): string | null {
     let best = Infinity, to: string | null = null
     for (const g of this.gates) { if (!this.shut(g.to) || this.bell(g.to) || STOREY.test(g.to) || HALL.test(g.to) || Math.abs(p.y - g.floor) > 3) continue; const x = p.x - g.at[0], z = p.z - g.at[1], far = Math.hypot(x, z); if (far < best && far < (g.zone === 'hold' ? BEFORE_HOLD : BEFORE_IT) && x * g.out[0] + z * g.out[1] < 0.6) { best = far; to = g.to } }

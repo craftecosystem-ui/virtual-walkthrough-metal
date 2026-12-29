@@ -387,7 +387,10 @@ export class House {
   /** Whether a room is among those one stands in or looks into right behind a closed door: a bell alone, and on a bridge of the Hold all that the view waits for there. */
   private behindDoor(s: Suite, id: string) { if (this.isHull(s.far ?? s)) return (id === NORTH || id === BRIDGE) && !this.hullHere && (!!s.far || !this.suites.some((q) => q.far === s && !q.gave)); if (id === SOUTH) return !s.far && !s.of && (s.id === WALL || s.places.some((p) => p.covers.includes(SOUTH))); if (id === NORTH) return !s.far && !s.of && (s.id === 'outside' || s.places.some((p) => p.covers.includes(NORTH) || p.covers.includes(BRIDGE))); const l = OVER.get(id); return !s.far && !s.of && s.places.some((p) => p.covers.some((c) => c === id || !!l?.has(c))) }
   /** What lies behind the closed door before which the visitor stands is as good as entered: it comes before the far storeys of the shaft and all else that is merely in sight, and is not given back. */
-  private atDoor(s: Suite) { const id = this.doorAt; return !!id && this.behindDoor(s, id) }
+  private atDoor(s: Suite) { const id = this.doorAt; if (id && this.behindDoor(s, id)) return true; return !this.e.hidden && !this.way && (this.doors.entered?.(this.e.camera.position) ?? []).some((to) => this.behindDoor(s, to)) }
+  /** The rooms somebody waits for on foot, before their closed door or in the dark, that have all their files and are only being set up. */
+  private get setting() { if (this.e.hidden || this.way || !this.count) return []; const dark = this.e.post.shut === 0, zone = get().zone, sight = this.e.sight ?? null; return this.suites.filter((s) => s.state === 'coming' && (s.made ?? 0) >= MADE.dressed && (this.atDoor(s) || this.gateNext(s) || (dark && this.needed(s, zone, sight)))) }
+  get setsUp() { return this.setting.length > 0 }
   private get doorAt() { if (this.e.hidden || this.way) return null; const id = this.doors.before(this.e.camera.position) || this.doors.asks; return id && !this.doors.bell(id) && this.doors.shut(id) ? behindIt(id) : null }
   private built(id: string) { return this.suites.some((r) => r.places.some((o) => o.covers.includes(id))) }
   private home = ''
@@ -672,7 +675,10 @@ export class House {
     this.count--; try { do { while (waits()) await new Promise((r) => setTimeout(r, 100)); while (this.count && !this.dead && !this.e.hidden) await new Promise((r) => setTimeout(r, 25)) } while (waits()) } finally { this.count++ }
   }
   /** The next turn of a piece of work: with the next picture of the screen, or at once while nothing is seen. */
-  private turn(s: Suite) { s.steps = (s.steps ?? 0) + 1; return this.e.hidden ? rest() : picture() }
+  /** The next step in setting up a room comes with the next picture. A room somebody waits for goes first, and the others stand still until it is ready. */
+  private async turn(s: Suite) { s.steps = (s.steps ?? 0) + 1; if (this.e.hidden) return rest(); do await picture(); while (!this.dead && !this.e.hidden && ((l) => l.length > 0 && !l.includes(s))(this.setting)) }
+  /** When it was last looked for what to fetch next: once in so many pictures, but on a slow machine these take minutes, so at least once in ASKS ms. */
+  private askedAt = 0
   get diary() { return DIARY }
   private async bring(s: Suite) {
     s.state = 'coming'; s.since = performance.now(); const stop = (s.stop = new AbortController()); this.count++; const page = { id: s.id, at: [] as [string, number][] }, mark = (step: string) => { if (step !== 'asked') s.steps = (s.steps ?? 0) + 1; s.made = step === 'asked' ? 0 : Math.max(s.made ?? 0, (MADE as Record<string, number>)[step] ?? 0); page.at.push([step, Math.round(performance.now())]) }; mark('asked'); DIARY.push(page); if (DIARY.length > 40) DIARY.shift()
@@ -918,7 +924,7 @@ export class House {
   stream(sees: readonly P.ZoneId[], sight: Seen | null = null) {
     const now = performance.now(), here = get().zone, tube = inTube(sight); const line = this.dim ? 'dark' : this.hallAhead ? 'ahead' : null; /* under the cover nothing is sharpened and nothing else comes until all is here that it waits for: after a jump into the Hold that was 170 of 205 MB */ const veil = this.covered && !this.way && this.suites.some((s) => s.state !== 'here' && !s.gave && this.needed(s, here, sight, here === 'gong', true)); this.pictures.only = veil ? 'dark' : line ?? (this.wayFirst || this.holding().length ? 'way' : null); this.pictures.bound = veil || (line === 'dark' ? this.workless || this.suites.some((s) => s.state !== 'here' && !s.gave && this.needed(s, here, sight)) : !line && this.wayFirst); const idle = this.silent(now, veil || (line === 'dark' && this.pictures.bound)); if (idle) this.freed_ = now; if (now - this.freed_ < FREED) { this.pictures.only = null; this.pictures.bound = false } this.pictures.quick = this.e.unseen; this.pictures.stream(this.e.hidden || this.e.post.fade <= 0 ? 10 : 6); this.waiting(now)
     // giving back goes on while rooms load: on a ride something always does, and all that was passed would stay
-    const later_ = this.count > 0 && (this.calls++ % (this.e.hidden ? 5 : 30) > 0 || spares()); if (later_ && this.calls % 6) return
+    const slow_ = now - this.askedAt > ASKS; const later_ = this.count > 0 && ((this.calls++ % (this.e.hidden ? 5 : 30) > 0 && !slow_) || spares()); if (!later_) this.askedAt = now; if (later_ && this.calls % 6) return
     const most = this.most, atDoor = new Set(this.suites.filter((s) => this.atDoor(s))), ahead = (s: Suite) => atDoor.has(s) || this.gateNext(s) ? false : s.far && inShaft(s.far) ? !tube && this.besideStairs(s) === null : s.places.every((p) => !p.zones.has(here) && !this.seen(s, p, sees, sight))
     let held = (this.now = this.held); this.full = held > most * SPARING; if (this.way) for (const s of this.suites) if (s.state === 'here' && (this.onWay(s) || this.bound(s))) s.seen = now; this.over = held >= most * (this.over ? 0.9 : 1); if (tight(held, most)) { this.makeRoom(held, now, sight); held = this.held }
     if (this.full) this.pictures.trim(Math.max(0, most * SPARING - (held - this.pictures.weight)), this.over || !!this.way && tight(held, most)); if (later_) return
@@ -1070,6 +1076,7 @@ const suiteOf = (id: string, info: PackedRoom): Suite => ({ id, info, places: []
 export const ringsOf = (o: PackedRoom, own: NonNullable<PackedRoom['rings']>): PackedRoom => ({ covers: [], hull: o.hull, captures: o.captures, sky: o.sky, beams: o.beams, bounds: o.bounds, expose: o.expose, gleams: o.gleams, skins: o.skins, ...(o.polished && { polished: { ...o.polished, skins: [] } }), ...own })
 /** A storey of the shaft in its light far form: its own shape for the distance, with its own light, lamps and skins, so it is the same place in fewer triangles. It stands there whenever the storey itself is not here. */
 export const farOf = (o: PackedRoom): PackedRoom => ({ ...o, glb: o.far!, mid: undefined, distant: undefined, far: undefined, from: undefined, lists: undefined, named: undefined, apart: undefined, shades: undefined, lightParts: undefined })
+const ASKS = 1000
 /** The room whose hull is the wall of the great Bell. */
 const WALL = 'outside'
 /** The crossing before the south door of the hall below. */

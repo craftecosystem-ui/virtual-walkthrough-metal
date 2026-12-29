@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import * as THREE from 'three'
 import { behindIt, Held, isLanding, landingGates } from '../../src/metal/engine/held'
 import { acrossAir, House } from '../../src/metal/engine/house'
+import { LONG, Spare } from '../../src/metal/engine/pause'
 import { groundIn, look } from '../../src/metal/engine/sight'
 import { set } from '../../src/metal/engine/state'
 import { arriveAt } from '../../src/metal/sutradhar/shown'
@@ -84,4 +85,22 @@ test('the dark on foot has no end while the room one stands in or walks into is 
   m.h.bareOf = [house]; m.h.keepsAsking([house], 1000); assert.deepEqual(m.begun, ['house']); house.state = 'away'; m.h.keepsAsking([house], 30000); assert.equal(m.begun.length, 1); m.h.tryGate(31000); assert.equal(m.begun.length, 2, 'the button does not wait'); house.state = 'here'; assert.deepEqual(m.h.hollow(zone, m.e.sight), [])
   const c = m.by('crossings'), far = m.by('crossings-far'); m.at(0, 0, 27); const on = P.SIGHT.standing(m.e.camera.position); assert.ok(on.some((id) => id.startsWith('cross-'))); const at = P.zoneIn(0, 1, 27) as P.ZoneId; c.state = far.state = 'away'; assert.ok(m.h.hollow(at, m.e.sight).includes(c)); far.state = 'here'; assert.ok(!m.h.hollow(at, m.e.sight).includes(c))
   const engine = readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.match(engine, /ended = over && !hollow\.length/); assert.match(engine, /stalled = over && hollow\.length > 0/)
+})
+test('the hall behind a closed door is asked for as soon as one is in the small room before it, by whichever door one wants to leave, and however slow the pictures are', (c) => {
+  for (const [name, x, z] of [['drawers', 0.6, -24.3], ['treasury', -0.6, 24.3]] as const) {
+    let now = 1e6; c.mock.method(performance, 'now', () => now); const m = museum(); lands(m, [name, [x, z, 0, 0, 0]]); m.at(x, 0, z); m.h.holdDoors(now, () => false); m.begun.length = 0; Object.assign(m.h, { askedAt: 0 })
+    for (let i = 0; i < 3 && !m.begun.includes('round'); i++) { now += 8000; m.h.holdDoors(now, () => false); m.h.stream(P.SEES[P.zoneIn(x, 1, z) as P.ZoneId], m.e.sight) } assert.ok(m.begun.includes('round'), `${name}, three pictures of eight seconds: ${m.begun}`); c.mock.restoreAll()
+  }
+})
+test('a room somebody waits for before its door is set up first, the others stand still meanwhile and go on after it', async () => {
+  const m = museum(); m.at(0.6, 0, -24.3); m.e.hidden = m.e.unseen = false; set({ phase: 'walk' }); for (const s of m.l) s.state = 'here'; const round = m.by('round') as Part & { made: number }, iron = m.by('iron') as Part & { made: number }; round.state = iron.state = 'coming'; m.h.holdDoors(0, () => false)
+  const g = globalThis as { requestAnimationFrame?: unknown }, was = g.requestAnimationFrame; g.requestAnimationFrame = (f: () => void) => setTimeout(f, 1); const turn = (s: Part) => (m.h as unknown as { turn(s: Part): Promise<void> }).turn(s), sets = () => (m.h as unknown as { setsUp: boolean }).setsUp
+  try {
+    round.made = 0; iron.made = 0.3; assert.equal(sets(), false, 'its files are still coming: nobody stands still for that'); await turn(iron); round.made = 0.3; assert.equal(sets(), true); let went = false; const other = turn(iron).then(() => { went = true }); for (let i = 0; i < 5; i++) await turn(round); await new Promise((r) => setTimeout(r, 30)); assert.equal(went, false); round.state = 'here'; await other; assert.equal(went, true); assert.equal(sets(), false)
+  } finally { g.requestAnimationFrame = was }
+})
+test('on a slow machine a part of the time of a picture goes to the room that is waited for, on a quick one nothing', () => {
+  const run = (took: number, waited: boolean) => { const s = new Spare(); s.drew(1000); let now = 1000 + took, n = 0; while (s.holds(now, waited)) { now += 16; n++ } return n * 16 }
+  assert.equal(run(16, true), 0); assert.equal(run(LONG, true), 0); assert.ok(run(400, true) >= 200 && run(400, true) < 220); assert.ok(run(8000, true) >= 1000 && run(8000, true) < 1020, 'a second at most'); assert.equal(run(8000, false), 0)
+  const s = new Spare(); assert.equal(s.holds(5, true), false, 'the first picture of all')
 })

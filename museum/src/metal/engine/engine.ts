@@ -29,7 +29,7 @@ import { LAYER, Polish } from './polish'
 import { Post } from './post'
 import { Ready } from './ready'
 import { groundIn, look } from './sight'
-import { Pause } from './pause'
+import { Pause, Spare } from './pause'
 import { CLOUDS, Clouds } from './clouds'
 import { Sky } from './sky'
 import { DAY_EYE, Hours } from './hours'
@@ -361,8 +361,10 @@ export class Engine {
   /** Once only: a second loop would draw every picture twice. */
   start() { if (this.started) return; this.started = true; this.clock.connect(document); const loop = () => { if (this.dead) return; this.raf = requestAnimationFrame(loop); this.frame() }; loop() }
 
+  private spare = new Spare()
   frame(step?: number) {
     if (this.paused && step === undefined) { this.clock.update(); return }
+    if (step === undefined && !this.hidden && !this.film.playing) { const now = performance.now(); if (this.spare.holds(now, this.house.setsUp)) { this.times.length = this.span = 0; return } this.spare.drew(now) }
     this.clock.update(); const real = this.clock.getDelta(), t0 = performance.now(), s = get(), at = this.flight || s.zone
     const on = this.stocked && step === undefined && !this.film.playing, bare = on && (this.lacking(at) || this.house.halts), hollow = on ? this.house.hollow(at, this.sightIn(at)) : NONE_LACKS, waits = on && (bare || hollow.length > 0 || !this.house.there(at, this.sightIn(at)) || (this.dark > 0 && s.phase === 'walk' && !this.flight && !this.own(at))), over = this.patience.ended(waits, at, waits ? this.house.share(at, this.sightIn(at)) + this.house.steps(at, this.sightIn(at)) : 1, lastByte(), t0) || (waits && this.house.doors.waited(at)), ended = over && !hollow.length /* never on the open sky, however long it takes: one may ask anew, or go back */, lack = waits && !ended; this.house.bareOf = over ? hollow : NONE_LACKS; if (over && hollow.length) this.house.keepsAsking(hollow, t0); if (ended && !this.over) goOn(`the rest of ${at}`, `nothing more came of ${this.house.awaits(at, this.sightIn(at)).join(', ') || 'its works'}`); this.over = ended; this.house.workless = lack && bare; const dt = step ?? (lack ? 0 : Math.min(0.05, real))
     if (lack) { this.post.shut = 0; this.dark ||= t0; const long = t0 - this.dark, stalled = over && hollow.length > 0, slow = long >= SLOW || stalled, fails = stalled && this.house.refused; if (long > SAY && this.post.fade > 0) { const share = percent(this.house.share(at, this.sightIn(at)), s.bringing ? s.share : 0); if (!s.bringing || s.behind || s.share !== share || s.slow !== slow || s.stalled !== stalled || s.fails !== fails) set({ bringing: true, behind: null, share, slow, stalled, fails }) } } else { if (this.dark) { this.dark = 0; if (s.bringing && this.post.fade > 0) set({ bringing: false, share: null, slow: false, stalled: false, fails: false }) } if (s.phase === 'walk' && step === undefined && !this.flight && t0 - this.stoodAt > 500) { const v = this.visitor; this.stoodAt = t0; this.stood_ = [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] } this.post.shut = step === undefined ? Math.min(1, this.post.shut + dt * 3) : 1
