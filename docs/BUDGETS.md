@@ -120,7 +120,7 @@ All triangles of a room without its works, as the second and third release have 
 | Market | 459,605 | 340,983 | 34,708 |
 | Field | 404,056 | 227,161 | 54,661 |
 | Voice | 319,225 | 189,880 | 41,364 |
-| Body | 413,982 | 268,011 | 33,509 |
+| Body | 425,924 | 279,953 | 33,509 |
 | Sky | 185,447 | none | none |
 | Lamp | 200,709 | none | 18,523 |
 | The Dancer in the crown | 118,094 | none | 13,812 |
