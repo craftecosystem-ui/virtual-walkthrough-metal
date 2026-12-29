@@ -870,11 +870,11 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   heavens: {
     line: 'Telescopes, and iron from the sky',
-    about: 'The east half of the sixth ring. Telescopes and other instruments stand between walls of dark iron, near a window of green and golden stones.',
+    about: 'The east half of the sixth ring. Telescopes and other instruments stand between walls of blue iron, near a window of green and golden stones. Overhead are the stars in their true places, turned to the hour.',
   },
   hours: {
     line: 'Dials and clocks',
-    about: 'The west half of the sixth ring. Dials and clocks stand here. A steel plate is pierced where bright stars are, and its lamp lays them on the floor. On the west wall runs the path of the sun, with the sky of 29 December 2026 at 18:00, Indian time. Mercury stands beyond the sun that evening: it is the silver bead on the sun’s face. Rahu and Ketu, the two points where the moon’s path crosses the sun’s, have no body; they lie in Makara and in Karka.',
+    about: 'The west half of the sixth ring. Dials and clocks stand here. The floor is a dial of 24 hours, with noon in the south, and a beam of light falls on the hour. A steel plate is pierced where bright stars are, and its lamp lays them on the floor. On the west wall runs the path of the sun, with the sky of 29 December 2026 at 18:00, Indian time. Mercury stands beyond the sun that evening: it is the silver bead on the sun’s face. Rahu and Ketu, the two points where the moon’s path crosses the sun’s, have no body; they lie in Makara and in Karka.',
   },
   fire: {
     line: 'Where metal is melted',
