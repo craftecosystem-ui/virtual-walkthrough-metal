@@ -23,7 +23,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 
 - **The gates of the storeys.** No dark strips show above their closed leaves any more.
 - **Slow machines.** Under the cover the pause between two pictures runs from the end of a picture, so that a machine that draws slowly comes to set up its rooms.
-- **The home page.** New pictures of the bells from the shore, the view and the night show the new clouds.
+- **The home page.** New pictures: the shore, the view and the night with the new clouds, the Body and the Iron Bell as they are now, and two more.
 - **Checks.** The unit tests run on six machines, 4 minutes instead of 8, with a count at the end that every file has run once. A sending to the store that breaks off begins again by itself.
 
 What is left: [After the release](#after-the-release).
@@ -226,6 +226,6 @@ It holds for later releases as well, but for the points on the opening itself.
 52. **High on this list: the cover waits for what a closed door hides.** On the landings of the Treasury and the Drawers it waits for all eight bells, the ways between them and the open air, although the visitor stands between a stair and a closed door. On a machine without a graphics card, on Low, it stayed for 333.6 seconds, of which the landing's own stair took 17.2. On a Radeon on Medium at 20 Mbit/s it was 68.2 seconds. What a closed door hides should not be awaited.
 53. **The engine's own dark has no end of its own.** Its two minutes start anew with every room that arrives (`museum/src/metal/engine/without.ts`), so on a slow machine it can last longer.
 54. **The light form of the ways between the bells** shares at least one file with their full form. With the files of the full form held back it came only after 89 seconds.
-55. **The Body, small faults:** close by, the studs and drops on the beads' roundels look angular; the rope on the upper gold band breaks into dashes; on Low the floor is dark and plain; the mirror in the two great shields has a torn spot; the line of the ceiling is wavy; the sills of the south door are white; the arrival at the mirror is dark. On High the hall has not been looked at yet. Its picture on the home page still shows the hall as it was.
+55. **The Body, small faults:** close by, the studs and drops on the beads' roundels look angular; the rope on the upper gold band breaks into dashes; on Low the floor is dark and plain; the mirror in the two great shields has a torn spot; the line of the ceiling is wavy; the sills of the south door are white; the arrival at the mirror is dark. On High the hall has not been looked at yet.
 56. **The opening film:** one of the light rings has a black piece behind the crown until the true rings are here, and the upper sky is blurred until second 11, at 20 Mbit/s until second 33.
 57. **The dearest view out of doors on Medium,** from the bridge towards the Round: 33.8 ms on a Radeon, with 2,111,585 triangles. The first walk through the Lamp's south hall stutters.
