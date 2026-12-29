@@ -26,6 +26,10 @@ export class Swing {
   }
 }
 
+const swings = new WeakMap<Ring, Swing>()
+/** One ring has one course, whichever of its forms is drawn: the light one and the true one that takes its place stand at the same angle, also for whoever has asked for no movement. */
+export const swingOf = (ring: Ring) => { let s = swings.get(ring); if (!s) swings.set(ring, (s = new Swing(ring))); return s }
+
 /** Points all along a ring. A visitor stands inside the box around a ring, so its box cannot tell how far away it is. */
 export function alongOf(meshes: readonly THREE.Object3D[], into: THREE.Matrix4, most = 384): Float32Array {
   const all = meshes.filter((o): o is THREE.Mesh => !!(o as THREE.Mesh).isMesh), count = all.reduce((n, m) => n + m.geometry.getAttribute('position').count, 0), step = Math.max(1, Math.floor(count / most)), out: number[] = [], v = new THREE.Vector3(), way = new THREE.Matrix4()

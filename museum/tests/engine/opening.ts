@@ -19,7 +19,7 @@ test('nobody waits longer than twenty seconds for it, whether more of it comes o
 })
 test('the door that opens without the great Bell leads to no film, by neither button', () => {
   const s = readFileSync(new URL('../../src/metal/ui/session.ts', import.meta.url), 'utf8'), of = (name: string) => s.slice(s.indexOf(`export function ${name}(`)).split('\n}')[0]
-  assert.match(of('enter'), /!e\.house\.airHere\) return cut\(\(\) => \{ walk\(\); goRoom\('link'\) \}\)/); assert.match(of('playFilm').split('\n')[0], /phase === 'ready' && !e\.house\.airHere\) return enter\(\{ arrival: false \}\).*cut\(/)
+  assert.match(of('enter'), /!e\.arrived\) return cut\(\(\) => \{ walk\(\); goRoom\('link'\) \}\)/); assert.match(of('playFilm').split('\n')[0], /phase === 'ready' && !e\.arrived\) return enter\(\{ arrival: false \}\).*cut\(/)
 })
 test('a museum that was left opens nothing', () => { assert.equal(page(9000, { gone: 4000 }).opened, -1) })
 test('the page asks for its next picture as a browser allows it: not as a member of something else, which ends in "Illegal invocation"', () => {

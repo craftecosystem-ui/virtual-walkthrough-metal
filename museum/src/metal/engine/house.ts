@@ -74,7 +74,7 @@ import { smaller } from './sharp'
 import { HIDDEN, UNSEEN, cornerOf, isSmall, leadOf, reserveOf, sizeAt, SMALL, SPARE } from './sizes'
 import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, comingOf, MADE, standFirst, standsIn, opensTo, under, usable, wallless } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
-import { alongOf, nearestOf, Swing, type Ring } from './rings'
+import { alongOf, nearestOf, swingOf, type Ring, type Swing } from './rings'
 import { get, type Hour, type Tier } from './state'
 import { came, fell, goOn, Patience, without } from './without'
 
@@ -255,6 +255,9 @@ export class House {
   /** Whether the open air is here, or belongs to no room of this museum. */
   /** How much of the open air with the great Bell is here, 0 to 1. */
   get airShare() { const s = this.suites.find((q) => q.id === 'outside'); return s ? this.partHere(s) : 1 }
+  /** The light shapes of the open air and of its rings, and how the rings turn. */
+  get afar() { const i = this.suites.find((q) => q.id === 'outside')?.info, far = i?.far, rings = i?.rings; return far && rings?.lists ? { shapes: [far, rings.lists.files[rings.lists.files.length - 1]], turns: rings.turns ?? {} } : null }
+  get ringsHere() { return !this.suites.some((s) => s.id === 'outside-rings' && s.state !== 'here') }
   get airHere() { return !this.suites.some((s) => s.id === 'outside' && s.state !== 'here') }
   /** The Hold as one sees it from outside. The bridge ends at its door, and without it that door stands alone in the open sky. Its light far form is enough, and one that will not come is not waited for. */
   private isHull(s: Suite) { return s.places.some((p) => p.covers.includes(OUTER)) }
@@ -599,7 +602,7 @@ export class House {
     const own = s.info.lists; if (!own) { p.cells = [{ id: '', from: lists.map((l) => l.from), lists: p.shapes.map((o) => [o]), box: null, at: -1, ring: null }]; return }
     const cells = new Map<string, Cell>()
     for (const [k, o] of p.shapes.entries()) this.fill(s, p, cells, k, o)
-    for (const [id, ring] of Object.entries(s.info.turns ?? {})) { const c = cells.get(id); if (!c) continue; c.ring = { ring, swing: new Swing(ring), nodes: c.lists.flat().map((node) => ({ node, base: node.matrixWorld.clone() })), way: new THREE.Matrix4(), back: new THREE.Matrix4(), at: ring.start, along: alongOf(c.lists.find((l) => l.length) ?? [], new THREE.Matrix4().copy(p.root.matrixWorld).invert()) }; p.rings.push(c.ring) }
+    for (const [id, ring] of Object.entries(s.info.turns ?? {})) { const c = cells.get(id); if (!c) continue; c.ring = { ring, swing: swingOf(ring), nodes: c.lists.flat().map((node) => ({ node, base: node.matrixWorld.clone() })), way: new THREE.Matrix4(), back: new THREE.Matrix4(), at: ring.start, along: alongOf(c.lists.find((l) => l.length) ?? [], new THREE.Matrix4().copy(p.root.matrixWorld).invert()) }; p.rings.push(c.ring) }
     lay(s.id, cells.values(), named)
     p.named = cells; p.cells = [...cells.values()]
   }
