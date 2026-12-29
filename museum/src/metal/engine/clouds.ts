@@ -96,7 +96,7 @@ export function skyWith(fs: string): string {
 }
 
 /** How far the sea goes and from where on it thins out, how deep under the eye the fan is laid out for, and into how many parts it is cut: only those before the eye are drawn. */
-const END = 4300, THIN = 600, UNDER = 90, PARTS = 16, LONG = 1.6
+const END = 4300, THIN = 600, UNDER = 90, PARTS = 16, LONG = 1.6, CUTS = 3
 /** Into how many a ring of one part of the fan is cut. */
 const acrossOf = (tier: Tier) => Math.ceil((2 * Math.PI) / PARTS / SIZES[tier].fine)
 /** The colour of a point of the sea is vS times its share of light, and vLow, and vHigh times how open it lies: the hour, the weather and the way one looks are all in these three. */
@@ -133,15 +133,16 @@ vec3 c=mix(colour(dot(l.rgb,vW)*(.62+.90*k),min(l.a*(.60+.95*k),1.)),vAir.rgb,vA
 float near=max((${n(SEA.to + 9.1)}-cameraPosition.y)/min(d.y-.0208,-.004),20.);/* nearer to the eye no crest can reach the view with its vapour */if(near<t*.97){float flat_=length(d.xz),f=min(1.-clamp(1.6*(7./t+.016),.032,.2),pow(near/t,1./${n(SIZES[tier].back)}))/* no step is much finer than the vapour is deep */,x=t,x1=t;vec2 u=seaAt(cameraPosition.xz+d.xz*near),to=(vU-u)/(t-near),bend=(seaAt(cameraPosition.xz+d.xz*.5*(near+t))-.5*(u+vU))*4./((t-near)*(t-near));/* the sea drifts in wide bows */
 #define AT(q) (u+((q)-near)*(to+bend*(t-(q))))
 #define GAP(q) (cameraPosition.y+d.y*(q)+${LEVEL}-textureLod(uSeaH,AT(q),coarse((q)*flat_)).r*${TALL})
-float down=log2(f),clear=0.;
+float down=log2(f),clear=0.,g_=0.;
 for(int i=0;i<${SIZES[tier].back};){if(x1<near)break;float y=x*f;
 {vec4 m=textureLod(uSeaM,AT(y),0.);float a=(cameraPosition.y+d.y*y+${LEVEL}-1.3*(7.+y*.016))/${TALL},free=a>m.w?${FREE[3]}:a>m.z?${FREE[2]}:a>m.y?${FREE[1]}:a>m.x?${FREE[0]}:-1.;
-if(free>0.){/* so far round the view passes above every crest: on to the last step within it, for nothing would be gathered */int k=1+int(log2(clamp(1.-free/(flat_*y)+.032,1e-3,1.))/down);x*=exp2(down*float(k));i+=k;x1=x;clear=1.3;continue;}}
-x=y;i++;float deep=7.+x*.016,g_=GAP(x)/deep;
+if(free>0.){/* so far round the view passes above every crest: on to the last step within it, for nothing would be gathered */int k=1+int(log2(clamp(1.-free/(flat_*y)+.032,1e-3,1.))/down);x*=exp2(down*float(k));i+=k;x1=x;clear=g_=1.3;continue;}}
+i++;float g=GAP(y)/(7.+y*.016);/* where the view may touch a crest on this step, it is cut into short ones: else one view meets the crest's middle and the next one its rim, and its edge is torn into upright streaks */bool by=g+g_-(x-y)*(abs(d.y)+.9)/(7.+y*.016)<2.6;int many=by?${CUTS}:1;float part=by?pow(f,1./${n(CUTS)}):f;
+for(int j=1;j<=many;j++){x*=part;float deep=7.+x*.016;g_=j<many?GAP(x)/deep:g;
 if(g_<1.3){float v=clamp(1.-g_+(textureLod(uFineV,(cameraPosition+d*x)/75.,0.).r-.5)*.6,0.,1.),z=1.-exp(-1.5*v*v*(x1-x)/deep*smoothstep(0.,.8,clear-g_));
 if(z>.003){vec4 e=textureLod(uSeaL,AT(x),coarse(x*flat_)+1.);c=mix(c,mix(colour(dot(max(e.rgb*.9,vec3(.30)),vW),e.a),vAir.rgb,vAir.a),z);}}
 clear=max(min(g_,1.3),clear-.22*(x1-x)/deep);/* how free the view was a little farther on: only what stands out before a hollow has vapour, and a ridge along which one looks has none, or it would be a bright crease */
-x1=x;}}
+x1=x;}}}
 o=vec4(give(c).rgb,vThin);}`
 /** One part of the fan, its points by their way from the eye and by how far they stand from one side of the part to the other: rings from the nearest to the farthest, so that a hill hides what lies behind it before that is reckoned; their triangles look up. */
 export function fanOf(tier: Tier, last: boolean) {
