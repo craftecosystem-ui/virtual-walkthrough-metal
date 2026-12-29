@@ -230,7 +230,9 @@ export class House {
   }
   /** Whether the closed door in a doorway goes: the room behind it is here, or it will not come and its far form stands there. */
   /** Whether the open air is here, or belongs to no room of this museum. */
-  private get airHere() { return !this.suites.some((s) => s.id === 'outside' && s.state !== 'here') }
+  /** How much of the open air with the great Bell is here, 0 to 1. */
+  get airShare() { const s = this.suites.find((q) => q.id === 'outside'); return s ? this.partHere(s) : 1 }
+  get airHere() { return !this.suites.some((s) => s.id === 'outside' && s.state !== 'here') }
   /** The Hold as one sees it from outside. The bridge ends at its door, and without it that door stands alone in the open sky. Its light far form is enough, and one that will not come is not waited for. */
   private isHull(s: Suite) { return s.places.some((p) => p.covers.includes(OUTER)) }
   private get hullHere() { const l = this.suites.filter((s) => this.isHull(s.far ?? s)); return !l.length || l.some((s) => s.state === 'here') || l.every((s) => !!s.gave) }
