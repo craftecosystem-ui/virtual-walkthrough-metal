@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { coverOf } from '../../src/metal/engine/cover'
-import { ceilingOf } from '../../src/metal/engine/pit'
+import { ceilingOf, topOf } from '../../src/metal/engine/pit'
 import { HALL, hallGates, Held, STOREY, storeyGates } from '../../src/metal/engine/held'
 import { acrossAir, farOf, House } from '../../src/metal/engine/house'
 import { Plain, theRough } from '../../src/metal/engine/plain'
@@ -37,12 +37,12 @@ test('a jump into the Lamp: its gate is closed, so the cover waits for the hall 
   for (const id of ['shaft-lamp-far', 'gong']) { assert.ok(!inner.opens('shaft-lamp'), `it opens without ${id}`); by(id).state = 'here'; step() } assert.ok(inner.opens('shaft-lamp') && !doors.shut('shaft-lamp'), 'it never opens'); by('gong').state = 'away'; step(); assert.ok(inner.opens('shaft-lamp'), 'an open one closes no more'); assert.deepEqual(h.awaits('lamps', lies, false, true).sort(), ['gong', 'shaft-sky-far'], 'through an open gate a cover waits for all that one sees')
   assert.ok(h.seen(by('shaft-lamp-far'), by('shaft-lamp-far').places[0], SEES.lamps, sight), 'it is what one sees')
 })
-test('from the Fire nobody waits for the storeys that the gong hides: only for those up to it, wherever it lies', (c) => {
+test('from the Fire nobody waits for the storeys over its closed ceiling, only for the Fire and the piece of the shaft that reaches down into it, wherever the gong lies', (c) => {
   c.after(() => THE_GONG.set('mouth')); SIGHT.pit(['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], -1, ['round']); const order = ['mouth', 'house', 'market', 'field', 'voice', 'body', 'sky', 'lamp']
   for (const z of ['ironworks', 'fire'] as const) for (const stop of ['mouth', 'house', 'field', 'fire']) {
-    const { h, e, l } = museum(), { eye, sight } = arrive(z, stop); e.camera.position.copy(eye); l.push(part('fire', z, ['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], [-9, -1])); const upTo = stop === 'fire' ? order.length : order.indexOf(stop) + 1, hidden = order.slice(upTo).map((k) => `shaft-${k}`)
+    const { h, e, l } = museum(), { eye, sight } = arrive(z, stop); e.camera.position.copy(eye); l.push(part('fire', z, ['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], [-9, -1])); const hidden = order.slice(1).map((k) => `shaft-${k}`)
     const waits = [...h.awaits(z, sight, false, true), ...h.awaits(z, sight, true, true), ...(h as unknown as { missing(eye: object): Part[] }).missing(eye).map((s) => s.id)]; for (const k of hidden) assert.ok(!waits.includes(k) && !waits.includes(`${k}-far`), `${z}, the gong at ${stop}: ${k}`)
-    assert.ok(waits.includes('shaft-mouth-far') && waits.includes('fire'), `${z}, the gong at ${stop}: ${waits}`); if (stop === 'fire') assert.ok(waits.includes('shaft-house-far'), 'the shaft is open above a gong down here')
+    assert.ok(waits.includes('shaft-mouth-far') && waits.includes('fire'), `${z}, the gong at ${stop}: ${waits}`); assert.ok(topOf({ r: Math.hypot(eye.x, eye.z), y: eye.y }, true, false), `${z}: the ceiling closes what is not waited for`)
   }
 })
 test('whatever is loaded is what the cover waits for: from every place one can jump to it lifts, whatever stop the gong is at', () => {
