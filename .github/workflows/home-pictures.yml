@@ -47,7 +47,7 @@ jobs:
           WHICH: ${{ inputs.which }}
         run: |
           case "$GITHUB_REF_NAME" in home-*/r[0-9]*) RUN=${RUN:-$(sed -E 's#^home-[a-z]+/r([0-9]+).*#\1#' <<< "$GITHUB_REF_NAME")};; esac
-          node --input-type=module -e 'const { readdirSync } = await import("node:fs"), { SHOTS, PANELS } = await import(`${process.cwd()}/scripts/look/landing-shots.mjs`), there = new Set(readdirSync("public/brand/landing")), all = process.env.WHICH ? process.env.WHICH.split(",") : [...SHOTS, ...PANELS].filter((s) => s.renew || !there.has(`${s.name}.webp`)).map((s) => s.name), mac = process.env.GITHUB_REF_NAME.startsWith("home-mac/"), lots = mac ? [0, 1].map((k) => all.filter((_, i) => i % 2 === k)) : Array.from({ length: Math.ceil(all.length / 2) }, (_, k) => all.slice(2 * k, 2 * k + 2)); console.log(`pairs=${JSON.stringify(lots.map((l) => l.join(",")))}`)' >> "$GITHUB_OUTPUT"
+          node --input-type=module -e 'const { readdirSync } = await import("node:fs"), { SHOTS, PANELS } = await import(`${process.cwd()}/scripts/look/landing-shots.mjs`), there = new Set(readdirSync("public/brand/landing")), all = process.env.WHICH === "all" ? [...SHOTS, ...PANELS].map((s) => s.name) : process.env.WHICH ? process.env.WHICH.split(",") : [...SHOTS, ...PANELS].filter((s) => s.renew || !there.has(`${s.name}.webp`)).map((s) => s.name), mac = process.env.GITHUB_REF_NAME.startsWith("home-mac/"), lots = mac ? [0, 1].map((k) => all.filter((_, i) => i % 2 === k)) : all.map((n) => [n]); console.log(`pairs=${JSON.stringify(lots.map((l) => l.join(",")))}`)' >> "$GITHUB_OUTPUT"
           # a packing that is named and not laid yet: the Macs are asked for now and wait for it themselves
           case "$GITHUB_REF_NAME" in home-mac/r[0-9]*) echo "run=$RUN" >> "$GITHUB_OUTPUT"; echo "rooms of run $RUN, laid or not"; exit 0;; esac
           for r in ${RUN:-$(bash scripts/deploy/patient.sh gh run list -R "$GITHUB_REPOSITORY" -w rooms -b site/take-over -L 20 --json databaseId --jq '.[].databaseId')}; do
@@ -61,7 +61,7 @@ jobs:
     timeout-minutes: ${{ startsWith(github.ref_name, 'home-mac/') && 85 || 120 }}
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 8
       matrix:
         names: ${{ fromJSON(needs.list.outputs.pairs) }}
     steps:
