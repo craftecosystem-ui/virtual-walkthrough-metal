@@ -1,0 +1,35 @@
+name: the film of the home page plays
+on:
+  push:
+    branches: ['home-plays/**']
+permissions:
+  contents: read
+jobs:
+  plays:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: museum
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      CHROME_PATH: /usr/bin/google-chrome
+      S3_PUBLIC_BASE_URL: http://localhost:4100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci
+      - run: npm run vercel-build > build.log 2>&1 || { tail -40 build.log; exit 1; }
+      - run: |
+          nohup npm run start -- -p 3001 > start.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3001/ && break; sleep 2; done
+          node scripts/look/hero-plays.mjs http://localhost:3001 "$RUNNER_TEMP/page"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: page, path: '${{ runner.temp }}/page', if-no-files-found: ignore, retention-days: 14 }
