@@ -7,6 +7,7 @@ import { airDone, ringDone } from '../world/plan'
 import { RESTS } from '../world/rests'
 import { kindsAt, roomMaterial, workMaterial, type Cover, type Kind } from './metal'
 import { shadeMaterial } from './rest'
+import { acrossOf } from './ring'
 
 const part = (n: number, of: number[], Kind: typeof Int16Array | typeof Uint16Array) => { const wide = 4, a = new Kind(n * wide), size = of.length / n; for (let i = 0; i < n; i++) for (let k = 0; k < size; k++) a[i * wide + k] = of[i * size + k]; return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(a, wide), size, 0, true) }
 function patch(floats: boolean) {
@@ -26,7 +27,7 @@ export class Ready {
   constructor(private gl: THREE.WebGLRenderer, u: Uniforms, cap: THREE.Texture, helped: boolean, more: THREE.Object3D[]) {
     const held = { value: this.map }, void3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), { shapes } = this, all: THREE.Object3D[] = []
     const cover: Cover = { colour: held, normal: held, orm: held, rm: helped, metres: [1, 1], normalScale: 1, tint: [1, 1, 1], rough: 0.5, metal: 1, f0: 0.04, cut: 0, glow: null, glowAll: null, twoSided: false }
-    const stuff = (k: Kind) => { const l = lighting(cap); if (k.two) { l.uCap2 = { value: cap }; l.uCapAt2 = { value: void3 }; l.uMix = { value: 0.5 }; l.uPost = { value: 0 } } if (k.beams || k.few) { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.format = THREE.RGBAFormat; t.needsUpdate = true; Object.assign(l, { uBeam: { value: t }, uBeamC: { value: t }, uLow: { value: void3 }, uPer: { value: one }, ...(k.few && { uFew: { value: 1 } }) }) } return roomMaterial(u, l, held, { ...cover, cut: k.cut ? 0.5 : 0, twoSided: !!k.cut, ...(k.molten && { molten: 0 }) }, held) }
+    const stuff = (k: Kind) => { const l = lighting(cap); if (k.two) { l.uCap2 = { value: cap }; l.uCapAt2 = { value: void3 }; l.uMix = { value: 0.5 }; l.uPost = { value: 0 }; l.uDrum = { value: 0 }; l.uWalls = { value: acrossOf('').map((w) => new THREE.Vector2(...w)) } } if (k.beams || k.few) { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.format = THREE.RGBAFormat; t.needsUpdate = true; Object.assign(l, { uBeam: { value: t }, uBeamC: { value: t }, uLow: { value: void3 }, uPer: { value: one }, ...(k.few && { uFew: { value: 1 } }) }) } return roomMaterial(u, l, held, { ...cover, cut: k.cut ? 0.5 : 0, twoSided: !!k.cut, ...(k.molten && { molten: 0 }) }, held) }
     for (const k of kindsAt(ringDone('fire'), airDone())) { const m = stuff(k); for (const g of shapes) all.push(new THREE.Mesh(g, m)) }
     all.push(new THREE.Mesh(shapes[0], workMaterial({ ...u, ...lighting(cap), uKeyDir: { value: one }, uRimDir: { value: one }, uKey: { value: one }, uRim: { value: one }, uLampOn: { value: 1 }, uLampP: { value: one } }, { map: this.map, nrm: this.map, mr: this.map, up: true })), ...more)
     if (RESTS.size) all.push(new THREE.Mesh(shapes[0], shadeMaterial(this.map)))
