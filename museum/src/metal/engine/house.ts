@@ -41,7 +41,7 @@ import { Glass } from './glass'
 import { around, byTheStairs, enclosed, firstIn, grounded, inHall, inward } from './inward'
 import { ANEW, PASSED, SOON, entersIn, later, likely, mayFetch, settles, tight } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
-import { INSIDE, BEHIND, bronze, doorOf, face, banded, faced } from './door'
+import { insideOf, BEHIND, bronze, doorOf, face, banded, faced } from './door'
 import { builtAt, closet, cover, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt, type End, type Sheet } from './shut'
 import { levelAt } from './foot'
 import { lay } from './laid'
@@ -896,7 +896,7 @@ export class House {
     for (const d of P.LAYOUT.doors) {
       const from = d.a === bell ? d.b : d.b === bell ? d.a : null, end = from ? ends([d], new Set([from]), () => false, holds)[0] : undefined; if (!from || !end) continue
       const way = atBell(end, holds), level = ROOM.get(from)?.floor(...end.at) ?? 0, { band, depth } = this.closedRound(way, level, RISE), inward: End = { ...way, out: [-way.out[0], -way.out[1]] }
-      const b = banded(duskOf(band.position, from, back, s.info.dusk, band.index), { normal: band.normal.map((n) => -n), across: band.across }, inward, level, p.turn, leaf, expo, share, INSIDE), m = faced(duskOf(underRim(way, level, depth, RISE), from, back, s.info.dusk), inward, level, p.turn, expo, share, INSIDE); ((m.material as THREE.RawShaderMaterial).uniforms.uSize.value as THREE.Vector2).y = leaf.high; { const k = (depth[0] + depth[1]) / 2 + 0.9; ((m.material as THREE.RawShaderMaterial).uniforms.uLamp.value as THREE.Vector3).set(way.at[0] + way.out[0] * k, level + leaf.high * 0.92, way.at[1] + way.out[1] * k) } /* its lamp hangs before it, however far in it stands: where a door stands askew the lamp was behind it, and it was black between lit leaves */
+      const b = banded(duskOf(band.position, from, back, s.info.dusk, band.index), { normal: band.normal.map((n) => -n), across: band.across }, inward, level, p.turn, leaf, expo, share, insideOf(bell)), m = faced(duskOf(underRim(way, level, depth, RISE), from, back, s.info.dusk), inward, level, p.turn, expo, share, insideOf(bell)); ((m.material as THREE.RawShaderMaterial).uniforms.uSize.value as THREE.Vector2).y = leaf.high; { const k = (depth[0] + depth[1]) / 2 + 0.9; ((m.material as THREE.RawShaderMaterial).uniforms.uLamp.value as THREE.Vector3).set(way.at[0] + way.out[0] * k, level + leaf.high * 0.92, way.at[1] + way.out[1] * k) } /* its lamp hangs before it, however far in it stands: where a door stands askew the lamp was behind it, and it was black between lit leaves */
       for (const n of [b, m]) { n.name = `closed mouth of ${bell} from within`; (n.material as THREE.RawShaderMaterial).uniforms.uDusk.value = 0; n.visible = false; n.userData.mouth = bell; givesWay(n, p.id); p.steps.push(n); p.root.add(n); n.updateMatrixWorld(true) }
     }
   }
