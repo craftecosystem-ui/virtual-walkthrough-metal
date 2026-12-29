@@ -66,22 +66,22 @@ const TRUNK = 'vec3(15.7,2.9,-36.95)', FEET = ['vec2(17.05,-41.16)', 'vec2(9.27,
 export const HEAT = `uniform float uHeat;
 float forged(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 k=vec4(0.,57.,113.,170.)+dot(i,vec3(1.,57.,113.));vec4 a=fract(sin(k)*43758.5453),b=fract(sin(k+1.)*43758.5453),c=mix(a,b,f.x);vec2 d=mix(c.xz,c.yw,f.y);return mix(d.x,d.y,f.z);}
 float heatAt(vec3 P){
-  float r=distance(P.xz,${TRUNK}.xz),s=P.y+max(r-.65,0.)*.95,t=(1.04-s*.158)*(1.-smoothstep(.75,1.05,r)*(1.-smoothstep(2.3,2.8,P.y)))*(1.-smoothstep(3.2,4.2,r));
-${FEET.map((f) => `  r=distance(P.xz,${f});t=max(t,(.98-.42*(P.y+max(r-.42,0.)*1.3))*(1.-smoothstep(.9,1.5,r)));`).join('\n')}
-  return t;}
+  float r=distance(P.xz,${TRUNK}.xz),s=P.y+max(r-.65,0.)*.95,t=(1.04-s*.168)*(1.-smoothstep(.75,1.05,r)*(1.-smoothstep(2.3,2.8,P.y)))*(1.-smoothstep(3.2,4.2,r));
+${FEET.map((f) => `  r=distance(P.xz,${f});t=max(t,(.95-.44*(P.y+max(r-.42,0.)*1.3))*(1.-smoothstep(.9,1.5,r)));`).join('\n')}
+  return t*smoothstep(.05,.2,P.y);}/* the plates the feet stand on are cold */
 /* What iron of that heat gives of itself: nothing below a dark red. */
-vec3 ironAt(float t){return vec3(.62,.035,.003)*smoothstep(.36,.58,t)+vec3(1.5,.36,.02)*smoothstep(.55,.86,t)+vec3(1.9,1.25,.22)*smoothstep(.82,1.05,t);}
+vec3 ironAt(float t){return vec3(.15,.008,.0008)*smoothstep(.36,.6,t)+vec3(.34,.052,.002)*smoothstep(.6,.92,t)+vec3(.50,.21,.014)*smoothstep(.88,1.08,t);}
 /* The light of the hot trunk, a standing line, and of the three feet, on whatever stands round them. */
 vec3 hearth(vec3 P,vec3 n){
-  vec3 l=vec3(${TRUNK}.x,clamp(P.y,.25,2.9),${TRUNK}.z)-P;float d=dot(l,l);float e=max(dot(n,l)/sqrt(d+1e-4)+.12,0.)*1.5/(.55+d*.62)*(1.-smoothstep(25.,49.,d));
-${FEET.map((f) => `  l=vec3(${f},.55).xzy-P;d=dot(l,l);e+=max(dot(n,l)/sqrt(d+1e-4)+.12,0.)*.3/(.3+d)*(1.-smoothstep(4.,9.,d));`).join('\n')}
+  vec3 l=vec3(${TRUNK}.x,clamp(P.y,.25,2.9),${TRUNK}.z)-P;float d=dot(l,l),e=0.;if(d<49.)e=max(dot(n,l)/sqrt(d+1e-4)+.12,0.)*4.6/(.55+d*.62)*(1.-smoothstep(25.,49.,d));if(P.y<3.6){
+${FEET.map((f) => `  l=vec3(${f},.55).xzy-P;d=dot(l,l);if(d<9.)e+=max(dot(n,l)/sqrt(d+1e-4)+.12,0.)*.9/(.3+d)*(1.-smoothstep(4.,9.,d));`).join('\n')}}
   return vec3(1.,.36,.085)*e*uHeat;}
 /* The iron of the tree itself. o: how it is lit; what comes back is also what it gives. */
 vec3 inHeat(vec3 o,vec3 P,vec3 v,vec3 n,vec3 base){
   float g=forged(P*vec3(9.,5.,9.))*.6+forged(P*vec3(31.,17.,31.))*.4,t=heatAt(P)+(g-.5)*.22,nv=max(dot(n,v),0.);
-  o*=mix(vec3(1.),mix(vec3(.55,.8,1.95),vec3(1.35,.95,.6),smoothstep(.16,.30,t)),smoothstep(-.02,.12,t)*(1.-smoothstep(.34,.46,t)));
-  float scale=mix(.22,1.,smoothstep(.32,.62,g+dot(base,vec3(.5))));return o+ironAt(t)*scale*(.55+.45*nv)*uHeat/uExpo;}
-vec3 leafRim(vec3 v,vec3 n){return vec3(1.,.55,.26)*(.30*pow(1.-clamp(dot(n,v),0.,1.),3.5))/uExpo;}
+  o*=mix(vec3(1.),mix(vec3(.68,.84,1.5),vec3(1.35,.95,.6),smoothstep(.16,.30,t)),smoothstep(-.02,.12,t)*(1.-smoothstep(.34,.46,t)));
+  float scale=mix(.10,1.,smoothstep(.38,.68,g+dot(base,vec3(.4))));return o+ironAt(t)*scale*(.55+.45*nv)*uHeat/uExpo;}
+vec3 leafRim(vec3 v,vec3 n){return vec3(1.,.55,.26)*(.20*pow(1.-clamp(dot(n,v),0.,1.),3.5))/uExpo;}
 `
 const own = `uniform vec4 uThrow;uniform vec3 uThrowTone;uniform vec4 uCone;uniform vec4 uHoles[${HOLES}];uniform vec3 uThrowU;uniform vec3 uThrowV;uniform int uMany;uniform int uCoins;uniform vec4 uRow;`
 /** `thrown`: how much of the light comes through the wall to a place. Where the wall itself is made of threads, the upper side of each shines. */
@@ -92,24 +92,16 @@ float discAt(vec2 q,vec4 h){return 1.-smoothstep(h.w*.5,h.w*1.12,distance(q,h.xy
 /* The double row is found by its place along the row: two holes are asked, never all. */
 float coinsAt(vec2 q,float w){if(uCoins<2)return 0.;float n=float(uCoins/2-1);int i=int(clamp(floor(dot(q-uRow.xy,uRow.zw)*n+.5),0.,n))*2+uMany;vec4 a=uHoles[i],b=uHoles[i+1];return max(discAt(q,a)*step(a.z,w),discAt(q,b)*step(b.z,w));}
 float thrown(vec3 P){
-  if(uMany>0){vec2 q=vec2(dot(P,uThrowU),dot(P,uThrowV));float w=dot(P,uThrow.xyz),s=coinsAt(q,w);if(P.y>.55&&P.y<2.4)for(int i=0;i<12;i++){if(i>=uMany)break;vec4 h=uHoles[i];s=max(s,discAt(q,h)*step(h.z,w));}return s;}
+  if(uMany>0){if(P.y>2.4)return 0.;/* nothing is lit above the works: the walls ask no further */vec2 q=vec2(dot(P,uThrowU),dot(P,uThrowV));float w=dot(P,uThrow.xyz),s=coinsAt(q,w);if(P.y>.55)for(int i=0;i<12;i++){if(i>=uMany)break;vec4 h=uHoles[i];s=max(s,discAt(q,h)*step(h.z,w));}return s;}
   vec2 x=P.xz-uCone.xy;float m=uCone.z-uCone.w*P.y;vec3 d=uThrow.xyz;float a=dot(d.xz,d.xz)-uCone.w*uCone.w*d.y*d.y,b=dot(x,d.xz)+m*uCone.w*d.y,c=dot(x,x)-m*m,t=(-b+sqrt(max(b*b-a*c,0.)))/a;
   if(t<.6)return 0.;/* on the cloth itself the net fades with height and toward its own side, it never ends at a line */float near_=smoothstep(.6,4.,t)*(1.-smoothstep(4.,8.5,P.y));vec3 H=P+d*t;vec2 h=H.xz-uCone.xy;return (1.-netAt(atan(h.y,h.x),H.y,.02+t*.005))*near_*smoothstep(2.1,2.5,H.y)*(1.-smoothstep(10.4,12.4,H.y));
 }
 #ifdef HEARTH
 ${HEAT}
 #endif
-#ifdef HEARTH
-/* The hole itself: on the wall that turns its back to the light, where the way of a shaft comes through it. A small bright opening with a soft glow round it. */
-float holeAt(vec3 P,float g){
-  if(g>0.||P.y<2.4||length(P.xz-uCone.xy)<.78*(uCone.z-uCone.w*P.y))return 0.;vec2 q=vec2(dot(P,uThrowU),dot(P,uThrowV));float d=9.;for(int i=0;i<12;i++){if(i>=uMany)break;if(dot(P,uThrow.xyz)>uHoles[i].z)d=min(d,distance(q,uHoles[i].xy));}
-  if(uCoins>1){float n=float(uCoins/2-1);int i=int(clamp(floor(dot(q-uRow.xy,uRow.zw)*n+.5),0.,n))*2+uMany;d=min(d,min(distance(q,uHoles[i].xy),distance(q,uHoles[i+1].xy)));}
-  return exp(-d*d*1100.)*1.5+exp(-d*d*70.)*.13;}
-#endif
 vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float rough){
   vec3 o=vec3(0.);float g=dot(N,uThrow.xyz),round_=gain>2.?.7:0.;/* a work stands in its own light: what the leaf behind it throws back reaches its near side too */if(g>-round_){float s=thrown(P);if(s>0.){float nl=max((dot(n,uThrow.xyz)+round_)/(1.+round_),0.)*smoothstep(-round_,.22-round_,g);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)*(uMany>0?1.5:1.)+vec3(uMany>0?.006:.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
 #ifdef HEARTH
-  o+=uThrowTone*holeAt(P,g);
   o+=hearth(P,n)*(base*mix(1.,.75,metal)+vec3(.035));
 #endif
 #ifdef THREADS
@@ -118,11 +110,11 @@ vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float 
   return o/uExpo;
 }
 `
-/** A shaft in the air: a strip that always turns its broad side to the eye. */
-const SHAFT_VS = `${HEAD}in vec3 position;in vec4 from;in vec4 to;out float vFaint;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uThrow;out vec2 at;out float vLong;
-void main(){float l=distance(from.xyz,to.xyz);vec3 d=uThrow.xyz,a=from.w>.5?from.xyz:to.xyz+d*l,b=a-d*l,p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*1.35*mix(.022,to.w,position.y));at=vec2(position.x,position.y);vLong=l*position.y;float r=mix(.022,to.w,position.y);vFaint=(from.w>.5?.24:1.)*sqrt(.05/(.03+r))*smoothstep(.6,3.5,distance(cameraPosition,p));gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
-const SHAFT_FS = `${HEAD}in vec2 at;in float vLong;in float vFaint;out vec4 o;uniform vec3 uThrowTone;uniform vec4 uThrow;uniform float uTime;${GIVE}
-void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(x*x*(.35+.9*exp(-at.x*at.x*7.))*dust*vFaint*.055*uThrow.w*mix(1.6,.5,sqrt(at.y))*smoothstep(0.,.9,vLong)/uExpo)).rgb,0.);}`
+/** A shaft in the air: a strip that always turns its broad side to the eye. Before it (`position.z` is 1) the opening it comes from: a small bright place with a soft glow, lying on the wall. */
+const SHAFT_VS = `${HEAD}in vec3 position;in vec4 from;in vec4 to;out float vFaint;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uThrow;out vec2 at;out float vLong;flat out float vHole;uniform vec4 uCone;
+void main(){float l=distance(from.xyz,to.xyz);vec3 d=uThrow.xyz,a=from.w>.5?from.xyz:to.xyz+d*l,b=a-d*l,p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*1.35*mix(.022,to.w,position.y));at=vec2(position.x,position.y);vHole=position.z;if(position.z>.5){vec3 u=normalize(vec3(a.x-uCone.x,uCone.w*8.,a.z-uCone.y)),e=normalize(cross(vec3(0.,1.,0.),u));p=a-d*.1+(e*position.x+cross(u,e)*position.y)*.24;}vLong=l*position.y;float r=mix(.022,to.w,max(position.y,0.));vFaint=(from.w>.5?.24:1.)*sqrt(.05/(.03+r))*smoothstep(.6,3.5,distance(cameraPosition,p));gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
+const SHAFT_FS = `${HEAD}flat in float vHole;in vec2 at;in float vLong;in float vFaint;out vec4 o;uniform vec3 uThrowTone;uniform vec4 uThrow;uniform float uTime;${GIVE}
+void main(){if(vHole>.5){float r=dot(at,at);o=vec4(give(uThrowTone*((exp(-r*70.)*1.6+exp(-r*7.)*.16)*(1.-smoothstep(.6,1.,r))*mix(.55,1.,vFaint)/uExpo)).rgb,0.);return;}float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(x*x*(.35+.9*exp(-at.x*at.x*7.))*dust*vFaint*.055*uThrow.w*mix(1.6,.5,sqrt(at.y))*smoothstep(0.,.9,vLong)/uExpo)).rgb,0.);}`
 
 /** What throws the light in one room. */
 export class Thrown {
@@ -145,7 +137,7 @@ export class Thrown {
   private lay() { const g = this.shape; if (!g) return; const from = g.getAttribute('from') as THREE.InstancedBufferAttribute, to = g.getAttribute('to') as THREE.InstancedBufferAttribute; this.list.forEach((s, i) => { from.setXYZW(i, ...s.from, s.coin ? 1 : 0); to.setXYZW(i, ...s.to, s.wide) }); from.needsUpdate = to.needsUpdate = true; g.instanceCount = this.list.length }
   /** The shafts in the air, for a room that has holes. */
   shafts(u: Uniforms): THREE.Mesh | null {
-    if (!this.room.on) return null; const g = (this.shape = new THREE.InstancedBufferGeometry()), rows = 6, at: number[] = [], ix: number[] = []; for (let i = 0; i <= rows; i++) at.push(-1, i / rows, 0, 1, i / rows, 0); for (let i = 0; i < rows; i++) ix.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3)
+    if (!this.room.on) return null; const g = (this.shape = new THREE.InstancedBufferGeometry()), rows = 6, at: number[] = [], ix: number[] = []; for (let i = 0; i <= rows; i++) at.push(-1, i / rows, 0, 1, i / rows, 0); for (let i = 0; i < rows; i++) ix.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3); { const k = at.length / 3; at.push(-1, -1, 1, 1, -1, 1, -1, 1, 1, 1, 1, 1); ix.push(k, k + 1, k + 2, k + 2, k + 1, k + 3) }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(at), 3)); g.setIndex(ix); for (const n of ['from', 'to']) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(HOLES * 4), 4)); const c = this.room.cone; g.boundingBox = new THREE.Box3(new THREE.Vector3(c.at[0] - c.r, 0, c.at[1] - c.r), new THREE.Vector3(c.at[0] + c.r, c.top, c.at[1] + c.r)); g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere()); this.lay()
     const m = new THREE.Mesh(g, raw(SHAFT_VS, SHAFT_FS, { ...u, ...this.u }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })); m.name = 'shafts of light'; m.renderOrder = 12; m.matrixAutoUpdate = false; return m
   }
