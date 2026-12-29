@@ -1,11 +1,14 @@
 import type { Disc, Ground } from './layout'
 import { thingOf } from './machines'
-import { groundY, MUSEUM, ZONES, type Slot, type ZoneId } from './plan'
+import { groundY, MUSEUM, THE_GONG, ZONES, type Slot, type ZoneId } from './plan'
 
 export type Pose = [x: number, z: number, yaw: number, pitch: number, y: number]
 export const written = ([x, z, yaw, pitch, y]: Readonly<Pose>, plan: Ground = MUSEUM): number[] => [x, z, yaw, pitch, plan.groundY(x, z, y)]
+/** The storey at which somebody stood on the gong, from the height in the address: the plan knows the gong only where it lies now, and on a page just opened that is the ground floor. A link made under way leads to the nearest stop. */
+const storeyOn = (x: number, z: number, h: number | undefined) => (h !== undefined && THE_GONG.holds(x, z) && h > THE_GONG.stops[0].y - 1 ? THE_GONG.stops.reduce((b, s) => (Math.abs(s.y - h) < Math.abs(b.y - h) ? s : b)).y : null)
 export function readPose([x, z, yaw, pitch = 0, h]: readonly number[], plan: Ground = MUSEUM): Pose | null {
   if (![x, z, yaw, pitch, h ?? 0].every(Number.isFinite)) return null
+  const storey = plan === MUSEUM ? storeyOn(x, z, h) : null; if (storey !== null) return [x, z, yaw, pitch, storey]
   const y = h === undefined ? plan.meant.groundY(x, z) : plan.groundY(x, z, h); return plan.walkable(x, z, y) ? [x, z, yaw, pitch, y] : null
 }
 /** Rooms where one arrives better than the plan says: the Fire looks along the running metal to the pour, the Ironworks to the tapping hole, past the great rolls and not at the stem of a tree. */
