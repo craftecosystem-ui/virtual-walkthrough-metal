@@ -33,6 +33,7 @@ import { BEHIND, bronze, doorOf, face, banded, faced } from './door'
 import { builtAt, closet, cover, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt, type End, type Sheet } from './shut'
 import { levelAt } from './foot'
 import { lay } from './laid'
+import { relight } from './relit'
 import { doorway, dusk, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
 import { skirt } from './skirt'
 import { Held, holdGates, NORTH } from './held'
@@ -537,6 +538,7 @@ export class House {
     s.state = 'coming'; s.since = performance.now(); this.count++; const page = { id: s.id, at: [] as [string, number][] }, mark = (step: string) => { if (step !== 'asked') s.steps = (s.steps ?? 0) + 1; s.made = step === 'asked' ? 0 : Math.max(s.made ?? 0, (MADE as Record<string, number>)[step] ?? 0); page.at.push([step, Math.round(performance.now())]) }; mark('asked'); DIARY.push(page); if (DIARY.length > 40) DIARY.shift()
     try {
       const list = s.info.flames ? this.spare(s.info.flames.file, bytes(s.info.flames.file, { signal: this.leave.signal }).then((b) => new Float32Array(b))) : null, lists = listsOf(s.info), late = laterOf(lists); s.got = 0; s.late = late; const scenes = await Promise.all(lists.map((_, k) => (k === late ? Promise.resolve(new THREE.Group()) : this.form(lists, k)).then((o) => { s.got++; return o }))), scene = scenes[askedOf(s.info, late)], names = new Set<string>(); if (this.dead) return
+      for (const o of scenes) relight(s.id, o, named)
       const folk = s.info.crowd ? await this.spare(s.info.crowd.file, this.shape(s.info.crowd.file)) : null; if (this.dead) return; s.solid = bytesOf(...scenes, folk); let skin = ''; folk?.traverse((n) => { if ((n as THREE.Mesh).isMesh) skin = nameOf(n as THREE.Mesh) })
       for (const o of scenes) o.traverse((n) => { if ((n as THREE.Mesh).isMesh) names.add(nameOf(n as THREE.Mesh)) })
       mark('shapes'); const covers = new Map<string, Cover>(), own = new Map<string, Picture[]>(); for (const n of names) { const c = this.cover(s, n); covers.set(n, c.cover); own.set(n, c.own) }
