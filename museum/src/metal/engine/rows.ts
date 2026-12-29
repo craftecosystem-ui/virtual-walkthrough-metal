@@ -1,3 +1,4 @@
+import { fetched } from './rowsfile'
 import * as THREE from 'three'
 import { GIVE, HEAD, raw, type Uniforms } from './glsl'
 import { OVER_CUT, STILL, TURN_OVER, TURNED } from './doubled'
@@ -7,6 +8,7 @@ import { ROWS_ON } from './rowson'
 /**
  * The two halls of the Lamp: their side walls are set with rows of small burning lamps on wooden laths, and round each niche runs a bow of them, as round the sanctuaries of Kerala (sources.md of the room).
  * No file and no bake: where the lamps are is reckoned here, bowls and laths are one drawing, and the light they throw on walls, vault, floor and pillars is reckoned once when the room comes and read from two small pictures.
+ * That light lies ready in public/world/lamp (scripts/lamp/rows.ts writes it); only where the file does not come is it reckoned on the visitor's machine.
  * Lengths are metres; `r` is the distance from the axis of the museum along a wall, heights are from the floor.
  */
 export const FLOOR = 56
@@ -99,10 +101,12 @@ export async function lightIn(half: readonly Row[], breathe: () => Promise<unkno
   }
   return { room, wall }
 }
+/** How many values the two pictures of the light hold. */
+export const SIZES = { room: ROOM[0] * ROOM[1] * ROOM[2] * 4, wall: WALL[0] * WALL[1] * SIDES * 4 }
 /** How bright one lamp is, and its colour. */
 export const ROWS_TONE: readonly [number, number, number] = [0.042, 0.0245, 0.0108]
 export async function rowsLight(half: readonly Row[], rest?: () => Promise<unknown>): Promise<Uniforms & { uRows: THREE.IUniform; uRowsWall: THREE.IUniform; uRowsTone: THREE.IUniform }> {
-  const { room, wall } = await lightIn(half, rest), set = <T extends THREE.Texture>(t: T) => { t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t }
+  const { room, wall } = (await fetched(SIZES, rest)) ?? (await lightIn(half, rest)), set = <T extends THREE.Texture>(t: T) => { t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t }
   return { uRows: { value: set(new THREE.Data3DTexture(room, ...ROOM)) }, uRowsWall: { value: set(new THREE.DataArrayTexture(wall, ...WALL, SIDES)) }, uRowsTone: { value: new THREE.Vector3(...ROWS_TONE) } }
 }
 
