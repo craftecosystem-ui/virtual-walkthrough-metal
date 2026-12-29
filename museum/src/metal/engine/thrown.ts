@@ -110,14 +110,16 @@ export class Thrown {
     const m = new THREE.Mesh(g, raw(SHAFT_VS, SHAFT_FS, { ...u, ...this.u }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })); m.name = 'shafts of light'; m.renderOrder = 12; m.matrixAutoUpdate = false; return m
   }
 }
+/** The Iron Bell is not finished: until it is, it shows nothing of all this. */
+const HELD: readonly string[] = ['iron']
 /** What stands outside the Iron Bell draws the eye away from its black works. While the visitor is in it, all else is shown at about half and a little cooler. */
 const DARK = 'iron', EASES = 1.6, rival = { value: 0 }, none = { value: 0 }; let part = 0
 /** One picture on: the eye grows used to the dark, and to the light again. */
-export function yields(zone: string, dt: number) { part = Math.max(0, Math.min(1, part + ((zone === DARK ? 1 : -1) * dt) / EASES)); rival.value = part * part * (3 - 2 * part) }
+export function yields(zone: string, dt: number) { part = Math.max(0, Math.min(1, part + ((zone === DARK && !HELD.includes(DARK) ? 1 : -1) * dt) / EASES)); rival.value = part * part * (3 - 2 * part) }
 /** What the materials of a room take: its own never give way. */
 export const rivalOf = (room: string) => (room === DARK ? none : rival)
 const made = new Map<string, Thrown>()
 /** The one of a room; null for a room whose wall lets no light through. Its walls, its works and its shafts share it, so that they always show the same light. */
-export function thrownIn(room: string): Thrown | null { const r = ROOMS[room]; if (!r) return null; let t = made.get(room); if (!t) made.set(room, (t = new Thrown(r, room === 'iron' ? 2.2 : 1.35))); return t }
+export function thrownIn(room: string): Thrown | null { const r = ROOMS[room]; if (!r || HELD.includes(room)) return null; let t = made.get(room); if (!t) made.set(room, (t = new Thrown(r, room === 'iron' ? 2.2 : 1.35))); return t }
 /** Lets a material of such a room show the light. Before its first picture only: it changes the program. */
 export function catches<T extends THREE.RawShaderMaterial>(m: T, room: string, skin = ''): T { const t = thrownIn(room); if (t) { Object.assign(m.uniforms, t.u); m.defines = { ...m.defines, THROWN: '', ...(room === 'thread' && skin === 'wall' && { THREADS: '' }) } } return m }
