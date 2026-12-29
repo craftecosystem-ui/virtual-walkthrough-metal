@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { clearTo, spreadOf, STILL } from '../../src/metal/engine/doubled'
+import { clearTo, spreadOf, STILL, TURNED } from '../../src/metal/engine/doubled'
 
 const s = STILL.lamp, at = (r: number, a: number): [number, number] => [r * Math.sin((a * Math.PI) / 180), -r * Math.cos((a * Math.PI) / 180)]
 const flame = (r: number, a: number, y: number): [number, number, number] => { const [x, z] = at(r, a); return [x, y, z] }
@@ -19,4 +20,8 @@ test('the four walls stand alike in all four corners', () => {
 })
 test('a flame close over the oil keeps its shape, one far above it grows longer than wide', () => {
   const [w0, l0] = spreadOf(0.1, 0.2, 0.5, s.sharp), [w1, l1] = spreadOf(0.1, 6, 0.3, s.sharp); assert.ok(w0 < 1.01 && l0 < 1.01); assert.ok(l1 > w1 && l1 > 1.4 && l1 < 4)
+})
+test('what stands turned over in a floor is a skin of its room, and never the floor itself', () => {
+  const rooms = JSON.parse(readFileSync(new URL('../../public/rooms/index.json', import.meta.url), 'utf8')).rooms
+  for (const [id, t] of Object.entries(TURNED)) { for (const k of t.skins) { assert.ok(k in rooms[id].skins, `${id} ${k}`); assert.ok(!rooms[id].polished.skins.includes(k), `${id} ${k}`) } for (const k of t.clear ?? []) assert.ok(t.skins.includes(k), k); assert.equal(rooms[id].polished.y, t.y, id) }
 })

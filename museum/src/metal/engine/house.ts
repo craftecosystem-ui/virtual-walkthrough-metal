@@ -559,7 +559,7 @@ export class House {
         { const f = p.flames && doubled(s.id, p.flames); if (f) { p.flames!.add(f); f.updateMatrixWorld(true) } }
         if (folk && worn && s.info.crowd) { p.folk = new Folk(folk, s.info.crowd, roomMaterial(this.given(p), this.lit(s, p, skin), { value: this.pictures.blank.light }, worn.cover, { value: this.pictures.whole }, null, null, { uFade: { value: new THREE.Vector2(...s.info.crowd.fade) } }), named); p.root.add(p.folk.root); if (mirrors(this.e.tier, s.info.polished)) p.folk.root.traverse((o) => { if (o.name !== 'folk feet') o.layers.enable(LAYER) }) }
         { const j = jointOf(p.tray); if (j) { p.steps.push(j); p.root.add(j); j.matrix.copy(p.root.matrixWorld).invert(); j.updateMatrixWorld(true); p.tray.push(j) } }
-        turnedOver(s.id, p.root)
+        turnedOver(s.id, p.root, this.e.tier === 'low')
         p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(p.root, this.e.tier === 'high')]; if (p.waves) p.root.add(p.waves.early)
       }
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
@@ -593,7 +593,7 @@ export class House {
     if (s.info.lists && p.named) { this.fill(s, p, p.named, k, o); p.cells = [...p.named.values()]; for (const c of p.cells) if (c.ring) { c.ring.nodes.push(...c.lists[k].map((node) => ({ node, base: node.matrixWorld.clone() }))); c.ring.at = NaN } } else p.cells[0].lists[k] = [o]
     if (s.info.motion?.parts?.length) p.motion.push(new Motion(s.info.motion.parts, [o], partOf))
     this.hang(s, p, [o]); for (const h of p.hinges.slice(doors.length)) { const as = doors.find((d) => d.at.distanceTo(h.at) < 1e-3 && d.turn === h.turn); if (as) h.open = as.open > 0.5 ? as.open - 1e-3 : as.open + 1e-3 }
-    turnedOver(s.id, o)
+    turnedOver(s.id, o, this.e.tier === 'low')
     p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(o, this.e.tier === 'high')]
   }
   /** Whether every room that is here has all its forms. */
