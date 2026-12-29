@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { kindIn, placeIn, standing, sunOn } from '../../src/metal/engine/heavens'
+import { Vector3 } from 'three'
+import { kindIn, leaning, placeIn, standing, sunOn } from '../../src/metal/engine/heavens'
 import { FLOORS } from '../../src/metal/world/plan'
 
 const R = 180 / Math.PI, near = (a: number, b: number, by: number) => assert.ok(Math.abs(a - b) < by, `${a} is not ${b}`)
@@ -16,3 +17,14 @@ test('the opening of the beam lies on the outer wall at every hour, over the hea
   for (let h = 0; h < 24; h += 0.25) { const p = placeIn(20.4, standing(h, new Date('2026-06-21T00:00:00Z'), 88).bearing), r = Math.hypot(p.x, p.z), y = p.y - FLOORS.sky; assert.ok(r > 16.5 && r < 23.6, `${h}: ${r}`); assert.ok(y > 3 && y < 7.5, `${h}: ${y}`) }
 })
 test('only the hall of the Sky wears the chart', () => { assert.equal(kindIn('sky', 'vault'), 2); assert.equal(kindIn('sky', 'floor@f0'), 3); assert.equal(kindIn('sky', 'evening'), 0); assert.equal(kindIn('silver', 'vault'), 0) })
+test('the wall cuts no hard edge into the beam: where a line of the beam leaves the wall it has no strength yet', () => {
+  let most = -1
+  for (let h = 0; h < 24; h += 1.75) {
+    const b = standing(h, new Date(), 88).bearing, from = placeIn(20.4, b), to = new Vector3(Math.sin(b) * 17.1, FLOORS.sky, -Math.cos(b) * 17.1), w = to.clone().sub(from).normalize(), s = w.clone().cross(new Vector3(0, 1, 0)).normalize(), k = s.clone().cross(w), wall = leaning(b)
+    for (let g = 0; g < 12; g++) {
+      const o = s.clone().multiplyScalar(Math.cos(g * 0.5236)).addScaledVector(k, Math.sin(g * 0.5236))
+      for (let t = 0; t < 0.6; t += 0.02) { const p = from.clone().lerp(to, t).addScaledVector(o, 0.3 + 0.22 * t), a = Math.atan2(p.x, -p.z); let behind = false; for (let f = 20; f < 24; f += 0.05) { const q = placeIn(f, a); if (q.y <= p.y) { behind = Math.hypot(p.x, p.z) > Math.hypot(q.x, q.z); break } } if (behind) most = Math.max(most, p.clone().sub(from).dot(wall)) }
+    }
+  }
+  assert.ok(most < 0.16, `${most} m before the wall and still behind it`)
+})
