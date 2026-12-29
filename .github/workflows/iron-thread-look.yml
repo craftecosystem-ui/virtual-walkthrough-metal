@@ -36,7 +36,7 @@ jobs:
       fail-fast: false
       matrix:
         site: [open, here]
-        room: [iron]
+        room: [iron, thread]
         tier: [low, high]
     defaults:
       run:
