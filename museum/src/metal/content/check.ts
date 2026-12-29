@@ -7,7 +7,7 @@ import { groundY, PLANNED } from '../world/plan'
 import { sameMetal } from './built'
 import { checkFit } from './fit'
 import { shutOff } from './ways'
-import { LICENSES, type Dims, type FilmStop, type Hour, type OpeningHour, type Problem, type StonePiece } from './types'
+import { LICENSES, STOREYS, type Dims, type FilmStop, type Hour, type Sky, type Storey, type OpeningHour, type Problem, type StonePiece } from './types'
 
 export class FieldError extends Error {
   constructor(readonly field: string, message: string) { super(message) }
@@ -135,7 +135,8 @@ export function checkContent(c: { pieces: readonly StonePiece[]; film: readonly 
   return out
 }
 
-export const FILM_MAX = 80
+export const FILM_MAX = 200
+const SKIES: readonly Sky[] = ['clear', 'rain', 'storm']
 const EYE_MIN = 0.4
 export function normalizeFilm(v: unknown): FilmStop[] {
   if (!Array.isArray(v)) return no('film', 'A film is a list of stops.')
@@ -161,6 +162,10 @@ export function normalizeFilm(v: unknown): FilmStop[] {
     if (s.say !== undefined && s.say !== '') out.say = typeof s.say === 'string' && s.say.trim().length <= 240 ? s.say.trim() : no(`${at}.say`, `${name}: the line may have at most 240 characters.`)
     if (s.hour !== undefined && s.hour !== '') out.hour = HOURS.includes(s.hour as Hour) ? (s.hour as Hour) : no(`${at}.hour`, `${name}: the hour is day, gold or night.`)
     if (!out.say) delete out.say
+    if (s.sky !== undefined && s.sky !== '') out.sky = SKIES.includes(s.sky as Sky) ? (s.sky as Sky) : no(`${at}.sky`, `${name}: the weather is clear, rain or storm.`)
+    if (s.gong !== undefined && s.gong !== '') out.gong = STOREYS.includes(s.gong as Storey) ? (s.gong as Storey) : no(`${at}.gong`, `${name}: the gong stops at ${STOREYS.join(', ')}.`)
+    for (const k of ['cut', 'strike'] as const) if (s[k] !== undefined && s[k] !== false) { if (s[k] !== true) no(`${at}.${k}`, `${name}: ${k} is yes or no.`); out[k] = true }
+    if (i === 0) delete out.cut
     return out
   })
 }
