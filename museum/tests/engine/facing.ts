@@ -14,8 +14,8 @@ interface Inside { stream(s: string[], most?: number, v?: object | null): void }
 /** Works of which one is a machine 12 m long, 7.3 m away; nothing that is asked for ever arrives, unless `come`. */
 function hall(n: number) {
   const camera = new THREE.PerspectiveCamera(60), asked: string[] = [], work = (id: string, x: number, z: number, radius: number, tall: number, far: object | null) => ({ id, piece: { id }, far, near: null as object | null, full: null as object | null, lost: -1e9, state: 0, radius, tall, slot: { room: 'hold', zone: 'hold', x, y: 0, z } }), machine = work('machine', 1, 32.7, 6.2, 7, {}), others = Array.from({ length: n }, (_, i) => work(`small ${i}`, 2 + i, 38, 0.2, 0.3, null))
-  camera.position.set(0, 1.6, 40); camera.updateMatrixWorld(); const w = Object.create(Works.prototype) as Inside, now = { n: 0 }, house = { hallFirst: false }; Object.assign(w, { placed: new Map([...others, machine].map((q) => [q.id, q])), large: new Map(), e: { camera, house }, tidy: () => {}, due: () => (q: { id: string }) => (q.id === 'machine' ? 'full' : 'far'), folded: () => false, spares: () => false })
-  Object.assign(w, { fetch: (q: typeof machine, l: 'far' | 'near' | 'full', low: boolean) => { asked.push(`${q.id} ${l}${low ? ' low' : ''}`); q.state = 3; now.n++ } }); Object.defineProperty(w, 'busy', { get: () => now.n, set: () => {} }); return { w, asked, machine, now, house }
+  camera.position.set(0, 1.6, 40); camera.updateMatrixWorld(); const w = Object.create(Works.prototype) as Inside, now = { n: 0 }; Object.assign(w, { placed: new Map([...others, machine].map((q) => [q.id, q])), large: new Map(), e: { camera }, tidy: () => {}, due: () => (q: { id: string }) => (q.id === 'machine' ? 'full' : 'far'), folded: () => false, spares: () => false })
+  Object.assign(w, { fetch: (q: typeof machine, l: 'far' | 'near' | 'full', low: boolean) => { asked.push(`${q.id} ${l}${low ? ' low' : ''}`); q.state = 3; now.n++ } }); Object.defineProperty(w, 'busy', { get: () => now.n, set: () => {} }); return { w, asked, machine, now }
 }
 test('a machine one stands before gets its near form at once, though many light forms are still to come', () => {
   const { w, asked, machine, now } = hall(12); w.stream(['hold']); assert.equal(asked[0], 'machine near')
@@ -28,7 +28,6 @@ test('an opened work that is looked at from far off, as a furnace of twenty metr
 })
 test('behind the cover the light forms it waits for come first, and the near one behind them', () => {
   const { w, asked } = hall(4), view = { eye: { x: 0, y: 1.6, z: 40 }, zones: ['hold'], rooms: new Set(['hold']) }; w.stream(['hold'], 12, view); assert.deepEqual(asked, ['small 0 far', 'small 1 far', 'small 2 far', 'small 3 far', 'machine near low'])
-  const m = hall(2); m.house.hallFirst = true; m.w.stream(['hold'], 12, view); assert.deepEqual(m.asked, ['small 0 far low', 'small 1 far low', 'machine near low'], 'while the shapes of the hall one is set down in are still to come, every work goes behind them')
 })
 test('a second start of the engine does nothing: one picture is drawn once', async () => {
   const was = globalThis.requestAnimationFrame; let asked = 0, drawn = 0; globalThis.requestAnimationFrame = (() => ++asked) as never

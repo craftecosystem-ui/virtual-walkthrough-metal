@@ -21,10 +21,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 
 **What the third release brought**
 
-- **The two landings before the hall.** Set down in the Treasury or the Drawers, a visitor waits only for the small room and what no closed door hides. In the second release the cover waited there for all eight bells and the open air behind closed doors: on machines without a graphics card 334 seconds on Low and 405 on Medium in the Treasury, 134 on Low in the Drawers. The new times are not measured yet.
-- **The hall first.** After a jump the shapes of the hall one is set down in come before the works, and before files that were only fetched ahead.
 - **The gates of the storeys.** No dark strips show above their closed leaves any more.
-- **Links to the gong.** A shared link to a place on the gong keeps its storey; before, it ended at the Mouth.
 - **Slow machines.** Under the cover the pause between two pictures runs from the end of a picture, so that a machine that draws slowly comes to set up its rooms.
 - **The home page.** New pictures of the bells from the shore, the view and the night show the new clouds.
 - **Checks.** The unit tests run on six machines, 4 minutes instead of 8, with a count at the end that every file has run once. A sending to the store that breaks off begins again by itself.
@@ -225,8 +222,8 @@ It holds for later releases as well, but for the points on the opening itself.
 48. **The percentage under the cover** stays at 0 on a slow line while a hall is awaited (seen from 36 to 121 s), although its files come in.
 49. **The card after 120 s** says that the museum keeps trying, with "Try now", also where nothing failed and it is only slow.
 50. **The open air has no light form.** The comment on `WALL` in `museum/src/metal/engine/house.ts` and the test "in either form" (`packed()` in `museum/tests/engine/shaft.ts`, which also makes a light form for the Round and other rooms the engine gives none) speak of a form of `outside` that does not exist. Mend both, or have the engine make the light form of `outside`. Until then the cover at a small bell waits for the full open air, 61.7 MB for its first form.
-51. **A link to a place on the gong,** brought with the third release, is to be tried by hand on the live site at three storeys.
-52. **The wait at the two landings, to be measured.** Brought with the third release: the cover no longer waits for what a closed door hides (see above). Its times on Low and Medium are still to be taken.
+51. **A link to a place on the gong lands at the Mouth.** Whoever shares a link while the gong lies at a higher storey, or opens such a link (tried with `at=4.6,7.6,328.87,-4.46,15.4`, the Market), stands on the gong at the Mouth instead. The first release did the same. Read in the code, not proven: `readPose` in `museum/src/metal/world/before.ts` asks the plan for the ground at that point, and the plan knows the gong only at rest, at height 0. In the same trial the cover lay about 10 seconds longer than any room was awaited; the cause is not known.
+52. **High on this list: the cover waits for what a closed door hides.** On the landings of the Treasury and the Drawers it waits for all eight bells, the ways between them and the open air, although the visitor stands between a stair and a closed door. On a machine without a graphics card, on Low, it stayed for 333.6 seconds, of which the landing's own stair took 17.2. On a Radeon on Medium at 20 Mbit/s it was 68.2 seconds. What a closed door hides should not be awaited.
 53. **The engine's own dark has no end of its own.** Its two minutes start anew with every room that arrives (`museum/src/metal/engine/without.ts`), so on a slow machine it can last longer.
 54. **The light form of the ways between the bells** shares at least one file with their full form. With the files of the full form held back it came only after 89 seconds.
 55. **The Body, small faults:** close by, the studs and drops on the beads' roundels look angular; the rope on the upper gold band breaks into dashes; on Low the floor is dark and plain; the mirror in the two great shields has a torn spot; the line of the ceiling is wavy; the sills of the south door are white; the arrival at the mirror is dark. On High the hall has not been looked at yet. Its picture on the home page still shows the hall as it was.
