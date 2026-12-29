@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { face, faced } from '../../src/metal/engine/door'
-import { doorway, dusk, duskOf, dusky, toTheAir } from '../../src/metal/engine/dusk'
+import { doorway, dusk, duskOf, dusky, plateAt, SECOND, toTheAir } from '../../src/metal/engine/dusk'
 
 test('the doorway of a room on its way is dark at once and softly gone when the room is there', () => {
   assert.equal(dusk(0, false, 0.016), 1); let k = 1, n = 0; while (k > 0 && n < 100) { const was = k; k = dusk(k, true, 0.05); assert.ok(k < was && was - k < 0.1); n++ } assert.ok(n > 8 && n < 20); assert.equal(dusk(1, true, 0.016, true), 0, 'who asked for no movement sees none')
@@ -36,4 +36,10 @@ test('the plate wears the bronze of the closed doors, keeps its fading, and is d
 test('the two doorways of the hall below stay closed until the open air is here too: through the bridge alone one looked into the bare sky', () => {
   assert.ok(toTheAir('mouth-south', 'cross-4') && toTheAir('mouth-north', 'cross-0')); for (const [a, b] of [['mouth-south', 'mouth-up-west'], ['cross-4', 'mouth-south'], ['cross-4', 'copper'], ['mouth-up-west', 'house-north'], ['round', 'mouth-south']]) assert.ok(!toTheAir(a, b), `${a} ${b}`)
   assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /m\.userData\.air = toTheAir\(way\.from, way\.to\)/); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /!m\.userData\.air \|\| this\.airHere/)
+})
+test('behind the closed gate of a storey stands a second plate, larger where the wall hides it, and before the leaves nothing of the plain shaft is drawn', () => {
+  type C = [number, number, number]; const wall = (l: number[][]) => (take: (a: C, b: C, c: C) => void) => { for (const [x0, x1, y0, y1, z] of l) { take([x0, y0, z], [x1, y0, z], [x1, y1, z]); take([x0, y0, z], [x1, y1, z], [x0, y1, z]) } }
+  const end = { from: 'a', to: 'shaft-lamp', at: [0, -11.6] as [number, number], out: [0, 1] as [number, number], wide: 1.9 }, l = [[-3, -1.3, 0, 5, 0.2], [1.3, 3, 0, 5, 0.2], [-1.3, 1.3, 3, 5, 0.2]].map(([a, b, c, d, z]) => [a, b, c, d, z - 11.6]), a = doorway(end, 0, wall(l))!, b = doorway(end, 0, wall(l), SECOND.back)!, high = (c: number[]) => Math.max(...c.filter((_, i) => i % 3 === 1)), wide = (c: number[]) => Math.max(...c.filter((_, i) => i % 3 === 0))
+  assert.ok(high(b) > high(a) + 0.5 && wide(b) > wide(a) + 0.5, `${high(a)} ${high(b)}`); assert.ok(b[2] > a[2] + 0.2, 'behind it'); assert.ok(Math.abs(Math.abs(a[2]) - plateAt(end)) < 1e-6)
+  const plain = readFileSync('src/metal/engine/plain.ts', 'utf8'); assert.match(plain, /uTube>0\.&&vW\.y>uGate\.x&&vW\.y<uGate\.y&&abs\(vW\.x\)<3\.&&abs\(vW\.z\)>uGate\.z\)discard/); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /STOREY\.test\(q\.to\) && this\.doors\.shut\(q\.to\)[^;]*Math\.hypot\(eye\.x, eye\.z\) > plateAt\(q\.way\)/)
 })

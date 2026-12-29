@@ -5,12 +5,13 @@
 export class Ahead {
   private kept = new Map<string, ArrayBuffer>()
   private going = new Map<string, Promise<ArrayBuffer>>()
+  private stops = new Map<string, AbortController>()
   private lost = new Set<string>()
   private list: string[] = []
   private held = 0
   private running = false
   /** `most`: bytes that may wait in memory; `soon`: how a file is fetched ahead, `now`: how it is fetched when it is wanted at once. */
-  constructor(private most: number, private soon: (url: string) => Promise<ArrayBuffer>, private now: (url: string) => Promise<ArrayBuffer>) {}
+  constructor(private most: number, private soon: (url: string, stop: AbortSignal) => Promise<ArrayBuffer>, private now: (url: string, stop?: AbortSignal) => Promise<ArrayBuffer>) {}
 
   /** The files of the next rooms, the nearest first. */
   want(files: readonly string[]) {
@@ -22,20 +23,23 @@ export class Ahead {
     this.running = true
     for (;;) {
       const u = this.held < this.most ? this.list.find((f) => !this.kept.has(f) && !this.going.has(f) && !this.lost.has(f)) : undefined; if (!u) break
-      const p = this.soon(u); this.going.set(u, p)
-      try { const b = await p; if (this.going.get(u) === p && this.list.includes(u)) { this.kept.set(u, b); this.held += b.byteLength } } catch { this.lost.add(u) }
-      if (this.going.get(u) === p) this.going.delete(u)
+      const stop = new AbortController(), p = this.soon(u, stop.signal); this.going.set(u, p); this.stops.set(u, stop)
+      try { const b = await p; if (this.going.get(u) === p && this.list.includes(u)) { this.kept.set(u, b); this.held += b.byteLength } } catch { if (!stop.signal.aborted) this.lost.add(u) }
+      if (this.going.get(u) === p) this.going.delete(u); if (this.stops.get(u) === stop) this.stops.delete(u)
     }
     this.running = false
   }
   /** One file, now: out of memory, or the one on its way, or fetched. It is handed out once. */
-  async take(u: string): Promise<ArrayBuffer> {
+  async take(u: string, stop?: AbortSignal): Promise<ArrayBuffer> {
     this.list = this.list.filter((f) => f !== u); this.lost.delete(u); const b = this.kept.get(u); if (b) { this.drop(u); return b }
-    const on = this.going.get(u); if (on) { this.going.delete(u); try { return await on } catch { /* it is asked for once more, now for itself */ } }
-    return this.now(u)
+    const on = this.going.get(u); if (on) { const own = this.stops.get(u), off = () => own?.abort(); this.going.delete(u); stop?.addEventListener('abort', off, { once: true }); try { return await on } catch (x) { if (stop?.aborted) throw x /* else it is asked for once more, now for itself */ } finally { stop?.removeEventListener('abort', off) } }
+    return this.now(u, stop)
   }
+  /** The next room waits for the line: what is fetched ahead for any other is broken off, and nothing more begins until it is wanted again. */
+  cut(keeps: (url: string) => boolean) { this.list = this.list.filter(keeps); for (const [u, s] of this.stops) if (this.going.has(u) && !keeps(u)) s.abort() }
+  get busy() { return this.stops.size > 0 }
   get weight() { return this.held }
-  stop() { this.list = []; this.kept.clear(); this.held = 0 }
+  stop() { for (const s of this.stops.values()) s.abort(); this.list = []; this.kept.clear(); this.held = 0 }
 }
 /** Somebody who saves data is not sent what may never be looked at. */
 export const spares = () => typeof navigator !== 'undefined' && (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true

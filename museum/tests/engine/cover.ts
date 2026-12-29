@@ -45,7 +45,7 @@ test('a room that has just opened does not go dark again for a work two rooms aw
   holds(work('round', { far: {} }), work('two rooms away')); assert.equal(w.bare(['round']), true); assert.equal(e.fitToSee, true, 'the cover lifts'); assert.equal(e.lacking('round'), false, 'and the room stays open')
   holds(work('round')); assert.equal(e.fitToSee, false); assert.equal(e.lacking('round'), true, 'one in sight still holds it'); holds(work('round', { far: {} })); assert.equal(e.lacking('round'), false)
 })
-test('the frame asks for this and not for every work of the zone', async () => { const s = (await import('node:fs')).readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.match(s, /const waits = [^;]*\(this\.lacking\(at\) \|\|/); assert.ok(!/const waits = [^;]*works\.bare/.test(s)) })
+test('the frame asks for this and not for every work of the zone', async () => { const s = (await import('node:fs')).readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.match(s, /const on = this\.stocked[^;]* bare = on && \(this\.lacking\(at\) \|\|[^;]* waits = on && \(bare \|\|/); assert.ok(!/const waits = [^;]*works\.bare/.test(s)) })
 test('the visitor\'s own lamp follows the light a work has: gentle on a dark bronze, strong beside the lamps over the gold, and never so strong that silver burns white', async () => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { besideOwn } = await import('../../src/metal/engine/engine'), of = (own: number, material?: string) => Math.round(besideOwn(own, material) * 10) / 10
   assert.deepEqual([0, 7.3, 13.9, 46, 347, 1e4].map((k) => of(k)), [2, 4.3, 6, 10.9, 16, 16]); assert.deepEqual(['Silver', 'Silver, gilding', 'Nickel silver', 'Tin'].map((m) => of(46, m)), [4, 4, 4, 4])
@@ -57,9 +57,9 @@ test('a work whose file never opens holds neither a room nor a cover longer than
   t = 60000; assert.ok(lacks(), 'not asked for yet'); q.state = 3; q.since = t; assert.ok(lacks()); t += 14900; assert.ok(lacks()); t += 200; assert.ok(!lacks())
 })
 test('while the hall is lacking no finer picture goes before a first one, not even at the feet; in the dark only what is waited for', async () => {
-  const { Pictures } = await import('../../src/metal/engine/light'), p = Object.create(Pictures.prototype) as { only: string | null; may(q: object, waited: boolean): boolean }, first = { short: true, urgent: true }, other = { short: true }, fine = { short: false }, feet = { short: false, blurred: true }
+  const { Pictures } = await import('../../src/metal/engine/light'), p = Object.create(Pictures.prototype) as { only: string | null; bound: boolean; may(q: object, waited: boolean): boolean }, first = { short: true, urgent: true }, other = { short: true }, fine = { short: false }, feet = { short: false, blurred: true }
   p.only = null; for (const q of [first, other, fine, feet]) assert.ok(p.may(q, true)); p.only = 'ahead'; assert.deepEqual([first, other, fine, feet].map((q) => !!p.may(q, true)), [true, true, false, false]); assert.deepEqual([fine, feet].map((q) => !!p.may(q, false)), [false, true])
-  p.only = 'dark'; assert.deepEqual([first, other, fine, feet].map((q) => !!p.may(q, true)), [true, false, false, false]); assert.ok(p.may(other, false))
+  p.only = 'dark'; assert.deepEqual([first, other, fine, feet].map((q) => !!p.may(q, true)), [true, false, false, false]); assert.ok(p.may(other, false)); p.bound = true; assert.ok(!p.may(other, false), 'the shapes of what ends the dark are still being read'); p.only = 'way'; assert.deepEqual([first, other, fine, feet].map((q) => !!p.may(q, false)), [true, false, false, true]); p.bound = false; assert.ok(p.may(other, false))
 })
 test('the doorways of the hall below open only when the open air itself is here, not with the bridges or its far rings', async () => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { House } = await import('../../src/metal/engine/house'), h = Object.create(House.prototype) as { suites: object[]; readonly airHere: boolean }

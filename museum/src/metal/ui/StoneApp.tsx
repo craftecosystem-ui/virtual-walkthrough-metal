@@ -51,7 +51,7 @@ import { REST } from '../engine/opening'
 const onNet = (f: () => void) => { addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f) } }
 function Bringing() {
   const net = useSyncExternalStore(onNet, () => navigator.onLine, () => true)
-  const on = useStone((s) => s.bringing), share = useStone((s) => s.share), slow = useStone((s) => s.slow), at = useStone((s) => s.zone), { t, room, num } = useT(), k = (share ?? 0) / 100
+  const on = useStone((s) => s.bringing), share = useStone((s) => s.share), slow = useStone((s) => s.slow), at = useStone((s) => s.behind ?? s.zone), { t, room, num } = useT(), k = (share ?? 0) / 100
   return <div className="st-bringing">{on && <div className="st-coming ui-panel"><p role="status"><b>{room(at).name}</b><span>{!net ? t('live.lost') : slow ? t('room.share', { n: share ?? 0 }) : t('room.coming')}</span></p><span className="st-coming__k" aria-hidden="true">{num(share ?? 0)}%</span>{slow && <button type="button" className="ui-atmos__chip" onClick={() => { if (guiding()) stopGuide(); goBack() }}>{t(canGoBack() ? 'room.back' : 'room.entrance')}</button>}<i aria-hidden="true" style={{ transform: `scaleX(${k})` }} /></div>}</div>
 }
 type Handle = { gl?: unknown; store: { getState: () => Record<string, unknown>; setState: typeof set; subscribe: typeof subscribe }; teleport: (x: number, z: number, yaw?: number, pitch?: number, y?: number) => void; engine?: Engine; sky?: (el: number) => void }
@@ -87,7 +87,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
       void Regain.givenBack(canvas).then((ok) => { if (dead) return; if (ok) setRound((n) => n + 1); else if (kept && navigator.onLine && Regain.keep({ at: now, place, anew: true })) location.reload(); else setTrouble('lost') })
     }
     canvas.addEventListener('webglcontextlost', lost)
-    set({ phase: 'loading', bringing: false, share: null, progress: 0, tier, still: getPrefs().still, error: '', open: null, near: null })
+    set({ phase: 'loading', bringing: false, behind: null, share: null, progress: 0, tier, still: getPrefs().still, error: '', open: null, near: null })
     void (async () => {
       try {
         // a page Sutradhar opened with ?review or a signed ?preview; null for every visitor
