@@ -550,10 +550,10 @@ export class House {
   /** Takes the panoramas of the storeys the gong is at, is between or goes to, and gives back those it neither needs nor shows any more. */
   private reflect() {
     const s = this.suites.find((q) => q.id === GONG), [a, b] = between(P.THE_GONG.stops, P.THE_GONG.y), goal = this.goal ? P.THE_GONG.stops.find((q) => q.id === this.goal) : null, need = new Set(!s || s.state === 'away' ? [] : [a, b, ...(goal ? [goal] : [])].map((q) => this.mirrorOf(q.y)).filter(Boolean)), on = this.worn.shown
-    if (!s || s.state === 'away') this.worn.shown = null; else if (on) for (const of of [on.from, on.to]) if (of) need.add(of)
-    for (const of of need) if (!this.mirrors.has(of)) this.mirrors.set(of, { p: this.pictures.take(of, 'cap'), at: this.storeys.flatMap((q) => q.s.info.captures ?? []).find((c) => c.file === of)!.at })
-    for (const [of, m] of this.mirrors) if (!need.has(of)) { this.mirrors.delete(of); this.pictures.give(m.p) }
-    for (const [of, { p }] of this.mirrors) { /* what the storeys asked for last counts too, where they still ask */ const asked = p.round >= this.round - 1; p.want = asked ? Math.min(p.want, WORN_AT) : WORN_AT; p.gate = Math.min(p.gate, WORN_AT); p.near = asked ? Math.min(p.near, AT_GONG) : AT_GONG; p.aside = false; if (!this.worthy(of)) p.urgent = true }
+    if (!s || s.state === 'away') this.worn.shown = null; else if (on) for (const f of [on.from, on.to]) if (f) need.add(f)
+    for (const f of need) if (!this.mirrors.has(f)) this.mirrors.set(f, { p: this.pictures.take(f, 'cap'), at: this.storeys.flatMap((q) => q.s.info.captures ?? []).find((c) => c.file === f)!.at })
+    for (const [f, m] of this.mirrors) if (!need.has(f)) { this.mirrors.delete(f); this.pictures.give(m.p) }
+    for (const [f, { p }] of this.mirrors) { /* what the storeys asked for last counts too, where they still ask */ const asked = p.round >= this.round - 1; p.want = asked ? Math.min(p.want, WORN_AT) : WORN_AT; p.gate = Math.min(p.gate, WORN_AT); p.near = asked ? Math.min(p.near, AT_GONG) : AT_GONG; p.aside = false; if (!this.worthy(f)) p.urgent = true }
   }
   /** The gong mirrors the storey it is at, and on the way the two it is between. A storey that has not come yet is left out, and what was mirrored until then stays (worn.ts). */
   private ride(p: Place) {
