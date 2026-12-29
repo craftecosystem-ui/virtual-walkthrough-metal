@@ -169,3 +169,10 @@ A visitor never stands still for a file. Each one is asked for three times; then
 31. **Small things of the interface and the halls:** the headset button stays while a work is open; a hairline shows at the leaves of the doors; the gong's card says "Step onto it" while its doors are still shut.
 32. **To be tried by hand on the live site:** the voice on an iPhone and an iPad, "Open it in your room" on a real phone, the notes under a work, the curators' hour, and the headers of the files under `/world`, which should be kept for a year.
 33. **Wide works on a phone.** At 20 Mbit/s the opened furnace `d6a39f45` was visible all the time, but after 103 seconds the eye moved to a place where a golden bell covers the left third of the picture. After 240 seconds it still waited for a better one, because the room `hold-hand` was missing. Whether that room was still in the queue or found no place in memory is not known.
+34. **High on this list: the Fire seen from the gong while its hall is still missing.** Open sky and clouds then show below and in front of the gong. A plain closed wall should stand there until the hall is here.
+35. **Works that stop turning towards their best place on a narrow phone:** the furnace `d6a39f45` at 276 degrees, probably because a room behind it is never asked for, and the mills `23b0ede9` at about 101 degrees, where the wall of the hull stands in the way.
+36. **The gong's chip in Tamil at 360 × 640** lies over an empty corner of the card.
+37. **What was not tried one by one:** the rooms on the upper stairs that have no view in the list were not entered singly, and the gates of the storeys other than those walked are covered by tests only.
+38. **The full count of all views** follows after the release; until then only the views that already have a limit are counted.
+39. **The scripts that take the pictures** end green although a page reported an error. They should end red.
+40. **Lamps still to come:** the round bowls of the Lamp, whose first cure made the hall black in the pictures, and the lamps at the works of the Sky.
