@@ -167,3 +167,11 @@ test('whoever is set down in the hall below waits for nothing behind its closed 
 test('the hall one is set down in begins at once, whatever is on its way already from the start of the page', () => {
   for (const id of ['cymbals', 'round', 'fire'] as const) { const m = museum(), [x, z, yaw, , y] = arriveAt(id); P.dockFor(x, y, z); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); for (const k of ['copper-far', 'crossings-far', 'gold-far', 'silver-far']) m.by(k).state = 'coming'; const zone = m.at(x, y, z); set({ phase: 'walk' }); const on = P.SIGHT.standing(m.e.camera.position); m.h.stream(P.SEES[zone], m.e.sight); assert.ok(m.begun.length && m.by(m.begun[0]).places[0].covers.some((c) => on.includes(c)), `${id}: ${m.begun}`) }
 })
+test('behind the closed doors to the bridges it does not grow dark again when the Round comes, in both small rooms, whichever way one looks', () => {
+  for (const [id, room, stair] of [['treasury', 'mouth-south', 'mouth-up-west'], ['drawers', 'mouth-north', 'mouth-up-east']] as const) for (const stop of ['mouth', 'house']) {
+    const m = museum(), [x, z, yaw, , y] = arriveAt(id); P.THE_GONG.set(stop); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); const zone = m.at(x, y, z), way = room === 'mouth-south' ? 1 : -1; set({ phase: 'walk' }); assert.ok(P.SIGHT.standing(m.e.camera.position).includes(room), id); m.e.hidden = m.e.unseen = false; m.e.post.fade = 1
+    const to = way > 0 ? 'cross-4' : 'cross-0'; Object.assign(m.by(stair).places[0], { steps: [{ userData: { dusk: to, air: true, leaf: { way: { from: room, to, at: [0, way * 25.5], out: [0, way], wide: 2.4 }, level: 0 } }, material: { uniforms: { uDusk: { value: 1 } } } }] }); m.by(stair).state = 'here'
+    for (const k of ['round', 'fire-up-west', 'fire-up-east', 'gong', 'mouth-up-east', 'mouth-up-west'] as const) { if (k !== stair && k.startsWith('mouth-up')) continue; const s = m.by(k); if (s) s.state = 'here'; for (let a = 0; a < 8; a++) { m.e.camera.rotation.set(0, (a * Math.PI) / 4, 0, 'YXZ'); m.e.camera.updateMatrixWorld(); assert.deepEqual(m.h.awaits(zone, m.e.sight).filter((q) => !q.startsWith('fire-up')), [], `${id}, the gong at ${stop}, after ${k}`) } }
+  }
+  P.THE_GONG.set('mouth')
+})
