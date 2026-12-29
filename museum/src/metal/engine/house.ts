@@ -47,7 +47,7 @@ import { relight } from './relit'
 import { ceiling, rideCeiling } from './ceiling'
 import { behindLeaf, doorway, dusk, GATE, plateAt, SECOND, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
 import { skirt } from './skirt'
-import { HALL, Held, holdGates, NORTH, STOREY } from './held'
+import { behindIt, HALL, Held, holdGates, isLanding, NORTH, STOREY } from './held'
 import { ceilingOf, floorOf, GROUND, Pit, SUNKEN, TOP, topOf } from './pit'
 import { OPEN_AIR } from './plain'
 import { LAYER, HIGH, RIDES, mirrors, reflected, type Polished } from './polish'
@@ -321,9 +321,13 @@ export class House {
   /** Whether nobody may go from the gong into this hall yet: it is not here, or its leaves stay closed for its works, for as long as they do. What is in no packing has its own closed end. */
   private hallShut(id: string) { return this.hallOf(id).length > 0 && (!this.hallHere(id) || this.suites.some((s) => s.state === 'here' && s.places.some((p) => p.steps?.some((m) => m.userData.dusk === id && !!m.userData.leaf && Math.hypot(...(m.userData.leaf as Leaf).way.at) < AT_GONG && this.bareBehind(m))))) }
   /** The closed gate somebody stands at: from the hall the storey behind it, from the gong the hall. */
-  private gateAt() { const eye = this.e.camera.position, id = this.doors.storey(eye); if (id) return id; const hall = P.THE_GONG.still ? this.doors.hall(eye) : null; return hall && !this.hallHere(hall) ? hall : null }
+  private gateAt() { const eye = this.e.camera.position, id = this.doors.storey(eye); if (id) return id; const hall = P.THE_GONG.still ? this.doors.hall(eye) : null; if (hall && !this.hallHere(hall)) return hall; const next = this.doors.landing(eye); return next && this.landingShut(next) ? next : null }
+  /** Whether the door from a small room by the stairs stays closed: the room behind it is not here, or one would see the open sky through it. It opens with its leaves, never before them. */
+  private landingShut(id: string) { return this.hallOf(id).length > 0 && (!this.hallHere(id) || (id.startsWith('cross-') && !this.airHere)) }
+  /** What the words before a closed gate speak of: a hall or the ways, all but the storeys of the shaft. */
+  private waitedHall(id: string) { return [...this.hallOf(id), ...(id.startsWith('cross-') ? this.suites.filter((s) => s.id === WALL) : [])] }
   /** Whose name stands over the words before that gate. */
-  get gateTo(): P.ZoneId { const id = this.gateAt(); return (id && HALL.test(id) && P.LAYOUT.rooms.find((r) => r.id === id)?.zone as P.ZoneId | undefined) || GONG }
+  get gateTo(): P.ZoneId { const id = this.gateAt(); return (id && !STOREY.test(id) && P.LAYOUT.rooms.find((r) => r.id === id)?.zone as P.ZoneId | undefined) || GONG }
   /** Whether a storey of the shaft stands there, itself or in its light form. One that is in no packing hides nothing. */
   private storeyHere(id: string) { const s = this.suites.find((q) => q.id === id); return !s || s.state === 'here' || this.suites.some((q) => q.far === s && q.state === 'here') }
   /** The storeys above one, the next first, as far as there are any: through the arch of a gate one sees two of them at once, and from the rail three. */
@@ -331,7 +335,7 @@ export class House {
   /** Whether the storey over the one behind a gate is still on its way: it keeps a closed gate closed, and closes no open one. One that will not come holds nobody, for a ceiling stands there. */
   private lacksAbove(id: string) { const [k] = this.aboveIt(id); return k !== undefined && !this.storeyHere(k) && !this.suites.some((s) => (s.id === k || s.far?.id === k) && s.gave) }
   /** The closed gate somebody comes up to: how much of the storey behind it is here, 0 to 1; null where none is closed. */
-  get gateWaits(): number | null { if (this.e.hidden || this.way) return null; const id = this.gateAt(); if (id && HALL.test(id)) { const l = this.hallOf(id); return l.reduce((n, s) => n + this.partHere(s), 0) / l.length } if (!id || !this.suites.some((q) => q.id === id)) return null; const l = [id, ...this.aboveIt(id).slice(0, 1)].map((k) => Math.max(...this.suites.filter((q) => q.id === k || q.far?.id === k).map((q) => this.partHere(q)))); return l.reduce((a, b) => a + b, 0) / l.length }
+  get gateWaits(): number | null { if (this.e.hidden || this.way) return null; const id = this.gateAt(); if (id && !STOREY.test(id)) { const l = this.waitedHall(id); return l.reduce((n, s) => n + this.partHere(s), 0) / l.length } if (!id || !this.suites.some((q) => q.id === id)) return null; const l = [id, ...this.aboveIt(id).slice(0, 1)].map((k) => Math.max(...this.suites.filter((q) => q.id === k || q.far?.id === k).map((q) => this.partHere(q)))); return l.reduce((a, b) => a + b, 0) / l.length }
   /** What is not here of the rooms round this eye, given up or not: the cover over a jump never lifts on that. Before the shaft stand closed gates, and for the gong there is a plain one. Only a hall without a wall towards the shaft, the Fire and the Round, needs the storeys in sight as well, each in one of its forms: a quarter of the picture was black there. And whoever stands on the gong needs the storey round him, and the hall where it has no wall: the storeys over and under it have a plain ceiling and floor. */
   missing(eye: { x: number; y: number; z: number }) {
     const l = this.suites.filter((s) => s.state !== 'here' && !s.of && s.id !== GONG), dark = this.shuts(eye, l); return [...dark, ...this.lacks(eye, l).filter((s) => !dark.includes(s))]
@@ -349,11 +353,13 @@ export class House {
   /** How much of these is here, 0 to 1. */
   hereOf(l: readonly Suite[]) { return l.length ? l.reduce((n, s) => n + this.partHere(s), 0) / l.length : 1 }
   private askedAgain = -1e9
+  /** What the dark round a visitor on foot will not end without, once its time is over; see `hollow`. */
+  bareOf: readonly Suite[] = []
   /** Under the cover: what was given up is asked for again, once a minute and whenever the visitor wants it, and is then waited for like any other room. */
   askAgain(l: readonly Suite[], now: number) { this.askedAgain = now; for (const s of l) if (s.state === 'away') { s.gave = false; void this.bring(s) } }
   keepsAsking(l: readonly Suite[], now: number) { if (now - this.askedAgain > 60000 && l.some((s) => s.state === 'away' && (s.gave || s.lost === Infinity))) this.askAgain(l, now) }
   /** What keeps this gate closed: the light form first, then the storey itself, and the one above only where it is that which is missing. */
-  private keepsShut(id: string) { if (HALL.test(id)) return this.hallOf(id).filter((s) => s.state !== 'here'); return [id, ...(this.lacksAbove(id) ? this.aboveIt(id).slice(0, 1) : [])].filter((k) => !this.storeyHere(k)).flatMap((k) => this.suites.filter((s) => s.id === k || s.far?.id === k)).sort((a, b) => Number(!!b.far) - Number(!!a.far)) }
+  private keepsShut(id: string) { if (!STOREY.test(id)) return this.waitedHall(id).filter((s) => s.state !== 'here'); return [id, ...(this.lacksAbove(id) ? this.aboveIt(id).slice(0, 1) : [])].filter((k) => !this.storeyHere(k)).flatMap((k) => this.suites.filter((s) => s.id === k || s.far?.id === k)).sort((a, b) => Number(!!b.far) - Number(!!a.far)) }
   private stall: { id: string; since: number; seen: number; share: number; moved: number; asked: number; said: boolean } | null = null
   /** Whether somebody has stood before this closed gate for half a minute and nothing of its storey has come for as long, or for two minutes in all, or it was given up. What comes for other rooms does not count. Once said it stays said until the gate opens or the visitor has walked away: the words went again before one could read them. `share`: how much of it is here, null where no gate is closed. What the store does not have is asked for again here once a minute; elsewhere it never is. */
   gateStalls(now: number, share: number | null): boolean {
@@ -363,7 +369,7 @@ export class House {
     return (g.said ||= now - g.since > STALLS && (now - g.moved > STALLS || now - g.since > STALLS_ALL || (away && l.some((s) => !!s.gave))))
   }
   /** Asks at once for what keeps the gate closed, past every pause; for nothing twice while it is on its way. */
-  tryGate(now = performance.now()) { if (this.e.hidden) return this.askAgain(this.missing(this.e.camera.position), now); const g = this.stall; if (!g) return; g.asked = g.moved = now; for (const s of this.keepsShut(g.id)) if (s.state === 'away') void this.bring(s) }
+  tryGate(now = performance.now()) { if (this.e.hidden) return this.askAgain(this.missing(this.e.camera.position), now); if (this.bareOf.length) return this.askAgain(this.bareOf, now); const g = this.stall; if (!g) return; g.asked = g.moved = now; for (const s of this.keepsShut(g.id)) if (s.state === 'away') void this.bring(s) }
   /** The light form of the storey behind the gate one is about to come to: that of the hall one is in, and on the stairs those next to one. It fills the picture as soon as the gate is in sight, and stood behind far bells and storeys far below. One that was given up is asked for again here after its pause, for the gate stays closed until then. On the ground floor the hall has its own order, `early`. */
   private gateNext(s: Suite) {
     if (!s.far || !inShaft(s.far) || s.far.state === 'here' || s.far.box.isEmpty() || this.way || this.e.hidden || get().zone === GONG) return false
@@ -374,13 +380,13 @@ export class House {
   /** Told before the feet move. `lacks`: whether a work of a bell that can be seen from here is missing. A bell that will not come stops nobody. */
   holdDoors(now: number, lacks: (id: string) => boolean) {
     const of = (id: string) => this.suites.filter((s) => !s.far && !s.of && s.places.some((p) => p.covers.includes(id))), late = (s: Suite) => s.state !== 'here' && !s.gave, bare = (id: string) => of(id).some(late), all = (id: string) => this.suites.filter((s) => this.behindDoor(s, id))
-    this.doors.step(now, (id) => (HALL.test(id) ? this.hallShut(id) : STOREY.test(id) ? !this.storeyHere(id) : bare(id) || (id === NORTH ? !this.airHere || !this.hullHere : id === BRIDGE && get().zone !== 'hold' && !this.hullHere)), (id) => (HALL.test(id) ? false : STOREY.test(id) ? this.lacksAbove(id) : OVER.has(id) ? get().zone !== 'hold' && all(id).some(late) : lacks(id)), (id) => { const l = all(id); return l.length ? l.reduce((n, s) => n + this.partHere(s), 0) / l.length : 1 }, lastByte(), get().still, (id) => STOREY.test(id) || HALL.test(id) || ((OVER.has(id) || id === NORTH) && bare(id)))
+    this.doors.step(now, (id) => (isLanding(id) ? this.landingShut(behindIt(id)) : HALL.test(id) ? this.hallShut(id) : STOREY.test(id) ? !this.storeyHere(id) : bare(id) || (id === NORTH ? !this.airHere || !this.hullHere : id === BRIDGE && get().zone !== 'hold' && !this.hullHere)), (id) => (isLanding(id) || HALL.test(id) ? false : STOREY.test(id) ? this.lacksAbove(id) : OVER.has(id) ? get().zone !== 'hold' && all(id).some(late) : lacks(id)), (id) => { const l = all(behindIt(id)); return l.length ? l.reduce((n, s) => n + this.partHere(s), 0) / l.length : 1 }, lastByte(), get().still, (id) => isLanding(id) || STOREY.test(id) || HALL.test(id) || ((OVER.has(id) || id === NORTH) && bare(id)))
   }
   /** Whether a room is among those one stands in or looks into right behind a closed door: a bell alone, and on a bridge of the Hold all that the view waits for there. */
-  private behindDoor(s: Suite, id: string) { if (this.isHull(s.far ?? s)) return (id === NORTH || id === BRIDGE) && !this.hullHere && (!!s.far || !this.suites.some((q) => q.far === s && !q.gave)); if (id === NORTH) return !s.far && !s.of && (s.id === 'outside' || s.places.some((p) => p.covers.includes(NORTH) || p.covers.includes(BRIDGE))); const l = OVER.get(id); return !s.far && !s.of && s.places.some((p) => p.covers.some((c) => c === id || !!l?.has(c))) }
+  private behindDoor(s: Suite, id: string) { if (this.isHull(s.far ?? s)) return (id === NORTH || id === BRIDGE) && !this.hullHere && (!!s.far || !this.suites.some((q) => q.far === s && !q.gave)); if (id === SOUTH) return !s.far && !s.of && (s.id === WALL || s.places.some((p) => p.covers.includes(SOUTH))); if (id === NORTH) return !s.far && !s.of && (s.id === 'outside' || s.places.some((p) => p.covers.includes(NORTH) || p.covers.includes(BRIDGE))); const l = OVER.get(id); return !s.far && !s.of && s.places.some((p) => p.covers.some((c) => c === id || !!l?.has(c))) }
   /** What lies behind the closed door before which the visitor stands is as good as entered: it comes before the far storeys of the shaft and all else that is merely in sight, and is not given back. */
   private atDoor(s: Suite) { const id = this.doorAt; return !!id && this.behindDoor(s, id) }
-  private get doorAt() { if (this.e.hidden || this.way) return null; const id = this.doors.before(this.e.camera.position) || this.doors.asks; return id && !this.doors.bell(id) && this.doors.shut(id) ? id : null }
+  private get doorAt() { if (this.e.hidden || this.way) return null; const id = this.doors.before(this.e.camera.position) || this.doors.asks; return id && !this.doors.bell(id) && this.doors.shut(id) ? behindIt(id) : null }
   private built(id: string) { return this.suites.some((r) => r.places.some((o) => o.covers.includes(id))) }
   private home = ''
   /** What is not built, and what is still on its way, is not drawn for whoever stands in a finished room: beside the closed ways, and through an open door before its room has come, one sees the open air and no coloured plain walls. Between two rooms the last one counts. */
@@ -1040,6 +1046,11 @@ export class House {
   /** Before an opened work the eye may stand in the open air, where the table of sight says nothing. That is no reason to wait for every storey of the shaft. */
   private blindBefore(zone: P.ZoneId, sight: Seen | null) { return !sight && zone !== GONG && !!get().open }
   private needed(s: Suite, zone: P.ZoneId, sight: Seen | null, all = false, tube = false): boolean { if (this.past && this.hides(this.past.leaf, s)) return true; if (tube && !s.far && !s.gave && (this.overhead(s, zone, sight) || this.inGate(s, sight))) return true; if (tube && this.e.unseen && !s.gave && this.lacksWays(s, zone)) return !!s.far || !this.suites.some((q) => q.far === s && !q.gave) /* under the cover their light form alone is asked for */; if (s.far) return !s.gave && ((tube && (inShaft(s.far) ? (!all || !!s.far.gave) && !this.blindBefore(zone, sight) : OUT_OF_DOORS.includes(zone) && this.standsOut(s.far))) || (this.farBell(s) && TO_BELLS.includes(zone) && ((tube && this.e.unseen) || (this.inPicture(s) && (tube || all || !enclosed(this.standing, this.e.camera.position)))) && !s.far.places.some((p) => p.zones.has(zone)))) && s.places.some((p, i) => (tube && this.e.unseen && this.farBell(s) && s.far!.state !== 'here' && this.onBridge) || this.seen(s, p, P.SEES[zone], sight) || (tube && this.e.unseen && s.far!.state !== 'here' && this.farBell(s) && (s.far!.places[i] ?? s.far!.places[0]).covers.some((c) => this.stepOn(zone).has(c)))); const ride = !all && zone === GONG && !!sight && wallless(s.info, this.e.camera.position.y); if (!tube && !s.gave && this.lightDoes(s)) return false; const floor = tube || all ? null : grounded(zone, () => this.standing); if (floor && !s.gave && this.underfoot(s, floor) && this.lacksWays(s, zone)) return true /* in the doorway to a bridge that is not here one would stand over the open sky */; return !s.gave && s.places.some((p) => floor && !p.covers.some((c) => floor.includes(c)) ? false : all || ride ? this.seen(s, p, (sight?.zones as readonly P.ZoneId[] | undefined) ?? P.SEES[zone], sight) : this.seen(s, p, [zone], null) && (!sight || (tube && this.e.unseen && (zone === 'round' || p.covers.some((c) => this.stepOn(zone).has(c)))) || this.seen(s, p, [zone], sight))) }
+  /** What of all that the dark waits for stands in no form at all, and the hall one stands in even when it was given up: without it one would see the open sky, or have no floor. No waiting ends the dark over that. A room that stands in its light form, or lacks only works, holds nobody for ever. */
+  hollow(zone: P.ZoneId, sight: Seen | null): Suite[] {
+    const lone = (s: Suite) => s.state !== 'here' && !this.suites.some((q) => (q.far === s || s.far === q) && q.state === 'here'), l = this.suites.filter((s) => lone(s) && this.needed(s, zone, sight)), on = this.standing, round = this.suites.filter((s) => !s.far && !s.of && !inShaft(s) && s.places.some((p) => p.covers.some((c) => on.includes(c)))), at = round.filter((s) => s.places.some((p) => p.zones.has(zone))), own = at.length ? at : round /* on a sill the zone may still be that of the room one comes from */
+    return !own.length || own.some((s) => !lone(s)) ? l : [...new Set([...l, ...own])]
+  }
   /** The rooms that are still waited for. */
   awaits(zone: P.ZoneId, sight: Seen | null = null, all = false, tube = false) { return this.suites.filter((s) => s.state !== 'here' && this.needed(s, zone, sight, all, tube)).map((s) => s.id) }
   private partHere(s: Suite) { return s.state === 'here' ? 1 : s.state === 'away' ? 0 : comingOf(shareOf({ files: listsOf(s.info).length, got: s.got, pictures: s.pictures.filter((p) => p.want < 90).length, held: s.pictures.filter((p) => p.want < 90 && usable(p)).length }), s.made ?? 0) }
@@ -1059,6 +1070,8 @@ export const ringsOf = (o: PackedRoom, own: NonNullable<PackedRoom['rings']>): P
 export const farOf = (o: PackedRoom): PackedRoom => ({ ...o, glb: o.far!, mid: undefined, distant: undefined, far: undefined, from: undefined, lists: undefined, named: undefined, apart: undefined, shades: undefined, lightParts: undefined })
 /** The room whose hull is the wall of the great Bell. */
 const WALL = 'outside'
+/** The crossing before the south door of the hall below. */
+const SOUTH = 'cross-4'
 const inShaft = (s: Suite) => s.places.some((p) => p.covers.includes(TUBE))
 /** What one sees across the open air, with nothing to close the view: no door is shut before it and no doorway dark, so where it is missing there is only the sky. */
 export const acrossAir = (o: PackedRoom, covers: readonly string[]) => !!o.outer || covers.some((c) => /^(lip|cross|hold-(out|bridge|east|west))(-|$)/.test(c))
