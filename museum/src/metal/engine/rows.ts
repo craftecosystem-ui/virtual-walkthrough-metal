@@ -51,7 +51,7 @@ export const mirrored = (half: readonly Row[], halls: readonly (1 | -1)[] = [1, 
 export const flamesOf = (rows: readonly Row[]) => Float32Array.from(rows.flatMap((l) => [l.x + l.nx * FLAME_OFF, FLOOR + l.y + 0.004, l.z + l.nz * FLAME_OFF, l.high]))
 
 /* ---- The light. Two pictures for one half of one hall: in the room (which way it comes and how much, in steps of a quarter metre) and on the walls themselves, fine enough for the glow over every lamp. ---- */
-const ROOM = [40, 14, 30] as const, WALL = [160, 128] as const, IN = [11.3, 11.4] as const, TOP = 7.8, SIDES = 4
+const ROOM = [40, 14, 30] as const, WALL = [160, 128] as const, IN = [11.3, 11.4] as const, TOP = 7.8, SIDES = 4, STRETCH = 3
 /** Under a bowl lies its shadow. */
 const past = (down: number) => { const t = Math.min(1, Math.max(0, (down + 0.92) / 0.5)); return t * t * (3 - 2 * t) }
 /** Whether the wall beside the gate stands between a place and a flame: it is open at the gate and at the two niches. */
@@ -60,11 +60,13 @@ export function hidden(px: number, py: number, pz: number, fx: number, fy: numbe
   const t = (FACE - pz) / (fz - pz), x = Math.abs(px + (fx - px) * t), y = py + (fy - py) * t - FLOOR; return !(x < GATE || (Math.abs(x - NICHE) < OPEN && y < HIGH + ARCH * 0.8))
 }
 /** `x`: along `r`; `y`: the bearing, from the middle to the wall; `z`: the height. */
-export async function lightIn(half: readonly Row[], rest: () => Promise<unknown> = async () => {}): Promise<{ room: Uint16Array; wall: Uint16Array }> {
+export async function lightIn(half: readonly Row[], breathe: () => Promise<unknown> = async () => {}): Promise<{ room: Uint16Array; wall: Uint16Array }> {
+  /** Never more than a few milliseconds at a stretch: the visitor may still be walking in the room before. */
+  let since = performance.now(); const rest = async () => { if (performance.now() - since < STRETCH) return; await breathe(); since = performance.now() }
   const all = mirrored(half, [1]), n = all.length, h = THREE.DataUtils.toHalfFloat, [X, Y, Z] = ROOM, [W, H] = WALL, room = new Uint16Array(X * Y * Z * 4), wall = new Uint16Array(W * H * SIDES * 4)
   const list = flamesOf(all), fx = new Float64Array(n), fy = new Float64Array(n), fz = new Float64Array(n), nx = Float64Array.from(all, (l) => l.nx), nz = Float64Array.from(all, (l) => l.nz), old = Float64Array.from(all, (l) => l.old); for (let f = 0; f < n; f++) { fx[f] = list[f * 4]; fy[f] = list[f * 4 + 1] + 0.05; fz[f] = list[f * 4 + 2] }
   for (let k = 0; k < Z; k++) for (let j = 0; j < Y; j++) {
-    if (j % 7 === 0) await rest()
+    await rest()
     for (let i = 0; i < X; i++) {
       const r = IN[0] + (IN[1] * i) / (X - 1), a = (BEARING * j) / (Y - 1), px = r * Math.sin(a), pz = r * Math.cos(a), py = FLOOR + (TOP * k) / (Z - 1); let vx = 0, vy = 0, vz = 0, s = 0
       for (let f = 0; f < n; f++) { const dx = fx[f] - px, dy = fy[f] - py, dz = fz[f] - pz; if (dx * nx[f] + dz * nz[f] >= 0 || (pz > FACE || fz[f] > FACE) && hidden(px, py, pz, fx[f], fy[f], fz[f])) continue; const q = dx * dx + dy * dy + dz * dz, d = Math.sqrt(q) + 1e-4, e = past(-dy / d) / ((q + 0.12) * d); vx += dx * e; vy += dy * e; vz += dz * e; s += e * d }
@@ -84,9 +86,9 @@ export async function lightIn(half: readonly Row[], rest: () => Promise<unknown>
     soot[0] = s; return e
   }
   for (let side = 0; side < SIDES; side++) {
-    for (let j = 0; j < Y8; j++) { if (j % 4 === 0) await rest(); for (let i = 0; i < X8; i++) far[j * X8 + i] = at(side, i * 8, j * 8, false) }
+    for (let j = 0; j < Y8; j++) { await rest(); for (let i = 0; i < X8; i++) far[j * X8 + i] = at(side, i * 8, j * 8, false) }
     for (let j = 0; j < H; j++) {
-      if (j % 6 === 0) await rest(); const v = j / 8, j0 = Math.floor(v), b = v - j0
+      await rest(); const v = j / 8, j0 = Math.floor(v), b = v - j0
       for (let i = 0; i < W; i++) { const u = i / 8, i0 = Math.floor(u), a = u - i0, q = j0 * X8 + i0, wide = (far[q] * (1 - a) + far[q + 1] * a) * (1 - b) + (far[q + X8] * (1 - a) + far[q + X8 + 1] * a) * b, o = ((side * H + j) * W + i) * 4; wall[o] = h(at(side, i, j, true) + wide); wall[o + 1] = h(Math.min(0.62, soot[0])) }
     }
   }
