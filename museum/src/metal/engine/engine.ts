@@ -35,6 +35,7 @@ import { lastByte } from './again'
 import { goOn, MOST, Patience, without } from './without'
 import { Visitor } from './visitor'
 import { percent, SAY, SLOW } from './cover'
+import { BROAD, HIGH, STRIKERS } from '../world/figures'
 import { Works, type Placed, type InSight } from './works'
 import { ofGrade, RoomLight } from '../sutradhar/light'
 import { setting, stand, touched } from '../sutradhar/lines'
@@ -151,7 +152,7 @@ export class Engine {
   fresh(roots: readonly THREE.Object3D[]) { return this.ready?.fresh(roots) ?? [] }
   drawOnce(m: THREE.Mesh) { this.ready?.once(m, this.post.scene) }
   setPieces(list: Piece[]) { this.works.set(list) }
-  obstacles() { return [...this.works.obstacles(), ...this.house.furniture] }
+  obstacles() { return [...this.works.obstacles(), ...this.house.furniture, ...STRIKERS.map((s) => ({ x: s.x, z: s.z, r: BROAD, y0: s.y, y1: s.y + HIGH }))] }
   floorOf(q: Placed) { return this.works.floorOf(q) }
   stood(id: string) { return this.works.stood(id) }
   private close = { at: new THREE.Vector3(1e9, 0, 0), when: 0, of: [] as THREE.Mesh[], shape: null as ReturnType<typeof shapeOf> }
@@ -255,7 +256,7 @@ export class Engine {
   }
   closePiece() {
     const i = this.inspect; if (!i) return; this.works.clear(null)
-    i.piece.uniforms.uLampOn.value = 0; this.visitor.yaw = i.back.yaw; this.visitor.pitch = i.back.pitch; this.visitor.from(this.camera); this.unwind.set(i.piece, Math.atan2(Math.sin(i.spin), Math.cos(i.spin))); this.inspect = null; set({ open: null, phase: 'walk' })
+    this.works.lamp(i.piece); this.visitor.yaw = i.back.yaw; this.visitor.pitch = i.back.pitch; this.visitor.from(this.camera); this.unwind.set(i.piece, Math.atan2(Math.sin(i.spin), Math.cos(i.spin))); this.inspect = null; set({ open: null, phase: 'walk' })
   }
   orbit(dx: number, dy: number) { const i = this.inspect; if (i) { i.to -= dx; i.pitch = Math.max(-0.35, Math.min(i.view.high, i.pitch + dy)) } }
   zoom(f: number) { const i = this.inspect; if (i) i.dist = Math.max(i.view.least, Math.min(i.view.most, i.dist * f)) }
@@ -267,9 +268,9 @@ export class Engine {
     if (q.dims && !(i.from && i.from.distanceTo(at) < 0.05 * i.dist)) { if (!i.from) this.works.clear(null); const k = q.piece.height / q.height; i.from = at.clone(); this.works.clear(q, at, cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn)) }
     i.spin += (i.to - i.spin) * (1 - Math.exp(-dt * 12)); this.works.turn(q, i.spin); this.unwind.delete(q)
     c.position.lerp(at, 1 - Math.exp(-dt * 6)); c.up.set(0, 1, 0); c.lookAt(mid); c.updateMatrixWorld()
-    const u = q.uniforms; if (!i.on) { u.uLampOn.value = 0; return }
+    const u = q.uniforms; if (!i.on) { this.works.lamp(q); return }
     const R = new V(1, 0, 0).applyQuaternion(c.quaternion), F = new V(0, 0, 1).applyQuaternion(c.quaternion), r = Math.max(h, q.radius * 2) * 0.62
-    u.uLampOn.value = (4 * r * r + 2) * besideOwn((u.uKey.value as THREE.Vector3).length(), q.piece.material); (u.uLampP.value as THREE.Vector3).copy(mid).addScaledVector(R, i.lamp.x * r * 2.1).add(new V(0, i.lamp.y * r * 2.1, 0)).addScaledVector(F, r * (1.25 - Math.min(0.95, i.lamp.length() * 0.75)))
+    u.uLampWarm.value = 0; u.uLampOn.value = (4 * r * r + 2) * besideOwn((u.uKey.value as THREE.Vector3).length(), q.piece.material); (u.uLampP.value as THREE.Vector3).copy(mid).addScaledVector(R, i.lamp.x * r * 2.1).add(new V(0, i.lamp.y * r * 2.1, 0)).addScaledVector(F, r * (1.25 - Math.min(0.95, i.lamp.length() * 0.75)))
   }
 
   resize() {

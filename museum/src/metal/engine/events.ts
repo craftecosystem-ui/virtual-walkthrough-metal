@@ -21,6 +21,8 @@ export type Moment =
   | { k: 'chime'; n: number }
   /** A gong (0, 1) or a great horn (2, 3) of the Voice; its fellow answers last. */
   | { k: 'sounder'; i: number }
+  /** The plate of sand in a bell sounds its first or its second tone. */
+  | { k: 'sand'; id: string; i: number; /** No grain runs: the other figure is there at once. */ still?: true }
   | { k: 'gong'; to: string }
   | { k: 'leaves'; open: boolean }
   /** A gate of the gong on the visitor's own floor starts to move, or comes to rest; `y`: that floor. */
