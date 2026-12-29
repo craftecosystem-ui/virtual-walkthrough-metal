@@ -72,7 +72,7 @@ float thrown(vec3 P){
   if(t<.6)return 0.;vec3 H=P+d*t;vec2 h=H.xz-uCone.xy;return (1.-netAt(atan(h.y,h.x),H.y,.02+t*.005))*smoothstep(2.1,2.5,H.y)*(1.-smoothstep(11.6,12.4,H.y));
 }
 vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float rough){
-  vec3 o=vec3(0.);float g=dot(N,uThrow.xyz);if(g>0.){float s=thrown(P);if(s>0.){float nl=max(dot(n,uThrow.xyz),0.);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)+vec3(.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
+  vec3 o=vec3(0.);float g=dot(N,uThrow.xyz),round_=gain>2.?.7:0.;/* a work stands in its own light: what the leaf behind it throws back reaches its near side too */if(g>-round_){float s=thrown(P);if(s>0.){float nl=max((dot(n,uThrow.xyz)+round_)/(1.+round_),0.);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)+vec3(.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
 #ifdef THREADS
   {float f=clamp((n.y-N.y)*1.6,0.,1.);vec2 w=normalize(P.xz-uCone.xy);o+=uThrowTone*vec3(1.,.72,.38)*(f*f*.9*(.12+smoothstep(-.1,.9,sin(P.y*1.9+1.3*sin(3.*atan(w.y,w.x))))*(.5+.5*dot(w,normalize(uThrow.xz)))));}
 #endif
@@ -81,9 +81,9 @@ vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float 
 `
 /** A shaft in the air: a strip that always turns its broad side to the eye. */
 const SHAFT_VS = `${HEAD}in vec3 position;in vec4 from;in vec4 to;out float vFaint;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uThrow;out vec2 at;out float vLong;
-void main(){float l=distance(from.xyz,to.xyz);vec3 d=uThrow.xyz,a=from.w>.5?from.xyz:to.xyz+d*l,b=a-d*l,p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*mix(.022,to.w,position.y));at=vec2(position.x,position.y);vLong=l*position.y;float r=mix(.022,to.w,position.y);vFaint=(from.w>.5?.5:1.)*sqrt(.05/(.03+r))*smoothstep(.6,3.5,distance(cameraPosition,p));gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
+void main(){float l=distance(from.xyz,to.xyz);vec3 d=uThrow.xyz,a=from.w>.5?from.xyz:to.xyz+d*l,b=a-d*l,p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*1.35*mix(.022,to.w,position.y));at=vec2(position.x,position.y);vLong=l*position.y;float r=mix(.022,to.w,position.y);vFaint=(from.w>.5?.24:1.)*sqrt(.05/(.03+r))*smoothstep(.6,3.5,distance(cameraPosition,p));gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
 const SHAFT_FS = `${HEAD}in vec2 at;in float vLong;in float vFaint;out vec4 o;uniform vec3 uThrowTone;uniform vec4 uThrow;uniform float uTime;${GIVE}
-void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(smoothstep(0.,.9,x)*dust*vFaint*.055*uThrow.w*(mix(1.5,.5,sqrt(at.y))+7.*exp(-vLong*5.))/uExpo)).rgb,0.);}`
+void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(x*x*(.35+.9*exp(-at.x*at.x*7.))*dust*vFaint*.055*uThrow.w*(mix(1.5,.5,sqrt(at.y))+7.*exp(-vLong*5.))/uExpo)).rgb,0.);}`
 
 /** What throws the light in one room. */
 export class Thrown {
@@ -110,6 +110,12 @@ export class Thrown {
     const m = new THREE.Mesh(g, raw(SHAFT_VS, SHAFT_FS, { ...u, ...this.u }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })); m.name = 'shafts of light'; m.renderOrder = 12; m.matrixAutoUpdate = false; return m
   }
 }
+/** What stands outside the Iron Bell draws the eye away from its black works. While the visitor is in it, all else is shown at about half and a little cooler. */
+const DARK = 'iron', EASES = 1.6, rival = { value: 0 }, none = { value: 0 }; let part = 0
+/** One picture on: the eye grows used to the dark, and to the light again. */
+export function yields(zone: string, dt: number) { part = Math.max(0, Math.min(1, part + ((zone === DARK ? 1 : -1) * dt) / EASES)); rival.value = part * part * (3 - 2 * part) }
+/** What the materials of a room take: its own never give way. */
+export const rivalOf = (room: string) => (room === DARK ? none : rival)
 const made = new Map<string, Thrown>()
 /** The one of a room; null for a room whose wall lets no light through. Its walls, its works and its shafts share it, so that they always show the same light. */
 export function thrownIn(room: string): Thrown | null { const r = ROOMS[room]; if (!r) return null; let t = made.get(room); if (!t) made.set(room, (t = new Thrown(r, room === 'iron' ? 2.2 : 1.35))); return t }

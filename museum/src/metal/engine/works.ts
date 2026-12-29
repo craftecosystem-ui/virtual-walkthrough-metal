@@ -17,7 +17,7 @@ import { goneFor, parsed, READ, within } from './again'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
 import { gleamOf } from './gleam'
-import { catches } from './thrown'
+import { catches, rivalOf } from './thrown'
 import { sizeOf } from './keys/pose'
 import { roomOnly } from '../world/roomOnly'
 import { LAYER, SHARE } from './polish'
@@ -107,7 +107,7 @@ export class Works {
   }
   private made(pc: Piece, slot: P.Slot, finish: THREE.Vector4 | null): Placed {
     const root = new THREE.Group(), s = table[plainId(pc.id)]; root.name = pc.id; this.e.scene.add(root)
-    return { piece: pc, slot, root, mid: new V(slot.x, slot.y + pc.height / 2, slot.z), low: slot.y, far: null, near: null, full: null, rest: null, uniforms: { ...this.e.u, ...this.e.house.ofSlot(slot), uExpo: this.e.lights.expo(slot.zone, this.e.u.uExpo), uKeyDir: { value: new V() }, uRimDir: { value: new V() }, uKey: { value: new V(...KEY_LIGHT) }, uRim: { value: new V(...RIM_LIGHT) }, uLampOn: { value: 0 }, uLampP: { value: new V() }, uDull: { value: 1 }, uKeyAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uRimAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uSpan: { value: new THREE.Vector2() } }, state: 0, radius: 0.5, foot: null, height: s?.h ?? pc.height, tall: pc.height, fade: 1, used: 0, lost: -1e9, finish, fine: (s?.fine as [number, number, number]) ?? [6, 1.2, 0.4], dims: null }
+    return { piece: pc, slot, root, mid: new V(slot.x, slot.y + pc.height / 2, slot.z), low: slot.y, far: null, near: null, full: null, rest: null, uniforms: { ...this.e.u, ...this.e.house.ofSlot(slot), uRival: rivalOf(slot.room), uExpo: this.e.lights.expo(slot.zone, this.e.u.uExpo), uKeyDir: { value: new V() }, uRimDir: { value: new V() }, uKey: { value: new V(...KEY_LIGHT) }, uRim: { value: new V(...RIM_LIGHT) }, uLampOn: { value: 0 }, uLampP: { value: new V() }, uDull: { value: 1 }, uKeyAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uRimAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uSpan: { value: new THREE.Vector2() } }, state: 0, radius: 0.5, foot: null, height: s?.h ?? pc.height, tall: pc.height, fade: 1, used: 0, lost: -1e9, finish, fine: (s?.fine as [number, number, number]) ?? [6, 1.2, 0.4], dims: null }
   }
   /** Works that share a case lie in it side by side, and a work with a turn or a shift of its own lies by them. All others keep to their stand. */
   private lay() {
