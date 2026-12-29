@@ -32,6 +32,7 @@ import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
 import { BEHIND, bronze, doorOf, face, banded, faced } from './door'
 import { builtAt, closet, cover, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt, type End, type Sheet } from './shut'
 import { levelAt } from './foot'
+import { lay } from './laid'
 import { doorway, dusk, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
 import { skirt } from './skirt'
 import { Held, holdGates, NORTH } from './held'
@@ -502,6 +503,7 @@ export class House {
     const cells = new Map<string, Cell>()
     for (const [k, o] of p.shapes.entries()) this.fill(s, p, cells, k, o)
     for (const [id, ring] of Object.entries(s.info.turns ?? {})) { const c = cells.get(id); if (!c) continue; c.ring = { ring, swing: new Swing(ring), nodes: c.lists.flat().map((node) => ({ node, base: node.matrixWorld.clone() })), way: new THREE.Matrix4(), back: new THREE.Matrix4(), at: ring.start, along: alongOf(c.lists.find((l) => l.length) ?? [], new THREE.Matrix4().copy(p.root.matrixWorld).invert()) }; p.rings.push(c.ring) }
+    lay(s.id, cells.values(), named)
     p.named = cells; p.cells = [...cells.values()]
   }
   private swing(p: Place, dt: number) {
