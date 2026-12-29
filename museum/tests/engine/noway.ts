@@ -32,3 +32,7 @@ test('who is held before a closed door for twelve seconds goes on by himself to 
   for (const to of ['round ahead', 'cross-4 ahead', 'cross-0', 'shaft-house']) for (const face of [null, { yaw: 0, pitch: 0 }]) { const w = walk(gate(to), true, face); assert.ok(w.least > 0.9, `${to}: held, ${w.least}`); assert.ok(w.arrived && w.off < 0.5, `${to}${face ? ', a work' : ''}: ends ${w.off.toFixed(2)} m away`) }
   assert.equal(walk(gate('round ahead'), false, null).arrived, false, 'without the word of the door the walk is dropped')
 })
+test('what was pressed on a stand opens from where one stands when no way leads there, and nothing is said of a way', async () => {
+  let opened = 0; const o = { else: () => { opened++ } }; assert.deepEqual(await press(to(0.4, false), o), { said: [], goes: false }); assert.equal(opened, 1)
+  assert.equal((await press(to(6, false), o)).goes, true); assert.equal((await press(to(10, true), o)).goes, true); assert.equal(opened, 1, 'as long as one comes nearer one walks')
+})

@@ -4,6 +4,7 @@ import { machinesShown, pressOf, stationsShown } from '../sutradhar/shown'
 import { bellOn, CARILLON, middleOf } from '../world/carillon'
 import { MACHINE_TOP } from '../world/machines'
 import { GONG, groundY, poolAt, POOLS, THE_GONG } from '../world/plan'
+import { WIDEST } from '../world/stand'
 import { plainId } from '../world/twins'
 import { strikerOn } from '../world/figures'
 import { sounderOn, SOUNDERS } from '../world/voice'
@@ -50,7 +51,9 @@ export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
   const ware = stationsShown().some((s) => s.id === 'market') ? e.stall.aim(ray.ray) : null; if (ware && ware.t < wall + 1.3) return { k: 'ware', ware: ware.ware }
   let best = Math.min(wall + 0.05, DEEP), hit: Aim | null = null
   if (g && g.t < best) { best = g.t; hit = works(g.q, false) }
-  for (const s of e.placed.values()) { if (pressOf(plainId(s.piece.id)) === 'none') continue; const y = groundY(s.slot.x, s.slot.z, s.slot.y); for (const f of e.floorOf(s)) { const t = cylinder(o, d, f.x, f.z, f.r / 1.15, y, s.slot.y); if (t < best) { best = t; hit = { k: 'work', id: plainId(s.piece.id), far: false } } } }
+  // the floor under a stand and its rounds are asked for only where the ray comes near it: for all of them it took longer than a whole picture may
+  const flat = Math.hypot(d.x, d.z) || 1, beyond = (s: Placed) => { const dx = s.slot.x - o.x, dz = s.slot.z - o.z, r = Math.max(WIDEST * 1.2, s.slot.r * 2, s.radius) + (s.foot ? Math.abs(s.foot[0]) + s.foot[2] : 0) + 1; return Math.abs(dx * d.z - dz * d.x) / flat > r || (dx * d.x + dz * d.z) / flat < -r }
+  for (const s of e.placed.values()) { if (beyond(s) || pressOf(plainId(s.piece.id)) === 'none') continue; const y = groundY(s.slot.x, s.slot.z, s.slot.y); for (const f of e.floorOf(s)) { const t = cylinder(o, d, f.x, f.z, f.r / 1.15, y, s.slot.y); if (t < best) { best = t; hit = { k: 'work', id: plainId(s.piece.id), far: false } } } }
   for (const s of stationsShown()) { const t = cylinder(o, d, s.x, s.z, s.r, s.y, s.y + (s.kind === 'making' ? 1.7 : 1.25)); if (t < best && Math.abs(s.x - o.x) + Math.abs(s.z - o.z) < 60) { best = t; hit = { k: 'station', id: s.id } } }
   for (const m of machinesShown()) { const t = cylinder(o, d, m.x, m.z, m.r / 1.15, m.y, m.y + MACHINE_TOP); if (t < best && Math.abs(m.x - o.x) + Math.abs(m.z - o.z) < 60) { best = t; hit = { k: 'station', id: m.id } } }
   const v = e.visitor.pos, away = Math.hypot(v.x, v.z)
