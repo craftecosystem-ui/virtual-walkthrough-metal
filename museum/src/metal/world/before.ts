@@ -8,7 +8,9 @@ export function readPose([x, z, yaw, pitch = 0, h]: readonly number[], plan: Gro
   if (![x, z, yaw, pitch, h ?? 0].every(Number.isFinite)) return null
   const y = h === undefined ? plan.meant.groundY(x, z) : plan.groundY(x, z, h); return plan.walkable(x, z, y) ? [x, z, yaw, pitch, y] : null
 }
-export const arrival = (zone: ZoneId, pitch = 0): Pose => { const { arrive: [x, z, yaw], floor } = ZONES.find((q) => q.id === zone)!; return [x, z, yaw, pitch, groundY(x, z, floor)] }
+/** Rooms where one arrives better than the plan says: the Fire looks along the running metal to the pour, the Ironworks to the tapping hole, past the great rolls and not at the stem of a tree. */
+const BETTER: Partial<Record<ZoneId, readonly [x: number, z: number, yaw: number]>> = { fire: [0.34, -19.6, 148], ironworks: [-8.49, -10.11, 335] }
+export const arrival = (zone: ZoneId, pitch = 0): Pose => { const { arrive, floor } = ZONES.find((q) => q.id === zone)!, [x, z, yaw] = BETTER[zone] ?? arrive; return [x, z, yaw, pitch, groundY(x, z, floor)] }
 export type Round = readonly Disc[]
 export function before<Z extends string>(obs: Round, s: { x: number; z: number; yaw: number; zone: Z; y: number }, want: number, height: number, plan: Ground<Z>): Pose | null {
   const foot = plan.groundY(s.x, s.z, s.y)

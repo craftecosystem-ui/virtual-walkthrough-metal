@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
-/** Pieces that stand in for another room and were given their light with things of that room in front of them: there their light picture is black. The wall round the pit stands until the Fire is here, and the furnace that pours and one of the iron trees stood before it in the east. The wall is round and the same all the way, and its western half is sound: so the spoiled part takes the light of the west, mirrored over the line from north to south. `from`, `to`: the spoiled part, degrees from the north over the east; it begins and ends where the pools of light on the ledge do. A packing without the fault needs no line here. */
-export const RELIT: Readonly<Record<string, { piece: string; from: number; to: number }>> = { 'shaft-mouth': { piece: 'pit-lining', from: 60, to: 150 } }
+/** Pieces that stand in for another room and were given their light with things of that room in front of them: there their light picture is black. The wall round the pit stands until the Fire is here, and the furnace that pours and one of the iron trees stood before it in the east. The wall is round and the same all the way, and its western half is sound: so the spoiled part takes the light of the west, mirrored over the line from north to south. `from`, `to`: the spoiled part, degrees from the north over the east; it begins and ends where both sides are equally bright, or a thin upright line shows there. A packing without the fault needs no line here. */
+export const RELIT: Readonly<Record<string, { piece: string; from: number; to: number }>> = { 'shaft-mouth': { piece: 'pit-lining', from: 15, to: 157.5 } }
 const RAD = Math.PI / 180
 
 /** Mends the light of such a piece in a form of a room. Returns how many triangles were changed. */

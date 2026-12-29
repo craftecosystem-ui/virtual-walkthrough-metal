@@ -8,6 +8,7 @@ import { OVER } from './wet'
 import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
 import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
+import { LIVE, MOLTEN } from './molten'
 import { THROWN } from './thrown'
 import { TREMBLE } from './keys/tremble'
 import { WAVES_FS, WAVES_VS } from './waves'
@@ -178,8 +179,14 @@ float lampFall(float kind,float t,float b,float c){if(kind>.5){float f=clamp((t-
 uniform vec4 uFarAt[${MERGED}];uniform vec3 uFarTone[${MERGED}];
 #endif
 uniform sampler3D uNear;uniform vec3 uNearLow;uniform vec3 uNearPer;uniform vec3 uNearTone;
+#if defined(BREATHES)||defined(MOLTEN)
+uniform float uTime;
+#endif
 #ifdef BREATHES
-uniform float uTime;${EMBERS}
+${EMBERS}
+#endif
+#ifdef MOLTEN
+uniform vec3 uLive;${MOLTEN}
 #endif
 #ifdef OUTER
 ${OPEN_AIR}
@@ -415,6 +422,9 @@ ${FOUR}
 #ifdef BREATHES
   own*=breathe(vP,uTime);
 #endif
+#ifdef MOLTEN
+  if(uMolten>0.)own=runs(vP,own);else o3+=molten(vP,n,v,base,rough,metal)*(.35+.65*open);
+#endif
   o3+=own;
 #ifdef THROWN
   o3+=throwOn(uMany>0?1.6:1.,vP,N,n,v,base,metal,rough);
@@ -512,11 +522,11 @@ void main(){
 }`
 export const workGlass = (u: Uniforms, s: (Skin & { tone: THREE.Vector4 }) | null = null) => (s ? raw(WORK_VS, TINT_FS, { ...u, uMap: { value: s.map }, uNrm: { value: s.nrm }, uMR: { value: s.mr }, uHas: { value: new THREE.Vector4(s.map ? 1 : 0, s.nrm ? 1 : 0, s.mr ? 1 : 0, s.up ? 1 : -1) }, uTone: { value: s.tone }, uGrain: { value: s.own?.grain ?? new THREE.Vector2(0.04, 0) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }) : glassMaterial(u, u as Lighting, new THREE.Vector2(-1, 0)))
 
-export interface Cover { /** Its roughness is drawn together round the first number, to the second's part of its spread, where the lamps share one highlight (Low and Medium); as it is where nothing is told. */ even?: readonly [number, number]; /** How much of what the lamps themselves would show in this skin is shown, 0 to 1; 1 where nothing is told. What a room mirrors otherwise, the light picture and the works keep all of theirs. */ gleam?: number; /** It shows the gleam of the lamps in the list of its place, and none of the others together or of the small flames: a wide smooth floor draws those as scratches, where the direction they come from changes from one cell to the next. */ named?: boolean; colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean; /** Its glowing shapes are balls: they look round. */ ball?: boolean }
-export interface Kind { cut?: boolean; beams?: boolean; two?: boolean; three?: boolean; few?: boolean }
+export interface Cover { /** Its roughness is drawn together round the first number, to the second's part of its spread, where the lamps share one highlight (Low and Medium); as it is where nothing is told. */ even?: readonly [number, number]; /** How much of what the lamps themselves would show in this skin is shown, 0 to 1; 1 where nothing is told. What a room mirrors otherwise, the light picture and the works keep all of theirs. */ gleam?: number; /** It shows the gleam of the lamps in the list of its place, and none of the others together or of the small flames: a wide smooth floor draws those as scratches, where the direction they come from changes from one cell to the next. */ named?: boolean; colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean; /** Its glowing shapes are balls: they look round. */ ball?: boolean; /** Lit by the running metal of the Fire (0), or that metal itself (1, and 2 under painted bars; molten.ts). */ molten?: number | null }
+export interface Kind { cut?: boolean; beams?: boolean; two?: boolean; three?: boolean; few?: boolean; molten?: boolean }
 export const ALWAYS: readonly Kind[] = [{}, { cut: true }, { beams: true }, { beams: true, cut: true }, { two: true }, { two: true, cut: true }]
 /** The lowest floor has lamps and two panoramas at once. Its program is built with the others once that floor is open, and by nobody before. */
-export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }]
+export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }, { beams: true, two: true, molten: true }, { beams: true, molten: true }]
 /** The open air has many lamps far apart. Built up front once visitors may go out. */
 export const WITH_AIR: readonly Kind[] = [{ few: true }, { few: true, cut: true }]
 export const kindsAt = (fire: boolean, air = false): readonly Kind[] => [...ALWAYS, ...(fire ? WITH_FIRE : []), ...(air ? WITH_AIR : [])]
@@ -527,8 +537,8 @@ export function kindOf(s: Pick<Cover, 'colour' | 'normal' | 'orm' | 'rm' | 'cut'
 const NO_FIRE: Uniforms = { uNear: { value: (() => { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t })() }, uNearLow: { value: new THREE.Vector3() }, uNearPer: { value: new THREE.Vector3() }, uNearTone: { value: new THREE.Vector3() } }
 export function roomMaterial(u: Uniforms, light: Lighting, map: THREE.IUniform, s: Cover, part: THREE.IUniform, shake: Uniforms | null = null, outer: { axis: readonly [number, number]; shell: boolean; bare?: boolean } | null = null, folk: Uniforms | null = null, floor: Uniforms | null = null, glints: Uniforms | null = null) {
   if (s.adds && s.colour) return raw(ROOM_VS, ADD_FS, { ...u, uFrame: light.uFrame, uColour: s.colour, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uGlow: { value: new THREE.Vector3(...(s.glow ?? [1, 1, 1])) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
-  const more = { ...(s.breathes && (s.glow || s.glowAll) ? { BREATHES: '' } : {}), ...(s.ball && (s.glow || s.glowAll) ? { BALL: '' } : {}), ...(shake ? { SHAKES: '' } : {}), ...(folk ? { FOLK: '' } : {}), ...(floor ? { POLISHED: '', ...(floor.uMirrored && { MIRRORED: '' }), ...(floor.uFarAt && { MANY: '' }), ...(floor.uPanes && { PANES: (floor.uPaneAt.value as unknown[]).length, POINTS: floor.uPoints.value as number }) } : {}), ...(glints ? { GLINTS: '' } : {}), ...(outer ? { OUTER: '', ...(outer.shell ? { SHELL: '' } : {}) } : {}) }
+  const more = { ...(s.molten != null ? { MOLTEN: '' } : {}), ...(s.breathes && (s.glow || s.glowAll) ? { BREATHES: '' } : {}), ...(s.ball && (s.glow || s.glowAll) ? { BALL: '' } : {}), ...(shake ? { SHAKES: '' } : {}), ...(folk ? { FOLK: '' } : {}), ...(floor ? { POLISHED: '', ...(floor.uMirrored && { MIRRORED: '' }), ...(floor.uFarAt && { MANY: '' }), ...(floor.uPanes && { PANES: (floor.uPaneAt.value as unknown[]).length, POINTS: floor.uPoints.value as number }) } : {}), ...(glints ? { GLINTS: '' } : {}), ...(outer ? { OUTER: '', ...(outer.shell ? { SHELL: '' } : {}) } : {}) }
   const evens = !!u.uCalm && !!s.even && s.even[1] !== 1, byAlpha = !s.glowAll && !!s.glow && !!s.colour && !s.cut, g = s.glowAll ?? (byAlpha ? s.glow! : [0, 0, 0])
-  return raw(ROOM_VS, ROOM_FS, { ...u, ...NO_FIRE, ...light, ...shake, ...folk, ...floor, ...glints, ...(outer && { uBell: { value: new THREE.Vector3(...outer.axis, outer.shell ? (outer.bare ? -1 : 0) : 1) } }), uLight: map, uPart: part, uColour: s.colour ?? NONE, uNormal: s.normal ?? NONE, uOrm: s.orm ?? NONE, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uFlat: { value: new THREE.Vector4(s.rough, s.metal, s.normalScale, s.f0) }, uTint: { value: new THREE.Vector3(...s.tint) }, uGlow: { value: new THREE.Vector3(...g) }, uCut: { value: new THREE.Vector2(s.cut, byAlpha ? 1 : 0) }, uGleam: { value: s.gleam ?? 1 }, ...(evens && { uEven: { value: new THREE.Vector2(...s.even!) } }) }, { defines: { ...kindOf(s, light), ...(u.uCalm && { CALM: '' }), ...(evens && { EVEN: '' }), ...(s.named && { NAMED: '' }), ...(light.uDisc && { DISC: '' }), ...more }, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide, alphaToCoverage: !!s.cut })
+  return raw(ROOM_VS, ROOM_FS, { ...u, ...NO_FIRE, ...light, ...shake, ...folk, ...floor, ...glints, ...(outer && { uBell: { value: new THREE.Vector3(...outer.axis, outer.shell ? (outer.bare ? -1 : 0) : 1) } }), uLight: map, uPart: part, uColour: s.colour ?? NONE, uNormal: s.normal ?? NONE, uOrm: s.orm ?? NONE, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uFlat: { value: new THREE.Vector4(s.rough, s.metal, s.normalScale, s.f0) }, uTint: { value: new THREE.Vector3(...s.tint) }, uGlow: { value: new THREE.Vector3(...g) }, uCut: { value: new THREE.Vector2(s.cut, byAlpha ? 1 : 0) }, uGleam: { value: s.gleam ?? 1 }, ...(s.molten != null && { uMolten: { value: s.molten }, uLive: { value: new THREE.Vector3(...LIVE) } }), ...(evens && { uEven: { value: new THREE.Vector2(...s.even!) } }) }, { defines: { ...kindOf(s, light), ...(u.uCalm && { CALM: '' }), ...(evens && { EVEN: '' }), ...(s.named && { NAMED: '' }), ...(light.uDisc && { DISC: '' }), ...more }, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide, alphaToCoverage: !!s.cut })
 }
 const NONE: THREE.IUniform = { value: null }
