@@ -778,7 +778,7 @@ export const ROOMS: Record<ZoneId, { line: string; about: string }> = {
   },
   brass: {
     line: 'Cast, turned and polished to a mirror',
-    about: 'A room inside a bell of brass with twelve petals. Its crafts are casting, turning and polishing. The wall is a mirror, and whoever stands here sees the works many times over. Its tone is Ga.',
+    about: 'A room inside a bell of brass with twelve petals. Its crafts are casting, turning and polishing. The petals are beaten in ribs and bosses, and the brass shines warm in the light. Its tone is Ga.',
   },
   thread: {
     line: 'Wax threads, turned into metal',
