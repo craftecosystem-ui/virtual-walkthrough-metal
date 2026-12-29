@@ -14,9 +14,9 @@ export function meets(s: Solid, o: THREE.Vector3, to: THREE.Vector3): number {
 const back = new THREE.Matrix4()
 /** Points all over a work, from its corners about its middle inwards. */
 export const spread = (mid: THREE.Vector3, corners: readonly THREE.Vector3[]) => corners.flatMap((p) => [0.25, 0.55, 0.85].map((f) => mid.clone().addScaledVector(p, f)))
-/** Of so many looks at a work this share may be lost before what stands there counts as in the way: a corner that is only grazed does not. */
-export const GRAZED = 0.1
-/** What stands between the eye and a work: whatever takes more than a tenth of the looks at it, or has the eye in it. */
+/** Of so many looks at a work this share may be lost before what stands there counts as in the way: a corner that is only grazed, one look of the 24 at a box, does not. At a tenth an anvil hid the feet of a steam hammer. */
+export const GRAZED = 0.06
+/** What stands between the eye and a work: whatever takes two of the 24 looks at it, or has the eye in it. */
 export function inTheWay<T>(eye: THREE.Vector3, points: readonly THREE.Vector3[], all: readonly { of: T; solid: Solid }[]): T[] {
   return all.filter(({ solid }) => { let n = 0; for (const p of points) { const t = meets(solid, eye, d.subVectors(p, eye)); if (t === 0) return true; if (t < eye.distanceTo(p) - 0.01) n++ } return n > points.length * GRAZED }).map((q) => q.of)
 }

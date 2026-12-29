@@ -76,3 +76,9 @@ test('on a phone the label lies over the lower part of the picture: the whole of
   }
   t.diagnostic(`${same} from where they were seen before, ${farther} from farther back`); assert.deepEqual(bad, []); assert.ok(same > 200 && farther > 200, `${same} ${farther}`)
 })
+test('the eye does not go where it would stand in the dark: it waits, chooses its place again when the rooms are here, and goes on after half a minute', (t) => {
+  let now = 1000, late = true; t.mock.method(performance, 'now', () => now); const q = open.find((k) => k.slot.id === 'hold-water-6')!, [fov, aspect] = SHAPES.laptop, camera = new THREE.PerspectiveCamera(fov, aspect, 0.12, 100), body = { c: { cast: () => Infinity, posts: [] } }
+  const make = () => { const m = Object.create(Engine.prototype) as Engine; for (const [k, value] of Object.entries({ camera, scale: 1, works, unwind: new Map(), stood: () => q, visitor: { pos: new V(), yaw: 0, pitch: 0, body }, house: { small: true, awaits: () => (late ? ['hold-hand'] : []) }, last: null, inspect: null, fov })) Object.defineProperty(m, k, { value, writable: true, configurable: true }); camera.position.set(1, 2, 3); m.openPiece(q.piece.id); return { m, step: (dt: number) => (m as unknown as { inspectFrame(dt: number): void }).inspectFrame(dt) } }
+  const a = make(); for (let i = 0; i < 5; i++) { now += 500; a.step(1) } assert.deepEqual(camera.position.toArray(), [1, 2, 3], 'it waits'); late = false; now += 1100; for (let i = 0; i < 40; i++) a.step(1); assert.ok(camera.position.distanceTo(q.mid) < 40 && camera.position.distanceTo(new V(1, 2, 3)) > 1, 'and goes')
+  late = true; const b = make(); now += 31000; for (let i = 0; i < 40; i++) b.step(1); assert.ok(camera.position.distanceTo(new V(1, 2, 3)) > 1, 'not for ever'); const c = make(); c.m.zoom(0.9); c.step(1); assert.ok(camera.position.distanceTo(new V(1, 2, 3)) > 0.1, 'whoever moves it goes at once')
+})

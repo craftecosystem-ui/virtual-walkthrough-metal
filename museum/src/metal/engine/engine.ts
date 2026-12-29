@@ -63,7 +63,7 @@ const RIDE = 20000
 export interface Signs { write(name: (z: P.ZoneId) => string, font: string): void; show(zones: readonly P.ZoneId[]): void; dispose(): void }
 /** What a place outside the hall of a work counts, against one from which a part of the work is lost. */
 const AWAY = 0.35
-interface Hand { piece: Placed; /** From where it was last seen to that nothing stands before it. */ from?: THREE.Vector3; /** What of the height of the picture was free when its place was chosen; the visitor's own hand ends that. */ free?: number; own?: boolean; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
+interface Hand { piece: Placed; /** From where it was last seen to that nothing stands before it. */ from?: THREE.Vector3; /** What of the height of the picture was free when its place was chosen; the visitor's own hand ends that. */ free?: number; own?: boolean; /** Since when it is open, when its place was last chosen, whether something was still on its way then, and whether that is lacking where the eye is to go. */ since?: number; chosen?: number; late?: boolean; bare?: boolean; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
 
 export class Engine {
   gl: THREE.WebGLRenderer
@@ -236,7 +236,7 @@ export class Engine {
   private get free() { const v = this.camera.view; return v?.enabled ? Math.max(0.2, 1 - (2 * v.offsetY) / v.fullHeight) : 1 }
   /** Where the eye goes before the opened work, so that the whole of it stands in what is free of the picture. Asked again when the label comes, grows or is put away, until the visitor comes nearer or turns the work. */
   private placeEye() {
-    const i = this.inspect!, q = i.piece, free = (i.free = this.free); if (!q.dims) return
+    const i = this.inspect!, q = i.piece, free = (i.free = this.free); i.chosen = performance.now(); i.since ??= i.chosen; i.late = i.bare = false; if (!q.dims) return
     const view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect, faceOf([q.dims.w, q.dims.h, q.dims.d], q.slot.pose)), k = q.piece.height / q.height, l = cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn); i.view = view; i.yaw = (this.faces(q) * Math.PI) / 180; i.dist = view.dist
     const from = (part?: number) => wholeFrom(l, i.yaw, i.pitch, this.fov, this.camera.aspect, part, free) /* one that only stands is seen as ever, unless it would reach over an edge */
     if (isHeld(q.slot) || from(1) > view.dist) { i.dist = view.dist = Math.max(view.dist, from()); view.most = Math.max(view.most, view.dist) } if (!view.small) this.stance(l, q.slot)
@@ -252,9 +252,12 @@ export class Engine {
     }
     const o = best([{ yaw: i.yaw, dist: i.dist }, ...(nearer < i.dist - 0.01 ? [{ yaw: i.yaw, dist: nearer }, { yaw: i.yaw, dist: (nearer + i.dist) / 2 }] : []), ...SIDES.slice(1).map((k) => ({ yaw: i.yaw + (k * Math.PI) / 180, dist: wide(i.yaw + (k * Math.PI) / 180) }))], ask)
     i.yaw = o.yaw; i.dist = i.view.dist = o.dist; i.view.most = Math.max(i.view.most, o.dist)
+    i.bare = this.lateAt(slot.zone, this.eyeOf(o.yaw, o.dist, at))
   }
+  /** Whether something that is seen from there is still on its way. The place is chosen again until it is here. */
+  private lateAt(z: P.ZoneId, at: THREE.Vector3) { const l = this.house.awaits(z, this.house.small ? look(at) : groundIn(at, look(at))).length > 0; if (l) this.inspect!.late = true; return l }
   /** Whether a place for the eye is in the hall of the work, and all that is seen from there is here. From the next hall one looks through a doorway, and where a room is still being brought the picture stays dark. */
-  private fromOwnHall({ zone: z, x, z: along }: P.Slot, at: THREE.Vector3) { return P.zoneIn(at.x, at.y, at.z) === z && P.hallAt(z, at.x, at.z) === P.hallAt(z, x, along) && !this.house.awaits(z, this.house.small ? look(at) : groundIn(at, look(at))).length }
+  private fromOwnHall({ zone: z, x, z: along }: P.Slot, at: THREE.Vector3) { return P.zoneIn(at.x, at.y, at.z) === z && P.hallAt(z, at.x, at.z) === P.hallAt(z, x, along) && !this.lateAt(z, at) }
   /** Where the eye stands before the opened work: never under its floor, and before a wall that would be between. */
   private eyeOf(yaw: number, dist: number, at: THREE.Vector3): THREE.Vector3 {
     const i = this.inspect!, q = i.piece, mid = q.mid
@@ -271,7 +274,8 @@ export class Engine {
   lamp(x: number, y: number) { this.inspect?.lamp.set(x, y) }
   light(o: { lamp?: boolean; more?: number }) { const i = this.inspect; if (!i) return; if (o.lamp !== undefined) i.on = o.lamp ? 1 : 0; if (o.more !== undefined) i.more = o.more }
   private inspectFrame(dt: number) {
-    const i = this.inspect!, q = i.piece, h = q.tall, mid = q.mid.clone(), c = this.camera; if (!i.own && Math.abs(this.free - (i.free ?? 1)) > 0.02) this.placeEye()
+    const i = this.inspect!, q = i.piece, h = q.tall, mid = q.mid.clone(), c = this.camera; const now = performance.now(), open = now - (i.since ?? now); if (!i.own && (Math.abs(this.free - (i.free ?? 1)) > 0.02 || (i.late && open < 60000 && now - (i.chosen ?? now) > 1000))) this.placeEye()
+    /* the eye waits where it is until its new place is not dark, half a minute at the most */ if (i.bare && !i.own && open < 30000) { this.works.turn(q, i.spin); this.unwind.delete(q); return }
     const at = this.eyeOf(i.yaw, i.dist, new V())
     if (q.dims && !(i.from && i.from.distanceTo(at) < 0.05 * i.dist)) { if (!i.from) this.works.clear(null); const k = q.piece.height / q.height; i.from = at.clone(); this.works.clear(q, at, cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn)) }
     i.spin += (i.to - i.spin) * (1 - Math.exp(-dt * 12)); this.works.turn(q, i.spin); this.unwind.delete(q)
