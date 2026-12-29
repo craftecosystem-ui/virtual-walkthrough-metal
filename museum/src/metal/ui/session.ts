@@ -53,8 +53,10 @@ export const onCue = (f: ((c: Cue) => void) | null) => { noise = f }
 export const cue = (c: Cue) => { if (getPrefs().sound) noise?.(c) }
 
 let idle = 0
+/** Whoever comes by a link to a place, or wants no movement, sees no film. */
+const linked = (l = readLink()) => getPrefs().still || !!(l.at || l.piece || l.zone || l.station)
 export function attach(e: Engine) {
-  engine = e; e.visitor.onStation = openStation; e.visitor.onWare = openWare; e.visitor.onBeside = () => { if (page.shoot || tapSpent()) return; if (page.sheet) setPage({ sheet: null }); else closePiece() }
+  engine = e; e.films = !linked(); e.visitor.onStation = openStation; e.visitor.onWare = openWare; e.visitor.onBeside = () => { if (page.shoot || tapSpent()) return; if (page.sheet) setPage({ sheet: null }); else closePiece() }
   const step = e.film.update.bind(e.film); let clock = 0
   e.film.update = (dt) => {
     if (get().phase === 'loading') return step(0)
@@ -75,7 +77,7 @@ export function attach(e: Engine) {
 /** The museum lies behind the home page, which opens its door once the great Bell, the first thing the film shows, is here; `then`: what a link asks for after that. */
 export function backdrop(then?: () => void) {
   const e = engine; if (!e) return; e.film.play(0, filmEnd()); set({ phase: 'loading' }); e.start(); const l = readLink(), limit = new Patience(LATEST)
-  openWhenHere({ linked: getPrefs().still || !!(l.at || l.piece || l.zone || l.station), here: () => e.house.airHere, share: () => e.house.airShare, ended: (k) => limit.ended(true, 'the great Bell', k, lastByte(), performance.now()), alive: () => e === engine, tell: (progress) => set({ progress }), open: () => { set({ progress: 1, phase: 'ready' }); then?.() }, next: (f) => void requestAnimationFrame(f) })
+  openWhenHere({ linked: linked(l), here: () => !!e.arrived, share: () => e.house.airShare, ended: (k) => limit.ended(true, 'the great Bell', k, lastByte(), performance.now()), alive: () => e === engine, tell: (progress) => set({ progress }), open: () => { set({ progress: 1, phase: 'ready' }); then?.() }, next: (f) => void requestAnimationFrame(f) })
 }
 
 let fading = 0, began = 0, dark = 0, pending: (() => void) | null = null, before: Pose | null = null
@@ -93,7 +95,7 @@ export function cut(change: () => void) {
 function lift(e: Engine) {
   const run = () => {
     const t = (performance.now() - began) / 240
-    if (t >= 1 && pending) { const f = pending; pending = null; f(); dark = performance.now() }
+    if (t >= 1 && pending) { const f = pending; pending = null; e.post.fade = 0 /* the change comes in the dark, and is told so */; f(); dark = performance.now() }
     if (t >= 1 && dark) {
       const c = coverOf(e.fitToSee, performance.now() - dark, e.coverEnded(performance.now() - dark))
       if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const s = get(), share = percent(e.share, s.bringing ? s.share : 0); if (!s.bringing || s.share !== share || s.slow !== c.tells) set({ bringing: true, behind: null, share, slow: c.tells }) } fading = requestAnimationFrame(run); return }
@@ -141,10 +143,10 @@ export function enter({ arrival = true }: { arrival?: boolean } = {}) {
   const e = engine; if (!e) return
   const l = readLink(); if (l.hour) holdHour(l.hour); if (l.sky) setWeather(l.sky)
   if (l.at || l.piece || l.zone || l.station) return cut(() => { walk(); if (l.at) e.teleport(...l.at); else if (l.piece && get().pieces.some((p) => p.id === l.piece)) { standBefore(l.piece); e.openPiece(l.piece) } else if (l.station) { standAt(l.station); if (MACHINE_BY_ID[l.station]) openStation(l.station) } else goRoom(l.zone ?? 'link') })
-  if (!arrival || getPrefs().still || !e.house.airHere) return cut(() => { walk(); goRoom('link') })
+  if (!arrival || getPrefs().still || !e.arrived) return cut(() => { walk(); goRoom('link') })
   setPage({ film: 'arrival', paused: false }); e.film.play(Math.min(e.film.t, 4), Math.min(ARRIVED, filmEnd()))
 }
-export function playFilm() { const e = engine; if (!e) return; if (get().phase === 'ready' && !e.house.airHere) return enter({ arrival: false }) /* the home page gave up waiting for the great Bell: no film shows a plain dark one */; cut(() => { walk(); setPage({ film: 'tour', paused: false, sheet: null }); e.film.hours = true; e.film.play(0, filmEnd()) }) }
+export function playFilm() { const e = engine; if (!e) return; if (get().phase === 'ready' && !e.arrived) return enter({ arrival: false }) /* the home page gave up waiting for the great Bell: no film shows a plain dark one */; cut(() => { walk(); setPage({ film: 'tour', paused: false, sheet: null }); e.film.hours = true; e.film.play(0, filmEnd()) }) }
 export function relive(id: MomentId) {
   const e = engine, m = MOMENTS.find((q) => q.id === id); if (!e || !m) return
   setPage({ sheet: null })

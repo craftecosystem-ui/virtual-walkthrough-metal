@@ -217,9 +217,14 @@ export class Works {
   /** A work as a ray meets it, as it lies on its stand. */
   private solid(q: Placed): Solid | null { if (!q.dims) return null; const { w, h, d } = q.dims; q.root.updateMatrixWorld(true); return { inv: q.root.matrixWorld.clone().invert(), box: new THREE.Box3(new V(-w / 2, 0, -d / 2), new V(w / 2, h, d / 2)) } }
   /** Takes away what stands between `eye` and a work, its own enlargement too. Null: all of them are back. */
+  /** Whether a post at this place belongs to the opened work itself, or to another that stands on the floor and is taken aside when it is in the way: the rooms keep a long machine as a row of rounds under it. */
+  within(q: Placed, far: number) {
+    const l = this.all.filter((o) => o === q || (o.dims && o.mid.distanceTo(q.mid) < far + Math.hypot(o.radius, o.tall) + 0.3 && o.low - P.groundY(o.slot.x, o.slot.z, o.slot.y) < 0.6)).flatMap((o) => { const s = this.solid(o); return s ? [{ s, o, k: o.piece.height / o.height, r: Math.hypot(o.radius, o.tall) + 0.3 }] : [] }), p = new V()
+    return (x: number, z: number) => l.some(({ s, o, k, r }) => Math.hypot(x - o.mid.x, z - o.mid.z) < r && s.box.distanceToPoint(p.set(x, o.mid.y, z).applyMatrix4(s.inv)) * k < 0.2)
+  }
   clear(q: Placed | null, eye?: THREE.Vector3, corners: readonly THREE.Vector3[] = []) {
     if (!q || !eye) { this.aside.clear(); return }
-    const far = eye.distanceTo(q.mid), l = this.all.filter((o) => o !== q && !this.aside.has(o) && o.root.visible && o.mid.distanceTo(q.mid) < far + Math.hypot(o.radius, o.tall)).flatMap((o) => { const solid = this.solid(o); return solid ? [{ of: o, solid }] : [] })
+    const far = eye.distanceTo(q.mid), l = this.all.filter((o) => o !== q && !this.aside.has(o) && o.mid.distanceTo(q.mid) < far + Math.hypot(o.radius, o.tall)).flatMap((o) => { const solid = this.solid(o); return solid ? [{ of: o, solid }] : [] })
     for (const o of inTheWay(eye, spread(q.mid, corners), l)) this.aside.add(o)
   }
   show(sees: readonly P.ZoneId[], all = false) {
@@ -249,8 +254,8 @@ export class Works {
   stream(sees: readonly P.ZoneId[], most = 2, view: InSight | null = null) {
     this.tidy(sees); const dark = most > 2; while (this.busy < (dark ? most : TOGETHER) && this.next(sees, dark || this.busy >= most, view) && dark) { /* behind the cover as many are asked for at once as may be on their way: one with each picture is too slow where a picture takes seconds */ }
   }
-  /** The work one stands before, in a room in sight. */
-  private facing(sees: readonly P.ZoneId[], view: InSight | null) { const c = this.e.camera, m = c.matrixWorld.elements; return facing([...this.all].filter((q) => sees.includes(q.slot.zone) && (!view || inView(q, view))), (q) => ({ x: q.slot.x, y: q.slot.y + q.tall / 2, z: q.slot.z, r: Math.hypot(q.radius, q.tall / 2) }), c.position, { x: -m[8], y: -m[9], z: -m[10] }) }
+  /** The work one stands before, in a room in sight. An opened one is it from however far it is looked at: a furnace of twenty metres is seen whole from fifteen. */
+  private facing(sees: readonly P.ZoneId[], view: InSight | null) { const id = get().open, opened = id === null ? undefined : this.placed.get(id); if (opened && (!view || inView(opened, view))) return opened; const c = this.e.camera, m = c.matrixWorld.elements; return facing([...this.all].filter((q) => sees.includes(q.slot.zone) && (!view || inView(q, view))), (q) => ({ x: q.slot.x, y: q.slot.y + q.tall / 2, z: q.slot.z, r: Math.hypot(q.radius, q.tall / 2) }), c.position, { x: -m[8], y: -m[9], z: -m[10] }) }
   /** Asks for the next file: what one stands before comes before everything else, its light form, then the near one. Behind a cover its near form waits only for the light forms the cover waits for. Then far forms, those of the rooms in sight and then of the ones that come next, so that all of a room's works stand there before one enters it. Finer files come behind them, but for what one stands right before. `far`: only far forms. */
   private next(sees: readonly P.ZoneId[], far = false, view: InSight | null = null) {
     const now = performance.now(), due = this.due(), eyes = this.facing(sees, view); let best: Placed | null = null, bs = 1e9, want: Lod = 'far'

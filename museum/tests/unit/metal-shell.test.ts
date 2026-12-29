@@ -35,7 +35,7 @@ test('from the open air nobody sees a bell that is not accepted there, nor a pla
   const h = readFileSync('src/metal/engine/house.ts', 'utf8'), p = readFileSync('src/metal/engine/plain.ts', 'utf8'); assert.match(h, /if \(this\.outdoors && p\.covers\.every\(\(c\) => this\.raw\.has\(c\)\)\) return false/); assert.match(h, /veiled = new Set<string>\(this\.outdoors \? this\.raw : \[\]\)/); assert.match(p, /m\.visible = !this\.gone\.has\(id\) && !this\.veiled\.has\(id\)/)
 })
 test('nothing plain is drawn once the finished open air stands about the visitor', () => {
-  const p = readFileSync('src/metal/engine/plain.ts', 'utf8'); assert.match(p, /done = air && this\.gone\.has\('chain'\)/); assert.equal(p.split('!done &&').length, 5)
+  const p = readFileSync('src/metal/engine/plain.ts', 'utf8'); assert.match(p, /done = this\.afar \|\| \(air && this\.gone\.has\('chain'\)\)/); assert.equal(p.split('!done &&').length, 5)
 })
 test('the open air is exposed as it was rendered', () => assert.equal((JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: { outside: { expose?: number } } }).rooms.outside.expose, 1.35))
 test('a room that was baked keeps its own light: only a bell without a bake is lit all over by the open air', () => {

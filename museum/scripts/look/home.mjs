@@ -11,6 +11,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
 import { PANELS, SHOTS } from './landing-shots.mjs'
+import { noted } from './landing-seen.mjs'
 import { unasked } from './unasked.mjs'
 
 const [base = 'http://localhost:3000', out = 'out', tier = 'high', which = ''] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)); let wrong = 0; if (process.argv[2] !== 'list') fs.mkdirSync(out, { recursive: true })
@@ -114,7 +115,8 @@ for (const s of all) {
     if (SLOW && !['strike', 'stop'].includes(s.act)) { await whole(p); await size(p, 1) } await frames(p); if (/^(photo|views)$/.test(s.act ?? '')) { await p.evaluate(() => { setInterval(() => dispatchEvent(new PointerEvent('pointermove')), 400) }); await wait(3000); await frames(p) }
     if (s.panel) { await alone(p, s.over); await wait(400); await frames(p) }
     let right = await arranged(p, s); const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', captureBeyondViewport: false, ...(s.over ? { clip: await round(p, s.top) } : to.part ? { clip: { x: to.part[0] * w, y: to.part[1] * h, width: to.part[2] * w, height: to.part[2] * h } } : {}) }); return own ? png : fitted(p, png) }
-    const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await picture(), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && black < 0.6 && !without; if (!ok) wrong++; await right()
+    const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await picture(), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && black < 0.6 && !without; if (!ok) wrong++; const seen = ok && path.resolve(out) !== path.resolve(HOME) ? await noted(p, s).catch((e) => void console.log(`      not noted what it shows: ${String(e.message ?? e).slice(0, 200)}`)) : null; await right()
+    if (seen) fs.writeFileSync(path.join(out, `${s.name}.json`), `${JSON.stringify(seen)}\n`)
     // one that is wrong is kept beside the others to be looked at, never among the pictures of the page
     if (ok || path.resolve(out) !== path.resolve(HOME)) fs.writeFileSync(path.join(out, `${ok ? '' : 'wrong-'}${s.name}.webp`), Buffer.from(taken, 'base64'))
     console.log(ok ? 'ok   ' : 'WRONG', s.name, rest ? '' : 'not all of it is here', there ? '' : `nothing of ${s.works ?? s.needs}`, black < 0.6 ? '' : `${Math.round(black * 100)} % of it is black`)

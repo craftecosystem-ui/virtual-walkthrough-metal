@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { facing } from '../../src/metal/engine/facing'
+import { set } from '../../src/metal/engine/state'
 import { Works } from '../../src/metal/engine/works'
 
 const AHEAD = { x: 0, y: 0, z: -1 }, EYE = { x: 0, y: 1.6, z: 0 }, at = (id: string, x: number, z: number, r: number) => ({ id, x, y: 1.6, z, r }), who = (...l: ReturnType<typeof at>[]) => facing(l, (q) => q, EYE, AHEAD)?.id ?? null
@@ -20,6 +21,10 @@ test('a machine one stands before gets its near form at once, though many light 
   const { w, asked, machine, now } = hall(12); w.stream(['hold']); assert.equal(asked[0], 'machine near')
   /* and while two others are on their way too, which used to keep it out until every light form was here */ const m = hall(12); m.now.n = 3; m.w.stream(['hold']); assert.equal(m.asked[0], 'machine near')
   machine.near = {}; machine.state = 2; for (let i = 0; i < 20; i++) { now.n = 0; w.stream(['hold']) } assert.ok(asked.indexOf('machine full') > 12, 'its finest file after the light forms round about'); assert.equal(asked.filter((q) => q === 'machine near').length, 1)
+})
+test('an opened work that is looked at from far off, as a furnace of twenty metres is, gets its near form before the light forms round about', () => {
+  const far = () => { const h = hall(12); h.machine.slot.z = 20; return h }, shut = far(); shut.w.stream(['hold']); assert.notEqual(shut.asked[0], 'machine near', 'twenty metres off nobody stands before it')
+  try { set({ open: 'machine' }); const { w, asked } = far(); w.stream(['hold']); assert.equal(asked[0], 'machine near'); set({ open: 'not in this museum' }); const o = far(); o.w.stream(['hold']); assert.notEqual(o.asked[0], 'machine near') } finally { set({ open: null }) }
 })
 test('behind the cover the light forms it waits for come first, and the near one behind them', () => {
   const { w, asked } = hall(4), view = { eye: { x: 0, y: 1.6, z: 40 }, zones: ['hold'], rooms: new Set(['hold']) }; w.stream(['hold'], 12, view); assert.deepEqual(asked, ['small 0 far', 'small 1 far', 'small 2 far', 'small 3 far', 'machine near low'])

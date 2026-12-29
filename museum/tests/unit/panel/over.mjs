@@ -2,6 +2,7 @@
 import { registerHooks } from 'node:module'
 
 registerHooks({ load: (url, context, next) => (/\.css(\?|$)/.test(url) ? { format: 'module', source: '', shortCircuit: true } : next(url, context)) })
+globalThis.location = { search: '', hash: '' } // the plain address of the museum, which `attach` reads for a link to a place
 const { get, set } = await import('../../../src/metal/engine/state.ts'), { attach, getPage, setPage } = await import('../../../src/metal/ui/session.ts'), { spendTap } = await import('../../../src/metal/ui/tap.ts')
 const visitor = { onBeside() {} }, now = () => [getPage().sheet, get().open], out = {}
 attach({ visitor, film: { update() {}, playing: false }, closePiece() { set({ open: null, phase: 'walk' }) } })
