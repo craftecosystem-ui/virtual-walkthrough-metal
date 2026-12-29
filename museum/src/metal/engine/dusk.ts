@@ -26,7 +26,8 @@ export function doorway(end: End, floor: number, each: Parameters<typeof opening
   }
   /* From a crossing one looks into the landing through a second opening above the door as well. */
   if (porch) { half = Math.max(half, PORCH[0]); top = Math.max(top, PORCH[1]) }
-  const w = half, high = top, low = free ? -0.02 : -UNDER, p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * BACK, floor + y, at[1] + out[0] * x + out[1] * BACK]
+  /* The floor ends a hand's breadth before the plate: whoever stands before it or comes down a flight towards it looks under an edge that ends at the floor. */
+  const w = half, high = top, low = -UNDER, p = (x: number, y: number) => [at[0] - out[1] * x + out[0] * BACK, floor + y, at[1] + out[0] * x + out[1] * BACK]
   return [...p(-w, low), ...p(w, low), ...p(w, high), ...p(-w, high)]
 }
 /** The way into a bell: it has no frame, for the bell hangs over its gallery, and one goes in under its rim between the two ends of the railing. Measured on all sixteen ways: the gap is 2.48 m wide and the rim hangs 2.15 m over the deck, half a metre to a metre behind the edge of the gallery; at Gold it is 2.26 m and 2.1 m. The door fills this gap and nothing more. `back`: the door and the band beside it stand so far inside the edge of the gallery, just behind the railing. */
