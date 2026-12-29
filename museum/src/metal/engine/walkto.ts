@@ -48,7 +48,7 @@ export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
   const big = sounderOn(o.toArray(), d.toArray()), first = big && big.t < wall + 1.3 && !(g && g.t < big.t) && !(q && Math.hypot(at(q).x - o.x, at(q).z - o.z) < big.t * Math.hypot(d.x, d.z) - 0.6); if (first) return { k: 'sounder', i: big.i }
   const s = strikerOn(o.toArray(), d.toArray()); if (s && s.t < wall + 0.3 && !(q && Math.hypot(at(q).x - o.x, at(q).z - o.z) < s.t * Math.hypot(d.x, d.z) - 0.6)) return { k: 'striker', n: s.n }
   // the form itself is struck and nothing drawn stands before it, whatever the round stands of its neighbours reach over
-  if (met?.form && (past || !g || met.q.slot.id === g.q.slot.id) && pressOf(plainId(met.q.piece.id)) !== 'none' && e.house.open(ray.ray, met.t - 0.05)) return works(met.q, aside(met.q, o, d))
+  if (met?.form && (past || !g || met.q.slot.id === g.q.slot.id) && pressOf(plainId(met.q.piece.id)) !== 'none' && e.house.clearTo(ray.ray, met.t - 0.05)) return works(met.q, aside(met.q, o, d))
   if (q && pressOf(plainId(q.piece.id)) !== 'none') {
     const dx = at(q).x - o.x, dz = at(q).z - o.z, l = Math.hypot(d.x, d.z) || 1, far = aside(q, o, d)
     if (far ? true : Math.hypot(dx, dz) - q.radius * 1.3 < wall * l + 0.3) return works(q, far)

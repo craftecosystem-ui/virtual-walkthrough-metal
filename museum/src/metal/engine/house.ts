@@ -449,7 +449,7 @@ export class House {
     }
   }
   /** Whether one looks through what is drawn of the rooms as far as `far`; their lightest forms are asked, with every opening in them. */
-  open(ray: THREE.Ray, far: number) { const l: THREE.Object3D[] = []; for (const s of this.suites) if (s.state === 'here') for (const p of s.places) { const o = p.root.visible ? p.shapes.filter(Boolean).at(-1) : null; if (o) l.push(o) } return clearedBy(meshesOf(l), ray, far) }
+  clearTo(ray: THREE.Ray, far: number) { const l: THREE.Object3D[] = []; for (const s of this.suites) if (s.state === 'here') for (const p of s.places) { const o = p.root.visible ? p.shapes.filter(Boolean).at(-1) : null; if (o) l.push(o) } return clearedBy(meshesOf(l), ray, far) }
   /** Where furniture stands in the rooms, as posts: the visitor, the finder of ways and the map all ask here, whether the room is loaded or not. */
   readonly furniture: Post[] = []
   private lightOf(s: Suite, turn: THREE.Matrix4): Lighting {
