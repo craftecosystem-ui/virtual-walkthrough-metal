@@ -53,14 +53,6 @@ test('who moves without feet does not get behind a closed door either: the leap 
 test('the closed door fills the way under the rim between the railings and nothing more', () => {
   for (const q of gates) { const { half } = q.to === 'gold' ? GOLD : GAP, c = underRim({ from: '', to: q.to, at: [q.at[0], q.at[1]], out: [q.out[0], q.out[1]], wide: q.wide }, 0), xs = [0, 1, 2, 3].map((i) => (c[i * 3] - q.at[0]) * -q.out[1] + (c[i * 3 + 2] - q.at[1]) * q.out[0]), ys = [0, 1, 2, 3].map((i) => c[i * 3 + 1]); assert.ok(Math.abs(Math.max(...xs) - half) < 1e-6 && Math.abs(Math.min(...xs) + half) < 1e-6); assert.ok(Math.min(...ys) > -0.05 && Math.max(...ys) < 2.3) }
 })
-test('the band as the museum builds it is closed all round every bell, and no railing comes through it at a corner', async () => {
-  const { atBell, House } = await import('../../src/metal/engine/house'), { ends } = await import('../../src/metal/engine/shut'), shapes = new Map(LAYOUT.rooms.map((r) => [r.id as string, outline(r.shape)])), holds = (id: string, x: number, z: number) => !!shapes.get(id)?.holds(x, z), h = Object.create(House.prototype) as { closedRound(w: object, floor: number, rise?: number): { band: { position: number[]; index: number[] }; depth: [number, number] } }
-  for (const { id, centre } of PLAN.bells) {
-    const doors: number[][] = [], band_: number[][] = []; for (const d of LAYOUT.doors) { const from = d.a === id ? d.b : d.b === id ? d.a : null; if (!from) continue; const way = atBell(ends([d], new Set([from]), () => false, holds)[0], holds), { band, depth } = h.closedRound(way, 0, 1.2), c = underRim(way, 0, depth, 1.2); doors.push([c[0], c[2], c[3], c[5]]); for (let i = 0; i < band.index.length; i += 6) band_.push([band.index[i], band.index[i + 1]].flatMap((k) => [band.position[k * 3], band.position[k * 3 + 2]])) }
-    const walls = [...doors, ...band_]; for (let a = 0; a < 720; a++) { const u = Math.sin((a * Math.PI) / 360), w = Math.cos((a * Math.PI) / 360); assert.ok(walls.some(([x0, z0, x1, z1]) => { const ax = x0 - centre[0], az = z0 - centre[1], ex = x1 - x0, ez = z1 - z0, D = u * ez - w * ex, k = (ax * ez - az * ex) / D, m = (ax * w - az * u) / D; return k > 0 && m > -1e-3 && m < 1.001 }), `${id}: open at ${a / 2} degrees`) }
-    const o = shapes.get(id)!; for (const [x0, z0, x1, z1] of band_) for (const k of [0, 0.5, 1]) { const x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k; assert.ok(o.depth(x, z) > 0.36, `${id}: ${o.depth(x, z)} from the edge`) }
-  }
-})
 test('the band closes the mouth of the bell all round: from one edge of each door to the next door, just inside the railing, and the door sits in it without a gap', () => {
   for (const id of bells) {
     const room = LAYOUT.rooms.find((r) => r.id === id)!, o = outline(room.shape), ring = o.rings()[0], centre = PLAN.bells.find((b) => b.id === id)!.centre, own = gates.filter((q) => q.to === id), ends: string[] = []; let long = 0, triangles = 0

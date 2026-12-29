@@ -3,8 +3,10 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { behindIt, Held, isLanding, landingGates, mouthGates } from '../../src/metal/engine/held'
-import { acrossAir, House } from '../../src/metal/engine/house'
+import { underRim } from '../../src/metal/engine/dusk'
+import { acrossAir, atBell, House } from '../../src/metal/engine/house'
 import { LONG, Spare } from '../../src/metal/engine/pause'
+import { ends } from '../../src/metal/engine/shut'
 import { groundIn, look } from '../../src/metal/engine/sight'
 import { set } from '../../src/metal/engine/state'
 import { arriveAt } from '../../src/metal/sutradhar/shown'
@@ -174,4 +176,12 @@ test('behind the closed doors to the bridges it does not grow dark again when th
     for (const k of ['round', 'fire-up-west', 'fire-up-east', 'gong', 'mouth-up-east', 'mouth-up-west'] as const) { if (k !== stair && k.startsWith('mouth-up')) continue; const s = m.by(k); if (s) s.state = 'here'; for (let a = 0; a < 8; a++) { m.e.camera.rotation.set(0, (a * Math.PI) / 4, 0, 'YXZ'); m.e.camera.updateMatrixWorld(); assert.deepEqual(m.h.awaits(zone, m.e.sight).filter((q) => !q.startsWith('fire-up')), [], `${id}, the gong at ${stop}, after ${k}`) } }
   }
   P.THE_GONG.set('mouth')
+})
+test('the band as the museum builds it is closed all round every bell, and no railing comes through it at a corner', () => {
+  const shapes = new Map(P.LAYOUT.rooms.map((r) => [r.id as string, outline(r.shape)])), holds = (id: string, x: number, z: number) => !!shapes.get(id)?.holds(x, z), h = Object.create(House.prototype) as { closedRound(w: object, floor: number, rise?: number): { band: { position: number[]; index: number[] }; depth: [number, number] } }
+  for (const { id, centre } of P.PLAN.bells) {
+    const doors: number[][] = [], band_: number[][] = []; for (const d of P.LAYOUT.doors) { const from = d.a === id ? d.b : d.b === id ? d.a : null; if (!from) continue; const way = atBell(ends([d], new Set([from]), () => false, holds)[0], holds), { band, depth } = h.closedRound(way, 0, 1.2), c = underRim(way, 0, depth, 1.2); doors.push([c[0], c[2], c[3], c[5]]); for (let i = 0; i < band.index.length; i += 6) band_.push([band.index[i], band.index[i + 1]].flatMap((k) => [band.position[k * 3], band.position[k * 3 + 2]])) }
+    const walls = [...doors, ...band_]; for (let a = 0; a < 720; a++) { const u = Math.sin((a * Math.PI) / 360), w = Math.cos((a * Math.PI) / 360); assert.ok(walls.some(([x0, z0, x1, z1]) => { const ax = x0 - centre[0], az = z0 - centre[1], ex = x1 - x0, ez = z1 - z0, D = u * ez - w * ex, k = (ax * ez - az * ex) / D, m = (ax * w - az * u) / D; return k > 0 && m > -1e-3 && m < 1.001 }), `${id}: open at ${a / 2} degrees`) }
+    const o = shapes.get(id)!; for (const [x0, z0, x1, z1] of band_) for (const k of [0, 0.5, 1]) { const x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k; assert.ok(o.depth(x, z) > 0.36, `${id}: ${o.depth(x, z)} from the edge`) }
+  }
 })
