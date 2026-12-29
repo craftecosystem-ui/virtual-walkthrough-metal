@@ -64,13 +64,24 @@ export class Body {
     this.carried = 0; if (this.ride && this.onFloor && this.ride.holds(this.p.x, this.p.z) && Math.abs(this.p.y + this.ride.dy - this.ride.y) < 0.12) { this.carried = this.ride.y - this.p.y; this.p.y = this.ride.y }
     // whoever jumps on it goes along with it in the air too: the height of the jump is that above the table
     else if (this.ride && this.aloft()) this.p.y += this.ride.dy
-    for (let k = 0; k < n; k++) this.sub(h, a)
+    for (let k = 0; k < n; k++) { this.sub(h, a); if (!this.onFloor && this.climb < 0 && this.v.y > 0.05 && this.wet === 'dry') this.v.y = Math.min(this.v.y, Math.max(0.05, this.lofts())) }
     this.ride = this.onFloor ? this.c.carrier(this.p.x, this.p.y, this.p.z) : this.aloft() ? this.ride : null
     this.guard(dt)
   }
 
   /** In the air over what carried it a moment ago, and no higher than a jump goes. */
   private aloft() { const { ride: r, p } = this; return !!r && !this.onFloor && this.climb < 0 && r.holds(p.x, p.z) && p.y > r.y - 0.4 && p.y < r.y + 2 }
+
+  /** How fast one may still go up, so that the head stays under whatever hangs over the way of this jump: a lintel, a vault, the underside of a stair. Whoever sprang against one stood still in the air and came down before the door. */
+  private lofts(): number {
+    const { p, v, c } = this, go = Math.hypot(v.x, v.z), up = v.y, moves = go > 0.05, ux = moves ? v.x / go : 0, uz = moves ? v.z / go : 0, reach = TALL + (up * up) / (2 * G) + 0.04; let most = up
+    const under = (free: number, s: number) => { if (free <= 0) return; const a = moves ? Math.max(0, s - WIDE - 0.12) / go : 0, b = moves ? (s + WIDE + 0.12) / go : 9, t = Math.max(a, Math.min(b, Math.sqrt((2 * free) / G))); if (t > 1e-3) most = Math.min(most, free / t + (G * t) / 2) }
+    const ahead = (y: number, far: number) => { this.o.set(p.x, p.y + y, p.z); this.d.set(ux, 0, uz); return Math.min(far, c.cast(this.o, this.d, far, this.n)) }
+    const end = moves ? ahead(0.9, Math.min(6, (go * 2 * up) / G) + WIDE) : 0
+    // the face of a wall over a doorway, which has no underside
+    if (moves) for (let y = reach; y > TALL - 0.1; y -= 0.1) { const s = ahead(y, end); if (s < end - 0.05) under(y - 0.1 - TALL - 0.04, s) }
+    for (let s = 0; ; s = Math.min(end, s + 0.24)) { this.o.set(p.x + ux * s, p.y + 0.9, p.z + uz * s); this.d.set(0, 1, 0); under(c.cast(this.o, this.d, reach - 0.9, this.n) + 0.9 - TALL - 0.04, s); if (s >= end) return most }
+  }
 
   private water() {
     const w = poolAt(this.p.x, this.p.z, this.p.y), was = this.wet; this.pool = w; this.depth = w ? Math.max(0, w.y - this.p.y) : 0

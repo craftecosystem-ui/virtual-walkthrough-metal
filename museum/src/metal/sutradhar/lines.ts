@@ -81,6 +81,7 @@ export const SETTINGS = {
     arrive: point('Where one arrives', 'as built', 'When one chooses the room on the map. Where nobody can stand, it is as built.'),
     turn: num('Turned on arriving by', 0, [-180, 180, 5], { unit: '°', help: 'Above 0 to the right.' }),
     order: list('Order of the rooms in lists', ROOMS, 'as one walks', 'On the map, in the panel and on the page to read. Rooms that are not named here follow in their own order.'),
+    figures: yes('Figures of people outside the bell', false, 'Still figures on the bridge, before the entrance and on the Lip. Off, their file is not fetched.'),
   } },
   sky: { name: 'Sky', heading: 'Sky', fields: {
     sun: num('Brightness round the sun', 1, [0.2, 2, 0.05], { help: `As one sees it in the sky. Its light on the great bell was made with the building. ${TIMES}` }),

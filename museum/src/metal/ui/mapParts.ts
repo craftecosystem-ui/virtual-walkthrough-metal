@@ -1,6 +1,6 @@
 'use client'
 /** What both drawings of the map share: the floors, the works on them, the other visitors, and the way to a room. */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { get, useStone } from '../engine/state'
 import { useT, type Key, type Lang } from '../i18n'
 import { live, useLive } from '../live-visitors/live'
@@ -10,6 +10,7 @@ import { NAMES, THE_GONG, type ZoneId } from '../world/plan'
 import { placesOf } from '../world/twins'
 import { onView } from './content'
 import { floorAt, GROUND, OPEN, type FloorId, type Place } from './plan2d'
+import { rideTo } from './ride'
 import { current, toast, visitMachine, visitPiece, visitRoom, visitSpot } from './session'
 
 export type Kind = 'whole' | 'round' | 'full'
@@ -31,6 +32,17 @@ export function useFloors() {
   const [here, setHere] = useState<FloorId>(whereNow), [other, setOther] = useState<{ from: FloorId; to: FloorId } | null>(null)
   useEffect(() => { const k = setInterval(() => setHere(whereNow), 160); return () => clearInterval(k) }, [])
   return { here, shown: other?.from === here ? other.to : here, choose: (f: FloorId) => setOther(f === here ? null : { from: here, to: f }) }
+}
+/** So long the pointer rests on a floor before its plan is shown, ms: who only crosses the rim sees nothing change. */
+const RESTS = 280
+/** A click on another floor: the gong takes one there. To look at its plan alone the pointer rests on it (`peek`), until it leaves the map (`leave`), or the arrow keys lead from floor to floor. */
+export function useFloorRide(here: FloorId, choose: (f: FloorId) => void, after?: () => void) {
+  const { t } = useT(), wait = useRef(0), seen = useRef(false); useEffect(() => () => window.clearTimeout(wait.current), [])
+  return {
+    ride: (f: FloorId) => { window.clearTimeout(wait.current); const went = rideTo(f); if (went === 'gone') { seen.current = false; choose(here); after?.() } else { choose(f); if (went === 'shut') toast(t('map.shutAt', { room: t(floorKey(f)) })) } },
+    peek: (f: FloorId | null, by?: { pointerType: string }) => { window.clearTimeout(wait.current); if (f && by?.pointerType !== 'touch') wait.current = window.setTimeout(() => { seen.current = true; choose(f) }, RESTS) },
+    leave: () => { window.clearTimeout(wait.current); if (seen.current) { seen.current = false; choose(here) } },
+  }
 }
 export function useGongAt(): FloorId {
   const [at, setAt] = useState<FloorId>(() => floorAt(0, 0, THE_GONG.y))

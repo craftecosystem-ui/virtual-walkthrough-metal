@@ -1,15 +1,15 @@
 'use client'
 /** A floor on paper, drawn as every plan of our museums: in the card at the bottom left, whole or only what is round the visitor, and over the whole screen. */
-import { useEffect, useId, useMemo, useRef, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useStone } from '../engine/state'
 import { useT, type Key } from '../i18n'
 import { en } from '../i18n/en'
 import { setting } from '../sutradhar/lines'
 import { shortOf, stationsShown } from '../sutradhar/shown'
 import type { ZoneId } from '../world/plan'
-import { floorKey, HALF, isOpen, useFloorName, useGongAt, useNames, useOthers, useShut, visit, type Hot, type Kind, type Shown } from './mapParts'
+import { floorKey, HALF, isOpen, useFloorName, type useFloorRide, useGongAt, useNames, useOthers, useShut, visit, type Hot, type Kind, type Shown } from './mapParts'
 import { beneath, fewNamesOn, HIGH, layOf, namesOn, near, on, PAPER, WIDE } from './paper2d'
-import { floorAt, OPEN, type FloorId, type Place } from './plan2d'
+import { floorAt, OPEN, RIM, type FloorId, type Place } from './plan2d'
 import { LEAD, northOf } from './planNames'
 import { current, visitStation } from './session'
 import { useStamps } from './Todo'
@@ -19,9 +19,10 @@ const LETTERS: Record<Kind, number> = { whole: 8.6, round: 4.6, full: 5.4 }, SPA
 export const ASPECT = (WIDE / HIGH).toFixed(3)
 const cone = (l: number) => `M0 0L${(-Math.sin(HALF) * l).toFixed(2)} ${(-Math.cos(HALF) * l).toFixed(2)}A${l} ${l} 0 0 1 ${(Math.sin(HALF) * l).toFixed(2)} ${(-Math.cos(HALF) * l).toFixed(2)}Z`
 
-export function Paper({ kind, here, shown: looked, choose, works, hot, onHot, go }: { kind: Kind; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void }) {
+export function Paper({ kind, here, shown: looked, choose, by, works, hot, onHot, go }: { kind: Kind; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; by: ReturnType<typeof useFloorRide>; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void }) {
   const full = kind === 'full', round = kind === 'round', shown = round ? here : looked, k = round ? 0.45 : full ? 0.7 : 1, span = SPAN * setting('map', 'span'), size = LETTERS[kind] * setting('map', 'letters')
   const zone = useStone((s) => s.zone), { t, station, lang } = useT(), nameOf = useNames(), say = useShut(), said = useFloorName(), others = useOthers(), gongAt = useGongAt(), done = useStamps(), north = northOf(t('map.north')), uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const [row, setRow] = useState<ReturnType<typeof near> | null>(null) // while the pointer is on the floors they do not move away under it
   const base = useRef<SVGSVGElement>(null), me = useRef<SVGSVGElement>(null), lay = layOf(shown), sheet = PAPER[shown]
   useEffect(() => {
     let raf = 0, x = NaN, y = 0, yaw = 0
@@ -65,7 +66,7 @@ export function Paper({ kind, here, shown: looked, choose, works, hot, onHot, go
       </svg>
       <svg ref={me} className={round ? 'st-me st-me--round' : 'st-me'} data-away={shown !== here || undefined} viewBox={round ? `${-span / 2} ${-span / 2} ${span} ${span}` : `0 0 ${WIDE} ${HIGH}`} aria-hidden="true"><path d={cone(34 * k)} fill={`url(#${uid}-cone)`} /><circle className="ui-map__dot" r={3.6 * k} /></svg>
       {!round && !OPEN[shown] && <p className="st-notyet">{t('map.shut')}</p>}
-      {!round && <span className="st-mapseg st-floors" role="group" aria-label={t('map.floors')}>{near(shown, here).map(({ id, way }) => <button key={id} type="button" data-floor={id} data-here={id === here || undefined} data-way={way} aria-pressed={shown === id} aria-label={said(id)} onClick={() => choose(id)}>{way && <svg viewBox="0 0 8 8" aria-hidden="true"><path d={way === 'up' ? 'M1.2 5.4L4 2.6l2.8 2.8' : 'M1.2 2.6L4 5.4l2.8-2.8'} /></svg>}{t(floorKey(id))}</button>)}</span>}
+      {!round && <span className="st-mapseg st-floors" role="group" aria-label={t('map.floors')} onPointerEnter={() => setRow(near(shown, here))} onPointerLeave={() => setRow(null)}>{(row ?? near(shown, here)).map(({ id, way }) => <button key={id} type="button" data-floor={id} data-here={id === here || undefined} data-way={way} aria-pressed={shown === id} aria-label={said(id)} title={id === here || !OPEN[id] ? undefined : t('map.ride', { floor: said(id) })} onClick={() => by.ride(id)} onPointerEnter={(e) => by.peek(id, e)} onPointerLeave={() => by.peek(null)} onKeyDown={(e) => { const next = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0, to = next && RIM[RIM.findIndex((f) => f.id === shown) + next]; if (!to) return; e.preventDefault(); e.stopPropagation(); choose(to.id); const box = e.currentTarget.parentElement; requestAnimationFrame(() => box?.querySelector<HTMLElement>(`[data-floor="${to.id}"]`)?.focus()) }}>{way && <svg viewBox="0 0 8 8" aria-hidden="true"><path d={way === 'up' ? 'M1.2 5.4L4 2.6l2.8 2.8' : 'M1.2 2.6L4 5.4l2.8-2.8'} /></svg>}{t(floorKey(id))}</button>)}</span>}
     </div>
   )
 }

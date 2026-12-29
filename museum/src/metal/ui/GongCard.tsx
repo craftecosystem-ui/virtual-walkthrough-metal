@@ -1,15 +1,15 @@
 'use client'
 import './GongCard.css'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { tell } from '../engine/events'
 import { useT, type Key } from '../i18n'
-import { stopShut } from '../sutradhar/shown'
-import { FLOORS, GONG, THE_GONG } from '../world/plan'
+import { FLOORS, THE_GONG } from '../world/plan'
 import { Toggle } from './Menus'
-import { onGong } from './onGong'
+import { Compass, Needle, RideLine, StepOn } from './Compass'
+import { atGate, onGong } from './onGong'
 import { RIM, type FloorId } from './plan2d'
 import { getPrefs, setPrefs, usePrefs, type Prefs } from './prefs'
-import { covered, current, cut, nearest } from './session'
+import { stepOn, strike, useRide } from './ride'
+import { covered, current, nearest } from './session'
 
 interface Now { place: 'aboard' | 'gate' | null; floor: FloorId | null; at: FloorId | null; to: FloorId | null; /** Where it will stand when all orders are carried out. */ last: FloorId | null; state: typeof THE_GONG.state; blocked: boolean; waits: boolean }
 const ROWS = RIM.map((f) => f.id), OPEN = new Set(THE_GONG.stops.map((s) => s.id as FloorId)), STOPS = ROWS.filter((id) => OPEN.has(id))
@@ -20,7 +20,7 @@ const fades = (p: Prefs) => p.fade ?? p.still
 
 function look(): Now {
   const p = current()?.visitor.pos; if (!p) return AWAY
-  const aboard = onGong(p), r = Math.hypot(p.x, p.z), gate = !aboard && r > GONG.walkTo && r < 15.6 && Math.abs(p.x) < 3.6 ? THE_GONG.stops.find((s) => Math.abs(p.y - s.y) < 1.2) : undefined
+  const aboard = onGong(p), gate = atGate(p)
   if (!aboard && !gate) return AWAY
   return { place: aboard ? 'aboard' : 'gate', floor: (gate?.id as FloorId | undefined) ?? null, at: stopAt(THE_GONG.at), to: stopAt(THE_GONG.to), last: stopAt(THE_GONG.goal), state: THE_GONG.state, blocked: THE_GONG.state === 'closing' && THE_GONG.between(p), waits: aboard && THE_GONG.waits }
 }
@@ -28,12 +28,6 @@ function useNow(): Now {
   const [now, setNow] = useState(AWAY)
   useEffect(() => { const k = setInterval(() => { const next = look(); setNow((was) => ((Object.keys(next) as (keyof Now)[]).every((q) => was[q] === next[q]) ? was : next)) }, 110); return () => clearInterval(k) }, [])
   return now
-}
-const deg = (a: number) => (a * 180) / Math.PI
-function strike(id: FloorId, fade: boolean): boolean {
-  const e = current(), stop = THE_GONG.stops.find((s) => s.id === id); if (!e || !stop || stopShut(stop.y)) return false
-  if (!fade || !onGong(e.visitor.pos)) return THE_GONG.send(id)
-  tell({ k: 'gong', to: id }); cut(() => { const v = e.visitor, { x, z } = v.pos; THE_GONG.set(id); e.teleport(x, z, deg(v.yaw), deg(v.pitch), stop.y) }); return true
 }
 const middles = (list: HTMLElement) => [...list.querySelectorAll<HTMLElement>('.gc-stop')].map((e) => (e.parentElement?.offsetTop ?? 0) + e.offsetTop + e.offsetHeight / 2)
 function along(mid: number[], y: number) {
@@ -44,6 +38,7 @@ function along(mid: number[], y: number) {
 function Card({ now }: { now: Now }) {
   const { t } = useT(), prefs = usePrefs(), fade = fades(prefs), disc = useRef<HTMLSpanElement>(null), list = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), [asked, ask] = useState<FloorId | null>(null), [hits, setHits] = useState(0), [open, unfold] = useState(false)
   const { place, floor, at, to, last, state, blocked, waits } = now, aboard = place === 'aboard', still = state === 'open' && at === to, /** It stands on a floor and has no order. */ free = at === last && state !== 'moving', next = STOPS[STOPS.indexOf(at!) - 1] ?? STOPS.find((id) => id !== at) ?? null
+  const ride = useRide(), /** It stands open before them, and they are not on it. */ step1 = !aboard && still && at === floor
   const goal = aboard ? (asked && asked !== last ? asked : free ? next : last) : floor, can = goal !== null && goal !== last
   const go = useCallback(() => { if (can && goal && strike(goal, fades(getPrefs()))) { setHits((n) => n + 1); ask(null); unfold(false) } }, [can, goal])
   const pick = useCallback((by: number) => { if (!aboard || !goal) return; for (let k = STOPS.indexOf(goal) + by; k >= 0 && k < STOPS.length; k += by) if (!free || STOPS[k] !== at) return ask(STOPS[k]) }, [aboard, free, goal, at])
@@ -55,21 +50,22 @@ function Card({ now }: { now: Now }) {
   }, [])
   /* in a low window the floors scroll: the one that is meant stands in the middle, also when the card has just opened */
   useEffect(() => { const b = box.current; if (!b) return; const to = () => { const on = list.current?.querySelector<HTMLElement>(`[data-stop="${goal ?? at}"]`); if (on && b.scrollHeight > b.clientHeight) b.scrollTop += on.getBoundingClientRect().top + on.offsetHeight / 2 - b.getBoundingClientRect().top - b.clientHeight / 2 }; to(); const sized = new ResizeObserver(to); sized.observe(b); return () => sized.disconnect() }, [goal, at])
-  useEffect(() => { const v = current()?.visitor; if (!v) return; v.onGong = go; return () => { v.onGong = () => {} } }, [go])
+  useEffect(() => { const v = current()?.visitor; if (!v) return; v.onGong = step1 ? stepOn : go; return () => { v.onGong = () => {} } }, [go, step1])
   useEffect(() => {
     const f = (e: globalThis.KeyboardEvent) => {
       const el = e.target as HTMLElement; if (e.ctrlKey || e.metaKey || e.altKey || covered() || /INPUT|TEXTAREA|SELECT|BUTTON/.test(el.tagName) || el.closest?.('[role="button"], [role="radio"]')) return
       const by = e.key === 'PageUp' ? -1 : e.key === 'PageDown' ? 1 : 0, hit = e.key.toLowerCase() === 'e' || e.key === 'Enter'
-      if (by) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) pick(by) } else if (hit && can && !nearest()) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) go() }
+      if (by) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) pick(by) } else if (hit && (can || step1) && !nearest()) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) (step1 ? stepOn : go)() }
     }
     document.addEventListener('keydown', f, true); return () => document.removeEventListener('keydown', f, true)
-  }, [can, go, pick])
+  }, [can, go, pick, step1])
   const name = (id: FloorId | null) => (id ? t(`map.floor.${id}` as Key) : '')
   const says = blocked ? t('gong.blocked') : waits ? `${name(to)}: ${t('room.coming')}` : state === 'closing' ? t('gong.closing') : state === 'moving' ? (!aboard && to === floor ? t('gong.coming') : aboard ? t(FLOORS[to!] > THE_GONG.y ? 'gong.up' : 'gong.down', { floor: name(to) }) : t('gong.busy')) : state === 'opening' ? t('gong.opening') : aboard ? t('gong.where') : at === floor ? t('gong.step') : t('gong.at', { floor: name(at) })
   const step = (e: KeyboardEvent) => { const by = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : 0; if (!by) return; e.preventDefault(); e.stopPropagation(); pick(by); requestAnimationFrame(() => list.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()) }
   return (
-    <section className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} data-told={asked || undefined} data-open={open || undefined} aria-label={t('gong.title')}>
-      <header><h2>{t('gong.title')}</h2><p role="status">{says}</p>{aboard && <button type="button" className="gc-open" aria-expanded={open} aria-controls="gc-stops" aria-label={`${t('gong.where')} ${name(goal)}`} onClick={() => unfold(!open)}>{open ? t('gong.where') : name(goal)}</button>}</header>
+    <section className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} data-told={asked || undefined} data-open={open || undefined} data-step={(step1 && !ride) || undefined} data-rides={!!ride || undefined} aria-label={t('gong.title')}>
+      <header><h2>{t('gong.title')}</h2><p role="status">{says}</p>{!aboard && !step1 && <Needle />}{ride && <RideLine />}{aboard && <button type="button" className="gc-open" aria-expanded={open} aria-controls="gc-stops" aria-label={`${t('gong.where')} ${name(goal)}`} onClick={() => unfold(!open)}>{open ? t('gong.where') : name(goal)}</button>}</header>
+      {step1 && !ride && <StepOn />}
       <div className="gc-list" ref={box}><div ref={list} id="gc-stops" className="gc-stops" role="radiogroup" aria-label={t('gong.stops')} onKeyDown={step}>
         <span className="gc-post" aria-hidden="true" />
         <div className="gc-run gc-run--crown"><p className="gc-stop"><i aria-hidden="true" /><span>{name('crown')}</span></p><small>{t('gong.crown')}</small></div>
@@ -88,5 +84,5 @@ function Card({ now }: { now: Now }) {
     </section>
   )
 }
-export function GongCard() { const now = useNow(); return now.place ? <Card now={now} /> : null }
+export function GongCard() { const now = useNow(); return now.place ? <Card now={now} /> : <Compass /> }
 export function GongSwitch() { const p = usePrefs(), { t } = useT(); return <Toggle id="fade" on={fades(p)} set={(fade: boolean) => setPrefs({ fade })} name={t('gong.fade')} note={t('gong.fade.note')} /> }

@@ -112,6 +112,9 @@ function travel(change: () => void, then?: () => void) { if (!engine) return; cu
 function land() { const e = engine; if (page.aloft) setPage({ aloft: null }); if (e?.flight) { e.flight = null; e.rig = null; e.post.snap = true } }
 function walk() { const e = engine!; land(); if (page.station) setPage({ station: null }); if (e.film.playing) e.film.stop(); if (get().phase === 'inspect') e.closePiece(); set({ phase: 'walk', caption: '' }) }
 
+/** On one's own feet in a room, with every panel, work and film closed. */
+export function onFeet() { if (!engine) return; walk(); setPage({ sheet: null, shoot: false }) }
+
 export interface Link { piece?: string; station?: string; zone?: ZoneId; at?: Pose; hour?: Hour; sky?: Weather }
 export function readLink(): Link {
   const out: Link = {}, q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#\/?/, ''))

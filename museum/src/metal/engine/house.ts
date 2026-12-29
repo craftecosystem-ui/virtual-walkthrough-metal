@@ -14,7 +14,7 @@ import type { Crowd } from '../world/crowd'
 import { aboveRim, beneath, layersOf, outsideOf, turnedOut, unfinished, wornBy, type Outer } from '../world/shell'
 import { DRAWN, PAIRS, pairsOf, apartOf, calmOf, opposed, namesFrom, gridSliced, lampsForWorks, lampsOf, lampsOnly, merged, nearOf, pairAt, shareAt, type Apart, type Beam, type Grid } from './beams'
 import { Embers } from './embers'
-import { Folk } from './folk'
+import { Folk, peopled } from './folk'
 import { atStand, capOf, heightsOf, pairOf, thirdOf, type Cap } from './caps'
 import type { Engine } from './engine'
 import { tell } from './events'
@@ -178,7 +178,7 @@ export class House {
 
   async open() {
     try { [this.index] = await Promise.all([json<Index>('/rooms/index.json', { signal: this.leave.signal }), this.pictures.ready]) } catch (x) { { console.warn('[metal] no list of rooms', x); goOn('/rooms/index.json', x) } }
-    this.index = { ...this.index, rooms: seen(this.index.rooms) }; this.pictures.hourly = (base) => { for (const r of Object.values(this.index.rooms)) { const f = r.hours?.[this.hour]?.[base]; if (f) return f } return base }; this.awaited = awaitedIn(this.index.rooms); this.raw = unfinished(P.PLAN.bells.map((b) => b.id), this.index.rooms)
+    this.index = { ...this.index, rooms: peopled(seen(this.index.rooms)) }; this.pictures.hourly = (base) => { for (const r of Object.values(this.index.rooms)) { const f = r.hours?.[this.hour]?.[base]; if (f) return f } return base }; this.awaited = awaitedIn(this.index.rooms); this.raw = unfinished(P.PLAN.bells.map((b) => b.id), this.index.rooms)
     const zoneOf = new Map<string, P.ZoneId>(P.LAYOUT.rooms.map((r) => [r.id, r.zone])); zoneOf.set('shaft', 'gong'); const hull = zoneOf.get('hold-bridge'); if (hull) zoneOf.set('hold-out', hull) /* the hull from outside: a piece of its own that is only looked at, no space to stand in */
     for (const [id, info] of Object.entries(this.index.rooms)) {
       const covers = info.covers?.length ? info.covers : id === GONG ? [GONG] : []; if (!covers.some((c) => zoneOf.has(c)) || !info.glb) continue
