@@ -51,7 +51,7 @@ vec3 molten(vec3 p,vec3 n,vec3 v,vec3 skin,float rough,float metal){
   to=tap-p;d=length(to);all+=one(to/d,vec3(1.,.44,.10)*(uLive.y*flick/(d*d+.8)),n,v,base,rough,metal);
   float w=pouring();if(w>0.){to=vec3(13.85,-6.1,0.)-p;d=length(to);all+=one(to/d,vec3(1.,.50,.14)*(uLive.z*w*flick/(d*d+1.2)),n,v,base,rough,metal);}
   /* the great machines in the west stand between two lights: the metal to the north of them and the slit of sky to the south. Black iron shows both along its edges, and so its outline and its working parts. */
-  if(p.x<-7.&&p.y>-8.95){float iron=(1.-smoothstep(.10,.30,dot(skin,vec3(.3,.6,.1))))*smoothstep(-7.,-10.,p.x)*smoothstep(12.5,15.,r)*(1.-smoothstep(20.3,21.2,r))*(1.-smoothstep(-4.6,-3.2,p.y))*(1.-smoothstep(.75,.95,n.y));
+  if(p.x<-7.&&p.y>-8.95){float iron=(1.-smoothstep(.10,.30,dot(skin,vec3(.3,.6,.1))))*(1.-smoothstep(-10.,-7.,p.x))*smoothstep(12.5,15.,r)*(1.-smoothstep(20.3,21.2,r))*(1.-smoothstep(-4.6,-3.2,p.y))*(1.-smoothstep(.75,.95,n.y));
     if(iron>0.){float edge=pow(1.-max(dot(n,v),0.),2.2);vec3 m=normalize(normalize(tap-p)+l*.6),sky=vec3(-7.52,-2.85,20.67)-p;float far=dot(sky,sky);sky/=sqrt(far);
       all+=iron*(vec3(1.,.40,.06)*(.05+.55*edge)*max(.25+.75*dot(n,m),0.)*min(heat(run.z),1.2)+vec3(.36,.44,.58)*(.05+.45*edge)*max(.2+.8*dot(n,sky),0.)*(60./(60.+far)));}}
   /* past this strength the film turns orange to pink */
