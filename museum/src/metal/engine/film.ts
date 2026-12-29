@@ -5,8 +5,9 @@ import { cutAfter, gongAt, ridesOf } from '../content/course'
 import { captionAt, FILM_STOPS, filmAt, linesOf, TOUR_STOPS } from '../content/film'
 import type { FilmStop } from '../content/types'
 import { openHour } from '../sky/sun'
+import { closed } from '../sutradhar/shown'
 import { arrival } from '../world/before'
-import { EYE, groundY, raiseFor, SHAFT, THE_GONG, walkable, zoneIn } from '../world/plan'
+import { EYE, groundY, raiseFor, SHAFT, THE_GONG, walkable, zoneIn, zoneOf } from '../world/plan'
 import type { Engine } from './engine'
 import { tell } from './events'
 import { get, set, setWeather, weatherOf, type Hour, type Weather } from './state'
@@ -54,6 +55,8 @@ export class Film {
   private looked = 0
   private since = 0
   private stoodFor = 0
+  /** The way ahead leads into a room that is closed at present. */
+  private shut = false
   private weather: { was: Weather; now: Weather } | null = null
   constructor(private e: Engine) {}
   get aerial() { return false }
@@ -63,7 +66,7 @@ export class Film {
   get length() { const l = this.stops; return l[l.length - 1].t }
   play(from = 0, to = ARRIVAL[ARRIVAL.length - 1].t, then: (() => void) | null = null) { this.tour = false; this.begin(from, to, then) }
   /** The film through all levels, from any second of it. Called under the dark. */
-  show(from = 0, then: (() => void) | null = null) { this.tour = true; this.weather = { was: weatherOf(get()), now: weatherOf(get()) }; this.hours = true; this.begin(from, KEYS[KEYS.length - 1].t, then) }
+  show(from = 0, then: (() => void) | null = null) { this.tour = true; from = this.from(from) ?? 0; this.weather = { was: weatherOf(get()), now: weatherOf(get()) }; this.hours = true; this.begin(from, KEYS[KEYS.length - 1].t, then) }
   private begin(from: number, to: number, then: (() => void) | null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; this.pace = 1; this.waited = this.stoodFor = this.looked = 0; this.to = null; this.ending = false; this.clear = from; set({ phase: 'film', open: null }); if (this.tour) this.opens(); this.update(0) }
   stop() {
     if (!this.playing) return; this.playing = false; this.soon = []; this.next = this.ride = null; this.to = null; this.e.house.trip = []
@@ -84,8 +87,13 @@ export class Film {
   at(t: number, p: THREE.Vector3, l: THREE.Vector3) {
     const v = filmAt(this.stops, t); p.fromArray(v.p); l.fromArray(v.l); return v.i
   }
+  /** Whether the room of this second is open at present: the museums' office may close any. */
+  private open(t: number) { const [x, y, z] = filmAt(KEYS, t).p; return !closed(zoneOf({ x, y, z }, null)) }
+  /** This second, or behind the next cut that leads into an open room; null when none does. */
+  private from(t: number): number | null { while (!this.open(t)) { const cut = cutAfter(KEYS, t); if (!cut) return null; t = cut.to } return t }
+  private ends(then: (() => void) | null = null) { this.ending = true; this.dips(() => { if (!this.playing) return; this.leave(); then?.() }) }
   /** To any second of the film, under the dark, also into a room that is not here yet. */
-  go(t: number) { if (!this.playing) return; const was = this.to; this.to = Math.max(0, Math.min(this.end - 0.2, t)); if (was === null) this.dips(() => this.lands()); else if (this.e.hidden) this.lands() }
+  go(t: number) { if (!this.playing) return; const was = this.to, at = this.from(Math.max(0, Math.min(this.end - 0.2, t))); if (at === null) return this.ends(); this.to = at; if (was === null) this.dips(() => this.lands()); else if (this.e.hidden) this.lands() }
   private lands() { if (!this.playing || this.to === null) return; this.t = this.clear = this.to; this.to = null; this.pace = 1; this.stoodFor = this.looked = 0; this.opens(); this.update(0); this.e.post.snap = true; this.e.sight = null }
   /** The gong and the weather of this second at once: nobody sees them change. */
   private opens() { this.gong(); this.mood() }
@@ -105,11 +113,11 @@ export class Film {
   private look(now: number) {
     const dark = this.e.hidden
     if (now - this.looked < AGAIN * 1000) return; this.looked = now
-    const e = this.e, p = new THREE.Vector3(), l = new THREE.Vector3(), was = new THREE.Vector3(), wish: THREE.Vector3[] = [], cut = cutAfter(KEYS, this.t), last = Math.min(this.end, this.t + (dark ? 0.1 : AHEAD) /* under the dark only the place itself */), rides = ridesOf(KEYS); let clear = last, open = true; this.soon = []; this.next = null; this.at(this.t, was, l)
+    const e = this.e, p = new THREE.Vector3(), l = new THREE.Vector3(), was = new THREE.Vector3(), wish: THREE.Vector3[] = [], cut = cutAfter(KEYS, this.t), last = Math.min(this.end, this.t + (dark ? 0.1 : AHEAD) /* under the dark only the place itself */), rides = ridesOf(KEYS); let clear = last, open = true; this.shut = false; this.soon = []; this.next = null; this.at(this.t, was, l)
     for (let u = this.t; u <= last; u += LOOK) {
       /* what lies behind a cut is asked for, but only its own dark waits for it */ if (cut && u > cut.from) { if (open) { clear = Math.max(clear, last); open = false } if (u < cut.to) continue }
-      this.at(u, p, l); wish.push(p.clone()); if (!open) continue; if (u - this.t < 3.2) this.soon.push(p.clone())
-      const shut = u > this.t && !e.house.doors.free_(was, p), leaves = rides.some((r) => u >= r.t0 && u - LOOK < r.t0) && !e.house.wayThere, here = !shut && !leaves && e.hereAt(p); if (!here) { clear = Math.max(this.t, u - LOOK); open = false; this.next = p.clone() } was.copy(p)
+      this.at(u, p, l); wish.push(p.clone()); if (!open) continue; if (!this.open(u)) { this.shut = true; clear = Math.max(this.t, u - LOOK); open = false; continue } if (u - this.t < 3.2) this.soon.push(p.clone())
+      const shut = u > this.t && !e.house.doors.clearWay(was, p), leaves = rides.some((r) => u >= r.t0 && u - LOOK < r.t0) && !e.house.wayThere, here = !shut && !leaves && e.hereAt(p); if (!here) { clear = Math.max(this.t, u - LOOK); open = false; this.next = p.clone() } was.copy(p)
     }
     this.clear = clear; e.house.wish(wish)
   }
@@ -134,9 +142,9 @@ export class Film {
       const cut = cutAfter(KEYS, this.t), stop = cut?.from ?? this.end; this.t = Math.min(stop, this.t + dt * this.pace)
       if (this.to === null && !this.ending) {
         if (cut && this.t >= cut.from - DUSK) this.go(cut.to)
-        else if (!cut && this.t >= this.end - DUSK) { this.ending = true; this.dips(() => { if (!this.playing) return; this.t = this.end; const f = this.then; this.leave(); f?.() }) }
+        else if (!cut && this.t >= this.end - DUSK) this.ends(this.then)
         else if (ahead <= 0 && this.pace < 0.02 && !e.hereAt(c.position)) this.go(this.t) /* what one stood in has gone: the dark comes over it, and stays until it is back */
-        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; if ((now - Math.max(this.since, lastByte()) > STILL * 1000) || this.stoodFor > MOST) { this.stoodFor = 0; if (cut) this.go(cut.to); else { this.ending = true; this.dips(() => { if (this.playing) this.leave() }) } } } else this.stoodFor = 0
+        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; if (this.shut || now - Math.max(this.since, lastByte()) > STILL * 1000 || this.stoodFor > MOST) { this.stoodFor = 0; if (cut) this.go(cut.to); else this.ends() } } else this.stoodFor = 0
       }
     }
     this.at(this.t, c.position, l); c.up.set(0, 1, 0); if (c.position.distanceToSquared(l) > 1e-6) c.lookAt(l); c.updateMatrixWorld(); this.gong(); if (this.hours) this.mood()
