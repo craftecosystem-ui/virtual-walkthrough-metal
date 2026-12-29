@@ -3,6 +3,7 @@
  {"part":"iron-gold","hour":"gold","name":"iron gold left","at":[11.25,-27.16,307.5,0,0]},
  {"part":"iron-gold","hour":"gold","name":"iron gold right","at":[11.25,-27.16,97.5,0,0]},
  {"part":"iron-gold","hour":"gold","name":"iron gold middle","at":[12.09,-33.63,326.79,0,0]},
+ {"part":"iron-gold","hour":"gold","name":"iron gold foot","at":[10.3,-36.3,333,-14,0]},
  {"part":"iron-gold","hour":"gold","name":"iron gold up","at":[12.09,-33.63,326.79,48,0]},
  {"part":"iron-gold","hour":"gold","name":"iron gold floor","at":[11.58,-31.97,42.5,-24,0]},
  {"part":"iron-night","hour":"night","name":"iron night arrive","at":[11.25,-27.16,22.5,0,0]},

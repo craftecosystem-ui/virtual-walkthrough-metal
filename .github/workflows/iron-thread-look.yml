@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        view: [iron-gold-arrive, iron-gold-middle, iron-gold-up, iron-gold-floor, iron-night-arrive, iron-night-middle, iron-day-arrive]
+        view: [iron-gold-foot, iron-gold-arrive, iron-gold-middle, iron-gold-up, iron-gold-floor, iron-night-arrive, iron-night-middle, iron-day-arrive]
         tier: [low]
         include:
           - { view: iron-gold-arrive, tier: high }
