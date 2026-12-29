@@ -862,6 +862,8 @@ export class House {
   get dim() { return this.e.hidden && !this.way && this.e.post.shut <= 0 && this.e.post.fade > 0 }
   /** The line is kept for the hall: it lacks something the visitor needs soon, or now. Works in other bells wait meanwhile. */
   get keeps() { return this.dim || this.hallAhead || this.wayFirst }
+  /** Somebody is set down in a hall whose shapes are not here yet. They tell which skins and which light it needs, so nothing begins before them: the works come behind. */
+  get hallFirst() { return this.covered && !this.way && this.suites.some((s) => !s.far && !s.of && !s.gave && s.state !== 'here' && !s.solid && s.places.some((p) => p.zones.has(get().zone) && p.covers.some((c) => this.standing.includes(c)))) }
   /** A cover lies over the museum: it opens, or somebody arrives. */
   private get covered() { return this.e.hidden && !this.dim }
   /** Something of the hall one walks to, or stands in, has no form yet: the small room, the hall, the gong or the light form of a storey. */

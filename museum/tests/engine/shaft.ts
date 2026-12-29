@@ -316,6 +316,14 @@ test('the cover never lifts while the dark would close behind it for want of a r
   assert.ok(shut >= 30 && wall >= 2, `${shut} and ${wall} cases`)
 })
 
+test('under the cover the works wait behind the shapes of the hall one is set down in, and behind no other room', async () => {
+  for (const id of ['iron', 'treasury', 'house'] as const) {
+    const { h, e, l } = await packed('away'), { eye } = arrive(id), first = () => (h as unknown as { hallFirst: boolean }).hallFirst, on = SIGHT.standing(eye), zone = zoneIn(eye.x, eye.y - 0.62, eye.z); set({ zone }); e.camera.position.copy(eye)
+    const own = l.filter((s) => !s.far && s.places.some((p) => { const q = p as unknown as { zones: Set<string>; covers: string[] }; return q.zones.has(zone) && q.covers.some((c) => on.includes(c)) })) as (Part & { solid?: number })[]; assert.equal(own.length, 1, id); assert.ok(first(), id)
+    own[0].state = 'coming'; assert.ok(first(), id); own[0].solid = 9; assert.ok(!first(), `${id}: its shapes are here`); own[0].solid = 0; own[0].gave = true; assert.ok(!first(), `${id}: one that will not come holds nothing up`); own[0].gave = false; Object.assign(e, { hidden: false }); assert.ok(!first(), `${id}: on foot everything is as before`)
+  }
+})
+
 test('in the small rooms before the hall the cover and the dark ask only for what no closed leaf hides, and the leaf to a bridge opens only when no bell is lacking behind it', async () => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine')
   for (const [id, room, way, own] of [['treasury', 'mouth-south', 'cross-4', 'mouth-up-west'], ['drawers', 'mouth-north', 'cross-0', 'mouth-up-east']] as const) {

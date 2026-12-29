@@ -1,3 +1,5 @@
+/** So long a file that is wanted now may still come the slow way, behind everything else, ms. Then it is asked for anew, before the rest: at 20 Mbit/s the hall one had jumped into got no byte for 25 seconds, for the works of all halls went before what had once been asked for ahead. */
+export const GRACE = 400
 /**
  * The shapes of the rooms that come next, fetched while the one before is still being built, so that nobody waits for them at a door. One file at a time, behind all that is
  * needed now; a room that is no longer among the next lets go of its files.
@@ -32,7 +34,7 @@ export class Ahead {
   /** One file, now: out of memory, or the one on its way, or fetched. It is handed out once. */
   async take(u: string, stop?: AbortSignal): Promise<ArrayBuffer> {
     this.list = this.list.filter((f) => f !== u); this.lost.delete(u); const b = this.kept.get(u); if (b) { this.drop(u); return b }
-    const on = this.going.get(u); if (on) { const own = this.stops.get(u), off = () => own?.abort(); this.going.delete(u); stop?.addEventListener('abort', off, { once: true }); try { return await on } catch (x) { if (stop?.aborted) throw x /* else it is asked for once more, now for itself */ } finally { stop?.removeEventListener('abort', off) } }
+    const on = this.going.get(u); if (on) { const own = this.stops.get(u), off = () => own?.abort(); this.going.delete(u); stop?.addEventListener('abort', off, { once: true }); const bell = setTimeout(off, GRACE); try { return await on } catch (x) { if (stop?.aborted) throw x /* else it is asked for once more, now for itself */ } finally { clearTimeout(bell); stop?.removeEventListener('abort', off) } }
     return this.now(u, stop)
   }
   /** The next room waits for the line: what is fetched ahead for any other is broken off, and nothing more begins until it is wanted again. */

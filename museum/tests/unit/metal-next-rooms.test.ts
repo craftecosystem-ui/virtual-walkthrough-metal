@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Ahead } from '../../src/metal/engine/ahead'
+import { Ahead, GRACE } from '../../src/metal/engine/ahead'
 
 const line = (most = 1e9) => {
   const open = new Map<string, { ok: (b: ArrayBuffer) => void; no: (e: Error) => void }>(), soon: string[] = [], now: string[] = []
@@ -32,4 +32,8 @@ test('for the next room what is fetched ahead for others is broken off, and coun
   const asked: string[] = [], held = (u: string, stop?: AbortSignal) => { asked.push(u); return new Promise<ArrayBuffer>((_, no) => stop?.addEventListener('abort', () => no(new Error('stopped')))) }, a = new Ahead(1e9, held, held)
   a.want(['far', 'next']); assert.ok(a.busy); a.cut((u) => u === 'next'); await rest(); assert.deepEqual(asked, ['far', 'next']); a.cut((u) => u === 'next'); await rest(); assert.ok(a.busy, 'the one that is wanted goes on')
   a.want(['next', 'far']); a.cut(() => false); await rest(); assert.ok(!a.busy); a.want(['far']); assert.deepEqual(asked, ['far', 'next', 'far'], 'not lost'); const stop = new AbortController(), p = a.take('far', stop.signal); stop.abort(); await assert.rejects(p, /stopped/); assert.equal(asked.length, 3, 'nobody asks again for what was broken off'); a.stop()
+})
+test('a file on its way behind everything else is asked for anew, before the rest, when it is wanted and still not here after a moment', async (c) => {
+  c.mock.timers.enable({ apis: ['setTimeout'] }); const how: string[] = [], get = (l: string) => (u: string, stop?: AbortSignal) => { how.push(`${l} ${u}`); return new Promise<ArrayBuffer>((ok, no) => { if (l === 'now') ok(new ArrayBuffer(4)); else stop?.addEventListener('abort', () => no(new Error('stopped'))) }) }
+  const a = new Ahead(1e9, get('behind'), get('now')); a.want(['iron']); const p = a.take('iron'); c.mock.timers.tick(GRACE - 1); await Promise.resolve(); assert.deepEqual(how, ['behind iron']); c.mock.timers.tick(1); assert.equal((await p).byteLength, 4); assert.deepEqual(how, ['behind iron', 'now iron']); a.stop()
 })
