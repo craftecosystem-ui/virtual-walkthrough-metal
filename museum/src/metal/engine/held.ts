@@ -43,6 +43,11 @@ export function storeyGates(doors: readonly { a: string; b: string; p: readonly 
     return ends([{ ...d, p: [d.p[0], d.p[1]], q: [d.q[0], d.q[1]] }], new Set([from]), () => false, (id, x, z) => !!SHAPES.get(id)?.holds(x, z)).map((e) => ({ at: [e.at[0] - e.out[0] * NARROW, e.at[1] - e.out[1] * NARROW] as const, out: e.out, wide: e.wide, floor, pit: true, to, zone: 'gong', inward: true, way: { ...e, to } }))
   })
 }
+/** The same gates from the side of the gong. While the hall of a storey was not here one saw its closed leaves from the sill, but the feet went through them, and a step behind them the picture was black. So they stop on the sill, in the light of the shaft, and the gong is free behind them. Whoever is past the middle of the bar goes on, and is never held between the leaves. */
+export const HALL = /-hall-(?:north|south)$/
+/** So far before the end of the hall the bar stands, seen from the hall, metres: the sill counts as the hall from 0.85 on, and there the picture grows dark. */
+const SILL = 0.71
+export const hallGates = (doors: Parameters<typeof storeyGates>[0]): Gate[] => storeyGates(doors).map(({ way, floor, wide }) => ({ at: [way!.at[0] + way!.out[0] * SILL, way!.at[1] + way!.out[1] * SILL] as const, out: [-way!.out[0], -way!.out[1]] as const, wide, floor, pit: true, to: way!.from, zone: 'sill', inward: true }))
 /**
  * The closed doors before the bells. A bell that is still on its way has a closed door (dusk.ts), and nobody walks through it into the dark or into the open sky: the feet stop on the bridge until the bell is here
  * with the works one sees through its door, and the door has opened. If nothing more comes of it, the visitor goes on after the same time as in every other wait.
@@ -57,7 +62,7 @@ export class Held extends Barred {
   private last_ = -1e9
   private now = 0
   private patience = new Patience()
-  constructor(readonly gates: readonly Gate[] = [...gatesOf(LAYOUT.doors, PLAN.bells.map((b) => b.id)), ...holdGates(LAYOUT.doors), ...northGate(LAYOUT.doors), ...storeyGates(LAYOUT.doors)]) { super() }
+  constructor(readonly gates: readonly Gate[] = [...gatesOf(LAYOUT.doors, PLAN.bells.map((b) => b.id)), ...holdGates(LAYOUT.doors), ...northGate(LAYOUT.doors), ...storeyGates(LAYOUT.doors), ...hallGates(LAYOUT.doors)]) { super() }
   /** `missing`: the bell, or the bridge of the Hold, or what the north door hides, is not here. `lacks`: something behind it that would be seen from the door is not; it keeps a closed door closed and closes none. `bare`: there is no floor behind it. No waiting opens such a door: the bridge comes, or is given up and then missing no more. */
   step(now: number, missing: (id: string) => boolean, lacks: (id: string) => boolean, share: (id: string) => number, heard: number, still = false, bare: (id: string) => boolean = () => false) {
     this.now = now; const bars: Gate[] = []
@@ -84,12 +89,16 @@ export class Held extends Barred {
   /** What lies behind the closed door somebody stands before or comes up to, on its outer side: a door of the Hold, or the hall's north door. */
   before(p: { x: number; y: number; z: number }): string | null {
     let best = Infinity, to: string | null = null; if (Math.abs(p.y) > 3) return null
-    for (const g of this.gates) { if (!this.shut(g.to) || this.bell(g.to) || STOREY.test(g.to)) continue; const x = p.x - g.at[0], z = p.z - g.at[1], far = Math.hypot(x, z); if (far < best && far < (g.zone === 'hold' ? BEFORE_HOLD : BEFORE_IT) && x * g.out[0] + z * g.out[1] < 0.6) { best = far; to = g.to } }
+    for (const g of this.gates) { if (!this.shut(g.to) || this.bell(g.to) || STOREY.test(g.to) || HALL.test(g.to)) continue; const x = p.x - g.at[0], z = p.z - g.at[1], far = Math.hypot(x, z); if (far < best && far < (g.zone === 'hold' ? BEFORE_HOLD : BEFORE_IT) && x * g.out[0] + z * g.out[1] < 0.6) { best = far; to = g.to } }
     return to
   }
   /** The storey behind the closed gate of a hall that somebody is coming up to, or nothing: so that it can be said what is waited for. */
   storey(eye: { x: number; y: number; z: number }): string | null {
     const g = this.gates.find((q) => STOREY.test(q.to) && this.shut(q.to) && eye.y > q.floor && eye.y < q.floor + 3 && Math.hypot(eye.x - q.at[0], eye.z - q.at[1]) < BEFORE_HOLD && (eye.x - q.at[0]) * q.out[0] + (eye.z - q.at[1]) * q.out[1] < 0.6); return g?.to ?? null
+  }
+  /** The hall behind the closed gate before which somebody stands on the gong's side, or nothing. */
+  hall(eye: { x: number; y: number; z: number }): string | null {
+    const g = this.gates.find((q) => HALL.test(q.to) && this.shut(q.to) && eye.y > q.floor && eye.y < q.floor + 3 && Math.hypot(eye.x - q.at[0], eye.z - q.at[1]) < NEAR && (eye.x - q.at[0]) * q.out[0] + (eye.z - q.at[1]) * q.out[1] < 0.6); return g?.to ?? null
   }
   /** The bell whose closed door somebody waits before, or nothing. */
   get asks() { return this.asked }
