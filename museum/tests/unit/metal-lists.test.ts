@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { askedOf, cellOf, choose, FROM, laterOf, listsOf, metresOf, reach, besideIt, standing } from '../../src/metal/engine/lists'
+import { wallsFrom } from '../../src/metal/engine/walls'
 import { STANDLESS, stoodIn } from '../../src/metal/engine/stood'
 
 type Choose = typeof choose
@@ -62,4 +63,9 @@ test('a work of the crown is drawn only while the form with its stand is drawn; 
   for (const forms of [[1], [2], [0]]) assert.ok(stoodIn('market', true, forms, 0) && stoodIn('market', false, forms, 0))
   /* The floor of the crown lies 7.2 m over the eye of whoever stands at the Lamp: the light form, on an ordinary screen. In the crown it is the full one, coming and going. */
   const at = from(crown); assert.equal(choose(at, 7.2, -1), 1); assert.equal(choose(at, 0, 1), 0); assert.equal(choose(at, 7.2, 0), 1)
+})
+
+test('the outer walls of the Bell keep their middle form as far as the film begins, and nothing else changes', () => {
+  const walls = wallsFrom('outside', 'wall-4', [0, 45, 220]); assert.deepEqual(walls, [0, 45, 260]); assert.deepEqual([40, 219, 253, 261].map((d) => choose(walls, d)), [0, 1, 1, 2]); assert.deepEqual(wallsFrom('outside', 'wall-4', [0, 45, 300]), [0, 45, 300], 'never nearer')
+  for (const [room, cell] of [['outside', 'crown'], ['outside', 'rib-3'], ['outside', 'wall-top'], ['lip', 'wall-4']]) assert.deepEqual(wallsFrom(room, cell, [0, 45, 220]), [0, 45, 220]); assert.deepEqual(wallsFrom('outside', 'wall-0', [0]), [0])
 })
