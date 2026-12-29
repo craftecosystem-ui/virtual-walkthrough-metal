@@ -45,7 +45,9 @@ jobs:
           github-token: ${{ github.token }}
       # against the index and the list of works that are committed here: other files than those are refused
       - run: node scripts/deploy/pieces.mjs dry "$RUNNER_TEMP/delivery"
-      - run: node scripts/deploy/pieces.mjs send "$RUNNER_TEMP/delivery" ${{ inputs.incomplete && '--incomplete' || '' }}
+      # one upload that the store answers with an error of its own ends the command: it is begun again here, with the same files, and what lies in the store is passed over
+      - run: |
+          for i in 1 2 3 4 5 6; do node scripts/deploy/pieces.mjs send "$RUNNER_TEMP/delivery" ${{ inputs.incomplete && '--incomplete' || '' }} && exit 0; echo "try $i broke off"; sleep 20; done; exit 1
         env:
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
           S3_PREFIX: ${{ secrets.S3_PREFIX }}
