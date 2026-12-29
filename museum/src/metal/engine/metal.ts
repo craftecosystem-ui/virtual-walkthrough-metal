@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { MOMENT_DROPS, MOMENT_GOLD } from './wake'
 import { PANED } from './panes'
 import { POLISH } from './polish'
+import { ROWS_ON } from './rowson'
 import { MERGED, TEXELS } from './beams'
 import { OVER } from './wet'
 import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
@@ -148,6 +149,8 @@ ${['x', 'y', 'z', 'w'].map((c) => `  vec3 to_${c}=vec3(0.,1.,0.),tone_${c}=vec3(
   float last=min(min(far.x,far.y),min(far.z,far.w)),Ed=0.,flat_=0.,r4=rough*rough*rough*rough;vec3 lit=vec3(0.);
 ${['x', 'y', 'z', 'w'].map((c) => `  if(far.${c}>last){float w=last/far.${c};vec3 D=to_${c},tone=tone_${c}*(1.-w*w);float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),e=lum(tone);Ed+=e*Nl*.31831;flat_+=e*nl*.31831;lit+=tone*(Nl*.31831);if(nl>0.){vec3 H=normalize(D+v);float al=min(sqrt(r4+(big_${c}-1.)+.0004),1.);vec3 spot=tone*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));F+=spot;rim+=spot*pow(1.-clamp(dot(v,H),0.,1.),5.);}}`).join('\n')}`
 export const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uLight;uniform sampler2D uPart;uniform sampler2D uColour;uniform sampler2D uNormal;uniform sampler2D uOrm;uniform vec2 uTile;uniform vec4 uFlat;uniform vec3 uTint;uniform vec3 uGlow;uniform vec2 uCut;uniform float uGleam;${GIVE}${LOOK}
+#ifdef ROWS
+${ROWS_ON}#endif
 #ifdef EVEN
 uniform vec2 uEven;
 #endif
@@ -397,6 +400,9 @@ ${FOUR}
   o3+=(1.-metal)*uGleam*paned(vP,n,v,nv,rough,uFlat.w);
 #endif
   }
+#if defined(ROWS)&&!defined(OUTER)
+  o3+=base*rowsOn(vP,N,n)*(open*mix(1.,.15+.75*rub,metal));
+#endif
 #if defined(FEW)||defined(OUTER)
   if(uStorm.z>0.)o3+=vec3(.60,.72,.96)*uStorm.z*bare_*(base*open*(.10+.42*max(dot(n,uBolt.xyz),0.)));
 #endif
@@ -506,7 +512,7 @@ export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }]
 export const WITH_AIR: readonly Kind[] = [{ few: true }, { few: true, cut: true }]
 export const kindsAt = (fire: boolean, air = false): readonly Kind[] => [...ALWAYS, ...(fire ? WITH_FIRE : []), ...(air ? WITH_AIR : [])]
 export function kindOf(s: Pick<Cover, 'colour' | 'normal' | 'orm' | 'rm' | 'cut'>, light: Record<string, unknown>): Record<string, string> {
-  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['THREE_', light.uCap3], ['BEAMS', light.uBeam && !light.uFew], ['APART', light.uWho], ['PAIR', light.uPair && !light.uWho], ['SHADED', light.uWho && light.uShade], ['FEW', light.uFew]] as const) if (on) d[name] = ''
+  const d: Record<string, string> = {}; for (const [name, on] of [['COLOUR', s.colour], ['NORMAL', s.normal], ['ORM', s.orm], ['RM', s.rm], ['CUT', s.cut], ['TWO', light.uCap2], ['THREE_', light.uCap3], ['BEAMS', light.uBeam && !light.uFew], ['APART', light.uWho], ['PAIR', light.uPair && !light.uWho], ['SHADED', light.uWho && light.uShade], ['FEW', light.uFew], ['ROWS', light.uRows]] as const) if (on) d[name] = ''
   return d
 }
 const NO_FIRE: Uniforms = { uNear: { value: (() => { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t })() }, uNearLow: { value: new THREE.Vector3() }, uNearPer: { value: new THREE.Vector3() }, uNearTone: { value: new THREE.Vector3() } }
