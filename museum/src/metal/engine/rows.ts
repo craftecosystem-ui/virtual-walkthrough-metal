@@ -34,7 +34,7 @@ export function rowsOfHalf(): Row[] {
       out.push({ x: r * S, y, z: r * C, nx: -C, nz: S, lath: STEP, post: j % 2 ? 0 : Math.min(2 * ROW, y - (over ? DOOR[2] : 0.5)), high: 0.075 + 0.05 * even(j * 31 + i + 1) })
     }
   }
-  const bow: [number, number][] = [0.62, 1, 1.38].flatMap((y): [number, number][] => [[OPEN + 0.22, y], [-OPEN - 0.22, y]])
+  const bow: [number, number][] = [0.56, 0.89, 1.22].flatMap((y): [number, number][] => [[OPEN + 0.22, y], [-OPEN - 0.22, y]])
   for (let i = 0; i < 9; i++) { const g = (Math.PI * i) / 8; bow.push([(OPEN + 0.22) * Math.cos(g), HIGH + 0.1 + (ARCH + 0.2) * Math.sin(g)]) }
   bow.forEach(([x, y], i) => out.push({ x: NICHE + x, y, z: FACE, nx: 0, nz: -1, lath: 0, post: 0, high: 0.075 + 0.04 * even(900 + i) }))
   return out
@@ -65,7 +65,7 @@ export async function lightIn(half: readonly Row[], rest: () => Promise<unknown>
   return { room, wall }
 }
 /** How bright one lamp is, and its colour. */
-export const ROWS_TONE: readonly [number, number, number] = [0.03, 0.0172, 0.0074]
+export const ROWS_TONE: readonly [number, number, number] = [0.042, 0.0245, 0.0108]
 export async function rowsLight(half: readonly Row[], rest?: () => Promise<unknown>): Promise<Uniforms & { uRows: THREE.IUniform; uRowsWall: THREE.IUniform; uRowsTone: THREE.IUniform }> {
   const { room, wall } = await lightIn(half, rest), set = <T extends THREE.Texture>(t: T) => { t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t }
   return { uRows: { value: set(new THREE.Data3DTexture(room, ...ROOM)) }, uRowsWall: { value: set(new THREE.DataArrayTexture(wall, ...WALL, 2)) }, uRowsTone: { value: new THREE.Vector3(...ROWS_TONE) } }
@@ -77,13 +77,13 @@ void main(){vec3 n=vec3(way.x,0.,way.y),a=vec3(n.z,0.,-n.x),p=position;if(of>1.5
 /** Brass that mirrors the room and the wall of flames across, and dark teak; both are lit by the flame that burns on them. */
 const FS = `${HEAD}in vec3 vP;in vec3 vN;in vec3 vO;flat in float vOf;out vec4 o;uniform vec3 cameraPosition;${GIVE}${LOOK}${ROWS_ON}
 void main(){vec3 v=normalize((uFrame*vec4(cameraPosition,1.)).xyz-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float nv=max(dot(n,v),.04);vec3 all=rowsOn(vP,n,n),r=reflect(-v,n);
-  if(vOf>.5){float g=vOf>1.5?vO.y*3.:vO.x*3.,s=vOf>1.5?vO.x:vO.y;g=.5+.5*sin(s*620.+sin(g*5.+vP.y*9.)*1.7+vP.y*31.);o=give(mix(vec3(.052,.024,.010),vec3(.115,.056,.024),g)*(all*1.1+textureLod(uCap,n,7.).rgb*.5));return;}
+  if(vOf>.5){float g=vOf>1.5?vO.y*3.:vO.x*3.,s=vOf>1.5?vO.x:vO.y;g=.5+.22*sin(s*330.+sin(g*3.1+s*40.)*2.3)+.16*sin(s*790.+sin(g*7.3)*1.9+g*2.)+.12*sin(g*4.7+s*90.);o=give(mix(vec3(.052,.024,.010),vec3(.115,.056,.024),g)*(all*1.1+textureLod(uCap,n,7.).rgb*.5));return;}
   float wide;vec3 base=vec3(.78,.53,.24),L=image(vP,r,.05,wide)+rowsOn(vP+r*.6,r,r)*.55;float up=smoothstep(-.055,.004,vO.y);
   vec3 fire=vec3(-vO.x,.050-vO.y,.040-vO.z);float d=dot(fire,fire);L+=uRowsTone*(up*max(vO.y>-.03?1.:.25,0.)*.12/(d+.004));
   float f=pow(1.-nv,5.);o=give((base+(1.-base)*f)*L);}`
 interface Shape { position: number[]; normal: number[]; of: number[]; index: number[] }
 function bowl(s: Shape, sides: number) {
-  const line = [[0.01, -0.06], [0.026, -0.055], [0.044, -0.04], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.036, -0.018], [0.001, -0.021]], n0 = s.position.length / 3
+  const line = sides < 16 ? [[0.01, -0.06], [0.04, -0.044], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.001, -0.021]] : [[0.01, -0.06], [0.026, -0.055], [0.044, -0.04], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.036, -0.018], [0.001, -0.021]], n0 = s.position.length / 3
   line.forEach(([r, y], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], dy = b[1] - y + (y - a[1]), dr = b[0] - a[0], k = Math.hypot(dy, dr) || 1; for (let j = 0; j <= sides; j++) { const g = (2 * Math.PI * j) / sides, c = Math.cos(g), z = Math.sin(g); s.position.push(r * z, y, r * c); s.normal.push((dy / k) * z, -dr / k, (dy / k) * c); s.of.push(0) } })
   for (let i = 0; i < line.length - 1; i++) for (let j = 0; j < sides; j++) { const a = n0 + i * (sides + 1) + j, b = a + sides + 1; s.index.push(a, a + 1, b, b, a + 1, b + 1) }
 }
@@ -96,7 +96,7 @@ export function lampShape(rows: readonly Row[], sides: number): THREE.InstancedB
   box(s, [-0.007, -0.07, -OFF + 0.03], [0.007, -0.054, 0.004], 0, [0, 1, 2, 3])
   box(s, [-STEP / 2, -0.086, -OFF + 0.018], [STEP / 2, -0.044, -OFF + 0.034], 1, [2, 3, 5]); box(s, [-0.016, -1, -OFF + 0.002], [0.016, 0, -OFF + 0.018], 2, [0, 1, 5])
   const g = new THREE.InstancedBufferGeometry(), put = (k: string, a: number[] | Float32Array, n: number) => g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(a), n)), per = (k: string, a: number[]) => g.setAttribute(k, new THREE.InstancedBufferAttribute(Float32Array.from(a), 4)); put('position', s.position, 3); put('normal', s.normal, 3); put('of', s.of, 1); g.setIndex(s.index)
-  per('at', rows.flatMap((l, i) => [l.x + l.nx * OFF, FLOOR + l.y, l.z + l.nz * OFF, i * STEP])); per('way', rows.flatMap((l) => [l.nx, l.nz, l.lath, l.post])); g.instanceCount = rows.length
+  per('at', rows.flatMap((l) => [l.x + l.nx * OFF, FLOOR + l.y, l.z + l.nz * OFF, Math.hypot(l.x, l.z)])); per('way', rows.flatMap((l) => [l.nx, l.nz, l.lath, l.post])); g.instanceCount = rows.length
   const b = new THREE.Box3(), v = new THREE.Vector3(); for (const l of rows) b.expandByPoint(v.set(l.x, FLOOR + l.y, l.z)); g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += 0.9; return g
 }
 /** The lamps of one hall, so that the other is left out when nobody sees it. */

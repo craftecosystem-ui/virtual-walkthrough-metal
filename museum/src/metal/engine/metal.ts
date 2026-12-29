@@ -150,7 +150,8 @@ ${['x', 'y', 'z', 'w'].map((c) => `  vec3 to_${c}=vec3(0.,1.,0.),tone_${c}=vec3(
 ${['x', 'y', 'z', 'w'].map((c) => `  if(far.${c}>last){float w=last/far.${c};vec3 D=to_${c},tone=tone_${c}*(1.-w*w);float Nl=max(dot(N,D),0.),nl=max(dot(n,D),0.),e=lum(tone);Ed+=e*Nl*.31831;flat_+=e*nl*.31831;lit+=tone*(Nl*.31831);if(nl>0.){vec3 H=normalize(D+v);float al=min(sqrt(r4+(big_${c}-1.)+.0004),1.);vec3 spot=tone*(nl*ggx(al,max(dot(n,H),0.))*seen(al,nl,nv));F+=spot;rim+=spot*pow(1.-clamp(dot(v,H),0.,1.),5.);}}`).join('\n')}`
 export const ROOM_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uLight;uniform sampler2D uPart;uniform sampler2D uColour;uniform sampler2D uNormal;uniform sampler2D uOrm;uniform vec2 uTile;uniform vec4 uFlat;uniform vec3 uTint;uniform vec3 uGlow;uniform vec2 uCut;uniform float uGleam;${GIVE}${LOOK}
 #ifdef ROWS
-${ROWS_ON}#endif
+${ROWS_ON}
+#endif
 #ifdef EVEN
 uniform vec2 uEven;
 #endif
@@ -401,7 +402,7 @@ ${FOUR}
 #endif
   }
 #if defined(ROWS)&&!defined(OUTER)
-  o3+=base*rowsOn(vP,N,n)*(open*mix(1.,.15+.75*rub,metal));
+  o3+=base*rowsOn(vP,N,n)*(open*mix(1.,.45+.55*rub,metal));if(N.y>.98)o3+=(base*ab.x+ab.y)*rowsMirror(vP,r)*2.;
 #endif
 #if defined(FEW)||defined(OUTER)
   if(uStorm.z>0.)o3+=vec3(.60,.72,.96)*uStorm.z*bare_*(base*open*(.10+.42*max(dot(n,uBolt.xyz),0.)));
