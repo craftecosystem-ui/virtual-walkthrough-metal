@@ -15,7 +15,7 @@ const VS = `${HEAD}in vec3 position;in vec3 normal;uniform mat4 modelMatrix;unif
 /** Bronze that mirrors the panorama of its room, and the two lights that the lamps of the room throw on the place. */
 const BRONZE = `uniform vec3 cameraPosition;uniform vec3 uKey;uniform vec3 uKeyDir;uniform vec3 uRim;uniform vec3 uRimDir;${GIVE}${LOOK}
 float peak(vec3 n,vec3 l,vec3 v,float a){float h=max(dot(n,normalize(l+v)),0.),q=h*h*(a*a-1.)+1.;return max(dot(n,l),0.)*a*a/(3.14159*q*q)*.25/max(dot(n,v)*.8+.2,.2);}
-vec3 bronze(vec3 w,vec3 n,vec3 v,vec3 f0,float a){vec3 p=(uFrame*vec4(w,1.)).xyz;float wide,nv=max(dot(n,v),.03);vec3 L=image(p,mat3(uFrame)*reflect(-v,n),a,wide),f=f0+(1.-f0)*pow(1.-nv,5.);return f*(L+uKey*peak(n,uKeyDir,v,max(a,.05))+uRim*peak(n,uRimDir,v,max(a,.05)));}
+vec3 bronze(vec3 w,vec3 n,vec3 v,vec3 f0,float a){vec3 p=(uFrame*vec4(w,1.)).xyz;float wide,nv=max(dot(n,v),.03);vec3 L=image(p,mat3(uFrame)*reflect(-v,n),a,wide),f=f0+(1.-f0)*pow(1.-nv,5.);return f*(L+uKey*peak(n,uKeyDir,v,max(a,.22))+uRim*peak(n,uRimDir,v,max(a,.22)));}
 vec3 falls(vec3 w,vec3 n){return textureLod(uCap,soft((uFrame*vec4(w,1.)).xyz,mat3(uFrame)*n),7.).rgb+(uKey*max(dot(n,uKeyDir),0.)+uRim*max(dot(n,uRimDir),0.))*.3183;}
 `
 /** The sand is a heap with a slope, a light side and a shadow, and grains that are never smaller than the eye can tell: from afar one sees coarser ones. */
