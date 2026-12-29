@@ -1,0 +1,92 @@
+# The film behind the first picture of the home page (museum/scripts/look/hero-film.mjs), from packed rooms, on one Mac with its graphics chip, and a look at it on the page.
+#   git push origin <commit>:refs/heads/home-film/r<run>-<name>     <run>: the run of "rooms" whose rooms are filmed. Ask for the Mac first
+# Somebody looks at it before hero.webm, hero.mp4 and the still go into museum/public/brand/landing and scripts/look/home.mjs list names them.
+name: film of the home page
+
+on:
+  push:
+    branches: ['home-film/**']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: home-film-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: museum
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  ANGLE: metal
+  CHROME_PATH: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+
+jobs:
+  film:
+    runs-on: macos-15
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci
+      - id: run
+        run: echo "of=$(sed -E 's#^home-film/r([0-9]+).*#\1#' <<< "$GITHUB_REF_NAME")" >> "$GITHUB_OUTPUT"
+      - run: brew install ffmpeg
+        env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
+      - name: the packed rooms and works
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ steps.run.outputs.of }}
+        run: |
+          bash scripts/deploy/patient.sh gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n kept -D "$RUNNER_TEMP/kept"
+          bash scripts/deploy/patient.sh gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n delivery -D "$RUNNER_TEMP/delivery"
+          cp "$RUNNER_TEMP/kept/index.json" public/rooms/index.json
+          cp "$RUNNER_TEMP/kept/works.json" scripts/deploy/works.json
+          cp "$RUNNER_TEMP/kept/cases.json" src/metal/content/cases.json
+      - name: a store on this machine, and the site built for it
+        run: |
+          nohup node scripts/look/store.mjs "$RUNNER_TEMP/delivery" 4100 > store.log 2>&1 &
+          sleep 3; cat store.log
+          npm run vercel-build
+        env:
+          S3_PUBLIC_BASE_URL: http://localhost:4100
+      - run: |
+          node -e 'const f = "public/rooms/index.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); for (const [k, r] of Object.entries(v.rooms)) if (!/^(shaft-mouth|mouth-up-)/.test(k)) delete r.waits; fs.writeFileSync(f, JSON.stringify(v))'
+          nohup npm run start -- -p 3000 > start.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && exit 0; sleep 2; done
+          cat start.log; exit 1
+      - run: node scripts/look/hero-film.mjs http://localhost:3000 "$RUNNER_TEMP/out"
+      - run: tail -n 30 start.log
+        if: always()
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: film
+          path: |
+            ${{ runner.temp }}/out
+            !${{ runner.temp }}/out/pictures
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: it plays over the still
+        run: |
+          cp "$RUNNER_TEMP"/out/hero.webm "$RUNNER_TEMP"/out/hero.mp4 "$RUNNER_TEMP"/out/hero-gold.webp public/brand/landing/
+          npx tsx scripts/look/home.mjs list
+          pkill -f "next start" || true; pkill -f next-server || true
+          npm run vercel-build > build.log 2>&1 || { tail -40 build.log; exit 1; }
+          nohup npm run start -- -p 3001 > start2.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3001/ && break; sleep 2; done
+          node scripts/look/hero-plays.mjs http://localhost:3001 "$RUNNER_TEMP/page"
+        env:
+          S3_PUBLIC_BASE_URL: http://localhost:4100
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: page, path: '${{ runner.temp }}/page', if-no-files-found: ignore, retention-days: 14 }
