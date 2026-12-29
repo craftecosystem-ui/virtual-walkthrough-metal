@@ -5,6 +5,7 @@ import index from '../public/rooms/index.json'
 import { bcp47, dirOf, fill, isLang, langsOffered, load, type Vars } from '../src/metal/i18n/core'
 import { languageOf } from '../src/metal/i18n/languages'
 import '../src/metal/i18n/fonts.css'
+import { focusOf } from '../src/metal/sutradhar/focus'
 import { frontWords, homeFor, marksFor, NUMBERED, roomsFor, type Section } from '../src/metal/sutradhar/pages'
 import { onView } from '../src/metal/ui/content'
 import { SLOT_BY_ID } from '../src/metal/world/plan'
@@ -99,7 +100,7 @@ export default async function LandingPage({ searchParams }: Props) {
                 {group.map((r, k) => { const c = has(r.covers), i = home.rooms.slice(0, g).flatMap((x) => x.of).length + k, line = r.line ? t(r.line) : w.rooms[r.room as keyof typeof w.rooms]; return (
                   <li key={r.room} className={k < broadRooms(group.length) ? 'is-wide' : undefined} data-reveal>
                     <a className="lp-space" href={`${to('/gallery')}#zone=${r.zone}`}>
-                      <Shot src={home.own(r.room) || shot(r.room)} alt="" label={nameOf(r)} className="lp-space__img" />
+                      <Shot src={home.own(r.room) || shot(r.room)} at={focusOf(home.own(r.room) || shot(r.room), rows)} alt="" label={nameOf(r)} className="lp-space__img" />
                       <span className="lp-space__meta"><span className="lp-space__num">{num(i + 1, true)}</span><span className="lp-space__name">{nameOf(r)}</span></span>
                       <span className="lp-space__line">{line}{c > 1 ? ` ${say(w.spaces.works, { n: c })}` : ''}</span>
                     </a>
@@ -119,7 +120,7 @@ export default async function LandingPage({ searchParams }: Props) {
               <ul className="lp-exp__grid lp-rail" aria-labelledby={key === null ? 'experience' : `features-${g}`}>
                 {group.map((f, k) => { const [name, about] = saidOf(f); return (
                   <li key={f.id} className={`lp-feature${k < broadFeatures(group.length) ? ' is-large' : ''}`} data-reveal>
-                    <Shot src={home.own(f.id) || shot(f.image)} alt="" label={name} className="lp-feature__img" />
+                    <Shot src={home.own(f.id) || shot(f.image)} at={focusOf(home.own(f.id) || shot(f.image), rows)} alt="" label={name} className="lp-feature__img" />
                     <div className="lp-feature__text"><h4>{name}</h4><p>{about}</p>{f.link && <a className="lp-link" href={to(f.link.href)}>{w.exp[f.link.say]}<Arrow /></a>}</div>
                   </li>) })}
               </ul>
@@ -130,7 +131,7 @@ export default async function LandingPage({ searchParams }: Props) {
     visit: (
       <section className="lp-section lp-visit" aria-labelledby="visit">
         <div className="lp-wrap lp-split">
-          <div className="lp-split__media" data-reveal><Shot src={WALK} alt={w.visit.alt} label={w.visit.alt} className="lp-split__img" /></div>
+          <div className="lp-split__media" data-reveal><Shot src={WALK} at={focusOf(WALK, rows)} alt={w.visit.alt} label={w.visit.alt} className="lp-split__img" /></div>
           <div className="lp-split__text" data-reveal>
             <p className="lp-eyebrow"><span>{num(home.number('visit'), true)}</span>{w.visit.eyebrow}</p><h2 id="visit" className="lp-h2">{w.visit.title}</h2>
             <ol className="lp-steps">{w.visit.steps.map(([name, about], i) => <li key={name} data-n={num(i + 1, true)}><h3>{name}</h3><p>{about}</p></li>)}</ol>
@@ -142,7 +143,7 @@ export default async function LandingPage({ searchParams }: Props) {
     access: (
       <section className="lp-section lp-access" aria-labelledby="access">
         <div className="lp-wrap lp-split lp-split--flip">
-          <div className="lp-split__media" data-reveal><Shot src={shot('f-languages')} alt={w.access.alt} label={w.access.alt} className="lp-split__img" /></div>
+          <div className="lp-split__media" data-reveal><Shot src={shot('f-languages')} at={focusOf(shot('f-languages'), rows)} alt={w.access.alt} label={w.access.alt} className="lp-split__img" /></div>
           <div className="lp-split__text" data-reveal>
             <p className="lp-eyebrow"><span>{num(home.number('access'), true)}</span>{w.access.eyebrow}</p><h2 id="access" className="lp-h2">{w.access.title}</h2>
             <p className="lp-langs" aria-label={w.facts.languages}>{langs.map((l) => <span key={l.id} lang={l.tag} dir={l.dir}>{l.native}</span>)}</p>
@@ -162,7 +163,7 @@ export default async function LandingPage({ searchParams }: Props) {
     ),
     closing: (
       <section className="lp-closing" aria-labelledby="lp-closing">
-        {closing && <img className="lp-closing__img" src={closing} alt="" loading="lazy" decoding="async" />}
+        {closing && <img className="lp-closing__img" src={closing} style={focusOf(closing, rows)} alt="" loading="lazy" decoding="async" />}
         <div className="lp-closing__scrim" aria-hidden="true" />
         <div className="lp-wrap lp-closing__inner" data-reveal><p className="lp-hero__kicker">{w.close.kicker}</p><h2 id="lp-closing" className="lp-closing__title">{w.close.title}</h2>
           <div className="lp-cta lp-cta--center"><a className="lp-btn lp-btn--primary lp-btn--lg" href={to('/gallery')}>{w.enter}<Arrow c="lp-btn__arrow" /></a>{bazaar && <a className="lp-btn lp-btn--glass lp-btn--lg" href={to('/bazaar')}>{w.close.shop}</a>}</div></div>
@@ -176,7 +177,7 @@ export default async function LandingPage({ searchParams }: Props) {
       <LandingNav lang={lang} w={w} title={title} gallery={to('/gallery')} tour={home.walk ? to('/gallery?autostart&guided') : null} guide={to('/guide')} sections={home.sections} bazaar={bazaar} langs={langs.map((l) => l.id)} marks={{ ...marks, nameOne: w.close.dc, nameTwo: w.close.iit }} news={home.news} />
       <main id="main">
         <section className="lp-hero" aria-labelledby="lp-title">
-          <HeroMedia poster={home.picture || HERO} tall={home.picture ? null : shot('hero-gold-tall')} video={film} alt={home.picture ? title : t('land.picture')} />
+          <HeroMedia poster={home.picture || HERO} at={focusOf(home.picture, rows)} tall={home.picture ? null : shot('hero-gold-tall')} video={film} alt={home.picture ? title : t('land.picture')} />
           <div className="lp-hero__scrim" aria-hidden="true" />
           <div className="lp-hero__inner lp-wrap">
             <div className="lp-hero__text">

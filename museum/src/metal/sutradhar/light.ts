@@ -7,7 +7,7 @@ import * as THREE from 'three'
 import type { Tier } from '../engine/state'
 import { soft } from './glide'
 import { held, setting, settingsTurn, touched } from './lines'
-import { TWEAKED, tweak } from './tweak'
+import { TWEAKED, tweak, type K } from './tweak'
 
 type RGB = [number, number, number]
 const lum = (c: readonly number[]) => 0.3 * c[0] + 0.55 * c[1] + 0.15 * c[2]
@@ -58,10 +58,21 @@ export const finished = (fs: string) => tweak(tweak(tweak(fs, TWEAKED.has, 1), T
 export const ofGrade = <T extends { dpr: number }>(t: T, quality: Tier): T => (touched() ? { ...t, dpr: t.dpr * setting('quality', 'sharp', { quality }) } : t)
 /** The last pass with another contrast, round a middle grey; the text as it is when none is set. */
 export function graded(fs: string, quality: Tier): string { const k = setting('quality', 'grade', { quality }); return k === 1 ? fs : tweak(fs, TWEAKED.grade, k) }
+/** A setting of the sky for each of the three hours: one number where they are the same, else a piece of the program that goes over with the hour. */
+function hourly(of: (at: { hour: string }) => number): K {
+  const [gold, night, day] = (['gold', 'night', 'day'] as const).map((hour) => of({ hour })); if (gold === night && gold === day) return gold
+  return `(${gold.toFixed(4)}*(1.-uHours.x-uHours.y)+${night.toFixed(4)}*uHours.x+${day.toFixed(4)}*uHours.y)`
+}
+/** How far the sun stands beside the moon tonight, seen from here: 0 full, a quarter of a turn half, half a turn new. Its right side is lit first. */
+export function moonAngle(phase: 'full' | 'real' | 'half' | 'crescent', now = Date.now()): number {
+  if (phase !== 'real') return { full: 0, half: Math.PI / 2, crescent: Math.PI * 0.76 }[phase]
+  const month = 29.530588853 * 86400e3, age = (((now - Date.UTC(2000, 0, 6, 18, 14)) % month) + month) % month; return Math.PI * (1 - (2 * age) / month)
+}
 /** The sky's program with another sun, glow, veil or wind, asked once when the sky is made. */
 export function skied(fs: string): string {
   if (!touched()) return fs
-  const sun = setting('sky', 'sun'), glow = setting('sky', 'sunset'), veil = setting('sky', 'clouds'), wind = setting('sky', 'wind'); let out = fs
+  const sun = hourly((at) => setting('sky', 'sun', at)), glow = hourly((at) => setting('sky', 'sunset', at)), veil = hourly((at) => setting('sky', 'clouds', at)), moon = setting('sky', 'moon'), side = moonAngle(setting('sky', 'moonPhase')), wind = setting('sky', 'wind'); let out = fs
   if (glow !== 1) out = tweak(out, TWEAKED.glow, glow); if (sun !== 1) out = tweak(out, TWEAKED.sun, sun); if (veil) out = tweak(out, TWEAKED.veil, veil); if (wind !== 1) out = tweak(out, TWEAKED.wind, wind)
+  if (moon !== 1) out = tweak(tweak(out, TWEAKED.moon, moon), TWEAKED.round, 1); if (side) out = tweak(out, TWEAKED.phase, side)
   return out
 }

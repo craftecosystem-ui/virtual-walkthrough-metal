@@ -10,7 +10,8 @@ import type { Station } from '../world/plan'
 import { Commission } from './Commission'
 import { offerOf } from './offer'
 import { BasketLink, BasketView, Browse, Go, HostProvider, ItemView, Offers, type Host, type View } from './parts'
-import { setting } from '../sutradhar/lines'
+import { focusRows } from '../sutradhar/focus'
+import { held, setting } from '../sutradhar/lines'
 import { fetchListings } from './store'
 import type { PublicListing } from './types'
 import './market.css'
@@ -36,7 +37,7 @@ function Shelves({ station, onClose, asked }: { station: Station; onClose: () =>
   // the seal is for looking, not for sending anything
   useEffect(() => { if (view.at === 'item') stamp(station.id) }, [view, station.id])
   const host: Host = { href: () => '', go, see: (piece) => { onClose(); visitPiece(piece) } }, item = view.at === 'item' ? listings?.find((l) => l.id === view.id) : undefined
-  const [offer] = useState(() => offerOf({ categories: setting('bazaar', 'categories'), orders: setting('bazaar', 'orders'), stones: setting('bazaar', 'stones'), finishes: setting('bazaar', 'finishes'), tallest: setting('bazaar', 'tallest'), promise: setting('bazaar', 'delivery'), asks: setting('visitors', 'enquiries') }))
+  const [offer] = useState(() => offerOf({ categories: setting('bazaar', 'categories'), orders: setting('bazaar', 'orders'), stones: setting('bazaar', 'stones'), finishes: setting('bazaar', 'finishes'), tallest: setting('bazaar', 'tallest'), promise: setting('bazaar', 'delivery'), asks: setting('visitors', 'enquiries'), focus: focusRows(held()) }))
   return (
     <HostProvider value={host}><Offers is={offer}>
       <dialog ref={ref} data-ui lang={g.lang} className="st-sheet st-sheet--wide mk mk--dark mk-panel" aria-labelledby="mk-title" onCancel={(e) => { if (e.target === ref.current) { e.preventDefault(); onClose() } }} onClose={(e) => { if (e.target === ref.current && !ref.current?.open) onClose() }} onClick={(e) => { if (e.target === ref.current) onClose() }}>

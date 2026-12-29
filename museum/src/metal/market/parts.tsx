@@ -6,6 +6,7 @@ import { linkIn } from '../i18n/link'
 import { Spoken, useWords, type Speech } from './speak'
 import type { Next } from './checkout'
 import { normalizeEnquiry, type FieldError } from './form'
+import { focusOf } from '../sutradhar/focus'
 import { ALL, type Offer } from './offer'
 import { STILLS } from './stills'
 import { add, BLANK, drop, emptyBasket, getTyped, send, SendError, setQty, setTyped, setWish, useBasket } from './store'
@@ -52,8 +53,8 @@ const OUTLINE: Record<Category, string> = {
 }
 /** A photograph, or the piece's still, or an outline when there is neither (or it does not load). */
 export function Picture({ l, photo, eager }: { l: PublicListing; photo?: PublicListing['photos'][number]; eager?: boolean }) {
-  const { g } = useWords(), [bad, setBad] = useState(false), /* one that failed before the page came to life says nothing more */ look = useCallback((e: HTMLImageElement | null) => { if (e?.complete && !e.naturalWidth) setBad(true) }, []), p = photo ?? l.photos[0], still = stillOf(l)
-  if (!bad && p) return <img ref={look} className="mk-photo" src={p.src} alt={p.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBad(true)} />
+  const { g } = useWords(), { focus } = useOffer(), [bad, setBad] = useState(false), /* one that failed before the page came to life says nothing more */ look = useCallback((e: HTMLImageElement | null) => { if (e?.complete && !e.naturalWidth) setBad(true) }, []), p = photo ?? l.photos[0], still = stillOf(l)
+  if (!bad && p) return <img ref={look} className="mk-photo" src={p.src} style={focusOf(p.src, focus)} alt={p.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBad(true)} />
   if (!bad && still) return <img ref={look} className="mk-still" src={still.src} width={still.width} height={still.height} alt={g('market.front', { title: l.title })} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBad(true)} />
   return <svg className="mk-outline" viewBox="0 0 100 100" role="img" aria-label={g('market.nopicture')}><path d={OUTLINE[l.category]} fillRule="evenodd" /></svg>
 }
@@ -91,14 +92,14 @@ export function Browse({ listings: all }: { listings: PublicListing[] }) {
 /* ---- one piece */
 export function ItemView({ l: given, heading: H = 'h1' }: { l: PublicListing; heading?: 'h1' | 'h2' | 'h3' }) {
   const { w, g } = useWords(), l = useMemo(() => listingIn(g, given), [g, given]), drawn = !!l.model && !!drawnIn(l.model.src)
-  const host = useHost(), to = useTo(), { asks, promise } = useOffer(), b = useBasket(), inside = b.items.some((i) => i.id === l.id), buy = canBuy(l.availability), [full, setFull] = useState(false), [at, setAt] = useState(0)
+  const host = useHost(), to = useTo(), { asks, promise, focus } = useOffer(), b = useBasket(), inside = b.items.some((i) => i.id === l.id), buy = canBuy(l.availability), [full, setFull] = useState(false), [at, setAt] = useState(0)
   const facts: [string, ReactNode][] = [[g('market.price'), priceIn(g, l.price, l.guide)], [g('market.availability'), g(`market.state.${l.availability}`)], [g('market.time'), l.leadTime], [w.t('work.stone'), l.material], [g('market.size'), l.size], [g('market.maker'), l.maker && (host.go ? l.maker.name : <a href={to(`/makers/${encodeURIComponent(l.maker.id)}`)}>{l.maker.name}</a>)]]
   const photo = l.photos[at], main = <Picture key={photo?.src ?? 'still'} l={l} photo={photo} eager />
   return (
     <article className="mk-item">
       <div className="mk-item__see">
         {l.model && !l.photos.length ? <Turn key={l.id} model={l.model} title={l.title}>{main}</Turn> : <div className="mk-niche">{main}</div>}
-        {l.photos.length > 1 && <ul className="mk-thumbs">{l.photos.map((p, i) => <li key={p.src}><button type="button" aria-pressed={i === at} aria-label={g('market.photo', { n: i + 1, about: p.alt })} onClick={() => setAt(i)}><img src={p.src} alt="" loading="lazy" /></button></li>)}</ul>}
+        {l.photos.length > 1 && <ul className="mk-thumbs">{l.photos.map((p, i) => <li key={p.src}><button type="button" aria-pressed={i === at} aria-label={g('market.photo', { n: i + 1, about: p.alt })} onClick={() => setAt(i)}><img src={p.src} style={focusOf(p.src, focus)} alt="" loading="lazy" /></button></li>)}</ul>}
         {l.model && l.photos.length > 0 && <Turn key={`t-${l.id}`} model={l.model} title={l.title}>{stillOf(l) ? <img className="mk-still" src={stillOf(l)!.src} alt="" /> : null}</Turn>}
       </div>
       <div className="mk-item__say">

@@ -9,8 +9,8 @@ import { tr, useT, type Key } from '../i18n'
 import { languageOf } from '../i18n/languages'
 import { IconGlobe, Tongues } from './Tongues'
 import { setting } from '../sutradhar/lines'
-import { chosen, closed, offered, shutAt } from '../sutradhar/shown'
-import { atHour, HOURS_OPEN, OPEN, riseSet, SKIES, sunHeight } from '../sky/sun'
+import { chosen, closed, offered, placeSet, shutAt, skiesShown } from '../sutradhar/shown'
+import { atHour, HOURS_OPEN, OPEN, riseSet, sunHeight } from '../sky/sun'
 import { canLocate, followClock, forgetPlace, holdTime, locate, useDaylight } from './daylight'
 import { signOut, useDesk } from './desk'
 import { IconArrowRight, IconBook, IconHeart, IconQuality, IconSignOut, IconUser } from './icons'
@@ -79,20 +79,20 @@ function DayDial() {
 }
 const HOURS: { v: Hour; name: Key }[] = [{ v: 'day', name: 'hour.day' }, { v: 'gold', name: 'hour.gold' }, { v: 'night', name: 'hour.night' }]
 function AtmosphereBody() {
-  const d = useDaylight(), sky = useStone(weatherOf), { t } = useT()
+  const d = useDaylight(), sky = useStone(weatherOf), skies = skiesShown(), { t } = useT()
   return (
     <>
       <div className="ui-atmos__head"><span className="ui-kicker">{t('hour.label')}</span><button type="button" className="ui-atmos__chip ui-atmos__chip--live" aria-pressed={d.live} onClick={followClock}><span className="ui-atmos__dot" aria-hidden="true" />{t('hour.live')}</button></div>
       <DayDial />
       <div className="ui-atmos__chips" role="group" aria-label={t('hour.label')}>{HOURS.filter((q) => OPEN.includes(q.v)).map((q) => <button key={q.v} type="button" className="ui-atmos__chip" aria-pressed={d.fixed === q.v} onClick={() => setHour(q.v)}>{t(q.name)}</button>)}</div>
-      {SKIES.length > 1 && <div className="ui-atmos__row"><span className="ui-kicker">{t('sky.weather')}</span><div className="ui-atmos__seg" role="radiogroup" aria-label={t('sky.weather')}>{SKIES.map((w) => <button key={w} type="button" role="radio" data-rain={w !== 'clear'} data-sky={w} aria-checked={sky === w} className="ui-atmos__segbtn" onClick={() => setWeather(w)}>{t(`sky.${w}`)}</button>)}</div></div>}
-      {canLocate() && <div className="ui-atmos__row"><span className="ui-kicker">{t('sun.title')}</span><button type="button" className="ui-atmos__chip" title={t('sun.note')} onClick={() => { if (d.place.exact) forgetPlace(); else void locate().then((ok) => { if (!ok) toast(tr().t('sun.none')) }) }}>{t(d.place.exact ? 'sun.forget' : 'sun.use')}</button></div>}
+      {skies.length > 1 && <div className="ui-atmos__row"><span className="ui-kicker">{t('sky.weather')}</span><div className="ui-atmos__seg" role="radiogroup" aria-label={t('sky.weather')}>{skies.map((w) => <button key={w} type="button" role="radio" data-rain={w !== 'clear'} data-sky={w} aria-checked={sky === w} className="ui-atmos__segbtn" onClick={() => setWeather(w)}>{t(`sky.${w}`)}</button>)}</div></div>}
+      {!placeSet() && canLocate() && <div className="ui-atmos__row"><span className="ui-kicker">{t('sun.title')}</span><button type="button" className="ui-atmos__chip" title={t('sun.note')} onClick={() => { if (d.place.exact) forgetPlace(); else void locate().then((ok) => { if (!ok) toast(tr().t('sun.none')) }) }}>{t(d.place.exact ? 'sun.forget' : 'sun.use')}</button></div>}
     </>
   )
 }
 export const AtmosphereMenu = () => (HOURS_OPEN ? <AtmosphereButton /> : null)
 function AtmosphereButton() {
-  const { open, setOpen, root } = usePopover(), d = useDaylight(), hour = useStone((s) => s.hour), sky = useStone(weatherOf), { t, figures } = useT(), time = d.live ? t('hour.live') : d.fixed ? t(`hour.${d.fixed}`) : figures(clockText(d.hours)), name = SKIES.length > 1 ? `${time}, ${t(`sky.${sky}`)}` : time
+  const { open, setOpen, root } = usePopover(), d = useDaylight(), hour = useStone((s) => s.hour), sky = useStone(weatherOf), { t, figures } = useT(), time = d.live ? t('hour.live') : d.fixed ? t(`hour.${d.fixed}`) : figures(clockText(d.hours)), name = skiesShown().length > 1 ? `${time}, ${t(`sky.${sky}`)}` : time
   return (
     <div className="ui-quality ui-atmos" ref={root}>
       <button type="button" className="ui-icon-btn" aria-haspopup="dialog" aria-expanded={open} aria-label={`${t('hour.label')}: ${name}`} data-tip={open ? undefined : name} onClick={() => setOpen(!open)}><IconSky moon={hour === 'night'} rain={sky !== 'clear'} storm={sky === 'storm'} />{d.live && <span className="ui-atmos__live" aria-hidden="true" />}</button>

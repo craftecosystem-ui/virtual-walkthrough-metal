@@ -3,8 +3,10 @@ import { arrival, type Pose, type Round } from '../world/before'
 import { SILL } from '../world/gong'
 import { MACHINES, type Machine } from '../world/machines'
 import { groundY, SLOT_BY_ID, STATIONS, walkable, ZONES, zoneAt, type Station, type ZoneId } from '../world/plan'
+import type { Place } from '../sky/place'
+import { SKIES, type Weather } from '../sky/sun'
 import type { Row } from './reach'
-import { held, setting, settingIn, touched } from './lines'
+import { held, LINES, setting, settingIn, touched } from './lines'
 
 /** Those the curators named, in their order; all, as made, when they named none. */
 export const chosen = <T>(all: readonly T[], ids: readonly string[], id: (x: T) => string): readonly T[] => (ids.length ? ids.flatMap((i) => all.filter((x) => id(x) === i)) : all)
@@ -68,6 +70,15 @@ const WHEN: Partial<Record<string, () => boolean>> = {
   book: () => setting('visitors', 'comments'),
 }
 export const offered = (id: string) => WHEN[id]?.() ?? true
+
+/** The place the curators have set for everybody; null: each visitor's own. */
+export const placeSet = (): Place | null => (setting('sky', 'place') === 'museum' ? { lat: setting('sky', 'lat'), lon: setting('sky', 'lon'), name: '' } : null)
+/** The weather one may choose. */
+export const skiesShown = (): readonly Weather[] => (setting('sky', 'rain') ? SKIES : ['clear'])
+/** What the curators set for a stop of the short tour: the least time there, 0 as made; and a recording, or nothing. */
+const line = (field: string, lang?: string) => (LINES.has(`walks.${field}`) ? setting('walks', field as 'on', { lang }) as unknown : undefined)
+export const stayAt = (stop: string) => (line(`stay.${stop}`) as number | undefined) ?? 0
+export const voiceAt = (stop: string, lang: string) => (line(`voice.${stop}`, lang) as string | undefined) ?? ''
 
 /* ---- works */
 /** Today in India, like 2027-01-31. */

@@ -2,7 +2,8 @@ import { roomOnly } from '../world/roomOnly'
 import type { Key, Lang, Tongue } from '../i18n/core'
 import type { Pose } from '../world/before'
 import type { Piece } from '../world/collection'
-import { arriveAt, closed, machinesShown, shutAt, spokenRoom, spokenWork } from '../sutradhar/shown'
+import { setting } from '../sutradhar/lines'
+import { arriveAt, chosen, closed, machinesShown, shutAt, spokenRoom, spokenWork, stayAt, voiceAt } from '../sutradhar/shown'
 import { MACHINE_BY_ID } from '../world/machines'
 import { FLOORS, STATION_BY_ID, ZONES, type ZoneId } from '../world/plan'
 import { beforeStation, beforeWork, type Round } from '../world/before'
@@ -29,7 +30,7 @@ export const STOPS: Stop[] = [
   { id: 'dancer', zone: 'dancer', at: [0, 3.1, CROWN], text: 'tour.dancer', piece: '6862a3c6', gaze: 4, looks: [{ at: 0, yaw: 0, pitch: 4 }] },
 ]
 /** The stops of a walk, without rooms that are closed at present. */
-export const placesFor = (pieces: readonly Piece[], stops: readonly Stop[] = STOPS): Place[] => stops.filter((s) => ZONES.some((z) => z.id === s.zone) && !closed(s.zone) && !shutAt(s.at[0], s.at[1], s.at[2])).map((s) => ({ stop: s, zone: s.zone, pose: [s.at[0], s.at[1], s.looks[0].yaw, s.looks[0].pitch, s.at[2]], ...(s.piece && !roomOnly(s.piece) && pieces.some((p) => p.id === s.piece && !p.held) ? { piece: s.piece } : {}) }))
+export const placesFor = (pieces: readonly Piece[], stops: readonly Stop[] = chosen(STOPS, setting('walks', 'main'), (s) => s.id)): Place[] => stops.filter((s) => ZONES.some((z) => z.id === s.zone) && !closed(s.zone) && !shutAt(s.at[0], s.at[1], s.at[2])).map((s) => ({ stop: s, zone: s.zone, pose: [s.at[0], s.at[1], s.looks[0].yaw, s.looks[0].pitch, s.at[2]], ...(s.piece && !roomOnly(s.piece) && pieces.some((p) => p.id === s.piece && !p.held) ? { piece: s.piece } : {}) }))
 /** Stops for a walk of the curators': a line is one of the museum's own stops, a room, a work or a machine of ours. What is none of these is put away, and is passed over. */
 export function stopsOf(lines: readonly string[], pieces: readonly Piece[], obs: Round): Stop[] {
   return lines.flatMap((id): Stop[] => {
@@ -41,12 +42,17 @@ export function stopsOf(lines: readonly string[], pieces: readonly Piece[], obs:
   })
 }
 /** The curators' recording of what is told at a stop, or nothing. */
-export const recordingAt = (p: Place, lang: string) => (p.piece && p.stop.work ? spokenWork(p.piece, lang) : p.stop.title || !(p.stop.text || p.stop.about) ? '' : spokenRoom(p.zone, lang))
+export const recordingAt = (p: Place, lang: string) => (p.piece && p.stop.work ? spokenWork(p.piece, lang) : voiceAt(p.stop.id, lang) || own(p, lang))
+const own = (p: Place, lang: string) => (p.stop.title || !(p.stop.text || p.stop.about) ? '' : spokenRoom(p.zone, lang))
 /** The words of a stop. A work whose label is not translated keeps the English one; `langs` says so, and `aloud` is what a voice reads: whole in one language. */
 export interface StopWords { title: string; text: string; langs?: { title: Lang; text: Lang }; aloud?: { lang: Lang; text: string } }
 const spoken = (...parts: string[]) => parts.filter(Boolean).join('. ')
 export const wordsAt = (p: Place, w: Tongue, pieces: readonly Piece[] = []): StopWords => { const q = p.stop.machine ? MACHINE_BY_ID[p.stop.machine] : p.stop.work && pieces.find((x) => x.id === p.piece); if (q) { const l = w.work(q), langs = { title: w.reads(q.title), text: q.text ? w.reads(q.text) : w.lang }, whole = langs.title === w.lang && langs.text === w.lang; return { title: l.title, text: l.text, langs, aloud: whole ? { lang: w.lang, text: spoken(l.title, l.text) } : { lang: 'en', text: spoken(q.title, q.text) } } } return { title: p.stop.title ? w.t(p.stop.title) : w.room(p.zone).name, text: p.stop.text ? w.t(p.stop.text) : p.stop.about ? w.room(p.zone).about : '' } }
-export const staying = (p: Place, text: string) => Math.max(p.stop.least ?? 0, Math.min(26, Math.max(8, 4 + text.length / 15)))
+export const staying = (p: Place, text: string) => {
+  const made = Math.max(p.stop.least ?? 0, Math.min(26, Math.max(8, 4 + text.length / 15))), set = stayAt(p.stop.id); if (!set) return made
+  // the head has come to rest by then, and what happens there has happened
+  const last = p.stop.looks[p.stop.looks.length - 1]; return Math.max(set, made, last.at ? last.at + (last.over ?? 3) : 0, p.stop.deed ? p.stop.deed.at + 2 : 0)
+}
 
 const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c) }, round = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180
 export function lookAt(looks: Stop['looks'], t: number, still = false): { yaw: number; pitch: number } {

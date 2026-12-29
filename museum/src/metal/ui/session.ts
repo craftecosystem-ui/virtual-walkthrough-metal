@@ -1,3 +1,4 @@
+import { setting } from '../sutradhar/lines'
 import { MOMENTS, type MomentId } from '../world/moments'
 import { openWare } from '../market/ask'
 import { placesOf, plainId } from '../world/twins'
@@ -12,7 +13,7 @@ import type { Piece } from '../world/collection'
 import { facesNear, oursAt } from '../world/ours'
 import { MACHINE_BY_ID, thingOf, type Machine } from '../world/machines'
 import { MUSEUM, parted, SLOT_BY_ID, STATION_BY_ID, ZONES, type Station, type ZoneId } from '../world/plan'
-import { anyClosed, closed, machinesShown, pressOf, shutAt, stationShown, stationsShown, thingShown } from '../sutradhar/shown'
+import { anyClosed, closed, machinesShown, pressOf, shutAt, skiesShown, stationShown, stationsShown, thingShown } from '../sutradhar/shown'
 import { onView } from './content'
 import { alongside, beside } from '../world/along'
 import { beforeStation, beforeWork, readPose, written, type Pose } from '../world/before'
@@ -127,7 +128,7 @@ export function readLink(): Link {
   const act = h.get('do'); if (act && STATION_BY_ID[act]) out.station = act
   if (z && ZONES.some((k) => k.id === z)) out.zone = z as ZoneId
   if (hr === 'day' || hr === 'gold' || hr === 'night') out.hour = openHour(hr)
-  const sky = q.get('sky'); if (sky === 'rain' || sky === 'storm') { const open = openSky(sky); if (open !== 'clear') out.sky = open }
+  const sky = q.get('sky'); if (sky === 'rain' || sky === 'storm') { const open = openSky(sky, skiesShown()); if (open !== 'clear') out.sky = open }
   const at = (q.get('at') ?? '').split(',').map(Number)
   if (!out.piece && !out.zone && !out.station) out.at = readPose(at) ?? undefined
   // into a room that is closed, or to what is not offered now, no link leads
@@ -141,7 +142,7 @@ export function readLink(): Link {
 }
 export function enter({ arrival = true }: { arrival?: boolean } = {}) {
   const e = engine; if (!e) return
-  const l = readLink(); if (l.hour) holdHour(l.hour); if (l.sky) setWeather(l.sky)
+  const l = readLink(); if (l.hour) holdHour(l.hour); const sky = l.sky ?? openSky(setting('sky', 'weather'), skiesShown()); if (sky !== 'clear') setWeather(sky)
   if (l.at || l.piece || l.zone || l.station) return cut(() => { walk(); if (l.at) e.teleport(...l.at); else if (l.piece && get().pieces.some((p) => p.id === l.piece)) { standBefore(l.piece); e.openPiece(l.piece) } else if (l.station) { standAt(l.station); if (MACHINE_BY_ID[l.station]) openStation(l.station) } else goRoom(l.zone ?? 'link') })
   if (!arrival || getPrefs().still || !e.arrived) return cut(() => { walk(); goRoom('link') })
   setPage({ film: 'arrival', paused: false }); e.film.play(Math.min(e.film.t, 4), Math.min(ARRIVED, filmEnd()))

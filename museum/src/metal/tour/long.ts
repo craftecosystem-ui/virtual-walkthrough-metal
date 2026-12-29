@@ -1,4 +1,5 @@
 /** The long tour: every ring from the fire to the dancer, on foot by the stairs. A line is one of the museum's own stops, a room, a work, a machine or the stall; what stands in a room that is closed is passed over, so the tour grows with the museum. */
+import { setting } from '../sutradhar/lines'
 import { closed, machinesShown } from '../sutradhar/shown'
 import type { Piece } from '../world/collection'
 import { STATION_BY_ID, ZONES } from '../world/plan'
@@ -24,17 +25,19 @@ const EACH = 32
 /** Its length in minutes, to the nearest five, with what is open now. */
 export const minutesOf = (stops: number) => Math.max(5, Math.round((stops * EACH) / 300) * 5)
 /** Its lines that are open now, without looking for the place to stand at each. */
+/** Its lines as the curators want them, or as made. */
+export const longLines = (): readonly string[] => { const own = setting('walks', 'long').map((l) => l.trim()).filter(Boolean); return own.length ? own : LONG }
 export function longOpen(pieces: readonly Piece[]): string[] {
   const by = new Map(pieces.filter((p) => !p.held).map((p) => [p.id, p])), ours = new Set(machinesShown().map((m) => m.id))
-  return LONG.filter((l) => { const zone = STOPS.find((s) => s.id === l)?.zone ?? ZONES.find((z) => z.id === l)?.id; if (zone) return !closed(zone); const p = by.get(l); return p ? placesOf(p, pieces).some((s) => !closed(s.zone)) : ours.has(l) || !!STATION_BY_ID[l] })
+  return longLines().filter((l) => { const zone = STOPS.find((s) => s.id === l)?.zone ?? ZONES.find((z) => z.id === l)?.id; if (zone) return !closed(zone); const p = by.get(l); return p ? placesOf(p, pieces).some((s) => !closed(s.zone)) : ours.has(l) || !!STATION_BY_ID[l] })
 }
 
 const KEY = 'metal.tour'
 /** The stop at which the long tour was left, kept by its name: rooms may open or close until one goes on. */
-export const keepStop = (id: string | null) => { try { if (id && id !== LONG[0]) localStorage.setItem(KEY, id); else localStorage.removeItem(KEY) } catch { /* storage blocked: the tour begins at its beginning */ } }
+export const keepStop = (id: string | null) => { try { if (id && id !== longLines()[0]) localStorage.setItem(KEY, id); else localStorage.removeItem(KEY) } catch { /* storage blocked: the tour begins at its beginning */ } }
 /** Where one may go on, counted among what is open now; 0 where there is nothing to go on with. If that stop has closed, the next open one. */
 export function leftAt(open: readonly string[]): number {
   let id: string | null = null; try { id = localStorage.getItem(KEY) } catch { }
-  const i = id ? LONG.indexOf(id) : -1; if (i < 0) return 0
-  const next = LONG.slice(i).find((l) => open.includes(l)); return next ? open.indexOf(next) : 0
+  const all = longLines(), i = id ? all.indexOf(id) : -1; if (i < 0) return 0
+  const next = all.slice(i).find((l) => open.includes(l)); return next ? open.indexOf(next) : 0
 }

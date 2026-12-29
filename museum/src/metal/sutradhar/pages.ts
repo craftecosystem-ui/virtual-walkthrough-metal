@@ -3,6 +3,7 @@ import type { FeatureId } from '../../../app/landing/words'
 import { SITE } from '../../site'
 import { offerOf } from '../market/offer'
 import { SLOT_BY_ID, ZONES } from '../world/plan'
+import { focusRows } from './focus'
 import { settingIn } from './lines'
 import type { At, Row } from './reach'
 import { chosen, closedIn, dayNow, first, inOrder, onDays } from './shown'
@@ -21,7 +22,7 @@ export const worksFor = <T extends { id: string; slot: string }>(pieces: readonl
 /** What the bazaar's pages offer to choose from. */
 export const offerFor = (rows: readonly Row[]) => offerOf({
   categories: settingIn(rows, 'bazaar', 'categories', here()), orders: settingIn(rows, 'bazaar', 'orders', here()), stones: settingIn(rows, 'bazaar', 'stones', here()), finishes: settingIn(rows, 'bazaar', 'finishes', here()),
-  tallest: settingIn(rows, 'bazaar', 'tallest', here()), promise: settingIn(rows, 'bazaar', 'delivery', here()), asks: bazaarAsks(rows),
+  tallest: settingIn(rows, 'bazaar', 'tallest', here()), promise: settingIn(rows, 'bazaar', 'delivery', here()), asks: bazaarAsks(rows), focus: focusRows(rows),
 })
 
 /** The partners' marks; nothing: the museum's own. */

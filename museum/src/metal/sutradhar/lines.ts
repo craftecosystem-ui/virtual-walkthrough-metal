@@ -32,6 +32,8 @@ export type Field<T> = Words & { built: T } & (
   | { kind: 'link' }
   /** [x, y, z] in metres. */
   | { kind: 'point' }
+  /** [x, y], each from 0 to 1, from the left and from the top of a picture. */
+  | { kind: 'spot' }
   /** Which of these, and in what order. */
   | { kind: 'list'; options: readonly (readonly [string, string])[]; least?: number }
   /** Short texts, one under the other. */
@@ -57,6 +59,11 @@ const WARM = 'Below 0 whiter, above 0 more golden. 0: as made.'
 const ROOMS = (['link', 'chain', 'cymbals', 'round', 'copper', 'bronze', 'brass', 'thread', 'iron', 'bidri', 'silver', 'gold', 'gong', 'treasury', 'drawers', 'lamps', 'images', 'steps', 'dancer', 'table', 'house', 'counter', 'scales', 'blade', 'shield', 'struck', 'blown', 'necklace', 'mirror', 'heavens', 'hours', 'fire', 'ironworks', 'carillon', 'bazaar', 'hold'] as const).map((id) => [id, NAMES[id]] as const)
 /** The places to play and the stall, joined ones only; each has its seal once its floor is open (world/plan.ts, EVERY_STATION). */
 const PLAYED: [string, string][] = [['game-strike', 'Strike'], ['game-pour', 'Pour'], ['game-raise', 'Raise'], ['game-chase', 'Chase'], ['game-thread', 'Lay the thread'], ['game-inlay', 'Let in the silver'], ['game-wire', 'Draw the wire'], ['game-coin', 'Strike the coin'], ['market', 'The stall of the Bazaar']]
+/** The stops of the short tour (tour/stops.ts), written out like the rooms; a test compares the two. */
+const STOPS = ([['link', 'The last link'], ['chain', 'The Chain'], ['gate', 'The gate with the cymbals'], ['hollow', 'The hollow under the bell'], ['copper', 'The Copper Bell'], ['round', 'The Round'], ['gong', 'The gong'], ['ride', 'Up on the gong'], ['images', 'The images'], ['steps', 'The steps'], ['leaves', 'The leaves before the dancer'], ['dancer', 'The dancer']] as const)
+type StopId = (typeof STOPS)[number][0]
+/** A line for each stop. */
+const each = <P extends string, T>(p: P, of: (name: string) => Field<T>, but: readonly StopId[] = []) => Object.fromEntries(STOPS.filter(([id]) => !but.includes(id)).map(([id, name]) => [`${p}.${id}`, of(name)])) as Record<`${P}.${StopId}`, Field<T>>
 /** Whoever comes in passes through these, and the way up goes through the gong; everything else can be reached without the others. */
 const THROUGH = ['link', 'chain', 'cymbals', 'round', 'gong']
 const TONGUES = LANGUAGES.map((l) => [l.id, l.name] as const)
@@ -88,6 +95,13 @@ export const SETTINGS = {
     sunset: num('Glow of the evening', 1, [0, 2, 0.05], { help: `The side of the sky where the sun goes down. 0: dark. ${TIMES}` }),
     clouds: num('Veil of cloud over the sky', 0, [0, 1, 0.05], { help: '0: the sky as made.' }),
     wind: num('Speed of the clouds below', 1, [0, 6, 0.25], { help: `0: they stand. Where a room brings its own picture of the sky, its clouds stand always. ${TIMES}` }),
+    place: one('Whose sun is shown', 'visitor', [['visitor', 'That of each visitor’s own place'], ['museum', 'That of the place set here']], 'With a place set here, visitors are not offered their own.'),
+    lat: num('Place set here: north', 22.32, [6, 37, 0.01], { unit: '°', help: 'Latitude, in India. Kharagpur is 22.32.' }),
+    lon: num('Place set here: east', 87.31, [68, 98, 0.01], { unit: '°', help: 'Longitude, in India. Kharagpur is 87.31.' }),
+    moon: num('Size of the moon', 1, [0.5, 2, 0.1], { help: `Only its face: the light of the night stays. ${TIMES}` }),
+    moonPhase: one('Phase of the moon', 'full', [['full', 'Always full'], ['real', 'As it is tonight'], ['half', 'Half'], ['crescent', 'Crescent']], 'Only its face: the light of the night stays.'),
+    rain: yes('Visitors may choose rain and storm', true, 'Off: the sky is always clear, by a link too.'),
+    weather: one('Weather a visit begins with', 'clear', [['clear', 'Clear'], ['rain', 'Rain'], ['storm', 'Storm']], 'A link that names one goes first, and each visitor can change it.'),
   } },
   walking: { name: 'Walking', heading: 'Walking', fields: {
     speed: num('Speed of walking', 3.1, [0.6, 4, 0.05], { unit: 'm/s' }),
@@ -120,6 +134,10 @@ export const SETTINGS = {
     steps: num('Footsteps', 1, [0, 2, 0.05], { help: `0: none. ${TIMES}` }),
     wind: num('Wind', 1, [0, 2, 0.05], { help: `Round the bell and in the chain. ${TIMES}` }),
     bells: num('Bells, cymbals and the gong', 1, [0, 1.5, 0.05], { help: `Those one strikes and those that ring by themselves. ${TIMES}` }),
+    crickets: num('Crickets at night', 1, [0, 2, 0.05], { help: `0: none. ${TIMES}` }),
+    rain: num('Rain', 1, [0, 2, 0.05], { help: `0: none. ${TIMES}` }),
+    thunder: num('Thunder', 1, [0, 1.5, 0.05], { help: `0: none. ${TIMES}` }),
+    work: num('Tools and fire of the workshop', 1, [0, 2, 0.05], { help: `The melt, the furnace, the hammers below, and the games. 0: none. ${TIMES}` }),
     guide: yes('The film and the guided walk begin with a voice', false, 'The voice of the visitor’s device.'),
     pace: num('Speed of the voice', 1, [0.6, 1.4, 0.05], { help: TIMES }),
     voice: one('Which voice speaks', 'any', [['any', 'The device’s own'], ['female', 'A woman’s, where there is one'], ['male', 'A man’s, where there is one']]),
@@ -144,6 +162,10 @@ export const SETTINGS = {
   } },
   walks: { name: 'Walks', heading: 'Guided walks', fields: {
     on: yes('Offer the guided tour', true),
+    main: list('The short tour: its stops, and their order', STOPS, 'all, as made', 'A stop that is not named is left out. Its words are among the words of the museum.'),
+    long: lines('The long tour: its stops', 160, 80, 'every ring, as made', WALK),
+    ...each('stay', (n) => num(`Least time at this stop: ${n}`, 0, [0, 120, 1], { unit: 's', help: '0: as long as its words need. It is never shorter than what happens there, nor than its voice.' }), ['ride']),
+    ...each('voice', (n) => bare('sound', `Recording for this stop: ${n}`, 'the recording of its room, or the voice of the device', 'Set it for each language.')),
     first: lines('Another walk: its stops', 60, 80, 'none', WALK),
     firstName: words('Another walk: its name', 40, 'it is not offered without a name'),
     second: lines('A second walk: its stops', 60, 80, 'none', WALK),
@@ -155,6 +177,9 @@ export const SETTINGS = {
     views: list('High places to look down from', [['whole', 'The whole bell'], ['bells', 'Over the eight bells']], 'both'),
     moments: list('Moments shown in the help', [['arrival', 'The arrival'], ['whole', 'The whole bell'], ['up', 'Up the shaft'], ['lamps', 'The lamps'], ['dancer', 'Before the dancer']], 'all'),
     photoPlaces: list('Good views for photographs', [['whole', 'The whole bell'], ['chain', 'On the chain'], ['gate', 'The gate'], ['hollow', 'The hollow'], ['copper', 'The copper bell'], ['bidri', 'The bidri bell'], ['round', 'The Round'], ['up', 'Up the shaft'], ['images', 'The images'], ['dancer', 'The dancer']], 'all'),
+  } },
+  pictures: { name: 'Pictures', heading: 'Pictures', fields: {
+    focus: { kind: 'spot', label: 'Most important place of a picture', built: [], says: 'as made', help: 'It stays in sight wherever the picture is cut to fit.' } as Field<readonly number[]>,
   } },
   games: { name: 'Games', heading: 'Games', fields: {
     passport: yes('The passport and its seals', true),
@@ -246,25 +271,28 @@ type Fields<G extends Group> = All[G]['fields']
 type Of<X> = X extends { built: infer T } ? T : never
 export type Any = Field<number> | Field<boolean> | Field<string> | Field<readonly string[]> | Field<readonly number[]>
 type Name = { [G in Group]: `${G}.${keyof Fields<G> & string}` }[Group]
-export type Reach = 'room' | 'work' | 'lang' | 'quality'
+export type Reach = 'room' | 'work' | 'lang' | 'hour' | 'quality'
 
 /** What else than the museum and an exhibition a line can be set for. */
 export const REACH: Partial<Record<Name, readonly Reach[]>> = {
-  'rooms.light': ['room'], 'rooms.exposure': ['room', 'quality'], 'rooms.colour': ['room'], 'rooms.lamps': ['room'], 'rooms.lampsWarmth': ['room'], 'rooms.sounds': ['room'], 'rooms.echo': ['room'],
+  'rooms.light': ['room', 'hour'], 'rooms.exposure': ['room', 'hour', 'quality'], 'rooms.colour': ['room', 'hour'], 'rooms.lamps': ['room', 'hour'], 'rooms.lampsWarmth': ['room', 'hour'], 'rooms.sounds': ['room', 'hour'], 'rooms.echo': ['room'],
   'rooms.name': ['room', 'lang'], 'rooms.line': ['room', 'lang'], 'rooms.about': ['room', 'lang'], 'rooms.spoken': ['room', 'lang'], 'rooms.closed': ['quality'], 'rooms.arrive': ['room'], 'rooms.turn': ['room'],
-  'works.spoken': ['work', 'lang'], 'works.lamp': ['work'], 'works.lampStrength': ['work'], 'works.lampWarmth': ['work'], 'works.finish': ['work'], 'works.tint': ['work'], 'works.press': ['work'], 'works.from': ['work'], 'works.until': ['work'], 'works.order': ['work'], 'works.related': ['work'], 'works.sale': ['work'],
+  'works.spoken': ['work', 'lang'], 'works.lamp': ['work', 'hour'], 'works.lampStrength': ['work', 'hour'], 'works.lampWarmth': ['work', 'hour'], 'works.finish': ['work'], 'works.tint': ['work'], 'works.press': ['work'], 'works.from': ['work'], 'works.until': ['work'], 'works.order': ['work'], 'works.related': ['work'], 'works.sale': ['work'],
+  // the sky is one program, in which each of the three hours has its own number (sutradhar/light.ts)
+  'sky.sun': ['hour'], 'sky.sunset': ['hour'], 'sky.clouds': ['hour'],
+  ...(Object.fromEntries(STOPS.map(([id]) => [`walks.voice.${id}`, ['lang']])) as Partial<Record<Name, readonly Reach[]>>), 'pictures.focus': ['work'],
   'walks.firstName': ['lang'], 'walks.secondName': ['lang'], 'walks.thirdName': ['lang'],
   'map.label': ['room', 'lang'],
-  'home.news': ['lang'], 'home.newsFrom': ['lang'], 'home.newsUntil': ['lang'], 'home.newsLink': ['lang'], 'home.sections': ['lang'], 'home.page': ['lang'], 'home.picture': ['lang'], 'home.film': ['lang'], 'home.cards': ['lang'], 'home.features': ['lang'], 'bazaar.order': ['work'],
+  'home.news': ['lang'], 'home.newsFrom': ['lang'], 'home.newsUntil': ['lang'], 'home.newsLink': ['lang'], 'home.sections': ['lang'], 'home.page': ['lang'], 'home.picture': ['lang'], 'home.film': ['lang'], 'home.cards': ['lang'], 'home.features': ['lang'], 'home.tips': ['lang'], 'bazaar.order': ['work'],
   'languages.state': ['lang'],
   'search.title': ['lang'], 'search.description': ['lang'],
   // each level is made up once, when the museum opens, so these are read for it
   'quality.glow': ['quality'], 'quality.sharp': ['quality'], 'quality.grade': ['quality'],
-  'sound.steps': ['room'], 'sound.wind': ['room'], 'sound.pace': ['lang'], 'sound.voice': ['lang'],
+  'sound.steps': ['room'], 'sound.wind': ['room', 'hour'], 'sound.bells': ['room'], 'sound.crickets': ['room'], 'sound.rain': ['room', 'hour'], 'sound.thunder': ['room', 'hour'], 'sound.work': ['room', 'hour'], 'sound.pace': ['lang'], 'sound.voice': ['lang'],
 }
 
 /** Lines that belong to one work, room or stop and mean nothing for the whole museum. */
-export const ONLY: ReadonlySet<string> = new Set<Name>(['rooms.name', 'rooms.line', 'rooms.about', 'rooms.spoken', 'rooms.arrive', 'rooms.turn', 'works.spoken', 'works.from', 'works.until', 'works.order', 'works.related', 'works.sale', 'map.label', 'bazaar.order'])
+export const ONLY: ReadonlySet<string> = new Set<Name>(['rooms.name', 'rooms.line', 'rooms.about', 'rooms.spoken', 'rooms.arrive', 'rooms.turn', 'works.spoken', 'works.from', 'works.until', 'works.order', 'works.related', 'works.sale', 'map.label', 'bazaar.order', 'pictures.focus'])
 
 /** Every line by its key. */
 export const LINES: ReadonlyMap<string, Any> = new Map(Object.entries(SETTINGS).flatMap(([g, { fields }]) => Object.entries(fields as unknown as Record<string, Any>).map(([f, x]) => [`${g}.${f}`, x] as const)))
@@ -288,6 +316,7 @@ export function wrong(f: Any, v: unknown): string | null {
     case 'date': return typeof v === 'string' && (v === '' || (/^\d{4}-\d\d-\d\d$/.test(v) && new Date(`${v}T00:00:00Z`).toJSON()?.startsWith(v))) ? null : `“${f.label}” is a day, like 2027-01-31.`
     case 'link': return typeof v === 'string' && v.length <= 500 && (v === '' || /^(\/(?!\/)|https:\/\/)[^\s"'<>\\]+$/.test(v)) ? null : `“${f.label}” is an address that begins with https://.`
     case 'point': return Array.isArray(v) && (v.length === 0 || v.length === 3) && v.every((x) => typeof x === 'number' && Math.abs(x) < 1000) ? null : `“${f.label}” is three numbers, in metres.`
+    case 'spot': return Array.isArray(v) && (v.length === 0 || v.length === 2) && v.every((x) => typeof x === 'number' && x >= 0 && x <= 1) ? null : `“${f.label}” is two numbers from 0 to 1.`
     case 'list': return Array.isArray(v) && v.length >= (f.least ?? 0) && new Set(v).size === v.length && v.every((x) => f.options.some(([o]) => o === x)) ? null : `“${f.label}” is ${f.least ? `at least ${f.least}` : 'any'} of: ${f.options.map(([, l]) => l).join(', ')}.`
     case 'lines': return Array.isArray(v) && v.length <= f.most && v.every((x) => typeof x === 'string' && x.length <= f.longest) ? null : `“${f.label}” is at most ${f.most} lines of ${f.longest} letters.`
   }
@@ -331,7 +360,7 @@ export const settingsTurn = () => turn
  * Texts and recordings of which the museum has a translation or a voice in every language: set without a language they are the English
  * ones, and the others keep their own. Not so what has none beside it: the notice, and the names of walks that were added.
  */
-const ENGLISH = /^(words\.|front\.(?!picture\.)|(rooms\.(name|line|about|spoken)|works\.spoken|map\.label|search\.(title|description))$)/
+const ENGLISH = /^(words\.|front\.(?!picture\.)|(rooms\.(name|line|about|spoken)|works\.spoken|walks\.voice\.\w+|map\.label|search\.(title|description))$)/
 const near = (from: readonly Row[], key: string, at: At) => nearest(at.lang && at.lang !== 'en' && ENGLISH.test(key) ? from.filter((r) => r.key === key && readScope(r.scope)?.lang) : from, key, at)
 /** The same from rows of one's own, for the server: everything about the place is said. */
 export function settingIn<G extends Group, F extends keyof Fields<G> & string>(from: readonly Row[], group: G, field: F, at: At): Of<Fields<G>[F]> {

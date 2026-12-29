@@ -62,7 +62,7 @@ export function Shell({ progress, children, leaving }: { progress: number; child
 }
 const TIPS = ['1', '2', '3', '4', '5', '6', '7', '8']
 function Tip() {
-  const own = setting('home', 'tips'), all = own.length ? own : TIPS, [i, setI] = useState(() => Math.floor(Math.random() * TIPS.length)), { t } = useT(), at = i % all.length
+  const own = setting('home', 'tips', { lang: useT().lang }), all = own.length ? own : TIPS, [i, setI] = useState(() => Math.floor(Math.random() * TIPS.length)), { t } = useT(), at = i % all.length
   useEffect(() => { const k = setInterval(() => setI((n) => n + 1), 5200); return () => clearInterval(k) }, [])
   return <p className="ui-entry__tip"><span className="ui-entry__tip-label">{t('entry.tip')}</span><span className="ui-entry__tip-text" key={at}>{t(`tip.${all[at]}` as Key)}</span></p>
 }

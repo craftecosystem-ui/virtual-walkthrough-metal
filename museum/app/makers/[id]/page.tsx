@@ -7,6 +7,7 @@ import '../../../src/metal/i18n/fonts.css'
 import { spoken, titled, type Search } from '../../../src/metal/i18n/page'
 import { rich } from '../../../src/metal/i18n/rich'
 import '../../../src/museum/ui/standalone.css'
+import { focusOf } from '../../../src/metal/sutradhar/focus'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,7 +42,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 export default async function MakerPage({ params, searchParams }: Props) {
-  const { w: tongue, p, to, lang } = await spoken(searchParams)
+  const { w: tongue, p, to, lang, rows } = await spoken(searchParams)
   const data = await load((await params).id)
   if (!data) notFound()
   const { maker: m, works } = data
@@ -66,7 +67,7 @@ export default async function MakerPage({ params, searchParams }: Props) {
 
         <div className="sp-head">
           {portrait ? (
-            <img className="sp-portrait" src={portrait} alt={p('maker.portrait', { name: m.name })} width={144} height={144} />
+            <img className="sp-portrait" src={portrait} style={focusOf(portrait, rows)} alt={p('maker.portrait', { name: m.name })} width={144} height={144} />
           ) : (
             <div className="sp-portrait sp-portrait--empty" aria-hidden="true">?</div>
           )}

@@ -114,10 +114,10 @@ export class Soundscape {
   }
 
   /** How loud the curators want a kind of sound, where the visitor is now. */
-  private wish: { turn: number; room: string; k: { own: number; wind: number; bells: number; steps: number; echo: number } } | null = null
+  private wish: { turn: number; room: string; k: { own: number; wind: number; bells: number; steps: number; echo: number; crickets: number; rain: number; thunder: number; work: number } } | null = null
   private set(l: Listener) {
     const w = this.wish; if (w && w.turn === settingsTurn() && w.room === l.zone) return w.k
-    const at = { room: l.zone }, own = setting('rooms', 'sounds', at), k = { own, wind: own * setting('sound', 'wind', at), bells: setting('sound', 'bells'), steps: setting('sound', 'steps', at), echo: setting('rooms', 'echo', at) }
+    const at = { room: l.zone }, own = setting('rooms', 'sounds', at), k = { own, wind: own * setting('sound', 'wind', at), bells: setting('sound', 'bells', at), steps: setting('sound', 'steps', at), echo: setting('rooms', 'echo', at), crickets: own * setting('sound', 'crickets', at), rain: own * setting('sound', 'rain', at), thunder: own * setting('sound', 'thunder', at), work: setting('sound', 'work', at) }
     this.wish = { turn: settingsTurn(), room: l.zone, k }; return k
   }
   private get loud() { return Math.min(1.25, this.vol * setting('sound', 'all')) }
@@ -197,7 +197,7 @@ export class Soundscape {
     for (const q of this.flames) {
       const d = Math.hypot(q.at[0] - l.x, q.at[1] - l.y, q.at[2] - l.z), low = HEARTHS.includes(q.room as ZoneId), near = (low ? HEARTHS.includes(room as ZoneId) : room === 'lamps' || room === 'images') && d < q.far
       if (near !== q.on) { q.on = near; if (near) { q.src.connect(q.g); q.pan.connect(this.dry) } else { q.src.disconnect(); q.pan.disconnect(); q.g.gain.cancelScheduledValues(t); q.g.gain.value = 0 } }
-      if (near) { q.g.gain.setTargetAtTime(((q.loud * this.set(l).own) / Math.hypot(d, 0.8)) * Math.min(1, (q.far - d) / 3), t, 0.2); this.place(q.pan, q.at, l, 0.09) }
+      if (near) { q.g.gain.setTargetAtTime(((q.loud * this.set(l).own * (low ? this.set(l).work : 1)) / Math.hypot(d, 0.8)) * Math.min(1, (q.far - d) / 3), t, 0.2); this.place(q.pan, q.at, l, 0.09) }
     }
   }
   private gather_() { if (!this.weather && this.ctx && !this.dead) this.weather = new Weather(this.ctx) }
@@ -205,7 +205,7 @@ export class Soundscape {
   private pour(l: Listener, room: RoomId, t: number) {
     const rain = Math.max(l.rain ?? 0, l.chosen ? 0.3 : 0); if (rain > 0) this.gather_(); const got = this.weather?.rain
     if (!this.pours) { const a = got?.['rain-stone'], b = got?.['rain-within']; if (rain <= 0 || !a || !b) return; this.pours = { open: this.bed(a, 0, Math.random() * a.duration), within: this.bed(b, 0, Math.random() * b.duration) } }
-    let k = rain * driven(l.storm ?? 0, l.gust ?? 0) * RAIN * this.set(l).own; for (const q of this.claps) k *= aside(t - q.from, q.over * through(room)[0])
+    let k = rain * driven(l.storm ?? 0, l.gust ?? 0) * RAIN * this.set(l).rain; for (const q of this.claps) k *= aside(t - q.from, q.over * through(room)[0])
     const [open, within] = FALLS(room), tau = this.claps.size ? 0.15 : 0.6; this.pours.open.g.gain.setTargetAtTime(k * open, t, tau); this.pours.open.f.frequency.setTargetAtTime(1200 + 15000 * open * (0.4 + 0.6 * rain), t, 0.4); this.pours.within.g.gain.setTargetAtTime(k * within, t, tau); this.pours.within.f.frequency.setTargetAtTime(2400, t, 0.4)
     for (const q of this.claps) this.roll(q, l, room, 0.12)
   }
@@ -217,12 +217,12 @@ export class Soundscape {
     this.claps.add(it); this.roll(it, this.last, roomAt(this.last.zone, this.last.z), 0.001); src.onended = () => { this.claps.delete(it); for (const n of [src, f, g, e, p]) n.disconnect() }; src.start(it.from)
   }
   private roll(q: { g: GainNode; f: BiquadFilterNode; e: GainNode; p: PannerNode; loud: number; yaw: number; wide: number }, l: Listener, room: RoomId, tau: number) {
-    const [part, hertz] = through(room), t = this.ctx!.currentTime, a = q.loud * part * this.set(l).own, d = 1.4 - 0.7 * q.wide // the farther, the wider it lies along the sky
+    const [part, hertz] = through(room), t = this.ctx!.currentTime, a = q.loud * part * this.set(l).thunder, d = 1.4 - 0.7 * q.wide // the farther, the wider it lies along the sky
     q.g.gain.setTargetAtTime(a * this.loud, t, tau); q.e.gain.setTargetAtTime(a * 0.3, t, tau); q.f.frequency.setTargetAtTime(hertz, t, tau); this.place(q.p, [l.x + Math.sin(q.yaw) * d, l.y + 0.4 * d, l.z - Math.cos(q.yaw) * d], l, tau)
   }
   private night(l: Listener, room: RoomId, t: number) {
     const all = singing(l.hour, l.rain); if (!this.singers) { if (!all) return; this.singers = []; void this.gather().catch(() => {}); return }
-    const own = this.set(l).own; this.singers.forEach((q, k) => {
+    const own = this.set(l).crickets; this.singers.forEach((q, k) => {
       const [x, y, z] = q.of.at, d = Math.hypot(x - l.x, y - l.y, z - l.z), on = d < FAR && (all > 0 || q.g.gain.value > 1e-4)
       if (on !== q.on) { q.on = on; if (on) { q.src.connect(q.g); q.pan.connect(this.dry) } else { q.src.disconnect(); q.pan.disconnect(); q.g.gain.cancelScheduledValues(t); q.g.gain.value = 0 } }
       if (!on) return
@@ -243,7 +243,7 @@ export class Soundscape {
       if (room === 'hollow' || (room === 'open' && l.z < 122) || echo === 'bell' || echo === 'pierced') { const az = Math.atan2(l.x, -l.z) + (R() - 0.5) * 1.5, many = 2 + Math.floor(R() * 4 * (0.5 + this.gust)); let after = 0; for (let i = 0; i < many; i++) { const a = az + (R() - 0.5) * 0.35; this.any('small', { at: [66 * Math.sin(a), 16.8, -66 * Math.cos(a)], home: 'hollow', gain: (0.3 + 0.35 * R()) * small, wide: 16, wet: 0.5, rate: R() < 0.4 ? 0.5 : 1, after }); after += 0.09 + R() * 0.4 } }
     }
     if (t > n.one) { n.one = t + 22 + R() * 26; if (room === 'lamps' || room === 'images' || room === 'steps') this.any('ghanta', { at: [0, FLOORS.lamp + 3, l.z > 0 ? -17 : 17], home: 'lamps', gain: 4.6 * small, wide: 9, wet: 0.8 }) }
-    for (const s of sounding(l.zone, [l.x, l.y, l.z], t, this.things)) if (!this.any(s.name, { ...s, gain: s.gain * own.own })) void this.take([s.name])
+    for (const s of sounding(l.zone, [l.x, l.y, l.z], t, this.things)) if (!this.any(s.name, { ...s, gain: s.gain * own.own * (s.name === 'hammer' ? own.work : 1) })) void this.take([s.name])
   }
 
   private place(p: PannerNode, at: Vec3, l: Listener, tau: number) {

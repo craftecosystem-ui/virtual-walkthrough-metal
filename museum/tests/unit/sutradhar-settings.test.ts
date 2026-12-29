@@ -12,6 +12,7 @@ import { cleanRows, held, hold, LINES, ONLY, REACH, setting, settingIn, SETTINGS
 import { finished, finishOf, graded, KEY_LIGHT, ofGrade, RoomLight, skied, warmer } from '../../src/metal/sutradhar/light'
 import { TWEAKED, tweak } from '../../src/metal/sutradhar/tweak'
 import { FS as SKY_FS } from '../../src/metal/engine/sky'
+import { STOPS } from '../../src/metal/tour/stops'
 import { WORK_FS } from '../../src/metal/engine/metal'
 import { FILM } from '../../src/metal/engine/post'
 
@@ -38,6 +39,8 @@ it('reads every setting it offers, and for every place it says', () => {
   const all = [...code].filter(([f]) => !/sutradhar\/(settings|lines)\.ts$/.test(f)).map(([, s]) => s).join('\n')
   // the texts are read by their names, each like the next (relaid in i18n/core.ts)
   for (const [g, { fields }] of groups) if (!TEXTS.includes(g)) for (const f of Object.keys(fields)) {
+    // a line for each stop of the short tour is read by the name of the stop (sutradhar/shown.ts)
+    const own = /^(stay|voice)\.(\w+)$/.exec(f); if (g === 'walks' && own) { assert.ok(STOPS.some((s) => s.id === own[2]), f); assert.ok(all.includes(`line(\`${own[1]}.`), f); continue }
     const read = new RegExp(`\\b(setting\\(|settingIn\\(\\w+, )'${g}', '${f}'`).test(all)
     assert.ok(read, `nothing reads ${g}.${f}`)
   }
@@ -57,7 +60,7 @@ it('is the museum as it was made when nothing is set', () => {
 
 it('takes only what it can use, one value for each line', () => {
   assert.equal(cleanRows(undefined), undefined)
-  const none = [row('walking', { speed: 2 }), row('walking.speed', 9), row('walking.run', '2'), row('walking.eyes', NaN), row('walking.click', 0), row('nothing.a', 1), row('toString', 1), row('rooms.light', null), row('walking.speed', 2, 'room:copper'), row('home.tips', ['1', '1']), row('rooms.light', 1.2, 'room:copper;hour:day')]
+  const none = [row('walking', { speed: 2 }), row('walking.speed', 9), row('walking.run', '2'), row('walking.eyes', NaN), row('walking.click', 0), row('nothing.a', 1), row('toString', 1), row('rooms.light', null), row('walking.speed', 2, 'room:copper'), row('home.tips', ['1', '1']), row('walking.speed', 2, 'museum;hour:day')]
   assert.equal(cleanRows(none), undefined)
   const good = [row('walking.speed', 2), row('walking.speed', 1.5, 'exhibition:e'), row('works.lampStrength', 0, 'work:sculptures/a'), row('home.tips', ['3', '1']), row('quality.glow', 2, 'museum;quality:medium')]
   assert.deepEqual(cleanRows([...none, ...good]), good)

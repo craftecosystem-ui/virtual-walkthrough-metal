@@ -9,7 +9,7 @@ import { getPrefs } from '../ui/prefs'
 import { current, covered, cut, getPage, setPage } from '../ui/session'
 import { readOut } from '../ui/voice'
 import { by, Lead, think } from './lead'
-import { keepStop, LONG } from './long'
+import { keepStop } from './long'
 import { lookAt, placesFor, recordingAt, staying, stopsOf, wordsAt, type Place } from './stops'
 
 export interface Guide { i: number; n: number; stage: 'walk' | 'look' | 'done'; held: 'asked' | 'strayed' | null; place: Place; stay: number; hush: boolean }
@@ -28,10 +28,11 @@ const fades = () => getPrefs().fade ?? get().still
 export const guiding = () => !!getPage().guide
 
 /** The same walk from its beginning. */
-export const againGuide = () => startGuide(0, walk)
-export function startGuide(from = 0, lines: readonly string[] | null = null) {
+export const againGuide = () => startGuide(0, walk, long)
+let /** the long tour, whose stop is kept for another day */ long = false
+export function startGuide(from = 0, lines: readonly string[] | null = null, whole = false) {
   const e = current(); if (!e?.visitor.body) return
-  stopGuide(); walk = lines; places = placesFor(get().pieces, lines ? stopsOf(lines, get().pieces, e.obstacles()) : undefined); if (!places.length) return
+  stopGuide(); walk = lines; long = whole; places = placesFor(get().pieces, lines ? stopsOf(lines, get().pieces, e.obstacles()) : undefined); if (!places.length) return
   way = new Way(e.visitor.body.c); ahead = null
   const i = Math.max(0, Math.min(places.length - 1, from)), begin = () => {
     setPage({ sheet: null, station: null, guide: { i, n: places.length, stage: 'walk', held: null, place: places[i], stay: 9, hush: false } })
@@ -72,7 +73,7 @@ function foresee(e: Engine, g: Guide) {
 function jump(p: Place) { drop(); jumping = true; cut(() => { if (getPage().guide?.place !== p) return; current()?.teleport(...p.pose); jumping = false; arrive() }) }
 function arrive() {
   const g = getPage().guide, e = current(); if (!g || !e) return
-  if (walk === LONG) keepStop(g.place.stop.id)
+  if (long) keepStop(g.place.stop.id)
   drop(); turned = false; spent = up = 0; said = -1; dealt = false; stood = { x: e.visitor.pos.x, z: e.visitor.pos.z }
   put({ stage: 'look', stay: staying(g.place, wordsAt(g.place, tr(), get().pieces).text), hush: !!g.place.stop.hush })
   if (g.place.stop.ride) rise(e, g.place)
@@ -94,7 +95,7 @@ export function goOn() {
   if (g.stage === 'look' && by(e.visitor.pos, foot(p), DRIFT, MUSEUM)) { said = -1; put({ held: null }) } else to(g.i)
 }
 function stray() { quiet(); drop(); put({ held: 'strayed' }) }
-function done() { if (walk === LONG) keepStop(null); quiet(); drop(); put({ stage: 'done', held: null }) }
+function done() { if (long) keepStop(null); quiet(); drop(); put({ stage: 'done', held: null }) }
 
 function face(e: Engine, yaw: number, pitch: number, dt: number, k: number) { const v = e.visitor, dy = around(yaw - v.yaw), dp = pitch - v.pitch, q = 1 - Math.exp(-dt * k); v.look(dy * q, dp * q) }
 function turn(e: Engine, p: Place, dt: number) { if (turned) return; const still = get().still, t = lookAt(p.stop.looks, spent, still); face(e, t.yaw * RAD, t.pitch * RAD, still ? 1 : dt, still ? 99 : 3.2) }

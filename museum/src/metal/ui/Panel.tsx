@@ -7,7 +7,7 @@ import { LiveSection, LiveTour } from '../live-visitors/Panels'
 import { useLive } from '../live-visitors/live'
 import { chosen, offered, roomsShown, stationsShown } from '../sutradhar/shown'
 import { setting } from '../sutradhar/lines'
-import { leftAt, LONG, longOpen, minutesOf } from '../tour/long'
+import { leftAt, longLines, longOpen, minutesOf } from '../tour/long'
 import { walksOffered } from '../tour/walks'
 import { present, useTrail } from '../trail/trail'
 import { MOMENTS } from '../world/moments'
@@ -91,7 +91,7 @@ export function MenuDrawer({ company }: { company: boolean }) {
   const rooms = <section key="rooms" className="st-part" aria-labelledby="st-p-rooms"><h3 id="st-p-rooms" className="ui-kicker">{t('pass.rooms')}</h3><ul className="ui-favs">{roomsShown().map((z, i) => <Row key={z.id} id={`room-${z.id}`} mark={num(i + 1, { minimumIntegerDigits: 2 })} title={room(z.id).name} current={zone === z.id} label={zone === z.id ? t('plan.here') : undefined} onClick={() => visitRoom(z.id)} />)}</ul></section>
   const pieces = useStone((q) => q.pieces), long = useMemo(() => longOpen(pieces), [pieces]), left = leftAt(long)
   /** The long tour and the curators' own walks stand under the museum's. */
-  const row = (e: Entry) => [<Row key={e.id} id={e.id} icon={e.icon} title={t(e.name)} note={e.note ? figures(String(e.note(now))) : e.key && e.key.split(' ').map((q) => <kbd key={q} className="ui-kbd">{q}</kbd>)} onClick={e.go!} />, ...(e.id === 'guide' ? [<Row key="long" id="walk-long" icon={IconTour} label={t('walk.length', { s: num(long.length), n: num(minutesOf(long.length)) })} title={t('walk.long')} onClick={away(() => startGuide(0, LONG))} />, ...(left ? [<Row key="long-on" id="walk-long-on" icon={IconTour} label={t('walk.long')} title={t('walk.goOn', { i: num(left + 1), n: num(long.length) })} onClick={away(() => startGuide(left, LONG))} />] : []), ...walksOffered(lang).map((w) => <Row key={w.id} id={`walk-${w.id}`} icon={IconTour} title={w.name} note={num(w.lines.length)} onClick={away(() => startGuide(0, w.lines))} />)] : [])]
+  const row = (e: Entry) => [<Row key={e.id} id={e.id} icon={e.icon} title={t(e.name)} note={e.note ? figures(String(e.note(now))) : e.key && e.key.split(' ').map((q) => <kbd key={q} className="ui-kbd">{q}</kbd>)} onClick={e.go!} />, ...(e.id === 'guide' ? [<Row key="long" id="walk-long" icon={IconTour} label={t('walk.length', { s: num(long.length), n: num(minutesOf(long.length)) })} title={t('walk.long')} onClick={away(() => startGuide(0, longLines(), true))} />, ...(left ? [<Row key="long-on" id="walk-long-on" icon={IconTour} label={t('walk.long')} title={t('walk.goOn', { i: num(left + 1), n: num(long.length) })} onClick={away(() => startGuide(left, longLines(), true))} />] : []), ...walksOffered(lang).map((w) => <Row key={w.id} id={`walk-${w.id}`} icon={IconTour} title={w.name} note={num(w.lines.length)} onClick={away(() => startGuide(0, w.lines))} />)] : [])]
   return (
     <Drawer title={t('panel.title')} kicker={t('panel.kicker')} back={false}>
       {!parts.has('panel.see') && rooms}

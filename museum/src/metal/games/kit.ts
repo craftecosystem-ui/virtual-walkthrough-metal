@@ -1,4 +1,5 @@
 /** What the games share, after those of the stone museum: one small renderer that draws only when something changed, sounds made on the spot, best results, and a way to save a picture. */
+import { setting } from '../sutradhar/lines'
 import * as THREE from 'three'
 import { SITE } from '../../site'
 import { get } from '../engine/state'
@@ -106,8 +107,8 @@ export function studio(r: THREE.WebGLRenderer): THREE.Texture {
 let ctx: AudioContext | null = null, hiss: AudioBuffer | null = null
 export interface Air { c: AudioContext; hiss: AudioBuffer; level: number }
 export function air(): Air | null {
-  const p = getPrefs(); if (!p.sound || p.volume <= 0) return null
-  try { ctx ??= new AudioContext(); if (ctx.state === 'suspended') void ctx.resume(); if (!hiss) { hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 } return { c: ctx, hiss, level: p.volume } } catch { return null }
+  const p = getPrefs(), level = p.volume * setting('sound', 'work'); if (!p.sound || level <= 0) return null
+  try { ctx ??= new AudioContext(); if (ctx.state === 'suspended') void ctx.resume(); if (!hiss) { hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 } return { c: ctx, hiss, level } } catch { return null }
 }
 
 /* ---- best results, on this device only */
