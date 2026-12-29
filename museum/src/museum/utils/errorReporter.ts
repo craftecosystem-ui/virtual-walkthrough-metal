@@ -145,7 +145,7 @@ export function installErrorReporting() {
   if (installed || typeof window === 'undefined') return
   installed = true
   window.addEventListener('error', (e) => {
-    if (!e.error && (!e.message || /^script error\.?$/i.test(e.message))) return
+    if (!e.error && (!e.message || /^(script error|ResizeObserver loop (completed with undelivered notifications|limit exceeded))\.?$/i.test(e.message))) return
     reportError(e.error ?? e.message, { kind: 'error' })
   })
   window.addEventListener('unhandledrejection', (e) => reportError(e.reason, { kind: 'unhandledrejection' }))
