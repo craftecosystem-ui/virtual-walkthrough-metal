@@ -37,9 +37,9 @@ export function northGate(doors: Parameters<typeof gatesOf>[0]): Gate[] {
 }
 /** The gates of the halls round the shaft. Behind each stands one storey of it; while neither that nor its light form was here one looked through the open gate at black walls and past them into the sky. So the gate stays closed until then, however long it takes: nobody is let into the open air by waiting, and the stairs are free meanwhile. */
 export const STOREY = /^shaft-/
-export function storeyGates(doors: readonly { a: string; b: string; p: readonly number[]; q: readonly number[]; w: number; y?: readonly number[]; level?: string }[]): Gate[] {
+export function storeyGates(doors: readonly { a: string; b: string; p: readonly number[]; q: readonly number[]; w: number; y?: readonly number[]; level?: string }[], open = false): Gate[] {
   return doors.flatMap((d) => {
-    const from = [d.a, d.b].find((id) => /-hall-(?:north|south)$/.test(id)); if (!from || !(d.a === 'gong' || d.b === 'gong') || !d.level || d.level === 'fire' /* the way onto the gong is a gap in a railing there, and a door in it stood free in the hall */) return []; const to = `shaft-${d.level}`, floor = d.y ? Math.min(...d.y) : 0
+    const from = [d.a, d.b].find((id) => /-hall-(?:north|south)$/.test(id)); if (!from || !(d.a === 'gong' || d.b === 'gong') || !d.level || (d.level === 'fire' && !open) /* the way onto the gong is a gap in a railing there, and a door in it stood free in the hall */) return []; const to = `shaft-${d.level}`, floor = d.y ? Math.min(...d.y) : 0
     return ends([{ ...d, p: [d.p[0], d.p[1]], q: [d.q[0], d.q[1]] }], new Set([from]), () => false, (id, x, z) => !!SHAPES.get(id)?.holds(x, z)).map((e) => ({ at: [e.at[0] - e.out[0] * NARROW, e.at[1] - e.out[1] * NARROW] as const, out: e.out, wide: e.wide, floor, pit: true, to, zone: 'gong', inward: true, way: { ...e, to } }))
   })
 }
@@ -47,7 +47,7 @@ export function storeyGates(doors: readonly { a: string; b: string; p: readonly 
 export const HALL = /-hall-(?:north|south)$/
 /** So far before the end of the hall the bar stands, seen from the hall, metres: the sill counts as the hall from 0.85 on, and there the picture grows dark. */
 const SILL = 0.71
-export const hallGates = (doors: Parameters<typeof storeyGates>[0]): Gate[] => storeyGates(doors).map(({ way, floor, wide }) => ({ at: [way!.at[0] + way!.out[0] * SILL, way!.at[1] + way!.out[1] * SILL] as const, out: [-way!.out[0], -way!.out[1]] as const, wide, floor, pit: true, to: way!.from, zone: 'sill', inward: true }))
+export const hallGates = (doors: Parameters<typeof storeyGates>[0]): Gate[] => storeyGates(doors, true /* at the Fire too: there is no door there, but the feet stay on the gong all the same */).map(({ way, floor, wide }) => ({ at: [way!.at[0] + way!.out[0] * SILL, way!.at[1] + way!.out[1] * SILL] as const, out: [-way!.out[0], -way!.out[1]] as const, wide, floor, pit: true, to: way!.from, zone: 'sill', inward: true }))
 /**
  * The closed doors before the bells. A bell that is still on its way has a closed door (dusk.ts), and nobody walks through it into the dark or into the open sky: the feet stop on the bridge until the bell is here
  * with the works one sees through its door, and the door has opened. If nothing more comes of it, the visitor goes on after the same time as in every other wait.

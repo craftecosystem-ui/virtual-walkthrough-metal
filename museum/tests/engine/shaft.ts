@@ -203,7 +203,7 @@ const halls = () => {
 /** A place so far from the middle of the gong, on the way to this gate. */
 const out = (g: { at: readonly number[]; floor: number }, r: number) => { const k = r / Math.hypot(g.at[0], g.at[1]); return { x: g.at[0] * k, y: g.floor, z: g.at[1] * k } }
 test('whoever steps off the gong is stopped in the light before the closed leaves of a hall that is not here, at every storey; the way back is free, nobody is held between the leaves, and the gate opens by itself', () => {
-  const m = halls(), { h, held, gates } = m, step = (t: number) => h.holdDoors(t, () => false); assert.equal(gates.length, 14); assert.ok(gates.every((g) => HALL.test(g.to)))
+  const m = halls(), { h, held, gates } = m, step = (t: number) => h.holdDoors(t, () => false); assert.equal(gates.length, 16, 'the Fire has no doors, and the feet stay on the gong there too'); assert.ok(gates.every((g) => HALL.test(g.to)))
   for (let t = 1000; t < 1200000; t += 5000) step(t) // twenty minutes
   for (const g of gates) {
     const own = m.own(g.to), radius = (p: { x: number; z: number }) => Math.hypot(p.x, p.z), walk = (from: number, to: number) => { const p = out(g, from), by = Math.sign(to - from) * 0.05; for (let i = 0; i < Math.abs(to - from) / 0.05; i++) { const u = out(g, 1); p.x += u.x * by; p.z += u.z * by; const s = held.shove(p, 0.3, 1.7, 0.3); if (s) { p.x += s.x * s.dep; p.z += s.z * s.dep } if (from < 10 && held.shut(g.to)) assert.equal(zoneIn(p.x, g.floor + 0.2, p.z), 'gong', `${g.to}: in the dark at ${radius(p)}`) } return radius(p) }
@@ -225,4 +225,22 @@ test('on the sill it is said which hall is waited for, after half a minute that 
     assert.equal(typeof h.gateWaits, 'number', g.to); assert.equal(h.gateTo, room.zone); assert.equal(h.gateStalls(1e6, 0), false); assert.equal(h.gateStalls(1e6 + 29000, 0), false); assert.equal(h.gateStalls(1e6 + 31000, 0), true); m.begun.length = 0; h.tryGate(1e6 + 32000); assert.deepEqual(m.begun, [own.id]); assert.equal(h.gateStalls(1e6 + 33000, 0.1), true, 'the words stay')
     THE_GONG.state = 'moving'; assert.equal(h.gateWaits, null, 'on a ride'); THE_GONG.state = 'open'; m.e.camera.position.set(0, g.floor + 1.62, 0); assert.equal(h.gateWaits, null, 'in the middle of the gong'); m.e.camera.position.set(eye.x, g.floor + 1.62, eye.z); own.state = 'here'; h.holdDoors(1e6 + 40000, () => false); assert.equal(h.gateWaits, null, 'it is here'); assert.equal(h.gateTo, 'gong')
   } THE_GONG.set('mouth')
+})
+test('after a jump to any hall that is held back or given up the cover never lifts: it says so, asks again once a minute and at once when wanted, and lifts by itself when the hall is here', async (c) => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'), { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[] }>
+  let t = 1e7, n = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {})
+  for (const { id } of ZONES) for (const way of ['late', 'given up', 'gone for good'] as const) {
+    if (id === 'gong') continue; const m = museum(), { h, e, l, begun } = m, { eye, sight } = arrive(id); l.length = 0; e.camera.position.copy(eye)
+    for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) l.push(part(k, LAYOUT.rooms.find((q) => r.covers.includes(q.id))?.zone ?? 'hold' /* its upper deck is no room of the plan */, r.covers, [0, 1], 'here'))
+    const on = SIGHT.standing(eye), hall = l.filter((s) => rooms[s.id].covers.some((q) => on.includes(q))); assert.ok(hall.length, `${id}: nobody asks for its hall`); n++; Object.assign(h, { askedAgain: -1e9 })
+    const own = hall[0] as Part & { lost: number }, away = () => Object.assign(own, way === 'late' ? { state: 'coming' } : { state: 'away', gave: true, lost: way === 'given up' ? t : Infinity }); away()
+    const x = Object.assign(Object.create(Engine.prototype), { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, cover: new Patience(), lifted: false, coverHeld: false, post: { shut: 0, fade: 0 }, stocked: true, eyes: false, sight, house: h, works: { lacks: () => false, settled: 0 }, stands: () => true }) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean; readonly share: number; coverHeld: boolean; lifted: boolean }
+    const from = t, stays = () => coverOf(x.fitToSee, t - from, x.coverEnded(t - from)).stays; let said = 0, asks = 0
+    for (; t - from < 400000; t += 1000) { assert.ok(stays(), `${id}, ${way}: it lifts on a bare hall after ${t - from} ms`); assert.ok(x.share < 1 && !x.lifted, id); if (x.coverHeld) said ||= t - from; else assert.equal(said, 0, 'once said it stays said'); if (way !== 'late' && own.state === 'coming' && t % 5000 === 0) { asks++; away() } }
+    assert.ok(said > 0 && said <= 121000, `${id}, ${way}: said after ${said}`); if (way !== 'late') assert.ok(asks >= 6 && asks <= 8, `${id}: asked ${asks} times`)
+    if (way !== 'late') { away(); begun.length = 0; const g = h as unknown as { tryGate(t?: number): void }; g.tryGate(t); g.tryGate(t); assert.deepEqual(begun, [own.id], 'at once, and not twice') }
+    Object.assign(own, { state: 'here', gave: false }); assert.ok(!stays() && !x.coverHeld && x.fitToSee, `${id}, ${way}: it does not lift though the hall is here`); t += 1e6
+  }
+  assert.ok(n >= 100, `${n} jumps`)
+  const s = readFileSync('src/metal/ui/session.ts', 'utf8'); assert.match(s, /stalled: e\.coverHeld/); assert.match(s, /e\.lacksHall\.length\) \{ e\.post\.fade = 0; cut\(/, 'nor does the end of a film show it')
 })
