@@ -7,7 +7,7 @@ import { Patience } from './without'
 
 interface Spot { x: number; y: number; z: number }
 interface Gate extends Bar { to: string; /** The zone one is in behind it. */ zone: string; /** It stops whoever comes from the near side and nobody who comes from behind it. */ inward?: boolean }
-const STEP = 0.05, /** So far before the outline of the bell, where its closed door stands, the bar begins: the feet stop 1.2 m before the door, so that it is seen as a door, metres. */ BEFORE = 0.6, /** The landing before the north door is short, and the flight begins beside it. */ NARROW = 0.3, /** So far from the middle of a gate one still leans against it. */ NEAR = 3, /** Who was stopped so short a time ago is still being stopped, ms. */ JUST = 500, /** Whoever comes so near to a closed door is about to go through it, metres. */ BEFORE_IT = 4, /** From farther off no leap ends behind a door of the Hold. */ LEAP = 12
+const STEP = 0.05, /** So far before the outline of the bell, where its closed door stands, the bar begins: the feet stop 1.2 m before the door, so that it is seen as a door, metres. */ BEFORE = 0.6, /** The landing before the north door is short, and the flight begins beside it. */ NARROW = 0.3, /** So far from the middle of a gate one still leans against it. */ NEAR = 3, /** Who was stopped so short a time ago is still being stopped, ms. */ JUST = 500, /** Whoever comes so near to a closed door is about to go through it, metres. */ BEFORE_IT = 4, /** Behind a door of the Hold lie several rooms: they are asked for from the landing on, metres. */ BEFORE_HOLD = 8, /** From farther off no leap ends behind a door of the Hold. */ LEAP = 12
 const BELLS = new Map(LAYOUT.rooms.filter((r) => PLAN.bells.some((b) => b.id === r.id)).map((r) => [r.id as string, outline(r.shape)]))
 /** Where the feet stop on the ways to the bells: a little before the closed door, and in any case before the place at which the visitor would count as being in the bell, and so would stand in the dark while it is not here. */
 export function gatesOf(doors: readonly { a: string; b: string; p: readonly number[]; q: readonly number[]; w: number }[], bells: readonly string[], zone: (x: number, y: number, z: number) => string = zoneIn, holds = (id: string, x: number, z: number) => !!BELLS.get(id)?.holds(x, z)): Gate[] {
@@ -73,8 +73,8 @@ export class Held extends Barred {
   }
   /** What lies behind the closed door somebody stands before or comes up to, on its outer side. */
   before(p: { x: number; y: number; z: number }): string | null {
-    let best = BEFORE_IT, to: string | null = null; if (Math.abs(p.y) > 3) return null
-    for (const g of this.gates) { if (!this.shut(g.to)) continue; const x = p.x - g.at[0], z = p.z - g.at[1], far = Math.hypot(x, z); if (far < best && x * g.out[0] + z * g.out[1] < 0.6) { best = far; to = g.to } }
+    let best = Infinity, to: string | null = null; if (Math.abs(p.y) > 3) return null
+    for (const g of this.gates) { if (!this.shut(g.to)) continue; const x = p.x - g.at[0], z = p.z - g.at[1], far = Math.hypot(x, z); if (far < best && far < (g.zone === 'hold' ? BEFORE_HOLD : BEFORE_IT) && x * g.out[0] + z * g.out[1] < 0.6) { best = far; to = g.to } }
     return to
   }
   /** The bell whose closed door somebody waits before, or nothing. */
@@ -86,6 +86,6 @@ export class Held extends Barred {
   }
   private press(p: { x: number; y: number; z: number }, lo: number, hi: number, r: number) {
     const q = this.on ? super.shove(p, lo, hi, r) : null; if (!q) return null
-    const g = (this.bars as readonly Gate[]).find((b) => Math.hypot(p.x - b.at[0], p.z - b.at[1]) < NEAR); this.last_ = this.now; if (g && this.closed.get(g.to)) this.asked = g.to; return q
+    const off = (b: Gate) => Math.hypot(p.x - b.at[0], p.z - b.at[1]), g = (this.bars as readonly Gate[]).filter((b) => off(b) < NEAR).sort((a, b) => off(a) - off(b))[0] /* the ways to two bells and to the Hold begin close together: the nearest is the one that stops */; this.last_ = this.now; if (g && this.closed.get(g.to)) this.asked = g.to; return q
   }
 }

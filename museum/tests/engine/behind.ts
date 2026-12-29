@@ -37,7 +37,15 @@ test('standing before the closed door is enough: its bridge and what one sees fr
   }
 })
 test('from farther off, and from inside, nothing changes: the door asks for nothing', () => {
-  const m = museum(), [g] = GATES; m.step(0); for (const back of [4.2, 9, -1, -3]) assert.equal(m.h.doors.before({ x: g.at[0] - g.out[0] * back, y: P.EYE, z: g.at[1] - g.out[1] * back }), null, `${back}`); assert.equal(m.h.doors.before({ x: g.at[0], y: 14, z: g.at[1] }), null, 'on another storey')
+  const m = museum(), [g] = GATES; m.step(0); for (const back of [8.2, 12, -1, -3]) assert.equal(m.h.doors.before({ x: g.at[0] - g.out[0] * back, y: P.EYE, z: g.at[1] - g.out[1] * back }), null, `${back}`); assert.equal(m.h.doors.before({ x: g.at[0], y: 14, z: g.at[1] }), null, 'on another storey')
+})
+test('of two closed doors close together the nearest is the one that is asked for', () => {
+  const m = museum(), d = m.h.doors, bells = new Set(P.PLAN.bells.map((b) => b.id as string)), g = GATES.find((q) => q.to === 'hold-bridge')!; d.on = true; d.step(0, () => true, () => false, () => 0, 0); const p = { x: g.at[0], y: 0, z: g.at[1] + 0.36 }
+  assert.ok(d.gates.some((q) => bells.has(q.to) && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < 3), 'a bell is near too'); assert.ok(d.shove(p, 0.3, 1.7, 0.3)); assert.equal(d.asks, 'hold-bridge'); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), NORTH); d.step(1, (id) => id !== NORTH, () => false, () => 0, 0); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), 'hold-bridge', 'from the landing on')
+})
+test('what the door hides begins beside rooms that are still on their way, three at a time', () => {
+  const m = museum(), g = GATES.find((q) => q.to === 'hold-bridge')!; m.stand(g, 1); m.step(0); for (const s of m.l.filter((q) => q.id.startsWith('shaft')).slice(0, 4)) s.state = 'coming'; for (let i = 0; i < 40; i++) m.turn()
+  assert.equal(m.begun[0], 'hold-bridge'); assert.equal(m.begun.filter((id) => id.startsWith('hold')).length, 3, `${m.begun}`); m.by('hold-bridge').state = 'here'; for (let i = 0; i < 40; i++) m.turn(); assert.equal(m.begun.filter((id) => id.startsWith('hold')).length, 4)
 })
 test('the door stays closed until the bridge and all one sees from it is here, and opens then; none of these rooms closes an open one', () => {
   const m = museum(), g = GATES.find((q) => q.to === 'hold-bridge')!; m.stand(g, 1); m.step(0); m.by('hold-bridge').state = 'here'; m.step(100); assert.ok(m.h.doors.shut('hold-bridge')); assert.ok(!m.h.opens('hold-bridge'))
