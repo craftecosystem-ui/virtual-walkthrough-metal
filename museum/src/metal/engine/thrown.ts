@@ -16,7 +16,7 @@ export const HOLES = 48
 interface Room { cone: Cone; /** Toward the light by evening. It comes from the side of the sun, but steeper: the sun itself stands three degrees high, and its light would never come down to the floor. */ low: V3; /** What a hole looks at: x, height, z, half the width of the light there. */ on?: readonly (readonly [number, number, number, number])[]; /** The corners in which the sheets are riveted, in degrees round the axis. */ seams?: readonly number[] }
 export const ROOMS: Readonly<Record<string, Room>> = {
   iron: { cone: { at: [14.6185, -35.2922], r: 11.48, k: 0.345, rim: 2.2, top: 12 }, low: dir(EVENING, 36), seams: [-22.5, 67.5, 157.5, -112.5], on: [
-    [14.62, 1.2, -35.29, 0.26], [14.35, 0.8, -35.1, 0.2], [14.95, 1.65, -35.4, 0.2], [18.62, 1.4, -38.87, 0.2], [20.48, 1.55, -33.56, 0.24], [17.9, 1.35, -33.76, 0.2], [9.24, 1.4, -38.13, 0.26], [16.06, 1.42, -41.2, 0.2], [17.78, 1.4, -40.5, 0.2], [21.46, 1.55, -31.15, 0.24], [6.82, 1.4, -37.23, 0.2], [14.3, 1.42, -40.65, 0.2], [11.32, 1.35, -36.57, 0.2], [20.4, 1.3, -29.5, 0.24],
+    [14.62, 1.2, -35.29, 0.62], [18.62, 1.4, -38.87, 0.3], [20.48, 1.55, -33.56, 0.36], [17.9, 1.35, -33.76, 0.3], [9.24, 1.4, -38.13, 0.4], [16.06, 1.42, -41.2, 0.3], [17.78, 1.4, -40.5, 0.3], [21.46, 1.55, -31.15, 0.36], [6.82, 1.4, -37.23, 0.3], [14.3, 1.42, -40.65, 0.3], [11.32, 1.35, -36.57, 0.3], [20.4, 1.3, -29.5, 0.4],
   ] },
   thread: { cone: { at: [-14.6185, -35.2922], r: 11.9, k: 0.357, rim: 2.2, top: 12.4 }, low: dir(EVENING, 27) },
 }
@@ -29,21 +29,29 @@ export function toWall(c: Cone, p: V3, d: V3): number {
   const x = p[0] - c.at[0], z = p[2] - c.at[1], m = c.r - c.k * p[1], a = d[0] ** 2 + d[2] ** 2 - (c.k * d[1]) ** 2, b = x * d[0] + z * d[2] + m * c.k * d[1], q = x * x + z * z - m * m
   return (-b + Math.sqrt(Math.max(0, b * b - a * q))) / a
 }
+/** The real wall of the Iron Bell is a square with round corners: how far it is from the axis at a height of 4 m, every ten degrees of a quarter, and what is left of that at other heights (measured on room.glb). */
+const FOLDED = [9.78, 9.28, 9.09, 9.17, 9.54, 10.2, 10.95, 11.15, 10.52], LEFT: readonly (readonly [number, number])[] = [[2.2, 1.067], [4, 1], [6, 0.93], [8, 0.867], [10, 0.816], [12, 0.75]]
+export function wallAt(turn: number, y: number): number {
+  const q = (((turn * 18) / Math.PI) % 9 + 9) % 9, i = Math.floor(q), a = FOLDED[i], b = FOLDED[(i + 1) % 9], n = Math.max(1, LEFT.findIndex((l) => l[0] >= y)), [y0, k0] = LEFT[n - 1], [y1, k1] = LEFT[n]
+  return (a + (b - a) * (q - i)) * (k0 + ((k1 - k0) * (Math.max(y0, Math.min(y1, y)) - y0)) / (y1 - y0))
+}
+/** How far it is from a place inside to that wall. */
+export function toFolded(c: Cone, p: V3, d: V3): number { let t = 0; const out = (s: number) => { const x = p[0] + d[0] * s - c.at[0], z = p[2] + d[2] * s - c.at[1]; return Math.hypot(x, z) > wallAt(Math.atan2(z, x), p[1] + d[1] * s) }; while (t < 25 && !out(t)) t += 0.25; let lo = t - 0.25, hi = t; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (out(m)) hi = m; else lo = m } return lo }
 export interface Shaft { /** The hole in the wall. */ from: V3; /** Where its light ends. */ to: V3; wide: number }
-/** The shafts for one way of the light: one for each work, and the double rows of the two seams that look most toward the light. */
+/** The shafts for one way of the light: one for each work, and the double row of the seam that looks most toward the light. */
 export function shaftsOf(r: Room, d: V3): Shaft[] {
-  const out: Shaft[] = [], c = r.cone, add = (to: V3, wide: number) => { const t = toWall(c, to, d), from: V3 = [to[0] + d[0] * t, to[1] + d[1] * t, to[2] + d[2] * t]; if (from[1] > c.rim + 0.1 && from[1] < c.top) out.push({ from, to, wide }) }
+  const out: Shaft[] = [], c = r.cone, add = (to: V3, wide: number) => { const t = toFolded(c, to, d) - 0.04, from: V3 = [to[0] + d[0] * t, to[1] + d[1] * t, to[2] + d[2] * t]; if (from[1] > c.rim + 0.1 && from[1] < c.top) out.push({ from, to, wide }) }
   for (const [x, y, z, w] of r.on ?? []) add([x, y, z], w)
   const turned = (deg: number) => Math.cos((deg * Math.PI) / 180) * d[0] + Math.sin((deg * Math.PI) / 180) * d[2]
-  for (const s of [...(r.seams ?? [])].sort((a, b) => turned(b) - turned(a)).slice(0, 2)) for (let i = 0; i < 8; i++) for (const side of [-0.24, 0.24]) {
-    const y = 3.1 + i * 0.95, a = (s * Math.PI) / 180, R = c.r - c.k * y, from: V3 = [c.at[0] + Math.cos(a) * R - Math.sin(a) * side, y, c.at[1] + Math.sin(a) * R + Math.cos(a) * side], t = y / d[1], to: V3 = [from[0] - d[0] * t, 0, from[2] - d[2] * t]
+  for (const s of [...(r.seams ?? [])].sort((a, b) => turned(b) - turned(a)).slice(0, 1)) for (let i = 0; i < 8; i++) for (const side of [-0.24, 0.24]) {
+    const y = 3.1 + i * 0.95, a = (s * Math.PI) / 180, R = wallAt(a + side / 9, y) - 0.04, from: V3 = [c.at[0] + Math.cos(a) * R - Math.sin(a) * side, y, c.at[1] + Math.sin(a) * R + Math.cos(a) * side], t = y / d[1], to: V3 = [from[0] - d[0] * t, 0, from[2] - d[2] * t]
     if (Math.hypot(to[0] - c.at[0], to[2] - c.at[1]) < c.r - 0.4) out.push({ from, to, wide: 0.12 })
   }
   return out.slice(0, HOLES)
 }
 
 const own = `uniform vec4 uThrow;uniform vec3 uThrowTone;uniform vec4 uCone;uniform vec4 uHoles[${HOLES}];uniform vec3 uThrowU;uniform vec3 uThrowV;uniform int uMany;`
-/** `thrown`: how much of the light comes through the wall to a place. `threads`: how much a place on the wall itself is thread, and shines. */
+/** `thrown`: how much of the light comes through the wall to a place. Where the wall itself is made of threads, the upper side of each shines. */
 export const THROWN = `${own}
 float netAt(float turn,float y,float wide,float soft_){float a=turn*11.459156,b=y*1.22;vec2 c=abs(fract(vec2(a+b,a-b))-.5);vec2 l=smoothstep(vec2(.5-wide-soft_),vec2(.5-wide+soft_),c);return 1.-(1.-l.x)*(1.-l.y);}
 float thrown(vec3 P){
@@ -51,18 +59,19 @@ float thrown(vec3 P){
   vec2 x=P.xz-uCone.xy;float m=uCone.z-uCone.w*P.y;vec3 d=uThrow.xyz;float a=dot(d.xz,d.xz)-uCone.w*uCone.w*d.y*d.y,b=dot(x,d.xz)+m*uCone.w*d.y,c=dot(x,x)-m*m,t=(-b+sqrt(max(b*b-a*c,0.)))/a;
   if(t<.6)return 0.;vec3 H=P+d*t;vec2 h=H.xz-uCone.xy;return (1.-netAt(atan(h.y,h.x),H.y,.085,.02+t*.005))*smoothstep(2.1,2.5,H.y)*(1.-smoothstep(11.6,12.4,H.y));
 }
-float threads(vec3 P){float f=max(fwidth(P.y),length(fwidth(P.xz)))*1.3;if(uMany>0)return 0.;vec2 x=P.xz-uCone.xy;float m=uCone.z-uCone.w*P.y;if(abs(length(x)-m)>.45||P.y<2.3||P.y>12.4)return 0.;return netAt(atan(x.y,x.x),P.y,.036,.01+f);}
-vec3 throwOn(vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float rough){
-  vec3 o=vec3(0.);float g=dot(N,uThrow.xyz);if(g>0.){float s=thrown(P);if(s>0.){float nl=max(dot(n,uThrow.xyz),0.);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*nl)*(base*mix(1.,.6,metal)+vec3(.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
-  float l=threads(P);if(l>0.){vec2 w=normalize(P.xz-uCone.xy);o+=uThrowTone*vec3(1.,.86,.62)*(l*(.10+.34*max(dot(w,normalize(uThrow.xz)),0.)+.16*max(-dot(w,normalize(uThrow.xz)),0.)));}
+vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float rough){
+  vec3 o=vec3(0.);float g=dot(N,uThrow.xyz);if(g>0.){float s=thrown(P);if(s>0.){float nl=max(dot(n,uThrow.xyz),0.);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)+vec3(.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
+#ifdef THREADS
+  {float f=clamp((n.y-N.y)*1.6,0.,1.);vec2 w=normalize(P.xz-uCone.xy);o+=uThrowTone*vec3(1.,.72,.38)*(f*f*(.45+.75*max(dot(w,normalize(uThrow.xz)),0.)))*smoothstep(.0,.6,uThrow.w);}
+#endif
   return o/uExpo;
 }
 `
 /** A shaft in the air: a strip that always turns its broad side to the eye. */
 const SHAFT_VS = `${HEAD}in vec3 position;in vec4 from;in vec4 to;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uThrow;out vec2 at;out float vLong;
-void main(){vec3 d=normalize(from.xyz-to.xyz),a=from.xyz,b=a-uThrow.xyz*distance(a,to.xyz),p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*to.w);at=vec2(position.x,position.y);vLong=distance(a,b)*position.y;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
+void main(){vec3 d=normalize(from.xyz-to.xyz),a=from.xyz,b=a-uThrow.xyz*distance(a,to.xyz),p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*mix(.035,to.w,position.y));at=vec2(position.x,position.y);vLong=distance(a,b)*position.y;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
 const SHAFT_FS = `${HEAD}in vec2 at;in float vLong;out vec4 o;uniform vec3 uThrowTone;uniform vec4 uThrow;uniform float uTime;${GIVE}
-void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(x*x*dust*.05*uThrow.w*mix(1.25,.6,at.y)*smoothstep(0.,.02,at.y)/uExpo)).rgb,0.);}`
+void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(x*x*dust*.05*uThrow.w*(mix(1.5,.35,sqrt(at.y))+9.*exp(-vLong*7.))*(1.-smoothstep(.93,1.,at.y))/uExpo)).rgb,0.);}`
 
 /** What throws the light in one room. */
 export class Thrown {
@@ -92,4 +101,4 @@ const made = new Map<string, Thrown>()
 /** The one of a room; null for a room whose wall lets no light through. Its walls, its works and its shafts share it, so that they always show the same light. */
 export function thrownIn(room: string): Thrown | null { const r = ROOMS[room]; if (!r) return null; let t = made.get(room); if (!t) made.set(room, (t = new Thrown(r, room === 'iron' ? 1.7 : 0.75))); return t }
 /** Lets a material of such a room show the light. Before its first picture only: it changes the program. */
-export function catches<T extends THREE.RawShaderMaterial>(m: T, room: string): T { const t = thrownIn(room); if (t) { Object.assign(m.uniforms, t.u); m.defines = { ...m.defines, THROWN: '' } } return m }
+export function catches<T extends THREE.RawShaderMaterial>(m: T, room: string, skin = ''): T { const t = thrownIn(room); if (t) { Object.assign(m.uniforms, t.u); m.defines = { ...m.defines, THROWN: '', ...(room === 'thread' && skin === 'wall' && { THREADS: '' }) } } return m }
