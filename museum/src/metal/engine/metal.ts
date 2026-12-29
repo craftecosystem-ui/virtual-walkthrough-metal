@@ -14,6 +14,7 @@ import { THROWN } from './thrown'
 import { TREMBLE } from './keys/tremble'
 import { WAVES_FS, WAVES_VS } from './waves'
 import { VAGUE_GLSL } from './vague'
+import { RING_GLSL } from './ring'
 import { HEAVENS } from './heavens'
 
 /** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. The floor under it does not mirror it: from the door its image lay on the way in as a burnt white spot. */
@@ -55,11 +56,15 @@ vec2 split(float r,float nv){vec4 c=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,
 /* What stands in the middle of the gong is before the wall behind it: the table, and the pillar above the table. Without it the floor would mirror the lit wall through both. */
 float core(vec3 p,vec3 r,float R,float low,float top){float a=dot(r.xz,r.xz),b=dot(p.xz,r.xz),c=dot(p.xz,p.xz)-R*R,d=b*b-a*c;if(c<.02||b>=0.||d<=0.||a<1e-6)return 1e4;float t=(-b-sqrt(d))/a,y=p.y+r.y*t;return y>low&&y<top?max(t,.05):1e4;}
 #endif
+#ifdef TWO
+${RING_GLSL}
+#endif
 float way(vec3 p,vec3 r){
   float t=max(((r.y<0.?uAxis.z:uAxis.w)-p.y)/(abs(r.y)<1e-4?(r.y<0.?-1e-4:1e-4):r.y),.05);vec2 o=p.xz-uAxis.xy;float rr=dot(r.xz,r.xz),oo=dot(o,o),or=dot(o,r.xz);
   for(int i=0;i<4;i++){vec4 h=uHull[i];float R=h.x+h.z*(p.y-h.y),A=rr-h.z*h.z*r.y*r.y,B=or-h.z*R*r.y,C=oo-R*R,D=B*B-A*C,s=sqrt(max(D,0.));t=min(t,max(B<0.?(A>1e-4?(s-B)/A:1e4):(D>0.?-C/max(B+s,1e-4):1e4),.05));}
 #ifdef TWO
   if(uMix>=0.)t=min(t,min(core(p,r,${TABLE.r},-.1,${TABLE.top}),core(p,r,${TABLE.pillar},${TABLE.top},uPost)));
+  if(uDrum>0.)t=ringed(p,r,t);
 #endif
   return t;
 }
