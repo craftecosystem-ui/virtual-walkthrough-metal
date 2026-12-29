@@ -26,6 +26,7 @@ import { coverOf, percent } from '../engine/cover'
 import { LATEST, openWhenHere } from '../engine/opening'
 import { lastByte } from '../engine/again'
 import { Patience } from '../engine/without'
+import { tapSpent } from './tap'
 
 let engine: Engine | null = null
 export const current = () => engine
@@ -53,7 +54,7 @@ export const cue = (c: Cue) => { if (getPrefs().sound) noise?.(c) }
 
 let idle = 0
 export function attach(e: Engine) {
-  engine = e; e.visitor.onStation = openStation; e.visitor.onWare = openWare; e.visitor.onBeside = () => { if (!page.shoot) closePiece() }
+  engine = e; e.visitor.onStation = openStation; e.visitor.onWare = openWare; e.visitor.onBeside = () => { if (!page.shoot && !tapSpent()) closePiece() }
   const step = e.film.update.bind(e.film); let clock = 0
   e.film.update = (dt) => {
     if (get().phase === 'loading') return step(0)

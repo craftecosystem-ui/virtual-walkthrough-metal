@@ -17,6 +17,7 @@ import { onStamp, SEALS, stamp } from './passport'
 import { planShown, setPrefs, usePrefs } from './prefs'
 import { MarkSign, Seal } from './Seal'
 import { current, facing, getPage, leaveFilm, modal, nearest, onPage, openPiece, oursHere, openStation, playFilm, setPage, stationHere, visitRoom } from './session'
+import { spendTap } from './tap'
 import { IconFilm, IconMouse, IconPanel, IconPassport, IconPeople, IconTodo, IconVR } from './stoneIcons'
 import { enterHeadset } from '../xr/Headset'
 import { startGuide, stopGuide } from '../tour/guide'
@@ -52,7 +53,7 @@ function useRow(work: string | null, shutFold: () => void) {
   useEffect(() => {
     if (!row) return
     const fold = () => { setRow(false); shut.current() }
-    const down = (e: PointerEvent) => { const on = e.target as Element; if (!ref.current?.contains(on) && !on.closest?.('dialog, [role="dialog"]')) fold() }
+    const down = (e: PointerEvent) => { const on = e.target as Element; if (!ref.current?.contains(on) && !on.closest?.('dialog, [role="dialog"]')) { spendTap(); fold() } }
     // the menus of the row close first, each by itself
     const key = (e: KeyboardEvent) => { if (e.key !== 'Escape' || document.querySelector('dialog[open], .ui-hud__right :is(.ui-quality__menu, .ui-atmos__panel)')) return; e.stopPropagation(); fold(); menu.current?.focus({ preventScroll: true }) }
     addEventListener('pointerdown', down, true); addEventListener('keydown', key, true)
