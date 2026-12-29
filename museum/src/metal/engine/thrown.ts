@@ -80,6 +80,7 @@ ${FEET.map((f) => `  l=vec3(${f},.55).xzy-P;d=dot(l,l);if(d<9.)e+=max(dot(n,l)/s
 vec3 inHeat(vec3 o,vec3 P,vec3 v,vec3 n,vec3 base){
   float g=forged(P*vec3(9.,5.,9.))*.6+forged(P*vec3(31.,17.,31.))*.4,t=heatAt(P)+(g-.5)*.22,nv=max(dot(n,v),0.);
   o*=mix(vec3(1.),mix(vec3(.68,.84,1.5),vec3(1.35,.95,.6),smoothstep(.16,.30,t)),smoothstep(-.02,.12,t)*(1.-smoothstep(.34,.46,t)));
+  o*=1.-.78*smoothstep(.5,.85,t);/* what glows shows its own light, not that of the lamps: bright filed iron would turn pink */
   float scale=mix(.10,1.,smoothstep(.38,.68,g+dot(base,vec3(.4))));return o+ironAt(t)*scale*(.55+.45*nv)*uHeat/uExpo;}
 vec3 leafRim(vec3 v,vec3 n){return vec3(1.,.55,.26)*(.20*pow(1.-clamp(dot(n,v),0.,1.),3.5))/uExpo;}
 `
@@ -102,7 +103,11 @@ ${HEAT}
 vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float rough){
   vec3 o=vec3(0.);float g=dot(N,uThrow.xyz),round_=gain>2.?.7:0.;/* a work stands in its own light: what the leaf behind it throws back reaches its near side too */if(g>-round_){float s=thrown(P);if(s>0.){float nl=max((dot(n,uThrow.xyz)+round_)/(1.+round_),0.)*smoothstep(-round_,.22-round_,g);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)*(uMany>0?1.5:1.)+vec3(uMany>0?.006:.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
 #ifdef HEARTH
-  o+=hearth(P,n)*(base*mix(1.,.75,metal)+vec3(.035));
+  vec3 warm=hearth(P,n)*(base*mix(1.,.75,metal)+vec3(.035));
+#ifdef INHEAT
+  warm*=.3;/* the tree is black iron: its own light only touches it */
+#endif
+  o+=warm;
 #endif
 #ifdef THREADS
   {float f=clamp((n.y-N.y)*1.6,0.,1.);vec2 w=normalize(P.xz-uCone.xy);o+=uThrowTone*vec3(1.,.72,.38)*(f*f*.9*(.12+smoothstep(-.1,.9,sin(P.y*1.9+1.3*sin(3.*atan(w.y,w.x))))*(.5+.5*dot(w,normalize(uThrow.xz)))));}
