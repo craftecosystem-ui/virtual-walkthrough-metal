@@ -34,6 +34,7 @@ import { sizeAt, spreadOf } from './sizes'
 import { came, fell } from './without'
 import heavy from '../content/heavy.json'
 import { inTheWay, meets, spread, type Solid } from './clear'
+import { firstOf, meshesOf, nearlyOf } from './open'
 import { finest, lossOf, over, stepOf, together, USUAL, type Lod } from './step'
 
 const V = THREE.Vector3
@@ -41,6 +42,8 @@ export type { Lod } from './step'
 /** Above this height, in metres, a work is lit by what reaches it at five heights, from its foot to its top. */
 const TALL = 0.6
 interface Fold { maps: { t: THREE.Texture; spread: number }[]; /** Metres behind one point of the screen from which on the shape looks as with its whole pictures. */ fit: number; loose: number }
+/** What a ray strikes, how far off, and whether the drawn form is met and not only its box. */
+export interface Struck { q: Placed; t: number; form: boolean }
 export interface Placed { /** Where its middle is as it is drawn, and the lowest it reaches: see `middleOf`. */ mid: THREE.Vector3; low: number; /** Its true points in metres, where the way it lies was reckoned from them. */ real?: readonly (readonly number[])[]; /** The pictures of its far shape. */ fold?: Fold; /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; /** Since when a file of it is on its way. */ since?: number; /** When it was last one of those that should have their finest file. */ wished?: number; /** What its finest file takes on the card, bytes, once it is known that there was no room for it. */ big?: number; /** Files of it that the store does not have: nobody asks for them again. */ gone?: Set<Lod>; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
 /** Halls whose walls are deep in colour: their works get more of their own lamps, and warmer. */
 const WARMER: Partial<Record<P.ZoneId, readonly [number, number, number]>> = { heavens: [2.3, 2.0, 1.6], hours: [2.3, 2.0, 1.6] }
@@ -362,15 +365,24 @@ export class Works {
   floorOf(q: Placed) { const s = q.slot, y0 = P.groundY(s.x, s.z, s.y) - 0.2, y1 = s.y + q.tall; return rounds(s, standOf(s, q.radius, q.foot)).map((o) => ({ ...o, y0, y1 })) }
   obstacles() { return [...this.placed.values()].flatMap((q) => this.floorOf(q)) }
   stood(id: string): Placed | undefined { const h = this.e.held; if (h && plainId(h.piece.id) === plainId(id)) return h; const a = this.placed.get(plainId(id)), b = this.placed.get(twinId(plainId(id))), v = this.e.visitor.pos, d = (q: Placed) => Math.hypot(q.slot.x - v.x, q.slot.z - v.z) + Math.abs(q.slot.y - v.y); return a && b ? (d(b) < d(a) ? b : a) : a ?? b }
-  /** The work under a point of the picture: the first one that is really met, as it lies on its stand, however near another one's room begins. Where none is met, small ones have room about them, so that a finger finds them; where the rooms of several overlap, as on a tray of coins, the one that is missed by least is meant. */
+  /** The first work a ray strikes, and whether it is its form that is met and not only its box. Where the boxes of several lie on the ray their far forms are asked, which every work in sight has: one looks past a hammer, under a table and through a ring. Where no form is met the first box counts. */
+  struck(ray: THREE.Ray, sees: readonly P.ZoneId[], max = Infinity): Struck | null {
+    const l: { q: Placed; t: number }[] = []
+    for (const q of this.aims) { if (!sees.includes(q.slot.zone) || ray.distanceToPoint(q.mid) > Math.hypot(q.radius * Math.SQRT2, q.tall / 2) + 0.2) continue; const s = this.solid(q), t = s ? meets(s, ray.origin, ray.direction) : Infinity; if (t < max) l.push({ q, t }) }
+    l.sort((a, b) => a.t - b.t); let best: Struck | null = null
+    for (const { q, t } of l) { if (best && t >= best.t) break; const u = q.far ? firstOf(meshesOf([q.far]), ray) : t; if (u < Math.min(max, best?.t ?? Infinity)) best = { q, t: u, form: !!q.far } }
+    // a hair of room about a form only where the ray strikes none: else the edge of a near one would hide all of a small one behind it
+    if (!best) for (const { q, t } of l) { if (best && t >= best.t) break; const u = q.far ? nearlyOf(meshesOf([q.far]), ray, Math.min(0.02, Math.max(0.003, Math.max(q.radius * 2, q.tall) * 0.015))) : Infinity; if (u < Math.min(max, best?.t ?? Infinity)) best = { q, t: u, form: true } }
+    return best ?? (l[0] ? { ...l[0], form: false } : null)
+  }
+  /** The work under a point of the picture: the first one that is really struck, as it lies on its stand, however near another one's room begins. Where none is met, small ones have room about them, so that a finger finds them; where the rooms of several overlap, as on a tray of coins, the one that is missed by least is meant. */
   pick(ndc: THREE.Vector2, sees: readonly P.ZoneId[], max = 16): Placed | null {
-    const r = new THREE.Raycaster(); r.setFromCamera(ndc, this.e.camera); const b = new THREE.Box3(), h = new V(), { origin: o, direction: d } = r.ray, l: { q: Placed; t: number }[] = []; let met: Placed | null = null, least = max
+    const r = new THREE.Raycaster(); r.setFromCamera(ndc, this.e.camera); const b = new THREE.Box3(), h = new V(), { origin: o } = r.ray, l: { q: Placed; t: number }[] = [], met = this.struck(r.ray, sees, max); if (met) return met.q
     for (const q of this.aims) {
       if (!sees.includes(q.slot.zone) || r.ray.distanceToPoint(q.mid) > Math.hypot(q.radius * Math.SQRT2, q.tall / 2) + 0.2) continue
-      const s = this.solid(q), t = s ? meets(s, o, d) : Infinity; if (t < least) { least = t; met = q }
       const rr = q.radius * 0.9 + 0.05; b.min.set(q.mid.x - rr, q.mid.y - q.tall / 2 - 0.1, q.mid.z - rr); b.max.set(q.mid.x + rr, q.mid.y + q.tall / 2, q.mid.z + rr); const u = b.containsPoint(o) ? 0 : r.ray.intersectBox(b, h) ? h.distanceTo(o) : Infinity; if (u < max) l.push({ q, t: u })
     }
-    if (met || l.length < 2) return met ?? l[0]?.q ?? null
+    if (l.length < 2) return l[0]?.q ?? null
     const first = l.reduce((p, k) => (k.t < p.t ? k : p)).t + 4, off = ({ q }: { q: Placed }) => r.ray.distanceToPoint(q.mid) - Math.max(q.radius, q.tall / 2)
     return l.filter((k) => k.t < first).reduce((p, k) => (off(k) < off(p) ? k : p)).q
   }

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import * as THREE from 'three'
 import { behindIt, Held, isLanding, landingGates, mouthGates } from '../../src/metal/engine/held'
 import { underRim } from '../../src/metal/engine/dusk'
-import { acrossAir, atBell, House } from '../../src/metal/engine/house'
+import { acrossAir, atBell, behindTheCore, House } from '../../src/metal/engine/house'
 import { LONG, Spare } from '../../src/metal/engine/pause'
 import { ends } from '../../src/metal/engine/shut'
 import { groundIn, look } from '../../src/metal/engine/sight'
@@ -156,7 +156,7 @@ test('whoever is set down in a small bell waits for that bell alone: its mouth i
     comes(() => !m.h.awaits(zone, m.e.sight, false, true).length && !m.h.missing(m.e.camera.position).length); assert.deepEqual(m.begun, [id], `${id}: nothing else is begun under the cover`); assert.equal(m.h.mouth, id)
     m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; m.h.doors.on = true; m.h.holdDoors(0, () => false); assert.deepEqual(m.h.awaits(zone, m.e.sight), [], `${id}: no dark on foot`); assert.equal(m.h.hollow(zone, m.e.sight).length, 0)
     const stops = (g: (typeof gates)[number]) => Array.from({ length: 24 }, (_, k) => k / 10 - 2).some((k) => m.h.doors.shove({ x: g.at[0] + g.out[0] * k, y: 0, z: g.at[1] + g.out[1] * k }, 0.3, 1.7, 0.3)); for (const g of gates) assert.ok(stops(g), `${id}: one walks through its closed door`)
-    const first = m.begun.length; let last = first; comes(() => { if (m.h.mouth === null) return true; last = m.begun.length; return false }); assert.deepEqual(m.begun.slice(first, last).filter((q) => /^shaft|^mouth|^round|^gong$/.test(q) || q === 'crossings' || P.PLAN.bells.some((k) => (k.id as string) === q)), [], `${id}: something begins that its doors do not wait for`); assert.equal(m.h.mouth, null, `${id}: it never opens`); for (const q of [...P.PLAN.bells.map((k) => k.id), 'outside', 'lip', 'hold-out', 'crossings', 'hold-engine']) { const s = m.by(q); if (s) assert.ok(here(m, s), `${id}: it opens without ${q}`) }
+    const first = m.begun.length; let last = first; const line = (m.h as unknown as { pictures: { only: string | null; bound: boolean } }).pictures, most = () => m.l.filter((s) => s.state === 'coming').length; let many = 0, turn = 0; comes(() => { if (m.h.mouth === null) return true; if (turn++) assert.deepEqual([line.only, line.bound], ['dark', true], `${id}: the line carries something else`); last = m.begun.length; many = Math.max(many, most()); return false }); assert.ok(many > 2 && many <= 6, `${id}: ${many} side by side`); assert.deepEqual(m.begun.slice(first, last).filter((q) => /^shaft|^mouth|^round|^gong$/.test(q) || (q as string) === 'crossings' || P.PLAN.bells.some((k) => (k.id as string) === q)), [], `${id}: something begins that its doors do not wait for`); assert.equal(m.h.mouth, null, `${id}: it never opens`); for (const q of [...P.PLAN.bells.map((k) => k.id), 'outside', 'lip', 'hold-out', 'crossings', 'hold-engine']) { const s = m.by(q); if (s && !behindTheCore(id, q)) assert.ok(here(m, s), `${id}: it opens without ${q}`) }
     m.h.holdDoors(1000, () => false); m.h.holdDoors(1000 + 2000 * LONG, () => false); for (const g of gates) assert.ok(!stops(g), `${id}: still held`); m.by('outside').state = 'away'; m.h.stream(P.SEES[zone], m.e.sight); assert.equal(m.h.mouth, null, `${id}: closed on foot`)
   }
 })
@@ -184,4 +184,8 @@ test('the band as the museum builds it is closed all round every bell, and no ra
     const walls = [...doors, ...band_]; for (let a = 0; a < 720; a++) { const u = Math.sin((a * Math.PI) / 360), w = Math.cos((a * Math.PI) / 360); assert.ok(walls.some(([x0, z0, x1, z1]) => { const ax = x0 - centre[0], az = z0 - centre[1], ex = x1 - x0, ez = z1 - z0, D = u * ez - w * ex, k = (ax * ez - az * ex) / D, m = (ax * w - az * u) / D; return k > 0 && m > -1e-3 && m < 1.001 }), `${id}: open at ${a / 2} degrees`) }
     const o = shapes.get(id)!; for (const [x0, z0, x1, z1] of band_) for (const k of [0, 0.5, 1]) { const x = x0 + (x1 - x0) * k, z = z0 + (z1 - z0) * k; assert.ok(o.depth(x, z) > 0.36, `${id}: ${o.depth(x, z)} from the edge`) }
   }
+})
+test('the closed doors of a small bell wait for what one sees from it, and for nothing that the great Bell hides: four of the seven others, and of the Hold only what is not behind the core', () => {
+  const bells = P.PLAN.bells.map((b) => b.id as string), sees = (b: string, l: string[]) => l.filter((q) => q !== b && !behindTheCore(b, q)); for (const b of bells) assert.equal(sees(b, bells).length, 4, `${b}: ${sees(b, bells)}`); assert.deepEqual(sees('copper', bells).sort(), ['brass', 'bronze', 'gold', 'silver'])
+  for (const b of ['copper', 'gold']) assert.deepEqual(sees(b, ['hold-out', 'hold-bridge', 'hold-engine', 'hold-steam', 'hold-water']), [], b); for (const b of ['thread', 'iron']) assert.deepEqual(sees(b, ['hold-out', 'hold-bridge', 'hold-engine']), ['hold-out', 'hold-bridge', 'hold-engine'], b); for (const b of bells) for (const q of ['cross-0', 'cross-4', 'lip-east', 'span-north', 'copper-nothing']) assert.ok(!behindTheCore(b, q), `${b}: ${q}`)
 })

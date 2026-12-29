@@ -36,15 +36,21 @@ function cylinder(o: THREE.Vector3, d: THREE.Vector3, x: number, z: number, r: n
 const at = (q: Placed) => q.mid ?? q.slot
 /** An enlargement answers with the name of its work, and says that it is the one that is meant. */
 const works = (q: Placed, far: boolean): Aim => ({ k: 'work', id: plainId(q.piece.id), far, ...(q.root?.name.endsWith('*') ? { of: q } : {}) })
+/** Met far from its middle: such a one is opened from where one stands. */
+function aside(q: Placed, o: THREE.Vector3, d: THREE.Vector3) { const dx = at(q).x - o.x, dz = at(q).z - o.z, l = Math.hypot(d.x, d.z) || 1; return Math.abs(dx * d.z - dz * d.x) / l > q.radius * 1.5 + 0.3 || dx * d.x + dz * d.z < 0 }
 export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
   const c = e.visitor.body?.c; if (!c) return null
-  ray.setFromCamera(ndc, e.camera); const { origin: o, direction: d } = ray.ray, wall = c.cast(o, d, DEEP, face), up = face.y > 0.6
-  const over = e.pick(ndc, 40), g = e.pickCase(o.toArray(), d.toArray()), q = over && g && (over.slot.id === g.q.slot.id || g.t * Math.hypot(d.x, d.z) < Math.hypot(at(over).x - o.x, at(over).z - o.z) - over.radius) ? null : over
+  ray.setFromCamera(ndc, e.camera); const { origin: o, direction: d } = ray.ray, body = c.cast(o, d, DEEP, face), up = face.y > 0.6
+  const met = e.strike(ray.ray, body), wall = met && met.t > body ? met.t + 0.05 : body, over = met?.q ?? e.pick(ndc, Math.min(40, body + 0.3)), g = e.pickCase(o.toArray(), d.toArray())
+  // the glass of a case means what lies in it, but from further off one looks through it at the work behind
+  const past = !!met?.form && !!g && g.t > 3 && met.q.slot.id !== g.q.slot.id, q = !past && over && g && (over.slot.id === g.q.slot.id || g.t * Math.hypot(d.x, d.z) < Math.hypot(at(over).x - o.x, at(over).z - o.z) - over.radius) ? null : over
   const b = bellOn(o.toArray(), d.toArray()); if (b && b.t < wall + 0.4 && !(q && Math.hypot(at(q).x - o.x, at(q).z - o.z) < b.t * Math.hypot(d.x, d.z) - 1)) return { k: 'chime', n: b.i + 1 }
   const big = sounderOn(o.toArray(), d.toArray()), first = big && big.t < wall + 1.3 && !(g && g.t < big.t) && !(q && Math.hypot(at(q).x - o.x, at(q).z - o.z) < big.t * Math.hypot(d.x, d.z) - 0.6); if (first) return { k: 'sounder', i: big.i }
   const s = strikerOn(o.toArray(), d.toArray()); if (s && s.t < wall + 0.3 && !(q && Math.hypot(at(q).x - o.x, at(q).z - o.z) < s.t * Math.hypot(d.x, d.z) - 0.6)) return { k: 'striker', n: s.n }
+  // the form itself is struck and nothing drawn stands before it, whatever the round stands of its neighbours reach over
+  if (met?.form && (past || !g || met.q.slot.id === g.q.slot.id) && pressOf(plainId(met.q.piece.id)) !== 'none' && e.house.clearTo(ray.ray, met.t - 0.05)) return works(met.q, aside(met.q, o, d))
   if (q && pressOf(plainId(q.piece.id)) !== 'none') {
-    const dx = at(q).x - o.x, dz = at(q).z - o.z, l = Math.hypot(d.x, d.z) || 1, off = Math.abs(dx * d.z - dz * d.x) / l, along = (dx * d.x + dz * d.z) / l, far = off > q.radius * 1.5 + 0.3 || along < 0
+    const dx = at(q).x - o.x, dz = at(q).z - o.z, l = Math.hypot(d.x, d.z) || 1, far = aside(q, o, d)
     if (far ? true : Math.hypot(dx, dz) - q.radius * 1.3 < wall * l + 0.3) return works(q, far)
   }
   // the wares lie on a table whose rough form in the body of the museum reaches over them
@@ -59,9 +65,9 @@ export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
   const v = e.visitor.pos, away = Math.hypot(v.x, v.z)
   if (Math.abs(v.y - THE_GONG.y) < 1.5 && away < GONG.table + 3) { const t = cylinder(o, d, 0, 0, GONG.table, THE_GONG.y, THE_GONG.y + GONG.tableHigh); if (t < best) hit = { k: 'gong' } }
   if (hit) return hit
-  if (d.y < 0) for (const w of POOLS) { const t = (w.y - o.y) / d.y; if (o.y > w.y && t < wall && t < DEEP) { const p = o.clone().addScaledVector(d, t); if (poolAt(p.x, p.z, p.y) === w) return { k: 'floor', p, n: new V(0, 1, 0), wet: true } } }
-  if (wall === Infinity || !up) return null
-  const p = o.clone().addScaledVector(d, wall), w = poolAt(p.x, p.z, p.y); return { k: 'floor', p, n: face.clone(), wet: !!w && p.y < w.y }
+  if (d.y < 0) for (const w of POOLS) { const t = (w.y - o.y) / d.y; if (o.y > w.y && t < body && t < DEEP) { const p = o.clone().addScaledVector(d, t); if (poolAt(p.x, p.z, p.y) === w) return { k: 'floor', p, n: new V(0, 1, 0), wet: true } } }
+  if (body === Infinity || !up) return null
+  const p = o.clone().addScaledVector(d, body), w = poolAt(p.x, p.z, p.y); return { k: 'floor', p, n: face.clone(), wet: !!w && p.y < w.y }
 }
 
 const VS = `${HEAD}in vec3 position;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec3 uAt;uniform vec3 uN;uniform vec4 uK;uniform float uLight;out vec2 vP;

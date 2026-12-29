@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { clearTo, spreadOf, STILL, TURNED } from '../../src/metal/engine/doubled'
+import * as THREE from 'three'
+import { clearTo, shineOf, spreadOf, STILL, TURNED, turnedIn, turnedOver } from '../../src/metal/engine/doubled'
 
 const s = STILL.lamp, at = (r: number, a: number): [number, number] => [r * Math.sin((a * Math.PI) / 180), -r * Math.cos((a * Math.PI) / 180)]
 const flame = (r: number, a: number, y: number): [number, number, number] => { const [x, z] = at(r, a); return [x, y, z] }
@@ -24,4 +25,10 @@ test('a flame close over the oil keeps its shape, one far above it grows longer 
 test('what stands turned over in a floor is a skin of its room, and never the floor itself', () => {
   const rooms = JSON.parse(readFileSync(new URL('../../public/rooms/index.json', import.meta.url), 'utf8')).rooms
   for (const [id, t] of Object.entries(TURNED)) { const floor = rooms[id === 'shaft-lamp' ? 'lamp' : id].polished; for (const k of t.skins) { assert.ok(k in rooms[id].skins, `${id} ${k}`); assert.ok(!floor.skins.includes(k), `${id} ${k}`) } for (const k of t.clear ?? []) assert.ok(t.skins.includes(k), k); assert.equal(floor.y, t.y, id) }
+})
+test('the open gate shines in the oil as soon as the light form of its storey is there: the bare floor lay before it as a grey square', () => {
+  const rooms = JSON.parse(readFileSync(new URL('../../public/rooms/index.json', import.meta.url), 'utf8')).rooms, house = readFileSync('src/metal/engine/house.ts', 'utf8'); assert.ok(rooms['shaft-lamp'].far); assert.ok(house.includes('suiteOf(`${id}-far`'), 'so it is called')
+  assert.equal(turnedIn('shaft-lamp-far'), TURNED['shaft-lamp']); assert.equal(turnedIn('voice-far'), undefined)
+  const made = () => { const g = new THREE.BoxGeometry(2, 3, 0.2).translate(0, 57.5, 10.9), root = new THREE.Group(), stuff = new THREE.RawShaderMaterial({ uniforms: Object.fromEntries(['uLight', 'uColour', 'uTile', 'uTint', 'uExpo'].map((k) => [k, { value: null }])) }); g.setAttribute('uv1', g.getAttribute('uv')); stuff.userData.skin = 'shaft-mould'; root.add(new THREE.Mesh(g, stuff)); return root }
+  for (const id of ['shaft-lamp', 'shaft-lamp-far']) { assert.equal(turnedOver(id, made(), true).length, 2, id); assert.ok(shineOf(id, made(), true)?.name.endsWith('the lit gates'), id) } assert.equal(shineOf('shaft-sky-far', made(), true), null)
 })

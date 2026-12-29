@@ -154,7 +154,7 @@
  {"room":"field","name":"fold","x":16.44,"z":-8.74,"y":20.8,"yaw":164.9,"pitch":-3.3,"fov":84},
  {"room":"body","name":"row","x":7.703,"z":-16.569,"y":40.4,"yaw":140.47,"pitch":-4.17,"fov":72},
  {"room":"body","name":"bracelet","x":13.682,"z":-14.422,"y":40.4,"yaw":55.58,"pitch":-12.21,"fov":54},
- {"room":"body","name":"wall","x":-16.59,"z":-0.579,"y":40.4,"yaw":138.7,"pitch":-2.16,"fov":74},
+ {"room":"body","name":"wall","x":-17.18,"z":0.41,"y":40.4,"yaw":138.7,"pitch":-2.16,"fov":74},
  {"room":"body","name":"north","x":0.0,"z":-16.0,"y":40.4,"yaw":17.41,"pitch":11.89,"fov":80},
  {"room":"body","name":"etui","x":-13.561,"z":2.269,"y":40.4,"yaw":102.75,"pitch":-9.93,"fov":54},
  {"room":"body","name":"drums","x":-17.616,"z":8.592,"y":40.4,"yaw":175.31,"pitch":-4.53,"fov":74},

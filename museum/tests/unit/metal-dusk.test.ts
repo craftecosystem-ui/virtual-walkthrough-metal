@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { face, faced } from '../../src/metal/engine/door'
-import { doorway, dusk, duskOf, dusky, GATE, plateAt, SECOND, toTheAir } from '../../src/metal/engine/dusk'
+import { doorway, dusk, duskOf, dusky, ownLeaves, GATE, plateAt, SECOND, toTheAir } from '../../src/metal/engine/dusk'
 
 test('the doorway of a room on its way is dark at once and softly gone when the room is there', () => {
   assert.equal(dusk(0, false, 0.016), 1); let k = 1, n = 0; while (k > 0 && n < 100) { const was = k; k = dusk(k, true, 0.05); assert.ok(k < was && was - k < 0.1); n++ } assert.ok(n > 8 && n < 20); assert.equal(dusk(1, true, 0.016, true), 0, 'who asked for no movement sees none')
@@ -48,4 +48,10 @@ test('the plate of a closed gate stands behind the round wall of the core up to 
   const each = (take: (a: C, b: C, c: C) => void) => { for (let x = -3; x < 2.99; x += 0.1) { const u = Math.round((x + 0.1) * 100) / 100, x0 = Math.round(x * 100) / 100, low = Math.abs((x0 + u) / 2) < 1.8 ? 3.5 - 0.6 * ((x0 + u) / 3.6) ** 2 : 0, a: C = [x0, low, z(x0)], b: C = [u, low, z(u)], c: C = [u, 5, z(u)], d: C = [x0, 5, z(x0)]; take(a, b, c); take(a, c, d) } }
   const c = doorway(end, 0, each, GATE)!, half = Math.max(...c.filter((_, i) => i % 3 === 0)); assert.ok(half >= 1.8, `${half}`); assert.ok(Math.abs(c[2]) < z(half) - 0.02, `the plate at ${c[2]}, the wall at its edge at ${z(half)}`)
   const was = doorway(end, 0, each)!; assert.ok(Math.abs(was[2]) > z(Math.max(...was.filter((_, i) => i % 3 === 0))), 'at the depth of other doorways it stood before the wall'); assert.ok(Math.abs(Math.abs(c[2]) - plateAt(end)) < 1e-6)
+})
+test('where a room brings its own leaves for a way, no plate is drawn before them: at the Crown it stood as a dark door alone against the sky', () => {
+  const rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms, none = new THREE.Matrix4(), own = (id: string, at: [number, number], y: number) => ownLeaves(rooms[id].moves, { at }, y, none)
+  for (const z of [11.9, -11.9]) assert.equal(own('crown', [0, z], 64.82), 'last-steps'); assert.equal(own('crown', [11.9, 0], 64.82), null); assert.equal(own('crown', [0, 11.9], 56), null); assert.equal(ownLeaves(undefined, { at: [0, 0] }, 0, none), null)
+  for (const [id, r] of Object.entries(rooms) as [string, { moves?: Record<string, { waits?: string }> }][]) if (Object.values(r.moves ?? {}).some((m) => m.waits)) assert.ok(['crown', 'last-steps'].includes(id), `${id}: look at its doorway with and without the plate`)
+  assert.ok(readFileSync('src/metal/engine/house.ts', 'utf8').includes('!(m.userData.own && this.suites.some((q) => q.id === m.userData.own && !q.gave))'))
 })
