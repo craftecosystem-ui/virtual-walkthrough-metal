@@ -68,7 +68,7 @@ float forged(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 k=vec4(0.,5
 /* Hot in the lower third and again where the trunk forks; between them and beyond them black iron with the colours of tempering. */
 float heatAt(vec3 P){
   vec3 l;float r=distance(P.xz,${TRUNK}.xz),s=P.y+max(r-.65,0.)*.95,t=max(max(1.04-s*.46,.78*exp(-(s-3.)*(s-3.)*5.)),.38-s*.07)*(1.-smoothstep(.75,1.05,r)*(1.-smoothstep(2.3,2.8,P.y)))*(1.-smoothstep(3.2,4.2,r));
-${FEET.map((f) => `  l=vec3(${f},.72).xzy-P;l.y*=1.+.7*step(l.y,0.);t=max(t,1.24*exp(-dot(l,l)*4.2));`).join('\n')}
+${FEET.map((f) => `  l=vec3(${f},.72).xzy-P;l.y*=1.+.7*step(l.y,0.);t=max(t,1.12*exp(-dot(l,l)*6.5));`).join('\n')}
   return t*smoothstep(.05,.2,P.y);}/* the plates the feet stand on are cold */
 /* What iron of that heat gives of itself: nothing below a dark red. */
 vec3 ironAt(float t){return vec3(.13,.007,.0008)*smoothstep(.32,.66,t)+vec3(.34,.052,.002)*smoothstep(.54,1.,t)+vec3(.50,.21,.014)*smoothstep(.8,1.12,t);}
@@ -161,5 +161,7 @@ const made = new Map<string, Thrown>()
 export function thrownIn(room: string): Thrown | null { const r = ROOMS[room]; if (!r) return null; let t = made.get(room); if (!t) made.set(room, (t = new Thrown(r, room === 'iron' ? 2.2 : 1.35))); return t }
 /** What the tree and the smaller pieces are made of. */
 const TREE: readonly string[] = ['forged', 'filed', 'fork', 'slit', 'slit0', 'slit90', 'slit270', 'leaf']
+/** Skins that lay too dark, by room and skin, and how many times their stored light they get: the vaults over the Fire. */
+const LIFTED: Readonly<Record<string, number>> = { 'fire/vaultbrick': 2.4, 'fire/sootbrick': 2.4, 'fire/skylight': 2.4 }
 /** Lets a material of such a room show the light. Before its first picture only: it changes the program. */
-export function catches<T extends THREE.RawShaderMaterial>(m: T, room: string, skin = ''): T { const t = thrownIn(room), base = skin.split('@')[0]; if (t) { Object.assign(m.uniforms, t.u); m.defines = { ...m.defines, THROWN: '', ...(room === 'thread' && base === 'wall' && { THREADS: '' }), ...(room === 'iron' && { HEARTH: '', ...(TREE.includes(base) && { INHEAT: '' }), ...(base === 'leaf' && { LEAF: '' }) }) } } return m }
+export function catches<T extends THREE.RawShaderMaterial>(m: T, room: string, skin = ''): T { const t = thrownIn(room), base = skin.split('@')[0], lift = LIFTED[`${room}/${base}`]; if (lift) { m.uniforms.uLift = { value: lift }; m.defines = { ...m.defines, LIFTED: '' } } if (t) { Object.assign(m.uniforms, t.u); m.defines = { ...m.defines, THROWN: '', ...(room === 'thread' && base === 'wall' && { THREADS: '' }), ...(room === 'iron' && { HEARTH: '', ...(TREE.includes(base) && { INHEAT: '' }), ...(base === 'leaf' && { LEAF: '' }) }) } } return m }

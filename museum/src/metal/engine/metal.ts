@@ -160,6 +160,9 @@ ${ROWS_ON}
 #ifdef EVEN
 uniform vec2 uEven;
 #endif
+#ifdef LIFTED
+uniform float uLift;/* how many times its stored light a skin gets that lay too dark */
+#endif
 #if defined(BEAMS)||defined(FEW)
 uniform sampler3D uBeam;uniform sampler3D uBeamC;uniform vec3 uLow;uniform vec3 uPer;
 #ifdef CALM
@@ -285,6 +288,9 @@ void main(){
 #elif CHART<3
   E=calmed(E,textureLod(uLight,vec2(.5),20.).rgb,vP);{float b_=smoothstep(.9,3.2,lum(E)/max(lum(textureLod(uLight,vec2(.5),20.).rgb),1e-3));base=mix(base,vec3(.21,.150,.125),b_*.30*step(base.r,base.b));}/* near a lamp the blue turns to straw */
 #endif
+#endif
+#ifdef LIFTED
+  E*=uLift;
 #endif
   vec3 S7=textureLod(uCap,soft(vP,N),7.).rgb+discOn(vP,N);
 #ifdef TWO
