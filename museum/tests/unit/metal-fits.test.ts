@@ -30,3 +30,7 @@ test('on a phone the row of buttons waits behind one button while a work is open
   const row = h.slice(h.indexOf('className="ui-hud__right"')); assert.ok(row.indexOf('st-row-btn') < row.indexOf('<AccountMenu') && row.indexOf('<AccountMenu') < row.indexOf('<nav'), 'the button comes first for the keyboard too'); assert.match(row, /st-row-btn" aria-label=\{t\('hud\.controls'\)\} aria-expanded=\{row\}/)
   assert.match(c, /\n\.ui-icon-btn\.st-row-btn \{ display: none; \}\n@media \(max-width: 720px\) \{\n {2}\.ui-icon-btn\.st-row-btn \{ display: inline-flex; width: 44px; height: 44px;/); assert.ok(c.includes(".ui-hud__right[data-row='shut'] > :not(.st-row-btn) { display: none; }"))
 })
+test('the label of a work ends before the compass to the gong on a phone, and the name of the room does not lie over an open work', () => {
+  assert.match(css('Compass'), /@media \(max-width: 640px\) \{ \.st:has\(\.cp-far\) \.ui-prompt \{ box-sizing: border-box; max-width: calc\(100vw - 2 \* var\(--edge\)[^;]* - 124px\); \}/)
+  assert.ok(css('stone-ui').includes("@media (max-width: 980px), (max-height: 560px) { .st[data-phase='inspect'] .st-where { visibility: hidden; } }"))
+})
