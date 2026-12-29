@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { test as it } from 'node:test'
+import { LIVE, MOLTEN, moltenOf, sparksWith } from '../../src/metal/engine/molten'
+import type { Sparks } from '../../src/metal/engine/keys/sparks'
+
+it('only the metal of the Fire runs, and only the skins of the Fire are lit by it', () => {
+  assert.equal(moltenOf('round', 'molten'), null); assert.equal(moltenOf('fire', 'brick'), 0)
+  for (const skin of ['molten', 'gridfar@g3', 'tapmelt']) assert.ok(moltenOf('fire', skin)! > 1, skin)
+  assert.ok(LIVE.every((n) => n > 0))
+})
+it('more sparks at the tapping hole and the pour, and nowhere else', () => {
+  const l = [{ name: 'pit', count: 20 }, { name: 'pour', count: 20 }, { name: 'tap', count: 20 }] as Sparks[]
+  assert.equal(sparksWith('round', l), l); const s = sparksWith('fire', l); assert.equal(s[0], l[0]); assert.ok(s[1].count > 20 && s[2].count > 20); assert.equal(l[1].count, 20)
+})
+it('its part of the room program is whole and takes no name that the program has already', () => {
+  for (const [a, b] of ['()', '{}', '[]']) assert.equal(MOLTEN.split(a).length, MOLTEN.split(b).length, a + b)
+  const defined = (s: string) => [...s.matchAll(/^\s*(?:float|vec[234]|void|mat3)\s+(\w+)\s*\(/gm)].map((m) => m[1]), own = defined(MOLTEN); assert.ok(own.includes('molten') && own.includes('runs'))
+  const rest = new Set(defined(fs.readFileSync('src/metal/engine/metal.ts', 'utf8'))); for (const f of own) assert.ok(!rest.has(f), f)
+})
