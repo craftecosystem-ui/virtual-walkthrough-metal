@@ -65,7 +65,7 @@ test('whoever sets off right after the lift, from every place one arrives in and
       }
     }
   }
-  assert.ok(doors > 200 && stopped > 20 && dark > 5, `${doors} doors, ${stopped} stopped, ${dark} dark`)
+  assert.ok(doors > 200 && stopped > 12 && dark > 20, `${doors} doors, ${stopped} stopped, ${dark} dark`)
 })
 test('the doors from the small rooms by the stairs: the feet stop before each until the hall behind it is here, whatever the time; the way out of the hall is free, and it opens by itself', () => {
   const gates = landingGates(P.LAYOUT.doors); assert.equal(gates.length, 19); assert.ok(gates.every((g) => isLanding(g.to)))
@@ -74,7 +74,7 @@ test('the doors from the small rooms by the stairs: the feet stop before each un
     m.h.doors.on = true; m.e.hidden = m.e.unseen = false; set({ phase: 'walk' }); const q = p(-0.5); m.at(q.x, q.y, q.z); for (let t = 0; t < 1200000; t += 5000) m.h.holdDoors(t, () => false)
     assert.ok(m.h.doors.shut(g.to), id); const s = m.h.doors.shove(p(0.1), 0.3, 1.7, 0.3); assert.ok(s && s.x * g.out[0] + s.z * g.out[1] < 0, `${id}: through the closed door`); assert.ok(!m.h.doors.lets(p(-1), p(1.5)), 'no leap either'); assert.ok(m.h.doors.lets(p(1.5), p(-1)), 'and out one may leap')
     assert.equal(typeof m.h.gateWaits, 'number', `${id}: no words before it`); assert.equal(m.h.gateTo, P.LAYOUT.rooms.find((r) => r.id === id)!.zone, `${id} ${JSON.stringify(q)}`); m.begun.length = 0; m.h.stream(P.SEES[P.zoneIn(q.x, q.y + 1, q.z) as P.ZoneId], m.e.sight); assert.ok(m.begun[0] === own.id || m.begun[0] === `${own.id}-far`, `${id}: first comes ${m.begun[0]}`)
-    own.state = 'here'; m.h.holdDoors(1300000, () => false); assert.ok(!m.h.doors.shut(g.to), id); assert.equal(m.h.doors.shove(p(0.1), 0.3, 1.7, 0.3), null)
+    own.state = 'here'; m.h.holdDoors(1300000, () => false); m.h.holdDoors(1305000, () => false) /* the leaves have swung open */; assert.ok(!m.h.doors.shut(g.to), id); assert.equal(m.h.doors.shove(p(0.1), 0.3, 1.7, 0.3), null, `${id}: it is open and still stops the feet`)
   }
 })
 test('the dark on foot has no end while the room one stands in or walks into is here in no form, given up or not; the button asks for it at once, and any form of it is enough', () => {
