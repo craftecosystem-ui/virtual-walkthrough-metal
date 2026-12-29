@@ -294,7 +294,9 @@ export class Engine {
   /** Told once a visit, when this level is more than the machine can carry. */
   tooMuch: () => void = () => {}
   hold(on: boolean) { this.paused = on; this.times.length = this.span = 0 }
-  start() { this.clock.connect(document); const loop = () => { if (this.dead) return; this.raf = requestAnimationFrame(loop); this.frame() }; loop() }
+  private started = false
+  /** Once only: a second loop would draw every picture twice. */
+  start() { if (this.started) return; this.started = true; this.clock.connect(document); const loop = () => { if (this.dead) return; this.raf = requestAnimationFrame(loop); this.frame() }; loop() }
 
   frame(step?: number) {
     if (this.paused && step === undefined) { this.clock.update(); return }
