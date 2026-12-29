@@ -107,7 +107,7 @@ export class Heavens {
     this.beam = new THREE.Mesh(g, raw(`${HEAD}in vec3 position;in vec3 normal;uniform vec3 uFrom;uniform vec3 uTo;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vP;out vec3 vN;out float vT;
 void main(){float t=.5-position.y;vec3 w=normalize(uTo-uFrom),s=normalize(cross(w,vec3(0.,1.,0.))),k=cross(s,w);vec3 o=s*position.x+k*position.z;vN=o;vT=t;vP=mix(uFrom,uTo,t)+o*mix(.30,.52,t);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,
     `${HEAD}in vec3 vP;in vec3 vN;in float vT;out vec4 o;uniform vec3 cameraPosition;uniform vec3 uFrom;uniform vec3 uTo;uniform vec3 uTone;${GIVE}${ONLY}
-void main(){vec3 v=normalize(cameraPosition-vP),w=normalize(uTo-uFrom);v=normalize(v-w*dot(v,w));float k=abs(dot(normalize(vN),v));o=only(give(uTone*(k*k*(.55+.45*(1.-vT)))*smoothstep(0.,.16,vT)*smoothstep(1.,.97,vT)));}`,
+void main(){vec3 v=normalize(cameraPosition-vP),w=normalize(uTo-uFrom);v=normalize(v-w*dot(v,w));float k=abs(dot(normalize(vN),v));o=only(give(uTone*(k*k*(.55+.45*(1.-vT)))*smoothstep(0.,.16,vT)*(1.-smoothstep(.97,1.,vT))));}`,
     { uExpo: u.uExpo, uFrom: { value: new THREE.Vector3() }, uTo: { value: new THREE.Vector3() }, uTone: { value: this.tone } }, { side: THREE.FrontSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor }))
     this.beam.name = 'beam of the hour'; this.beam.frustumCulled = false; this.beam.renderOrder = 11; this.beam.visible = false; this.at(17.25)
     /* What shines through the holes of the pierced plate. */
