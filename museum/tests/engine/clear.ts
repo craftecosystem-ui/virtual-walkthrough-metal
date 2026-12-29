@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { best, crosses, inTheWay, meets, SIDES, spread } from '../../src/metal/engine/clear'
@@ -6,6 +7,7 @@ import { Engine } from '../../src/metal/engine/engine'
 import { cornersOf } from '../../src/metal/engine/seat'
 import { Works, type Placed } from '../../src/metal/engine/works'
 import { beforeWork } from '../../src/metal/world/before'
+import { wholeFrom } from '../../src/metal/world/near'
 import { PIECES } from '../../src/metal/world/collection'
 import * as P from '../../src/metal/world/plan'
 import built from './opened.stands.json'
@@ -21,7 +23,7 @@ interface Post { x: number; z: number; r: number; y0: number; y1: number }
 function opened(q: Placed, [fov, aspect]: readonly [number, number], posts: Post[] = [], wall = Infinity) {
   const c = new THREE.PerspectiveCamera(fov, aspect, 0.12, 100), m = Object.create(Engine.prototype) as Engine, o = m as unknown as { inspectFrame(dt: number): void; inspect: { yaw: number; dist: number } }, a = (q.slot.yaw + (q.piece.turn ?? 0) + (q.piece.front ?? 0)) * (Math.PI / 180), n = new V(Math.sin(a), 0, -Math.cos(a)), body = { c: { posts, cast: (o: THREE.Vector3, d: THREE.Vector3, far: number) => { const t = (wall - o.clone().sub(q.mid).dot(n)) / d.dot(n); return t > 0 && t < far ? t : Infinity } } }
   for (const [k, value] of Object.entries({ camera: c, scale: 1, works, unwind: new Map(), stood: () => q, visitor: { pos: new V(), yaw: 0, pitch: 0, body, from: () => {} }, last: null, inspect: null, fov })) Object.defineProperty(m, k, { value, writable: true, configurable: true })
-  for (const k of all) k.root.visible = true; m.openPiece(q.piece.id); for (let i = 0; i < 40; i++) o.inspectFrame(1); c.updateMatrixWorld(true); return { m, c, i: o.inspect }
+  /* by a link: none of the works about is here yet */ for (const k of all) k.root.visible = false; m.openPiece(q.piece.id); for (let i = 0; i < 40; i++) o.inspectFrame(1); for (const k of all) k.root.visible = true; c.updateMatrixWorld(true); return { m, c, i: o.inspect }
 }
 const PHONE = [74, 390 / 844] as const, LAPTOP = [60, 16 / 9] as const
 
@@ -78,4 +80,14 @@ test('on a phone over its limit works of another hall do with their far files th
   camera.position.copy(q.mid).add(new V(20, 0, 0)); h.small = false; assert.equal(due(), 'near', 'a laptop keeps all that is in sight'); h.small = true; assert.equal(due(), 'far')
   camera.position.copy(q.mid).add(new V(5, 0, 0)); assert.equal(due(), 'near', 'close by nothing is held back'); camera.position.copy(q.mid).add(new V(20, 0, 0)); house.over = false; house.room = 1000; q.near = null; assert.equal(due(), 'near', 'with room to spare it comes back')
   h.small = false; q.far = null; e.sight = null
+})
+/** Everything that stands fast as the museum itself knows it: the stands of the works, and the rounds each room keeps of what is built in it, its long machines among them. */
+const { rooms } = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, { blocked?: Post[] }> }
+const built_ = [...works.obstacles().map((o) => ({ ...o, y0: o.y0 ?? 0, y1: o.y1 ?? 0 })), ...P.bedsOf(P.PART), ...Object.values(rooms).flatMap((r) => r.blocked ?? [])] as Post[]
+test('a long machine is not hidden by its own rounds, nor by those of a neighbour that is taken aside', (t) => {
+  assert.ok(built_.length > 2000); const whole = (id: string) => { const q = by(id), { m, c, i } = opened(q, PHONE, built_), w = wholeFrom(corners(q), i.yaw, (i as unknown as { pitch: number }).pitch, ...PHONE, 1), far = c.position.distanceTo(q.mid); m.closePiece(); t.diagnostic(`${id}: ${far.toFixed(1)} m, whole from ${w.toFixed(1)} m`); return far >= w - 0.02 }
+  for (const id of ['0e0651a3', 'd6a39f45', 'b0261fa3', 'c9b55247', '4f615fbf', '06ac57e5']) assert.ok(whole(id), `${id} is cut`)
+  // the train of mills is 15.5 m long and its hall lets the eye stand 10 m before it: from its end it is seen whole, on a wide screen from the front
+  const q = by('23b0ede9'), front = opened(q, PHONE, [{ x: q.mid.x + 500, z: q.mid.z, r: 1, y0: -50, y1: 90 }]).i.yaw, own = built_.filter((p) => Math.hypot(p.x - q.mid.x, p.z - q.mid.z) < 6); assert.ok(own.length > 3, 'its own rounds are among them')
+  assert.ok(Math.abs(opened(q, PHONE, built_, 9.95).i.yaw - front) > 1, 'on a phone from its end'); assert.equal(opened(q, LAPTOP, built_, 9.95).i.yaw, front)
 })

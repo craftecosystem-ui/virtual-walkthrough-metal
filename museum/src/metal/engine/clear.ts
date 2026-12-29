@@ -27,8 +27,8 @@ export function crosses(q: Round, a: THREE.Vector3, b: THREE.Vector3): boolean {
   const y0 = a.y + (b.y - a.y) * t0, y1 = a.y + (b.y - a.y) * t1; return Math.min(y0, y1) < q.y1 && Math.max(y0, y1) > q.y0
 }
 
-/** Places for the eye before an opened work: straight before it first, then farther and farther to either side, degrees. */
-export const SIDES = [0, 20, -20, 40, -40, 60, -60]
+/** Places for the eye before an opened work: straight before it first, then farther and farther to either side, degrees; what is very long is seen whole only from its end. */
+export const SIDES = [0, 20, -20, 40, -40, 60, -60, 75, -75, 90, -90]
 export interface Place { yaw: number; dist: number }
 /** From where a work is seen best. `ask` says of one place how much is lost there, from 0 (nothing) to 1: what a wall keeps out of the picture and what things that stand fast hide. Where next to nothing is lost straight before the work the eye stays there, exactly as asked for; a side has to be clearly better. */
 export function best(places: readonly Place[], ask: (p: Place) => number): Place {

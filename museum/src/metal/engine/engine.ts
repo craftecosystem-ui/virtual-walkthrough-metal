@@ -234,12 +234,13 @@ export class Engine {
   /** Where walls or things that stand fast, such as posts and furniture, keep a work out of the picture, the eye goes to the side from which most of it is seen, or stays nearer. Other works are only taken away, see `clear`. */
   private stance(l: readonly THREE.Vector3[], slot: P.Slot) {
     const i = this.inspect!, c = this.visitor.body?.c, q = i.piece; if (!c) return
-    const points = spread(q.mid, l), posts = c.posts.filter((p) => Math.hypot(p.x - q.mid.x, p.z - q.mid.z) > p.r + 0.02 && !(Math.hypot(p.x - slot.x, p.z - slot.z) < q.radius + p.r && p.y1 <= q.low + 0.05)), at = new V(), d = new V(), nearer = viewOf(q.tall, q.radius, this.fov, this.camera.aspect).dist
+    const nearer = viewOf(q.tall, q.radius, this.fov, this.camera.aspect).dist, wide = (yaw: number) => Math.max(nearer, wholeFrom(l, yaw, i.pitch, this.fov, this.camera.aspect)), far = Math.max(i.dist, ...SIDES.map((k) => wide(i.yaw + (k * Math.PI) / 180))), own = this.works.within(q, far)
+    const points = spread(q.mid, l), posts = c.posts.filter((p) => { const away = Math.hypot(p.x - q.mid.x, p.z - q.mid.z); return away > p.r + 0.02 && away < far + p.r && !own(p.x, p.z) && !(Math.hypot(p.x - slot.x, p.z - slot.z) < q.radius + p.r && p.y1 <= q.low + 0.05) }), at = new V(), d = new V()
     const ask = ({ yaw, dist }: Place) => {
       const from = this.eyeOf(yaw, dist, at).distanceTo(q.mid), need = wholeFrom(l, yaw, i.pitch, this.fov, this.camera.aspect, 1), cut = Math.max(0, 1 - from / need); let lost = 0
       for (const p of points) { const far = d.subVectors(at, p).length(), t = c.cast(p, d.divideScalar(far), far - 0.05); if ((t > 0.4 && t < far - 0.05) || posts.some((o) => crosses(o, p, at))) lost++ } return Math.min(1, cut + (1 - cut) * (lost / points.length))
     }
-    const wide = (yaw: number) => Math.max(nearer, wholeFrom(l, yaw, i.pitch, this.fov, this.camera.aspect)), o = best([{ yaw: i.yaw, dist: i.dist }, ...(nearer < i.dist - 0.01 ? [{ yaw: i.yaw, dist: nearer }, { yaw: i.yaw, dist: (nearer + i.dist) / 2 }] : []), ...SIDES.slice(1).map((k) => ({ yaw: i.yaw + (k * Math.PI) / 180, dist: wide(i.yaw + (k * Math.PI) / 180) }))], ask)
+    const o = best([{ yaw: i.yaw, dist: i.dist }, ...(nearer < i.dist - 0.01 ? [{ yaw: i.yaw, dist: nearer }, { yaw: i.yaw, dist: (nearer + i.dist) / 2 }] : []), ...SIDES.slice(1).map((k) => ({ yaw: i.yaw + (k * Math.PI) / 180, dist: wide(i.yaw + (k * Math.PI) / 180) }))], ask)
     i.yaw = o.yaw; i.dist = i.view.dist = o.dist; i.view.most = Math.max(i.view.most, o.dist)
   }
   /** Where the eye stands before the opened work: never under its floor, and before a wall that would be between. */
