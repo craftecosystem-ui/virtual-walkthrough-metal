@@ -36,7 +36,10 @@ float w=max(fwidth(vUv.x),1e-4),slit=smoothstep(.006-w,.006+w,min(X,uSize.x-X));
 o=vec4(mix(uTone,metal(vP,n,vec2(vUv.x+3.,y))*mix(.15,1.,slit),uFace)*uDusk,uDusk);}`
 const hung = ({ at, out, high = HIGH }: End, floor: number) => new THREE.Vector3(at[0] - out[0] * 0.9, floor + high * 0.92, at[1] - out[1] * 0.9)
 /** So bright the doors stand that close a bell from within, times those one sees from outside: whoever was set down there looks at them for half a minute, beside a lit wall, and they were nearly black. There each leaf of the band has its own lamp too, for that of the door lies up to twenty metres off. */
-export const INSIDE = 2
+const INSIDE = 2
+/** In the dark halls less: there they stood at 94, 73 and 103 of 255 before walls of 31, 16 and 7, the brightest thing in the room. With these they are 1 to 1.5 times as bright as the wall over them. */
+const DIM: Partial<Record<string, number>> = { iron: 0.8, bronze: 0.55, bidri: 0.22 }
+export const insideOf = (bell: string) => DIM[bell] ?? INSIDE
 const steady = (expo: { value: number }, expose: number) => ({ get value() { return expo.value / 2 ** expose } }) as THREE.IUniform
 /** The bronze of a closed door. It brings its own quiet light: a lamp of its room may hang far off, or none at all, and a door that borrowed the light of the wall beside it was a black hole on some landings. `expo` is the exposure of the room, `expose` the share of it that the room tells for itself; it is taken out again, so that the door is the same in every room. */
 export const bronze = (end: End, floor: number, expo: { value: number }, expose: number, keep = 1) => raw(VS, FS, { uLamp: { value: hung(end, floor) }, uKeep: { value: keep }, uExpo: steady(expo, expose) })
