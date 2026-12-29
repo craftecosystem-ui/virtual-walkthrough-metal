@@ -7,6 +7,8 @@ export interface Spots { share: number; /** How much of the gleam of the lamps t
 export const SPOTS: Readonly<Record<string, Spots>> = {
   bronze: { share: 1.6, behind: { wall: 0.88 }, own: { de43d186: 1.25, '399da740': 2.2, '39a6a95b': 0.7, af15e798: 0.8, zen18949215: 0.6, met485529: 0.4, dc468842: 0.9, met244454: 1, cf5710fa: 1.3, '7785f990': 1.3 } },
 }
+/** What a skin behind the works shows of the lamps: less, where its room says so. */
+export const behindWorks = <T extends { gleam?: number }>(room: string, skin: string, c: T): T => { const k = SPOTS[room]?.behind?.[skin]; return k === undefined ? c : { ...c, gleam: (c.gleam ?? 1) * k } }
 const lum = (c: V3) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 /** Where the lamp of a work stands, before it, above and a little to one side so that its form is seen, and how strong it is; null where a room has none. `yaw`: the way the work looks, in radians. */
 export function spotOn(room: string, id: string, mid: V3, tall: number, wide: number, yaw: number, has: readonly V3[]): { at: V3; on: number } | null {
