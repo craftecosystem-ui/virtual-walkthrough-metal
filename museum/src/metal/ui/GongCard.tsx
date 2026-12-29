@@ -12,10 +12,10 @@ import { getPrefs, setPrefs, usePrefs, type Prefs } from './prefs'
 import { stepOn, stopFor, strike, useRide } from './ride'
 import { covered, current, nearest } from './session'
 
-interface Now { place: 'aboard' | 'gate' | null; floor: FloorId | null; at: FloorId | null; to: FloorId | null; /** Where it will stand when all orders are carried out. */ last: FloorId | null; state: typeof THE_GONG.state; blocked: boolean; waits: boolean }
+interface Now { place: 'aboard' | 'gate' | null; floor: FloorId | null; at: FloorId | null; to: FloorId | null; /** Where it will stand when all orders are carried out. */ last: FloorId | null; state: typeof THE_GONG.state; blocked: boolean; waits: boolean; /** The gong stands open at this floor, but the leaves before its hall are still closed. */ shut: boolean }
 const ROWS = RIM.map((f) => f.id), OPEN = new Set(THE_GONG.stops.map((s) => s.id as FloorId)), STOPS = ROWS.filter((id) => OPEN.has(id))
 const RUNS = ROWS.slice(1).reduce<{ open: boolean; ids: FloorId[] }[]>((l, id) => { const open = OPEN.has(id), last = l.at(-1); if (last && last.open === open) last.ids.push(id); else l.push({ open, ids: [id] }); return l }, [])
-const AWAY: Now = { place: null, floor: null, at: null, to: null, last: null, state: 'open', blocked: false, waits: false }
+const AWAY: Now = { place: null, floor: null, at: null, to: null, last: null, state: 'open', blocked: false, waits: false, shut: false }
 const stopAt = (k: number): FloorId => (THE_GONG.stops[k]?.id as FloorId | undefined) ?? 'crown'
 const fades = (p: Prefs) => p.fade ?? p.still
 
@@ -23,7 +23,7 @@ function look(): Now {
   const p = current()?.visitor.pos; if (!p) return AWAY
   const aboard = onGong(p), gate = atGate(p)
   if (!aboard && !gate) return AWAY
-  return { place: aboard ? 'aboard' : 'gate', floor: (gate?.id as FloorId | undefined) ?? null, at: stopAt(THE_GONG.at), to: stopAt(THE_GONG.to), last: stopAt(THE_GONG.goal), state: THE_GONG.state, blocked: THE_GONG.state === 'closing' && THE_GONG.between(p), waits: aboard && THE_GONG.waits }
+  return { place: aboard ? 'aboard' : 'gate', floor: (gate?.id as FloorId | undefined) ?? null, at: stopAt(THE_GONG.at), to: stopAt(THE_GONG.to), last: stopAt(THE_GONG.goal), state: THE_GONG.state, blocked: THE_GONG.state === 'closing' && THE_GONG.between(p), waits: aboard && THE_GONG.waits, shut: !aboard && !!gate && THE_GONG.isOpen(gate.id) && (current()?.house.pit.ready ?? 1) <= 0.8 }
 }
 function useNow(): Now {
   const [now, setNow] = useState(AWAY)
@@ -38,8 +38,8 @@ function along(mid: number[], y: number) {
 
 function Card({ now }: { now: Now }) {
   const { t } = useT(), prefs = usePrefs(), fade = fades(prefs), disc = useRef<HTMLSpanElement>(null), list = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), [asked, ask] = useState<FloorId | null>(null), [hits, setHits] = useState(0), [open, unfold] = useState(false)
-  const { place, floor, at, to, last, state, blocked, waits } = now, aboard = place === 'aboard', still = state === 'open' && at === to, /** It stands on a floor and has no order. */ free = at === last && state !== 'moving', next = STOPS[STOPS.indexOf(at!) - 1] ?? STOPS.find((id) => id !== at) ?? null
-  const ride = useRide(), /** It stands open before them, and they are not on it. */ step1 = !aboard && still && at === floor
+  const { place, floor, at, to, last, state, blocked, waits, shut } = now, aboard = place === 'aboard', still = state === 'open' && at === to, /** It stands on a floor and has no order. */ free = at === last && state !== 'moving', next = STOPS[STOPS.indexOf(at!) - 1] ?? STOPS.find((id) => id !== at) ?? null
+  const ride = useRide(), /** It stands open before them, and they are not on it. */ step1 = !aboard && still && at === floor && !shut
   const /** Taken along from the map: the floor is chosen and the gong is struck for them. Under way another floor may still be asked for. */ taken = ride?.to && !(aboard && ride.step === 'ride' && asked && asked !== last) ? stopFor(ride.to) : null
   const goal = taken ?? (aboard ? (asked && asked !== last ? asked : free ? next : last) : floor), can = !taken && goal !== null && goal !== last
   const go = useCallback(() => { if (can && goal && strike(goal, fades(getPrefs()))) { setHits((n) => n + 1); ask(null); unfold(false) } }, [can, goal])
@@ -62,7 +62,7 @@ function Card({ now }: { now: Now }) {
     document.addEventListener('keydown', f, true); return () => document.removeEventListener('keydown', f, true)
   }, [can, go, pick, step1])
   const name = (id: FloorId | null) => (id ? t(`map.floor.${id}` as Key) : '')
-  const says = blocked ? t('gong.blocked') : waits ? `${name(to)}: ${t('room.coming')}` : state === 'closing' ? t('gong.closing') : state === 'moving' ? (!aboard && to === floor ? t('gong.coming') : aboard ? t(FLOORS[to!] > THE_GONG.y ? 'gong.up' : 'gong.down', { floor: name(to) }) : t('gong.busy')) : state === 'opening' ? t('gong.opening') : aboard ? t('gong.where') : at === floor ? t('gong.step') : t('gong.at', { floor: name(at) })
+  const says = blocked ? t('gong.blocked') : waits || shut ? `${name(to)}: ${t('room.coming')}` : state === 'closing' ? t('gong.closing') : state === 'moving' ? (!aboard && to === floor ? t('gong.coming') : aboard ? t(FLOORS[to!] > THE_GONG.y ? 'gong.up' : 'gong.down', { floor: name(to) }) : t('gong.busy')) : state === 'opening' ? t('gong.opening') : aboard ? t('gong.where') : at === floor ? t('gong.step') : t('gong.at', { floor: name(at) })
   const step = (e: KeyboardEvent) => { const by = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : 0; if (!by) return; e.preventDefault(); e.stopPropagation(); pick(by); requestAnimationFrame(() => list.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()) }
   return (
     <section className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} data-told={asked || undefined} data-open={open || undefined} data-step={(step1 && !ride) || undefined} data-rides={!!ride || undefined} aria-label={t('gong.title')}>

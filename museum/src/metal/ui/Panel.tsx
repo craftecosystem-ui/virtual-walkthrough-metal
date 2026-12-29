@@ -27,7 +27,7 @@ import { IconFilm, IconLens, IconLink, IconPassport, IconPaw, IconPeople, IconPi
 import { Seal } from './Seal'
 import { useStamps } from './Todo'
 
-interface Now { online: boolean; user: boolean; company: boolean; touring: boolean; kept: number; seals: number; near: boolean; /** found of all, while the family trail is on */ trail: string; /** whether any of its animals can be found today */ animals: boolean; staff: boolean; expos: boolean }
+interface Now { online: boolean; user: boolean; company: boolean; touring: boolean; kept: number; seals: number; near: boolean; /** on their own feet: a headset takes over nothing else */ walks: boolean; /** found of all, while the family trail is on */ trail: string; /** whether any of its animals can be found today */ animals: boolean; staff: boolean; expos: boolean }
 interface Entry { id: string; in: Key; name: Key; icon?: ComponentType; key?: string; note?: (n: Now) => string | number; go?: () => void; body?: ComponentType; when?: (n: Now) => boolean }
 const open = (sheet: Sheet) => () => setPage({ sheet, kept: false }), away = (f: () => void) => () => { setPage({ sheet: null }); f() }
 export const ENTRIES: Entry[] = [
@@ -57,7 +57,7 @@ export const ENTRIES: Entry[] = [
   { id: 'live', in: 'panel.people', name: 'live.title', icon: IconPeople, go: open('live'), when: (n) => n.company },
   { id: 'book', in: 'panel.people', name: 'book.title', icon: IconBook, key: 'G', go: open('book'), when: (n) => n.online },
   { id: 'account', in: 'panel.people', name: 'account.in', icon: IconUser, go: open('account'), when: (n) => n.online && !n.user },
-  { id: 'headset', in: 'panel.people', name: 'vr.enter', icon: IconVR, go: () => void enterHeadset() },
+  { id: 'headset', in: 'panel.people', name: 'vr.enter', icon: IconVR, go: () => void enterHeadset(), when: (n) => n.walks },
   { id: 'exhibitions', in: 'expo.title', name: 'expo.title', body: ExhibitionsPart, when: (n) => n.expos },
   { id: 'staff', in: 'panel.people', name: 'staff.title', icon: IconTodo, key: 'Shift S', go: open('staff'), when: (n) => n.staff },
   { id: 'help', in: 'panel.people', name: 'panel.help', icon: IconHelp, key: 'H', go: open('options') },
@@ -84,9 +84,9 @@ function ExhibitionsPart() {
   return <ul className="ui-favs">{list.map((e) => <li key={e.id} className="ui-favs__item"><a className="ui-favs__main st-work" href={e.path} aria-current={e.path === here ? 'page' : undefined}><span className="ui-favs__text">{e.subtitle && <span className="ui-favs__label">{e.subtitle}</span>}<span className="ui-favs__title">{e.title}</span></span></a></li>)}</ul>
 }
 export function MenuDrawer({ company }: { company: boolean }) {
-  const { t, room, num, figures, lang } = useT(), zone = useStone((s) => s.zone), { online, user, kept } = useDesk(), v = useLive(), trail = useTrail(), near = useStone((s) => !!s.near && s.phase === 'walk')
+  const { t, room, num, figures, lang } = useT(), zone = useStone((s) => s.zone), { online, user, kept } = useDesk(), v = useLive(), trail = useTrail(), near = useStone((s) => !!s.near && s.phase === 'walk'), walks = useStone((s) => s.phase === 'walk')
   const all = present(useStone((s) => s.pieces))
-  const now: Now = { online: !!online, user: !!user, company, touring: touring(v), kept: kept.size, seals: earned(useStamps()), near, trail: trail.on ? `${all.filter((b) => trail.found.includes(b)).length}/${all.length}` : '', animals: all.length > 0, staff: isStaff(user?.role), expos: useExhibitions().length > 1 }
+  const now: Now = { online: !!online, user: !!user, company, touring: touring(v), kept: kept.size, seals: earned(useStamps()), near, trail: trail.on ? `${all.filter((b) => trail.found.includes(b)).length}/${all.length}` : '', animals: all.length > 0, walks, staff: isStaff(user?.role), expos: useExhibitions().length > 1 }
   const parts = new Map<Key, Entry[]>(); for (const e of entries()) if (!e.when || e.when(now)) parts.set(e.in, [...(parts.get(e.in) ?? []), e])
   const rooms = <section key="rooms" className="st-part" aria-labelledby="st-p-rooms"><h3 id="st-p-rooms" className="ui-kicker">{t('pass.rooms')}</h3><ul className="ui-favs">{roomsShown().map((z, i) => <Row key={z.id} id={`room-${z.id}`} mark={num(i + 1, { minimumIntegerDigits: 2 })} title={room(z.id).name} current={zone === z.id} label={zone === z.id ? t('plan.here') : undefined} onClick={() => visitRoom(z.id)} />)}</ul></section>
   const pieces = useStone((q) => q.pieces), long = useMemo(() => longOpen(pieces), [pieces]), left = leftAt(long)

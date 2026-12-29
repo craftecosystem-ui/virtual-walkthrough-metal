@@ -92,7 +92,7 @@ export function Hud({ hush, company }: { hush: boolean; company: boolean }) {
             {(filming || offered('film')) && <button type="button" className="ui-icon-btn" aria-label={t(filming ? 'hud.filmEnd' : 'hud.film')} data-tip={t(filming ? 'hud.filmEnd' : 'hud.film')} aria-pressed={filming} onClick={() => (filming ? leaveFilm() : playFilm())}><IconFilm /></button>}
             {!hush && offered('passport') && <button type="button" className="ui-icon-btn" aria-label={t('pass.title')} data-tip={`${t('pass.title')} · K`} aria-keyshortcuts="K" aria-haspopup="dialog" onClick={() => setPage({ sheet: 'passport' })}><IconPassport /></button>}
             {company && <button type="button" className="ui-icon-btn" aria-label={t('live.title')} data-tip={t('live.title')} aria-haspopup="dialog" onClick={() => setPage({ sheet: 'live' })}><IconPeople /></button>}
-            <button type="button" className="ui-icon-btn" aria-label={t('vr.enter')} data-tip={t('vr.enter')} onClick={() => void enterHeadset()}><IconVR /></button>
+            {phase === 'walk' && <button type="button" className="ui-icon-btn" aria-label={t('vr.enter')} data-tip={t('vr.enter')} onClick={() => void enterHeadset()}><IconVR /></button>}
             {mouse && <button type="button" className="ui-icon-btn" aria-label={t('hud.mouseLook')} data-tip={`${t('hud.mouseLook')} · V`} aria-keyshortcuts="V" aria-pressed={held} onClick={() => current()?.visitor.hold(!held)}><IconMouse /></button>}
             <AtmosphereMenu />
             {offered('photo') && <button type="button" className="ui-icon-btn" aria-label={t('hud.photo')} data-tip={t('hud.photo')} aria-keyshortcuts="P" onClick={() => setPage({ shoot: true, sheet: null })}><IconCamera /></button>}
