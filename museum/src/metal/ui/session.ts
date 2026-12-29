@@ -71,7 +71,7 @@ export function attach(e: Engine) {
   let was = get()
   const off = subscribe(() => { const s = get(); if (s.open !== was.open) { cue(s.open ? 'inspect-open' : 'inspect-close'); if (s.open && pressOf(s.open) === 'closer') setPage({ closer: true }) }
      /* a panel that was open gives way to the work that opens; one opened over the work stays */ if (s.open && s.open !== was.open && page.sheet && !modal(page.sheet)) setPage({ sheet: null })
-     if (page.closer && s.phase !== 'inspect') setPage({ closer: false }); if (page.aloft && s.phase !== 'walk') land(); if (s.hour !== was.hour && s.phase !== 'loading') cue('hour'); was = s; if (e.film.hours && !e.film.playing) { e.film.hours = false; shine() } if (page.film && get().phase !== 'film') setPage({ film: null, paused: false }) })
+     if (page.closer && s.phase !== 'inspect') setPage({ closer: false }); if (page.aloft && s.phase !== 'walk') land(); if (s.hour !== was.hour && s.phase !== 'loading') cue('hour'); was = s; if (e.film.hours && !e.film.playing) { e.film.hours = false; shine() } if (page.film && get().phase !== 'film') { setPage({ film: null, paused: false }); queueMicrotask(() => { /* a film that has ended sets one down without a cover: it falls at once where the hall is not here */ if (e === engine && !e.film.playing && e.post.fade > 0 && e.lacksHall.length) { e.post.fade = 0; cut(() => {}) } }) } })
   return () => { off(); shutter?.abort(); closePhoto(); cancelAnimationFrame(fading); pending = null; dark = 0; before = null; if (engine === e) engine = null; setPage({ aloft: null, view: null, live: null, closer: false, guide: null, shoot: false, film: null, sheet: null, paused: false, station: null, near: null }) }
 }
 /** The museum lies behind the home page, which opens its door once the great Bell, the first thing the film shows, is here; `then`: what a link asks for after that. */
@@ -81,7 +81,7 @@ export function backdrop(then?: () => void) {
 }
 
 let fading = 0, began = 0, dark = 0, pending: (() => void) | null = null, before: Pose | null = null
-const brought = () => { dark = 0; if (get().bringing || get().share !== null) set({ bringing: false, behind: null, share: null, slow: false }) }
+const brought = () => { dark = 0; if (get().bringing || get().share !== null) set({ bringing: false, behind: null, share: null, slow: false, stalled: false }) }
 export function cut(change: () => void) {
   const e = engine; if (!e) return
   shutter?.abort()
@@ -98,7 +98,7 @@ function lift(e: Engine) {
     if (t >= 1 && pending) { const f = pending; pending = null; e.post.fade = 0 /* the change comes in the dark, and is told so */; f(); dark = performance.now() }
     if (t >= 1 && dark) {
       const c = coverOf(e.fitToSee, performance.now() - dark, e.coverEnded(performance.now() - dark))
-      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const s = get(), share = percent(e.share, s.bringing ? s.share : 0); if (!s.bringing || s.share !== share || s.slow !== c.tells) set({ bringing: true, behind: null, share, slow: c.tells }) } fading = requestAnimationFrame(run); return }
+      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const s = get(), share = percent(e.share, s.bringing ? s.share : 0); const slow = c.tells || e.coverHeld; if (!s.bringing || s.share !== share || s.slow !== slow || s.stalled !== e.coverHeld) set({ bringing: true, behind: null, share, slow, stalled: e.coverHeld }) } fading = requestAnimationFrame(run); return }
       brought()
     }
     e.post.fade = t < 1 ? 1 - t : Math.min(1, t - 1)
