@@ -1,0 +1,11 @@
+.gv { justify-self: stretch; display: grid; gap: 5px; padding-top: 10px; border-top: 1px solid var(--hairline); }
+.gv-press { appearance: none; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--hairline-strong); border-radius: 999px; background: none; color: var(--ink); font: 500 13.5px/1.2 var(--font-ui); text-align: center; cursor: pointer; touch-action: manipulation; }
+.gv-press:hover:not(:disabled) { background: rgb(43 38 33 / .06); } .gv-press:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } .gv-press:disabled { cursor: default; opacity: .6; }
+/* a small microphone */
+.gv-press > i { flex: none; position: relative; width: 7px; height: 11px; margin-bottom: 5px; border-radius: 4px; background: currentColor; } .gv-press > i::after { content: ''; position: absolute; inset-inline: -4px; top: 4px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px; border-radius: 0 0 8px 8px; } .gv-press > i::before { content: ''; position: absolute; left: calc(50% - .75px); top: 12.5px; width: 1.5px; height: 4px; background: currentColor; }
+.gv p { margin: 0; color: var(--muted); font: 400 11.5px/1.35 var(--font-ui); text-align: center; }
+.gv[data-on]:not([data-state='asking']) .gv-press { background: #a92a18; border-color: #a92a18; color: #fff; font-weight: 700; } .gv[data-on] p { color: var(--ink); font-size: 12.5px; }
+.gv[data-state='listening'] i, .gv[data-state='hearing'] i { animation: gv-live 1.4s ease-in-out infinite; } @keyframes gv-live { 50% { opacity: .35; } }
+@media (max-height: 860px) { .gv { gap: 3px; padding-top: 7px; } .gv-press { min-height: 34px; padding-block: 4px; } }
+@media (pointer: coarse) { .gv-press { min-height: 44px; } .gv .ui-info__link { min-height: 44px; } }
+html.a11y-reduce-motion .gv i { animation: none !important; } @media (prefers-reduced-motion: reduce) { .gv i { animation: none !important; } }

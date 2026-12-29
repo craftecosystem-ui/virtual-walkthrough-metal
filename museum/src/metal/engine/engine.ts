@@ -17,6 +17,7 @@ import { APART, House, OUT_OF_DOORS } from './house'
 import type { About } from './leaning'
 import { pick, shapeOf } from './nearby'
 import { tell } from './events'
+import { hearsLeaf, Leaves } from '../world/gates'
 import type { Live, LiveMaker } from './live'
 import { OPEN_AIR, Plain, theRough } from './plain'
 import { ownGleam } from './beams'
@@ -84,6 +85,7 @@ export class Engine {
   private ready: Ready | null = null
   u: Uniforms = { uTime: { value: 0 }, uExpo: { value: 1 }, uTorch: { value: new THREE.Vector4() }, ...weatherUniforms() }
   readonly gong = P.THE_GONG
+  private leaves = new Leaves(this.gong)
   readonly touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
   private angle = 60
   /** The view from top to bottom, in degrees; a photograph may bring a lens of its own, until the window changes. */
@@ -301,6 +303,7 @@ export class Engine {
     this.gong.pace = setting('walking', 'gong'); this.house.holdDoors(t0, (id) => { const v = this.viewFrom(s.zone); return this.works.lacks(v.eye, [id as P.ZoneId], v.rooms) })
     { const p = this.visitor.pos, here = s.phase === 'walk', way = here && !this.flight && this.gong.aboard(p) ? this.gong.way : null; this.house.way = way; this.house.goal = way ? this.gong.stops[this.gong.to]?.id ?? null : null; if (way) this.asked ||= t0; else this.asked = 0; const holds = !!way && t0 - this.asked < RIDE && !this.house.wayThere; let left = dt; while (left > 1e-6) { const k = Math.min(left, 1 / 30); this.gong.step(k, { aboard: here && this.gong.aboard(p), between: here && this.gong.between(p), holds }); this.step(k); left -= k } if (!dt) this.step(0) }
     if (this.gong.to !== this.bound) { if (this.bound >= 0 && !this.gong.still) tell({ k: 'gong', to: this.gong.stops[this.gong.to]?.id ?? 'dock' }); this.bound = this.gong.to }
+    { const leaf = this.leaves.look(this.gong, t0 / 1000); if (leaf && (s.phase === 'walk' || s.phase === 'inspect') && !this.flight && !this.film.playing && hearsLeaf(this.visitor.pos, leaf.y)) tell({ k: 'gate', ...leaf }) }
     const c = this.camera, zone = this.inspect ? this.inspect.piece.slot.zone : this.flight ? this.flight : P.zoneOf(c.position, s.phase === 'walk' && !this.film.playing && (!this.rig || this.eyes) ? this.visitor.pos : null); set({ zone, hall: P.hallAt(zone, c.position.x, c.position.z) }); const ours = touched(); if (ours) stand({ room: zone, quality: this.tier })
     if (s.phase === 'walk' && this.gong.still && !this.gong.aboard(this.visitor.pos)) { if (zone === 'steps' && !this.gong.aloft) this.gong.send('dock'); else if (zone === 'lamps' && this.gong.aloft) this.gong.send('lamp') }
     for (const [q, k] of this.unwind) { const n = Math.abs(k) < 0.004 ? 0 : k * Math.exp(-dt * 5); this.works.turn(q, n); if (n) this.unwind.set(q, n); else this.unwind.delete(q) }

@@ -5,6 +5,7 @@ import { useT, type Key } from '../i18n'
 import { FLOORS, THE_GONG } from '../world/plan'
 import { Toggle } from './Menus'
 import { Compass, Needle, RideLine, StepOn } from './Compass'
+import { GongVoice } from './GongVoice'
 import { atGate, onGong } from './onGong'
 import { RIM, type FloorId } from './plan2d'
 import { getPrefs, setPrefs, usePrefs, type Prefs } from './prefs'
@@ -81,6 +82,7 @@ function Card({ now }: { now: Now }) {
         <span ref={disc} className="gc-disc" aria-hidden="true" />
       </div></div>
       {!taken && (aboard || at !== floor || !still) && <button type="button" className="gc-strike" aria-keyshortcuts="E Enter" disabled={!can} onClick={go}><span key={hits} className="gc-wave" data-hit={hits > 0 || undefined} aria-hidden="true" /><b>{t(aboard || !can ? 'gong.strike' : 'gong.call')}</b>{can && <kbd className="ui-kbd" aria-hidden="true">E</kbd>}</button>}
+      <GongVoice />
       <label className="gc-fade"><input type="checkbox" role="switch" checked={fade} onChange={(e) => setPrefs({ fade: e.target.checked })} /><span aria-hidden="true" /><span>{t('gong.fade')}</span></label>
     </section>
   )
