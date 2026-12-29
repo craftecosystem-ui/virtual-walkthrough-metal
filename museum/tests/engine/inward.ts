@@ -83,7 +83,9 @@ test('on a flight the light forms of the storeys next to it are asked for beside
 })
 test('in the doorway from the small room before the hall to a bridge that is not here nobody stands over the open sky', () => {
   const m = museum(), eye = { x: 0, y: P.EYE, z: -25.5 }, zone = P.zoneIn(0, 1, -25.5) as P.ZoneId, sight = look(eye); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z); m.by('mouth-up-east').state = 'here'
-  assert.ok(P.SIGHT.standing(eye).includes('cross-0')); assert.deepEqual(m.h.awaits(zone, sight), ['crossings']); m.by('crossings').state = 'here'; assert.deepEqual(m.h.awaits(zone, sight), [])
+  const waits = () => m.h.awaits(zone, sight), light = m.by('crossings-far')
+  assert.ok(P.SIGHT.standing(eye).includes('cross-0')); for (const s of ['away', 'coming']) { light.state = s; assert.deepEqual(waits(), ['crossings'], `its light form ${s}`); assert.equal(m.h.there(zone, sight), false) }
+  light.state = 'here'; assert.deepEqual(waits(), [], 'its light form has the floor too'); assert.equal(m.h.there(zone, sight), true); light.state = 'away'; m.by('crossings').state = 'here'; assert.deepEqual(waits(), [])
 })
 test('whoever stands on the gong before anything of the shaft is here gets the light forms first, and then waits for no storey any more', () => {
   P.dockFor(0, 0, 7.6); const m = museum(ALL), eye = { x: 0, y: P.EYE + 0.2, z: 7.6 }, zone = P.zoneIn(0, 1, 7.6) as P.ZoneId, sight = look(eye); assert.equal(zone, 'gong'); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z)
