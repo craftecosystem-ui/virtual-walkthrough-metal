@@ -92,10 +92,14 @@ export class Plain {
   /** Rooms whose plain walls would stand in front of a piece that stands in for them. Told anew for every picture; built anew only when it changes. */
   veil(ids: ReadonlySet<string>) { const was = this.veiled, turned = [...new Set([...was, ...ids])].filter((id) => was.has(id) !== ids.has(id)); if (!turned.length) return; this.veiled = new Set(ids); this.again(turned) }
   private away(id: string) { return this.gone.has(id) || this.veiled.has(id) }
+  private kept: ReadonlySet<string> | null = null
+  /** In the film: the small bells that have no form of their own on the screen yet. Their shells stand, and no others, whether or not a finished room is about. `null`: as everywhere else. */
+  shells(ids: ReadonlySet<string> | null) { if (!ids && !this.kept) return; this.kept = ids; this.domes() }
+  private domes() { for (const [id, m] of this.bells) m.visible = this.kept ? this.kept.has(id) : !this.gone.has(id) && !this.veiled.has(id) }
   private again(ids: readonly string[]) {
     const touched = new Set<ZoneId>(); for (const id of ids) for (const [z, l] of this.spaces) if (l.some((s) => s.of.includes(id))) touched.add(z)
     for (const z of touched) { const m = this.zones.get(z); if (!m) continue; m.geometry.dispose(); m.geometry = this.shape(z); const s = m.children[0] as THREE.Mesh; s.geometry.dispose(); s.geometry = this.posts(z) }
-    for (const [id, m] of this.bells) m.visible = !this.gone.has(id) && !this.veiled.has(id)
+    this.domes()
   }
   show(zone: ZoneId, sees: readonly ZoneId[], dt: number) {
     /* Out in the finished open air no plain room may be seen, not even through a window or a door. */ const air = OPEN_AIR.includes(zone), done = this.afar || (air && this.gone.has('chain')); for (const [z, m] of this.zones) m.visible = !done && (sees.includes(z) || (air && !['lamps', 'images', 'steps', 'dancer'].includes(z)))

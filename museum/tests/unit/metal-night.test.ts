@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { FLOORS, SHAFT } from '../../src/metal/world/plan'
+import { shellsOf } from '../../src/metal/engine/until'
+import { FLOORS, PLAN, SHAFT } from '../../src/metal/world/plan'
 
 /* The tests run without the part of React that a page has; the plain building asks for it only by way of the page's state. */
 registerHooks({ resolve: (name, at, next) => (name === 'react' ? { url: 'data:text/javascript,export const useSyncExternalStore=()=>undefined', format: 'module', shortCircuit: true } : next(name, at)) })
@@ -30,3 +31,15 @@ test('every picture is told anew whether the visitor stands in a finished room, 
 test('the feet are stopped by the same walls as before', () => {
   const { plain, rough } = made(), was = rough.places.slice(); plain.dim(true); assert.deepEqual(rough.places, was); assert.ok(rough.of.includes('shaft')); assert.match(readFileSync('src/metal/engine/engine.ts', 'utf8'), /colliderOf\(/); plain.dispose()
 })
+
+const SMALL = PLAN.bells.map((b) => b.id), hulls = (plain: InstanceType<typeof Plain>) => SMALL.filter((_, i) => plain.small[i].visible)
+test('in the film the great Bell is here and the small ones are not: all eight shells stand, though the rooms about them are hidden', () => {
+  assert.equal(SMALL.length, 8); const { plain } = made(); plain.cover(['chain', 'start', 'causeway']); plain.veil(new Set(SMALL)); assert.deepEqual(hulls(plain), [], 'so they were gone, and the railings hung round nothing')
+  const great = { covers: ['chain', 'start', 'causeway'], drawn: true }; plain.shells(shellsOf(SMALL, [great, ...SMALL.map((b) => ({ covers: [b], drawn: false }))])); assert.deepEqual(hulls(plain), SMALL)
+  plain.veil(new Set()); plain.veil(new Set(SMALL)); plain.cover(SMALL); assert.deepEqual(hulls(plain), SMALL, 'also where a form is loaded and not drawn'); plain.shells(null); assert.deepEqual(hulls(plain), [], 'after the film as before'); plain.dispose()
+})
+for (const id of SMALL) test(`the shell of ${id} goes in the picture in which a form of ${id} is drawn, and with no other`, () => {
+  const { plain } = made(), forms = (on: readonly string[]) => [{ covers: ['chain'], drawn: true }, ...SMALL.flatMap((b) => [{ covers: [b], drawn: false }, { covers: [b], drawn: on.includes(b) }])]
+  plain.shells(shellsOf(SMALL, forms(SMALL.filter((b) => b !== id)))); assert.deepEqual(hulls(plain), [id]); plain.shells(shellsOf(SMALL, forms([id]))); assert.deepEqual(hulls(plain), SMALL.filter((b) => b !== id)); plain.dispose()
+})
+test('what is drawn is asked after the rooms of this picture are known', () => { const h = readFileSync('src/metal/engine/house.ts', 'utf8'), at = h.indexOf('plain?.shells(this.e.film?.playing ? shellsOf('); assert.ok(at > h.indexOf('p.root.visible = on && !p.hid')); assert.match(h.slice(at, at + 400), /drawn: s\.state === 'here' && \(p\.root\.visible \|\| !!p\.hid\)/) })

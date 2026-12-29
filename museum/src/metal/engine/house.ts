@@ -73,7 +73,7 @@ import { outline } from '../world/outline'
 import { blocksOf, stepOf } from '../world/cases'
 import { smaller } from './sharp'
 import { HIDDEN, UNSEEN, cornerOf, isSmall, leadOf, reserveOf, sizeAt, SMALL, SPARE } from './sizes'
-import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, comingOf, MADE, standFirst, standsIn, opensTo, under, usable, wallless } from './until'
+import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, comingOf, MADE, shellsOf, standFirst, standsIn, opensTo, under, usable, wallless } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
 import { alongOf, nearestOf, swingOf, type Ring, type Swing } from './rings'
 import { get, type Hour, type Tier } from './state'
@@ -1005,7 +1005,7 @@ export class House {
     /* No gate shows the sky: its leaves stay closed until the hall behind them is here. */
     for (const s of this.suites) for (const p of s.places) for (const u of p.shutters) { const q = u.hall === null ? undefined : this.bySpace.get(u.hall); u.node.visible = standsIn(u.node, !!q && this.suites.some((r) => r.state === 'here' && r.places.includes(q)), u.cell) }
     /* The plain shaft gives way before the closed gate somebody stands at: the frame of its own door stood black before the leaves. */ { const g = this.doors.gates.find((q) => q.way && STOREY.test(q.to) && this.doors.shut(q.to) && eye.y > q.floor && eye.y < q.floor + 5 && Math.hypot(eye.x, eye.z) > plateAt(q.way)); this.e.plain?.gate(g ? { low: g.floor - 0.6, high: g.floor + 5, r: plateAt(g.way!) } : null) }
-    this.e.plain?.veil(veiled); this.e.plain?.dim(this.finished)
+    this.e.plain?.shells(this.e.film?.playing ? shellsOf(BELLS.filter((b) => !this.raw.has(b)), this.suites.flatMap((s) => s.places.map((p) => ({ covers: (s.far ?? s).places[Math.max(0, s.places.indexOf(p))].covers, drawn: s.state === 'here' && (p.root.visible || !!p.hid) })))) : null); this.e.plain?.veil(veiled); this.e.plain?.dim(this.finished)
   }
   exposure(zone: P.ZoneId): number | null { let best = 1e9, e: number | null = null; for (const { s, p } of this.byZone.get(zone) ?? []) { if (s.state !== 'here') continue; const d = this.away(s, p); if (d < best) { best = d; e = 2 ** (s.info.expose ?? 0.5) } } return e }
   bare(sees: readonly P.ZoneId[], sight: Seen | null = null) { const now = performance.now(); return this.suites.some((s) => s.state !== 'here' && !s.gave && now - s.lost > 15000 && s.places.some((p) => this.seen(s, p, sees, sight))) }

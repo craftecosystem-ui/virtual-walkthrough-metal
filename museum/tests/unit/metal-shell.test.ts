@@ -32,7 +32,7 @@ test('the open air makes programs of its own, and leaves those of the rooms as t
 
 test('from the open air nobody sees a bell that is not accepted there, nor a plain dome in its place', () => {
   const bells = ['gold', 'silver', 'bronze']; assert.deepEqual([...unfinished(bells, { gold: { outer: { of: 'a', wears: 'a', accepted: true } }, silver: { outer: { all: true } } })], ['silver', 'bronze'])
-  const h = readFileSync('src/metal/engine/house.ts', 'utf8'), p = readFileSync('src/metal/engine/plain.ts', 'utf8'); assert.match(h, /if \(this\.outdoors && p\.covers\.every\(\(c\) => this\.raw\.has\(c\)\)\) return false/); assert.match(h, /veiled = new Set<string>\(this\.outdoors \? this\.raw : \[\]\)/); assert.match(p, /m\.visible = !this\.gone\.has\(id\) && !this\.veiled\.has\(id\)/)
+  const h = readFileSync('src/metal/engine/house.ts', 'utf8'), p = readFileSync('src/metal/engine/plain.ts', 'utf8'); assert.match(h, /if \(this\.outdoors && p\.covers\.every\(\(c\) => this\.raw\.has\(c\)\)\) return false/); assert.match(h, /veiled = new Set<string>\(this\.outdoors \? this\.raw : \[\]\)/); assert.match(p, /m\.visible = this\.kept \? this\.kept\.has\(id\) : !this\.gone\.has\(id\) && !this\.veiled\.has\(id\)/)
 })
 test('nothing plain is drawn once the finished open air stands about the visitor', () => {
   const p = readFileSync('src/metal/engine/plain.ts', 'utf8'); assert.match(p, /done = this\.afar \|\| \(air && this\.gone\.has\('chain'\)\)/); assert.equal(p.split('!done &&').length, 5)
