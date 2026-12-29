@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { afterEach, it } from 'node:test'
 import { bundledContent } from '../../src/metal/content/seed'
+import { FILM } from '../../src/metal/engine/post'
+import { WORK_FS } from '../../src/metal/engine/metal'
 import { FS } from '../../src/metal/engine/sky'
 import { ENGLISH, tongue } from '../../src/metal/i18n/core'
 import { offerOf } from '../../src/metal/market/offer'
@@ -11,6 +13,7 @@ import { fileOf, focusOf, focusRows } from '../../src/metal/sutradhar/focus'
 import { moonAngle, skied } from '../../src/metal/sutradhar/light'
 import { cleanRows, hold, setting, SETTINGS, stand } from '../../src/metal/sutradhar/lines'
 import { placeSet, skiesShown, stayAt, voiceAt } from '../../src/metal/sutradhar/shown'
+import { TWEAKED } from '../../src/metal/sutradhar/tweak'
 import { LONG, longLines, longOpen } from '../../src/metal/tour/long'
 import { placesFor, recordingAt, staying, STOPS, wordsAt } from '../../src/metal/tour/stops'
 import { FIRST } from '../../src/metal/world/plan'
@@ -34,10 +37,11 @@ it('refuses what is out of its limits or in a place it does not reach', () => {
 it('shows the sun of the place set for everybody', () => { hold([row('sky.place', 'museum'), row('sky.lat', 28.61), row('sky.lon', 77.21)]); assert.deepEqual(placeSet(), { lat: 28.61, lon: 77.21, name: '' }) })
 it('takes rain and storm away, by a link too', () => { hold([row('sky.rain', false), row('sky.weather', 'storm')]); assert.deepEqual(skiesShown(), ['clear']); for (const w of ['rain', 'storm'] as const) assert.equal(openSky(w, skiesShown()), 'clear') })
 it('draws the moon larger and in another phase, in one program', () => {
-  hold([row('sky.moon', 1.5), row('sky.moonPhase', 'half')]); const s = skied(FS); assert.ok(s.includes('sqrt(z)/1.5000/')); assert.ok(s.includes('m>.9)c=moonFace')); assert.ok(s.includes('p.x*2.06*1.0000')); even(s)
+  hold([row('sky.moon', 1.5), row('sky.moonPhase', 'half')]); const s = skied(FS); assert.ok(s.includes('sqrt(z)/1.5000/')); assert.ok(s.includes('max(a-10.6250,0.)')); assert.match(s, /vec3 l=pow\(texture\(uMoon[^;]*smoothstep[^;]*;return mix\(c,l\+c/); assert.ok(s.includes('m>.9)c=moonFace')); assert.ok(s.includes('p.x*2.06*1.0000')); even(s)
   // full moon of 23 January 2027 and new moon of 7 January 2027, to a day
   const at = (d: string) => Math.abs(moonAngle('real', Date.parse(d))), day = (2 * Math.PI) / 29.53; assert.ok(at('2027-01-22T12:17:00Z') < day); assert.ok(Math.PI - at('2027-01-07T20:24:00Z') < day)
 })
+it('finds each of its places exactly once in its program as that is really built', () => { for (const [k, p] of Object.entries(TWEAKED)) assert.equal((k === 'grade' ? FILM : ['has', 'tint', 'rough'].includes(k) ? WORK_FS : FS).split(p.at).length, 2, k) })
 it('gives each hour its own sky in the one program', () => {
   hold([row('sky.sun', 0.5, 'museum;hour:night'), row('sky.clouds', 0.4)]); const s = skied(FS); even(s)
   assert.ok(s.includes('mix(1.,(1.0000*(1.-uHours.x-uHours.y)+0.5000*uHours.x+1.0000*uHours.y),pow(a,64.))')); assert.ok(s.includes('.75-.6*0.4000'))

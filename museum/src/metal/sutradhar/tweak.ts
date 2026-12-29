@@ -15,7 +15,9 @@ export const TWEAKED = {
   /** The face of the moon (engine/hours.ts): how large, how far round it the program looks for it, and which part of it is lit, by the angle of the sun. */
   moon: { at: 'dot(o,U))*sqrt(z)/', put: (k: number) => `dot(o,U))*sqrt(z)/${num(k)}/` },
   round: { at: 'uMoonOn>0.&&m>.98', put: () => 'uMoonOn>0.&&m>.9' },
-  phase: { at: 'return mix(c,pow(f,vec3(3.))', put: (k: number) => `return mix(c,(.02+.98*smoothstep(-.05,.14,p.x*2.06*${num(Math.sin(k))}+sqrt(max(0.,1.-r*r))*${num(Math.cos(k))}))*pow(f,vec3(3.))` },
+  phase: { at: '*vec3(.93,.86,.71);return mix(c,l', put: (k: number) => `*vec3(.93,.86,.71)*(.02+.98*smoothstep(-.05,.14,p.x*2.06*${num(Math.sin(k))}+sqrt(max(0.,1.-r*r))*${num(Math.cos(k))}));return mix(c,l` },
+  /** No star shines through a larger moon. */
+  stars: { at: 'max(a-7.25,0.)', put: (k: number) => `max(a-${num(6.75 * k + 0.5)},0.)` },
   /** The clouds below. */
   wind: { at: 'vec2(uTime*.002,0.)', put: (k: number) => `vec2(uTime*${(0.002 * k).toFixed(6)},0.)` },
   /** The surface of one work (engine/metal.ts, WORK_FS). */

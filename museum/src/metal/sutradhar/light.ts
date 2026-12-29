@@ -73,6 +73,6 @@ export function skied(fs: string): string {
   if (!touched()) return fs
   const sun = hourly((at) => setting('sky', 'sun', at)), glow = hourly((at) => setting('sky', 'sunset', at)), veil = hourly((at) => setting('sky', 'clouds', at)), moon = setting('sky', 'moon'), side = moonAngle(setting('sky', 'moonPhase')), wind = setting('sky', 'wind'); let out = fs
   if (glow !== 1) out = tweak(out, TWEAKED.glow, glow); if (sun !== 1) out = tweak(out, TWEAKED.sun, sun); if (veil) out = tweak(out, TWEAKED.veil, veil); if (wind !== 1) out = tweak(out, TWEAKED.wind, wind)
-  if (moon !== 1) out = tweak(tweak(out, TWEAKED.moon, moon), TWEAKED.round, 1); if (side) out = tweak(out, TWEAKED.phase, side)
+  if (moon !== 1) out = tweak(tweak(tweak(out, TWEAKED.moon, moon), TWEAKED.round, 1), TWEAKED.stars, moon); if (side) out = tweak(out, TWEAKED.phase, side)
   return out
 }
