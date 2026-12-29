@@ -46,3 +46,14 @@ test('a click on an enlargement before which one stands opens that one and not t
 test('while an enlargement is in the hand, whoever asks for the work by name gets that one', () => {
   const q = large[0], id = plainId(q.piece.id); assert.notEqual(works.stood(id), q); (e as unknown as { inspect: unknown }).inspect = { piece: q }; assert.equal(works.stood(id), q); (e as unknown as { inspect: unknown }).inspect = null
 })
+test('the stands are asked only where the ray comes near them, and answer as if all were asked', () => {
+  const floorOf = e.floorOf.bind(e), stands = [...works.placed.values()], turn = new THREE.Euler(0, 0, 0, 'YXZ'), put = (f: (q: Placed) => ReturnType<typeof floorOf>) => Object.defineProperty(e, 'floorOf', { value: f, configurable: true }); let asked = 0, hits = 0, n = 0
+  for (const q of stands.filter((_, i) => i % 7 === 0).slice(0, 60)) { if (!before(q)) continue; for (const [pitch, yaw] of [[-50, 0], [-25, 40], [-10, 80]]) {
+    camera.lookAt(q.mid); turn.setFromQuaternion(camera.quaternion); turn.x = (pitch * Math.PI) / 180; turn.y += (yaw * Math.PI) / 180; camera.quaternion.setFromEuler(turn); camera.updateMatrixWorld(true); n++
+    put((s) => { asked++; return floorOf(s) }); const near = aimAt(e, MID)
+    // a stand said to be endless is never too far away
+    for (const s of stands) s.foot = [0, 0, 1e6, 0]; put((s) => { const f = s.foot; s.foot = null; const l = floorOf(s); s.foot = f; return l }); const all = aimAt(e, MID); for (const s of stands) s.foot = null
+    assert.equal(near?.k, all?.k); if (near?.k === 'work' && all?.k === 'work') { hits++; assert.equal(near.id, all.id) }
+  } }
+  put(floorOf); assert.ok(hits > 20, `${hits} works among ${n}`); assert.ok(asked / n < stands.length / 6, `${asked / n} stands asked for one ray`)
+})

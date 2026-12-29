@@ -30,7 +30,7 @@ const REACH = 2.6
 const THINK = 4
 const SETTLE = 700
 const upright = (aspect: number, own: number) => Math.min(aspect < 0.7 ? 96 : 80, Math.max(own, (2 * Math.atan(Math.tan((WIDTH * Math.PI) / 360) / aspect) * 180) / Math.PI))
-interface Trip { to: Spot; hit: THREE.Vector3 | null; n: THREE.Vector3 | null; search: Generator<void, Route | null> | null; walk: Stroll | null; blind: boolean; face: { yaw: number; pitch: number } | null; then: (() => void) | null; id: string; tries: number; quiet: boolean; told: boolean }
+interface Trip { to: Spot; hit: THREE.Vector3 | null; n: THREE.Vector3 | null; search: Generator<void, Route | null> | null; walk: Stroll | null; blind: boolean; face: { yaw: number; pitch: number } | null; then: (() => void) | null; /** Instead of it, where the way is not free. */ else?: () => void; id: string; tries: number; quiet: boolean; told: boolean }
 export function surfaceAt(x: number, y: number, z: number): Surface {
   if (THE_GONG.holds(x, z) && Math.abs(y - THE_GONG.y) < 0.12) return 'gong'
   return zoneIn(x, y + EYE, z) === 'chain' ? 'link' : 'plate'
@@ -168,13 +168,15 @@ export class Visitor {
     this.trip = u; if (!u.quiet) this.marks?.go(u.to, u.n ?? undefined); if (b.wet === 'dry') this.think(u)
   }
   private think(t: Trip) { const p = this.body!.p; t.walk = null; t.search = this.way!.search({ x: p.x, y: p.y, z: p.z }, t.to) }
+  /** The way ends before its goal: what was pressed opens from where one stands. */
+  private givesUp(t: Trip) { this.halt(); t.else?.() }
   halt() { if (this.trip) { this.trip = null; this.marks?.end() } }
   get going(): Spot | null { return this.trip?.to ?? null }
   approach(id: string, of?: Placed) {
     const e = this.e, q = of ?? e.stood(id); if (!q) return; const open = () => { buzz('work'); e.openPiece(id, of) }
     const foot = { x: q.slot.x, y: groundY(q.slot.x, q.slot.z, q.slot.y), z: q.slot.z }, near = (r: number) => Math.hypot(foot.x - this.pos.x, foot.z - this.pos.z) - q.radius < r && !parted(this.pos, foot)
     if (this.trip?.id === id || (near(REACH) && Math.abs(foot.y - this.pos.y) < 2)) return open()
-    this.stand(beforeWork(e.obstacles(), q.slot, q.tall, q.piece.front), id, () => { if (near(7)) open() }, open)
+    this.stand(beforeWork(e.obstacles(), q.slot, q.tall, q.piece.front), id, open, open)
   }
   approachStation(id: string) {
     const s = thingOf(id); if (!s) return; const open = () => { buzz('work'); this.onStation(id) }, near = (r: number) => Math.hypot(s.x - this.pos.x, s.z - this.pos.z) - s.r < r && !parted(this.pos, s)
@@ -190,7 +192,7 @@ export class Visitor {
   private stand(at: Pose | null, id: string, then: () => void, now: () => void) {
     if (!at) return now(); const [x, z, yaw, pitch, y] = at
     if (get().still && this.e.house.doors.lets(this.pos, { x, y, z })) { this.place(...at); return now() }
-    this.set({ to: { x, y, z }, face: { yaw: (yaw * Math.PI) / 180, pitch: (pitch * Math.PI) / 180 }, then, id })
+    this.set({ to: { x, y, z }, face: { yaw: (yaw * Math.PI) / 180, pitch: (pitch * Math.PI) / 180 }, then, id, else: now })
   }
   walkTo(to: Spot) { const p = this.body?.p; if (!p) return; const on = this.trip?.quiet ? this.trip.walk?.time ?? 0 : 0; this.trip = { to, hit: null, n: null, search: null, walk: new Stroll([to], p, on), blind: false, face: null, then: null, id: '', tries: 1, quiet: true, told: false } }
   private travel(t: Trip, dt: number, ask: Ask) {
@@ -206,14 +208,14 @@ export class Visitor {
       if (!way) { if (!t.quiet && !t.told) { buzz('no'); tell({ k: 'noway', nearer: true }) } t.walk = new Stroll([t.to], p); t.blind = true }
       else {
         const end = way.path[way.path.length - 1], off = (q: Spot) => Math.hypot(q.x - t.to.x, q.z - t.to.z) + Math.abs(q.y - t.to.y)
-        if (!way.whole && !t.tries && !t.quiet) { const nearer = off(p) - off(end) >= 0.6; if (!t.told) { if (t.hit && t.n) this.marks?.no(t.hit, t.n); buzz('no'); tell({ k: 'noway', nearer }) } if (!nearer) return this.halt() }
+        if (!way.whole && !t.tries && !t.quiet) { const nearer = off(p) - off(end) >= 0.6; if (!t.told) { if (t.hit && t.n) this.marks?.no(t.hit, t.n); buzz('no'); if (nearer || !t.else) tell({ k: 'noway', nearer }) } if (!nearer) return this.givesUp(t) }
         if (!t.quiet && (!way.whole || Math.hypot(end.x - t.to.x, end.z - t.to.z) > 0.05)) this.marks?.shift(end); t.walk = new Stroll(way.path, p)
       }
     }
-    const w = t.walk!; if (t.blind && b.onFloor && w.left(b) > 0.9) { const q = w.end, d = Math.hypot(q.x - p.x, q.z - p.z); if (b.c.floor(p.x + ((q.x - p.x) / d) * 0.8, p.y + 0.9, p.z + ((q.z - p.z) / d) * 0.8, 2.1) === -Infinity) return this.halt() }
+    const w = t.walk!; if (t.blind && b.onFloor && w.left(b) > 0.9) { const q = w.end, d = Math.hypot(q.x - p.x, q.z - p.z); if (b.c.floor(p.x + ((q.x - p.x) / d) * 0.8, p.y + 0.9, p.z + ((q.z - p.z) / d) * 0.8, 2.1) === -Infinity) return this.givesUp(t) }
     const is = w.step(b, dt, ask)
     if (is === 'stuck' && this.e.house.doors.stops) { this.think(t); return }
-    if (is === 'stuck') { if (t.tries++ || t.blind) this.halt(); else this.think(t); return }
+    if (is === 'stuck') { if (t.tries++ || t.blind) this.givesUp(t); else this.think(t); return }
     const turn = (yaw: number, k: number) => { this.to.yaw += around(yaw - this.to.yaw) * (1 - Math.exp(-dt * k)) }
     if (t.face && w.last) { turn(t.face.yaw, 4); this.to.pitch += (t.face.pitch - this.to.pitch) * (1 - Math.exp(-dt * 4)) }
     else if (!get().still && (w.path.length > 1 || t.face) && w.left(b) > 1.2) { const q = w.ahead(b), yaw = Math.atan2(q.x - p.x, -(q.z - p.z)); if (Math.abs(around(yaw - this.to.yaw)) > 0.12) turn(yaw, 2.6) }
