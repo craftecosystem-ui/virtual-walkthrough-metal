@@ -232,6 +232,7 @@ test('while the film plays each small bell that is loaded is drawn, in one form 
   film(true); for (const b of bells) assert.ok(flown(`${b}-far`), b); film(false); for (const b of bells) assert.ok(!flown(`${b}-far`) && !flown(b), b)
   film(true); l.find((q) => q.id === 'gold')!.state = 'here'; assert.ok(flown('gold') && !flown('gold-far'), 'the true bell takes the place of its light form'); l.push(part('round', 'round', ['round'], [0, 9], 'here')); assert.ok(!flown('round'))
   Object.assign(h, { raw: new Set(['iron']) }); assert.ok(!flown('iron-far') && !flown('iron'), 'one nobody has accepted stays away')
+})
 test('after a jump into a hall that is open to the shaft, the Fire or the Round, the cover never lifts while a storey in sight has no form; its light form is enough', async (c) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'), { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[]; pit?: number; sees?: string[]; bounds: { min: number[]; max: number[] } }>
   let t = 1e7; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {}); SIGHT.pit(rooms.fire.covers, rooms.fire.pit!, rooms.fire.sees); const named: Record<string, string[]> = {}
