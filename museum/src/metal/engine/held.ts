@@ -1,7 +1,7 @@
 import { Barred, BRINK, type Bar } from '../world/barred'
 import { outline } from '../world/outline'
 import { LAYOUT, PLAN, zoneIn } from '../world/plan'
-import { LONG } from './dusk'
+import { GAP, LONG } from './dusk'
 import { ends, type End } from './shut'
 import { Patience } from './without'
 
@@ -56,6 +56,15 @@ export function landingGates(doors: Parameters<typeof storeyGates>[0], floorOf =
     return ends([{ ...d, p: [d.p[0], d.p[1]], q: [d.q[0], d.q[1]] }], new Set([from]), () => false, (id, x, z) => !!SHAPES.get(id)?.holds(x, z)).map(({ at, out, wide }) => ({ at: [at[0] - out[0] * NARROW, at[1] - out[1] * NARROW] as const, out, wide, floor: floorOf(from, ...at), pit: true, to: to + LANDING, zone: 'landing', inward: true }))
   })
 }
+/** The two ways out of a small bell. Whoever is set down in it by a link or a jump finds its mouth closed from within until the bells and the great Bell outside are here (`House.mouth`): the feet stop before the doors, and whoever comes in from the bridge is not stopped. */
+export const OUTWARD = / out$/
+export function mouthGates(doors: Parameters<typeof gatesOf>[0]): Gate[] {
+  return doors.flatMap((d) => {
+    const to = [d.a, d.b].find((id) => BELLS.has(id)); if (!to || (BELLS.has(d.a) && BELLS.has(d.b))) return []
+    const [s, e] = to === d.b ? [d.p, d.q] : [d.q, d.p], l = Math.hypot(e[0] - s[0], e[1] - s[1]), u = [(e[0] - s[0]) / l, (e[1] - s[1]) / l], out = BELLS.get(to)!; let k = 0; while (k < l + 4 && !out.holds(s[0] + u[0] * k, s[1] + u[1] * k)) k += STEP
+    k += GAP.back + NARROW; return [{ at: [s[0] + u[0] * k, s[1] + u[1] * k] as const, out: [-u[0], -u[1]] as const, wide: Math.max(d.w, 2 * GAP.half), floor: 0, pit: true, to: `${to} out${LANDING}`, zone: 'landing', inward: true }]
+  })
+}
 /** The room behind such a door; any other name stays as it is. */
 export const behindIt = (id: string) => (isLanding(id) ? id.slice(0, -LANDING.length) : id)
 export const isLanding = (id: string) => id.endsWith(LANDING)
@@ -73,7 +82,7 @@ export class Held extends Barred {
   private last_ = -1e9
   private now = 0
   private patience = new Patience()
-  constructor(readonly gates: readonly Gate[] = [...gatesOf(LAYOUT.doors, PLAN.bells.map((b) => b.id)), ...holdGates(LAYOUT.doors), ...northGate(LAYOUT.doors), ...storeyGates(LAYOUT.doors), ...hallGates(LAYOUT.doors), ...landingGates(LAYOUT.doors)]) { super() }
+  constructor(readonly gates: readonly Gate[] = [...gatesOf(LAYOUT.doors, PLAN.bells.map((b) => b.id)), ...holdGates(LAYOUT.doors), ...northGate(LAYOUT.doors), ...storeyGates(LAYOUT.doors), ...hallGates(LAYOUT.doors), ...landingGates(LAYOUT.doors), ...mouthGates(LAYOUT.doors)]) { super() }
   /** `missing`: the bell, or the bridge of the Hold, or what the north door hides, is not here. `lacks`: something behind it that would be seen from the door is not; it keeps a closed door closed and closes none. `bare`: there is no floor behind it. No waiting opens such a door: the bridge comes, or is given up and then missing no more. */
   step(now: number, missing: (id: string) => boolean, lacks: (id: string) => boolean, share: (id: string) => number, heard: number, still = false, bare: (id: string) => boolean = () => false) {
     this.now = now; const bars: Gate[] = []

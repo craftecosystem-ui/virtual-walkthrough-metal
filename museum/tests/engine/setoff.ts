@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { behindIt, Held, isLanding, landingGates } from '../../src/metal/engine/held'
+import { behindIt, Held, isLanding, landingGates, mouthGates } from '../../src/metal/engine/held'
 import { acrossAir, House } from '../../src/metal/engine/house'
 import { LONG, Spare } from '../../src/metal/engine/pause'
 import { groundIn, look } from '../../src/metal/engine/sight'
@@ -16,7 +16,7 @@ import type { Seen } from '../../src/metal/world/sight'
 /* The rooms as they are packed, with their true covers and their light forms, but without a single file: what is here and what is not is said by the test. */
 interface Packed { covers: string[]; far?: string; outer?: unknown; pit?: number; bounds: { min: number[]; max: number[] } }
 interface Part { id: string; state: string; far?: Part; gave?: boolean; lost: number; places: { covers: string[]; zones: Set<string>; root: THREE.Object3D }[] }
-interface Inside { doors: Held; bareOf: readonly Part[]; there(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): boolean; awaits(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): string[]; hollow(z: P.ZoneId, s: Seen | null): Part[]; missing(e: THREE.Vector3): Part[]; stream(z: readonly P.ZoneId[], s: Seen | null): void; stands(s: Part, p: object, on: boolean): void; holdDoors(t: number, l: () => boolean): void; opens(id: string): boolean; keepsAsking(l: readonly Part[], now: number): void; tryGate(now?: number): void; refused: boolean; gateWaits: number | null; gateTo: string; gateStalls(now: number, share: number | null): boolean; hallFirst: boolean; hallAsks: boolean; awaitedZone(z: P.ZoneId, s: Seen | null): P.ZoneId | null; hasten(): void }
+interface Inside { doors: Held; mouth?: string | null; bareOf: readonly Part[]; there(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): boolean; awaits(z: P.ZoneId, s: Seen | null, all?: boolean, tube?: boolean): string[]; hollow(z: P.ZoneId, s: Seen | null): Part[]; missing(e: THREE.Vector3): Part[]; stream(z: readonly P.ZoneId[], s: Seen | null): void; stands(s: Part, p: object, on: boolean): void; holdDoors(t: number, l: () => boolean): void; opens(id: string): boolean; keepsAsking(l: readonly Part[], now: number): void; tryGate(now?: number): void; refused: boolean; gateWaits: number | null; gateTo: string; gateStalls(now: number, share: number | null): boolean; hallFirst: boolean; hallAsks: boolean; awaitedZone(z: P.ZoneId, s: Seen | null): P.ZoneId | null; hasten(): void }
 const ROOMS = (JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, Packed> }).rooms, LIST = Object.entries(ROOMS)
 const museum = () => {
   const l: Part[] = [], begun: string[] = [], camera = new THREE.PerspectiveCamera(60, 16 / 9), e = { hidden: true, unseen: true, tier: 'low', sight: null as Seen | null, camera, plain: { cover: () => {} }, post: { fade: 0, shut: 1 } }
@@ -146,4 +146,15 @@ test('no place one arrives in shows a strip of open sky for want of a room acros
   }
   assert.ok(shells >= 8, `${shells}`)
   for (const id of ['iron', 'thread']) { const m = museum(); lands(m, [id, arriveAt(id as P.ZoneId)]); assert.equal(m.by('hold-out-far').state, 'here', id); assert.notEqual(m.by('hold-out').state, 'here', 'its light form is enough') }
+})
+test('whoever is set down in a small bell waits for that bell alone: its mouth is closed from within, the feet stop at both doors, and it opens when all that one sees outside is here, and closes no more', () => {
+  for (const b of P.PLAN.bells) {
+    const m = museum(), id = b.id as P.ZoneId, [x, z, yaw, , y] = arriveAt(id); P.dockFor(x, y, z); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); const zone = m.at(x, y, z), gates = mouthGates(P.LAYOUT.doors).filter((g) => behindIt(g.to) === `${id} out`); assert.equal(zone, id); assert.equal(gates.length, 2, id); set({ phase: 'walk' })
+    const comes = (until: () => boolean) => { for (let i = 0; i < 6000 && !until(); i++) { m.h.stream(P.SEES[zone], m.e.sight); if (i % 12 === 11) for (const s of m.l) if (s.state === 'coming') s.state = 'here' } }
+    comes(() => !m.h.awaits(zone, m.e.sight, false, true).length && !m.h.missing(m.e.camera.position).length); assert.deepEqual(m.begun, [id], `${id}: nothing else is begun under the cover`); assert.equal(m.h.mouth, id)
+    m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; m.h.doors.on = true; m.h.holdDoors(0, () => false); assert.deepEqual(m.h.awaits(zone, m.e.sight), [], `${id}: no dark on foot`); assert.equal(m.h.hollow(zone, m.e.sight).length, 0)
+    const stops = (g: (typeof gates)[number]) => Array.from({ length: 24 }, (_, k) => k / 10 - 2).some((k) => m.h.doors.shove({ x: g.at[0] + g.out[0] * k, y: 0, z: g.at[1] + g.out[1] * k }, 0.3, 1.7, 0.3)); for (const g of gates) assert.ok(stops(g), `${id}: one walks through its closed door`)
+    comes(() => m.h.mouth === null); assert.equal(m.h.mouth, null, `${id}: it never opens`); for (const q of [...P.PLAN.bells.map((k) => k.id), 'outside', 'lip', 'hold-out', 'crossings', 'hold-engine']) { const s = m.by(q); if (s) assert.ok(here(m, s), `${id}: it opens without ${q}`) }
+    m.h.holdDoors(1000, () => false); m.h.holdDoors(1000 + 2000 * LONG, () => false); for (const g of gates) assert.ok(!stops(g), `${id}: still held`); m.by('outside').state = 'away'; m.h.stream(P.SEES[zone], m.e.sight); assert.equal(m.h.mouth, null, `${id}: closed on foot`)
+  }
 })

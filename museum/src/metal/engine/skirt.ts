@@ -7,7 +7,7 @@ const STEP = 0.4
 /** The band in the museum's metres. `across`: how far each point is from the edge of the door along the band. */
 export interface Band { position: number[]; normal: number[]; across: number[]; index: number[] }
 /** `way`: the door, at the edge of the gallery. `ring`: that edge. `other`: where the bell's other door is; each door has the half of the band that is nearer to it, and its lamp lights it. Gives the band and how far the edges of the door lie behind `way.at`, left and right. */
-export function skirt(way: End, floor: number, ring: readonly Pt[], centre: Pt, other: Pt): { band: Band; depth: [number, number] } {
+export function skirt(way: End, floor: number, ring: readonly Pt[], centre: Pt, other: Pt, /** So much higher than the gap: from within one looks up past the rim. */ rise = 0): { band: Band; depth: [number, number] } {
   const { half, high } = way.to === 'gold' ? GOLD : GAP, [ox, oz] = way.out
   const edge: Pt[] = ring.flatMap((a, i) => { const b = ring[(i + 1) % ring.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / STEP)); return Array.from({ length: n }, (_, k): Pt => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]) })
   const n = edge.length, at = (i: number) => edge[((i % n) + n) % n], outer = edge.map((p, i): Pt => { const a = at(i - 1), b = at(i + 1), x = b[1] - a[1], z = a[0] - b[0], l = Math.hypot(x, z) || 1, s = x * (p[0] - centre[0]) + z * (p[1] - centre[1]) < 0 ? -1 : 1; return [(x / l) * s, (z / l) * s] })
@@ -18,7 +18,7 @@ export function skirt(way: End, floor: number, ring: readonly Pt[], centre: Pt, 
     const get = (i: number) => (((here + turn * i) % n) + n) % n, far = (turn * (there - here) + n) % n || n, last = turn > 0 ? Math.floor(far / 2) : far - Math.floor(far / 2); let i = 0; while (i < last && Math.abs(side(inner[get(i)])) < half) i++
     const a = inner[get(i - 1)], b = inner[get(i)], sa = Math.abs(side(a)), k = (half - sa) / (Math.abs(side(b)) - sa || 1), start: Pt = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; depth[side(b) < 0 ? 0 : 1] = deep(start)
     const line = [{ p: start, o: outer[get(i)] }, ...Array.from({ length: last - i + 1 }, (_, j) => ({ p: inner[get(i + j)], o: outer[get(i + j)] }))]; let s = 0
-    line.forEach(({ p, o }, j) => { if (j) { const q = line[j - 1].p; s += Math.hypot(p[0] - q[0], p[1] - q[1]) } const v = band.position.length / 3; for (const y of [-0.02, high]) { band.position.push(p[0], floor + y, p[1]); band.normal.push(o[0], 0, o[1]); band.across.push(s, y) } if (j) band.index.push(v - 2, v, v + 1, v - 2, v + 1, v - 1) })
+    line.forEach(({ p, o }, j) => { if (j) { const q = line[j - 1].p; s += Math.hypot(p[0] - q[0], p[1] - q[1]) } const v = band.position.length / 3; for (const y of [-0.02, high + rise]) { band.position.push(p[0], floor + y, p[1]); band.normal.push(o[0], 0, o[1]); band.across.push(s, y) } if (j) band.index.push(v - 2, v, v + 1, v - 2, v + 1, v - 1) })
   }
   return { band, depth }
 }
