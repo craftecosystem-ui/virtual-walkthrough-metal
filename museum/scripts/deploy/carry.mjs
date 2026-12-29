@@ -42,7 +42,8 @@ const sha = (s) => createHash('sha256').update(s).digest('hex')
 /** One line for the packer: the plan is left out, for `readBy` compares it stand by stand. Line ends are those of the machine and say nothing. */
 export const codePrint = (root) => sha([...codeOf(root).filter((f) => f !== PLAN), 'package-lock.json'].map((f) => `${f} ${sha(fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n'))}`).join('\n'))
 /** A change of the packer that reaches only some rooms, by the prints of the packer before and after it. Any further change of the packer has another print, and every room is packed again. */
-export const NARROW = [{ was: 'c355b613297cf9caaa31605736c89d2afd482387aa5a3aed20a5caa63ebb9933', now: '7aae1457d9e06d98e543ac5f0fa86d7db0432ddc76868b36d5f1ac97d8a596ac', reaches: /^outside$|-up-(east|west)$/ }] // the light of the flights and of the outside: one line in pack.mjs, held by `room.alone` and the name
+export const NARROW = [{ was: 'f491546571b6624abe343056de6e535b8bbf14e4e2473a6d64b655b1f8291da3', now: '4e7282b4739e2fa1dec332ba91e5ad398c0cf19da4998a407c742d9550a3af14', reaches: /^outside$|-up-(east|west)$/ }, // the light of the flights and of the outside: one line in pack.mjs, held by `room.alone` and the name
+  { was: '7aae1457d9e06d98e543ac5f0fa86d7db0432ddc76868b36d5f1ac97d8a596ac', now: '4e7282b4739e2fa1dec332ba91e5ad398c0cf19da4998a407c742d9550a3af14', reaches: /(?!)/ }] // packages of 30 December 2026: only those that the packer does not load, so no room is another one
 export const sameRooms = (a, b, ids, narrow = NARROW) => {
   const x = codePrint(a), y = codePrint(b), n = x === y ? undefined : narrow.find((k) => k.was === x && k.now === y); if (x !== y && !n) return []
   return ids.filter((id) => { if (n?.reaches.test(id)) return false; const p = readBy(a, id), q = readBy(b, id); return p && q && JSON.stringify(p) === JSON.stringify(q) })
