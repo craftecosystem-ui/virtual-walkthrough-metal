@@ -18,6 +18,7 @@ export interface Turned {
   /** The skins that stand in it, and how much of their light it gives back when one looks down and when one looks along it; so many metres up it has fallen to a third. */ skins: readonly string[]; shows: readonly [down: number, along: number, high: number]
   /** What stays as clear further down: the gold under the flames, or they would hang in the dark. */ clear?: readonly string[]
   /** Lit openings north and south: how far from the axis they stand, half their width and their height. What is behind them is not drawn again; a soft warm shine stands for it. */ lit?: readonly [at: number, half: number, high: number]
+  /** How much of its loose grey gleam the stone gives up where one looks along it, so that it is black again and what stands in it is seen. */ black?: number
   /** How soft it is, in steps of its pictures: a fine pattern needs less. */ soft: number
 }
 /** As the rooms were built: `DOORS`, `DOOR` and `EDGE` in the Lamp's lamp.py, `f0` of its floor in its skin.py. The oil is sharper than the ground under it (there 0.16 and more, squared): else no flame would be left of a flame. */
@@ -26,7 +27,7 @@ export const STILL: Readonly<Record<string, Still>> = { lamp: { y: 56, from: 11.
 export const TURNED: Readonly<Record<string, Turned>> = {
   lamp: { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim', 'l-bronze', 'l-inner', 'l-wall', 'l-niche', 'l-niche2', 'l-vault', 'l-stand'], shows: [0.34, 0.6, 2.4], clear: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim'], soft: 3 },
   'shaft-lamp': { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['shaft-mould', 'shaft-reveal', 'shaft-spandrel', 'shaft-polish', 'shaft-quiet', 'shaft-leaf', 'shaft-shutter'], shows: [0.34, 0.6, 2.4], lit: [10.9, 1.5, 3.4], soft: 2 },
-  bidri: { y: 0, middle: [35.292, -14.618], from: 0, to: 7.7, small: true, skins: ['garden0', 'garden1', 'garden2', 'garden3', 'calm', 'lattice', 'scales', 'chevron', 'make0', 'make1', 'makeback', 'satin', 'edge', 'filed'], shows: [0.4, 0.62, 1.7], soft: 1.5 },
+  bidri: { y: 0, middle: [35.292, -14.618], from: 0, to: 7.7, small: true, skins: ['garden0', 'garden1', 'garden2', 'garden3', 'calm', 'lattice', 'scales', 'chevron', 'make0', 'make1', 'makeback', 'satin', 'edge', 'filed'], shows: [0.62, 0.92, 1.7], black: 0.6, soft: 1.5 },
 }
 
 /** How much longer and wider a flame of this height stands in the floor than in the air. `far`: from the place in the floor to the flame; `steep`: the sine of the angle under which one looks down. */
@@ -114,14 +115,26 @@ export function turnedOver(room: string, root: THREE.Object3D, small: boolean): 
   })
 }
 
-/** The light of an opening as the oil shows it: the colour of the storey behind it, brightest at the sill, without an edge; and a faint glow about it, which also takes the hardness from the strips of wall beside the gate. */
+/** The light of an opening as the oil shows it: the sill, and the white and gold tiers of the great lamp as one soft upright glow, without an edge; and a faint glow about it, which also takes the hardness from the strips of wall beside the gate. */
 const LIT_FS = `${HEAD}in vec3 vW;in vec2 vUv;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec4 uShows;uniform vec3 uLit;${GIVE}
 void main(){${OVER_CUT}if((cameraPosition.z-vW.z)*vW.z<=0.)discard;float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z),x=abs(vW.x-uMiddle.x)/uLit.y,h=up/uLit.z;
-  k*=vUv.x>.5?.30*exp(-x*x*1.1)*(1.-smoothstep(1.2,1.9,x))*(1.-smoothstep(.5,1.3,h)):(1.-smoothstep(.55,1.05,x))*(1.-smoothstep(.35,1.,h));o=vec4(give(vec3(.42,.235,.095)).rgb*k,k*(vUv.x>.5?.4:1.));}`
+  if(vUv.x>.5){k*=.30*exp(-x*x*1.1)*(1.-smoothstep(1.2,1.9,x))*(1.-smoothstep(.5,1.3,h));o=vec4(give(vec3(.42,.235,.095)).rgb*k,k*.4);return;}
+  /* The great lamp stands in the middle: tiers of white and gold, each a little softer than the one below it; beside it the dusk of the storey, and at the sill the pale floor. */
+  float deep_=.5+.5*h,lamp=(1.-smoothstep(.62-.30*deep_,.62+.22*deep_,x))*smoothstep(.10,.24,h)*(1.-smoothstep(.72,1.,h)),tier=.62+.38*smoothstep(-.5-deep_,1.,cos(h*21.+.6)),sill=(1.-smoothstep(.05,.26,h));
+  k*=(1.-smoothstep(.75,1.1,x))*(1.-smoothstep(.66,1.05,h));vec3 c=vec3(.17,.105,.055)+vec3(1.05,.70,.33)*lamp*tier+vec3(.62,.46,.30)*sill;o=vec4(give(c).rgb*k,k);}`
 
-/** The shine of the lit openings of a room, both in one shape; null where there are none. It goes with the room. */
-export function shineOf(room: string, expo: { value: unknown }): THREE.Mesh | null {
-  const s = TURNED[room]; if (!s?.lit) return null
+const BLACK_VS = `${HEAD}in vec3 position;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}`
+const BLACK_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform float uBlack;void main(){vec3 d=normalize(cameraPosition-vW);o=vec4(0.,0.,0.,uBlack*pow(1.-clamp(d.y,0.,1.),2.)*(1.-smoothstep(uStill.z-.06,uStill.z,length(vW.xz-uMiddle))));}`
+/** What takes the grey from a black floor, before anything is drawn into it: one square just over it. */
+function blackOf(s: Turned): THREE.Mesh {
+  const g = new THREE.PlaneGeometry(2 * s.to, 2 * s.to).rotateX(-Math.PI / 2).translate(s.middle[0], s.y + 0.002, s.middle[1])
+  const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: BLACK_VS, fragmentShader: BLACK_FS, uniforms: { uStill: { value: new THREE.Vector4(s.y, s.from, s.to, 0) }, uMiddle: { value: new THREE.Vector2(...s.middle) }, uBlack: { value: s.black } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))
+  m.name = `${UNDER} the black`; m.renderOrder = 11.3; m.raycast = () => {}; return m
+}
+/** The shine of the lit openings of a room, both in one shape, as loud as the frames about them, or the black of a floor; null where there is neither. */
+export function shineOf(room: string, root: THREE.Object3D, small: boolean): THREE.Mesh | null {
+  const s = TURNED[room]; if (!s || (s.small && !small)) return null; if (s.black) return blackOf(s); if (!s.lit) return null
+  let expo: THREE.IUniform | undefined; root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.RawShaderMaterial | undefined; if (!expo && s.skins.includes(m?.userData?.skin)) expo = m!.uniforms?.uExpo }); if (!expo) return null
   const [at, half, high] = s.lit, P: number[] = [], U: number[] = [], I: number[] = []
   for (const way of [-1, 1]) for (const [glow, far, w, h] of [[0, at, half * 1.1, high], [1, s.from + 0.005, half * 1.9, high * 1.3]] as const) { const n = P.length / 3; for (const [x, y] of [[-w, 0], [w, 0], [w, h], [-w, h]]) { P.push(s.middle[0] + x, s.y + y, s.middle[1] + way * far); U.push(glow, 0) } I.push(n, n + 1, n + 2, n, n + 2, n + 3) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('uv1', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I)
