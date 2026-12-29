@@ -1,0 +1,1940 @@
+{
+ "bidri": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "a0b831422ece",
+  "rooms": {
+   "bidri": {
+    "archive": "01973901ae20",
+    "packed": "77b37290ccd6"
+   },
+   "crossings": {
+    "archive": "a1f1940548ed",
+    "packed": "bb54cb5b694a"
+   },
+   "gold": {
+    "archive": "973055123758",
+    "packed": "562c7073756f"
+   },
+   "hold-east": {
+    "archive": "cf3c7661c343",
+    "packed": "ccd487953c61"
+   },
+   "hold-out": {
+    "archive": "391490285049",
+    "packed": "eee8309c5b94"
+   },
+   "hold-west": {
+    "archive": "ed1c1c5d94d2",
+    "packed": "9a3cbcafed91"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "silver": {
+    "archive": "eb1a08595e97",
+    "packed": "5e8c811c79bc"
+   },
+   "thread": {
+    "archive": "746af95df368",
+    "packed": "126491b7c088"
+   }
+  },
+  "works": {
+   "12ae1559": "7e09a7aaff6a",
+   "1b80a691": "2f1d66df3970",
+   "1ca2ab06": "b37147661609",
+   "26dee141": "aa241e27b525",
+   "3864c014": "ab37a761ef2f",
+   "3ef6b573": "b0a73e257f5c",
+   "41d25920": "83edb2d975ba",
+   "4804dc03": "0ad373e98371",
+   "4848ad09": "a7ced0440fa7",
+   "521be39e": "8cc4e8c3240b",
+   "659d124e": "d318cc2e85dc",
+   "681f76e1": "c7405e4dbec2",
+   "82654d99": "e4be841cd773",
+   "88c20d9e": "5c97c0cbbeeb",
+   "a61a3ecc": "3a5204ce42b9",
+   "a6fbf51d": "c061ecc86b57",
+   "c155f1ba": "dc0937bc1fb0",
+   "c19129f7": "ce2e2508184f",
+   "d0d4ed77": "cd7eadeb5fab",
+   "d501c3ff": "f512f9e50986",
+   "d9b3c2dd": "e05870da6712",
+   "df774252": "8f0cfa9b5f0b",
+   "f5f6785f": "cbd4533afcbf",
+   "f694a5ea": "42efa0a33c05",
+   "met243820": "9551e395929f",
+   "met243822": "ef6b3ea3c72a",
+   "met243823": "1d4f46f9acd5",
+   "met243824": "bd9e1ed8ed4a",
+   "met243825": "483b5903143c",
+   "met243826": "883ffd92c921",
+   "met243827": "39bcf1c9109f",
+   "met243828": "8b174a66eaa1",
+   "met243829": "65560bda62ce",
+   "met243837": "46dcc6f1932a",
+   "met243838": "8ccd4bdfc846",
+   "met322973": "373d506b1c93",
+   "met454601": "bbb99c6e5767",
+   "si-48cbf553": "3706b64c7ba9",
+   "smkDEP48": "b9098bb94e5e",
+   "smkKMS5781": "4011cb15c47f",
+   "smkKMS5806": "495315f6c062",
+   "zen20371912": "d352885bc881"
+  }
+ },
+ "brass": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "16eb21ddb017",
+  "rooms": {
+   "brass": {
+    "archive": "63486078b50b",
+    "packed": "ad0071a09292"
+   },
+   "hold-out": {
+    "archive": "391490285049",
+    "packed": "eee8309c5b94"
+   },
+   "hold-quiet": {
+    "archive": "613d29dc5e99",
+    "packed": "9776b28562be"
+   },
+   "hold-west": {
+    "archive": "ed1c1c5d94d2",
+    "packed": "9a3cbcafed91"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "thread": {
+    "archive": "746af95df368",
+    "packed": "126491b7c088"
+   }
+  },
+  "works": {
+   "033684c6": "fcd8f8720c2c",
+   "06ac57e5": "d5d1ccc51dac",
+   "0c4ec0d5": "76730f579867",
+   "0e0651a3": "f7a205f32a2d",
+   "1a206150": "b00328f12f99",
+   "1cf6783d": "be1aba08e5fc",
+   "23b0ede9": "e8cdc2f54541",
+   "347be9e9": "6de77a586017",
+   "36abcaca": "bc6d596d2c5b",
+   "3adafd33": "a0d64b2d38fa",
+   "3f581bfa": "f655e3aeb4dc",
+   "5abcf6e6": "3b1a6e95afa3",
+   "6605ebfd": "ccdfa8e03c8c",
+   "668496a4": "80606ef001ed",
+   "68c6c5b6": "52138719a3d5",
+   "6e008199": "293f91a0ed26",
+   "73d50210": "83576ef9d410",
+   "84c7d3dc": "f35b83f293e6",
+   "869c3ced": "3850aea5f0c5",
+   "86de41de": "afbb32e67ae3",
+   "8b304c5c": "732996a9bf2e",
+   "96becab7": "5ad8e7ea34ed",
+   "999d8e92": "d91781fcbc3b",
+   "9a057a84": "4fdcf445ea71",
+   "a60d64e3": "481e9ee5b23b",
+   "beef5eda": "a521fe2b5849",
+   "bf101cec": "a5cd1fc8aeef",
+   "c6bddfdf": "18d6b143d3e1",
+   "c82c7d48": "050c7678bf9a",
+   "c9b68c71": "6027fb167238",
+   "d1cbaa98": "a92357c0c86a",
+   "d68c2760": "ceb9cbcb8e81",
+   "d6a39f45": "54f7141b3baa",
+   "dfb9849f": "bd098b8100f1",
+   "e1610ba2": "01dbc77a3034",
+   "e2be7c85": "a8b46e71edf0",
+   "e78b31c8": "47f59b8dd734",
+   "edc60852": "fd020f1d7b18",
+   "f3e38e8d": "c337a3d50a8a",
+   "f5400494": "1add7dc4da81",
+   "fd59ac58": "85cb7f3a1ef7",
+   "si-b8360103": "8825fb9d0427",
+   "si-c7c58": "d35c0bf21eea",
+   "si-ed99f44d": "befb255ac965"
+  }
+ },
+ "bronze": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "af6289809828",
+  "rooms": {
+   "bronze": {
+    "archive": "2a6ebb829e66",
+    "packed": "716c09ccc423"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   }
+  },
+  "works": {
+   "05a8ca5e": "821753ee2698",
+   "322c07af": "25335ac63c48",
+   "399da740": "ad6b89581763",
+   "39a6a95b": "0fc8fbb2f832",
+   "7785f990": "7a627c54fdf4",
+   "8a2c2c1f": "d7a9d18d2847",
+   "8f45c5ab": "826f3b0a601c",
+   "9fde8186": "9637fc330e4f",
+   "af15e798": "6dc1c185c20d",
+   "b3c5a0b6": "6b45af3c5b78",
+   "c259433d": "e2938ce0c9cc",
+   "ca77ae13": "ec650ad1b3ea",
+   "cf5710fa": "623b67fe665b",
+   "d8c646aa": "af405957fc4b",
+   "dbd76b2d": "e30fcd9f2a6f",
+   "dc468842": "cd275c47d5ff",
+   "de43d186": "fe92c14d4c91",
+   "e9b974a6": "073d1795f2f3",
+   "efc5f183": "cb4670db1823",
+   "f27bf87f": "4d31b0e293a5",
+   "f54d3b40": "8b39577d0501",
+   "f7343740": "e4a02821b2fc",
+   "f9038ced": "cd5b1f137a2f",
+   "met244453": "0f76452763f6",
+   "met244454": "837514ee2282",
+   "met244498": "b0795add0687",
+   "met244502": "37c52e15850c",
+   "met244562": "3192c0f9282e",
+   "met244563": "9f663f98f115",
+   "met254613": "b70a29e5c7fb",
+   "met329077": "880587de7cc1",
+   "met485529": "574516f1e1fd",
+   "zen10346408": "966226aeafea",
+   "zen18949215": "e1b9a510877d"
+  }
+ },
+ "copper": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "82c76eef62d2",
+  "rooms": {
+   "copper": {
+    "archive": "7cb6bd6a6527",
+    "packed": "bf1f2bee5d92"
+   },
+   "field-up-west": {
+    "archive": "4294c9f6897c",
+    "packed": "c52d52b028f8"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   }
+  },
+  "works": {
+   "4393d15c": "b6ac7e169bdc",
+   "88b3bd9c": "2d1105fdb9a8",
+   "b4528bbe": "b8ead9733001"
+  }
+ },
+ "f-closer": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "876e4f551695",
+  "rooms": {
+   "bidri": {
+    "archive": "01973901ae20",
+    "packed": "77b37290ccd6"
+   },
+   "hold-east": {
+    "archive": "cf3c7661c343",
+    "packed": "ccd487953c61"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "silver": {
+    "archive": "eb1a08595e97",
+    "packed": "5e8c811c79bc"
+   }
+  },
+  "works": {
+   "31768f77": "12683bcf5c04",
+   "6469bce9": "a834e8f44ce3",
+   "717a24b2": "8d971f37e6b3",
+   "81a15818": "ad4b21f6109a",
+   "d31e7161": "39674d7c95b3",
+   "d4317629": "4f30beab50f8"
+  }
+ },
+ "f-coins": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "9d29e517d586",
+  "rooms": {
+   "crossings": {
+    "archive": "a1f1940548ed",
+    "packed": "bb54cb5b694a"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "market": {
+    "archive": "6d39f6f7cf35",
+    "packed": "37a692f5cc0d"
+   },
+   "market-up-east": {
+    "archive": "e34ce3736ed7",
+    "packed": "e6ca2307b34b"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "shaft-house": {
+    "archive": "83bbd5d3aab9",
+    "packed": "ae67f43cb5b6"
+   }
+  },
+  "works": {
+   "2d650f57": "e6021accdfc9",
+   "7d84c5a0": "368978445a7c",
+   "c740ee17": "4191b5dfe3a8",
+   "eac9af23": "bc65b5643cbd"
+  }
+ },
+ "f-echo": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "97e0963cd5e8",
+  "rooms": {
+   "crossings": {
+    "archive": "a1f1940548ed",
+    "packed": "bb54cb5b694a"
+   },
+   "field": {
+    "archive": "6995c7bdade7",
+    "packed": "b3abd3a1319e"
+   },
+   "field-up-east": {
+    "archive": "bfeaaf954348",
+    "packed": "67621d371bfd"
+   },
+   "fire": {
+    "archive": "37210fe4427f",
+    "packed": "12eac72362ba"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "hold-bridge": {
+    "archive": "4e5344b6905b",
+    "packed": "33f4be1ab437"
+   },
+   "hold-engine": {
+    "archive": "141f006d1304",
+    "packed": "fa74ef59d082"
+   },
+   "hold-out": {
+    "archive": "391490285049",
+    "packed": "eee8309c5b94"
+   },
+   "house": {
+    "archive": "8c154b3c2352",
+    "packed": "d79ac752d703"
+   },
+   "house-up-east": {
+    "archive": "d1a4a0e85564",
+    "packed": "1e96538a4795"
+   },
+   "house-up-west": {
+    "archive": "b3b026aeb46d",
+    "packed": "63f10324ed1b"
+   },
+   "iron": {
+    "archive": "f253bf53b19d",
+    "packed": "c762815e5622"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "market": {
+    "archive": "6d39f6f7cf35",
+    "packed": "37a692f5cc0d"
+   },
+   "market-up-east": {
+    "archive": "e34ce3736ed7",
+    "packed": "e6ca2307b34b"
+   },
+   "market-up-west": {
+    "archive": "fc9da6f1684b",
+    "packed": "749760dba7d2"
+   },
+   "mouth-up-east": {
+    "archive": "ed8f4e552c3e",
+    "packed": "6f1eb7ac0d54"
+   },
+   "mouth-up-west": {
+    "archive": "73a859d5df80",
+    "packed": "2a2a0827f3c5"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "round": {
+    "archive": "dca1ebc92525",
+    "packed": "e11710b47974"
+   },
+   "shaft-field": {
+    "archive": "f20dd0bf6cdf",
+    "packed": "8199ac3ccf09"
+   },
+   "shaft-house": {
+    "archive": "83bbd5d3aab9",
+    "packed": "ae67f43cb5b6"
+   },
+   "shaft-market": {
+    "archive": "a6fa0c4170ce",
+    "packed": "b17489d9926c"
+   },
+   "shaft-mouth": {
+    "archive": "1b610e04eee9",
+    "packed": "6dc7ebc9b269"
+   },
+   "thread": {
+    "archive": "746af95df368",
+    "packed": "126491b7c088"
+   },
+   "voice-up-east": {
+    "archive": "c04edc59350a",
+    "packed": "465bbfda14c1"
+   },
+   "voice-up-west": {
+    "archive": "eb0f84dd49ef",
+    "packed": "07d3af99114b"
+   }
+  },
+  "works": {
+   "82596352": "cecdec0159a4",
+   "01b7a3ab": "36dde4270f53",
+   "05ba93c6": "67303b19a9e8",
+   "06ac57e5": "d5d1ccc51dac",
+   "092ff1d1": "04d5605d03e6",
+   "0ae67606": "4750c6d6af2d",
+   "0bc8645f": "088085d0e6d0",
+   "0c4ec0d5": "76730f579867",
+   "0e0651a3": "f7a205f32a2d",
+   "0e9a98a3": "a91f9d6e3590",
+   "0fc3feb7": "8a80c24fcb76",
+   "19882e1b": "c4cb534a34b2",
+   "1a206150": "b00328f12f99",
+   "1ac0a0a2": "fb0fd86bdb35",
+   "1afd3db8": "6d2c5e4ad707",
+   "1b80a691": "2f1d66df3970",
+   "1cf6783d": "be1aba08e5fc",
+   "1eb5391a": "023974bd8918",
+   "1ebe80a5": "c3b6f7fb2046",
+   "1fce28ba": "350c7d900189",
+   "23b0ede9": "e8cdc2f54541",
+   "25ec52ae": "e81b9e74c62d",
+   "28239e95": "caf7d6533539",
+   "29da1ea9": "cfe49fec0752",
+   "2d47c429": "08f921334658",
+   "2f2e5cb5": "8008eea72ede",
+   "2f373dba": "238d4d3949a6",
+   "33e751c2": "ddcce3c2d853",
+   "347be9e9": "6de77a586017",
+   "360532e6": "4548f6e2f0d0",
+   "3e3eddb7": "65da70c42561",
+   "3f581bfa": "f655e3aeb4dc",
+   "4216d52b": "b289631c0dd8",
+   "4300e320": "6f0a5ef84aa6",
+   "4ccac4dd": "005327cb2d2d",
+   "4edf0c84": "58783eb00e76",
+   "4f615fbf": "974c0b220925",
+   "5441a05d": "6903d4ee9abb",
+   "57d0d360": "bbc1c9e0676f",
+   "5abcf6e6": "3b1a6e95afa3",
+   "5b104e2f": "56ae2a13c958",
+   "5ef65118": "fe724fb452b8",
+   "631cb917": "f68d3536ce3c",
+   "643da293": "40bf54d72400",
+   "6605ebfd": "ccdfa8e03c8c",
+   "668496a4": "80606ef001ed",
+   "67da5645": "b594974bcd60",
+   "68c6c5b6": "52138719a3d5",
+   "6acb87f8": "7a343549a4a4",
+   "6cead04d": "452a22be9a8d",
+   "6da2b5b6": "ce461c439bfd",
+   "72aede6b": "2a262f0b618a",
+   "73d50210": "83576ef9d410",
+   "741303dd": "e0e007674bf8",
+   "744eb609": "276811323be2",
+   "781b804c": "799c676d6219",
+   "78683c34": "356adbf8ef9f",
+   "7882413d": "56341ecd0e15",
+   "7e0d3cd8": "96f1d31f4646",
+   "80e01ff6": "d1c5c80124ae",
+   "82654d99": "e4be841cd773",
+   "826ae4cf": "b0f942278edd",
+   "84c7d3dc": "f35b83f293e6",
+   "862a3618": "efa464556d29",
+   "8655e939": "e6daa88f9465",
+   "869c3ced": "3850aea5f0c5",
+   "86de41de": "afbb32e67ae3",
+   "8a15cc1e": "5142ce25e106",
+   "8aed0978": "204f041f4453",
+   "8b304c5c": "732996a9bf2e",
+   "8c9395bf": "637f8ce8240e",
+   "8dd94f39": "14e01cb137d3",
+   "8dec5f5b": "6ee70f89c8bc",
+   "8f243f19": "fb241046ea9f",
+   "96becab7": "5ad8e7ea34ed",
+   "9744442e": "635005fb8d5c",
+   "9a057a84": "4fdcf445ea71",
+   "a05c5e17": "4838994d1998",
+   "a24bcb6b": "7e87bbf9832b",
+   "a4698e64": "d1f31c4ee087",
+   "a60d64e3": "481e9ee5b23b",
+   "a6fbf51d": "c061ecc86b57",
+   "a7c86c13": "1670f2b31153",
+   "a9f58a77": "b9a9574d945a",
+   "ab195eaf": "1ffa898269bb",
+   "adc732d6": "f510fc2c5da7",
+   "b0c65bb7": "51e95eb83def",
+   "b27de734": "030126812063",
+   "b7557fca": "faaafae78c14",
+   "b920981e": "e3d778f0cb23",
+   "b93c00d9": "4b4d30728a99",
+   "bb5d1a75": "6c779c45bc7c",
+   "bd189bba": "1982fa3ca9f1",
+   "beef5eda": "a521fe2b5849",
+   "c6bddfdf": "18d6b143d3e1",
+   "c82c7d48": "050c7678bf9a",
+   "c9b55247": "5462eeebeef6",
+   "c9b68c71": "6027fb167238",
+   "ca42e593": "51fa6faf158c",
+   "cf477c14": "c78c78c2441f",
+   "d1cbaa98": "a92357c0c86a",
+   "d6a39f45": "54f7141b3baa",
+   "d6d7cb01": "b6698a5896a3",
+   "d80b52dc": "2e96485d7438",
+   "d968b149": "e8195ddbc024",
+   "d9b242ce": "7583a66a4ae8",
+   "db9e1456": "79e9253f9ecd",
+   "de271b80": "38ba7839b1e3",
+   "dfb9849f": "bd098b8100f1",
+   "e1610ba2": "01dbc77a3034",
+   "e16e5d2c": "a2e9a330f1a0",
+   "e2be7c85": "a8b46e71edf0",
+   "e72bb6c0": "7d43666115bf",
+   "e9d15fcc": "d57d4d26f9bc",
+   "ea455bf6": "d07a2f005e6f",
+   "eab2fdae": "5cf6999f18a5",
+   "ed271938": "47c15853cabf",
+   "ed831937": "a157c1595b7d",
+   "ee894ccf": "208a5e841bcd",
+   "f3d8ee85": "4392f6bfcb98",
+   "f3e38e8d": "c337a3d50a8a",
+   "f5400494": "1add7dc4da81",
+   "f5870ecc": "f8482dad29dc",
+   "f79b558e": "7c4088be7c0a",
+   "f8914000": "264d6579c6a2",
+   "fae0aaa3": "345f9ff358f6",
+   "mon-ironanvilhardy": "a0f2e159b301",
+   "mon-ironhammerhead": "4f97d1c06595",
+   "pit-1987.33.1": "c9e6aafdabf7",
+   "pit-1987.33.19": "8ad9c7cca4ec",
+   "pit-1987.33.35": "e7d62b78e495",
+   "pit-1987.33.5": "80ebcab240a3",
+   "pit-1987.33.99": "01ec295b24d9",
+   "si-b8360103": "8825fb9d0427",
+   "si-ed99f44d": "befb255ac965",
+   "zen17749998": "d59296385ee2"
+  }
+ },
+ "f-games": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "67391d7c8e3d",
+  "rooms": {
+   "fire": {
+    "archive": "37210fe4427f",
+    "packed": "12eac72362ba"
+   },
+   "fire-up-east": {
+    "archive": "0255932445c9",
+    "packed": "5d48e216e09d"
+   },
+   "round": {
+    "archive": "dca1ebc92525",
+    "packed": "e11710b47974"
+   }
+  },
+  "works": {
+   "f3d8ee85": "4392f6bfcb98"
+  }
+ },
+ "f-gong": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "f9542160a754",
+  "rooms": {
+   "body": {
+    "archive": "a18f189871af",
+    "packed": "e5ad06936359"
+   },
+   "body-up-east": {
+    "archive": "187d39c08f04",
+    "packed": "3ed119349a63"
+   },
+   "body-up-west": {
+    "archive": "e68731cc9aff",
+    "packed": "c2f9096ee4ed"
+   },
+   "crown": {
+    "archive": "8289a1d8c6e7",
+    "packed": "8f2956aa5225"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "lamp": {
+    "archive": "53a30355ac0e",
+    "packed": "8a565528c6e1"
+   },
+   "shaft-body": {
+    "archive": "0a03d51a6dfe",
+    "packed": "eb491cad24d8"
+   },
+   "shaft-lamp": {
+    "archive": "aab5831db033",
+    "packed": "606cebfe2065"
+   },
+   "shaft-sky": {
+    "archive": "9e6dbfd5d3f7",
+    "packed": "5577d16cbc07"
+   },
+   "shaft-voice": {
+    "archive": "054a083b17ae",
+    "packed": "161e24732709"
+   },
+   "sky": {
+    "archive": "9df72ff4ef68",
+    "packed": "73fb34414a25"
+   },
+   "sky-up-east": {
+    "archive": "0eff6889ae69",
+    "packed": "67c568166ca5"
+   },
+   "sky-up-west": {
+    "archive": "90875977f8b9",
+    "packed": "5534a36c1c87"
+   }
+  },
+  "works": {
+   "07b33958": "53d9e44dcbd9",
+   "1034cd8e": "2e8d7e97d941",
+   "1946d782": "b74cffdf1519",
+   "19f2d33e": "f038068213bd",
+   "1a9fe5cc": "02f18546aa65",
+   "1c7cbe00": "628a3d1767ed",
+   "1dbca904": "cd63a15dba76",
+   "2ca7ae8b": "b60f4807ea65",
+   "40c2bc86": "fd2088b2a73e",
+   "45cf60e5": "58d3f3ddfc36",
+   "4c5a3594": "1b107cc3cf76",
+   "526ba97f": "6e5007bc9a8c",
+   "576fcff6": "b94ada1f2a97",
+   "5f677163": "6f1389519789",
+   "60c29a8c": "16da07a7f67c",
+   "677d8dac": "7aa01c213ea9",
+   "6ca1b0e9": "df7976a78dd6",
+   "7d4b9b9b": "8a640c6a3961",
+   "7ecf05ed": "77372763644e",
+   "83f15d05": "c19225f3a7dd",
+   "988a93d0": "80e0083534c8",
+   "a2c46e73": "c4d50b2df6ac",
+   "a4525afe": "dc2bd7d24094",
+   "acefc3a7": "f577aa2e8ae6",
+   "b607847a": "7b3d7ea1eb3b",
+   "bcceaf7e": "ed6d8a096fe0",
+   "c1036dba": "763b8bc48c22",
+   "c32f146c": "cd6f17df5c81",
+   "c5d25a49": "30fd94cccea0",
+   "c8c5919f": "b966725a9ba1",
+   "d15e8aac": "5233118dbdd4",
+   "d2e466c9": "fd5ae99d476c",
+   "de8310ea": "2ffcfc470423",
+   "eaf19353": "3c2e52fe4dea",
+   "ec93d69f": "31c458cd2089",
+   "met444585": "cd9a5caeacf9",
+   "met448240": "27f0ef2bb599"
+  }
+ },
+ "f-headset": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "b424734107f3",
+  "rooms": {
+   "copper": {
+    "archive": "7cb6bd6a6527",
+    "packed": "bf1f2bee5d92"
+   },
+   "gold": {
+    "archive": "973055123758",
+    "packed": "562c7073756f"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   }
+  },
+  "works": {
+   "4393d15c": "b6ac7e169bdc",
+   "75eaa126": "a2829332ced4",
+   "88b3bd9c": "2d1105fdb9a8",
+   "dcd2f3f5": "fc42cb64aec3",
+   "defb702e": "1111072474b8"
+  }
+ },
+ "f-photo": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "050d3c2cb89e",
+  "rooms": {
+   "copper": {
+    "archive": "7cb6bd6a6527",
+    "packed": "bf1f2bee5d92"
+   },
+   "gold": {
+    "archive": "973055123758",
+    "packed": "562c7073756f"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "market": {
+    "archive": "6d39f6f7cf35",
+    "packed": "37a692f5cc0d"
+   },
+   "market-up-east": {
+    "archive": "e34ce3736ed7",
+    "packed": "e6ca2307b34b"
+   },
+   "mouth-up-east": {
+    "archive": "ed8f4e552c3e",
+    "packed": "6f1eb7ac0d54"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "round": {
+    "archive": "dca1ebc92525",
+    "packed": "e11710b47974"
+   },
+   "silver": {
+    "archive": "eb1a08595e97",
+    "packed": "5e8c811c79bc"
+   }
+  },
+  "works": {
+   "12ae1559": "7e09a7aaff6a",
+   "1ca2ab06": "b37147661609",
+   "26dee141": "aa241e27b525",
+   "3864c014": "ab37a761ef2f",
+   "5374b8d0": "4c7bb9fb0b0d",
+   "88c20d9e": "5c97c0cbbeeb",
+   "c0ee4ef3": "32fe54ef46d1",
+   "c155f1ba": "dc0937bc1fb0",
+   "d9b3c2dd": "e05870da6712",
+   "f5f6785f": "cbd4533afcbf",
+   "f694a5ea": "42efa0a33c05",
+   "zen20371912": "d352885bc881"
+  }
+ },
+ "f-piece": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "3d8090047516",
+  "rooms": {
+   "brass": {
+    "archive": "63486078b50b",
+    "packed": "ad0071a09292"
+   },
+   "bronze": {
+    "archive": "2a6ebb829e66",
+    "packed": "716c09ccc423"
+   },
+   "copper": {
+    "archive": "7cb6bd6a6527",
+    "packed": "bf1f2bee5d92"
+   },
+   "crossings": {
+    "archive": "a1f1940548ed",
+    "packed": "bb54cb5b694a"
+   },
+   "field-up-west": {
+    "archive": "4294c9f6897c",
+    "packed": "c52d52b028f8"
+   },
+   "fire-up-east": {
+    "archive": "0255932445c9",
+    "packed": "5d48e216e09d"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "hold-bridge": {
+    "archive": "4e5344b6905b",
+    "packed": "33f4be1ab437"
+   },
+   "hold-engine": {
+    "archive": "141f006d1304",
+    "packed": "fa74ef59d082"
+   },
+   "hold-out": {
+    "archive": "391490285049",
+    "packed": "eee8309c5b94"
+   },
+   "hold-west": {
+    "archive": "ed1c1c5d94d2",
+    "packed": "9a3cbcafed91"
+   },
+   "house-up-east": {
+    "archive": "d1a4a0e85564",
+    "packed": "1e96538a4795"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "market": {
+    "archive": "6d39f6f7cf35",
+    "packed": "37a692f5cc0d"
+   },
+   "market-up-east": {
+    "archive": "e34ce3736ed7",
+    "packed": "e6ca2307b34b"
+   },
+   "market-up-west": {
+    "archive": "fc9da6f1684b",
+    "packed": "749760dba7d2"
+   },
+   "mouth-up-east": {
+    "archive": "ed8f4e552c3e",
+    "packed": "6f1eb7ac0d54"
+   },
+   "mouth-up-west": {
+    "archive": "73a859d5df80",
+    "packed": "2a2a0827f3c5"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "round": {
+    "archive": "dca1ebc92525",
+    "packed": "e11710b47974"
+   },
+   "shaft-mouth": {
+    "archive": "1b610e04eee9",
+    "packed": "6dc7ebc9b269"
+   },
+   "voice-up-west": {
+    "archive": "eb0f84dd49ef",
+    "packed": "07d3af99114b"
+   }
+  },
+  "works": {
+   "21495772": "2b7d54b01e45",
+   "0005df57": "4e3d5aa25b8d",
+   "033684c6": "fcd8f8720c2c",
+   "05a8ca5e": "821753ee2698",
+   "1a206150": "b00328f12f99",
+   "1b80a691": "2f1d66df3970",
+   "322c07af": "25335ac63c48",
+   "399da740": "ad6b89581763",
+   "39a6a95b": "0fc8fbb2f832",
+   "3adafd33": "a0d64b2d38fa",
+   "3f581bfa": "f655e3aeb4dc",
+   "530bd21e": "6336efb18f06",
+   "55a10e60": "fdda8f526cfd",
+   "5bc151d9": "ea48e03a28d1",
+   "659d124e": "d318cc2e85dc",
+   "668496a4": "80606ef001ed",
+   "7785f990": "7a627c54fdf4",
+   "8a2c2c1f": "d7a9d18d2847",
+   "8f45c5ab": "826f3b0a601c",
+   "96becab7": "5ad8e7ea34ed",
+   "9a057a84": "4fdcf445ea71",
+   "9fde8186": "9637fc330e4f",
+   "af15e798": "6dc1c185c20d",
+   "b3c5a0b6": "6b45af3c5b78",
+   "beef5eda": "a521fe2b5849",
+   "bf101cec": "a5cd1fc8aeef",
+   "c259433d": "e2938ce0c9cc",
+   "ca77ae13": "ec650ad1b3ea",
+   "cf5710fa": "623b67fe665b",
+   "d0d4ed77": "cd7eadeb5fab",
+   "d6a39f45": "54f7141b3baa",
+   "d8c646aa": "af405957fc4b",
+   "dbd76b2d": "e30fcd9f2a6f",
+   "dc468842": "cd275c47d5ff",
+   "de43d186": "fe92c14d4c91",
+   "dfb9849f": "bd098b8100f1",
+   "e78b31c8": "47f59b8dd734",
+   "e9b974a6": "073d1795f2f3",
+   "edc60852": "fd020f1d7b18",
+   "eed91621": "8aa6832c0cb3",
+   "efc5f183": "cb4670db1823",
+   "f27bf87f": "4d31b0e293a5",
+   "f54d3b40": "8b39577d0501",
+   "f7343740": "e4a02821b2fc",
+   "f9f8bec9": "3fb169f25e69",
+   "fd59ac58": "85cb7f3a1ef7",
+   "met244453": "0f76452763f6",
+   "met244454": "837514ee2282",
+   "met244498": "b0795add0687",
+   "met244502": "37c52e15850c",
+   "met244562": "3192c0f9282e",
+   "met244563": "9f663f98f115",
+   "met254613": "b70a29e5c7fb",
+   "met329077": "880587de7cc1",
+   "met444536": "7c4794c216c3",
+   "met444540": "b37aafdf0b5e",
+   "met485529": "574516f1e1fd",
+   "si-b8360103": "8825fb9d0427",
+   "si-c7c58": "d35c0bf21eea",
+   "si-ed99f44d": "befb255ac965",
+   "smkKMS5806": "495315f6c062",
+   "zen10346408": "966226aeafea",
+   "zen18949215": "e1b9a510877d"
+  }
+ },
+ "f-sound": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "6152b0848a41",
+  "rooms": {
+   "voice": {
+    "archive": "cd3e0339627d",
+    "packed": "d99551378129"
+   },
+   "voice-up-east": {
+    "archive": "c04edc59350a",
+    "packed": "465bbfda14c1"
+   },
+   "voice-up-west": {
+    "archive": "eb0f84dd49ef",
+    "packed": "07d3af99114b"
+   }
+  },
+  "works": {
+   "9dc61bc9": "5f079609c6a0",
+   "a27a3c53": "8b26fd06d688",
+   "e264b354": "b540416e73b7"
+  }
+ },
+ "f-trail": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "e8cb4a7b8420",
+  "rooms": {
+   "brass": {
+    "archive": "63486078b50b",
+    "packed": "ad0071a09292"
+   },
+   "bronze": {
+    "archive": "2a6ebb829e66",
+    "packed": "716c09ccc423"
+   },
+   "copper": {
+    "archive": "7cb6bd6a6527",
+    "packed": "bf1f2bee5d92"
+   },
+   "crossings": {
+    "archive": "a1f1940548ed",
+    "packed": "bb54cb5b694a"
+   },
+   "hold-west": {
+    "archive": "ed1c1c5d94d2",
+    "packed": "9a3cbcafed91"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "voice-up-west": {
+    "archive": "eb0f84dd49ef",
+    "packed": "07d3af99114b"
+   }
+  },
+  "works": {
+   "21495772": "2b7d54b01e45",
+   "42514874": "d6c2572ca2be",
+   "05a8ca5e": "821753ee2698",
+   "322c07af": "25335ac63c48",
+   "396bb981": "d4ab9e0698a9",
+   "399da740": "ad6b89581763",
+   "39a6a95b": "0fc8fbb2f832",
+   "46a7d32c": "96bf5c1af032",
+   "7785f990": "7a627c54fdf4",
+   "8a2c2c1f": "d7a9d18d2847",
+   "8f45c5ab": "826f3b0a601c",
+   "9fde8186": "9637fc330e4f",
+   "af15e798": "6dc1c185c20d",
+   "b3c5a0b6": "6b45af3c5b78",
+   "c259433d": "e2938ce0c9cc",
+   "ca77ae13": "ec650ad1b3ea",
+   "cf5710fa": "623b67fe665b",
+   "d8c646aa": "af405957fc4b",
+   "dbd76b2d": "e30fcd9f2a6f",
+   "dc468842": "cd275c47d5ff",
+   "de43d186": "fe92c14d4c91",
+   "e9b974a6": "073d1795f2f3",
+   "efc5f183": "cb4670db1823",
+   "f27bf87f": "4d31b0e293a5",
+   "f54d3b40": "8b39577d0501",
+   "f7343740": "e4a02821b2fc",
+   "met244453": "0f76452763f6",
+   "met244454": "837514ee2282",
+   "met244498": "b0795add0687",
+   "met244502": "37c52e15850c",
+   "met244562": "3192c0f9282e",
+   "met244563": "9f663f98f115",
+   "met254613": "b70a29e5c7fb",
+   "met329077": "880587de7cc1",
+   "met485529": "574516f1e1fd",
+   "zen10346408": "966226aeafea",
+   "zen18949215": "e1b9a510877d"
+  }
+ },
+ "f-walk": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "d26563a61ba3",
+  "rooms": {
+   "crossings": {
+    "archive": "a1f1940548ed",
+    "packed": "bb54cb5b694a"
+   },
+   "fire-up-west": {
+    "archive": "508a36b741f3",
+    "packed": "b23ba6f1930c"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "hold-bridge": {
+    "archive": "4e5344b6905b",
+    "packed": "33f4be1ab437"
+   },
+   "hold-engine": {
+    "archive": "141f006d1304",
+    "packed": "fa74ef59d082"
+   },
+   "hold-out": {
+    "archive": "391490285049",
+    "packed": "eee8309c5b94"
+   },
+   "iron": {
+    "archive": "f253bf53b19d",
+    "packed": "c762815e5622"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "mouth-up-east": {
+    "archive": "ed8f4e552c3e",
+    "packed": "6f1eb7ac0d54"
+   },
+   "mouth-up-west": {
+    "archive": "73a859d5df80",
+    "packed": "2a2a0827f3c5"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "round": {
+    "archive": "dca1ebc92525",
+    "packed": "e11710b47974"
+   },
+   "shaft-house": {
+    "archive": "83bbd5d3aab9",
+    "packed": "ae67f43cb5b6"
+   },
+   "shaft-market": {
+    "archive": "a6fa0c4170ce",
+    "packed": "b17489d9926c"
+   },
+   "shaft-mouth": {
+    "archive": "1b610e04eee9",
+    "packed": "6dc7ebc9b269"
+   },
+   "thread": {
+    "archive": "746af95df368",
+    "packed": "126491b7c088"
+   }
+  },
+  "works": {
+   "033684c6": "fcd8f8720c2c",
+   "06ac57e5": "d5d1ccc51dac",
+   "0c4ec0d5": "76730f579867",
+   "0e0651a3": "f7a205f32a2d",
+   "19882e1b": "c4cb534a34b2",
+   "1a206150": "b00328f12f99",
+   "1cf6783d": "be1aba08e5fc",
+   "1eb5391a": "023974bd8918",
+   "23b0ede9": "e8cdc2f54541",
+   "29da1ea9": "cfe49fec0752",
+   "347be9e9": "6de77a586017",
+   "3adafd33": "a0d64b2d38fa",
+   "3f581bfa": "f655e3aeb4dc",
+   "5abcf6e6": "3b1a6e95afa3",
+   "659d124e": "d318cc2e85dc",
+   "6605ebfd": "ccdfa8e03c8c",
+   "668496a4": "80606ef001ed",
+   "67da5645": "b594974bcd60",
+   "68c6c5b6": "52138719a3d5",
+   "6cead04d": "452a22be9a8d",
+   "73d50210": "83576ef9d410",
+   "78683c34": "356adbf8ef9f",
+   "84c7d3dc": "f35b83f293e6",
+   "862a3618": "efa464556d29",
+   "869c3ced": "3850aea5f0c5",
+   "86de41de": "afbb32e67ae3",
+   "8aed0978": "204f041f4453",
+   "8b304c5c": "732996a9bf2e",
+   "8dec5f5b": "6ee70f89c8bc",
+   "96becab7": "5ad8e7ea34ed",
+   "9a057a84": "4fdcf445ea71",
+   "a60d64e3": "481e9ee5b23b",
+   "ab195eaf": "1ffa898269bb",
+   "bb5d1a75": "6c779c45bc7c",
+   "beef5eda": "a521fe2b5849",
+   "c6bddfdf": "18d6b143d3e1",
+   "c82c7d48": "050c7678bf9a",
+   "c9b55247": "5462eeebeef6",
+   "c9b68c71": "6027fb167238",
+   "d1cbaa98": "a92357c0c86a",
+   "d6a39f45": "54f7141b3baa",
+   "db9e1456": "79e9253f9ecd",
+   "dfb9849f": "bd098b8100f1",
+   "e1610ba2": "01dbc77a3034",
+   "e2be7c85": "a8b46e71edf0",
+   "ea455bf6": "d07a2f005e6f",
+   "ed831937": "a157c1595b7d",
+   "edc60852": "fd020f1d7b18",
+   "f3e38e8d": "c337a3d50a8a",
+   "f5400494": "1add7dc4da81",
+   "pit-1987.33.1": "c9e6aafdabf7",
+   "pit-1987.33.19": "8ad9c7cca4ec",
+   "pit-1987.33.35": "e7d62b78e495",
+   "pit-1987.33.5": "80ebcab240a3",
+   "pit-1987.33.99": "01ec295b24d9",
+   "si-b8360103": "8825fb9d0427",
+   "si-ed99f44d": "befb255ac965",
+   "smkKMS5806": "495315f6c062"
+  }
+ },
+ "field": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "2b62b9336eb3",
+  "rooms": {
+   "field": {
+    "archive": "6995c7bdade7",
+    "packed": "b3abd3a1319e"
+   },
+   "field-up-east": {
+    "archive": "bfeaaf954348",
+    "packed": "67621d371bfd"
+   },
+   "field-up-west": {
+    "archive": "4294c9f6897c",
+    "packed": "c52d52b028f8"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "shaft-field": {
+    "archive": "f20dd0bf6cdf",
+    "packed": "8199ac3ccf09"
+   },
+   "shaft-market": {
+    "archive": "a6fa0c4170ce",
+    "packed": "b17489d9926c"
+   }
+  },
+  "works": {
+   "030abbcd": "8553c8236ade",
+   "19bedba1": "40b36ed46cc3",
+   "1a1dd0ef": "db14ff0d3cab",
+   "2a38228e": "908a8a46561f",
+   "2ed56445": "b5f272f2b540",
+   "42c25921": "2d9227e4d603",
+   "63ccedae": "aaf52db6e5fb",
+   "74da2505": "6636d8d50e69",
+   "788f7de1": "e0f4d34de7f6",
+   "7c0316ff": "0ead62c44196",
+   "7e52d0f8": "ec0303d75e12",
+   "83653ded": "9e56dc3dc026",
+   "96015e3f": "4988f827b7d0",
+   "979a4bfd": "e79439ee4bb4",
+   "a991ac44": "8a6973cb1d50",
+   "b8724346": "7c18b0acda2b",
+   "be56fa25": "ae18b54d0a77",
+   "c4bd0761": "fa5cf6ac8091",
+   "c6e47822": "3a6ddc325a2b",
+   "db804e94": "2dd737f42557",
+   "e18defa7": "bee60e8369e0",
+   "ef4011ea": "acc1d43c281c",
+   "f9d5423d": "aaedd5a8cd83",
+   "faca2ad5": "b7ea708cf938",
+   "si-d3ddac58": "2340bc10f59f"
+  }
+ },
+ "fire": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "365fbd11cf2c",
+  "rooms": {
+   "fire": {
+    "archive": "37210fe4427f",
+    "packed": "12eac72362ba"
+   },
+   "fire-up-east": {
+    "archive": "0255932445c9",
+    "packed": "5d48e216e09d"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "round": {
+    "archive": "dca1ebc92525",
+    "packed": "e11710b47974"
+   },
+   "shaft-house": {
+    "archive": "83bbd5d3aab9",
+    "packed": "ae67f43cb5b6"
+   },
+   "shaft-mouth": {
+    "archive": "1b610e04eee9",
+    "packed": "6dc7ebc9b269"
+   }
+  },
+  "works": {}
+ },
+ "gold": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "bea86702a292",
+  "rooms": {
+   "gold": {
+    "archive": "973055123758",
+    "packed": "562c7073756f"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "silver": {
+    "archive": "eb1a08595e97",
+    "packed": "5e8c811c79bc"
+   }
+  },
+  "works": {
+   "88c20d9e": "5c97c0cbbeeb"
+  }
+ },
+ "hold": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "b80929da4c7e",
+  "rooms": {
+   "hold-engine": {
+    "archive": "141f006d1304",
+    "packed": "fa74ef59d082"
+   },
+   "hold-out": {
+    "archive": "391490285049",
+    "packed": "eee8309c5b94"
+   },
+   "hold-steam": {
+    "archive": "8265a7cf4f26",
+    "packed": "b67c1231f92d"
+   },
+   "hold-water": {
+    "archive": "3183c6125768",
+    "packed": "3d0bb874244a"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   }
+  },
+  "works": {
+   "23b0ede9": "e8cdc2f54541",
+   "826ae4cf": "b0f942278edd",
+   "862a3618": "efa464556d29"
+  }
+ },
+ "house": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "9a05a7b1e993",
+  "rooms": {
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "house": {
+    "archive": "8c154b3c2352",
+    "packed": "d79ac752d703"
+   },
+   "house-up-west": {
+    "archive": "b3b026aeb46d",
+    "packed": "63f10324ed1b"
+   },
+   "shaft-house": {
+    "archive": "83bbd5d3aab9",
+    "packed": "ae67f43cb5b6"
+   },
+   "shaft-market": {
+    "archive": "a6fa0c4170ce",
+    "packed": "b17489d9926c"
+   },
+   "shaft-mouth": {
+    "archive": "1b610e04eee9",
+    "packed": "6dc7ebc9b269"
+   }
+  },
+  "works": {
+   "2db287b7": "a85aa8ca6d5b",
+   "30ac56b5": "b1e1b49fc656",
+   "4655f17b": "55ccd64116e3",
+   "605e4d63": "d4021580b771",
+   "a1ed5f79": "38d2a6c37b31",
+   "a66727c1": "33382fd86e8d",
+   "bd536f7c": "abd12455430a",
+   "eb7a757d": "687add3fa408",
+   "zen18946892": "ae9334336214"
+  }
+ },
+ "iron": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "55fd057a5f32",
+  "rooms": {
+   "field-up-east": {
+    "archive": "bfeaaf954348",
+    "packed": "67621d371bfd"
+   },
+   "hold-bridge": {
+    "archive": "4e5344b6905b",
+    "packed": "33f4be1ab437"
+   },
+   "hold-east": {
+    "archive": "cf3c7661c343",
+    "packed": "ccd487953c61"
+   },
+   "hold-engine": {
+    "archive": "141f006d1304",
+    "packed": "fa74ef59d082"
+   },
+   "hold-out": {
+    "archive": "391490285049",
+    "packed": "eee8309c5b94"
+   },
+   "iron": {
+    "archive": "f253bf53b19d",
+    "packed": "c762815e5622"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "market": {
+    "archive": "6d39f6f7cf35",
+    "packed": "37a692f5cc0d"
+   },
+   "market-up-east": {
+    "archive": "e34ce3736ed7",
+    "packed": "e6ca2307b34b"
+   },
+   "mouth-up-east": {
+    "archive": "ed8f4e552c3e",
+    "packed": "6f1eb7ac0d54"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "round": {
+    "archive": "dca1ebc92525",
+    "packed": "e11710b47974"
+   }
+  },
+  "works": {
+   "82596352": "cecdec0159a4",
+   "01b7a3ab": "36dde4270f53",
+   "05ba93c6": "67303b19a9e8",
+   "092ff1d1": "04d5605d03e6",
+   "0ae67606": "4750c6d6af2d",
+   "0bc8645f": "088085d0e6d0",
+   "0fc3feb7": "8a80c24fcb76",
+   "1ac0a0a2": "fb0fd86bdb35",
+   "1fce28ba": "350c7d900189",
+   "25ec52ae": "e81b9e74c62d",
+   "28239e95": "caf7d6533539",
+   "2f373dba": "238d4d3949a6",
+   "3e3eddb7": "65da70c42561",
+   "4300e320": "6f0a5ef84aa6",
+   "4ccac4dd": "005327cb2d2d",
+   "4edf0c84": "58783eb00e76",
+   "4f615fbf": "974c0b220925",
+   "5441a05d": "6903d4ee9abb",
+   "5b104e2f": "56ae2a13c958",
+   "5ef65118": "fe724fb452b8",
+   "631cb917": "f68d3536ce3c",
+   "643da293": "40bf54d72400",
+   "6acb87f8": "7a343549a4a4",
+   "781b804c": "799c676d6219",
+   "7e0d3cd8": "96f1d31f4646",
+   "80e01ff6": "d1c5c80124ae",
+   "826ae4cf": "b0f942278edd",
+   "862a3618": "efa464556d29",
+   "8655e939": "e6daa88f9465",
+   "8a15cc1e": "5142ce25e106",
+   "8c9395bf": "637f8ce8240e",
+   "8dd94f39": "14e01cb137d3",
+   "8f243f19": "fb241046ea9f",
+   "a05c5e17": "4838994d1998",
+   "a24bcb6b": "7e87bbf9832b",
+   "a4698e64": "d1f31c4ee087",
+   "a7c86c13": "1670f2b31153",
+   "a9f58a77": "b9a9574d945a",
+   "adc732d6": "f510fc2c5da7",
+   "b0c65bb7": "51e95eb83def",
+   "b27de734": "030126812063",
+   "b7557fca": "faaafae78c14",
+   "b93c00d9": "4b4d30728a99",
+   "bd189bba": "1982fa3ca9f1",
+   "ca42e593": "51fa6faf158c",
+   "cf477c14": "c78c78c2441f",
+   "d6d7cb01": "b6698a5896a3",
+   "d80b52dc": "2e96485d7438",
+   "de271b80": "38ba7839b1e3",
+   "e72bb6c0": "7d43666115bf",
+   "e9d15fcc": "d57d4d26f9bc",
+   "ed271938": "47c15853cabf",
+   "ee894ccf": "208a5e841bcd",
+   "f79b558e": "7c4088be7c0a",
+   "f8914000": "264d6579c6a2",
+   "mon-ironanvilhardy": "a0f2e159b301",
+   "mon-ironhammerhead": "4f97d1c06595",
+   "zen17749998": "d59296385ee2"
+  }
+ },
+ "lamp": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "e7dee772a5af",
+  "rooms": {
+   "crown": {
+    "archive": "8289a1d8c6e7",
+    "packed": "8f2956aa5225"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "lamp": {
+    "archive": "53a30355ac0e",
+    "packed": "8a565528c6e1"
+   },
+   "last-steps": {
+    "archive": "c5392ff788d4",
+    "packed": "10e49b2d3529"
+   },
+   "shaft-lamp": {
+    "archive": "aab5831db033",
+    "packed": "606cebfe2065"
+   },
+   "shaft-sky": {
+    "archive": "9e6dbfd5d3f7",
+    "packed": "5577d16cbc07"
+   },
+   "sky-up-east": {
+    "archive": "0eff6889ae69",
+    "packed": "67c568166ca5"
+   },
+   "sky-up-west": {
+    "archive": "90875977f8b9",
+    "packed": "5534a36c1c87"
+   }
+  },
+  "works": {
+   "07b33958": "53d9e44dcbd9",
+   "1034cd8e": "2e8d7e97d941",
+   "187cc45f": "04eafac31c06",
+   "1946d782": "b74cffdf1519",
+   "19f2d33e": "f038068213bd",
+   "1a9fe5cc": "02f18546aa65",
+   "1c7cbe00": "628a3d1767ed",
+   "1dbca904": "cd63a15dba76",
+   "260cdf80": "b294c5efaab9",
+   "2d214e38": "ccaa1020a07d",
+   "40c2bc86": "fd2088b2a73e",
+   "40fd0379": "1e6343af358e",
+   "576fcff6": "b94ada1f2a97",
+   "5f677163": "6f1389519789",
+   "60c29a8c": "16da07a7f67c",
+   "6ca1b0e9": "df7976a78dd6",
+   "78cc9857": "ea37461a4891",
+   "83f15d05": "c19225f3a7dd",
+   "988a93d0": "80e0083534c8",
+   "a4525afe": "dc2bd7d24094",
+   "b487349b": "289dac1edabd",
+   "bcceaf7e": "ed6d8a096fe0",
+   "c1036dba": "763b8bc48c22",
+   "c32f146c": "cd6f17df5c81",
+   "c9244485": "55fed046983f",
+   "d15b7543": "41fd4f6d851a",
+   "d2e466c9": "fd5ae99d476c",
+   "d98fb929": "9a5f452394ab",
+   "de8310ea": "2ffcfc470423"
+  }
+ },
+ "market": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "2c4289f6d1c3",
+  "rooms": {
+   "crossings": {
+    "archive": "a1f1940548ed",
+    "packed": "bb54cb5b694a"
+   },
+   "gold": {
+    "archive": "973055123758",
+    "packed": "562c7073756f"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "iron": {
+    "archive": "f253bf53b19d",
+    "packed": "c762815e5622"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "market": {
+    "archive": "6d39f6f7cf35",
+    "packed": "37a692f5cc0d"
+   },
+   "market-up-east": {
+    "archive": "e34ce3736ed7",
+    "packed": "e6ca2307b34b"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "shaft-field": {
+    "archive": "f20dd0bf6cdf",
+    "packed": "8199ac3ccf09"
+   },
+   "shaft-house": {
+    "archive": "83bbd5d3aab9",
+    "packed": "ae67f43cb5b6"
+   },
+   "shaft-market": {
+    "archive": "a6fa0c4170ce",
+    "packed": "b17489d9926c"
+   }
+  },
+  "works": {
+   "50197334": "92f129939e68",
+   "038f1339": "f9a68eefe9df",
+   "0d5da8b8": "047d2cdd6974",
+   "0de8117f": "9ed7d027b8e9",
+   "115438f9": "34ff209be939",
+   "11e31180": "f2c1732d161f",
+   "15355f83": "43e375612248",
+   "17b96248": "0557bbb7e421",
+   "1c5d560d": "e9f7d448eca3",
+   "1f5a0ce9": "8c22b0e18307",
+   "27aa6420": "a67681701c06",
+   "28bed12e": "abaad81ac19e",
+   "2d650f57": "e6021accdfc9",
+   "3c633a57": "0844ca5d89e7",
+   "433e3bac": "150721cf994f",
+   "45ba53ef": "c4bae4468e77",
+   "534baec4": "9b3dd705737e",
+   "5a07dc52": "b03773a44d91",
+   "65c81382": "772f4b4259e5",
+   "68835cdf": "d725927c59ec",
+   "6a4d88e2": "8e23ee6ab2f3",
+   "6a63cd03": "7fc56e6cea99",
+   "7d84c5a0": "368978445a7c",
+   "8887c793": "5a729583391e",
+   "960e5355": "4b700923e802",
+   "9b6d0811": "f2f39fb4f4b4",
+   "a2a132c8": "0b9a27cfee6c",
+   "b571a7de": "dc8699b54224",
+   "c5188bbb": "c6ef5a62b58f",
+   "c708ba67": "76c708a18adb",
+   "c740ee17": "4191b5dfe3a8",
+   "c8ff9802": "fc8776871549",
+   "cbe043d4": "ee88ecce81ad",
+   "cd67a534": "a34a0d466784",
+   "cde7d7de": "0d25189ea87b",
+   "d196a969": "2573c29b0dc6",
+   "eac9af23": "bc65b5643cbd",
+   "ef7c7baf": "3339e6d1d522",
+   "f004d959": "ce1f850f3795",
+   "f0b54bc9": "70067ff8709a",
+   "f1adf4d2": "7b9b35f4b1e3",
+   "fd9525a7": "bef6759fd562",
+   "met326395": "bf0165597c15",
+   "smkKMS5250": "51e0e0ffefd7"
+  }
+ },
+ "round": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "08c661be21b4",
+  "rooms": {
+   "crossings": {
+    "archive": "a1f1940548ed",
+    "packed": "bb54cb5b694a"
+   },
+   "fire-up-east": {
+    "archive": "0255932445c9",
+    "packed": "5d48e216e09d"
+   },
+   "fire-up-west": {
+    "archive": "508a36b741f3",
+    "packed": "b23ba6f1930c"
+   },
+   "gold": {
+    "archive": "973055123758",
+    "packed": "562c7073756f"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "hold-out": {
+    "archive": "391490285049",
+    "packed": "eee8309c5b94"
+   },
+   "iron": {
+    "archive": "f253bf53b19d",
+    "packed": "c762815e5622"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "mouth-up-east": {
+    "archive": "ed8f4e552c3e",
+    "packed": "6f1eb7ac0d54"
+   },
+   "mouth-up-west": {
+    "archive": "73a859d5df80",
+    "packed": "2a2a0827f3c5"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "round": {
+    "archive": "dca1ebc92525",
+    "packed": "e11710b47974"
+   },
+   "shaft-house": {
+    "archive": "83bbd5d3aab9",
+    "packed": "ae67f43cb5b6"
+   },
+   "shaft-market": {
+    "archive": "a6fa0c4170ce",
+    "packed": "b17489d9926c"
+   },
+   "shaft-mouth": {
+    "archive": "1b610e04eee9",
+    "packed": "6dc7ebc9b269"
+   }
+  },
+  "works": {
+   "05ba93c6": "67303b19a9e8",
+   "0fc3feb7": "8a80c24fcb76",
+   "1afd3db8": "6d2c5e4ad707",
+   "4804dc03": "0ad373e98371",
+   "5ef65118": "fe724fb452b8",
+   "643da293": "40bf54d72400",
+   "6da2b5b6": "ce461c439bfd",
+   "7d84c5a0": "368978445a7c",
+   "a6fbf51d": "c061ecc86b57",
+   "c19129f7": "ce2e2508184f",
+   "ca42e593": "51fa6faf158c",
+   "de271b80": "38ba7839b1e3",
+   "f8914000": "264d6579c6a2",
+   "smkKMS5250": "51e0e0ffefd7",
+   "smkKMS5781": "4011cb15c47f"
+  }
+ },
+ "silver": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "b2bff87e95dd",
+  "rooms": {
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "silver": {
+    "archive": "eb1a08595e97",
+    "packed": "5e8c811c79bc"
+   }
+  },
+  "works": {
+   "a8255220": "0ede16c143fc",
+   "ae959a02": "fcb28bece18f",
+   "c03c9b68": "ae46719b0542",
+   "e116b0be": "f103806cb786"
+  }
+ },
+ "sky": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "f16cbb233265",
+  "rooms": {
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "shaft-body": {
+    "archive": "0a03d51a6dfe",
+    "packed": "eb491cad24d8"
+   },
+   "shaft-sky": {
+    "archive": "9e6dbfd5d3f7",
+    "packed": "5577d16cbc07"
+   },
+   "sky": {
+    "archive": "9df72ff4ef68",
+    "packed": "73fb34414a25"
+   },
+   "sky-up-east": {
+    "archive": "0eff6889ae69",
+    "packed": "67c568166ca5"
+   },
+   "sky-up-west": {
+    "archive": "90875977f8b9",
+    "packed": "5534a36c1c87"
+   }
+  },
+  "works": {
+   "73481300": "7e7e14f2bf85",
+   "06da2877": "62758018c421",
+   "4c5a3594": "1b107cc3cf76",
+   "677d8dac": "7aa01c213ea9",
+   "7ecf05ed": "77372763644e",
+   "b607847a": "7b3d7ea1eb3b",
+   "b7cc6215": "586bdacf9bc2",
+   "c5d25a49": "30fd94cccea0",
+   "c8c5919f": "b966725a9ba1"
+  }
+ },
+ "thread": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "9d2383caf412",
+  "rooms": {
+   "hold-bridge": {
+    "archive": "4e5344b6905b",
+    "packed": "33f4be1ab437"
+   },
+   "hold-engine": {
+    "archive": "141f006d1304",
+    "packed": "fa74ef59d082"
+   },
+   "hold-out": {
+    "archive": "391490285049",
+    "packed": "eee8309c5b94"
+   },
+   "hold-west": {
+    "archive": "ed1c1c5d94d2",
+    "packed": "9a3cbcafed91"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "market": {
+    "archive": "6d39f6f7cf35",
+    "packed": "37a692f5cc0d"
+   },
+   "market-up-west": {
+    "archive": "fc9da6f1684b",
+    "packed": "749760dba7d2"
+   },
+   "mouth-up-west": {
+    "archive": "73a859d5df80",
+    "packed": "2a2a0827f3c5"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "round": {
+    "archive": "dca1ebc92525",
+    "packed": "e11710b47974"
+   },
+   "thread": {
+    "archive": "746af95df368",
+    "packed": "126491b7c088"
+   }
+  },
+  "works": {
+   "06ac57e5": "d5d1ccc51dac",
+   "0c4ec0d5": "76730f579867",
+   "0e0651a3": "f7a205f32a2d",
+   "19882e1b": "c4cb534a34b2",
+   "1a206150": "b00328f12f99",
+   "1cf6783d": "be1aba08e5fc",
+   "1eb5391a": "023974bd8918",
+   "23b0ede9": "e8cdc2f54541",
+   "29da1ea9": "cfe49fec0752",
+   "347be9e9": "6de77a586017",
+   "3f581bfa": "f655e3aeb4dc",
+   "5abcf6e6": "3b1a6e95afa3",
+   "6605ebfd": "ccdfa8e03c8c",
+   "668496a4": "80606ef001ed",
+   "67da5645": "b594974bcd60",
+   "68c6c5b6": "52138719a3d5",
+   "6cead04d": "452a22be9a8d",
+   "73d50210": "83576ef9d410",
+   "78683c34": "356adbf8ef9f",
+   "84c7d3dc": "f35b83f293e6",
+   "862a3618": "efa464556d29",
+   "869c3ced": "3850aea5f0c5",
+   "8aed0978": "204f041f4453",
+   "8b304c5c": "732996a9bf2e",
+   "8dec5f5b": "6ee70f89c8bc",
+   "96becab7": "5ad8e7ea34ed",
+   "9a057a84": "4fdcf445ea71",
+   "a60d64e3": "481e9ee5b23b",
+   "ab195eaf": "1ffa898269bb",
+   "bb5d1a75": "6c779c45bc7c",
+   "beef5eda": "a521fe2b5849",
+   "c6bddfdf": "18d6b143d3e1",
+   "c82c7d48": "050c7678bf9a",
+   "c9b55247": "5462eeebeef6",
+   "c9b68c71": "6027fb167238",
+   "d1cbaa98": "a92357c0c86a",
+   "d6a39f45": "54f7141b3baa",
+   "db9e1456": "79e9253f9ecd",
+   "dfb9849f": "bd098b8100f1",
+   "e1610ba2": "01dbc77a3034",
+   "e2be7c85": "a8b46e71edf0",
+   "ea455bf6": "d07a2f005e6f",
+   "ed831937": "a157c1595b7d",
+   "f3e38e8d": "c337a3d50a8a",
+   "f5400494": "1add7dc4da81",
+   "pit-1987.33.1": "c9e6aafdabf7",
+   "pit-1987.33.19": "8ad9c7cca4ec",
+   "pit-1987.33.35": "e7d62b78e495",
+   "pit-1987.33.5": "80ebcab240a3",
+   "pit-1987.33.99": "01ec295b24d9",
+   "si-b8360103": "8825fb9d0427",
+   "si-ed99f44d": "befb255ac965"
+  }
+ },
+ "voice": {
+  "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
+  "asked": "ec54a9ee5114",
+  "rooms": {
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "shaft-field": {
+    "archive": "f20dd0bf6cdf",
+    "packed": "8199ac3ccf09"
+   },
+   "shaft-voice": {
+    "archive": "054a083b17ae",
+    "packed": "161e24732709"
+   },
+   "voice": {
+    "archive": "cd3e0339627d",
+    "packed": "d99551378129"
+   },
+   "voice-up-east": {
+    "archive": "c04edc59350a",
+    "packed": "465bbfda14c1"
+   }
+  },
+  "works": {
+   "11c7bd3d": "7aa7af02dc01",
+   "1c03f9b5": "97558ef480d8",
+   "1cbc8f99": "ff1eee48e3c3",
+   "213dd8e3": "a30fa0a96b99",
+   "21a87af8": "d674a4237a1a",
+   "29e48564": "bd2440f45ed5",
+   "34d0cda5": "9e7bd3260e5e",
+   "47ce3844": "3295c4551910",
+   "80f09dd8": "2017c6ade71f",
+   "88d8a0c1": "533ee51e350b",
+   "9dc61bc9": "5f079609c6a0",
+   "a27a3c53": "8b26fd06d688",
+   "b2b009d7": "4061d21c0438",
+   "b44d77d2": "8d045acdbffc",
+   "db1b5faa": "fa81c76c7a7e",
+   "e264b354": "b540416e73b7",
+   "e2668556": "db0de4e74a18",
+   "f76efbfc": "426d41811e18",
+   "zen18946620": "490c0b9df5ff",
+   "zen18949350": "73cae9556a48",
+   "zen18949370": "0585f1169e56"
+  }
+ }
+}
