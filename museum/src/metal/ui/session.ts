@@ -23,9 +23,9 @@ import { tr } from '../i18n'
 import type { Guide } from '../tour/guide'
 import type { PerchId } from '../aloft/perch'
 import { coverOf, percent } from '../engine/cover'
-import { openWhenHere } from '../engine/opening'
+import { LATEST, openWhenHere } from '../engine/opening'
 import { lastByte } from '../engine/again'
-import { MOST, Patience } from '../engine/without'
+import { Patience } from '../engine/without'
 
 let engine: Engine | null = null
 export const current = () => engine
@@ -72,7 +72,7 @@ export function attach(e: Engine) {
 }
 /** The museum lies behind the home page, which opens its door once the great Bell, the first thing the film shows, is here; `then`: what a link asks for after that. */
 export function backdrop(then?: () => void) {
-  const e = engine; if (!e) return; e.film.play(0, filmEnd()); set({ phase: 'loading' }); e.start(); const l = readLink(), limit = new Patience(MOST)
+  const e = engine; if (!e) return; e.film.play(0, filmEnd()); set({ phase: 'loading' }); e.start(); const l = readLink(), limit = new Patience(LATEST)
   openWhenHere({ linked: getPrefs().still || !!(l.at || l.piece || l.zone || l.station), here: () => e.house.airHere, share: () => e.house.airShare, ended: (k) => limit.ended(true, 'the great Bell', k, lastByte(), performance.now()), alive: () => e === engine, tell: (progress) => set({ progress }), open: () => { set({ progress: 1, phase: 'ready' }); then?.() }, next: requestAnimationFrame })
 }
 
@@ -139,7 +139,7 @@ export function enter({ arrival = true }: { arrival?: boolean } = {}) {
   if (!arrival || getPrefs().still || !e.house.airHere) return cut(() => { walk(); goRoom('link') })
   setPage({ film: 'arrival', paused: false }); e.film.play(Math.min(e.film.t, 4), Math.min(ARRIVED, filmEnd()))
 }
-export function playFilm() { const e = engine; if (!e) return; cut(() => { walk(); setPage({ film: 'tour', paused: false, sheet: null }); e.film.hours = true; e.film.play(0, filmEnd()) }) }
+export function playFilm() { const e = engine; if (!e) return; if (get().phase === 'ready' && !e.house.airHere) return enter({ arrival: false }) /* the home page gave up waiting for the great Bell: no film shows a plain dark one */; cut(() => { walk(); setPage({ film: 'tour', paused: false, sheet: null }); e.film.hours = true; e.film.play(0, filmEnd()) }) }
 export function relive(id: MomentId) {
   const e = engine, m = MOMENTS.find((q) => q.id === id); if (!e || !m) return
   setPage({ sheet: null })
