@@ -1,1 +1,35 @@
-{ "shapes": ["/rooms/outside/far.fdc7d870.glb", "/rooms/outside/rings-far.ea5b6caa.glb"], "points": 0, "colours": {} }
+{
+ "shapes": [
+  "/rooms/outside/far.fdc7d870.glb",
+  "/rooms/outside/rings-far.ea5b6caa.glb"
+ ],
+ "points": 64905,
+ "colours": {
+  "day": "/world/bell-day.05ed3ab5.bin",
+  "gold": "/world/bell-gold.bd3d4c8d.bin",
+  "night": "/world/bell-night.e1f1ec1c.bin"
+ },
+ "pictures": {
+  "day": "/world/bell-day.4f3b0512.jpg",
+  "gold": "/world/bell-gold.4d670407.jpg",
+  "night": "/world/bell-night.7ac623e3.jpg"
+ },
+ "from": [
+  1.760833631911131,
+  0.2794235237580929,
+  0.5021509274485536,
+  0.5020074762480256,
+  0.046978495792226946,
+  3.0793885120455964,
+  -0.12158885210868854,
+  -0.1215541173987589,
+  1.4769997970612927,
+  -0.47661519624785353,
+  -0.856523314905774,
+  -0.8562786289137998,
+  -103.91424197883318,
+  -46.2123416478213,
+  264.9482993908696,
+  268.8720393424791
+ ]
+}
