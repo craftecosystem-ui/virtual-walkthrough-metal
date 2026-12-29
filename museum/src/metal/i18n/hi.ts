@@ -118,6 +118,7 @@ export const hi: Words = {
     'gong.voice.speak': 'माइक्रोफ़ोन चालू है। कुछ बोलिए, फिर सुनिए।',
     'gong.voice.hears': 'यह आपको सुन रहा है',
     'gong.voice.answers': 'थाल जवाब दे रहा है',
+    'gong.voice.waits': 'थाल के शांत होने तक रुकिए।',
     'gong.voice.denied': 'माइक्रोफ़ोन की अनुमति नहीं मिली, इसलिए थाल चुप रहता है।',
     'gong.voice.none': 'कोई माइक्रोफ़ोन नहीं मिला।',
     'gong.voice.lost': 'माइक्रोफ़ोन अभी ख़ाली नहीं है।',
