@@ -25,7 +25,7 @@ jobs:
           cache: npm
           cache-dependency-path: museum/package-lock.json
       - run: npm ci
-      - run: npm run vercel-build > build.log 2>&1 || { tail -40 build.log; exit 1; }
+      - run: npx next build > build.log 2>&1 || { tail -40 build.log; exit 1; }
       - run: |
           nohup npm run start -- -p 3001 > start.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3001/ && break; sleep 2; done
