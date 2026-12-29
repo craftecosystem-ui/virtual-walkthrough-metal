@@ -22,12 +22,12 @@ if (process.argv[2] === 'list') {
   if (left.length) console.error(`no picture yet: ${left.join(', ')}`); process.exit(left.length ? 1 : 0)
 }
 /** Nothing of the page but the museum itself, and the thing `over` it if one is named; the little map is drawn on a canvas too and goes with the rest. */
-const alone = (p, over) => p.evaluate((sel) => {
+const alone = (p, over, sharp = false) => p.evaluate(([sel, clear]) => {
   for (const c of document.querySelectorAll('canvas')) c.toggleAttribute('data-taken', c.clientWidth > innerWidth * 0.6 && !(sel && c.closest(sel)))
   const it = sel && [...document.querySelectorAll(sel)].find((e) => e.clientWidth); it?.setAttribute('data-over', '')
   if (!document.getElementById('alone')) { const s = document.createElement('style'); s.id = 'alone'; s.textContent = 'body * { visibility: hidden !important } canvas[data-taken], [data-over], [data-over] * { visibility: visible !important } dialog::backdrop { background: none !important; backdrop-filter: none !important } .ui-lang .ui-quality__menu[data-over] { width: 780px !important; translate: -44px 0 } [data-over] .ui-tongues { grid-template-columns: repeat(4, 1fr) !important; max-height: none !important } .st-seals[data-over] { background: rgb(247, 243, 235) !important; padding: 12px 0 !important; gap: 12px !important } .st-seals[data-over] .st-seal { width: 44px !important; height: 44px !important } .st-seals[data-over] b { font-size: 13px } [data-over] :is(.mm-caption, .mm-north) { visibility: hidden !important }'; document.head.append(s) }
-  if (it) document.head.insertAdjacentHTML('beforeend', '<style>canvas[data-taken] { filter: brightness(.5) blur(5px) }</style>')
-}, over)
+  if (it && !clear) document.head.insertAdjacentHTML('beforeend', '<style>canvas[data-taken] { filter: brightness(.5) blur(5px) }</style>')
+}, [over, sharp])
 /** The piece of the page round a thing, sixteen to nine: all of it with some air, or its upper part from edge to edge. */
 const round = (p, top) => p.evaluate((up) => { const b = document.querySelector('[data-over]').getBoundingClientRect(), w = up ? b.width + 24 : Math.max(b.width, (b.height * 16) / 9) * 1.1, h = (w * 9) / 16, k = Math.min(1, innerWidth / w, innerHeight / h), W = w * k, H = h * k, inside = (v, most) => Math.min(Math.max(0, v), most); /* never beyond the window: there the browser would lay the page out anew */ return { x: inside(b.x + b.width / 2 - W / 2, innerWidth - W), y: inside(up ? b.y - 12 : b.y + b.height / 2 - H / 2, innerHeight - H), width: W, height: H } }, top)
 /** As large as all the pictures of the page: 1280 x 720. */
@@ -65,6 +65,8 @@ const ACT = {
   // the tenth second, held still until the bell and all about it is there
   film: async (p) => { await p.waitForSelector('.st-seek', { timeout: 60000 }); await p.click('.ui-tour__play'); await p.$eval('.st-seek', (i) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '10'); i.dispatchEvent(new Event('input', { bubbles: true })) }); await wait(3000); await whole(p); await wait(3000) },
   aloft: async (p) => { await key(p, 'KeyU'); await p.waitForSelector('.st-aloft__bar', { timeout: 60000 }); await wait(1500); await whole(p); await key(p, 'ArrowRight'); await wait(6000); await whole(p) },
+  // the browser's own false microphone: it gives a short tone every second
+  echo: async (p) => { await p.waitForSelector('.gv-press:not(:disabled)', { timeout: SLOW ? 600000 : 60000 }); await p.click('.gv-press'); await p.waitForSelector('.gv[data-on]:not([data-state="asking"])', { timeout: SLOW ? 240000 : 20000 }) },
   stop: async (p) => { await p.click('.ui-tour__play'); await wait(1500) }, map: async (p) => { await key(p, 'KeyM', true); await wait(2500) }, passport: async (p) => { await key(p, 'KeyK'); await wait(2500) },
   languages: async (p) => { await p.click('.ui-lang > button'); await wait(700) },
   closer: async (p, s) => { await key(p, 'KeyC'); await wait(9000); for (const k of s.keys) { await (k === 'turn' ? key(p, 'ArrowRight', true) : p.keyboard.press(k)); await wait(400) } await wait(4000) },
@@ -94,7 +96,7 @@ for (const s of all) {
   const { rooms } = JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')), away = (s.built ?? []).filter((k) => !rooms[k] || rooms[k].waits)
   if (away.length) { wrong++; console.log(`WRONG ${s.name}: ${away.join(', ')} not built yet, or waiting for the first look`); continue }
   const w = s.w ?? 1600, h = s.h ?? 900
-  b ??= await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 1500000, defaultViewport: null, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', `--use-angle=${process.env.ANGLE ?? (process.platform === 'darwin' ? 'metal' : 'default')}`] })
+  b ??= await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 1500000, defaultViewport: null, args: [...(all.some((q) => q.act === 'echo' && asked(q)) ? ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] : []), '--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', `--use-angle=${process.env.ANGLE ?? (process.platform === 'darwin' ? 'metal' : 'default')}`] })
   let bad = false
   try {
     const alike = !s.panel && !s.gong && !s.act && !SLOW ? `${w}x${h} ${s.hour ?? 'day'}` : '', again = !!alike && walk && walked === alike; if (walk && !again) { await walk.browserContext().close(); walk = null }
@@ -113,8 +115,8 @@ for (const s of all) {
     if (s.gong) { await stand(); await wait(1500); await whole(p) } // the shaft was built round an empty place
     await size(p, 1); if (s.act) await ACT[s.act](p, s)
     if (SLOW && !['strike', 'stop'].includes(s.act)) { await whole(p); await size(p, 1) } await frames(p); if (/^(photo|views)$/.test(s.act ?? '')) { await p.evaluate(() => { setInterval(() => dispatchEvent(new PointerEvent('pointermove')), 400) }); await wait(3000); await frames(p) }
-    if (s.panel) { await alone(p, s.over); await wait(400); await frames(p) }
-    let right = await arranged(p, s); const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', captureBeyondViewport: false, ...(s.over ? { clip: await round(p, s.top) } : to.part ? { clip: { x: to.part[0] * w, y: to.part[1] * h, width: to.part[2] * w, height: to.part[2] * h } } : {}) }); return own ? png : fitted(p, png) }
+    if (s.panel) { await alone(p, s.over, !!s.part); await wait(400); await frames(p) }
+    let right = await arranged(p, s); const own = /^hero/.test(s.name), picture = async () => { const png = await p.screenshot({ type: own ? 'webp' : 'png', ...(own ? { quality: 84 } : {}), encoding: 'base64', captureBeyondViewport: false, ...(s.over && !s.part ? { clip: await round(p, s.top) } : to.part ? { clip: { x: to.part[0] * w, y: to.part[1] * h, width: to.part[2] * w, height: to.part[2] * h } } : {}) }); return own ? png : fitted(p, png) }
     const there = s.works ? await p.evaluate((at) => { const l = [...window.__museum.engine.placed.values()].filter((q) => q.slot.id.startsWith(at)); return l.length > 0 && l.every((q) => q.far || q.near || q.full) }, s.works) : !s.needs || (await p.$(s.needs)) !== null, taken = await picture(), black = await dark(p, taken), without = await told(p, s.name), ok = rest && there && black < 0.6 && !without; if (!ok) wrong++; const seen = ok && path.resolve(out) !== path.resolve(HOME) ? await noted(p, s).catch((e) => void console.log(`      not noted what it shows: ${String(e.message ?? e).slice(0, 200)}`)) : null; await right()
     if (seen) fs.writeFileSync(path.join(out, `${s.name}.json`), `${JSON.stringify(seen)}\n`)
     // one that is wrong is kept beside the others to be looked at, never among the pictures of the page

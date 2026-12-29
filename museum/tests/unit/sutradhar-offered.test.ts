@@ -88,6 +88,7 @@ it('leaves parts, cards and buttons of the home page out, or puts them in anothe
   const rows = [row('walks.film', false), row('games.passport', false), row('bazaar.on', false), row('home.cards', ['gold', 'outside']), row('home.page', ['visit', 'about']), row('home.features', ['photo', 'film', 'bell'])], home = homeFor(rows, 'en', ROOM_GROUPS, FEATURE_GROUPS)
   assert.deepEqual(home.rooms.map((g) => [g.key, g.of.map((r) => r.room)]), [[null, ['gold', 'outside']]]); assert.deepEqual(home.features.map((g) => ids(g.of)), [['photo', 'bell']])
   assert.deepEqual([home.sections, home.watch, home.bazaar, home.number('about')], [['visit', 'about'], false, false, 2]); assert.ok(!ids(homeFor(rows.slice(1, 2), 'en', [], FEATURE_GROUPS).features.flatMap((g) => g.of)).includes('passport'))
+  for (const on of [true, false]) assert.equal(ids(homeFor([row('sound.echo', on)], 'en', [], FEATURE_GROUPS).features.flatMap((g) => g.of)).includes('echo'), on, 'without the button in the gong no card promises it')
   assert.deepEqual([homeFor([row('home.picture', '/media/a.webp')], 'en', [], []).film, homeFor([row('home.film', false)], 'en', [], []).film], [false, false])
   const bell = [ROOM_GROUPS[1].slice(0, 1)]; assert.deepEqual(homeFor([], 'en', bell, []).rooms.map((g) => g.key), [0]); assert.deepEqual(homeFor([row('home.cards', ['gold'])], 'en', bell, []).rooms, [], 'a room that is not open has no card')
 })

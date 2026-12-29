@@ -35,7 +35,7 @@ export const NUMBERED: readonly Section[] = ['about', 'spaces', 'experience', 'v
 /** A card for something that is not offered would lead nowhere. */
 const NEEDS: Partial<Record<FeatureId, (rows: readonly Row[]) => boolean>> = {
   film: (r) => settingIn(r, 'walks', 'film', here()), guide: (r) => settingIn(r, 'walks', 'on', here()), aloft: (r) => settingIn(r, 'walks', 'aloft', here()), passport: (r) => settingIn(r, 'games', 'passport', here()), trail: (r) => settingIn(r, 'games', 'trail', here()),
-  views: (r) => settingIn(r, 'visitors', 'photo', here()), photo: (r) => settingIn(r, 'visitors', 'photo', here()),
+  echo: (r) => settingIn(r, 'sound', 'echo', here()), views: (r) => settingIn(r, 'visitors', 'photo', here()), photo: (r) => settingIn(r, 'visitors', 'photo', here()),
 }
 /** One row of cards of the home page after another; those the curators named stand together in one, in their order. */
 function groups<T>(made: readonly (readonly T[])[], ids: readonly string[], id: (x: T) => string, there: (x: T) => boolean = () => true): { key: number | null; of: readonly T[] }[] {

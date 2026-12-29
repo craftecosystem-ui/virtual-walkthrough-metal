@@ -5,7 +5,7 @@
 import type { Lang } from '../../src/metal/i18n/core'
 import { over } from '../../src/metal/i18n/over'
 
-export type FeatureId = 'bell' | 'sound' | 'india' | 'gong' | 'terrace' | 'film' | 'guide' | 'aloft' | 'map' | 'headset' | 'piece' | 'closer' | 'coins' | 'games' | 'pour' | 'raise' | 'chase' | 'bowl' | 'inlay' | 'wire' | 'coin' | 'trail' | 'passport' | 'night' | 'views' | 'photo'
+export type FeatureId = 'bell' | 'sound' | 'india' | 'gong' | 'echo' | 'terrace' | 'film' | 'guide' | 'aloft' | 'map' | 'headset' | 'piece' | 'closer' | 'coins' | 'games' | 'pour' | 'raise' | 'chase' | 'bowl' | 'inlay' | 'wire' | 'coin' | 'trail' | 'passport' | 'night' | 'views' | 'photo'
 type Two = [title: string, body: string]
 export interface PageWords {
   nav: { about: string; spaces: string; experience: string; visit: string; access: string; bazaar: string }
@@ -16,7 +16,7 @@ export interface PageWords {
   rooms: { outside: string; lip: string; round: string }
   exp: { eyebrow: string; title: string; lede: string; groups: [string, string, string, string]; startFilm: string; takeTour: string }
   /** A title of its own only where the dictionaries have none. */
-  features: { india: string; gong: string; terrace: Two; film: Two; guide: Two; aloft: Two; headset: Two; piece: Two; closer: Two; coins: Two; trail: Two; passport: string; views: string; photo: Two }
+  features: { india: string; gong: string; echo: Two; terrace: Two; film: Two; guide: Two; aloft: Two; headset: Two; piece: Two; closer: Two; coins: Two; trail: Two; passport: string; views: string; photo: Two }
   visit: { eyebrow: string; title: string; best: string; alt: string; steps: [Two, Two, Two, Two] }
   access: { eyebrow: string; title: string; body: string; alt: string; list: string[]; read: string }
   close: { partners: string; dc: string; iit: string; kicker: string; title: string; shop: string }
@@ -42,6 +42,7 @@ const en: PageWords = {
   features: {
     india: 'The gate is a pair of great cymbals. The left one carries a map of India in relief.',
     gong: 'Step on the great disc in the middle of the Round. One long note, and it carries you up through seven storeys, past golden niches, to the lamps.',
+    echo: ['Hear your own voice in the gong', 'Say something, and the great bell gives it back. Your voice stays on your device.'],
     terrace: ['Walk above the clouds', 'The terrace goes all the way round the great bell. Eight small bells hang from one bent arm, and beyond the rail there are only clouds and the evening sky.'],
     film: ['A flight to the bell', 'Sit back and be carried over the clouds to the beginning of the chain, with captions that can be read aloud. Pause it, move along it, or step out and walk.'],
     guide: ['Be shown round', 'Take the guided tour and you are walked from room to room, told what to look at, and waited for. Pause it, skip a stop, or wander off and be led back.'],

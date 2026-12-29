@@ -21,7 +21,7 @@ export interface Card { id: FeatureId; image: string; /** title and text, where 
 export const FEATURE_GROUPS: readonly (readonly Card[])[] = [
   [
     { id: 'bell', image: 'f-bell', title: 'do.bell', text: 'do.bell.line', rooms: ['outside'] }, { id: 'sound', image: 'f-sound', title: 'do.sound', text: 'do.sound.line' },
-    { id: 'india', image: 'f-india', title: 'panel.india', rooms: ['outside'] }, { id: 'gong', image: 'f-gong', title: 'gong.title', rooms: ['round', 'lamp'] }, { id: 'terrace', image: 'f-lip', rooms: ['lip'] },
+    { id: 'india', image: 'f-india', title: 'panel.india', rooms: ['outside'] }, { id: 'gong', image: 'f-gong', title: 'gong.title', rooms: ['round', 'lamp'] }, { id: 'echo', image: 'f-echo', rooms: ['round', 'lamp'] }, { id: 'terrace', image: 'f-lip', rooms: ['lip'] },
   ],
   [
     { id: 'film', image: 'f-film', link: { href: '/gallery?autostart&tour', say: 'startFilm' } }, { id: 'guide', image: 'f-guide', link: { href: '/gallery?autostart&guided', say: 'takeTour' } },
