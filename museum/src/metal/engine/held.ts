@@ -49,7 +49,7 @@ export const HALL = /-hall-(?:north|south)$/
 const SILL = 0.71
 export const hallGates = (doors: Parameters<typeof storeyGates>[0]): Gate[] => storeyGates(doors, true /* at the Fire too: there is no door there, but the feet stay on the gong all the same */).map(({ way, floor, wide }) => ({ at: [way!.at[0] + way!.out[0] * SILL, way!.at[1] + way!.out[1] * SILL] as const, out: [-way!.out[0], -way!.out[1]] as const, wide, floor, pit: true, to: way!.from, zone: 'sill', inward: true }))
 /** The doors from the small rooms by the stairs into the halls, on every storey, and the south one to the ways between the bells. Their leaves were closed, but the feet went through them: the picture grew dark, and when that ended one stood over the open sky. So the feet stop before them until what lies behind is here, however long it takes; the stairs are free meanwhile, and who comes out of the hall is not stopped. */
-const LANDING = ' ahead' /* at the end, so that it is never taken for the gate of the same hall on the gong's side */, SMALL = /^(?!cross-)[a-z]+-(?:north|south)$/
+const FACING = 0.5, LANDING = ' ahead' /* at the end, so that it is never taken for the gate of the same hall on the gong's side */, SMALL = /^(?!cross-)[a-z]+-(?:north|south)$/
 export function landingGates(doors: Parameters<typeof storeyGates>[0], floorOf = (id: string, x: number, z: number) => { const y = LAYOUT.rooms.find((r) => r.id === id)?.y ?? 0; return typeof y === 'function' ? y(x, z) : y }): Gate[] {
   return doors.flatMap((d) => {
     const from = [d.a, d.b].find((id) => SMALL.test(id) && !/^(?:span|crown)-/.test(id)), to = from && (from === d.a ? d.b : d.a); if (!from || !to || !(HALL.test(to) || to === 'round' || (to.startsWith('cross-') && to !== NORTH))) return []
@@ -111,9 +111,9 @@ export class Held extends Barred {
   hall(eye: { x: number; y: number; z: number }): string | null {
     const g = this.gates.find((q) => HALL.test(q.to) && this.shut(q.to) && eye.y > q.floor && eye.y < q.floor + 3 && Math.hypot(eye.x - q.at[0], eye.z - q.at[1]) < NEAR && (eye.x - q.at[0]) * q.out[0] + (eye.z - q.at[1]) * q.out[1] < 0.6); return g?.to ?? null
   }
-  /** The room behind the closed door of a small room by the stairs before which somebody stands, or nothing. */
-  landing(eye: { x: number; y: number; z: number }): string | null {
-    const g = this.gates.find((q) => isLanding(q.to) && this.shut(q.to) && eye.y > q.floor && eye.y < q.floor + 3 && Math.hypot(eye.x - q.at[0], eye.z - q.at[1]) < NEAR && (eye.x - q.at[0]) * q.out[0] + (eye.z - q.at[1]) * q.out[1] < 0.6); return g ? behindIt(g.to) : null
+  /** The room behind the closed door of a small room by the stairs before which somebody stands and which he faces, or nothing: such a room has two doors close together, and the words are for the one he is going to. */
+  landing(eye: { x: number; y: number; z: number }, faces: { x: number; z: number }): string | null {
+    const g = this.gates.find((q) => isLanding(q.to) && this.shut(q.to) && faces.x * q.out[0] + faces.z * q.out[1] > FACING * Math.hypot(faces.x, faces.z) && eye.y > q.floor && eye.y < q.floor + 3 && Math.hypot(eye.x - q.at[0], eye.z - q.at[1]) < NEAR && (eye.x - q.at[0]) * q.out[0] + (eye.z - q.at[1]) * q.out[1] < 0.6); return g ? behindIt(g.to) : null
   }
   /** The bell whose closed door somebody waits before, or nothing. */
   get asks() { return this.asked }

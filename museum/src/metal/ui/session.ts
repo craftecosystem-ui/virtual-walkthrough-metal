@@ -81,7 +81,7 @@ export function backdrop(then?: () => void) {
 }
 
 let fading = 0, began = 0, dark = 0, pending: (() => void) | null = null, before: Pose | null = null
-const brought = () => { dark = 0; if (get().bringing || get().share !== null) set({ bringing: false, behind: null, share: null, slow: false, stalled: false }) }
+const brought = () => { dark = 0; if (get().bringing || get().share !== null) set({ bringing: false, behind: null, share: null, slow: false, stalled: false, fails: false }) }
 export function cut(change: () => void) {
   const e = engine; if (!e) return
   shutter?.abort()
@@ -98,7 +98,7 @@ function lift(e: Engine) {
     if (t >= 1 && pending) { const f = pending; pending = null; e.post.fade = 0 /* the change comes in the dark, and is told so */; f(); dark = performance.now() }
     if (t >= 1 && dark) {
       const c = coverOf(e.fitToSee, performance.now() - dark, e.coverEnded(performance.now() - dark))
-      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const s = get(), share = percent(e.share, s.bringing ? s.share : 0); const slow = c.tells || e.coverHeld; if (!s.bringing || s.share !== share || s.slow !== slow || s.stalled !== e.coverHeld) set({ bringing: true, behind: null, share, slow, stalled: e.coverHeld }) } fading = requestAnimationFrame(run); return }
+      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const s = get(), share = percent(e.share, s.bringing ? s.share : 0); const slow = c.tells || e.coverHeld, fails = e.coverHeld && e.house.refused; if (!s.bringing || s.share !== share || s.slow !== slow || s.stalled !== e.coverHeld || s.fails !== fails) set({ bringing: true, behind: null, share, slow, stalled: e.coverHeld, fails }) } fading = requestAnimationFrame(run); return }
       brought()
     }
     e.post.fade = t < 1 ? 1 - t : Math.min(1, t - 1)

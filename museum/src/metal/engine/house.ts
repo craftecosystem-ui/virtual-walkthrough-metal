@@ -321,7 +321,7 @@ export class House {
   /** Whether nobody may go from the gong into this hall yet: it is not here, or its leaves stay closed for its works, for as long as they do. What is in no packing has its own closed end. */
   private hallShut(id: string) { return this.hallOf(id).length > 0 && (!this.hallHere(id) || this.suites.some((s) => s.state === 'here' && s.places.some((p) => p.steps?.some((m) => m.userData.dusk === id && !!m.userData.leaf && Math.hypot(...(m.userData.leaf as Leaf).way.at) < AT_GONG && this.bareBehind(m))))) }
   /** The closed gate somebody stands at: from the hall the storey behind it, from the gong the hall. */
-  private gateAt() { const eye = this.e.camera.position, id = this.doors.storey(eye); if (id) return id; const hall = P.THE_GONG.still ? this.doors.hall(eye) : null; if (hall && !this.hallHere(hall)) return hall; const next = this.doors.landing(eye); return next && this.landingShut(next) ? next : null }
+  private gateAt() { const eye = this.e.camera.position, id = this.doors.storey(eye); if (id) return id; const hall = P.THE_GONG.still ? this.doors.hall(eye) : null; if (hall && !this.hallHere(hall)) return hall; const next = this.doors.landing(eye, this.e.camera.getWorldDirection(new THREE.Vector3())); return next && this.landingShut(next) ? next : null }
   /** Whether the door from a small room by the stairs stays closed: the room behind it is not here, or one would see the open sky through it. It opens with its leaves, never before them. */
   private landingShut(id: string) { return this.hallOf(id).length > 0 && (!this.hallHere(id) || (id.startsWith('cross-') && !this.airHere)) }
   /** What the words before a closed gate speak of: a hall or the ways, all but the storeys of the shaft. */
@@ -360,6 +360,8 @@ export class House {
   keepsAsking(l: readonly Suite[], now: number) { if (now - this.askedAgain > 60000 && l.some((s) => s.state === 'away' && (s.gave || s.lost === Infinity))) this.askAgain(l, now) }
   /** What keeps this gate closed: the light form first, then the storey itself, and the one above only where it is that which is missing. */
   private keepsShut(id: string) { if (!STOREY.test(id)) return this.waitedHall(id).filter((s) => s.state !== 'here'); return [id, ...(this.lacksAbove(id) ? this.aboveIt(id).slice(0, 1) : [])].filter((k) => !this.storeyHere(k)).flatMap((k) => this.suites.filter((s) => s.id === k || s.far?.id === k)).sort((a, b) => Number(!!b.far) - Number(!!a.far)) }
+  /** Whether something of what is waited for was really refused: a try for it has failed since it was last here. What is only slow is on its way, and the words say so. */
+  get refused() { const l = this.e.hidden ? this.missing(this.e.camera.position) : this.bareOf?.length ? this.bareOf : this.stall ? this.keepsShut(this.stall.id) : []; return l.some((s) => s.state !== 'here' && (!!s.gave || s.lost > 0)) }
   private stall: { id: string; since: number; seen: number; share: number; moved: number; asked: number; said: boolean } | null = null
   /** Whether somebody has stood before this closed gate for half a minute and nothing of its storey has come for as long, or for two minutes in all, or it was given up. What comes for other rooms does not count. Once said it stays said until the gate opens or the visitor has walked away: the words went again before one could read them. `share`: how much of it is here, null where no gate is closed. What the store does not have is asked for again here once a minute; elsewhere it never is. */
   gateStalls(now: number, share: number | null): boolean {
