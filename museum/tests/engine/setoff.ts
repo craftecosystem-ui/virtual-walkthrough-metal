@@ -131,6 +131,7 @@ test('the words of the dark stand in its first picture, however long a picture t
   const engine = readFileSync('src/metal/engine/engine.ts', 'utf8'), dark = engine.slice(engine.indexOf('if (lack) {'), engine.indexOf('} else {', engine.indexOf('if (lack) {'))); assert.match(dark, /if \(this\.post\.fade > 0\) \{/); assert.ok(!/SAY|long >\s*S(?!LOW)/.test(dark), 'no clock before the first words')
   assert.match(engine, /this\.post\.shut = 0; if \(this\.post\.fade > 0\) \{ this\.told = true; [^\n]*set\(\{ bringing: true/, 'a dark that begins after the step says so in that picture'); assert.ok(engine.indexOf('if (!lack) this.saysGate(t0, step)') > engine.indexOf('this.step(k); left -= k'), 'asked after the feet have moved')
   assert.match(readFileSync('src/metal/ui/StoneApp.tsx', 'utf8'), /s\.behind \?\? s\.awaited \?\? s\.zone/)
+})
 test('no place one arrives in shows a strip of open sky for want of a room across the air: the light form of each that is seen is asked for by the cover', () => {
   let shells = 0
   for (const a of ARRIVALS) {
