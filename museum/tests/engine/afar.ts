@@ -6,6 +6,7 @@ import made from '../../src/metal/content/afar.json'
 import { Afar, FADES, HOLD, paceAt, WAITS } from '../../src/metal/engine/afar'
 import { Film } from '../../src/metal/engine/film'
 import { FILM_STOPS, filmAt } from '../../src/metal/content/film'
+import { swingOf, type Ring } from '../../src/metal/engine/rings'
 
 const HOURS = ['day', 'gold', 'night'] as const
 test('the colours of the light Bell were made from the shapes the museum has now, for every hour, and are small', () => {
@@ -26,4 +27,7 @@ test('it gives way to the true Bell softly, at once where nobody looks from the 
   let n = 0; while (a.show(true, true, 0.05)) n++; assert.ok(Math.abs(n * 0.05 - FADES) < 0.11, `${n}`); assert.equal(s.children.length, 0); assert.notEqual(bell.material, plain); a.show(true, false, 0.05); assert.equal(bell.material, plain)
   /* the true rings come later than the Bell: their light form stays until they are here, the Bell's does not */ const r = make(); (r.a as unknown as { add(l: THREE.Mesh[], t: object): void }).add([new THREE.Mesh(r.bell.geometry.clone(), r.plain)], { ring: { at: [0, 0, 0], axis: [0, 1, 0], start: 0 }, swing: { step: () => 0 } }); r.a.dress(new Uint8Array(36)); for (let i = 0; i < 60; i++) assert.ok(r.a.show(true, true, 0.05, false)); assert.deepEqual(r.a.parts.map((p) => p.mesh.visible), [false, true]); let k = 0; while (r.a.show(true, true, 0.05, true)) k++; assert.ok(Math.abs(k * 0.05 - FADES) < 0.11, `${k}`); assert.equal(r.s.children.length, 0)
   const b = make(); b.a.dress(new Uint8Array(24)); assert.equal(b.a.show(false, false, 0.1), false); assert.ok(!b.a.root.visible, 'never on foot'); assert.equal(b.a.show(true, false, 0.1), false); assert.equal(b.s.children.length, 0)
+})
+test('the light ring and the true one stand at the same angle, also when the true one comes later and nothing is to move', () => {
+  const ring: Ring = { at: [0, 38, 0], axis: [1, 0, 0], degrees: 0.2, swing: [-76, 17], start: -76 }, T = Date.UTC(2026, 11, 29) / 1000, light = swingOf(ring).step(T, 0.03, true); assert.equal(swingOf(ring).step(T + 90, 0.03, true), light); assert.equal(swingOf(ring), swingOf(ring)); assert.notEqual(swingOf({ ...ring }), swingOf(ring))
 })

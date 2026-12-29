@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { bytes, parsed } from './again'
 import { HEAD, raw } from './glsl'
-import { Swing, type Ring } from './rings'
+import { swingOf, type Ring, type Swing } from './rings'
 import { get, type Hour } from './state'
 
 /** The great Bell as one sees it from far away in the air: the light shapes of the open air and of its rings, which the true one needs too, one colour for each of their points and one picture of the true Bell, taken from the way of the film and thrown back onto them, instead of all its pictures and their light. It is here long before the true one, and gives way to it. `shapes`: the two files the colours were made from; `colours`: where they lie, for every hour; `points`: how many there are. */
@@ -15,7 +15,7 @@ export const WAITS = 60
 /** How fast the film goes, 0 to 1. */
 export const paceAt = (t: number, here: boolean) => (here ? 1 : Math.min(1, Math.max(0, (HOLD - t) / SLOWS)))
 /** So long the true Bell shows through the light form until it is seen alone, seconds. */
-export const FADES = 0.8
+export const FADES = 1
 
 const VS = `${HEAD}in vec3 position;in vec4 color;uniform mat4 modelMatrix;uniform mat4 modelViewMatrix;uniform mat4 projectionMatrix;uniform mat4 uFrom;out vec4 vC;out vec4 vP;void main(){vC=color;vP=uFrom*modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`
 const FS = `${HEAD}in vec4 vC;in vec4 vP;uniform float uStays;uniform float uHas;uniform sampler2D uPicture;out vec4 o;void main(){vec3 t=texture(uPicture,vP.xy/max(vP.w,1e-3)*.5+.5).rgb;vec3 c=mix(vC.rgb,t,vC.a*uHas);o=vec4(c*c,1.)*uStays;}`
@@ -41,7 +41,7 @@ export class Afar {
     const own = shapes.length === this.made.shapes.length && shapes.every((u, i) => u === this.made.shapes[i]), url = own ? this.made.colours[get().hour] : undefined, seen = own ? this.made.pictures?.[get().hour] : undefined, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
     const [far, rings, colours, picture] = await Promise.all([parsed(loader, shapes[0]), parsed(loader, shapes[1]), url ? bytes(url) : null, seen ? bytes(seen).then((b) => createImageBitmap(new Blob([b], { type: 'image/jpeg' }), { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none' })) : null]); if (this.over) return
     const all: THREE.Mesh[] = [], circles: THREE.Mesh[] = []; for (const [g, l] of [[far, all], [rings, circles]] as const) { g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) l.push(o as THREE.Mesh) }) }
-    this.add(all, null); for (const m of circles) { const id = nameOf(m).replace(/^.*?(ring-)/, '$1'), ring = turns[id]; this.add([m], ring ? { ring, swing: new Swing(ring) } : null) }
+    this.add(all, null); for (const m of circles) { const id = nameOf(m).replace(/^.*?(ring-)/, '$1'), ring = turns[id]; this.add([m], ring ? { ring, swing: swingOf(ring) } : null) }
     this.bells = bells.map((mesh) => ({ mesh, plain: mesh.material })); for (const m of [...all, ...circles]) { m.geometry.dispose(); (m.material as THREE.Material).dispose() }
     if (picture && this.made.from) this.throws(picture, this.made.from); if (colours) this.dress(new Uint8Array(colours))
   }

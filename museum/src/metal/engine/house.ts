@@ -67,7 +67,7 @@ import { smaller } from './sharp'
 import { HIDDEN, UNSEEN, cornerOf, isSmall, leadOf, reserveOf, sizeAt, SMALL, SPARE } from './sizes'
 import { belongs, hallOf, bedGoes, awaitedIn, onlyFarther, seen, shareOf, comingOf, MADE, standFirst, standsIn, opensTo, under, usable, wallless } from './until'
 import { roomMaterial, type Cover, type Lighting } from './metal'
-import { alongOf, nearestOf, Swing, type Ring } from './rings'
+import { alongOf, nearestOf, swingOf, type Ring, type Swing } from './rings'
 import { get, type Hour, type Tier } from './state'
 import { came, fell, goOn, Patience, without } from './without'
 
@@ -594,7 +594,7 @@ export class House {
     const own = s.info.lists; if (!own) { p.cells = [{ id: '', from: lists.map((l) => l.from), lists: p.shapes.map((o) => [o]), box: null, at: -1, ring: null }]; return }
     const cells = new Map<string, Cell>()
     for (const [k, o] of p.shapes.entries()) this.fill(s, p, cells, k, o)
-    for (const [id, ring] of Object.entries(s.info.turns ?? {})) { const c = cells.get(id); if (!c) continue; c.ring = { ring, swing: new Swing(ring), nodes: c.lists.flat().map((node) => ({ node, base: node.matrixWorld.clone() })), way: new THREE.Matrix4(), back: new THREE.Matrix4(), at: ring.start, along: alongOf(c.lists.find((l) => l.length) ?? [], new THREE.Matrix4().copy(p.root.matrixWorld).invert()) }; p.rings.push(c.ring) }
+    for (const [id, ring] of Object.entries(s.info.turns ?? {})) { const c = cells.get(id); if (!c) continue; c.ring = { ring, swing: swingOf(ring), nodes: c.lists.flat().map((node) => ({ node, base: node.matrixWorld.clone() })), way: new THREE.Matrix4(), back: new THREE.Matrix4(), at: ring.start, along: alongOf(c.lists.find((l) => l.length) ?? [], new THREE.Matrix4().copy(p.root.matrixWorld).invert()) }; p.rings.push(c.ring) }
     lay(s.id, cells.values(), named)
     p.named = cells; p.cells = [...cells.values()]
   }
