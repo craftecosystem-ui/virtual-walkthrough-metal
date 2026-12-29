@@ -269,8 +269,8 @@ export class Soundscape {
     SHEAVES.forEach((h, n) => this.any('horn-soft', { at: [side * h.at[0], h.at[1], h.at[2]], gain: 0.17 * k, wide: 4, wet: 0.7, after: 0.25 + arrives(i, h.way), rate: STEPS[n] }))
   }
   /** The plate of sand in a bell, quietly: the voice of its bell an octave up, and for the second figure as much higher as that tone of the plate lies. */
-  private sand(id: string, i: number, still = false) { const s = SANDS[id]; if (!s || !isBell(id) || !this.again('sand-' + id, 0.3)) return; this.any(`bell-${id}`, { at: [s.at[0], s.y + 0.1, s.at[1]], home: id, gain: 0.3 * this.set(this.last!).bells, wide: 4, wet: 0.4, rate: (OCTAVE * s.figures[i].tone) / s.figures[0].tone })
-    if (still) return; if (!this.grains) { const c = this.ctx!, d = rustle(c.sampleRate, RUNS); this.grains = c.createBuffer(1, d.length, c.sampleRate); this.grains.copyToChannel(d, 0) } this.play(this.grains, { at: [s.at[0], s.y + 0.05, s.at[1]], home: id, gain: 0.12 * this.set(this.last!).bells, wide: 4, wet: 0.2, reach: 16 })
+  private sand(id: string, i: number, still = false) { const s = SANDS[id]; if (!s || !isBell(id) || !this.again('sand-' + id, 0.3)) return; this.any(`bell-${id}`, { at: [s.at[0], s.y + 0.1, s.at[1]], home: id, gain: 0.38 * this.set(this.last!).bells, wide: 4, wet: 0.4, rate: (OCTAVE * s.figures[i].tone) / s.figures[0].tone })
+    if (still) return; if (!this.grains) { const c = this.ctx!, d = rustle(c.sampleRate, RUNS); this.grains = c.createBuffer(1, d.length, c.sampleRate); this.grains.copyToChannel(d, 0) } this.play(this.grains, { at: [s.at[0], s.y + 0.05, s.at[1]], home: id, gain: 0.55 * this.set(this.last!).bells, wide: 4, wet: 0.2, reach: 16 })
   }
   private grains: AudioBuffer | null = null
   /** One soft tone that follows a loudness told to it from picture to picture, and is let go when it is silent. */
