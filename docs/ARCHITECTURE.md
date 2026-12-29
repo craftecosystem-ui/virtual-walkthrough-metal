@@ -124,6 +124,16 @@ Rooms come one after another while a visitor walks. Two things hide what is not 
 
 Both ask by one rule (`missing` and `needed` in [`house.ts`](../museum/src/metal/engine/house.ts)), so that one does not close behind the other. For the small bells, the ways between them, the Lip and parts of The Hold a light form is enough at first. Measured times: [BUDGETS.md](BUDGETS.md#what-it-costs).
 
+## The film
+
+Two flights share one player (`museum/src/metal/engine/film.ts`). The **arrival** is played when somebody enters: seven stops, 24 seconds, fixed in the build. The **film** goes through all levels in about seven minutes and begins with the same flight. Its stops are `museum/src/metal/content/tour.json`, drawn by `museum/scripts/film/path.ts`; the studio and Sutradhar change this list, up to 200 stops.
+
+- **A stop** says where the eye is and where it looks, and may name a line, an hour, a weather, a cut, the storey where the gong stands, and a stroke on the gong. Between two stops with different storeys the gong rides and carries the eye.
+- **Its rooms come first.** While it plays, the line carries only what lies on its way: what the next 14 seconds need, then as much of the next 90 as there is memory for. Before a place that is not here the film slows down and stands still. At a cut it grows dark, and the light returns only when the next place is here.
+- **Any second** can be chosen on its bar, also in a room that is not here yet. A room that is closed at present is left out, up to the next cut.
+- **Afterwards** the visitor has the hour and the weather of before back and stands on the nearest floor where one can walk.
+- **The eye passes through nothing.** `museum/tests/unit/metal-film-way.test.ts` measures the whole way against walls, floors, works, stands, the gong and its gates, and allows nothing nearer than 0.3 m. `npx tsx scripts/film/way.ts stops.json` does the same with a list of one's own.
+
 ## The releases
 
 These are the archives of baked rooms and works on GitHub. The releases of the museum itself stand in [release.md](../museum/docs/release.md).

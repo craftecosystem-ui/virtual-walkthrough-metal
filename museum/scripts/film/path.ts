@@ -184,7 +184,7 @@ export function make(pieces: Piece[], t0: number): Made {
   const stops: FilmStop[] = [], told: Made['legs'] = []; let t = t0
   pieces.forEach((pc, n) => {
     if (n) t += 0.6; if (pc.k) for (const l of pc.legs) if (!l.ride) l.s = Math.round(l.s * pc.k * 10) / 10
-    const start = t, places: V3[] = [], looks: V3[] = [], marks: { t: number; more: Partial<FilmStop> }[] = [], rides: [number, number, Storey, Storey][] = []; let plate: Storey | undefined = pc.gong, from: V3 = [...pc.from]
+    const start = t, places: V3[] = [], looks: V3[] = [], marks: { t: number; more: Partial<FilmStop> }[] = [], rides: [number, number, Storey, Storey][] = []; let plate: Storey | undefined = pc.gong; const from: V3 = [...pc.from]
     for (const l of pc.legs) if (l.gong && !plate) plate = l.gong
     let foot: V3 = [from[0], from[1] ? from[1] - EYE : P.groundY(from[0], from[2], 62.5), from[2]]
     marks.push({ t, more: { ...(n ? { cut: true as const } : {}), ...(pc.hour ? { hour: pc.hour } : {}) } })
