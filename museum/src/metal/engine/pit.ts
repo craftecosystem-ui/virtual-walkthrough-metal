@@ -1,6 +1,22 @@
 import type { Mover } from '../world/collide'
 import { type Gong, GATE_WIDE, SILL } from '../world/gong'
 
+/** The plain floor lies so much lower than the great gong, so that it does not flicker through the sills. */
+export const SUNKEN = 0.05
+/** While the table of the gong goes through the plain floor the floor is away: the gong closes the pit by then. */
+const PASSES = 1.5
+/** The storey of the Round, the only one whose piece of the shaft is open round about. */
+export const GROUND = 'mouth'
+/**
+ * At which height a plain floor closes the pit for somebody at the height `y` of the feet, `r` metres from the middle of the shaft; null where none is needed. It lies at the first storey below him whose piece of the shaft is
+ * not drawn. Between the Mouth and the storey above it the shaft is open to the Round, which is not drawn for anybody higher up: there one looked past it into the open sky, so from above the pit ends over the Mouth.
+ * Whoever is in the shaft himself sees all of it, and only a gong that is not here is replaced.
+ */
+export function floorOf(at: { r: number; y: number }, stops: readonly { id: string; y: number }[], gong: { y: number; here: boolean }, drawn: (id: string) => boolean, edge: number): number | null {
+  if (!gong.here && (at.r < edge || Math.abs(gong.y - at.y) < 1.5)) return gong.y; if (at.r < edge) return null
+  let k = 0; stops.forEach((s, i) => { if (s.y <= at.y + 0.9) k = i }); while (k > 0 && drawn(stops[k - 1].id) && stops[k - 1].id !== GROUND) k--
+  if (k === 0) return null; const y = stops[k].y; return gong.here && gong.y > y - PASSES && gong.y < y + 0.1 ? null : y
+}
 /** So long the gate takes to go down once the gong is here, seconds. */
 const DOWN = 1.4
 /** While the great gong is not here yet its place is an empty pit. The gate before it stays up then and stops whoever comes from outside; the way to it is still found, for it will be open. Who stands on the plate already is not touched. */

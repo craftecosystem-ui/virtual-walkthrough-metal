@@ -30,12 +30,12 @@ import { byTheStairs, enclosed, firstIn, grounded, inHall, inward } from './inwa
 import { ANEW, PASSED, SOON, entersIn, later, likely, mayFetch, settles, tight } from './hold'
 import { BEYOND, faceNear, lightNear, panels, triangles } from './beyond'
 import { BEHIND, bronze, doorOf, face, banded, faced } from './door'
-import { builtAt, closet, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt, type End } from './shut'
+import { builtAt, closet, cover, dimmed, ends, inAir, leaves, LID, lid, plate, sized, unbuilt, type End } from './shut'
 import { levelAt } from './foot'
 import { doorway, dusk, duskOf, dusky, GAP, GOLD, toTheAir, underRim } from './dusk'
 import { skirt } from './skirt'
 import { Held, holdGates, NORTH } from './held'
-import { Pit } from './pit'
+import { floorOf, GROUND, Pit, SUNKEN } from './pit'
 import { OPEN_AIR } from './plain'
 import { LAYER, HIGH, RIDES, mirrors, reflected, type Polished } from './polish'
 import { between } from './storeys'
@@ -145,7 +145,7 @@ const BELLS: readonly string[] = P.PLAN.bells.map((b) => b.id)
 const LIGHT_BELL = 16 * 1048576, TO_BELLS: readonly string[] = ['round', ...BELLS, 'treasury', 'drawers']
 const INNER = [TUBE, ...P.LAYOUT.rooms.map((r) => r.id).filter((id) => id === 'round' || id.startsWith('mouth-'))]
 /** The most that is held, all kinds together, MB; from the share SPARING on whatever is larger than anybody can see is given up, which nobody notices and nobody waits for. */
-const HOLD: Record<Tier, number> = { low: 2900, medium: 2900, high: 3200 }, SPARING = 0.45, MB = 1048576, SUNK = 1.38, LEAVES_WAIT = 1.2, DRUM = 1, NOWHERE = new THREE.Vector3(), GONG = 'gong', VOICE = 'voice', STUCK = 4000, BELL = 12, PAST = 1 / 3
+const HOLD: Record<Tier, number> = { low: 2900, medium: 2900, high: 3200 }, SPARING = 0.45, MB = 1048576, SUNK = 1.38, LEAVES_WAIT = 1.2, DRUM = 1, NOWHERE = new THREE.Vector3(), /** The floor over the pit has one lamp for its whole width, so it is held brighter than a door. */ FLOOR = 1.8, GONG = 'gong', VOICE = 'voice', STUCK = 4000, BELL = 12, PAST = 1 / 3
 
 /** Megabytes of shapes of the next rooms that may wait in memory. */
 const AHEAD: Record<Tier, number> = { low: 40, medium: 100, high: 200 }
@@ -215,6 +215,15 @@ export class House {
   readonly doors = new Held()
   /** The empty place of the great gong while it is still on its way. */
   readonly pit = new Pit(P.THE_GONG)
+  /** A plain floor of bronze that closes the pit wherever something below it is not drawn: over the closed gate, and through it, one saw the open sky. */
+  private floor_: THREE.Mesh | null = null
+  private closePit(sight: Seen | null) {
+    const c = this.e.camera.position, gong = P.THE_GONG, drawn = (id: string) => this.suites.some((q) => q.state === 'here' && (q.id === id || q.far?.id === id) && q.places.some((p) => p.root.visible || p.hid)), down = (id: string) => (id === gong.stops[0].id ? drawn(id) || drawn(`shaft-${GROUND}`) : drawn(`shaft-${id}`))
+    const y = sight?.rooms.has(TUBE) ? floorOf({ r: Math.hypot(c.x, c.z), y: c.y - P.EYE }, gong.stops, { y: gong.y, here: this.suites.some((q) => q.id === GONG && q.state === 'here') }, down, P.SHAFT.r + P.SHAFT.wall + 0.3) : null
+    if (y === null) { if (this.floor_) this.floor_.visible = false; return }
+    if (!this.floor_) { this.floor_ = doorOf(cover(P.SHAFT.r), new THREE.Matrix4(), bronze({ from: '', to: GONG, at: [0, 0], out: [0, 1], wide: 0 }, 0, this.e.u.uExpo as { value: number }, 0, FLOOR), 'closed floor over the pit'); this.root.add(this.floor_) }
+    const m = this.floor_; m.visible = true; m.position.y = y - SUNKEN; ((m.material as THREE.RawShaderMaterial).uniforms.uLamp.value as THREE.Vector3).y = y + 3; m.updateMatrixWorld(true)
+  }
   /** Whether the closed door in a doorway goes: the room behind it is here, or it will not come and its far form stands there. */
   /** Whether the open air is here, or belongs to no room of this museum. */
   private get airHere() { return !this.suites.some((s) => s.id === 'outside' && s.state !== 'here') }
@@ -821,6 +830,7 @@ export class House {
       if (p.hinges.some((h) => !h.door)) { p.called = docked && hall ? p.called + dt : 0; const open = p.called > LEAVES_WAIT; if (open !== p.open) { p.open = open; tell({ k: 'leaves', open }) } }
       for (const h of p.hinges) { const want = h.door ? (!this.shut(h) && Math.hypot(eye.x - h.world.x, eye.z - h.world.z) < 3.4 && Math.abs(eye.y - h.world.y) < 3 ? 1 : 0) : p.open ? 1 : 0, was = h.open; h.open += Math.sign(want - h.open) * Math.min(Math.abs(want - h.open), dt / (h.door ? 1.1 : 6)); if (h.open === was) continue; const k = h.open * h.open * (3 - 2 * h.open); h.node.matrix.copy(h.base).premultiply(new THREE.Matrix4().makeTranslation(-h.at.x, -h.at.y, -h.at.z)).premultiply(new THREE.Matrix4().makeRotationAxis(h.axis, h.turn * k)).premultiply(new THREE.Matrix4().makeTranslation(h.at.x, h.at.y, h.at.z)); h.node.updateMatrixWorld(true) }
     }
+    this.closePit(sight) /* after the storeys, so that it is gone in the same picture in which the last of them is drawn */
     const veiled = new Set<string>(this.outdoors ? this.raw : []); if (Math.abs(eye.y) < BEYOND.level && this.halls) for (const c of INNER) veiled.add(c)
     for (const c of this.unbuiltFrom(eye)) veiled.add(c); if (this.suites.some((s) => this.lone(s))) veiled.add(BRIDGE)
     for (const s of this.suites) for (const p of s.places) for (const u of p.until) {

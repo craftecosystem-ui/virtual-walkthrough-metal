@@ -45,6 +45,8 @@ export function lid(r: number, y: number, parts = 64): Sheet {
   for (let i = 0; i < parts; i++) { const a = (i / parts) * Math.PI * 2, x = Math.cos(a) * r, z = Math.sin(a) * r; s.position.push(x, y, z); s.normal.push(0, -1, 0); s.uv.push(x, z); s.index.push(0, 1 + i, 1 + ((i + 1) % parts)) }
   return s
 }
+/** A closed floor over the pit, seen from above, round the middle of the shaft. */
+export function cover(r: number, parts = 96): Sheet { const s = lid(r, 0, parts); s.normal = s.normal.map((v) => (v ? 1 : 0)); s.index = s.index.map((_, i) => s.index[i - (i % 3) + [0, 2, 1][i % 3]]); return s }
 /** How far the leaves stand behind the end of the room, and how far behind it a wall of the room may close the way by itself. */
 export const REACH = LEAF, BEHIND = 2.5
 export type Corner = readonly [x: number, y: number, z: number]

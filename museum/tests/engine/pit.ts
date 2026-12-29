@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
 import { House } from '../../src/metal/engine/house'
-import { Pit } from '../../src/metal/engine/pit'
+import { floorOf, Pit } from '../../src/metal/engine/pit'
 import { look } from '../../src/metal/engine/sight'
 import * as P from '../../src/metal/world/plan'
 
@@ -23,4 +23,27 @@ test('on foot the gate before a missing gong stays up and stops the feet; it goe
   const g = new Pit(P.THE_GONG), at = (z: number, x = 0, y = 0) => g.shove({ x, y, z }, 0.3, 1.7, 0.3); assert.equal(at(11), null)
   g.stands(false, 0.1); assert.equal(g.ready, 0); for (const z of [11, -11]) { const q = at(z)!; assert.equal(Math.sign(q.z), Math.sign(z), 'away from the pit'); assert.equal(at(z + q.z * q.dep), null, 'and no farther') } for (const [z, x, y] of [[7.4, 0, 0], [14, 0, 0], [11, 3, 0], [11, 0, 4]]) assert.equal(at(z, x, y), null, `${z} ${x} ${y}`)
   g.stands(true, 0.5); assert.ok(g.ready > 0 && g.ready < 1); g.stands(true, 1); assert.equal(g.ready, 1); assert.equal(at(11), null); g.stands(false, 0.1); g.stands(true, 0, true); assert.equal(g.ready, 1)
+})
+const EDGE = P.SHAFT.r + P.SHAFT.wall + 0.3, STOPS = P.THE_GONG.stops, yOf = (id: string) => STOPS.find((s) => s.id === id)!.y
+test('from no gate above the Mouth one sees past the shaft into the open: a closed floor lies in the pit, with the gong above, below or not here', () => {
+  const all = () => true; for (const f of STOPS.filter((s) => s.y > 0.5)) for (const g of STOPS) for (const here of [true, false]) for (const r of [11.9, 14.6, 17]) {
+    const y = floorOf({ r, y: f.y }, STOPS, { y: g.y, here }, all, EDGE), docked = g.id === f.id
+    if (docked && !here) assert.equal(y, f.y, `${f.id}: in the place of the gong`); else if (here && g.id === 'house') assert.equal(y, null, 'the gong closes it there'); else assert.equal(y, yOf('house'), `${f.id}, gong at ${g.id}`)
+  }
+})
+test('a storey that is not drawn is closed off above it, and the floor is gone when it is drawn', () => {
+  const at = { r: 14.6, y: yOf('field') }, gong = { y: yOf('lamp'), here: true }; let market = false; const y = () => floorOf(at, STOPS, gong, (id) => id !== 'market' || market, EDGE); assert.equal(y(), yOf('field')); market = true; assert.equal(y(), yOf('house'))
+})
+test('the floor is away while the gong goes through it, and lies there again behind it; whoever rides sees the whole shaft', () => {
+  const at = { r: 14.6, y: yOf('house') }, y = (g: number) => floorOf(at, STOPS, { y: g, here: true }, () => true, EDGE), h = yOf('house'); assert.equal(y(0), h); assert.equal(y(h - 2), h); for (const g of [h - 1.2, h - 0.5, h]) assert.equal(y(g), null); assert.equal(y(h + 1), h); assert.equal(floorOf({ r: 7, y: h }, STOPS, { y: h, here: true }, () => false, EDGE), null)
+})
+test('at the Mouth the pit is open to the Fire, and closed while neither the Fire nor what stands for it is here; at the Fire nothing lies below', () => {
+  const gong = { y: yOf('market'), here: true }; assert.equal(floorOf({ r: 14.6, y: 0 }, STOPS, gong, () => true, EDGE), null); assert.equal(floorOf({ r: 14.6, y: 0 }, STOPS, gong, () => false, EDGE), 0); assert.equal(floorOf({ r: 14.6, y: yOf('fire') }, STOPS, gong, () => false, EDGE), null)
+})
+test('the house lays the floor as wide as the shaft, seen from above, at the House with the gong at the Market, and takes it away with the last piece', () => {
+  P.THE_GONG.set('market'); const root = new THREE.Group(), eye = new THREE.Vector3(0, yOf('house') + P.EYE, -14.6), sight = look(eye)!, place = () => [{ root: { visible: true } }], fire = { id: 'fire', state: 'coming', places: place() }
+  const h = Object.create(House.prototype) as { closePit(sight: unknown): void }; Object.assign(h, { suites: [...STOPS.map((s) => ({ id: `shaft-${s.id}`, state: 'here', places: place() })).filter((s) => s.id !== 'shaft-mouth'), fire, { id: 'gong', state: 'here', places: place() }], root, floor_: null, e: { camera: { position: eye }, u: { uExpo: { value: 1 } } } })
+  h.closePit(sight); const m = root.children[0] as THREE.Mesh; assert.ok(m.visible); assert.ok(m.position.y < yOf('house') && m.position.y > yOf('house') - 0.1)
+  const at = m.geometry.getAttribute('position'), i = m.geometry.getIndex()!, [a, b, c] = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(at, i.getX(k))); assert.ok(b.sub(a).cross(c.sub(a)).y > 0, 'seen from above'); assert.equal(m.geometry.getAttribute('normal').getY(0), 1); m.geometry.computeBoundingBox(); assert.ok(m.geometry.boundingBox!.max.x >= P.THE_GONG.form.edge)
+  eye.set(0, P.EYE, -14.6); h.closePit(look(eye)); assert.ok(m.visible && m.position.y < 0, 'at the Mouth without the Fire'); fire.state = 'here'; h.closePit(look(eye)); assert.ok(!m.visible, 'gone in the same picture'); h.closePit(null); assert.ok(!m.visible); assert.equal(root.children.length, 1); P.THE_GONG.set('mouth')
 })
