@@ -127,6 +127,12 @@ test('the card in the dark names the room that is waited for: between the small 
   for (const z of [-22.54, 22.54]) { const m = museum(); m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; m.e.post.shut = 0; const zone = m.at(0.04, 0, z); assert.equal(zone, 'treasury'); for (const s of m.l) if (!s.places[0].covers.includes('round')) s.state = 'here'; assert.equal(m.h.awaitedZone(zone, m.e.sight), 'round', `${z}`); m.by('round').state = 'here'; assert.equal(m.h.awaitedZone(zone, m.e.sight), null, 'nothing is missing: the zone itself') }
   { const m = museum(), [x, z, , , y] = arriveAt('house'); m.e.hidden = m.e.unseen = false; const zone = m.at(x, y, z); for (const s of m.l) s.state = 'here'; m.by('house').state = 'away'; assert.equal(m.h.awaitedZone(zone, m.e.sight), 'house', 'the room itself') }
 })
+test('the card over an arrival names the room one is set down in from the first word to the last, also while it still waits for other bells', () => {
+  for (const id of ['copper', 'iron', 'thread', 'gold', 'round', 'treasury', 'drawers', 'house'] as const) {
+    const m = museum(), [x, z, yaw, , y] = arriveAt(id); P.dockFor(x, y, z); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); const zone = m.at(x, y, z), on = P.SIGHT.standing(m.e.camera.position); assert.equal(m.h.awaitedZone(zone, m.e.sight), id, `${id}, nothing is here`)
+    for (const s of m.l) if (!s.far && s.places[0].covers.some((c) => on.includes(c))) s.state = 'here'; assert.equal(m.h.awaitedZone(zone, m.e.sight), id, `${id}, the hall is here`)
+  }
+})
 test('the words of the dark stand in its first picture, however long a picture takes, and those before a door in the one in which somebody comes to it', () => {
   const engine = readFileSync('src/metal/engine/engine.ts', 'utf8'), dark = engine.slice(engine.indexOf('if (lack) {'), engine.indexOf('} else {', engine.indexOf('if (lack) {'))); assert.match(dark, /if \(this\.post\.fade > 0\) \{/); assert.ok(!/SAY|long >\s*S(?!LOW)/.test(dark), 'no clock before the first words')
   assert.match(engine, /this\.post\.shut = 0; if \(this\.post\.fade > 0\) \{ this\.told = true; [^\n]*set\(\{ bringing: true/, 'a dark that begins after the step says so in that picture'); assert.ok(engine.indexOf('if (!lack) this.saysGate(t0, step)') > engine.indexOf('this.step(k); left -= k'), 'asked after the feet have moved')
