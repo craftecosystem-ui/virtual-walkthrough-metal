@@ -417,7 +417,7 @@ ${FOUR}
   own*=breathe(vP,uTime);
 #endif
 #ifdef MOLTEN
-  if(uMolten>0.)own*=uMolten*(.35+.9*heat(channel(vP).z));else o3+=molten(vP,n,v,base,rough,metal)*(.35+.65*open);
+  if(uMolten>0.)own=uMolten*runs(vP,own);else o3+=molten(vP,n,v,base,rough,metal)*(.35+.65*open);
 #endif
   o3+=own;
 #ifdef GLINTS
