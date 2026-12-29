@@ -31,8 +31,9 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 
 - **The opening film.** Each small bell has its own outline and colours from the first picture on, by day, in the evening and at night, and the change to a nearer form is soft.
 - **The sea of clouds.** The crests are no longer torn into bands.
+- **The Sky.** The stands of the works keep the blue of their steel in the shade.
 - **The gates at the Lamp and at the Mouth.** The thin black line beside them is gone.
-- **The home page.** It opens with the great bell in the evening; its card shows the bell by day.
+- **The home page.** It opens with the great bell in the evening, as a picture and as a new film; its card shows the bell by day.
 - **For the curators.** Sutradhar can set the sky for each of the three hours, the moon and its phase, rain, the loudness of each sound, the stops of the tours, and the most important place of a picture. Where nothing is set, all is as made.
 - **What curators publish.** A publication keeps only what the curators changed. Works and words of a later build arrive beside it, and no work leaves the museum unless somebody takes it away.
 
