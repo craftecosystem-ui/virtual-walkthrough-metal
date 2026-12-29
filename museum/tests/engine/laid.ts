@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { LAID, lay } from '../../src/metal/engine/laid'
 
 const named = (o: THREE.Object3D) => (o.userData as { name?: string }).name ?? o.name
-const form = (...names: string[]) => { const root = new THREE.Group(); root.matrix.makeTranslation(0, 2, 0); root.matrixAutoUpdate = false; return names.map((name) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial()); m.name = name.replace('@', ''); m.userData = { name }; m.visible = false; m.layers.enable(5); root.add(m); return m }) }
+const form = (...names: string[]) => { const root = new THREE.Group(); root.matrix.makeTranslation(0, 2, 0); root.matrixAutoUpdate = false; const l = names.map((name) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial()); m.name = name.replace('@', ''); m.userData = { name }; m.visible = false; m.layers.enable(5); root.add(m); return m }); root.updateMatrixWorld(true); return l }
 const show = (c: { lists: THREE.Object3D[][] }, k: number) => c.lists.forEach((l, i) => l.forEach((o) => { o.visible = i === k })), seen = (l: THREE.Object3D[]) => l.filter((o) => o.visible).map(named).sort()
 test('the light form of the Fire borrows the slabs under its machines from the full one, in place of its own', () => {
   const near = form('sand', 'plate', 'brickb', 'handiron'), mid = form('sand', 'plate'), far = form('sand', 'plate', 'brickb'), cell = { lists: [near, mid, [...far]] as THREE.Object3D[][] }, ash = { lists: [form('ash@e1', 'coal@w1'), [], []] as THREE.Object3D[][] }

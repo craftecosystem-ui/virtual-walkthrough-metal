@@ -9,7 +9,7 @@ export function lay(room: string, cells: Iterable<Of>, named: (m: THREE.Object3D
   for (const { lists } of cells) {
     const last = lists.length - 1; if (last < 1) continue; const from = lists[0].filter((m) => names.includes(named(m))) as THREE.Mesh[]; if (!from.length) continue
     lists[last] = lists[last].filter((m) => { const own = names.includes(named(m)); if (own) m.visible = false; return !own })
-    for (const m of from) { const o = new THREE.Mesh(m.geometry, m.material); o.name = m.name; o.userData = m.userData; o.matrixAutoUpdate = false; o.matrix.copy(m.matrix); o.layers.mask = m.layers.mask; o.renderOrder = m.renderOrder; o.frustumCulled = m.frustumCulled; o.onBeforeRender = m.onBeforeRender; o.visible = false; m.parent!.add(o); o.updateMatrixWorld(true); lists[last].push(o); n++ }
+    for (const m of from) { const o = new THREE.Mesh(m.geometry, m.material); o.name = m.name; o.userData = m.userData; o.matrixAutoUpdate = false; o.matrix.copy(m.matrix); o.layers.mask = m.layers.mask; o.renderOrder = m.renderOrder; o.frustumCulled = m.frustumCulled; o.onBeforeRender = m.onBeforeRender; o.visible = false; m.parent!.add(o); o.matrixWorld.copy(m.matrixWorld); lists[last].push(o); n++ }
   }
   return n
 }
