@@ -10,6 +10,7 @@ import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
 import { TREMBLE } from './keys/tremble'
 import { WAVES_FS, WAVES_VS } from './waves'
+import { VAGUE_GLSL } from './vague'
 
 /** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. The floor under it does not mirror it: from the door its image lay on the way in as a burnt white spot. */
 export const DISC = `
@@ -68,14 +69,15 @@ float second(vec3 p){if(uMix>=0.)return uMix;vec3 a=p-uCapAt,b=p-uCapAt2;float x
 vec3 shares(vec3 p){vec3 a=p-uCapAt,b=p-uCapAt2,c=p-uCapAt3,d=vec3(dot(a,a),dot(b,b),dot(c,c))+1e-4,e=d.yzx,f=d.zxy,w=smoothstep(.36,.64,e/(d+e))*smoothstep(.36,.64,f/(d+f));return w/max(w.x+w.y+w.z,1e-4);}
 #endif
 #endif
+${VAGUE_GLSL}
 vec3 image(vec3 p,vec3 r,float al,out float wide){
 #ifdef THREE_
-  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t),k=mirror(p,r,uCapAt2,t),j=mirror(p,r,uCapAt3,t);vec3 w=shares(p),h=min(sqrt(al*al*min(vec3(q.w*q.w,k.w*k.w,j.w*j.w),2.)+vec3(grain(q.xyz),grain(k.xyz),grain(j.xyz))*.15),1.),l=7.*sqrt(h),c=vec3(0.);wide=dot(w,h);
+  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t),k=mirror(p,r,uCapAt2,t),j=mirror(p,r,uCapAt3,t);vec3 w=shares(p),h=min(sqrt(al*al*min(vec3(q.w*q.w,k.w*k.w,j.w*j.w),2.)+vec3(grain(q.xyz),grain(k.xyz),grain(j.xyz))*.15),1.),l=7.*sqrt(vec3(vaguer(h.x,p,r,uCapAt,q.xyz),vaguer(h.y,p,r,uCapAt2,k.xyz),vaguer(h.z,p,r,uCapAt3,j.xyz))),c=vec3(0.);wide=dot(w,h);
   if(w.x>.004)c+=w.x*textureLod(uCap,q.xyz,l.x).rgb;if(w.y>.004)c+=w.y*textureLod(uCap2,k.xyz,l.y).rgb;if(w.z>.004)c+=w.z*textureLod(uCap3,j.xyz,l.z).rgb;return c;
 #else
-  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t);float g=grain(q.xyz)*.15;wide=min(sqrt(al*al*min(q.w*q.w,2.)+g),1.);vec3 c=textureLod(uCap,q.xyz,7.*sqrt(wide)).rgb;
+  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t);float g=grain(q.xyz)*.15;wide=min(sqrt(al*al*min(q.w*q.w,2.)+g),1.);vec3 c=textureLod(uCap,q.xyz,7.*sqrt(vaguer(wide,p,r,uCapAt,q.xyz))).rgb;
 #ifdef TWO
-  vec4 k=mirror(p,r,uCapAt2,t);float h=min(sqrt(al*al*min(k.w*k.w,2.)+grain(k.xyz)*.15),1.);c=mix(c,textureLod(uCap2,k.xyz,7.*sqrt(h)).rgb,second(p));
+  vec4 k=mirror(p,r,uCapAt2,t);float h=min(sqrt(al*al*min(k.w*k.w,2.)+grain(k.xyz)*.15),1.);c=mix(c,textureLod(uCap2,k.xyz,7.*sqrt(vaguer(h,p,r,uCapAt2,k.xyz))).rgb,second(p));
 #endif
   return c;
 #endif

@@ -19,6 +19,7 @@ import { atStand, capOf, heightsOf, pairOf, thirdOf, type Cap } from './caps'
 import type { Engine } from './engine'
 import { tell } from './events'
 import { Flames, smallFlames } from './flames'
+import { vaguely } from './vague'
 import type { Uniforms } from './glsl'
 import { shownAt, type Turning as Hourly } from './hours'
 import type { Files } from './helpers'
@@ -289,6 +290,7 @@ export class House {
     const l = lighting(this.cubes.in), h = s.info.hull, caps = s.info.captures ?? [], pair = caps[pairOf(caps)], rides = s.id === GONG; (l.uFrame.value as THREE.Matrix4).copy(turn).invert(); if (caps[0]) (l.uCapAt.value as THREE.Vector3).set(...caps[0].at)
     discIn(l, s.info); if (caps[0]?.turns) (l.uTurn.value as THREE.Vector3).set(...caps[0].turns, 1)
     if (h?.profile) { const p = h.profile, n = p.length; (l.uAxis.value as THREE.Vector4).set(h.axis[0], h.axis[1], ...heightsOf(p)); for (let i = 0; i < 4 && i + 1 < n; i++) { const [r0, y0] = p[i], [r1, y1] = p[i + 1]; (l.uHull.value as THREE.Vector4[])[i].set(r0, y0, (r1 - r0) / Math.max(1e-3, y1 - y0), 0) } }
+    vaguely(s.id, l.uHull)
     if (pair || rides) { l.uCap2 = { value: this.cubes.in }; l.uCapAt2 = { value: new THREE.Vector3(...(pair ?? caps[0] ?? { at: [0, 0, 1] as V3 }).at) }; l.uMix = { value: rides ? 0 : -1 }; l.uPost = { value: 0 } }
     const third = rides ? undefined : caps[thirdOf(caps)]; if (third) { l.uCap3 = { value: this.cubes.in }; l.uCapAt3 = { value: new THREE.Vector3(...third.at) } }
     return l
