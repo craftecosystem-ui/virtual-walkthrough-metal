@@ -266,7 +266,7 @@ export class Engine {
     c.position.lerp(at, 1 - Math.exp(-dt * 6)); c.up.set(0, 1, 0); c.lookAt(mid); c.updateMatrixWorld()
     const u = q.uniforms; if (!i.on) { this.works.lamp(q); return }
     const R = new V(1, 0, 0).applyQuaternion(c.quaternion), F = new V(0, 0, 1).applyQuaternion(c.quaternion), r = Math.max(h, q.radius * 2) * 0.62
-    u.uLampOn.value = (4 * r * r + 2) * besideOwn((u.uKey.value as THREE.Vector3).length(), q.piece.material); (u.uLampP.value as THREE.Vector3).copy(mid).addScaledVector(R, i.lamp.x * r * 2.1).add(new V(0, i.lamp.y * r * 2.1, 0)).addScaledVector(F, r * (1.25 - Math.min(0.95, i.lamp.length() * 0.75)))
+    u.uLampWarm.value = 0; u.uLampOn.value = (4 * r * r + 2) * besideOwn((u.uKey.value as THREE.Vector3).length(), q.piece.material); (u.uLampP.value as THREE.Vector3).copy(mid).addScaledVector(R, i.lamp.x * r * 2.1).add(new V(0, i.lamp.y * r * 2.1, 0)).addScaledVector(F, r * (1.25 - Math.min(0.95, i.lamp.length() * 0.75)))
   }
 
   resize() {

@@ -430,7 +430,7 @@ void main(){o=only(give(uGlow*max(1.016-texture(uColour,vUv*uTile).a*1.032,0.)))
 
 const WORK_VS = `${HEAD}in vec3 position;in vec3 normal;in vec2 uv;in vec4 color;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vW;out vec3 vN;out vec2 vUv;out vec4 vC;
 void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vUv=uv;vC=color;gl_Position=projectionMatrix*viewMatrix*w;}`
-export const WORK_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec4 vC;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uMap;uniform sampler2D uNrm;uniform sampler2D uMR;uniform vec4 uHas;uniform vec3 uDye;uniform vec2 uGrain;uniform vec4 uShine;uniform float uDull;uniform vec3 uKeyDir;uniform vec3 uRimDir;uniform vec3 uKey;uniform vec3 uRim;uniform vec4 uKeyAt;uniform vec4 uRimAt;uniform vec2 uSpan;uniform float uLampOn;uniform vec3 uLampP;${GIVE}${LOOK}
+export const WORK_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec4 vC;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uMap;uniform sampler2D uNrm;uniform sampler2D uMR;uniform vec4 uHas;uniform vec3 uDye;uniform vec2 uGrain;uniform vec4 uShine;uniform float uDull;uniform vec3 uKeyDir;uniform vec3 uRimDir;uniform vec3 uKey;uniform vec3 uRim;uniform vec4 uKeyAt;uniform vec4 uRimAt;uniform vec2 uSpan;uniform float uLampOn;uniform vec3 uLampP;uniform float uLampWarm;${GIVE}${LOOK}
 vec3 lit(vec3 c,vec3 l,vec3 v,vec3 n,float nv,vec3 base,vec3 f0,float f9,float metal,float a,vec3 more){float nl=dot(n,l);if(nl<=0.)return vec3(0.);vec3 h=normalize(l+v);float nh=max(dot(n,h),0.),vh=max(dot(v,h),0.);vec3 f=f0+(f9-f0)*pow(1.-vh,5.);return c*nl*((1.-metal)*base*(1.-f)*uDull+f*more*ggx(a,nh)*seen(a,nl,nv));}
 void main(){
   vec3 v=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;vec4 b=uHas.x>.5?texture(uMap,vUv):vec4(1.);vec3 m=uHas.z>.5?texture(uMR,vUv).rgb:vec3(1.),n=N;m.gb*=uGrain;
@@ -442,7 +442,7 @@ void main(){
   float up=clamp((vW.y-uSpan.x)*uSpan.y,-1.,1.);float far=abs(up)*2.;vec4 at=up<0.?vec4(uKeyAt.yx,uRimAt.yx):vec4(uKeyAt.zw,uRimAt.zw);vec2 gets=far<1.?mix(vec2(1),at.xz,far):mix(at.xz,at.yw,far-1.);
   c+=lit(uKey*gets.x*(uDull<1.?vC.r:vC.g),uKeyDir,v,n,nv,base,f0,f9,metal,a,more)+lit(uRim*gets.y*(uDull<1.?vC.r:vC.b),uRimDir,v,n,nv,base,f0,f9,metal,a,more);
   c+=discSpread(p,M,mat3(uFrame)*v,nv,rough)*f0*more*so;
-  if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
+  if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn*(1.-uLampWarm*vec3(0.,.17,.40))/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
   if(uTorch.w>0.){vec3 l=uTorch.xyz-vW;float d2=dot(l,l);c+=lit(vec3(1.,.80,.56)*uTorch.w/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
   o=give(c);
 }`

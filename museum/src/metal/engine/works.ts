@@ -107,7 +107,7 @@ export class Works {
   }
   private made(pc: Piece, slot: P.Slot, finish: THREE.Vector4 | null): Placed {
     const root = new THREE.Group(), s = table[plainId(pc.id)]; root.name = pc.id; this.e.scene.add(root)
-    return { piece: pc, slot, root, mid: new V(slot.x, slot.y + pc.height / 2, slot.z), low: slot.y, far: null, near: null, full: null, rest: null, uniforms: { ...this.e.u, ...this.e.house.ofSlot(slot), uExpo: this.e.lights.expo(slot.zone, this.e.u.uExpo), uKeyDir: { value: new V() }, uRimDir: { value: new V() }, uKey: { value: new V(...KEY_LIGHT) }, uRim: { value: new V(...RIM_LIGHT) }, uLampOn: { value: 0 }, uLampP: { value: new V() }, uDull: { value: 1 }, uKeyAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uRimAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uSpan: { value: new THREE.Vector2() } }, state: 0, radius: 0.5, foot: null, height: s?.h ?? pc.height, tall: pc.height, fade: 1, used: 0, lost: -1e9, finish, fine: (s?.fine as [number, number, number]) ?? [6, 1.2, 0.4], dims: null }
+    return { piece: pc, slot, root, mid: new V(slot.x, slot.y + pc.height / 2, slot.z), low: slot.y, far: null, near: null, full: null, rest: null, uniforms: { ...this.e.u, ...this.e.house.ofSlot(slot), uExpo: this.e.lights.expo(slot.zone, this.e.u.uExpo), uKeyDir: { value: new V() }, uRimDir: { value: new V() }, uKey: { value: new V(...KEY_LIGHT) }, uRim: { value: new V(...RIM_LIGHT) }, uLampOn: { value: 0 }, uLampWarm: { value: 0 }, uLampP: { value: new V() }, uDull: { value: 1 }, uKeyAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uRimAt: { value: new THREE.Vector4(1, 1, 1, 1) }, uSpan: { value: new THREE.Vector2() } }, state: 0, radius: 0.5, foot: null, height: s?.h ?? pc.height, tall: pc.height, fade: 1, used: 0, lost: -1e9, finish, fine: (s?.fine as [number, number, number]) ?? [6, 1.2, 0.4], dims: null }
   }
   /** Works that share a case lie in it side by side, and a work with a turn or a shift of its own lies by them. All others keep to their stand. */
   private lay() {
@@ -156,7 +156,7 @@ export class Works {
   }
   /** The work's own small lamp, where its room has such lamps; else none. */
   lamp(q: Placed) {
-    const u = q.uniforms, l = q.lamps && spotOn(q.slot.room, plainId(q.piece.id), q.mid.toArray(), q.tall, q.radius, (this.e.faces(q) * Math.PI) / 180, [q.lamps.uKey, q.lamps.uRim]); u.uLampOn.value = l?.on ?? 0; if (l) (u.uLampP.value as THREE.Vector3).fromArray(l.at)
+    const u = q.uniforms, l = q.lamps && spotOn(q.slot.room, plainId(q.piece.id), q.mid.toArray(), q.tall, q.radius, (this.e.faces(q) * Math.PI) / 180, [q.lamps.uKey, q.lamps.uRim]); u.uLampOn.value = l?.on ?? 0; u.uLampWarm.value = l ? 1 : 0; if (l) (u.uLampP.value as THREE.Vector3).fromArray(l.at)
   }
   turn(q: Placed, spin: number) {
     const { piece: pc, slot, root, uniforms: u } = q, k = pc.height / (q.height || pc.height); if (!spin) { const m = middleOf(slot, q.dims && [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.tall, pc.turn, q.real); q.mid = m.mid; q.low = m.low } const facing = spun(root, slot, pc.turn ?? 0, spin, q.mid); root.scale.setScalar(pc.height / (q.height || pc.height)); root.updateMatrixWorld(true)

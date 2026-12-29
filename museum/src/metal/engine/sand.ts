@@ -30,12 +30,12 @@ vec2 back(vec2 d){return vec2(d.x*uWay.x-d.y*uWay.y,d.x*uWay.y+d.y*uWay.x);}
 void main(){vec2 x=vP.xz;float in_=inside(x),px=max(max(length(dFdx(x)),length(dFdy(x)))*.55,1e-4),t=uRun.z;vec3 v=normalize(cameraPosition-vW);
 x+=uRun.w*.012*(vec2(hash(floor(x/.02)+floor(t*90.)),hash(floor(x/.02)+7.+floor(t*90.)))-.5);
 float d=heap(x),e=.02,dx=heap(x+vec2(e,0.))-d,dz=heap(x+vec2(0.,e))-d;vec2 up=turned(vec2(dx,dz))/e*.03;
-float l=log2(max(px*1.5/.007,1.)),l0=floor(l);vec2 g0=grains(x,.007*exp2(l0)),g1=grains(x,.014*exp2(l0));float m=smoothstep(.55,1.,l-l0),c0=step(g0.x,d*1.08-.04),c1=step(g1.x,d*1.08-.04),cover=mix(c0,c1,m),k=mix(g0.x,g1.x,m);
+float l=log2(max(px*1.15/.007,1.)),l0=floor(l);vec2 g0=grains(x,.007*exp2(l0)),g1=grains(x,.014*exp2(l0));float m=smoothstep(.55,1.,l-l0),c0=step(g0.x,d*1.08-.04),c1=step(g1.x,d*1.08-.04),cover=mix(c0,c1,m),k=mix(g0.x,g1.x,m);
 vec2 tilt=(vec2(hash(floor(x/(.007*exp2(l0)))+17.),hash(floor(x/(.007*exp2(l0)))+29.))-.5)*.9;vec3 n=normalize(vec3(-up.x+tilt.x,1.,-up.y+tilt.y));
 vec2 to=back(uKeyDir.xz)/max(uKeyDir.y,.35);float over=max(heap(x+to*.022)-d,0.)+max(heap(x+to*.05)-d,0.)*.6;
-vec3 brushed=normalize(vec3((hash(floor(vec2(in_*600.,1.)))-.5)*.012*(1.-smoothstep(.001,.004,px)),1.,0.)),plate=bronze(vW,brushed,v,vec3(.60,.39,.20),.045)*(1.-.62*smoothstep(0.,.7,over)-.35*smoothstep(.05,.5,d));
-vec3 sand=mix(vec3(.50,.385,.235),vec3(.70,.60,.44),hash(vec2(k*91.,3.)))*mix(.62,1.08,k)*falls(vW,n)*(1.-.35*smoothstep(0.,.8,over));
-vec3 rim=bronze(vW,normalize(vec3(.12,1.,.1)),v,vec3(.80,.57,.27),.12);o=give(mix(rim,mix(plate,sand,cover),smoothstep(${RIM.toFixed(3)}-px,${RIM.toFixed(3)}+px,in_)));}`
+vec3 brushed=normalize(vec3((hash(floor(vec2(in_*600.,1.)))-.5)*.012*(1.-smoothstep(.001,.004,px)),1.,0.)),plate=bronze(vW,brushed,v,vec3(.80,.56,.31),.03)*(1.-.38*smoothstep(0.,.8,over)-.2*smoothstep(.1,.6,d))+vec3(.10,.062,.028)*falls(vW,brushed)*(1.-.45*smoothstep(0.,.8,over));
+vec3 sand=mix(vec3(.40,.285,.155),vec3(.58,.455,.285),hash(vec2(k*91.,3.)))*mix(.62,1.08,k)*falls(vW,n)*(1.-.35*smoothstep(0.,.8,over));
+vec3 rim=bronze(vW,normalize(vec3(.12,1.,.1)),v,vec3(.92,.66,.32),.12)+vec3(.12,.075,.03)*falls(vW,vec3(0.,1.,0.));o=give(mix(rim,mix(plate,sand,cover),smoothstep(${RIM.toFixed(3)}-px,${RIM.toFixed(3)}+px,in_)));}`
 const BELL = `${HEAD}in vec3 vP;in vec3 vW;in vec3 vN;out vec4 o;${BRONZE}
 void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(!gl_FrontFacing)n=-n;float in_=gl_FrontFacing?1.:.35,band=smoothstep(.006,.0,abs(vP.y-.70))+smoothstep(.006,.0,abs(vP.y-.655));o=give((bronze(vW,n,v,mix(vec3(.56,.35,.17),vec3(.80,.56,.26),band),.10)+vec3(.05,.032,.016)*falls(vW,n))*in_);}`
 /** On the smallest step the dark floor has no mirror of its own: once more the panorama of the room, faint and soft, so that the folds of the wall stand in it. */
