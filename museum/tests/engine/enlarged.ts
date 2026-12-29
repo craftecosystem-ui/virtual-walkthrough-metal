@@ -16,7 +16,7 @@ import type { Placed } from '../../src/metal/engine/works'
 
 ;(globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame ??= () => 0
 const { Engine } = await import('../../src/metal/engine/engine'), { Works } = await import('../../src/metal/engine/works'), { Visitor } = await import('../../src/metal/engine/visitor'), { aimAt } = await import('../../src/metal/engine/walkto')
-interface Info { covers: string[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt }>; blocked?: { x: number; z: number; r: number; y0: number; y1: number }[] }
+interface Info { covers: string[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; shift?: number[]; work?: string }>; blocked?: { x: number; z: number; r: number; y0: number; y1: number }[] }
 const { rooms } = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, Info> }
 for (const r of Object.values(rooms)) { for (const [id, s] of Object.entries(r.stands ?? {})) P.raise(id, s.top, s.at, s.turn, s.tilt, s); leaveBare(r.stands, r.covers) }
 const V = THREE.Vector3, camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.12, 200), body = { c: colliderOf(theRough()), wet: 'dry', p: new V() }, pos = new V(), opened: unknown[][] = []
@@ -25,7 +25,7 @@ for (const [k, value] of Object.entries({ camera, scene: new THREE.Scene(), u: {
 const works = new Works(e); Object.defineProperty(e, 'works', { value: works }); works.set(PIECES)
 const aims = [...works.aims], large = aims.filter((q) => q.root.name.endsWith('*')), obstacles = e.obstacles(), solid = (q: Placed) => (works as unknown as { solid(q: Placed): Solid }).solid(q)
 /** The eye before a work, looking at its middle, as one arrives there; the state still says another hall. */
-function before(q: Placed) { const at = beforeWork(obstacles, q.slot, q.tall, q.piece.front); if (!at) return false; pos.set(at[0], at[4], at[1]); body.p.copy(pos); camera.position.set(at[0], at[4] + P.EYE, at[1]); camera.lookAt(q.mid); camera.updateMatrixWorld(true); set({ zone: q.slot.zone === 'crown' ? 'round' : 'crown' } as never); return true }
+function before(q: Placed) { const at = beforeWork(obstacles, q.slot, q.tall, q.piece.front); if (!at) return false; pos.set(at[0], at[4], at[1]); body.p.copy(pos); camera.position.set(at[0], at[4] + P.EYE, at[1]); camera.lookAt(q.mid); camera.updateMatrixWorld(true); set({ zone: q.slot.zone === 'round' ? 'fire' : 'round' }); return true }
 const MID = new THREE.Vector2(), seen = (q: Placed) => { const d = q.mid.clone().sub(camera.position).normalize(), own = meets(solid(q), camera.position, d); return own < Infinity && !aims.some((o) => o !== q && o.slot.zone === q.slot.zone && meets(solid(o), camera.position, d) < own) }
 
 test('every enlargement answers the pointer from its own place, also in the first moment after arriving there', () => {
