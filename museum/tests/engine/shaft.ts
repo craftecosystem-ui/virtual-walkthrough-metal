@@ -260,13 +260,26 @@ test('nor does it lift for whoever is set down on the gong while the storey roun
   const missing = (y: number) => (h as unknown as { missing(eye: object): Part[] }).missing({ x: 4.6, y: y + 1.62, z: 7.6 }).map((s) => s.id).sort()
   for (const { id, y } of THE_GONG.stops) { const own = id === 'fire' ? 'mouth' : id, hall = id === 'fire' ? ['fire'] : id === 'mouth' ? ['round'] : []; assert.deepEqual(missing(y), [...hall, `shaft-${own}-far`].sort(), id); m.by(`shaft-${own}-far`).state = 'here'; for (const k of hall) m.by(k).state = 'here'; assert.deepEqual(missing(y), [], `${id}: its light form is enough`); m.by(`shaft-${own}-far`).state = 'away' }
 })
+test('after a jump the cover waits for the hall of the place, never for the ways between the bells whose floor reaches in at its door, and nowhere for nothing', async () => {
+  const { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[] }>, zone = new Map(LAYOUT.rooms.map((r) => [r.id, r.zone])), m = museum(), { h, l } = m; l.length = 0
+  for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) l.push(Object.assign(part(k, 'hold', r.covers, [0, 1]), { places: [{ ...part(k, 'hold', r.covers, [0, 1]).places[0], covers: r.covers, zones: new Set(r.covers.map((c) => zone.get(c) ?? 'hold')) }] }))
+  const lacks = (x: number, y: number, z: number) => (h as unknown as { missing(e: { x: number; y: number; z: number }): Part[] }).missing({ x, y, z }).map((s) => s.id), bells = ['copper', 'bronze', 'brass', 'thread', 'iron', 'bidri', 'silver', 'gold'], met = new Set<string>()
+  for (const { id, arrive: [x, z], floor } of ZONES) if (id !== 'gong') { const w = lacks(x, floor + 1.62, z); assert.ok(w.length, `${id}: it lifts on nothing`); assert.ok(!w.includes('crossings'), `${id}: ${w}`) }
+  for (let x = -60; x <= 60; x += 0.5) for (let z = -60; z <= 60; z += 0.5) {
+    const on = SIGHT.standing({ x, y: 1.62, z }); if (!on.length || on.every((q) => q === 'shaft' || q === 'gong') || Math.hypot(x, z) < 12) continue
+    const w = lacks(x, 1.62, z), at = zoneIn(x, 1, z); assert.ok(w.length, `${x}, ${z}: it lifts on nothing, on ${on}`)
+    if (bells.includes(at) && on.includes(at)) { assert.deepEqual(w, [at], `${x}, ${z}`); if (on.some((q) => q.startsWith('cross-'))) met.add(at) }
+  }
+  assert.deepEqual([...met].sort(), [...bells].sort(), 'at the door of each the ways reach in')
+  l.find((s) => s.id === 'crossings')!.state = 'here'; for (const s of l) if (s.id !== 'crossings') s.state = 'away'; assert.ok(lacks(-4.2, 1.62, -30.66).includes('thread'), 'the hall itself is still waited for')
+})
 test('after a jump to any hall that is held back or given up the cover never lifts: it says so, asks again once a minute and at once when wanted, and lifts by itself when the hall is here', async (c) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'), { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[] }>
   let t = 1e7, n = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {})
   for (const { id } of ZONES) for (const way of ['late', 'given up', 'gone for good'] as const) {
     if (id === 'gong') continue; const m = museum(), { h, e, l, begun } = m, { eye, sight } = arrive(id); l.length = 0; e.camera.position.copy(eye)
-    for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) l.push(part(k, LAYOUT.rooms.find((q) => r.covers.includes(q.id))?.zone ?? 'hold' /* its upper deck is no room of the plan */, r.covers, [0, 1], 'here'))
-    const on = SIGHT.standing(eye), hall = l.filter((s) => rooms[s.id].covers.some((q) => on.includes(q))); assert.ok(hall.length, `${id}: nobody asks for its hall`); n++; Object.assign(h, { askedAgain: -1e9 })
+    for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) { const s = part(k, 'hold', r.covers, [0, 1], 'here'); Object.assign(s.places[0], { zones: new Set(r.covers.map((c) => LAYOUT.rooms.find((q) => q.id === c)?.zone ?? 'hold' /* its upper deck is no room of the plan */)) }); l.push(s) }
+    const on = SIGHT.standing(eye), at = zoneIn(eye.x, eye.y - 0.62, eye.z), hall = l.filter((s) => rooms[s.id].covers.some((q) => on.includes(q)) && (s.places[0] as unknown as { zones: Set<string> }).zones.has(at)) /* not the ways between the bells, whose floor reaches in at two landings */; assert.ok(hall.length, `${id}: nobody asks for its hall`); n++; Object.assign(h, { askedAgain: -1e9 })
     const own = hall[0] as Part & { lost: number }, away = () => Object.assign(own, way === 'late' ? { state: 'coming' } : { state: 'away', gave: true, lost: way === 'given up' ? t : Infinity }); away()
     const x = Object.assign(Object.create(Engine.prototype), { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, cover: new Patience(), lifted: false, coverHeld: false, post: { shut: 0, fade: 0 }, stocked: true, eyes: false, sight, house: h, works: { lacks: () => false, settled: 0 }, stands: () => true }) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean; readonly share: number; coverHeld: boolean; lifted: boolean }
     const from = t, stays = () => coverOf(x.fitToSee, t - from, x.coverEnded(t - from)).stays; let said = 0, asks = 0
