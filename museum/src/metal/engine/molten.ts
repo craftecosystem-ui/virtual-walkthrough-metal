@@ -54,6 +54,9 @@ vec3 molten(vec3 p,vec3 n,vec3 v,vec3 skin,float rough,float metal){
   if(p.x<-7.&&p.y>-8.95){float iron=(1.-smoothstep(.10,.30,dot(skin,vec3(.3,.6,.1))))*(1.-smoothstep(-10.,-7.,p.x))*smoothstep(12.5,15.,r)*(1.-smoothstep(20.3,21.2,r))*(1.-smoothstep(-4.6,-3.2,p.y))*(1.-smoothstep(.75,.95,n.y));
     if(iron>0.){float edge=pow(1.-max(dot(n,v),0.),2.2);vec3 m=normalize(normalize(tap-p)+l*.6),sky=vec3(-7.52,-2.85,20.67)-p;float far=dot(sky,sky);sky/=sqrt(far);
       all+=iron*(vec3(1.,.40,.06)*(.05+.55*edge)*max(.25+.75*dot(n,m),0.)*min(heat(run.z),1.2)+vec3(.36,.44,.58)*(.05+.45*edge)*max(.2+.8*dot(n,sky),0.)*(60./(60.+far)));}}
+  /* the machines beside the tapping hole's channel: yellow only low down on the side that faces it, dark red above that, and bare iron higher up */
+  float by=dot(p.xz,vec2(${f(Math.cos(rad(TAP)))},${f(Math.sin(rad(TAP)))})),beside=(1.-smoothstep(4.,6.5,abs(by)))*smoothstep(12.,13.,r)*(1.-smoothstep(19.8,20.5,r))*step(0.,dot(p.xz,vec2(${f(Math.sin(rad(TAP)))},${f(-Math.cos(rad(TAP)))})))*(1.-smoothstep(.6,.9,n.y));
+  float fall=exp(-.3*max(abs(by)-.5,0.)-1.1*max(p.y+8.65,0.));all*=mix(vec3(1.),vec3(fall,fall*sqrt(fall),fall*fall),beside);
   /* past this strength the film turns orange to pink */
   return low*all/(1.+.9*max(all.r,max(all.g,all.b)));}
 `
