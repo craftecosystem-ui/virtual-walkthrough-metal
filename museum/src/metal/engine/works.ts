@@ -34,7 +34,7 @@ import { sizeAt, spreadOf } from './sizes'
 import { came, fell } from './without'
 import heavy from '../content/heavy.json'
 import { inTheWay, meets, spread, type Solid } from './clear'
-import { meshesOf, nearlyOf } from './open'
+import { firstOf, meshesOf, nearlyOf } from './open'
 import { finest, lossOf, over, stepOf, together, USUAL, type Lod } from './step'
 
 const V = THREE.Vector3
@@ -370,7 +370,9 @@ export class Works {
     const l: { q: Placed; t: number }[] = []
     for (const q of this.aims) { if (!sees.includes(q.slot.zone) || ray.distanceToPoint(q.mid) > Math.hypot(q.radius * Math.SQRT2, q.tall / 2) + 0.2) continue; const s = this.solid(q), t = s ? meets(s, ray.origin, ray.direction) : Infinity; if (t < max) l.push({ q, t }) }
     l.sort((a, b) => a.t - b.t); let best: Struck | null = null
-    for (const { q, t } of l) { if (best && t >= best.t) break; const u = q.far ? nearlyOf(meshesOf([q.far]), ray, Math.min(0.02, Math.max(0.003, Math.max(q.radius * 2, q.tall) * 0.015))) : t; if (u < Math.min(max, best?.t ?? Infinity)) best = { q, t: u, form: !!q.far } }
+    for (const { q, t } of l) { if (best && t >= best.t) break; const u = q.far ? firstOf(meshesOf([q.far]), ray) : t; if (u < Math.min(max, best?.t ?? Infinity)) best = { q, t: u, form: !!q.far } }
+    // a hair of room about a form only where the ray strikes none: else the edge of a near one would hide all of a small one behind it
+    if (!best) for (const { q, t } of l) { if (best && t >= best.t) break; const u = q.far ? nearlyOf(meshesOf([q.far]), ray, Math.min(0.02, Math.max(0.003, Math.max(q.radius * 2, q.tall) * 0.015))) : Infinity; if (u < Math.min(max, best?.t ?? Infinity)) best = { q, t: u, form: true } }
     return best ?? (l[0] ? { ...l[0], form: false } : null)
   }
   /** The work under a point of the picture: the first one that is really struck, as it lies on its stand, however near another one's room begins. Where none is met, small ones have room about them, so that a finger finds them; where the rooms of several overlap, as on a tray of coins, the one that is missed by least is meant. */
