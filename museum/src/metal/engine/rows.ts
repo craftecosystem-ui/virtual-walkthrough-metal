@@ -112,7 +112,24 @@ export async function rowsLight(half: readonly Row[], rest?: () => Promise<unkno
 
 /* ---- The bowls and the laths: one drawing. ---- */
 const VS = `${HEAD}in vec3 position;in vec3 normal;in float of;in vec4 at;in vec4 way;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform mat4 uFrame;out vec3 vP;out vec3 vN;out vec3 vO;flat out float vOf;
-void main(){vec3 n=vec3(way.x,0.,way.y),a=vec3(n.z,0.,-n.x),p=position;if(of>1.5)p.y*=way.w;else if(of>.5)p*=vec3(way.z/${STEP},step(.01,way.z),step(.01,way.z));if(of>1.5)p*=step(.01,way.w);vec4 w=modelMatrix*vec4(at.xyz+a*p.x+n*p.z+vec3(0.,p.y,0.),1.);vP=(uFrame*w).xyz;vN=mat3(uFrame)*(mat3(modelMatrix)*(a*normal.x+n*normal.z+vec3(0.,normal.y,0.)));vO=vec3(p.x+at.w,p.yz);vOf=of;gl_Position=projectionMatrix*viewMatrix*w;}`
+#if defined(NEAR)||defined(FAR)
+uniform vec3 cameraPosition;
+#endif
+#ifdef NEAR
+in vec4 coarse;in float sides;
+#endif
+void main(){vec3 n=vec3(way.x,0.,way.y),a=vec3(n.z,0.,-n.x),p=position,t=normal;
+#if defined(NEAR)||defined(FAR)
+  float off=distance((modelMatrix*vec4(at.xyz,1.)).xyz,cameraPosition);
+#endif
+#ifdef FAR
+  if(of<.5&&off<2.58)p=vec3(0.);
+#endif
+#ifdef NEAR
+  if(coarse.x>0.){float k=1.-smoothstep(1.95,2.5,off),e=3.14159265/sides;vec2 h=normalize(position.xz);float c=cos(e)/cos(mod(atan(h.x,h.y),2.*e)-e);p=mix(vec3(h.x*coarse.x*c,coarse.y,h.y*coarse.x*c),p,k);t=mix(vec3(h.x*coarse.z,coarse.w,h.y*coarse.z),t,k);}
+  if(off>2.6)p=vec3(0.);
+#endif
+  if(of>1.5)p.y*=way.w;else if(of>.5)p*=vec3(way.z/${STEP},step(.01,way.z),step(.01,way.z));if(of>1.5)p*=step(.01,way.w);vec4 w=modelMatrix*vec4(at.xyz+a*p.x+n*p.z+vec3(0.,p.y,0.),1.);vP=(uFrame*w).xyz;vN=mat3(uFrame)*(mat3(modelMatrix)*(a*t.x+n*t.z+vec3(0.,t.y,0.)));vO=vec3(p.x+at.w,p.yz);vOf=of;gl_Position=projectionMatrix*viewMatrix*w;}`
 /** Brass that mirrors the room and the wall of flames across, and dark teak; both are lit by the flame that burns on them. */
 const FS = `${HEAD}in vec3 vP;in vec3 vN;in vec3 vO;flat in float vOf;out vec4 o;uniform vec3 cameraPosition;${GIVE}${LOOK}${ROWS_ON}
 void main(){vec3 v=normalize((uFrame*vec4(cameraPosition,1.)).xyz-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float nv=max(dot(n,v),.04);vec3 all=rowsOn(vP,n,n),r=reflect(-v,n);
@@ -130,17 +147,49 @@ function bowl(s: Shape, sides: number) {
 function box(s: Shape, low: readonly number[], high: readonly number[], of: number, faces: readonly number[]) {
   for (const f of faces) { const a = f >> 1, up = f & 1, b = (a + 1) % 3, c = (a + 2) % 3, n0 = s.position.length / 3; for (let i = 0; i < 4; i++) { const p = [0, 0, 0], n = [0, 0, 0]; p[a] = up ? high[a] : low[a]; p[b] = i & 1 ? high[b] : low[b]; p[c] = i & 2 ? high[c] : low[c]; n[a] = up ? 1 : -1; s.position.push(...p); s.normal.push(...n); s.of.push(of) } s.index.push(...(up ? [n0, n0 + 1, n0 + 2, n0 + 2, n0 + 1, n0 + 3] : [n0, n0 + 2, n0 + 1, n0 + 1, n0 + 2, n0 + 3])) }
 }
+const atOf = (l: Row) => [l.x + l.nx * OFF, FLOOR + l.y, l.z + l.nz * OFF, Math.hypot(l.x, l.z)], wayOf = (l: Row) => [l.nx, l.nz, l.lath, l.post]
 export function lampShape(rows: readonly Row[], sides: number): THREE.InstancedBufferGeometry {
   const s: Shape = { position: [], normal: [], of: [], index: [] }; bowl(s, sides)
   box(s, [-0.007, -0.07, -OFF + 0.03], [0.007, -0.054, 0.004], 0, [0, 1, 2, 3])
   box(s, [-STEP / 2, -0.086, -OFF + 0.018], [STEP / 2, -0.044, -OFF + 0.034], 1, [2, 3, 5]); box(s, [-0.016, -1, -OFF + 0.002], [0.016, 0, -OFF + 0.018], 2, [0, 1, 5])
   const g = new THREE.InstancedBufferGeometry(), put = (k: string, a: number[] | Float32Array, n: number) => g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(a), n)), per = (k: string, a: number[]) => g.setAttribute(k, new THREE.InstancedBufferAttribute(Float32Array.from(a), 4)); put('position', s.position, 3); put('normal', s.normal, 3); put('of', s.of, 1); g.setIndex(s.index)
-  per('at', rows.flatMap((l) => [l.x + l.nx * OFF, FLOOR + l.y, l.z + l.nz * OFF, Math.hypot(l.x, l.z)])); per('way', rows.flatMap((l) => [l.nx, l.nz, l.lath, l.post])); g.instanceCount = rows.length
+  per('at', rows.flatMap(atOf)); per('way', rows.flatMap(wayOf)); g.instanceCount = rows.length
   const b = new THREE.Box3(), v = new THREE.Vector3(); for (const l of rows) b.expandByPoint(v.set(l.x, FLOOR + l.y, l.z)); g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += 0.9; return g
 }
 /** The lamps of one hall, so that the other is left out when nobody sees it. */
-export function rowsMesh(rows: readonly Row[], u: Uniforms, light: Lighting, sides: number): THREE.Mesh {
-  const m = new THREE.Mesh(lampShape(rows, sides), raw(VS, FS, { ...u, ...light }, { defines: { ...(light.uCap2 && { TWO: '' }), ...(light.uCap3 && { THREE_: '' }), ...(light.uDisc && { DISC: '' }) }, side: THREE.DoubleSide })); m.name = 'rows of lamps'; m.renderOrder = 2; return m
+export function rowsMesh(rows: readonly Row[], u: Uniforms, light: Lighting, sides: number, far = false): THREE.Mesh {
+  const m = new THREE.Mesh(lampShape(rows, sides), raw(VS, FS, { ...u, ...light }, { defines: { ...(far && { FAR: '' }), ...(light.uCap2 && { TWO: '' }), ...(light.uCap3 && { THREE_: '' }), ...(light.uDisc && { DISC: '' }) }, side: THREE.DoubleSide })); m.name = 'rows of lamps'; m.renderOrder = 2; return m
+}
+
+/** The bowls near the visitor on the smallest step of quality, where one would see the corners of the others: full and round. At the change, two and a half metres away, each stands exactly as the simpler one that it takes the place of, and grows round while one comes nearer. */
+const SIDES_NEAR = 24, NEAR_BY = 2.6
+/** The outline of the simpler bowl, how many pieces each of its lines becomes, and where their ends lie on the true curve. */
+const SIMPLE = [[0.01, -0.06], [0.04, -0.044], [0.055, -0.014], [0.056, -0.004], [0.05, -0.004], [0.001, -0.021]], ROUND = [[[0.0215, -0.0572], [0.0315, -0.0515]], [[0.0472, -0.0345], [0.052, -0.0245]], [], [], []]
+const upright = (line: readonly (readonly number[])[]) => line.map((_, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], dy = b[1] - a[1], dr = b[0] - a[0], k = Math.hypot(dy, dr) || 1; return [dy / k, -dr / k] })
+export function nearShape(rows: readonly Row[]): THREE.InstancedBufferGeometry {
+  const s: Shape = { position: [], normal: [], of: [], index: [] }, line: number[][] = [], simple: number[][] = [], N = upright(SIMPLE)
+  SIMPLE.forEach((p, i) => { line.push(p); simple.push([...p, ...N[i]]); const q = SIMPLE[i + 1], between = ROUND[i] ?? []; between.forEach((r, j) => { const t = (j + 1) / (between.length + 1), m = (a: number, c: number) => a + (c - a) * t; line.push(r); simple.push([m(p[0], q[0]), m(p[1], q[1]), m(N[i][0], N[i + 1][0]), m(N[i][1], N[i + 1][1])]) }) })
+  const M = upright(line), coarse: number[] = []
+  line.forEach(([r, y], i) => { for (let j = 0; j <= SIDES_NEAR; j++) { const g = (2 * Math.PI * j) / SIDES_NEAR, x = Math.sin(g), z = Math.cos(g); s.position.push(r * x, y, r * z); s.normal.push(M[i][0] * x, M[i][1], M[i][0] * z); s.of.push(0); coarse.push(...simple[i]) } })
+  for (let i = 0; i < line.length - 1; i++) for (let j = 0; j < SIDES_NEAR; j++) { const a = i * (SIDES_NEAR + 1) + j, b = a + SIDES_NEAR + 1; s.index.push(a, a + 1, b, b, a + 1, b + 1) }
+  box(s, [-0.007, -0.07, -OFF + 0.03], [0.007, -0.054, 0.004], 0, [0, 1, 2, 3]); while (coarse.length < s.of.length * 4) coarse.push(0)
+  const g = new THREE.InstancedBufferGeometry(), put = (k: string, a: number[], n: number) => g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(a), n)); put('position', s.position, 3); put('normal', s.normal, 3); put('of', s.of, 1); put('coarse', coarse, 4); g.setIndex(s.index)
+  for (const [k, n] of [['at', 4], ['way', 4], ['sides', 1]] as const) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(rows.length * n), n).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0; return g
+}
+/** Which lamps those are: near the eye and in its picture, both with a little to spare. */
+export function nearOf(at: readonly (readonly number[])[], camera: THREE.Camera, view: THREE.Frustum): number[] {
+  const e = camera.matrixWorld.elements, out: number[] = []; at.forEach((p, i) => { if (Math.hypot(p[0] - e[12], p[1] - e[13], p[2] - e[14]) < NEAR_BY + 0.12 && view.intersectsSphere(ball.set(spot.set(p[0], p[1], p[2]), 0.3))) out.push(i) }); return out
+}
+const ball = new THREE.Sphere(), spot = new THREE.Vector3(), seen = new THREE.Matrix4(), view = new THREE.Frustum()
+export function rowsNear(walls: readonly (readonly Row[])[], u: Uniforms, light: Lighting): THREE.Mesh {
+  const rows = walls.flat(), at = rows.map(atOf), way = rows.map(wayOf), sides = walls.flatMap((w) => w.map(() => (isHigh(w) ? 10 : 18))), g = nearShape(rows), m = new THREE.Mesh(g, rowsMesh([], u, light, 18).material), was = new THREE.Matrix4(), a = (k: string) => g.getAttribute(k) as THREE.InstancedBufferAttribute
+  const stuff = m.material as THREE.RawShaderMaterial; stuff.defines = { ...stuff.defines, NEAR: '' }; m.name = 'rows of lamps near by'; m.renderOrder = 2; m.frustumCulled = false; m.raycast = () => {}
+  m.userData.fullBowls = (c: THREE.Camera) => {
+    c.updateMatrixWorld(); seen.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); if (seen.equals(was)) return; was.copy(seen)
+    const l = nearOf(at, c, view.setFromProjectionMatrix(seen)); l.forEach((i, n) => { a('at').set(at[i], n * 4); a('way').set(way[i], n * 4); a('sides').set([sides[i]], n) }); g.instanceCount = l.length
+    if (l.length) for (const [k, n] of [['at', 4], ['way', 4], ['sides', 1]] as const) { const q = a(k); q.clearUpdateRanges(); q.addUpdateRange(0, l.length * n); q.needsUpdate = true }
+  }
+  return m
 }
 
 /** The same lamps as the oil shows them: turned over and dark, so that they stand before the wall that stands in it. */

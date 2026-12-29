@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { test as it } from 'node:test'
-import { flamesOf, FLOOR, hidden, lampShape, lightIn, mirrored, roofAt, rowsOfHalf, SIZES, wallsOf } from '../../src/metal/engine/rows'
+import { flamesOf, FLOOR, hidden, lampShape, lightIn, mirrored, nearOf, nearShape, rowsNear, roofAt, rowsOfHalf, SIZES, wallsOf } from '../../src/metal/engine/rows'
 import { throughDoors } from '../../src/metal/engine/doubled'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { coarse, FILE, taken } from '../../src/metal/engine/rowsfile'
-import { DataUtils, Mesh, PerspectiveCamera } from 'three'
+import { DataUtils, Frustum, type InstancedBufferGeometry, Matrix4, Mesh, PerspectiveCamera } from 'three'
 
 const half = rowsOfHalf(), hall = mirrored(half, [1])
 it('are 456 in a hall, none in a doorway and none in the roof', () => {
@@ -36,4 +36,17 @@ it('have their light in the file as the code reckons it: after a change run scri
   const z = readFileSync(`public/world/lamp/${FILE}`), file = await taken(gunzipSync(z), SIZES), own = await lightIn(half); assert.ok(z.length < 300_000)
   /* Another machine may round the last place otherwise. */
   for (const k of ['room', 'wall'] as const) { assert.equal(file[k].length, own[k].length); let far = 0; own[k].forEach((v, i) => { far = Math.max(far, k === 'wall' && i % 4 > 1 ? 0 : Math.abs(DataUtils.fromHalfFloat(coarse(v)) - DataUtils.fromHalfFloat(file[k][i])) / (Math.abs(DataUtils.fromHalfFloat(v)) + 0.01)) }); assert.ok(far < 0.01, `${k} ${far}`) }
+})
+it('are full and round near by, few enough in any view', () => {
+  const g = nearShape(hall), each = (g.index?.count ?? 0) / 3, at = hall.map((l) => [l.x, FLOOR + l.y, l.z]), c = new PerspectiveCamera(60, 16 / 9, 0.1, 100); let most = 0
+  for (let z = 11.8; z < 20.8; z += 0.5) for (let x = -3.4; x <= 3.4; x += 0.4) if (Math.hypot(x, z) * Math.sin(0.192 - Math.atan2(Math.abs(x), z)) > 0.55) for (let a = 0; a < 360; a += 30) for (const up of [-0.2, 0.2, 0.6]) { c.position.set(x, FLOOR + 1.62, z); c.lookAt(x + Math.sin((a * Math.PI) / 180), FLOOR + 1.62 + up, z + Math.cos((a * Math.PI) / 180)); c.updateMatrixWorld(true); const n = nearOf(at, c, new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse))).length; most = Math.max(most, n) }
+  assert.ok(each > 400 && most > 10 && each * most < 24000, `${most} bowls of ${each}`)
+  /* At the change it is the simpler one: every point of its outline lies on a line of that. */
+  const k = g.getAttribute('coarse'); for (let i = 0; i < k.count; i++) if (k.getX(i) > 0) assert.ok(k.getX(i) < 0.0561 && k.getY(i) > -0.0601 && k.getY(i) < -0.0039)
+  console.log(`${most} bowls of ${each} triangles at most`)
+})
+it('are chosen anew as the eye moves', () => {
+  const m = rowsNear(wallsOf(hall), {}, {} as never), pick = m.userData.fullBowls as (c: PerspectiveCamera) => void, c = new PerspectiveCamera(60, 16 / 9, 0.1, 100), g = m.geometry as InstancedBufferGeometry
+  c.position.set(-1, FLOOR + 1.62, 15); c.lookAt(-9, FLOOR + 1.8, 13.4); pick(c); const near = g.instanceCount; assert.ok(near > 5, String(near)); assert.ok(near === 0 || g.getAttribute('sides').getX(near - 1) > 9)
+  c.position.set(0, FLOOR + 1.62, 5); pick(c); assert.equal(g.instanceCount, 0)
 })
