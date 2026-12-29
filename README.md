@@ -26,7 +26,7 @@ in which one walks through them, in [`museum/`](museum).
 
 > [!IMPORTANT]
 > The museum is open since **29 December 2026** at [great-bell.vercel.app](https://great-bell.vercel.app), with all its rooms and 671 works:
-> 665 made by people, and 6 pieces that nature made. Its second release is live since the evening of the same day. See [Status](#status-of-the-rooms).
+> 665 made by people, and 6 pieces that nature made. Its second and third release followed on the evening of the same day. See [Status](#status-of-the-rooms).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme-kit/assets/stats-dark.svg">
@@ -274,7 +274,7 @@ All budgets, the rooms as they are packed today, and how long a jump takes: [doc
   <img src="docs/readme-kit/assets/timeline-light.svg" width="100%" alt="How the museum was made: the plan on 24 December, first versions of the rooms on 25 December, the light of seventeen rooms finished on 26 December, the last rooms and the last packing on 28 December, the opening on 29 December 2026">
 </picture>
 
-As of 29 December 2026, second release:
+As of 29 December 2026, third release:
 
 | Part | State |
 |---|---|

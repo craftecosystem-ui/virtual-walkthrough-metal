@@ -102,7 +102,7 @@ The archive holds the light in full precision; that of the Copper Bell also eigh
 
 ## The rooms as they are packed
 
-All triangles of a room without its works, as the second release has them (`museum/public/rooms/index.json`). No view draws a large hall whole. The Sky is not drawn from its neighbours in a shape of its own.
+All triangles of a room without its works, as the second and third release have them (`museum/public/rooms/index.json`). No view draws a large hall whole. The Sky is not drawn from its neighbours in a shape of its own.
 
 | Room | Near | Middle distance | From its neighbours |
 |---|---:|---:|---:|
