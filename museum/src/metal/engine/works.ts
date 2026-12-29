@@ -85,7 +85,7 @@ export class Works {
   private props = new Map<string, THREE.Mesh>()
   /** All that is drawn. */
   private get all() { return [...this.placed.values(), ...this.large.values()] }
-  /** All that a click through a case may mean; an enlargement means the work it was made from. */
+  /** All that a click may mean; an enlargement tells of the work it was made from. */
   get aims(): Iterable<Placed> { return this.all.filter((q) => !isThing(q.piece.id)) }
   /** All that has a body, also what is no work: an eye that leans in keeps clear of it. */
   get bodies(): readonly Placed[] { return this.all }
@@ -255,7 +255,7 @@ export class Works {
     this.tidy(sees); const dark = most > 2; while (this.busy < (dark ? most : TOGETHER) && this.next(sees, dark || this.busy >= most, view) && dark) { /* behind the cover as many are asked for at once as may be on their way: one with each picture is too slow where a picture takes seconds */ }
   }
   /** The work one stands before, in a room in sight. An opened one is it from however far it is looked at: a furnace of twenty metres is seen whole from fifteen. */
-  private facing(sees: readonly P.ZoneId[], view: InSight | null) { const id = get().open, opened = id === null ? undefined : this.placed.get(id); if (opened && (!view || inView(opened, view))) return opened; const c = this.e.camera, m = c.matrixWorld.elements; return facing([...this.all].filter((q) => sees.includes(q.slot.zone) && (!view || inView(q, view))), (q) => ({ x: q.slot.x, y: q.slot.y + q.tall / 2, z: q.slot.z, r: Math.hypot(q.radius, q.tall / 2) }), c.position, { x: -m[8], y: -m[9], z: -m[10] }) }
+  private facing(sees: readonly P.ZoneId[], view: InSight | null) { const id = get().open, opened = id === null ? undefined : (this.e.held ?? this.placed.get(id)); if (opened && (!view || inView(opened, view))) return opened; const c = this.e.camera, m = c.matrixWorld.elements; return facing([...this.all].filter((q) => sees.includes(q.slot.zone) && (!view || inView(q, view))), (q) => ({ x: q.slot.x, y: q.slot.y + q.tall / 2, z: q.slot.z, r: Math.hypot(q.radius, q.tall / 2) }), c.position, { x: -m[8], y: -m[9], z: -m[10] }) }
   /** Asks for the next file: what one stands before comes before everything else, its light form, then the near one. Behind a cover its near form waits only for the light forms the cover waits for. Then far forms, those of the rooms in sight and then of the ones that come next, so that all of a room's works stand there before one enters it. Finer files come behind them, but for what one stands right before. `far`: only far forms. */
   private next(sees: readonly P.ZoneId[], far = false, view: InSight | null = null) {
     const now = performance.now(), due = this.due(), eyes = this.facing(sees, view); let best: Placed | null = null, bs = 1e9, want: Lod = 'far'
@@ -361,11 +361,11 @@ export class Works {
 
   floorOf(q: Placed) { const s = q.slot, y0 = P.groundY(s.x, s.z, s.y) - 0.2, y1 = s.y + q.tall; return rounds(s, standOf(s, q.radius, q.foot)).map((o) => ({ ...o, y0, y1 })) }
   obstacles() { return [...this.placed.values()].flatMap((q) => this.floorOf(q)) }
-  stood(id: string): Placed | undefined { const a = this.placed.get(plainId(id)), b = this.placed.get(twinId(plainId(id))), v = this.e.visitor.pos, d = (q: Placed) => Math.hypot(q.slot.x - v.x, q.slot.z - v.z) + Math.abs(q.slot.y - v.y); return a && b ? (d(b) < d(a) ? b : a) : a ?? b }
+  stood(id: string): Placed | undefined { const h = this.e.held; if (h && plainId(h.piece.id) === plainId(id)) return h; const a = this.placed.get(plainId(id)), b = this.placed.get(twinId(plainId(id))), v = this.e.visitor.pos, d = (q: Placed) => Math.hypot(q.slot.x - v.x, q.slot.z - v.z) + Math.abs(q.slot.y - v.y); return a && b ? (d(b) < d(a) ? b : a) : a ?? b }
   /** The work under a point of the picture. Small ones have room about them, so that a finger finds them; where the rooms of several overlap, as on a tray of coins, the one that is really met is meant, and beside all of them the one that is missed by least. */
   pick(ndc: THREE.Vector2, sees: readonly P.ZoneId[], max = 16): Placed | null {
     const r = new THREE.Raycaster(); r.setFromCamera(ndc, this.e.camera); const b = new THREE.Box3(), h = new V(), o = r.ray.origin, l: { q: Placed; t: number }[] = []
-    for (const q of this.placed.values()) { if (!sees.includes(q.slot.zone)) continue; const rr = q.radius * 0.9 + 0.05; b.min.set(q.mid.x - rr, q.mid.y - q.tall / 2 - 0.1, q.mid.z - rr); b.max.set(q.mid.x + rr, q.mid.y + q.tall / 2, q.mid.z + rr); const t = b.containsPoint(o) ? 0 : r.ray.intersectBox(b, h) ? h.distanceTo(o) : Infinity; if (t < max) l.push({ q, t }) }
+    for (const q of this.aims) { if (!sees.includes(q.slot.zone)) continue; const rr = q.radius * 0.9 + 0.05; b.min.set(q.mid.x - rr, q.mid.y - q.tall / 2 - 0.1, q.mid.z - rr); b.max.set(q.mid.x + rr, q.mid.y + q.tall / 2, q.mid.z + rr); const t = b.containsPoint(o) ? 0 : r.ray.intersectBox(b, h) ? h.distanceTo(o) : Infinity; if (t < max) l.push({ q, t }) }
     if (l.length < 2) return l[0]?.q ?? null
     const first = l.reduce((p, k) => (k.t < p.t ? k : p)), near = l.filter((k) => k.t < first.t + 4); let best = first.q, least = Infinity
     for (const { q } of near) { const s = this.solid(q), t = s ? meets(s, o, r.ray.direction) : Infinity, k = t < Infinity ? t - 1e6 : r.ray.distanceToPoint(q.mid) - Math.max(q.radius, q.tall / 2); if (k < least) { least = k; best = q } }

@@ -107,7 +107,7 @@ export class Visitor {
     on(c, 'pointerup', (ev) => {
       if (get().held && ev.pointerType === 'mouse') { if (ev.button === 0 && get().phase === 'walk') this.click(new THREE.Vector2(0, 0)); return }
       this.fingers.delete(ev.pointerId); if (this.pinch) { this.pinch = 0; const left = [...this.fingers][0]; if (left) this.drag = { id: left[0], x: left[1].x, y: left[1].y, x0: left[1].x, y0: left[1].y, far: true, look: LOOK * FINGER }; return }
-      const g = this.drag; if (!g || g.id !== ev.pointerId) return; this.drag = null; if (ev.pointerType === 'mouse') { this.mouse = at(ev); c.style.cursor = 'grab' }
+      const g = this.drag; if (!g || g.id !== ev.pointerId) return; this.drag = null; if (ev.pointerType === 'mouse') { this.mouse = at(ev); c.style.cursor = 'grab'; if (get().phase === 'walk') this.point(aimAt(e, this.mouse)) }
       if (g.far || ev.button !== 0) return
       if (get().phase === 'walk') this.click(at(ev)); else if (get().phase === 'inspect' && performance.now() - this.opened > SETTLE && e.beside(at(ev))) this.onBeside()
     })
@@ -153,7 +153,7 @@ export class Visitor {
 
   private click(n: THREE.Vector2) {
     const a = aimAt(this.e, n); if (!a) return
-    if (a.k === 'work') { if (a.far) this.e.openPiece(a.id); else this.approach(a.id) } else if (a.k === 'station') this.approachStation(a.id)
+    if (a.k === 'work') { if (a.far) this.e.openPiece(a.id, a.of); else this.approach(a.id, a.of) } else if (a.k === 'station') this.approachStation(a.id)
     else if (a.k === 'ware') this.approachWare(a.ware)
     else if (a.k === 'gong') this.onGong()
     else if (a.k === 'chime') strikeBell(a.n)
@@ -170,8 +170,8 @@ export class Visitor {
   private think(t: Trip) { const p = this.body!.p; t.walk = null; t.search = this.way!.search({ x: p.x, y: p.y, z: p.z }, t.to) }
   halt() { if (this.trip) { this.trip = null; this.marks?.end() } }
   get going(): Spot | null { return this.trip?.to ?? null }
-  approach(id: string) {
-    const e = this.e, q = e.stood(id); if (!q) return; const open = () => { buzz('work'); e.openPiece(id) }
+  approach(id: string, of?: Placed) {
+    const e = this.e, q = of ?? e.stood(id); if (!q) return; const open = () => { buzz('work'); e.openPiece(id, of) }
     const foot = { x: q.slot.x, y: groundY(q.slot.x, q.slot.z, q.slot.y), z: q.slot.z }, near = (r: number) => Math.hypot(foot.x - this.pos.x, foot.z - this.pos.z) - q.radius < r && !parted(this.pos, foot)
     if (this.trip?.id === id || (near(REACH) && Math.abs(foot.y - this.pos.y) < 2)) return open()
     this.stand(beforeWork(e.obstacles(), q.slot, q.tall, q.piece.front), id, () => { if (near(7)) open() }, open)

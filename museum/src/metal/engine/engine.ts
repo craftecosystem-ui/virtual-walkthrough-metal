@@ -185,8 +185,10 @@ export class Engine {
       cases: [...new Set(all.map((q) => P.SLOT_BY_ID[q.slot.id] ?? q.slot))].filter((s) => s.case), wall,
     }
   }
-  pick(ndc: THREE.Vector2, max = 16) { return this.works.pick(ndc, this.sees(get().zone), max) }
-  pickCase(o: Spot3, d: Spot3) { const sees = this.sees(get().zone); const l = [...this.works.aims].filter((q) => sees.includes(q.slot.zone) && pressOf(plainId(q.piece.id)) !== 'none').map((q) => ({ q, slot: { ...q.slot, x: q.mid.x, y: q.mid.y - q.tall / 2, z: q.mid.z }, radius: q.radius, tall: q.tall })), hit = pointed(l, o, d, (k) => P.SLOT_BY_ID[k.slot.id] ?? k.q.slot); return hit && { t: hit.t, q: hit.q.q } }
+  /** What is seen from where the visitor stands; right after a jump the state still names the zone that was left. */
+  private get seenHere() { const v = this.visitor.pos; return this.sees(P.zoneIn(v.x, v.y + 0.2, v.z)) }
+  pick(ndc: THREE.Vector2, max = 16) { return this.works.pick(ndc, this.seenHere, max) }
+  pickCase(o: Spot3, d: Spot3) { const sees = this.seenHere; const l = [...this.works.aims].filter((q) => sees.includes(q.slot.zone) && pressOf(plainId(q.piece.id)) !== 'none').map((q) => ({ q, slot: { ...q.slot, x: q.mid.x, y: q.mid.y - q.tall / 2, z: q.mid.z }, radius: q.radius, tall: q.tall })), hit = pointed(l, o, d, (k) => P.SLOT_BY_ID[k.slot.id] ?? k.q.slot); return hit && { t: hit.t, q: hit.q.q } }
   /** Whether a point of the picture lies beside the work that is held close. */
   beside(ndc: THREE.Vector2) { const q = this.held; if (!q) return false; const r = new THREE.Raycaster(); r.setFromCamera(ndc, this.camera); return beside(q, { o: r.ray.origin.toArray(), d: r.ray.direction.toArray() }) }
   private settlePosts() { const c = this.visitor.body?.c; if (c) c.posts = this.obstacles().map((o) => ({ ...o, y0: o.y0 ?? 0, y1: o.y1 ?? 0 })) }
@@ -253,8 +255,9 @@ export class Engine {
 
   /** Where the front of a work looks, in degrees. */
   faces(q: Placed) { return q.slot.yaw + (q.piece.turn ?? 0) + (q.piece.front ?? 0) }
-  openPiece(id: string) {
-    const q = this.stood(id); if (!q) return
+  /** `of`: the very one that is meant, where an enlargement stands beside its work. */
+  openPiece(id: string, of?: Placed) {
+    const q = of ?? this.stood(id); if (!q) return
     if (this.scale < 1 && !this.eyes) { this.scale = 1; this.times.length = this.span = 0; this.fit() }
     const v = this.visitor, view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect, q.dims ? faceOf([q.dims.w, q.dims.h, q.dims.d], q.slot.pose) : undefined); this.last = q; this.inspect = { piece: q, view, yaw: (this.faces(q) * Math.PI) / 180, pitch: view.pitch, spin: 0, to: 0, on: 0, more: 0, dist: view.dist, lamp: new THREE.Vector2(-0.62, 0.42), back: { p: v.pos.clone(), yaw: v.yaw, pitch: v.pitch } }
     this.placeEye(); if (this.covered) this.sight = null; q.used = performance.now(); set({ open: plainId(id), phase: 'inspect' })

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
+import * as THREE from 'three'
+import { leaveBare } from '../../src/metal/world/bare'
+import { beforeWork } from '../../src/metal/world/before'
+import { PIECES } from '../../src/metal/world/collection'
+import * as P from '../../src/metal/world/plan'
+import { isThing } from '../../src/metal/world/things'
+import { plainId } from '../../src/metal/world/twins'
+import { meets, type Solid } from '../../src/metal/engine/clear'
+import { theRough } from '../../src/metal/engine/plain'
+import { colliderOf } from '../../src/metal/world/rough'
+import { set } from '../../src/metal/engine/state'
+import type { Placed } from '../../src/metal/engine/works'
+
+;(globalThis as { requestAnimationFrame?: unknown }).requestAnimationFrame ??= () => 0
+const { Engine } = await import('../../src/metal/engine/engine'), { Works } = await import('../../src/metal/engine/works'), { Visitor } = await import('../../src/metal/engine/visitor'), { aimAt } = await import('../../src/metal/engine/walkto')
+interface Info { covers: string[]; stands?: Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt }>; blocked?: { x: number; z: number; r: number; y0: number; y1: number }[] }
+const { rooms } = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, Info> }
+for (const r of Object.values(rooms)) { for (const [id, s] of Object.entries(r.stands ?? {})) P.raise(id, s.top, s.at, s.turn, s.tilt, s); leaveBare(r.stands, r.covers) }
+const V = THREE.Vector3, camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.12, 200), body = { c: colliderOf(theRough()), wet: 'dry', p: new V() }, pos = new V(), opened: unknown[][] = []
+const e = Object.create(Engine.prototype) as InstanceType<typeof Engine>
+for (const [k, value] of Object.entries({ camera, scene: new THREE.Scene(), u: { uExpo: { value: 1 } }, lights: { expo: () => ({ value: 1 }) }, house: { ofSlot: () => ({}), lampsOn: () => null, furniture: Object.values(rooms).flatMap((r) => r.blocked ?? []) }, inspect: null, sight: null, stall: { aim: () => null }, visitor: { pos, body }, openPiece: (...a: unknown[]) => opened.push(a) })) Object.defineProperty(e, k, { value, writable: true, configurable: true })
+const works = new Works(e); Object.defineProperty(e, 'works', { value: works }); works.set(PIECES)
+const aims = [...works.aims], large = aims.filter((q) => q.root.name.endsWith('*')), obstacles = e.obstacles(), solid = (q: Placed) => (works as unknown as { solid(q: Placed): Solid }).solid(q)
+/** The eye before a work, looking at its middle, as one arrives there; the state still says another hall. */
+function before(q: Placed) { const at = beforeWork(obstacles, q.slot, q.tall, q.piece.front); if (!at) return false; pos.set(at[0], at[4], at[1]); body.p.copy(pos); camera.position.set(at[0], at[4] + P.EYE, at[1]); camera.lookAt(q.mid); camera.updateMatrixWorld(true); set({ zone: q.slot.zone === 'crown' ? 'round' : 'crown' } as never); return true }
+const MID = new THREE.Vector2(), seen = (q: Placed) => { const d = q.mid.clone().sub(camera.position).normalize(), own = meets(solid(q), camera.position, d); return own < Infinity && !aims.some((o) => o !== q && o.slot.zone === q.slot.zone && meets(solid(o), camera.position, d) < own) }
+
+test('every enlargement answers the pointer from its own place, also in the first moment after arriving there', () => {
+  assert.equal(large.length, 87); const wrong: string[] = []; let asked = 0
+  for (const q of large) { assert.ok(!isThing(q.piece.id) && q.piece.title, `${q.root.name} is a work and has a title`); if (!before(q)) { wrong.push(`${q.root.name}: no place before it`); continue } if (!seen(q)) continue; asked++; const a = aimAt(e, MID); if (a?.k !== 'work' || a.id !== plainId(q.piece.id) || a.of !== q) wrong.push(`${q.piece.title} on ${q.slot.id}: ${a ? (a.k === 'work' ? `${a.id} ${a.of?.root.name}` : a.k) : 'nothing'}`) }
+  console.log(`${asked} of ${large.length} asked: the others have a work before their middle`); assert.ok(asked > 80, `${asked}`); assert.deepEqual(wrong, [])
+})
+test('and every other work as before, by its own name and as itself', () => {
+  const wrong: string[] = []; let asked = 0
+  for (const q of aims) { if (large.includes(q) || !before(q) || !seen(q)) continue; const t = body.c.cast(camera.position, q.mid.clone().sub(camera.position).normalize(), 90); if (t < camera.position.distanceTo(q.mid) - q.radius - 0.3) continue; asked++; const a = aimAt(e, MID); if (a?.k !== 'work' || a.id !== plainId(q.piece.id) || a.of) wrong.push(`${q.piece.title} on ${q.slot.id}: ${a ? (a.k === 'work' ? `${a.id} ${a.of?.root.name}` : a.k) : 'nothing'}`) }
+  console.log(`${asked} asked`); assert.ok(asked > 500, `${asked}`); assert.deepEqual(wrong, [])
+})
+test('a click on an enlargement before which one stands opens that one and not the small work beside it; the state is told the name of the work', () => {
+  const v = Object.create(Visitor.prototype) as { click(n: THREE.Vector2): void }, trips: { to: { x: number; z: number } }[] = []; Object.assign(v, { e, pos, body, trip: null, set: (t: (typeof trips)[number]) => trips.push(t) }); let n = 0
+  for (const q of large) { if (!before(q) || !seen(q)) continue; opened.length = trips.length = 0; v.click(MID); if (opened.length) { n++; assert.equal(opened[0][0], plainId(q.piece.id)); assert.equal(opened[0][1], q, q.root.name) } else { assert.equal(trips.length, 1, `${q.root.name}: the click does nothing`); assert.ok(Math.hypot(trips[0].to.x - q.slot.x, trips[0].to.z - q.slot.z) < q.radius + 9) } }
+  assert.ok(n > 60, `${n} open at once`)
+})
+test('while an enlargement is in the hand, whoever asks for the work by name gets that one', () => {
+  const q = large[0], id = plainId(q.piece.id); assert.notEqual(works.stood(id), q); (e as unknown as { inspect: unknown }).inspect = { piece: q }; assert.equal(works.stood(id), q); (e as unknown as { inspect: unknown }).inspect = null
+})
