@@ -18,8 +18,8 @@ import { Folk } from './folk'
 import { atStand, capOf, heightsOf, pairOf, thirdOf, type Cap } from './caps'
 import type { Engine } from './engine'
 import { tell } from './events'
-import { doubled } from './doubled'
-import { flamesOf as flamesOfRows, mirrored, rowsLight, rowsMesh, rowsOfHalf } from './rows'
+import { doubled, turnedOver } from './doubled'
+import { flamesOf as flamesOfRows, mirrored, rowsLight, rowsMesh, rowsOfHalf, rowsUnder } from './rows'
 import { Flames, smallFlames } from './flames'
 import type { Uniforms } from './glsl'
 import { shownAt, type Turning as Hourly } from './hours'
@@ -558,10 +558,11 @@ export class House {
         const moves = s.info.motion; if (moves?.parts?.length) { p.motion = [new Motion(moves.parts, p.shapes, partOf)]; if (p.motion[0].missing.length) console.warn('[metal] nothing is called', s.id, p.motion[0].missing) } if (moves?.sparks?.length && !get().still) { p.sparks = this.embers.rise(moves.sparks, p.id); p.root.add(p.sparks); p.sparks.updateMatrixWorld(true) }
         const floor = mirrors(this.e.tier, s.info.polished) ? s.info.polished : null, shown = this.e.tier !== 'high' ? floor?.panes : undefined, wide = floor?.lamps ? wideOf(s.info.beams ?? []) : shown ? (s.info.beams ?? []).slice(shown[0], shown[1] + 1) : []; if (wide.length) { const m = panesShown(wide, this.given(p)); p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true) }
         if (fire.length) { p.flames = this.flames.light(fire, p.id, s.id === 'outside', s.info.expose); if (sorted && sorted.within < fire.length / 4) p.lampsIn = [sorted.within, fire.length / 4]; p.flames.visible = false; if (s.info.covers.includes('shaft')) p.flames.traverse((n) => n.layers.enable(RIDES)); else if (mirrors(this.e.tier, s.info.polished) && !s.info.polished.rides) p.flames.traverse((n) => n.layers.enable(LAYER)); p.root.add(p.flames); p.flames.updateMatrixWorld(true) } const cased = Object.keys(s.info.stands ?? {}).map((k) => P.SLOT_BY_ID[k]).filter((q) => q?.case && p.covers.includes(q.room)); if (cased.length) { p.glass = new Glass(cased, p.turn, this.given(p), p.light); p.root.add(p.glass.mesh); p.glass.mesh.updateMatrixWorld(true) } await this.step(s, p, covers); this.hall(s, p, covers); this.close(s, p, covers); this.hang(s, p)
-        if (rows) for (const hall of [1, -1] as const) { const lamps = mirrored(rows, [hall]), m = rowsMesh(lamps, this.given(p), p.light, this.e.tier === 'low' ? 13 : 20), f = this.flames.light(flamesOfRows(lamps), `${p.id} rows`, false, s.info.expose), d = doubled(s.id, f); if (mirrors(this.e.tier, s.info.polished)) { m.layers.enable(LAYER); f.layers.enable(LAYER) } p.steps.push(m); p.root.add(m); m.updateMatrixWorld(true); for (const o of d ? [f, d] : [f]) { p.flames?.add(o); o.updateMatrixWorld(true) } }
+        if (rows) for (const hall of [1, -1] as const) { const lamps = mirrored(rows, [hall]), m = rowsMesh(lamps, this.given(p), p.light, this.e.tier === 'low' ? 13 : 20), f = this.flames.light(flamesOfRows(lamps), `${p.id} rows`, false, s.info.expose), d = doubled(s.id, f); if (mirrors(this.e.tier, s.info.polished)) { m.layers.enable(LAYER); f.layers.enable(LAYER) } const under = rowsUnder(lamps, this.given(p), p.light); for (const o of [m, under]) { p.steps.push(o); p.root.add(o); o.updateMatrixWorld(true) } for (const o of d ? [f, d] : [f]) { p.flames?.add(o); o.updateMatrixWorld(true) } }
         { const f = p.flames && doubled(s.id, p.flames); if (f) { p.flames!.add(f); f.updateMatrixWorld(true) } }
         if (folk && worn && s.info.crowd) { p.folk = new Folk(folk, s.info.crowd, roomMaterial(this.given(p), this.lit(s, p, skin), { value: this.pictures.blank.light }, worn.cover, { value: this.pictures.whole }, null, null, { uFade: { value: new THREE.Vector2(...s.info.crowd.fade) } }), named); p.root.add(p.folk.root); if (mirrors(this.e.tier, s.info.polished)) p.folk.root.traverse((o) => { if (o.name !== 'folk feet') o.layers.enable(LAYER) }) }
         { const j = jointOf(p.tray); if (j) { p.steps.push(j); p.root.add(j); j.matrix.copy(p.root.matrixWorld).invert(); j.updateMatrixWorld(true); p.tray.push(j) } }
+        turnedOver(s.id, p.root)
         p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(p.root, this.e.tier === 'high')]; if (p.waves) p.root.add(p.waves.early)
       }
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
@@ -595,6 +596,7 @@ export class House {
     if (s.info.lists && p.named) { this.fill(s, p, p.named, k, o); p.cells = [...p.named.values()]; for (const c of p.cells) if (c.ring) { c.ring.nodes.push(...c.lists[k].map((node) => ({ node, base: node.matrixWorld.clone() }))); c.ring.at = NaN } } else p.cells[0].lists[k] = [o]
     if (s.info.motion?.parts?.length) p.motion.push(new Motion(s.info.motion.parts, [o], partOf))
     this.hang(s, p, [o]); for (const h of p.hinges.slice(doors.length)) { const as = doors.find((d) => d.at.distanceTo(h.at) < 1e-3 && d.turn === h.turn); if (as) h.open = as.open > 0.5 ? as.open - 1e-3 : as.open + 1e-3 }
+    turnedOver(s.id, o)
     p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(o, this.e.tier === 'high')]
   }
   /** Whether every room that is here has all its forms. */

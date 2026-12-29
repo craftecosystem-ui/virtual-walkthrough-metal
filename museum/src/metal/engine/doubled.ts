@@ -1,19 +1,20 @@
 import * as THREE from 'three'
-import { HEAD, raw } from './glsl'
-import { FS } from './flames'
+import { GIVE, HEAD, ONLY, raw } from './glsl'
+import { ROWS_ON } from './rowson'
 
 /**
  * The small flames a second time, in the floor under them: the Lamp's floor is dark oil that stands still. The mirrored picture of the finer steps loses them, for they are smaller than its softness, and the smallest step has no such picture; so on every step each flame is drawn once more, where the floor shows it.
- * One call for each room, no picture and no file.
+ * What carries them stands in the oil too, turned over and dark: the rim, the walls and the vault, with the light that was baked on them. No picture and no file.
  */
 export interface Still {
   /** The height of the floor, and between which distances from the axis it lies. */ y: number; from: number; to: number
   /** What stands between a flame and the floor: the core, up to this distance from the axis, and four walls at this bearing from north and south, each with one door (its middle and its half width along the wall, its height). */
   core: number; wall: number; door: readonly [middle: number, half: number, high: number]
+  /** The skins that stand in the oil with the flames, and how much of their light it gives back when one looks down and when one looks along it; so many metres up it has fallen to a third. */ skins: readonly string[]; shows: readonly [down: number, along: number, high: number]
   /** How the floor mirrors straight from above, and how sharp the skin of the oil is (the width of its gleam as the metals reckon it). */ f0: number; sharp: number
 }
 /** As the rooms were built: `DOORS`, `DOOR` and `EDGE` in the Lamp's lamp.py, `f0` of its floor in its skin.py. The oil is sharper than the ground under it (there 0.16 and more, squared): else no flame would be left of a flame. */
-export const STILL: Readonly<Record<string, Still>> = { lamp: { y: 56, from: 11.36, to: 21.4, core: 11.3, wall: 12.2, door: [17.05, 1.5, 3], f0: 0.05, sharp: 0.008 } }
+export const STILL: Readonly<Record<string, Still>> = { lamp: { y: 56, from: 11.36, to: 21.4, core: 11.3, wall: 12.2, door: [17.05, 1.5, 3], skins: ['l-rim', 'l-bronze', 'l-inner', 'l-wall', 'l-niche', 'l-niche2', 'l-blue', 'l-vault', 'l-top', 'l-dark'], shows: [0.16, 0.26, 2.6], f0: 0.05, sharp: 0.008 } }
 
 /** How much longer and wider a flame of this height stands in the floor than in the air. `far`: from the place in the floor to the flame; `steep`: the sine of the angle under which one looks down. */
 export function spreadOf(high: number, far: number, steep: number, sharp: number): [wide: number, long: number] {
@@ -45,15 +46,59 @@ void main(){own=lit;fire=0.;q=vec2(0.);k=0.;id=0.;at_=vec3(0.);gl_Position=vec4(
   vec4 c=viewMatrix*vec4(F.x,2.*uStill.x-F.y,F.z,1.);if(c.z>-.05)return;
   vec3 high=normalize(mat3(viewMatrix)*vec3(0.,1.,0.)),side=normalize(cross(high,-c.xyz)),lean=side*(.05*sin(uTime*3.1+id*63.)+.03*sin(uTime*7.9+id*29.))*tall;
   float px=2.*-c.z/(projectionMatrix[1][1]*uTall),wide=max(tall,px*1.6);vec2 more=sqrt(1.+vec2(e*steep/(.33*wide),e/wide)*vec2(e*steep/(.33*wide),e/wide));
-  k=tall/wide;k*=k*seen*(uSkin.x+(1.-uSkin.x)*pow(1.-steep,5.))/(more.x*more.y);q=vec2(position.x*2.6,position.y*3.6-1.3);
-  vec3 p=c.xyz+side*(q.x*wide*more.x)-high*(tall*.5+(q.y-.5)*wide*more.y)+lean*max(q.y,0.);vec4 s=projectionMatrix*vec4(p,1.);
+  k=tall/wide;k*=seen*(.5+.5*pow(1.-steep,3.));q=vec2(position.x*2.,position.y);float breath=1.+.13*sin(uTime*.9+id*51.)+.06*sin(uTime*2.3+id*83.),long_=tall*4.6*breath*max(1.,more.y*.6);
+  vec3 p=c.xyz+side*(q.x*wide*1.5*more.x)-high*(q.y*1.18-.18)*max(long_,wide*3.)+lean*q.y;vec4 s=projectionMatrix*vec4(p,1.);
   /* It stands under the floor and is seen on it: each point has the depth of the floor before it, three millimetres up. So whatever stands on the floor hides it. */
   vec3 ray=vec3((s.x/s.w+projectionMatrix[2][0])/projectionMatrix[0][0],(s.y/s.w+projectionMatrix[2][1])/projectionMatrix[1][1],-1.);float z=-projectionMatrix[2][2]-projectionMatrix[3][2]*dot(high,ray)/(eye-.003);
   gl_Position=vec4(s.xy,z*s.w,s.w);}`
+
+/** A flame as still oil shows it: bright where it meets the wick, drawn out downward, wider and softer the deeper it goes, with slow ripples across it and a warm glow about it. */
+const FS = `${HEAD}in vec2 q;in float k;flat in float id;flat in float fire;flat in float own;in vec3 at_;out vec4 o;uniform float uTime;uniform vec3 uFlame;${GIVE}${ONLY}
+void main(){float t=(q.y-.153)/.847,d=max(t,0.),x=q.x+.10*d*sin(d*17.-uTime*1.7+id*40.)+.05*d*sin(d*31.-uTime*2.9+id*77.),w=mix(.13,.36,sqrt(d));
+  float body=exp(-x*x/(w*w))*smoothstep(-.03,.05,t)*pow(max(1.-d,0.),2.2)*(1.-.35*d*(.5+.5*sin(d*23.-uTime*1.3+id*29.)));
+  float edge=(1.-smoothstep(.55,1.,abs(q.x)))*(1.-smoothstep(.55,1.,d))*smoothstep(0.,.16,q.y),halo=exp(-(q.x*q.x*4.5+(t-.12)*(t-.12)*11.))*edge;
+  vec3 c=mix(vec3(1.,.62,.22),vec3(.85,.27,.045),smoothstep(0.,.55,d))*(uFlame.x*.42*body*edge)+vec3(1.,.47,.13)*(.16*halo);o=only(give(c*k*own));}`
 
 /** Takes the flames as they are drawn, the same list, and gives them back in the floor. They go together: the program with the shape. */
 export function doubled(room: string, flames: THREE.Mesh): THREE.Mesh | null {
   const s = STILL[room]; if (!s) return null
   const m = new THREE.Mesh(flames.geometry, raw(VS, FS, { ...(flames.material as THREE.RawShaderMaterial).uniforms, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, uWalls: { value: new THREE.Vector4((s.wall * Math.PI) / 180, ...s.door) }, uSkin: { value: new THREE.Vector3(s.f0, s.sharp, 0) } }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor }))
   m.name = `${flames.name} in the floor`; m.frustumCulled = false; m.renderOrder = 12; flames.geometry.addEventListener('dispose', () => (m.material as THREE.Material).dispose()); return m
+}
+
+/* The shapes of the room turned over at the floor. They stand under it and are seen on it: their depth is that of the floor before them, and a very little nearer the nearer they are themselves. So whatever stands on the floor hides them, and they hide each other. */
+const UNDER = 'under the oil'
+/** `w` is a point as it is built; what is drawn is its image in the oil. */
+export const TURN_OVER = `w.y=2.*uStill.x-w.y;vec4 s=projectionMatrix*(viewMatrix*w);vec3 high=mat3(viewMatrix)*vec3(0.,1.,0.);float eye=max(cameraPosition.y-uStill.x,.05);
+  /* The depth of a level floor is even across the picture; times w it is so in every triangle, also where one passes behind the eye. */
+  float A=projectionMatrix[0][0],B=projectionMatrix[1][1],n=projectionMatrix[3][2]/eye;
+  float zf=-projectionMatrix[2][2]*s.w-n*(high.x*(s.x+projectionMatrix[2][0]*s.w)/A+high.y*(s.y+projectionMatrix[2][1]*s.w)/B-high.z*s.w);
+  gl_Position=vec4(s.xy,zf-.0012*(s.w-s.z),s.w);`
+const OVER_VS = `${HEAD}in vec3 position;in vec3 normal;in vec2 uv;in vec2 uv1;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uStill;out vec3 vW;out vec3 vN;out vec2 vUv;out vec2 vL;invariant gl_Position;
+void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vUv=uv;vL=uv1;${TURN_OVER}}`
+export const OVER_CUT = `if(vW.y<uStill.x+.004)discard;vec3 go=vW-cameraPosition;float up=vW.y-uStill.x,eye=cameraPosition.y-uStill.x;vec2 on=cameraPosition.xz+go.xz*(eye/(eye+up));float rr=length(on);if(eye<.05||rr<uStill.y||rr>uStill.z)discard;`
+const DEEP_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;void main(){${OVER_CUT}o=vec4(0.);}`
+const OVER_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec3 uShows;uniform sampler2D uLight;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uTint;${GIVE}
+#ifdef ROWS
+${ROWS_ON}
+#endif
+void main(){${OVER_CUT}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z);
+  vec3 c=textureLod(uColour,vUv*uTile,4.).rgb*uTint*(textureLod(uLight,vL,1.).rgb
+#ifdef ROWS
+  +rowsOn(vW,normalize(vN),normalize(vN))
+#endif
+  )*1.5;o=vec4(give(c).rgb*k,k);}`
+
+/** Gives the shapes that the oil shows a second, dark drawing under the floor. It is shown and taken away with the shape. */
+export function turnedOver(room: string, root: THREE.Object3D): THREE.Mesh[] {
+  const s = STILL[room], own: THREE.Mesh[] = []; if (!s) return own
+  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.name.startsWith(UNDER) && s.skins.includes((m.material as THREE.Material).userData?.skin) && m.geometry.getAttribute('uv1') && !m.children.some((c) => c.name.startsWith(UNDER))) own.push(m) })
+  const still = { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, back = THREE.BackSide /* turned over, a face looks the other way */
+  const deep = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: OVER_VS, fragmentShader: DEEP_FS, uniforms: { uStill: still }, colorWrite: false, transparent: true, side: back }), made = new Map<THREE.Material, THREE.RawShaderMaterial>()
+  const copy = (m: THREE.Mesh, stuff: THREE.Material, order: number) => { const d = new THREE.Mesh(m.geometry, stuff); d.name = `${UNDER} ${m.name}`; d.renderOrder = order; d.frustumCulled = false; d.raycast = () => {}; d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.matrixWorld = m.matrixWorld; m.add(d); return d }
+  return own.flatMap((m) => {
+    const from = m.material as THREE.RawShaderMaterial, { uLight, uColour, uTile, uTint, uExpo } = from.uniforms; let x = made.get(from)
+    if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, uStill: still, uShows: { value: new THREE.Vector3(...s.shows) }, ...(from.uniforms.uRows && { uRows: from.uniforms.uRows, uRowsWall: from.uniforms.uRowsWall, uRowsTone: from.uniforms.uRowsTone }) }, { defines: from.uniforms.uRows ? { ROWS: '' } : {}, side: back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose() }) }
+    return [copy(m, deep, 11.4), copy(m, x, 11.5)]
+  })
 }
