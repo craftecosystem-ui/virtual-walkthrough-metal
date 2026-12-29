@@ -13,65 +13,77 @@ const dir = (az: number, el: number): V3 => { const a = (az * Math.PI) / 180, e 
 const EVENING = 292
 /** How many shafts the shader can ask about. */
 export const HOLES = 48
-interface Room { cone: Cone; /** Toward the light by evening. It comes from the side of the sun, but steeper: the sun itself stands three degrees high, and its light would never come down to the floor. */ low: V3; /** What a hole looks at: x, height, z, half the width of the light there. */ on?: readonly (readonly [number, number, number, number])[]; /** The corners in which the sheets are riveted, in degrees round the axis. */ seams?: readonly number[] }
+interface Room { cone: Cone; /** Toward the light by evening. It comes from the side of the sun, but steeper: the sun itself stands three degrees high, and its light would never come down to the floor. */ low: V3; /** The works the holes look at: x, height, z, half the width of the light there. */ on?: readonly (readonly [number, number, number, number])[]; /** The corners in which the sheets are riveted, in degrees round the axis. */ seams?: readonly number[]; /** Where on the floor the coins of light shall lie: before the door. */ coins?: readonly [number, number] }
 export const ROOMS: Readonly<Record<string, Room>> = {
-  iron: { cone: { at: [14.6185, -35.2922], r: 11.48, k: 0.345, rim: 2.2, top: 12 }, low: dir(EVENING, 36), seams: [-22.5, 67.5, 157.5, -112.5], on: [
-    [14.62, 1.2, -35.29, 0.62], [18.62, 1.4, -38.87, 0.3], [20.48, 1.55, -33.56, 0.36], [17.9, 1.35, -33.76, 0.3], [9.24, 1.4, -38.13, 0.4], [16.06, 1.42, -41.2, 0.3], [17.78, 1.4, -40.5, 0.3], [21.46, 1.55, -31.15, 0.36], [6.82, 1.4, -37.23, 0.3], [14.3, 1.42, -40.65, 0.3], [11.32, 1.35, -36.57, 0.3], [20.4, 1.3, -29.5, 0.4],
+  iron: { cone: { at: [14.6185, -35.2922], r: 11.48, k: 0.345, rim: 2.2, top: 12 }, low: dir(EVENING - 20, 36), seams: [-22.5, 67.5, 157.5, -112.5], coins: [12.2, -30], on: [
+    [14.62, 1.25, -35.29, 0.3], [18.62, 1.38, -38.87, 0.13], [20.48, 1.55, -33.56, 0.2], [17.9, 1.35, -33.76, 0.13], [9.24, 1.4, -38.13, 0.2], [16.06, 1.42, -41.2, 0.16], [17.78, 1.4, -40.5, 0.14], [21.46, 1.55, -31.15, 0.2], [6.82, 1.4, -37.23, 0.15], [14.3, 1.42, -40.65, 0.13], [11.32, 1.35, -36.57, 0.14], [20.4, 1.3, -29.5, 0.2],
   ] },
   thread: { cone: { at: [-14.6185, -35.2922], r: 11.9, k: 0.357, rim: 2.2, top: 12.4 }, low: dir(EVENING, 27) },
 }
-const TONE: Record<'gold' | 'day' | 'night', V3> = { gold: [1, 0.66, 0.34], day: [1, 0.93, 0.82], night: [0.3, 0.4, 0.62] }
+const TONE: Record<'gold' | 'day' | 'night', V3> = { gold: [1, 0.6, 0.27], day: [1, 0.93, 0.82], night: [0.3, 0.4, 0.62] }
 /** How far the light swings to either side, in degrees, and in how many seconds it comes back: slow enough that one sees it only when one waits. */
 const SWING = 1, ROUND = 240
 
-/** How far it is from a place inside, along a way, to the wall. */
+/** How far it is from a place inside, along a way, to the wall as a cone. */
 export function toWall(c: Cone, p: V3, d: V3): number {
   const x = p[0] - c.at[0], z = p[2] - c.at[1], m = c.r - c.k * p[1], a = d[0] ** 2 + d[2] ** 2 - (c.k * d[1]) ** 2, b = x * d[0] + z * d[2] + m * c.k * d[1], q = x * x + z * z - m * m
   return (-b + Math.sqrt(Math.max(0, b * b - a * q))) / a
 }
-/** The real wall of the Iron Bell is a square with round corners: how far it is from the axis at a height of 4 m, every ten degrees of a quarter, and what is left of that at other heights (measured on room.glb). */
-const FOLDED = [9.78, 9.28, 9.09, 9.17, 9.54, 10.2, 10.95, 11.15, 10.52], LEFT: readonly (readonly [number, number])[] = [[2.2, 1.067], [4, 1], [6, 0.93], [8, 0.867], [10, 0.816], [12, 0.75]]
+/** The real wall of the Iron Bell is a square with round corners: how far it is from the axis, every five degrees of a quarter, at each of these heights (measured on room.glb). */
+const HEIGHTS = [3, 4, 5, 6, 8, 10, 11.5], FOLDED = [
+  [10.04, 9.74, 9.52, 9.4, 9.33, 9.33, 9.4, 9.56, 9.78, 10.07, 10.44, 10.86, 11.22, 11.45, 11.44, 11.18, 10.81, 10.39],
+  [9.79, 9.5, 9.29, 9.17, 9.1, 9.09, 9.16, 9.32, 9.53, 9.82, 10.18, 10.59, 10.94, 11.16, 11.15, 10.9, 10.54, 10.13],
+  [9.44, 9.19, 8.98, 8.84, 8.78, 8.8, 8.86, 9, 9.2, 9.5, 9.84, 10.21, 10.58, 10.78, 10.78, 10.53, 10.17, 9.8],
+  [9.1, 8.84, 8.64, 8.5, 8.44, 8.46, 8.52, 8.65, 8.85, 9.13, 9.47, 9.84, 10.18, 10.38, 10.38, 10.13, 9.8, 9.42],
+  [8.48, 8.24, 8.07, 7.95, 7.89, 7.89, 7.95, 8.07, 8.28, 8.52, 8.83, 9.17, 9.49, 9.68, 9.68, 9.46, 9.14, 8.79],
+  [7.98, 7.77, 7.59, 7.48, 7.42, 7.42, 7.48, 7.6, 7.79, 8.02, 8.3, 8.62, 8.92, 9.1, 9.1, 8.89, 8.61, 8.27],
+  [7.44, 7.23, 7.06, 6.96, 6.9, 6.91, 6.98, 7.08, 7.24, 7.47, 7.73, 8.05, 8.32, 8.48, 8.5, 8.3, 8.01, 7.71],
+]
 export function wallAt(turn: number, y: number): number {
-  const q = (((turn * 18) / Math.PI) % 9 + 9) % 9, i = Math.floor(q), a = FOLDED[i], b = FOLDED[(i + 1) % 9], n = Math.max(1, LEFT.findIndex((l) => l[0] >= y)), [y0, k0] = LEFT[n - 1], [y1, k1] = LEFT[n]
-  return (a + (b - a) * (q - i)) * (k0 + ((k1 - k0) * (Math.max(y0, Math.min(y1, y)) - y0)) / (y1 - y0))
+  const q = (((turn * 36) / Math.PI) % 18 + 18) % 18, i = Math.floor(q), n = Math.max(1, Math.min(HEIGHTS.length - 1, HEIGHTS.findIndex((h) => h >= y) < 0 ? HEIGHTS.length - 1 : HEIGHTS.findIndex((h) => h >= y))), at = (k: number) => FOLDED[k][i] + (FOLDED[k][(i + 1) % 18] - FOLDED[k][i]) * (q - i)
+  return at(n - 1) + ((at(n) - at(n - 1)) * (y - HEIGHTS[n - 1])) / (HEIGHTS[n] - HEIGHTS[n - 1])
 }
 /** How far it is from a place inside to that wall. */
 export function toFolded(c: Cone, p: V3, d: V3): number { let t = 0; const out = (s: number) => { const x = p[0] + d[0] * s - c.at[0], z = p[2] + d[2] * s - c.at[1]; return Math.hypot(x, z) > wallAt(Math.atan2(z, x), p[1] + d[1] * s) }; while (t < 25 && !out(t)) t += 0.25; let lo = t - 0.25, hi = t; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (out(m)) hi = m; else lo = m } return lo }
-export interface Shaft { /** The hole in the wall. */ from: V3; /** Where its light ends. */ to: V3; wide: number }
-/** The shafts for one way of the light: one for each work, and the double row of the seam that looks most toward the light. */
+/** How far apart the two rows of a seam are, and how many holes each has at most. */
+const APART = 0.24, ROWS = 15
+export interface Shaft { /** The hole in the wall. */ from: V3; /** Where its light ends. */ to: V3; wide: number; /** One of the double row of a seam: it makes a coin of light on the floor. */ coin?: boolean }
+/** The shafts for one way of the light: first one for each work, then the double row of one seam, from below upward, left and right by turns. Of the four seams it is the one whose coins fall nearest to the door. */
 export function shaftsOf(r: Room, d: V3): Shaft[] {
-  const out: Shaft[] = [], c = r.cone, add = (to: V3, wide: number) => { const t = toFolded(c, to, d) - 0.04, from: V3 = [to[0] + d[0] * t, to[1] + d[1] * t, to[2] + d[2] * t]; if (from[1] > c.rim + 0.1 && from[1] < c.top) out.push({ from, to, wide }) }
-  for (const [x, y, z, w] of r.on ?? []) add([x, y, z], w)
-  const turned = (deg: number) => Math.cos((deg * Math.PI) / 180) * d[0] + Math.sin((deg * Math.PI) / 180) * d[2]
-  for (const s of [...(r.seams ?? [])].sort((a, b) => turned(b) - turned(a)).slice(0, 1)) for (let i = 0; i < 8; i++) for (const side of [-0.24, 0.24]) {
-    const y = 3.1 + i * 0.95, a = (s * Math.PI) / 180, R = wallAt(a + side / 9, y) - 0.04, from: V3 = [c.at[0] + Math.cos(a) * R - Math.sin(a) * side, y, c.at[1] + Math.sin(a) * R + Math.cos(a) * side], t = y / d[1], to: V3 = [from[0] - d[0] * t, 0, from[2] - d[2] * t]
-    if (Math.hypot(to[0] - c.at[0], to[2] - c.at[1]) < c.r - 0.4) out.push({ from, to, wide: 0.12 })
-  }
-  return out.slice(0, HOLES)
+  const out: Shaft[] = [], c = r.cone
+  for (const [x, y, z, wide] of r.on ?? []) { const t = toFolded(c, [x, y, z], d) + 0.05, from: V3 = [x + d[0] * t, y + d[1] * t, z + d[2] * t]; if (from[1] > c.rim + 0.3 && from[1] < c.top) out.push({ from, to: [x, y, z], wide }) }
+  const coin = (deg: number, y: number, side: number): Shaft => { const a = (deg * Math.PI) / 180, R = wallAt(a + side / 9, y) + 0.03, from: V3 = [c.at[0] + Math.cos(a) * R - Math.sin(a) * side, y, c.at[1] + Math.sin(a) * R + Math.cos(a) * side], t = y / d[1]; return { from, to: [from[0] - d[0] * t, 0, from[2] - d[2] * t], wide: 0.085, coin: true } }
+  const lies = (s: Shaft) => Math.hypot(s.to[0] - c.at[0], s.to[2] - c.at[1]) < 10.6, rows = (deg: number) => { let top = 2.9; while (top < 11.4 && lies(coin(deg, top + 0.1, -APART)) && lies(coin(deg, top + 0.1, APART))) top += 0.1; const n = Math.min(ROWS, Math.floor((top - 2.9) / 0.5) + 1); return n < 4 ? [] : Array.from({ length: n * 2 }, (_, i) => coin(deg, 2.9 + ((top - 2.9) * (i >> 1)) / (n - 1), i % 2 ? APART : -APART)) }
+  const near = (l: Shaft[]) => (l.length && r.coins ? l.reduce((n, s) => n + Math.hypot(s.to[0] - r.coins![0], s.to[2] - r.coins![1]), 0) / l.length : 1e9)
+  return [...out, ...((r.seams ?? []).map(rows).sort((a, b) => near(a) - near(b))[0] ?? [])].slice(0, HOLES)
 }
 
-const own = `uniform vec4 uThrow;uniform vec3 uThrowTone;uniform vec4 uCone;uniform vec4 uHoles[${HOLES}];uniform vec3 uThrowU;uniform vec3 uThrowV;uniform int uMany;`
+const own = `uniform vec4 uThrow;uniform vec3 uThrowTone;uniform vec4 uCone;uniform vec4 uHoles[${HOLES}];uniform vec3 uThrowU;uniform vec3 uThrowV;uniform int uMany;uniform int uCoins;uniform vec4 uRow;`
 /** `thrown`: how much of the light comes through the wall to a place. Where the wall itself is made of threads, the upper side of each shines. */
 export const THROWN = `${own}
-float netAt(float turn,float y,float wide,float soft_){float a=turn*11.459156,b=y*1.22;vec2 c=abs(fract(vec2(a+b,a-b))-.5);vec2 l=smoothstep(vec2(.5-wide-soft_),vec2(.5-wide+soft_),c);return 1.-(1.-l.x)*(1.-l.y);}
+/* The net: two sets of slanting wires, none quite straight or quite as thick as the next, with a knot where two cross. */
+float netAt(float turn,float y,float soft_){float a=turn*17.188734,b=y*1.83;vec2 u=vec2(a+b,a-b);u+=.09*vec2(sin(turn*31.+y*2.3),sin(turn*23.-y*2.9+1.7))+.05*vec2(sin(turn*67.-y*5.1),sin(turn*71.+y*4.3));vec2 k=floor(u+.5),c=abs(u-k);k=mod(k,108.);vec2 w=.062+.026*sin(k*vec2(2.4,3.7)+vec2(.3,1.1));vec2 l=1.-smoothstep(w-soft_,w+soft_,c);return max(max(l.x,l.y),1.-smoothstep(.15-soft_*1.4,.15+soft_*1.4,length(c)));}
+float discAt(vec2 q,vec4 h){return 1.-smoothstep(h.w*.82,h.w,distance(q,h.xy));}
+/* The double row is found by its place along the row: two holes are asked, never all. */
+float coinsAt(vec2 q,float w){if(uCoins<2)return 0.;float n=float(uCoins/2-1);int i=int(clamp(floor(dot(q-uRow.xy,uRow.zw)*n+.5),0.,n))*2+uMany;vec4 a=uHoles[i],b=uHoles[i+1];return max(discAt(q,a)*step(a.z,w),discAt(q,b)*step(b.z,w));}
 float thrown(vec3 P){
-  if(uMany>0){vec2 q=vec2(dot(P,uThrowU),dot(P,uThrowV));float w=dot(P,uThrow.xyz),s=0.;for(int i=0;i<${HOLES};i++){if(i>=uMany)break;vec4 h=uHoles[i];s+=(1.-smoothstep(h.w*.7,h.w,distance(q,h.xy)))*step(h.z,w);}return min(s,1.);}
+  if(uMany>0){vec2 q=vec2(dot(P,uThrowU),dot(P,uThrowV));float w=dot(P,uThrow.xyz),s=coinsAt(q,w);if(P.y>.55&&P.y<2.4)for(int i=0;i<12;i++){if(i>=uMany)break;vec4 h=uHoles[i];s=max(s,discAt(q,h)*step(h.z,w));}return s;}
   vec2 x=P.xz-uCone.xy;float m=uCone.z-uCone.w*P.y;vec3 d=uThrow.xyz;float a=dot(d.xz,d.xz)-uCone.w*uCone.w*d.y*d.y,b=dot(x,d.xz)+m*uCone.w*d.y,c=dot(x,x)-m*m,t=(-b+sqrt(max(b*b-a*c,0.)))/a;
-  if(t<.6)return 0.;vec3 H=P+d*t;vec2 h=H.xz-uCone.xy;return (1.-netAt(atan(h.y,h.x),H.y,.085,.02+t*.005))*smoothstep(2.1,2.5,H.y)*(1.-smoothstep(11.6,12.4,H.y));
+  if(t<.6)return 0.;vec3 H=P+d*t;vec2 h=H.xz-uCone.xy;return (1.-netAt(atan(h.y,h.x),H.y,.02+t*.005))*smoothstep(2.1,2.5,H.y)*(1.-smoothstep(11.6,12.4,H.y));
 }
 vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float rough){
   vec3 o=vec3(0.);float g=dot(N,uThrow.xyz);if(g>0.){float s=thrown(P);if(s>0.){float nl=max(dot(n,uThrow.xyz),0.);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)+vec3(.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
 #ifdef THREADS
-  {float f=clamp((n.y-N.y)*1.6,0.,1.);vec2 w=normalize(P.xz-uCone.xy);o+=uThrowTone*vec3(1.,.72,.38)*(f*f*(.45+.75*max(dot(w,normalize(uThrow.xz)),0.)))*smoothstep(.0,.6,uThrow.w);}
+  {float f=clamp((n.y-N.y)*1.6,0.,1.);vec2 w=normalize(P.xz-uCone.xy);o+=uThrowTone*vec3(1.,.72,.38)*(f*f*.9*(.12+smoothstep(-.1,.9,sin(P.y*1.9+1.3*sin(3.*atan(w.y,w.x))))*(.5+.5*dot(w,normalize(uThrow.xz)))));}
 #endif
   return o/uExpo;
 }
 `
 /** A shaft in the air: a strip that always turns its broad side to the eye. */
-const SHAFT_VS = `${HEAD}in vec3 position;in vec4 from;in vec4 to;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uThrow;out vec2 at;out float vLong;
-void main(){vec3 d=normalize(from.xyz-to.xyz),a=from.xyz,b=a-uThrow.xyz*distance(a,to.xyz),p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*mix(.035,to.w,position.y));at=vec2(position.x,position.y);vLong=distance(a,b)*position.y;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
-const SHAFT_FS = `${HEAD}in vec2 at;in float vLong;out vec4 o;uniform vec3 uThrowTone;uniform vec4 uThrow;uniform float uTime;${GIVE}
-void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(x*x*dust*.05*uThrow.w*(mix(1.5,.35,sqrt(at.y))+9.*exp(-vLong*7.))*(1.-smoothstep(.93,1.,at.y))/uExpo)).rgb,0.);}`
+const SHAFT_VS = `${HEAD}in vec3 position;in vec4 from;in vec4 to;out float vFaint;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uThrow;out vec2 at;out float vLong;
+void main(){float l=distance(from.xyz,to.xyz);vec3 d=uThrow.xyz,a=from.w>.5?from.xyz:to.xyz+d*l,b=a-d*l,p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*mix(.022,to.w,position.y));at=vec2(position.x,position.y);vLong=l*position.y;vFaint=from.w>.5?.45:1.;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
+const SHAFT_FS = `${HEAD}in vec2 at;in float vLong;in float vFaint;out vec4 o;uniform vec3 uThrowTone;uniform vec4 uThrow;uniform float uTime;${GIVE}
+void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(smoothstep(0.,.45,x)*dust*vFaint*.055*uThrow.w*(mix(1.5,.5,sqrt(at.y))+7.*exp(-vLong*5.))/uExpo)).rgb,0.);}`
 
 /** What throws the light in one room. */
 export class Thrown {
@@ -79,17 +91,18 @@ export class Thrown {
   private hour = ''
   private shape: THREE.InstancedBufferGeometry | null = null
   constructor(private room: Room, public strength = 1) {
-    const c = room.cone; this.u = { uThrow: { value: new THREE.Vector4(...room.low, 0) }, uThrowTone: { value: new THREE.Vector3() }, uCone: { value: new THREE.Vector4(c.at[0], c.at[1], c.r, c.k) }, uHoles: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) }, uThrowU: { value: new THREE.Vector3() }, uThrowV: { value: new THREE.Vector3() }, uMany: { value: 0 } }
+    const c = room.cone; this.u = { uThrow: { value: new THREE.Vector4(...room.low, 0) }, uThrowTone: { value: new THREE.Vector3() }, uCone: { value: new THREE.Vector4(c.at[0], c.at[1], c.r, c.k) }, uHoles: { value: Array.from({ length: HOLES }, () => new THREE.Vector4()) }, uThrowU: { value: new THREE.Vector3() }, uThrowV: { value: new THREE.Vector3() }, uMany: { value: 0 }, uCoins: { value: 0 }, uRow: { value: new THREE.Vector4() } }
     this.step(0, { x: 0, y: 0 }, true)
   }
   private list: Shaft[] = []
   step(seconds: number, hour: { x: number; y: number }, still: boolean) {
     const h = hour.x > 0.5 ? 'night' : hour.y > 0.5 ? 'day' : 'gold', d0: V3 = h === 'night' ? [...MOON_AT] : h === 'day' ? [...DAY_AT] : this.room.low, a = still ? 0 : ((SWING * Math.PI) / 180) * Math.sin((seconds / ROUND) * 2 * Math.PI), D = new THREE.Vector3(d0[0] * Math.cos(a) - d0[2] * Math.sin(a), d0[1], d0[0] * Math.sin(a) + d0[2] * Math.cos(a))
-    if (h !== this.hour) { this.hour = h; (this.u.uThrowTone.value as THREE.Vector3).set(...TONE[h]); this.list = this.room.on ? shaftsOf(this.room, d0) : []; this.u.uMany.value = this.list.length; this.lay() }
+    if (h !== this.hour) { this.hour = h; (this.u.uThrowTone.value as THREE.Vector3).set(...TONE[h]); this.list = this.room.on ? shaftsOf(this.room, d0) : []; const coins = this.list.filter((s) => s.coin).length; this.u.uMany.value = this.list.length - coins; this.u.uCoins.value = coins; this.lay() }
     const U = new THREE.Vector3(-D.z, 0, D.x).normalize(), V = new THREE.Vector3().crossVectors(D, U), p = new THREE.Vector3(); (this.u.uThrow.value as THREE.Vector4).set(D.x, D.y, D.z, this.strength); (this.u.uThrowU.value as THREE.Vector3).copy(U); (this.u.uThrowV.value as THREE.Vector3).copy(V)
-    this.list.forEach((s, i) => { p.set(...s.from); const long = p.distanceTo(new THREE.Vector3(...s.to)); (this.u.uHoles.value as THREE.Vector4[])[i].set(p.dot(U), p.dot(V), p.dot(D) - long - 0.7, s.wide) })
+    const holes = this.u.uHoles.value as THREE.Vector4[]; this.list.forEach((s, i) => { p.set(...(s.coin ? s.from : s.to)); const end = p.dot(D) - (s.coin ? p.distanceTo(new THREE.Vector3(...s.to)) : 0); holes[i].set(p.dot(U), p.dot(V), end - 0.6, s.wide) }) // the light of a coin turns about its hole and walks over the floor; that of a work turns about the work and stays on it
+    const many = this.u.uMany.value as number, coins = this.u.uCoins.value as number; if (coins > 1) { const a = holes[many], b = holes[many + coins - 2], x = b.x - a.x, y = b.y - a.y, l = x * x + y * y; (this.u.uRow.value as THREE.Vector4).set((a.x + holes[many + 1].x) / 2, (a.y + holes[many + 1].y) / 2, x / l, y / l) }
   }
-  private lay() { const g = this.shape; if (!g) return; const from = g.getAttribute('from') as THREE.InstancedBufferAttribute, to = g.getAttribute('to') as THREE.InstancedBufferAttribute; this.list.forEach((s, i) => { from.setXYZW(i, ...s.from, 0); to.setXYZW(i, ...s.to, s.wide) }); from.needsUpdate = to.needsUpdate = true; g.instanceCount = this.list.length }
+  private lay() { const g = this.shape; if (!g) return; const from = g.getAttribute('from') as THREE.InstancedBufferAttribute, to = g.getAttribute('to') as THREE.InstancedBufferAttribute; this.list.forEach((s, i) => { from.setXYZW(i, ...s.from, s.coin ? 1 : 0); to.setXYZW(i, ...s.to, s.wide) }); from.needsUpdate = to.needsUpdate = true; g.instanceCount = this.list.length }
   /** The shafts in the air, for a room that has holes. */
   shafts(u: Uniforms): THREE.Mesh | null {
     if (!this.room.on) return null; const g = (this.shape = new THREE.InstancedBufferGeometry()), rows = 6, at: number[] = [], ix: number[] = []; for (let i = 0; i <= rows; i++) at.push(-1, i / rows, 0, 1, i / rows, 0); for (let i = 0; i < rows; i++) ix.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3)
@@ -99,6 +112,6 @@ export class Thrown {
 }
 const made = new Map<string, Thrown>()
 /** The one of a room; null for a room whose wall lets no light through. Its walls, its works and its shafts share it, so that they always show the same light. */
-export function thrownIn(room: string): Thrown | null { const r = ROOMS[room]; if (!r) return null; let t = made.get(room); if (!t) made.set(room, (t = new Thrown(r, room === 'iron' ? 1.7 : 0.75))); return t }
+export function thrownIn(room: string): Thrown | null { const r = ROOMS[room]; if (!r) return null; let t = made.get(room); if (!t) made.set(room, (t = new Thrown(r, room === 'iron' ? 2.2 : 1.35))); return t }
 /** Lets a material of such a room show the light. Before its first picture only: it changes the program. */
 export function catches<T extends THREE.RawShaderMaterial>(m: T, room: string, skin = ''): T { const t = thrownIn(room); if (t) { Object.assign(m.uniforms, t.u); m.defines = { ...m.defines, THROWN: '', ...(room === 'thread' && skin === 'wall' && { THREADS: '' }) } } return m }
