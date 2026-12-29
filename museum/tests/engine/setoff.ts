@@ -131,4 +131,12 @@ test('the words of the dark stand in its first picture, however long a picture t
   const engine = readFileSync('src/metal/engine/engine.ts', 'utf8'), dark = engine.slice(engine.indexOf('if (lack) {'), engine.indexOf('} else {', engine.indexOf('if (lack) {'))); assert.match(dark, /if \(this\.post\.fade > 0\) \{/); assert.ok(!/SAY|long >\s*S(?!LOW)/.test(dark), 'no clock before the first words')
   assert.match(engine, /this\.post\.shut = 0; if \(this\.post\.fade > 0\) \{ this\.told = true; [^\n]*set\(\{ bringing: true/, 'a dark that begins after the step says so in that picture'); assert.ok(engine.indexOf('if (!lack) this.saysGate(t0, step)') > engine.indexOf('this.step(k); left -= k'), 'asked after the feet have moved')
   assert.match(readFileSync('src/metal/ui/StoneApp.tsx', 'utf8'), /s\.behind \?\? s\.awaited \?\? s\.zone/)
+test('no place one arrives in shows a strip of open sky for want of a room across the air: the light form of each that is seen is asked for by the cover', () => {
+  let shells = 0
+  for (const a of ARRIVALS) {
+    const m = museum(), zone = lands(m, a); if (!P.PLAN.bells.some((b) => b.id === zone)) continue; const sight = m.e.sight!
+    for (const s of m.l) if (!s.far && s.places[0].covers.some((c) => /^(hold-(out|east|west|bridge)|lip|span)/.test(c) && (sight.rooms.has(c) || (c === 'hold-out' && sight.rooms.has('hold-bridge'))))) { shells++; assert.ok(here(m, s), `${a[0]}: ${s.id} is seen and was not asked for`) }
+  }
+  assert.ok(shells >= 8, `${shells}`)
+  for (const id of ['iron', 'thread']) { const m = museum(); lands(m, [id, arriveAt(id as P.ZoneId)]); assert.equal(m.by('hold-out-far').state, 'here', id); assert.notEqual(m.by('hold-out').state, 'here', 'its light form is enough') }
 })
