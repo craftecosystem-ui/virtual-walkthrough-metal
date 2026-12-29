@@ -260,7 +260,7 @@ test('nor does it lift for whoever is set down on the gong while the storey roun
   const missing = (y: number) => (h as unknown as { missing(eye: object): Part[] }).missing({ x: 4.6, y: y + 1.62, z: 7.6 }).map((s) => s.id).sort()
   for (const { id, y } of THE_GONG.stops) { const own = id === 'fire' ? 'mouth' : id, hall = id === 'fire' ? ['fire'] : id === 'mouth' ? ['round'] : []; assert.deepEqual(missing(y), [...hall, `shaft-${own}-far`].sort(), id); m.by(`shaft-${own}-far`).state = 'here'; for (const k of hall) m.by(k).state = 'here'; assert.deepEqual(missing(y), [], `${id}: its light form is enough`); m.by(`shaft-${own}-far`).state = 'away' }
 })
-test('after a jump the cover waits for the hall of the place, never for the ways between the bells whose floor reaches in at its door, and nowhere for nothing', async () => {
+test('after a jump the hall of the place holds the cover without end, not the ways between the bells whose floor reaches in at its door, and nowhere nothing', async () => {
   const { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[] }>, zone = new Map(LAYOUT.rooms.map((r) => [r.id, r.zone])), m = museum(), { h, l } = m; l.length = 0
   for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) l.push(Object.assign(part(k, 'hold', r.covers, [0, 1]), { places: [{ ...part(k, 'hold', r.covers, [0, 1]).places[0], covers: r.covers, zones: new Set(r.covers.map((c) => zone.get(c) ?? 'hold')) }] }))
   const lacks = (x: number, y: number, z: number) => (h as unknown as { missing(e: { x: number; y: number; z: number }): Part[] }).missing({ x, y, z }).map((s) => s.id), bells = ['copper', 'bronze', 'brass', 'thread', 'iron', 'bidri', 'silver', 'gold'], met = new Set<string>()
@@ -268,10 +268,32 @@ test('after a jump the cover waits for the hall of the place, never for the ways
   for (let x = -60; x <= 60; x += 0.5) for (let z = -60; z <= 60; z += 0.5) {
     const on = SIGHT.standing({ x, y: 1.62, z }); if (!on.length || on.every((q) => q === 'shaft' || q === 'gong') || Math.hypot(x, z) < 12) continue
     const w = lacks(x, 1.62, z), at = zoneIn(x, 1, z); assert.ok(w.length, `${x}, ${z}: it lifts on nothing, on ${on}`)
-    if (bells.includes(at) && on.includes(at)) { assert.deepEqual(w, [at], `${x}, ${z}`); if (on.some((q) => q.startsWith('cross-'))) met.add(at) }
+    if (bells.includes(at) && on.includes(at)) { assert.deepEqual(w.filter((q) => q !== 'outside') /* the wall of the great Bell, where one sees out */, [at], `${x}, ${z}`); if (on.some((q) => q.startsWith('cross-'))) met.add(at) }
   }
   assert.deepEqual([...met].sort(), [...bells].sort(), 'at the door of each the ways reach in')
   l.find((s) => s.id === 'crossings')!.state = 'here'; for (const s of l) if (s.id !== 'crossings') s.state = 'away'; assert.ok(lacks(-4.2, 1.62, -30.66).includes('thread'), 'the hall itself is still waited for')
+})
+/** The museum as it is packed, all but the storeys of the shaft and the gong, each room with its light form. */
+const packed = async (state = 'here') => {
+  const { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[]; far?: unknown; outer?: unknown }>, zone = new Map(LAYOUT.rooms.map((r) => [r.id, r.zone])), m = museum(); m.l.length = 0
+  for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) { const made = (id: string, far?: Part) => { const s = part(id, 'hold', r.covers, [0, 1], state, far); return Object.assign(s, { places: [{ ...s.places[0], covers: far ? [] : r.covers, zones: new Set(r.covers.map((c) => zone.get(c) ?? 'hold')) }] }) }, s = made(k); m.l.push(s); if (r.far || r.outer) m.l.push(made(`${k}-far`, s)) }
+  return m
+}
+const BY_DOOR = [['iron', 5.308, -31.127], ['thread', -4.204, -30.655]] as const
+
+test('by the door of a small bell the cover never lifts on the open sky: it waits for the wall of the great Bell, in either form, given up or not', async () => {
+  for (const [id, x, z] of BY_DOOR) for (const gave of [false, true]) {
+    const { h, e, by } = await packed(), lacks = () => (h as unknown as { missing(e: { x: number; y: number; z: number }): Part[] }).missing({ x, y: 1.62, z }).map((s) => s.id); set({ zone: id }); e.camera.position.set(x, 1.62, z); assert.deepEqual(lacks(), [], id)
+    Object.assign(by('outside'), { state: gave ? 'away' : 'coming', gave }); by('outside-far').state = 'away'; assert.deepEqual(lacks(), ['outside'], `${id}, given up: ${gave}`); by('outside-far').state = 'here'; assert.deepEqual(lacks(), [], `${id}: its light form will do`)
+  }
+})
+
+test('under the cover the ways whose floor reaches in at a bell are waited for, and asked for after the bell and before all that stands farther off', async () => {
+  for (const [id, x, z] of BY_DOOR) {
+    const { h, e, by, begun, run } = await packed('away'), eye = new THREE.Vector3(x, 1.62, z), sight = SIGHT.look(eye)!; set({ zone: id }); e.camera.position.copy(eye); run(id, sight, 2000)
+    const at = (k: string) => begun.indexOf(k), far = begun.filter((k) => k.endsWith('-far') || k === 'outside'); assert.ok(at(id) >= 0 && at('crossings') > at(id), `${id}: ${begun}`); for (const k of far) assert.ok(at(k) > at('crossings'), `${id}: ${k} goes before the ways, ${begun}`)
+    by('crossings').state = 'coming'; assert.ok(h.awaits(id, sight, false, true).includes('crossings'), id); by('crossings').gave = true; assert.ok(!h.awaits(id, sight, false, true).includes('crossings'), 'one that will not come holds nobody')
+  }
 })
 test('after a jump to any hall that is held back or given up the cover never lifts: it says so, asks again once a minute and at once when wanted, and lifts by itself when the hall is here', async (c) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'), { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[] }>
