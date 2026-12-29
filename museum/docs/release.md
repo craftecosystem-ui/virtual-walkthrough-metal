@@ -8,6 +8,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 | Second | 29 December 2026, 17:19 | `4c57f81d` | `16938c81b928`: 6,967 files of 57 rooms and 2,045 of works, 11,735 MB | see below |
 | Third | 29 December 2026, 18:14 | `21c5acfb` | `16938c81b928`, the same files | see below |
 | Fourth | 29 December 2026, 19:39 | `7e915332` | `293e37aca265`: the same files, and six of the Body anew | see below |
+| Fifth | 29 December 2026, evening | named by `/api/health` | the same files | see below |
 
 `https://great-bell.vercel.app/api/health` names the commit that is live.
 
@@ -40,6 +41,15 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **The home page.** It opens with the great bell in the evening, as a picture and as a new film; its card shows the bell by day.
 - **For the curators.** Sutradhar can set the sky for each of the three hours, the moon and its phase, rain, the loudness of each sound, the stops of the tours, and the most important place of a picture. Where nothing is set, all is as made.
 - **What curators publish.** A publication keeps only what the curators changed. Works and words of a later build arrive beside it, and no work leaves the museum unless somebody takes it away.
+
+**What the fifth release brought**
+
+- **The doors between the halls.** A door whose hall is still on its way stays shut, and nobody walks on into a hall that is not here. Before every such door, and in every dark, words say from the first picture which room is awaited; the reason is given only after a file has really failed. Whoever pressed on a place behind the door goes on to it when the door opens.
+- **What is awaited comes first.** The hall somebody waits for is fetched before everything else. A download that still brings bytes is not given up on a slow machine, and what came of one that broke off is kept.
+- **The landings.** The cover no longer waits there for what a closed door hides.
+- **The home page.** The picture of the Body shows its new rooms.
+- **Reports of faults.** A notice that browsers give by themselves is no longer reported.
+- **Large copies.** The large copies beside small works answer the pointer and a click, also in the first moment after arriving.
 
 What is left: [After the release](#after-the-release).
 
@@ -194,7 +204,7 @@ It holds for later releases as well, but for the points on the opening itself.
 5. **Smaller faults, agreed with the other computer:** the traction engine and Balzac from behind, the baluster stands in the Quiet Room, the inner frames of the drum windows, the edge of the grain in the vault, light patches on the floor of the Lamp's halls, the dark balls of the torc, the floor line of the Silver Bell, the corners on the Voice's horn and shades.
 6. **The closed bells, while a bell is still coming:** the band round a late bell is wider than its rim; at Gold there is a thin dark line under the rim and a white strip on the floor at a slant; the closed leaves are dark from near; the far form of the Bronze Bell shows bare wall through its cloth.
 7. **The interface, smaller faults:** the label of a work leaves its dot "·" at the edge of a line when it wraps; the hint of a first visit runs under the gong's card at 1000 × 600 on touch; on the page for printing a QR label, which now fits a window of 360 px, long words in Tamil and Malayalam are broken inside the word.
-8. **High on this list: a neighbour room in the next zone is not waited for.** Its doorway is dark, and whoever walks on stands in the dark with the waiting card. Only the bells stop the feet so far.
+8. **The doors to a neighbour room in the next zone** stop the feet until that room is here, since the fifth release. On a machine without a graphics card that can still take minutes; words stand there meanwhile.
 9. **A lighter arrival on the Market's landings:** at 20 Mbit/s the cover is reckoned to stay about 19 s longer there (four flights, about 48 MB).
 10. **Rain before the Lip's doors:** no drops fall in front of the doors of the Lip's bridges and landings, between 57.3 and about 60 m from the middle of the bell, although the sky is open there.
 11. **Memory on Low, a little over its limit:** on the built-in graphics of the test computer, limit 2,900 MB, the peak is 2,909 MB on the ride from the House to the bridges and on foot into Bronze (2,908 and 2,932 before the last engine step), and 2,919 MB on a jump to the bridge before Gold with a turn (2,700 before, with fewer bells loaded). One run each, engine step `84feb6eb`; the ride on the later step `62426927` peaked at 2,885 MB, under the limit, so the turn's 2,919 MB was the highest until then. Measured on foot in The Hold on 28 December 2026: 2,922, 2,944 and 2,968 MB, the last for about 0.7 seconds above 2,950, on the north bridge to the Mouth. For this release up to 3,000 MB is accepted in The Hold and on its bridges, for peaks shorter than 2 seconds, and up to 2,950 MB everywhere else. The limit is not raised again: whatever lies above it gets a cure. To be brought below 2,900 MB after this release.
@@ -238,10 +248,10 @@ It holds for later releases as well, but for the points on the opening itself.
 49. **The card after 120 s** says that the museum keeps trying, with "Try now", also where nothing failed and it is only slow.
 50. **The open air has no light form.** The comment on `WALL` in `museum/src/metal/engine/house.ts` and the test "in either form" (`packed()` in `museum/tests/engine/shaft.ts`, which also makes a light form for the Round and other rooms the engine gives none) speak of a form of `outside` that does not exist. Mend both, or have the engine make the light form of `outside`. Until then the cover at a small bell waits for the full open air, 61.7 MB for its first form.
 51. **A link to a place on the gong lands at the Mouth.** Whoever shares a link while the gong lies at a higher storey, or opens such a link (tried with `at=4.6,7.6,328.87,-4.46,15.4`, the Market), stands on the gong at the Mouth instead. The first release did the same. Read in the code, not proven: `readPose` in `museum/src/metal/world/before.ts` asks the plan for the ground at that point, and the plan knows the gong only at rest, at height 0. In the same trial the cover lay about 10 seconds longer than any room was awaited; the cause is not known.
-52. **High on this list: the cover waits for what a closed door hides.** On the landings of the Treasury and the Drawers it waits for all eight bells, the ways between them and the open air, although the visitor stands between a stair and a closed door. On a machine without a graphics card, on Low, it stayed for 333.6 seconds, of which the landing's own stair took 17.2. On a Radeon on Medium at 20 Mbit/s it was 68.2 seconds. What a closed door hides should not be awaited.
+52. **The cover on the landings of the Treasury and the Drawers** no longer waits for what a closed door hides, since the fifth release. Before it, six walks on machines without a graphics card found it there for 88 to 324 seconds.
 53. **The engine's own dark has no end of its own.** Its two minutes start anew with every room that arrives (`museum/src/metal/engine/without.ts`), so on a slow machine it can last longer.
 54. **The light form of the ways between the bells** shares at least one file with their full form. With the files of the full form held back it came only after 89 seconds.
-55. **The Body, what is left:** on Low the floor is dark and plain, and the line of the ceiling is wavy. The studs, the wires, the shields, the sills and the light before the mirror are mended. No view of the hall has been counted on the state of the release, and on High nobody has looked at it yet.
+55. **The Body, what is left:** on Low the floor is dark and plain, and the line of the ceiling is wavy. The studs, the wires, the shields, the sills and the light before the mirror are mended. Its 22 views were counted on Medium, on machines without a graphics card where most did not come to rest: the dearest had 885,373 triangles. On High they are not counted, and nobody has looked at the hall there yet.
 56. **The opening film:** one of the light rings has a black piece behind the crown until the true rings are here, and the upper sky is blurred until second 11, at 20 Mbit/s until second 33.
 57. **The dearest view out of doors on Medium,** from the bridge towards the Round: 33.8 ms on a Radeon, with 2,111,585 triangles. The first walk through the Lamp's south hall stutters.
 58. **Patches on the way from the Sky to the Lamp.** On Low pale discs and dark wedges with sharp edges lie on the walls beside the small wall lamps, most clearly at 4 of the 15 places looked at. The cause is not known.
