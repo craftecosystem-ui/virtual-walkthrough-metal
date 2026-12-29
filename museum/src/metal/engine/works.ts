@@ -30,6 +30,7 @@ import { bytesOf } from './keys/warm'
 import { sizeAt, spreadOf } from './sizes'
 import { came, fell } from './without'
 import heavy from '../content/heavy.json'
+import { inTheWay, spread, type Solid } from './clear'
 import { finest, lossOf, over, stepOf, together, USUAL, type Lod } from './step'
 
 const V = THREE.Vector3
@@ -200,9 +201,19 @@ export class Works {
   forShow = false
   /** Whether the room of a work is packed but not here: still on its way, or given back. Its works would hang black in the air before the sky; they come with their room. One in the hand stays. */
   private roomless(q: Placed) { const h = this.e.house; return this.e.held !== q && h.shows(q.slot.room) && !h.ready(q.slot) }
+  /** Works that stood between the eye and the opened one. They are not drawn until it is put back, also when the eye goes round it: else they would come and go with every turn. */
+  private aside = new Set<Placed>()
+  /** A work as a ray meets it, as it lies on its stand. */
+  private solid(q: Placed): Solid | null { if (!q.dims) return null; const { w, h, d } = q.dims; q.root.updateMatrixWorld(true); return { inv: q.root.matrixWorld.clone().invert(), box: new THREE.Box3(new V(-w / 2, 0, -d / 2), new V(w / 2, h, d / 2)) } }
+  /** Takes away what stands between `eye` and a work, its own enlargement too. Null: all of them are back. */
+  clear(q: Placed | null, eye?: THREE.Vector3, corners: readonly THREE.Vector3[] = []) {
+    if (!q || !eye) { this.aside.clear(); return }
+    const far = eye.distanceTo(q.mid), l = this.all.filter((o) => o !== q && !this.aside.has(o) && o.root.visible && o.mid.distanceTo(q.mid) < far + Math.hypot(o.radius, o.tall)).flatMap((o) => { const solid = this.solid(o); return solid ? [{ of: o, solid }] : [] })
+    for (const o of inTheWay(eye, spread(q.mid, corners), l)) this.aside.add(o)
+  }
   show(sees: readonly P.ZoneId[], all = false) {
     const p = this.e.camera.position, away = this.forShow || this.e.film.playing, due = (this.shares = this.due()); this.appearing(performance.now())
-    for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); const on = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT && !(away && roomOnly(q.piece.id)) && !this.roomless(q); q.hid = on && this.behind(q); q.root.visible = on && !q.hid; if (q.root.visible) { this.present(q, due(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
+    for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); const on = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT && !(away && roomOnly(q.piece.id)) && !this.roomless(q) && !this.aside.has(q); q.hid = on && this.behind(q); q.root.visible = on && !q.hid; if (q.root.visible) { this.present(q, due(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
     for (const [id, m] of this.props) m.visible = !!(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))?.root.visible
   }
   /** After the rooms have chosen their forms for this picture: a work whose stand is not drawn is not drawn either, so both come and go in the same picture. */

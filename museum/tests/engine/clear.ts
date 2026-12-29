@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as THREE from 'three'
+import { best, crosses, inTheWay, SIDES, spread } from '../../src/metal/engine/clear'
+import { Engine } from '../../src/metal/engine/engine'
+import { cornersOf } from '../../src/metal/engine/seat'
+import { Works, type Placed } from '../../src/metal/engine/works'
+import { PIECES } from '../../src/metal/world/collection'
+import * as P from '../../src/metal/world/plan'
+import built from './opened.stands.json'
+
+for (const [id, s] of Object.entries(built as unknown as Record<string, { top: number; at?: [number, number]; turn?: number; tilt?: P.Tilt; shift?: number[] }>)) P.raise(id, s.top, s.at, s.turn, s.tilt, s)
+const V = THREE.Vector3, camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.12, 100), house = { ofSlot: () => ({}), lampsOn: () => null, over: false, most: 1000, room: 1000 }
+const e = { tier: 'low', camera, canvas: { height: 1080 }, held: null, sight: null as { rooms: Set<string> } | null, scene: new THREE.Scene(), u: { uExpo: { value: 1 } }, lights: { expo: () => ({ value: 1 }) }, house }, works = new Works(e as unknown as Engine)
+works.set(PIECES); const all = [...works.bodies], own = [...works.placed.values()], aside = (works as unknown as { aside: Set<Placed> }).aside, by = (id: string) => works.placed.get(id)!
+const corners = (q: Placed) => { const k = q.piece.height / q.height; return cornersOf(q.slot, [q.dims!.w * k, q.dims!.h * k, q.dims!.d * k], q.piece.turn) }
+const solid = (o: Placed) => { const { w, h, d } = o.dims!; o.root.updateMatrixWorld(true); return { inv: o.root.matrixWorld.clone().invert(), box: new THREE.Box3(new V(-w / 2, 0, -d / 2), new V(w / 2, h, d / 2)) } }
+interface Post { x: number; z: number; r: number; y0: number; y1: number }
+/** The engine's own opening until the eye stands still, among posts and before a wall that stands across, so many metres before the middle of the work. */
+function opened(q: Placed, [fov, aspect]: readonly [number, number], posts: Post[] = [], wall = Infinity) {
+  const c = new THREE.PerspectiveCamera(fov, aspect, 0.12, 100), m = Object.create(Engine.prototype) as Engine, o = m as unknown as { inspectFrame(dt: number): void; inspect: { yaw: number; dist: number } }, a = (q.slot.yaw + (q.piece.turn ?? 0) + (q.piece.front ?? 0)) * (Math.PI / 180), n = new V(Math.sin(a), 0, -Math.cos(a)), body = { c: { posts, cast: (o: THREE.Vector3, d: THREE.Vector3, far: number) => { const t = (wall - o.clone().sub(q.mid).dot(n)) / d.dot(n); return t > 0 && t < far ? t : Infinity } } }
+  for (const [k, value] of Object.entries({ camera: c, scale: 1, works, unwind: new Map(), stood: () => q, visitor: { pos: new V(), yaw: 0, pitch: 0, body, from: () => {} }, last: null, inspect: null, fov })) Object.defineProperty(m, k, { value, writable: true, configurable: true })
+  for (const k of all) k.root.visible = true; m.openPiece(q.piece.id); for (let i = 0; i < 40; i++) o.inspectFrame(1); c.updateMatrixWorld(true); return { m, c, i: o.inspect }
+}
+const PHONE = [74, 390 / 844] as const, LAPTOP = [60, 16 / 9] as const
+
+test('nothing of the collection stands before an opened work, on a phone or a laptop, and all is back when it is closed', (t) => {
+  let away = 0, most = 0; const left: string[] = []
+  for (const shape of [PHONE, LAPTOP]) for (const q of own.filter((k) => k.dims)) {
+    const { m, c } = opened(q, shape); away += +(aside.size > 0); most = Math.max(most, aside.size); assert.ok(!aside.has(q), `${q.piece.id} took itself away`)
+    const l = all.filter((o) => o !== q && o.dims && !aside.has(o)).map((o) => ({ of: o, solid: solid(o) }))
+    for (const o of inTheWay(c.position, spread(q.mid, corners(q)), l)) left.push(`${q.piece.id} behind ${o.root.name}`)
+    m.closePiece(); assert.equal(aside.size, 0)
+  }
+  t.diagnostic(`${away} of ${own.length * 2} pictures had something before the work, at most ${most} things`); assert.deepEqual(left, []); assert.ok(away > 5 && away < 200, `${away}`)
+})
+test('the works that were hidden on a phone are free: the neighbour goes, and so does the enlarged copy beside its own small one', () => {
+  const gone = (id: string) => { const { m } = opened(by(id), PHONE), l = [...aside].map((o) => o.root.name); m.closePiece(); return l }
+  for (const [id, before] of [['c9b55247', '23b0ede9'], ['06ac57e5', '23b0ede9'], ['b0261fa3', 'fae0aaa3'], ['84c1d028', '84c1d028*']]) assert.ok(gone(id).includes(before), `${id}: ${before} still stands before it, away are ${gone(id)}`)
+})
+test('what was taken away is not drawn, and stays away while the eye goes round', () => {
+  const q = by('c9b55247'), { m, i } = opened(q, PHONE), l = [...aside]; assert.ok(l.length > 0); i.dist *= 0.7; for (let k = 0; k < 20; k++) (m as unknown as { inspectFrame(dt: number): void }).inspectFrame(1); for (const o of l) assert.ok(aside.has(o)); m.closePiece()
+})
+test('with nothing in the way the eye stands exactly as it did, and a wall or a post sends it to a better side', (t) => {
+  const q = by('23b0ede9'), free = opened(q, PHONE).i, yaw = (q.slot.yaw + (q.piece.turn ?? 0) + (q.piece.front ?? 0)) * (Math.PI / 180); assert.equal(free.yaw, yaw)
+  for (const k of own.filter((o) => o.dims).slice(0, 150)) { const a = opened(k, PHONE).i, b = opened(k, PHONE, [{ x: k.mid.x + 500, z: k.mid.z, r: 1, y0: -50, y1: 90 }]).i; assert.deepEqual([a.yaw, a.dist], [b.yaw, b.dist]); assert.equal(a.yaw, ((k.slot.yaw + (k.piece.turn ?? 0) + (k.piece.front ?? 0)) * Math.PI) / 180) }
+  const held = opened(q, PHONE, [], 9.95).i; t.diagnostic(`23b0ede9 before a wall: ${((held.yaw - yaw) * 180 / Math.PI).toFixed(0)} degrees to the side, ${held.dist.toFixed(1)} m asked for`); assert.ok(Math.abs(held.yaw - yaw) >= 0.6, 'a long work before a near wall is seen from its end')
+  const p = by('d6a39f45'), i = opened(p, PHONE).i, a = i.yaw, post = { x: p.mid.x + Math.sin(a) * i.dist * 0.5, z: p.mid.z - Math.cos(a) * i.dist * 0.5, r: 2.4, y0: -50, y1: 90 }, o = opened(p, PHONE, [post]).i; assert.ok(o.yaw !== a || o.dist < i.dist * 0.6, 'the post still stands before it')
+})
+test('the sides are tried from the middle outwards, and a side has to be clearly better', () => {
+  const l = SIDES.map((k) => ({ yaw: k, dist: 1 })); assert.equal(best(l, () => 0.5).yaw, 0); assert.equal(best(l, (p) => (p.yaw === 0 ? 0.08 : 0)).yaw, 0); assert.equal(best([{ yaw: 0, dist: 1 }, { yaw: 0.3, dist: 1 }, { yaw: 0.7, dist: 1 }], (p) => (p.yaw < 0.5 ? 0.9 : 0)).yaw, 0.7)
+  const q = { x: 0, z: 0, r: 0.5, y0: 0, y1: 1 }, a = new V(-2, 0.5, 0), b = new V(2, 0.5, 0); assert.ok(crosses(q, a, b)); assert.ok(!crosses(q, a.clone().setY(1.2), b.clone().setY(1.2))); assert.ok(!crosses(q, a.clone().setZ(0.6), b.clone().setZ(0.6))); assert.ok(!crosses(q, a, new V(-1, 0.5, 0))); assert.ok(crosses(q, a.clone().setY(3), b.clone().setY(-2)))
+})

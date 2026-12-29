@@ -5,6 +5,7 @@ import { Body } from '../world/body'
 import type { Piece } from '../world/collection'
 import { pointed, type Spot3 } from '../world/cases'
 import { beside, faceOf, NEAR, nearOf, viewOf, wholeFrom, type View } from '../world/near'
+import { best, crosses, SIDES, spread, type Place } from './clear'
 import { cornersOf, isHeld } from './seat'
 import * as P from '../world/plan'
 import { colliderOf } from '../world/rough'
@@ -60,7 +61,7 @@ const PALE = /^(nickel silver|silver|tin|pewter|platinum|palladium|alumini?um|ch
 const RIDE = 20000
 
 export interface Signs { write(name: (z: P.ZoneId) => string, font: string): void; show(zones: readonly P.ZoneId[]): void; dispose(): void }
-interface Hand { piece: Placed; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
+interface Hand { piece: Placed; /** From where it was last seen to that nothing stands before it. */ from?: THREE.Vector3; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
 
 export class Engine {
   gl: THREE.WebGLRenderer
@@ -227,11 +228,29 @@ export class Engine {
     const q = this.stood(id); if (!q) return
     if (this.scale < 1 && !this.eyes) { this.scale = 1; this.times.length = this.span = 0; this.fit() }
     const v = this.visitor, view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect, q.dims ? faceOf([q.dims.w, q.dims.h, q.dims.d], q.slot.pose) : undefined); this.last = q; this.inspect = { piece: q, view, yaw: (this.faces(q) * Math.PI) / 180, pitch: view.pitch, spin: 0, to: 0, on: 0, more: 0, dist: view.dist, lamp: new THREE.Vector2(-0.62, 0.42), back: { p: v.pos.clone(), yaw: v.yaw, pitch: v.pitch } }
-    if (q.dims) { const i = this.inspect, k = q.piece.height / q.height, l = cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn), from = (part?: number) => wholeFrom(l, i.yaw, i.pitch, this.fov, this.camera.aspect, part); /* one that only stands is seen as ever, unless it would reach over an edge */ if (isHeld(q.slot) || from(1) > view.dist) { i.dist = view.dist = Math.max(view.dist, from()); view.most = Math.max(view.most, view.dist) } }
+    if (q.dims) { const i = this.inspect, k = q.piece.height / q.height, l = cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn), from = (part?: number) => wholeFrom(l, i.yaw, i.pitch, this.fov, this.camera.aspect, part); /* one that only stands is seen as ever, unless it would reach over an edge */ if (isHeld(q.slot) || from(1) > view.dist) { i.dist = view.dist = Math.max(view.dist, from()); view.most = Math.max(view.most, view.dist) } if (!view.small) this.stance(l, q.slot) }
     q.used = performance.now(); set({ open: plainId(id), phase: 'inspect' })
   }
+  /** Where walls or things that stand fast, such as posts and furniture, keep a work out of the picture, the eye goes to the side from which most of it is seen, or stays nearer. Other works are only taken away, see `clear`. */
+  private stance(l: readonly THREE.Vector3[], slot: P.Slot) {
+    const i = this.inspect!, c = this.visitor.body?.c, q = i.piece; if (!c) return
+    const points = spread(q.mid, l), posts = c.posts.filter((p) => Math.hypot(p.x - q.mid.x, p.z - q.mid.z) > p.r + 0.02 && !(Math.hypot(p.x - slot.x, p.z - slot.z) < q.radius + p.r && p.y1 <= q.low + 0.05)), at = new V(), d = new V(), nearer = viewOf(q.tall, q.radius, this.fov, this.camera.aspect).dist
+    const ask = ({ yaw, dist }: Place) => {
+      const from = this.eyeOf(yaw, dist, at).distanceTo(q.mid), need = wholeFrom(l, yaw, i.pitch, this.fov, this.camera.aspect, 1), cut = Math.max(0, 1 - from / need); let lost = 0
+      for (const p of points) { const far = d.subVectors(at, p).length(), t = c.cast(p, d.divideScalar(far), far - 0.05); if ((t > 0.4 && t < far - 0.05) || posts.some((o) => crosses(o, p, at))) lost++ } return Math.min(1, cut + (1 - cut) * (lost / points.length))
+    }
+    const wide = (yaw: number) => Math.max(nearer, wholeFrom(l, yaw, i.pitch, this.fov, this.camera.aspect)), o = best([{ yaw: i.yaw, dist: i.dist }, ...(nearer < i.dist - 0.01 ? [{ yaw: i.yaw, dist: nearer }, { yaw: i.yaw, dist: (nearer + i.dist) / 2 }] : []), ...SIDES.slice(1).map((k) => ({ yaw: i.yaw + (k * Math.PI) / 180, dist: wide(i.yaw + (k * Math.PI) / 180) }))], ask)
+    i.yaw = o.yaw; i.dist = i.view.dist = o.dist; i.view.most = Math.max(i.view.most, o.dist)
+  }
+  /** Where the eye stands before the opened work: never under its floor, and before a wall that would be between. */
+  private eyeOf(yaw: number, dist: number, at: THREE.Vector3): THREE.Vector3 {
+    const i = this.inspect!, q = i.piece, mid = q.mid
+    at.set(Math.sin(yaw) * Math.cos(i.pitch), Math.sin(i.pitch), -Math.cos(yaw) * Math.cos(i.pitch)).multiplyScalar(dist).add(mid); at.y = Math.max(i.view.small ? Math.max(q.slot.y, q.low) + i.view.lift : P.groundY(q.slot.x, q.slot.z, q.slot.y) + 0.15, at.y)
+    const b = this.visitor.body, d = at.clone().sub(mid), l = d.length(), hit = b ? b.c.cast(mid, d.divideScalar(l), l + 0.25) : Infinity; if (hit < l + 0.25 && hit > 0.5) at.copy(mid).addScaledVector(d, hit - 0.25)
+    return at
+  }
   closePiece() {
-    const i = this.inspect; if (!i) return
+    const i = this.inspect; if (!i) return; this.works.clear(null)
     i.piece.uniforms.uLampOn.value = 0; this.visitor.yaw = i.back.yaw; this.visitor.pitch = i.back.pitch; this.visitor.from(this.camera); this.unwind.set(i.piece, Math.atan2(Math.sin(i.spin), Math.cos(i.spin))); this.inspect = null; set({ open: null, phase: 'walk' })
   }
   orbit(dx: number, dy: number) { const i = this.inspect; if (i) { i.to -= dx; i.pitch = Math.max(-0.35, Math.min(i.view.high, i.pitch + dy)) } }
@@ -240,8 +259,8 @@ export class Engine {
   light(o: { lamp?: boolean; more?: number }) { const i = this.inspect; if (!i) return; if (o.lamp !== undefined) i.on = o.lamp ? 1 : 0; if (o.more !== undefined) i.more = o.more }
   private inspectFrame(dt: number) {
     const i = this.inspect!, q = i.piece, h = q.tall, mid = q.mid.clone(), c = this.camera
-    const at = new V(Math.sin(i.yaw) * Math.cos(i.pitch), Math.sin(i.pitch), -Math.cos(i.yaw) * Math.cos(i.pitch)).multiplyScalar(i.dist).add(mid); at.y = Math.max(i.view.small ? Math.max(q.slot.y, q.low) + i.view.lift : P.groundY(q.slot.x, q.slot.z, q.slot.y) + 0.15, at.y)
-    const b = this.visitor.body, d = at.clone().sub(mid), l = d.length(), hit = b ? b.c.cast(mid, d.divideScalar(l), l + 0.25) : Infinity; if (hit < l + 0.25 && hit > 0.5) at.copy(mid).addScaledVector(d, hit - 0.25)
+    const at = this.eyeOf(i.yaw, i.dist, new V())
+    if (q.dims && !(i.from && i.from.distanceTo(at) < 0.05 * i.dist)) { if (!i.from) this.works.clear(null); const k = q.piece.height / q.height; i.from = at.clone(); this.works.clear(q, at, cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn)) }
     i.spin += (i.to - i.spin) * (1 - Math.exp(-dt * 12)); this.works.turn(q, i.spin); this.unwind.delete(q)
     c.position.lerp(at, 1 - Math.exp(-dt * 6)); c.up.set(0, 1, 0); c.lookAt(mid); c.updateMatrixWorld()
     const u = q.uniforms; if (!i.on) { u.uLampOn.value = 0; return }
