@@ -2,7 +2,7 @@
 name: iron-thread-look
 on:
   push:
-    branches: ['halls/iron-thread*', 'halls/thread']
+    branches: ['halls/iron-thread*']
 permissions:
   contents: read
 concurrency:
@@ -29,7 +29,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck && npm run lint && npm test
   look:
-    if: github.ref_name != 'halls/thread'
     name: ${{ matrix.site }} ${{ matrix.room }} ${{ matrix.tier }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
