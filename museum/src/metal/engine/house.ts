@@ -895,8 +895,11 @@ export class House {
     // the room the visitor walks into next begins beside the others, and one that takes long does not hold up the rest
     if (!this.covered && !this.way) { const soon = due.map((x) => ({ x, t: this.enters(x.s) })).filter((q) => q.t < SOON.begins).sort((a, b) => a.t - b.t)[0], go = soon && busy < (this.small ? 2 : 3) ? soon.x : busy === 1 && this.suites.every((s) => s.state !== 'coming' || now - (s.since ?? now) > (this.nextOn(s) === null ? SOON.long : SOON.steps)) ? next : undefined; if (go) { void this.bring(go.s); return } }
     if (busy) { this.next.want((next ? [next, ...due.filter((x) => x !== next)] : due).flatMap(({ s }) => [...listsOf(s.info).filter((_, k, l) => k !== laterOf(l)).map((l) => l.file), ...(s.info.crowd ? [s.info.crowd.file] : [])])); return } if (next) { void this.bring(next.s); return }
+    { const x = this.covered ? undefined : this.suites.find((s) => this.beside?.has(s.id) && s.state === 'away' && this.gone(s.out) && now - s.lost > (s.gave ? 60000 : 15000) && settles(this.cost(s), held + promised, most)); if (x) { void this.bring(x); return } }
     this.next.want([])
   }
+  /** What a better place for the eye before an opened work needs: it comes when nothing else is waited for, and only where nothing has to go for it. */
+  beside: ReadonlySet<string> = new Set()
   /** Whether a room out of sight would stay if it were fetched now: it was not thrown out while the visitor stood here, and one far off fits without another having to go. */
   private lasts(s: Suite, held: number, most: number) { return this.gone(s.out) && (s.places.some((p) => this.away(s, p) <= PASSED.hard) || settles(this.cost(s), held, most)) }
   /** Whether room has to be made: then works in the distance give up sizes nobody can see, too. */

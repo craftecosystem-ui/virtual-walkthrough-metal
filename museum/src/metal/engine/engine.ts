@@ -63,8 +63,8 @@ const RIDE = 20000
 
 export interface Signs { write(name: (z: P.ZoneId) => string, font: string): void; show(zones: readonly P.ZoneId[]): void; dispose(): void }
 /** What a place outside the hall of a work counts, against one from which a part of the work is lost. */
-const AWAY = 0.35
-interface Hand { piece: Placed; /** From where it was last seen to that nothing stands before it. */ from?: THREE.Vector3; /** What of the height of the picture was free when its place was chosen; the visitor's own hand ends that. */ free?: number; own?: boolean; /** Since when it is open, when its place was last chosen, whether something was still on its way then, and whether that is lacking where the eye is to go. */ since?: number; chosen?: number; late?: boolean; bare?: boolean; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
+const AWAY = 0.35, NONE: ReadonlySet<string> = new Set()
+interface Hand { piece: Placed; /** From where it was last seen to that nothing stands before it. */ from?: THREE.Vector3; /** What of the height of the picture was free when its place was chosen; the visitor's own hand ends that. */ free?: number; own?: boolean; /** When its place was last chosen; the better place whose rooms are not here yet; and whether it was placed under the cover, before they were. */ chosen?: number; wish?: Place | null; blind?: boolean; view: View; yaw: number; pitch: number; dist: number; spin: number; to: number; on: number; more: number; lamp: THREE.Vector2; back: { p: THREE.Vector3; yaw: number; pitch: number } }
 
 export class Engine {
   gl: THREE.WebGLRenderer
@@ -234,16 +234,16 @@ export class Engine {
     const q = this.stood(id); if (!q) return
     if (this.scale < 1 && !this.eyes) { this.scale = 1; this.times.length = this.span = 0; this.fit() }
     const v = this.visitor, view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect, q.dims ? faceOf([q.dims.w, q.dims.h, q.dims.d], q.slot.pose) : undefined); this.last = q; this.inspect = { piece: q, view, yaw: (this.faces(q) * Math.PI) / 180, pitch: view.pitch, spin: 0, to: 0, on: 0, more: 0, dist: view.dist, lamp: new THREE.Vector2(-0.62, 0.42), back: { p: v.pos.clone(), yaw: v.yaw, pitch: v.pitch } }
-    this.placeEye(); q.used = performance.now(); set({ open: plainId(id), phase: 'inspect' })
+    this.placeEye(); if (this.covered) this.sight = null; q.used = performance.now(); set({ open: plainId(id), phase: 'inspect' })
   }
   /** How much of the height of the picture no panel covers: on a phone the label lies over its lower part, and the picture is moved up by half of that. */
   private get free() { const v = this.camera.view; return v?.enabled ? Math.max(0.2, 1 - (2 * v.offsetY) / v.fullHeight) : 1 }
   /** Where the eye goes before the opened work, so that the whole of it stands in what is free of the picture. Asked again when the label comes, grows or is put away, until the visitor comes nearer or turns the work. */
   private placeEye() {
-    const i = this.inspect!, q = i.piece, free = (i.free = this.free); i.chosen = performance.now(); i.since ??= i.chosen; i.late = i.bare = false; if (!q.dims) return
-    const view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect, faceOf([q.dims.w, q.dims.h, q.dims.d], q.slot.pose)), k = q.piece.height / q.height, l = cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn); i.view = view; i.yaw = (this.faces(q) * Math.PI) / 180; i.dist = view.dist
+    const i = this.inspect!, q = i.piece, free = (i.free = this.free); i.chosen = performance.now(); i.wish = null; i.blind = false; this.house.beside = NONE; if (!q.dims) return
+    const view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect, faceOf([q.dims.w, q.dims.h, q.dims.d], q.slot.pose)), k = q.piece.height / q.height, l = cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn); i.view = view; i.yaw = (this.faces(q) * Math.PI) / 180; i.pitch = view.pitch; i.dist = view.dist
     const from = (part?: number) => wholeFrom(l, i.yaw, i.pitch, this.fov, this.camera.aspect, part, free) /* one that only stands is seen as ever, unless it would reach over an edge */
-    if (isHeld(q.slot) || from(1) > view.dist) { i.dist = view.dist = Math.max(view.dist, from()); view.most = Math.max(view.most, view.dist) } if (!view.small) this.stance(l, q.slot)
+    if (isHeld(q.slot) || from(1) > view.dist) { i.dist = view.dist = Math.max(view.dist, from()); view.most = Math.max(view.most, view.dist) } if (!view.small) this.stance(l, q.slot); else this.putEye([{ yaw: i.yaw, dist: i.dist }], (p) => p[0])
   }
   /** Where walls or things that stand fast, such as posts and furniture, keep a work out of the picture, the eye goes to the side from which most of it is seen, or stays nearer. Other works are only taken away, see `clear`. */
   private stance(l: readonly THREE.Vector3[], slot: P.Slot) {
@@ -254,14 +254,24 @@ export class Engine {
       const from = this.eyeOf(yaw, dist, at).distanceTo(q.mid), need = wholeFrom(l, yaw, i.pitch, this.fov, this.camera.aspect, 1, i.free), cut = Math.max(0, 1 - from / need); let lost = 0
       for (const p of points) { const far = d.subVectors(at, p).length(), t = c.cast(p, d.divideScalar(far), far - 0.05); if ((t > 0.4 && t < far - 0.05) || posts.some((o) => crosses(o, p, at))) lost++ } return Math.min(1, cut + (1 - cut) * (lost / points.length)) + (this.fromOwnHall(slot, at) ? 0 : AWAY)
     }
-    const o = best([{ yaw: i.yaw, dist: i.dist }, ...(nearer < i.dist - 0.01 ? [{ yaw: i.yaw, dist: nearer }, { yaw: i.yaw, dist: (nearer + i.dist) / 2 }] : []), ...SIDES.slice(1).map((k) => ({ yaw: i.yaw + (k * Math.PI) / 180, dist: wide(i.yaw + (k * Math.PI) / 180) }))], ask)
-    i.yaw = o.yaw; i.dist = i.view.dist = o.dist; i.view.most = Math.max(i.view.most, o.dist)
-    i.bare = this.lateAt(slot.zone, this.eyeOf(o.yaw, o.dist, at))
+    this.putEye([{ yaw: i.yaw, dist: i.dist }, ...(nearer < i.dist - 0.01 ? [{ yaw: i.yaw, dist: nearer }, { yaw: i.yaw, dist: (nearer + i.dist) / 2 }] : []), ...SIDES.slice(1).map((k) => ({ yaw: i.yaw + (k * Math.PI) / 180, dist: wide(i.yaw + (k * Math.PI) / 180) }))], (l) => best(l, ask))
   }
-  /** Whether something that is seen from there is still on its way. The place is chosen again until it is here. */
-  private lateAt(z: P.ZoneId, at: THREE.Vector3) { const l = this.house.awaits(z, this.house.small ? look(at) : groundIn(at, look(at))).length > 0; if (l) this.inspect!.late = true; return l }
-  /** Whether a place for the eye is in the hall of the work, and all that is seen from there is here. From the next hall one looks through a doorway, and where a room is still being brought the picture stays dark. */
-  private fromOwnHall({ zone: z, x, z: along }: P.Slot, at: THREE.Vector3) { return P.zoneIn(at.x, at.y, at.z) === z && P.hallAt(z, at.x, at.z) === P.hallAt(z, x, along) && !this.lateAt(z, at) }
+  /** The eye never goes on its own to where a room is lacking, or it would be dark there. Then it takes the best of the places that have all theirs, or stays where it is, and what the better one needs is fetched behind everything else. Under the cover of a jump it goes to the best at once, and the cover waits for it. */
+  private putEye(places: Place[], pick: (l: Place[]) => Place) {
+    const i = this.inspect!, first = pick(places), lacks = this.lackAt(first); let o: Place | null = first
+    if (lacks.length && this.covered) i.blind = true; else if (lacks.length) { i.wish = first; this.house.beside = new Set(lacks); const l = places.filter((p) => !this.lackAt(p).length); o = l.length ? pick(l) : null }
+    if (!o) { const d = new V().subVectors(this.camera.position, i.piece.mid), dist = Math.max(0.01, d.length()); o = { yaw: Math.atan2(d.x, -d.z), dist }; i.pitch = Math.asin(d.y / dist); i.view.least = Math.min(i.view.least, dist) }
+    i.yaw = o.yaw; i.dist = i.view.dist = o.dist; i.view.most = Math.max(i.view.most, o.dist)
+  }
+  /** The rooms that are not here and are needed there, or on the way there. */
+  private lackAt(p: Place) {
+    const z = this.inspect!.piece.slot.zone, to = this.eyeOf(p.yaw, p.dist, new V()), at = new V()
+    return [...new Set((this.covered ? [1] : [0.25, 0.5, 0.75, 1]).flatMap((k) => { at.lerpVectors(this.camera.position, to, k); return this.house.awaits(z, this.house.small ? look(at) : groundIn(at, look(at))) }))]
+  }
+  /** Whether nothing is to be seen but the cover of a jump. */
+  private get covered() { return !!this.post && this.post.fade <= 0 }
+  /** Whether a place for the eye is in the hall of the work: from the next one looks at it through a doorway. */
+  private fromOwnHall({ zone: z, x, z: along }: P.Slot, at: THREE.Vector3) { return P.zoneIn(at.x, at.y, at.z) === z && P.hallAt(z, at.x, at.z) === P.hallAt(z, x, along) }
   /** Where the eye stands before the opened work: never under its floor, and before a wall that would be between. */
   private eyeOf(yaw: number, dist: number, at: THREE.Vector3): THREE.Vector3 {
     const i = this.inspect!, q = i.piece, mid = q.mid
@@ -270,7 +280,7 @@ export class Engine {
     return at
   }
   closePiece() {
-    const i = this.inspect; if (!i) return; this.works.clear(null)
+    const i = this.inspect; if (!i) return; this.works.clear(null); this.house.beside = NONE
     i.piece.uniforms.uLampOn.value = 0; this.visitor.yaw = i.back.yaw; this.visitor.pitch = i.back.pitch; this.visitor.from(this.camera); this.unwind.set(i.piece, Math.atan2(Math.sin(i.spin), Math.cos(i.spin))); this.inspect = null; set({ open: null, phase: 'walk' })
   }
   orbit(dx: number, dy: number) { const i = this.inspect; if (i) { i.own = true; i.to -= dx; i.pitch = Math.max(-0.35, Math.min(i.view.high, i.pitch + dy)) } }
@@ -278,12 +288,13 @@ export class Engine {
   lamp(x: number, y: number) { this.inspect?.lamp.set(x, y) }
   light(o: { lamp?: boolean; more?: number }) { const i = this.inspect; if (!i) return; if (o.lamp !== undefined) i.on = o.lamp ? 1 : 0; if (o.more !== undefined) i.more = o.more }
   private inspectFrame(dt: number) {
-    const i = this.inspect!, q = i.piece, h = q.tall, mid = q.mid.clone(), c = this.camera; const now = performance.now(), open = now - (i.since ?? now); if (!i.own && (Math.abs(this.free - (i.free ?? 1)) > 0.02 || (i.late && open < 60000 && now - (i.chosen ?? now) > 1000))) this.placeEye()
-    /* the eye waits where it is until its new place is not dark, half a minute at the most */ if (i.bare && !i.own && open < 30000) { this.works.turn(q, i.spin); this.unwind.delete(q); return }
+    const i = this.inspect!, q = i.piece, h = q.tall, mid = q.mid.clone(), c = this.camera; const now = performance.now()
+    if (!i.own && (Math.abs(this.free - (i.free ?? 1)) > 0.02 || (i.blind && !this.covered) || (i.wish && this.covered))) this.placeEye()
+    else if (i.wish && !i.own && now - (i.chosen ?? now) > 1000) { i.chosen = now; const l = this.lackAt(i.wish); if (l.length) this.house.beside = new Set(l); else this.placeEye() }
     const at = this.eyeOf(i.yaw, i.dist, new V())
     if (q.dims && !(i.from && i.from.distanceTo(at) < 0.05 * i.dist)) { if (!i.from) this.works.clear(null); const k = q.piece.height / q.height; i.from = at.clone(); this.works.clear(q, at, cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn)) }
     i.spin += (i.to - i.spin) * (1 - Math.exp(-dt * 12)); this.works.turn(q, i.spin); this.unwind.delete(q)
-    c.position.lerp(at, dt ? 1 - Math.exp(-dt * 6) : 1) /* time stands still while the picture is dark: then the eye does not stop half way, where a room is missing that its own place does not need */; c.up.set(0, 1, 0); c.lookAt(mid); c.updateMatrixWorld()
+    c.position.lerp(at, dt && !this.covered ? 1 - Math.exp(-dt * 6) : 1) /* time stands still while the picture is dark: then the eye does not stop half way, where a room is missing that its own place does not need */; c.up.set(0, 1, 0); c.lookAt(mid); c.updateMatrixWorld()
     const u = q.uniforms; if (!i.on) { u.uLampOn.value = 0; return }
     const R = new V(1, 0, 0).applyQuaternion(c.quaternion), F = new V(0, 0, 1).applyQuaternion(c.quaternion), r = Math.max(h, q.radius * 2) * 0.62
     u.uLampOn.value = (4 * r * r + 2) * besideOwn((u.uKey.value as THREE.Vector3).length(), q.piece.material); (u.uLampP.value as THREE.Vector3).copy(mid).addScaledVector(R, i.lamp.x * r * 2.1).add(new V(0, i.lamp.y * r * 2.1, 0)).addScaledVector(F, r * (1.25 - Math.min(0.95, i.lamp.length() * 0.75)))
@@ -362,7 +373,7 @@ export class Engine {
     for (let k = 0; k < 600; k++) { const sees = this.sees(get().zone); this.works.stream(sees, 6); if (k % 10 === 0) { this.frame(1e-4); this.house.aim() } this.house.stream(sees, this.sight); const todo = this.works.bare(sees) || this.house.bare(sees, this.sight) || !this.house.idle || (near && this.works.owing()); if (!todo && this.works.idle) break; await new Promise((r) => setTimeout(r, 30)) }
   }
   teleport(x: number, z: number, yaw: number, pitch: number, y: number) {
-    this.film.stop(); this.visitor.jump(x, z, yaw, pitch, y)
+    this.film.stop(); this.visitor.jump(x, z, yaw, pitch, y); this.sight = null /* until the next picture: what was seen from the old place says nothing of the new one */
   }
   dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.signs?.dispose(); this.works.dispose(); this.stall.dispose(); this.marks.dispose(); this.ready?.dispose(); this.house.dispose(); this.plain?.dispose(); this.polish.dispose(); this.sky.dispose(); this.hours.dispose(); this.weather.dispose(); this.visitor.dispose(); this.clock.dispose(); this.post.dispose(); this.gl.dispose() }
 }
