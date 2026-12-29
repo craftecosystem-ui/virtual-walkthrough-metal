@@ -113,9 +113,10 @@ export class Held extends Barred {
   hall(eye: { x: number; y: number; z: number }): string | null {
     const g = this.gates.find((q) => HALL.test(q.to) && this.shut(q.to) && eye.y > q.floor && eye.y < q.floor + 3 && Math.hypot(eye.x - q.at[0], eye.z - q.at[1]) < NEAR && (eye.x - q.at[0]) * q.out[0] + (eye.z - q.at[1]) * q.out[1] < 0.6); return g?.to ?? null
   }
-  /** The room behind the closed door of a small room by the stairs before which somebody stands and which he faces, or nothing: such a room has two doors close together, and the words are for the one he is going to. */
-  landing(eye: { x: number; y: number; z: number }, faces: { x: number; z: number }): string | null {
-    const g = this.gates.find((q) => isLanding(q.to) && this.shut(q.to) && faces.x * q.out[0] + faces.z * q.out[1] > FACING * Math.hypot(faces.x, faces.z) && eye.y > q.floor && eye.y < q.floor + 3 && Math.hypot(eye.x - q.at[0], eye.z - q.at[1]) < NEAR && (eye.x - q.at[0]) * q.out[0] + (eye.z - q.at[1]) * q.out[1] < 0.6); return g ? behindIt(g.to) : null
+  /** The room behind the closed door before which somebody waits, or nothing: of a small room by the stairs, of a bell, of the Hold, the north door. Two such doors may stand close together, so the words are for the one he leans against, else for the one he faces, else for the one he leaned against last, still stands at and has not turned his back to. */
+  waitsAt(eye: { x: number; y: number; z: number }, faces: { x: number; z: number }): string | null {
+    const l = this.gates.filter((q) => this.shut(q.to) && !this.free.has(q.to) && !STOREY.test(q.to) && !HALL.test(q.to) && eye.y > q.floor && eye.y < q.floor + 3 && Math.hypot(eye.x - q.at[0], eye.z - q.at[1]) < NEAR && (eye.x - q.at[0]) * q.out[0] + (eye.z - q.at[1]) * q.out[1] < 0.6)
+    const last = l.find((q) => q.to === this.asked), long = Math.hypot(faces.x, faces.z), to = (q: Gate) => faces.x * q.out[0] + faces.z * q.out[1], g = (this.stops && last) || l.filter((q) => to(q) > FACING * long).sort((a, b) => to(b) - to(a))[0] || (last && to(last) > -FACING * long ? last : undefined); return g ? behindIt(g.to) : null
   }
   /** The bell whose closed door somebody waits before, or nothing. */
   get asks() { return this.asked }

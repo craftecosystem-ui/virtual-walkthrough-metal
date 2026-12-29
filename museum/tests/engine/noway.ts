@@ -20,3 +20,15 @@ test('no words where the way is whole, was looked for again, was told already, o
   assert.deepEqual((await press(to(10, true))).said, []); assert.deepEqual((await press(to(6, false), { tries: 1 })).said, [])
   for (const way of [null, to(6, false)]) for (const o of [{ told: true }, { quiet: true }]) assert.deepEqual((await press(way, o)).said, [])
 })
+test('who is held before a closed door for twelve seconds goes on by himself to where he pressed, also to a work beyond it; one held up by anything else gives up', async () => {
+  const { Visitor } = await import('../../src/metal/engine/visitor'), { Held, landingGates, northGate, storeyGates } = await import('../../src/metal/engine/held'), { Body, REST } = await import('../../src/metal/world/body'), { colliderOf, roughOf } = await import('../../src/metal/world/rough'), { FLOORS, LAYOUT, MUSEUM, SHAFT, THE_GONG } = await import('../../src/metal/world/plan'), { Way } = await import('../../src/metal/world/way')
+  const c = colliderOf(roughOf(MUSEUM, { r: SHAFT.r, wall: SHAFT.wall, low: FLOORS.fire - 1, high: FLOORS.crown - 0.4, gong: THE_GONG, stops: THE_GONG.stops.map((s) => ({ ...s })) })), way = new Way(c), gate = (to: string) => [...landingGates(LAYOUT.doors), ...northGate(LAYOUT.doors), ...storeyGates(LAYOUT.doors)].find((g) => g.to === to)!
+  const walk = (g: ReturnType<typeof gate>, stops: boolean, face: object | null) => {
+    const held = new Held([g]), b = new Body(c), side = (k: number) => ({ x: g.at[0] + g.out[0] * k, y: g.floor, z: g.at[1] + g.out[1] * k }), from = side(-1.8), end = side(g.to.startsWith('shaft') ? 1.2 : 3); c.movers = [THE_GONG, held]; THE_GONG.set('house'); b.place(from.x, from.y, from.z); let arrived = false
+    const v = Object.create(Visitor.prototype) as { travel(t: unknown, dt: number, ask: unknown): void; trip: unknown }, t = { to: end, hit: null, n: null, walk: null, search: null, blind: false, face, then: () => { arrived = true }, id: '', tries: 0, quiet: false, told: false }; Object.assign(v, { body: b, pos: b.p, way, trip: t, marks: null, yaw: 0, pitch: 0, to: { yaw: 0, pitch: 0 }, e: { house: { doors: stops ? held : { stops: false } } } })
+    let least = Infinity; for (let i = 0; i < 20 * 30 && v.trip; i++) { const now = 1e6 + (i * 1000) / 30, shut = i < 12 * 30; held.step(now, () => shut, () => false, () => 0, now, true, () => true); const ask = { ...REST }; v.travel(t, 1 / 30, ask); held.on = true; b.step(1 / 30, ask); held.on = false; if (shut) least = Math.min(least, Math.hypot(b.p.x - end.x, b.p.z - end.z)) }
+    return { arrived, off: Math.hypot(b.p.x - end.x, b.p.z - end.z), least }
+  }
+  for (const to of ['round ahead', 'cross-4 ahead', 'cross-0', 'shaft-house']) for (const face of [null, { yaw: 0, pitch: 0 }]) { const w = walk(gate(to), true, face); assert.ok(w.least > 0.9, `${to}: held, ${w.least}`); assert.ok(w.arrived && w.off < 0.5, `${to}${face ? ', a work' : ''}: ends ${w.off.toFixed(2)} m away`) }
+  assert.equal(walk(gate('round ahead'), false, null).arrived, false, 'without the word of the door the walk is dropped')
+})

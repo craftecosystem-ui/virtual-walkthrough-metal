@@ -17,6 +17,8 @@ export interface State {
   bringing: boolean
   /** What is brought behind a closed gate while the visitor sees the hall before it. Null where the room itself is meant. */
   behind: ZoneId | null
+  /** The room that is waited for in the dark and under the cover: not always the one the visitor counts to. */
+  awaited: ZoneId | null
   /** What is behind the closed gate cannot be fetched just now. */
   stalled: boolean
   /** And a try for it has failed; else it is only on its way. */
@@ -46,7 +48,7 @@ export interface State {
   studio: boolean
   error: string
 }
-let state: State = { phase: 'loading', progress: 0, held: false, bringing: false, behind: null, stalled: false, fails: false, share: null, slow: false, hour: 'day', zone: 'link', hall: null, tier: 'medium', near: null, sense: 1, buzz: true, wet: 'dry', ghost: false, open: null, caption: '', filmT: 0, sound: false, rain: false, storm: false, torch: false, map: false, help: false, still: false, pieces: [], studio: false, error: '' }
+let state: State = { phase: 'loading', progress: 0, held: false, bringing: false, behind: null, awaited: null, stalled: false, fails: false, share: null, slow: false, hour: 'day', zone: 'link', hall: null, tier: 'medium', near: null, sense: 1, buzz: true, wet: 'dry', ghost: false, open: null, caption: '', filmT: 0, sound: false, rain: false, storm: false, torch: false, map: false, help: false, still: false, pieces: [], studio: false, error: '' }
 const subs = new Set<() => void>()
 export const get = () => state
 export function set(p: Partial<State>) {

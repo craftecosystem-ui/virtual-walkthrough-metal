@@ -233,8 +233,10 @@ export class Pictures {
   only: 'ahead' | 'dark' | 'way' | null = null
   /** The room that ends the dark, or the one behind the door ahead, is on its way or not even asked for: until it has come nothing else of a first picture passes, or the skins of bells far off fill the line while its shapes are read. */
   bound = false
+  /** The hall one is set down in still has something of its own to ask for: until then no other room's pictures begin. */
+  hall = false
   /** Whether this may be fetched now. `waited`: something the view waits for lacks its first size. */
-  private may(p: Picture, waited: boolean) { return !this.only || (this.only === 'way' ? (p.short ? p.urgent || p.ahead || !(waited || this.bound) : p.blurred && !waited) : this.only === 'ahead' ? p.short || (p.blurred && !waited) : p.short && (p.urgent || p.ahead || !(waited || this.bound))) }
+  private may(p: Picture, waited: boolean) { if (this.hall && !p.ahead) return false; return !this.only || (this.only === 'way' ? (p.short ? p.urgent || p.ahead || !(waited || this.bound) : p.blurred && !waited) : this.only === 'ahead' ? p.short || (p.blurred && !waited) : p.short && (p.urgent || p.ahead || !(waited || this.bound))) }
   /** What is on its way for another room is broken off while the next one waits for the line, each picture twice at the most. */
   private cut(waited: boolean) { if (this.bound && (this.only === 'dark' || this.only === 'way')) for (const p of this.all.values()) if (p.stop && !p.stop.signal.aborted && !p.turning && p.cuts < CUTS && !this.may(p, waited)) { p.cuts++; p.stop.abort() } }
   stream(most = 6) {
