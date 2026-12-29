@@ -27,8 +27,8 @@ export const SHOTS = [
   { name: 'body', room: 'body', at: [4.613, -17.709, 107.9, 0, 40.4], lens: 60, hour: 'gold', clear: 4 },
   { name: 'fire', room: 'fire', at: [12.002, -3.194, 150.5, 17.4, -9], lens: 37.4, hour: 'gold', clear: 4 },
   { name: 'voice', room: 'voice', at: [4.971, -17.924, 121.5, 3.52, 29.8], lens: 50.5, hour: 'gold', clear: 4 },
-  // the plate with the sand in front, the drapery behind it
-  { name: 'bronze', room: 'bronze', at: [-27.16, 11.25, 247.5, -7, 0], lens: 60, hour: 'gold', clear: 4 },
+  // the plate with its first figure in the sand in front, the drapery behind it
+  { name: 'bronze', room: 'bronze', at: [-27.16, 11.25, 247.5, -7, 0], lens: 60, hour: 'gold', clear: 4, more: [{ at: [-27.16, 11.25, 247.5, 0, 0], lens: 60 }] },
   { name: 'market', room: 'market', at: [3.88, -15.01, 116.45, 0.67, 15.4], lens: 53.7, hour: 'gold', clear: 4 },
   { name: 'silver', room: 'silver', at: [32.292, 14.051, 102, 4, 0], lens: 40.1, hour: 'gold', clear: 4 },
   // the beam on the hour dial, under the vault

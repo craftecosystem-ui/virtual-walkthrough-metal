@@ -31,6 +31,12 @@ test('on a phone the row of buttons waits behind one button while a work is open
   assert.match(c, /\n\.ui-icon-btn\.st-row-btn \{ display: none; \}\n@media \(max-width: 720px\) \{\n {2}\.ui-icon-btn\.st-row-btn \{ display: inline-flex; width: 44px; height: 44px;/); assert.ok(c.includes(".ui-hud__right[data-row='shut'] > :not(.st-row-btn) { display: none; }"))
 })
 test('the label of a work ends before the compass to the gong on a phone, and the name of the room does not lie over an open work', () => {
-  assert.match(css('Compass'), /@media \(max-width: 640px\) \{ \.st:has\(\.cp-far\) \.ui-prompt \{ box-sizing: border-box; max-width: calc\(100vw - 2 \* var\(--edge\)[^;]* - 124px\); \}/)
+  const c = css('Compass'); assert.match(c, /\.st:has\(\.cp-far\):not\(:has\(\.ui-hint\.is-visible\)\) \.ui-prompt \{ box-sizing: border-box; max-width: calc\([^;]* - 124px\); \}/); assert.ok(c.includes('.st:has(.ui-hint.is-visible) .cp-far { display: none; }'))
+  assert.match(css('stone-ui'), /@media \(max-width: 640px\) \{ \.ui-prompt:has\(\.ui-prompt__mark\) \{ box-sizing: border-box; flex-wrap: wrap;/, 'the words about the tap go below a long name: beside it they broke it into letters')
   assert.ok(css('stone-ui').includes("@media (max-width: 980px), (max-height: 560px) { .st[data-phase='inspect'] .st-where { visibility: hidden; } }"))
+})
+test('the card of the gong stands under the row of buttons, and only the list of the floors gives way', () => {
+  const g = css('GongCard'); assert.match(g, /--head: calc\(var\(--edge\) \+ var\(--safe-t\) \+ max\(56px, var\(--bar-h, 0px\) \+ 8px\)\)/); assert.match(g, /--room: calc\(100dvh \/ var\(--a11y-zoom, 1\) - var\(--head\) - var\(--foot\)\)/, 'large letters make the window smaller')
+  assert.match(g, /@media \(min-width: 641px\) and \(min-height: 561px\) \{\s*\.gc \{ display: flex; flex-direction: column;[^}]*top: var\(--head\);[^}]*max-height: var\(--room\); \}\s*\.gc > \* \{ flex: none; \}/); assert.match(g, /\.gc-list \{ display: block; flex: 0 1 auto; min-height: [^;]+; overflow: hidden auto;/)
+  assert.match(g, /\.gc\[data-open\] \{ overflow: hidden auto;/, 'long words on a phone: the card scrolls, nothing is cut off')
 })
