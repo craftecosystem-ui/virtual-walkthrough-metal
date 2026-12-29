@@ -53,7 +53,7 @@ test('under the cover of a jump to a work whose eye stands in the open air, no s
 })
 test('what a better place before an opened work needs comes when nothing else is on its way, and only where there is room for it', () => {
   let quiet = 0; for (const id of Object.keys(PACKED)) {
-    const make = (held = 1e9) => { const m = museum(); m.look_(30, 'round'); for (const s of m.l) s.state = 'here'; m.by(id).state = 'away'; Object.defineProperty(m.h, 'held', { value: held, configurable: true }); return m }, turns = (m: ReturnType<typeof museum>) => { for (let i = 0; i < 60; i++) m.turn(); return m.begun.includes(id) }, wish = (m: ReturnType<typeof museum>) => { Object.assign(m.h, { beside: new Set([id]) }); return m }
+    const make = (held = 1e9) => { const m = museum(); m.look_(30, 'round'); for (const s of m.l) s.state = 'here'; m.by(id).state = 'away'; Object.defineProperty(m.h, 'held', { value: held, configurable: true }); Object.defineProperty(m.h, 'rank', { value: () => 5000 }) /* nothing about asks for it */; return m }, turns = (m: ReturnType<typeof museum>) => { for (let i = 0; i < 60; i++) m.turn(); return m.begun.includes(id) }, wish = (m: ReturnType<typeof museum>) => { Object.assign(m.h, { beside: new Set([id]) }); return m }
     if (turns(make())) continue; quiet++; assert.ok(turns(wish(make())), id); assert.ok(!turns(wish(make(2.99e9))), `${id}: nothing goes for it`)
     const m = wish(make()), other = m.l.find((s) => s.id !== id && s.id.startsWith('shaft') && !s.far)!; other.state = 'coming'; assert.ok(!turns(m), `${id}: behind all else`)
   }
