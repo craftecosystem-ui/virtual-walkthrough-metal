@@ -35,7 +35,7 @@ test('the plate wears the bronze of the closed doors, keeps its fading, and is d
 })
 test('the two doorways of the hall below stay closed until the open air is here too: through the bridge alone one looked into the bare sky', () => {
   assert.ok(toTheAir('mouth-south', 'cross-4') && toTheAir('mouth-north', 'cross-0')); for (const [a, b] of [['mouth-south', 'mouth-up-west'], ['cross-4', 'mouth-south'], ['cross-4', 'copper'], ['mouth-up-west', 'house-north'], ['round', 'mouth-south']]) assert.ok(!toTheAir(a, b), `${a} ${b}`)
-  assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /m\.userData\.air = toTheAir\(way\.from, way\.to\)/); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /!m\.userData\.air \|\| \(this\.airHere && !this\.suites\.some\(\(s\) => this\.lacksBell\(s\)\)\) \|\| this\.doors\.waited\(/)
+  assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /m\.userData\.air = toTheAir\(way\.from, way\.to\)/); assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /!m\.userData\.air \|\| this\.airHere/)
 })
 test('behind the closed gate of a storey stands a second plate, larger where the wall hides it, and before the leaves nothing of the plain shaft is drawn', () => {
   type C = [number, number, number]; const wall = (l: number[][]) => (take: (a: C, b: C, c: C) => void) => { for (const [x0, x1, y0, y1, z] of l) { take([x0, y0, z], [x1, y0, z], [x1, y1, z]); take([x0, y0, z], [x1, y1, z], [x0, y1, z]) } }

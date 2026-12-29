@@ -22,9 +22,9 @@ export const SHOTS = [
   // from the door, by day, when the net throws its shadow over the floor
   { name: 'thread', room: 'thread', at: [-11.25, -27.16, 333, -3, 0], lens: 60, hour: 'day', clear: 4 },
   // near the trunk, which is hot at its foot and in its forks, with a red lamp at each side; or a step nearer
-  { name: 'iron', renew: 4, room: 'iron', at: [11.58, -31.97, 42.5, 2, 0], lens: 60, hour: 'gold', clear: 4, more: [{ at: [12.2, -32.6, 42.5, 6, 0], lens: 56 }] },
+  { name: 'iron', room: 'iron', at: [11.58, -31.97, 42.5, 2, 0], lens: 60, hour: 'gold', clear: 4, more: [{ at: [12.2, -32.6, 42.5, 6, 0], lens: 56 }] },
   // the coil in the first bead, from the way in
-  { name: 'body', renew: 4, room: 'body', at: [4.613, -17.709, 107.9, 0, 40.4], lens: 60, hour: 'gold', clear: 4 },
+  { name: 'body', room: 'body', at: [4.613, -17.709, 107.9, 0, 40.4], lens: 60, hour: 'gold', clear: 4 },
   { name: 'fire', room: 'fire', at: [12.002, -3.194, 150.5, 17.4, -9], lens: 37.4, hour: 'gold', clear: 4 },
   { name: 'voice', room: 'voice', at: [4.971, -17.924, 121.5, 3.52, 29.8], lens: 50.5, hour: 'gold', clear: 4 },
   // the plate with its first figure in the sand in front, the drapery behind it
@@ -56,11 +56,11 @@ export const SHOTS = [
 /** What one sees while doing something. The museum's buttons and cards are never in these pictures; `over`: only this thing of the page lies over the room, which is dimmed behind it, and the picture is cut round it, or, with a `part`, stays sharp and shows that part of the window (`top`: only its upper part). `part`: only this much of the window: from the left, from the top, how wide.
  * `needs`: what has to be there, or it is no picture of it. `spare`: another try for the card of the same name, beside a trial only. */
 export const PANELS = [
-  { name: 'f-film', renew: 3, bells: true, link: '?tour', act: 'film', part: [0.2, 0.18, 0.66] }, { name: 'f-guide', link: '#object=6862a3c6', needs: '.st-piece' }, { name: 'f-map', renew: 5, link: '?at=-11.183,36.301,174,-3.6,0', act: 'map', needs: '.st-map[data-style="dial"][data-view="dial"]', over: '.st-map .mm-full', again: true },
+  { name: 'f-film', bells: true, link: '?tour', act: 'film', part: [0.2, 0.18, 0.66] }, { name: 'f-guide', link: '#object=6862a3c6', needs: '.st-piece' }, { name: 'f-map', renew: 5, link: '?at=-11.183,36.301,174,-3.6,0', act: 'map', needs: '.st-map[data-style="dial"][data-view="dial"]', over: '.st-map .mm-full', again: true },
   { name: 'f-languages', renew: 3, link: '?at=-18.757,24.455,159,6,0', act: 'languages', needs: '.ui-lang [role="menu"]', over: '.ui-lang .ui-quality__menu', again: true },
   /* of the eight animals of the trail: the cranes */ { name: 'f-trail', link: '#object=46a7d32c', needs: '.st-piece', part: [0.1, 0.2, 0.54] },
   /* on the gong, looking at the lamps of the Round, with the microphone on */ { name: 'f-echo', link: '?room=round', at: [2, 5.5, 0, -5, 0], lens: 60, gong: 'mouth', hour: 'gold', act: 'echo', needs: '.gv[data-on]', over: '.gc', part: [0.2, 0.1, 0.8] },
-  { name: 'f-aloft', renew: 3, bells: true, link: '?room=link', act: 'aloft', needs: '.st-aloft__bar' },
+  { name: 'f-aloft', bells: true, link: '?room=link', act: 'aloft', needs: '.st-aloft__bar' },
   { name: 'f-piece', link: '#object=55a10e60', needs: '.st-piece' }, { name: 'f-closer', link: '#object=81a15818', act: 'closer', needs: '.st-closer', keys: ['-', 'turn', 'turn', 'turn', 'turn'] } /* f-games is a picture of the game itself, taken by game.mjs: from here only the empty smithy behind it would come */,
   { name: 'f-passport', renew: 5, link: '?at=-4.021,30.574,246,6,0', act: 'passport', needs: '[role="dialog"], dialog[open]', over: '.st-seals', top: true }, { name: 'f-photo', link: '?at=10.639,25.684,157.5,6,0', act: 'photo', needs: '.ui-photo__bar' },
 ]
