@@ -37,6 +37,14 @@ test('a jump into the Lamp: its gate is closed, so the cover waits for the hall 
   for (const id of ['shaft-lamp-far', 'gong']) { assert.ok(!inner.opens('shaft-lamp'), `it opens without ${id}`); by(id).state = 'here'; step() } assert.ok(inner.opens('shaft-lamp') && !doors.shut('shaft-lamp'), 'it never opens'); by('gong').state = 'away'; step(); assert.ok(inner.opens('shaft-lamp'), 'an open one closes no more'); assert.deepEqual(h.awaits('lamps', lies, false, true).sort(), ['gong', 'shaft-sky-far'], 'through an open gate a cover waits for all that one sees')
   assert.ok(h.seen(by('shaft-lamp-far'), by('shaft-lamp-far').places[0], SEES.lamps, sight), 'it is what one sees')
 })
+test('from the Fire nobody waits for the storeys that the gong hides: only for those up to it, wherever it lies', (c) => {
+  c.after(() => THE_GONG.set('mouth')); SIGHT.pit(['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], -1, ['round']); const order = ['mouth', 'house', 'market', 'field', 'voice', 'body', 'sky', 'lamp']
+  for (const z of ['ironworks', 'fire'] as const) for (const stop of ['mouth', 'house', 'field', 'fire']) {
+    const { h, e, l } = museum(), { eye, sight } = arrive(z, stop); e.camera.position.copy(eye); l.push(part('fire', z, ['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], [-9, -1])); const upTo = stop === 'fire' ? order.length : order.indexOf(stop) + 1, hidden = order.slice(upTo).map((k) => `shaft-${k}`)
+    const waits = [...h.awaits(z, sight, false, true), ...h.awaits(z, sight, true, true), ...(h as unknown as { missing(eye: object): Part[] }).missing(eye).map((s) => s.id)]; for (const k of hidden) assert.ok(!waits.includes(k) && !waits.includes(`${k}-far`), `${z}, the gong at ${stop}: ${k}`)
+    assert.ok(waits.includes('shaft-mouth-far') && waits.includes('fire'), `${z}, the gong at ${stop}: ${waits}`); if (stop === 'fire') assert.ok(waits.includes('shaft-house-far'), 'the shaft is open above a gong down here')
+  }
+})
 test('whatever is loaded is what the cover waits for: from every place one can jump to it lifts, whatever stop the gong is at', () => {
   for (const { id } of ZONES) for (const stop of ['mouth', 'lamp']) { if (id === 'gong') continue; const { h, e, l, held, run } = museum(), { eye, sight } = arrive(id, stop); e.camera.position.copy(eye); for (const s of l) if (s.far) held.add(s.far.id); run(id, sight); assert.deepEqual(h.awaits(id, sight, false, true).filter((q) => q.startsWith('shaft')), [], `${id}, the gong at ${stop}`) }
 })
