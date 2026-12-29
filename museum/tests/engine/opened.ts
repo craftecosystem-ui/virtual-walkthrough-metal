@@ -37,22 +37,24 @@ test('the middle of a work is the middle of what is drawn of it, on every stand 
   assert.ok(all.length >= 671 && all.filter(moved).length > 150, `${all.length} works, ${all.filter(moved).length} held in some way`)
   for (const q of all) { const b = along(q), off = b.getCenter(new V()).length(); assert.ok(off < 1e-4, `${q.piece.id} on ${q.slot.id}: ${off} m beside it`); assert.ok(Math.abs(b.min.y + q.mid.y - q.low) < 1e-4, `${q.piece.id} on ${q.slot.id}: lowest ${b.min.y + q.mid.y}, told ${q.low}`) }
 })
-test('every work that its stand holds in some way is whole in the picture when it is opened, large enough, with the eye neither in it nor in its tray, on a laptop and on a phone', (t) => {
-  const small: string[] = [], bad: string[] = [], wide = { laptop: 0, phone: 0 }
+test('every work is whole in the picture when it is opened, large enough, with the eye neither in it nor in its tray, on a laptop and on a phone', (t) => {
+  const small: string[] = [], bad: string[] = []
   for (const [name, shape] of Object.entries(SHAPES)) for (const q of open) {
     const { camera } = opened(q, shape), l = drawn(q), k = part(l, camera), b = boxOf(l), who = `${name} ${q.piece.id} on ${q.slot.id} (${moved(q) ? 'held' : 'stands'}, ${q.piece.height} m)`
-    if (k.near < -1) bad.push(`${who}: cut by the lens`); if (!moved(q)) { if (Math.max(k.x, k.y) > 1) wide[name as keyof typeof SHAPES]++ } else if (k.x > 1 || k.y > 1) bad.push(`${who}: reaches ${k.x.toFixed(2)} by ${k.y.toFixed(2)}, near ${k.near.toFixed(2)}`)
+    if (k.near < -1) bad.push(`${who}: cut by the lens`); if (k.x > 1 || k.y > 1) bad.push(`${who}: reaches ${k.x.toFixed(2)} by ${k.y.toFixed(2)}, near ${k.near.toFixed(2)}`)
     if (k.fills < 0.2) small.push(`${who}: fills ${k.fills.toFixed(2)}`); if (b.containsPoint(camera.position)) bad.push(`${who}: the eye is in it`); if (camera.position.y < Math.max(q.slot.y, b.min.y) - 1e-6 && q.tall < 0.25 && q.radius < 0.125) bad.push(`${who}: the eye is under its tray`)
   }
-  t.diagnostic(`${open.length * 2} pictures; of the works that only stand ${wide.laptop} on a laptop and ${wide.phone} on a phone reach over an edge, as before: they are looked at as they were`); assert.deepEqual([bad, small], [[], []])
+  t.diagnostic(`${open.length * 2} pictures`); assert.deepEqual([bad, small], [[], []])
 })
-test('a work that only stands is looked at from the very same place as before', () => {
-  let n = 0; for (const shape of Object.values(SHAPES)) for (const q of all.filter((k) => !moved(k))) {
+test('a work that only stands is looked at from the very same place as before, and from farther back only where it reached over an edge', (t) => {
+  const farther = { laptop: 0, phone: 0 }; let n = 0
+  for (const [name, shape] of Object.entries(SHAPES)) for (const q of open.filter((k) => !moved(k))) {
     const [fov, aspect] = shape, { camera, view } = opened(q, shape), was = viewOf(q.tall, q.radius, fov, aspect, faceOf([q.dims!.w, q.dims!.h, q.dims!.d], undefined)), yaw = ((q.slot.yaw + (q.piece.turn ?? 0) + (q.piece.front ?? 0)) * Math.PI) / 180, mid = new V(q.slot.x, q.slot.y + q.tall * 0.5, q.slot.z)
-    const at = new V(Math.sin(yaw) * Math.cos(was.pitch), Math.sin(was.pitch), -Math.cos(yaw) * Math.cos(was.pitch)).multiplyScalar(was.dist).add(mid); at.y = Math.max(was.small ? q.slot.y + was.lift : P.groundY(q.slot.x, q.slot.z, q.slot.y) + 0.15, at.y)
-    assert.deepEqual(view, was); assert.deepEqual(q.mid.toArray(), mid.toArray(), q.piece.id); assert.ok(camera.position.distanceTo(at) < 1e-9, `${q.piece.id}: ${camera.position.distanceTo(at)}`); assert.equal(camera.near, nearOf(q.tall, q.radius, at.distanceTo(mid))); n++
+    const from = (dist: number) => { const at = new V(Math.sin(yaw) * Math.cos(was.pitch), Math.sin(was.pitch), -Math.cos(yaw) * Math.cos(was.pitch)).multiplyScalar(dist).add(mid); at.y = Math.max(was.small ? q.slot.y + was.lift : P.groundY(q.slot.x, q.slot.z, q.slot.y) + 0.15, at.y); return at }
+    const old = new THREE.PerspectiveCamera(fov, aspect, 0.001, 100); old.position.copy(from(was.dist)); old.lookAt(mid); old.updateMatrixWorld(true); const k = part(drawn(q), old), over = k.x > 1 || k.y > 1
+    assert.deepEqual(q.mid.toArray(), mid.toArray(), q.piece.id); if (over) { farther[name as keyof typeof farther]++; assert.ok(view.dist > was.dist, `${name} ${q.piece.id} reached over an edge and stays`); assert.ok(camera.position.distanceTo(from(view.dist)) < 1e-9); assert.ok(view.most >= view.dist) } else { assert.deepEqual(view, was, `${name} ${q.piece.id} on ${q.slot.id}: ${k.x} by ${k.y}`); assert.ok(camera.position.distanceTo(from(was.dist)) < 1e-9, q.piece.id); assert.equal(camera.near, nearOf(q.tall, q.radius, from(was.dist).distanceTo(mid))) } n++
   }
-  assert.ok(n > 800, `${n}`)
+  t.diagnostic(`${n} pictures; from farther back: ${farther.laptop} on a laptop, ${farther.phone} on a phone`); assert.ok(n > 800 && farther.laptop < 6 && farther.phone > 90, JSON.stringify(farther))
 })
 test('a work turned in the hand turns about its own middle, and stays in the picture all the way round', () => {
   for (const q of all.filter(moved)) { const m = q.mid.clone(); for (const spin of [0.7, 1.9, Math.PI, 4.4]) { works.turn(q, spin); const far = boxOf(drawn(q)); if (!q.real) assert.ok(far.getCenter(new V()).distanceTo(m) < 1e-4, `${q.piece.id} on ${q.slot.id} swings away`); assert.deepEqual(q.mid.toArray(), m.toArray()) } works.turn(q, 0); assert.ok(along(q).getCenter(new V()).length() < 1e-4) }

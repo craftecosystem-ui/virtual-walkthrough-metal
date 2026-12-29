@@ -227,7 +227,7 @@ export class Engine {
     const q = this.stood(id); if (!q) return
     if (this.scale < 1 && !this.eyes) { this.scale = 1; this.times.length = this.span = 0; this.fit() }
     const v = this.visitor, view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect, q.dims ? faceOf([q.dims.w, q.dims.h, q.dims.d], q.slot.pose) : undefined); this.last = q; this.inspect = { piece: q, view, yaw: (this.faces(q) * Math.PI) / 180, pitch: view.pitch, spin: 0, to: 0, on: 0, more: 0, dist: view.dist, lamp: new THREE.Vector2(-0.62, 0.42), back: { p: v.pos.clone(), yaw: v.yaw, pitch: v.pitch } }
-    if (q.dims && isHeld(q.slot)) { const i = this.inspect, k = q.piece.height / q.height; i.dist = view.dist = Math.max(view.dist, wholeFrom(cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn), i.yaw, i.pitch, this.fov, this.camera.aspect)); view.most = Math.max(view.most, view.dist) }
+    if (q.dims) { const i = this.inspect, k = q.piece.height / q.height, l = cornersOf(q.slot, [q.dims.w * k, q.dims.h * k, q.dims.d * k], q.piece.turn), from = (part?: number) => wholeFrom(l, i.yaw, i.pitch, this.fov, this.camera.aspect, part); /* one that only stands is seen as ever, unless it would reach over an edge */ if (isHeld(q.slot) || from(1) > view.dist) { i.dist = view.dist = Math.max(view.dist, from()); view.most = Math.max(view.most, view.dist) } }
     q.used = performance.now(); set({ open: plainId(id), phase: 'inspect' })
   }
   closePiece() {

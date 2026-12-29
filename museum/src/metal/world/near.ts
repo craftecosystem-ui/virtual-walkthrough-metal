@@ -13,9 +13,9 @@ export function viewOf(tall: number, radius: number, fov: number, aspect: number
   const across = (radius * 2.24) / (2 * Math.tan((fov * Math.PI) / 360) * Math.max(0.2, aspect)), dist = Math.max(base + 0.3 * (size / SMALL) ** 2, across, round(tall, radius) + 0.012)
   return { small: true, dist, least: Math.min(dist, round(tall, radius) + 0.01), most, pitch: face !== undefined ? Math.min(1.45, Math.max(0.3, face)) : tall < radius ? 1 : 0.3, high: 1.45, lift: Math.max(0.006, dist * 0.15) }
 }
-/** From how far the whole of a work is in the picture, with a little air, for an eye that looks at its middle from `yaw` and `pitch`: `corners` are counted from there. */
-export function wholeFrom(corners: readonly { x: number; y: number; z: number }[], yaw: number, pitch: number, fov: number, aspect: number): number {
-  const t = Math.tan((fov * Math.PI) / 360) * 0.96, a = Math.sin(yaw), b = -Math.cos(yaw), c = Math.cos(pitch), s = Math.sin(pitch)
+/** From how far the whole of a work is in the picture, for an eye that looks at its middle from `yaw` and `pitch`: `corners` are counted from there, `part` is how much of the picture they may take. */
+export function wholeFrom(corners: readonly { x: number; y: number; z: number }[], yaw: number, pitch: number, fov: number, aspect: number, part = 0.96): number {
+  const t = Math.tan((fov * Math.PI) / 360) * part, a = Math.sin(yaw), b = -Math.cos(yaw), c = Math.cos(pitch), s = Math.sin(pitch)
   return Math.max(...corners.map((p) => { const out = p.x * a + p.z * b; return out * c + p.y * s + Math.max(Math.abs(p.x * b - p.z * a) / (t * aspect), Math.abs(p.y * c - out * s) / t) }))
 }
 /** Where the picture begins, for an eye `away` from the middle of the work. */
