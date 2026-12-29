@@ -230,7 +230,7 @@ test('while the film plays each small bell that is loaded is drawn, in one form 
   const bells = PLAN.bells.map((b) => b.id), { h, l, e } = museum(); l.length = 0; for (const b of bells) { const s = part(b, b, [b], [0, 9]); l.push(s, part(`${b}-far`, b, [b], [0, 9], 'here', s)) }
   const flown = (id: string) => { const s = l.find((q) => q.id === id)!; return (h as unknown as { flown(s: Part, p: unknown): boolean }).flown(s, s.places[0]) }, film = (playing: boolean) => Object.assign(e, { film: { playing } }); assert.equal(bells.length, 8)
   film(true); for (const b of bells) assert.ok(flown(`${b}-far`), b); film(false); for (const b of bells) assert.ok(!flown(`${b}-far`) && !flown(b), b)
-  film(true); l.find((q) => q.id === 'gold')!.state = 'here'; assert.ok(flown('gold') && !flown('gold-far'), 'the true bell takes the place of its light form'); l.push(part('round', 'round', ['round'], [0, 9], 'here')); assert.ok(!flown('round'))
+  film(true); l.find((q) => q.id === 'gold')!.state = 'here'; assert.ok(flown('gold-far') && !flown('gold'), 'the light form stays for the whole flight, the true one does not take its place'); const lost = l.find((q) => q.id === 'gold-far') as unknown as { gave: boolean }; lost.gave = true; assert.ok(flown('gold'), 'where the light one will not come the true one stands'); lost.gave = false; l.push(part('round', 'round', ['round'], [0, 9], 'here')); assert.ok(!flown('round'))
   Object.assign(h, { raw: new Set(['iron']) }); assert.ok(!flown('iron-far') && !flown('iron'), 'one nobody has accepted stays away')
 })
 test('after a jump into a hall that is open to the shaft, the Fire or the Round, the cover never lifts while a storey in sight has no form; its light form is enough', async (c) => {

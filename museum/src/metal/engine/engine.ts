@@ -162,7 +162,7 @@ export class Engine {
 
   private afar = new Afar(this.scene, afar)
   /** The light form of the great Bell is asked for before everything else, for whoever comes in through the film. */
-  private fromAfar() { const l = this.house.afar; if (l && this.films) void this.afar.open(l.shapes, l.turns, this.plain!.small).catch((x) => console.warn('[metal] the Bell from afar', x)) }
+  private fromAfar() { const l = this.house.afar; if (l && this.films) void this.afar.open(l.shapes, l.turns, this.plain!.small, l.outlines).catch((x) => console.warn('[metal] the Bell from afar', x)) }
   films = true
   /** What there is of the great Bell for the film: the true one, its light form, or nothing. */
   get arrived(): 'whole' | 'afar' | null { return this.house.airHere ? 'whole' : this.afar.here ? 'afar' : null }

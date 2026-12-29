@@ -31,6 +31,8 @@ import type { Uniforms } from './glsl'
 import { shownAt, type Turning as Hourly } from './hours'
 import type { Files } from './helpers'
 import { evenOf } from './even'
+import { FADES } from './afar'
+import { appear } from './appear'
 import { moltenOf, sparksWith } from './molten'
 import { lampsFirst } from './within'
 import { bladesLast, byTheFire, flameless, leftOut } from './blades'
@@ -171,6 +173,8 @@ const IDLE = 1500, FREED = 5000
 /** Metres from the middle. */
 const AT_GONG = 12
 /** After so long before a closed gate, ms, it is said that its storey cannot be fetched just now. */
+/** From so far off, in metres, a small bell grows out of its light form; nearer by, where one walks into it, it is simply there. */
+const AFAR_BELL = 40
 const STALLS = 30000, STALLS_ALL = 120000
 export class House {
   readonly root = new THREE.Group()
@@ -259,7 +263,7 @@ export class House {
   /** How much of the open air with the great Bell is here, 0 to 1. */
   get airShare() { const s = this.suites.find((q) => q.id === 'outside'); return s ? this.partHere(s) : 1 }
   /** The light shapes of the open air and of its rings, and how the rings turn. */
-  get afar() { const i = this.suites.find((q) => q.id === 'outside')?.info, far = i?.far, rings = i?.rings; return far && rings?.lists ? { shapes: [far, rings.lists.files[rings.lists.files.length - 1]], turns: rings.turns ?? {} } : null }
+  get afar() { const i = this.suites.find((q) => q.id === 'outside')?.info, far = i?.far, rings = i?.rings; return far && rings?.lists ? { shapes: [far, rings.lists.files[rings.lists.files.length - 1]], turns: rings.turns ?? {}, outlines: P.PLAN.bells.map((b) => this.suites.find((s) => s.id === b.id)?.info.hull?.profile ?? null) } : null }
   get ringsHere() { return !this.suites.some((s) => s.id === 'outside-rings' && s.state !== 'here') }
   get airHere() { return !this.suites.some((s) => s.id === 'outside' && s.state !== 'here') }
   /** The Hold as one sees it from outside. The bridge ends at its door, and without it that door stands alone in the open sky. Its light far form is enough, and one that will not come is not waited for. */
@@ -883,8 +887,15 @@ export class House {
     if (!p.covers.some((c) => sight.rooms.has(c)) && !(s.state === 'here' && this.isHull(s) && this.bridgeIn(sight))) return false
     return !p.covers.includes('shaft') || s.box.isEmpty() || (s.box.min.y < sight.high && s.box.max.y > sight.low)
   }
-  /** While the film plays, a small bell that is loaded is drawn, the true one before its light form. The table of sights knows only floors: it names nothing to an eye that flies, and the finished bells lay unseen behind their shells until the bridge. Only for the picture; nothing is fetched for it. */
-  private flown(s: Suite, p: Place) { const own = s.far ?? s, at = own.places[Math.max(0, s.places.indexOf(p))]; return !!this.e.film?.playing && !(s.far && s.far.state === 'here') && at.covers.some((c) => BELLS.includes(c) && !this.raw.has(c)) }
+  /** While the film plays, a small bell that is loaded is drawn, in its light form for the whole flight: from there one cannot tell it from the true one, and no change of form is seen. The true one stands only where the light one will not come. The table of sights knows only floors: it names nothing to an eye that flies, and the finished bells lay unseen behind their shells until the bridge. Only for the picture; nothing is fetched for it. */
+  private flown(s: Suite, p: Place) { const own = s.far ?? s, at = own.places[Math.max(0, s.places.indexOf(p))]; return !!this.e.film?.playing && this.small8(at) && at.covers.every((c) => !this.raw.has(c)) && (!!s.far || !this.suites.some((q) => q.far === s && !q.gave)) }
+  /** The true small bells that have just taken the place of their light form, seen from afar in the open air, and how much of each is seen, 0 to 1: it grows out of its light form, which stays until then. */
+  private grows = new Map<Suite, number>()
+  private grow(dt: number, sees: readonly P.ZoneId[], sight: Seen | null, eye: THREE.Vector3) {
+    for (const f of this.suites) { const s = f.far; if (!s || !this.small8(s.places[0])) continue; const p = s.places[0], was = this.grows.get(s), at = P.PLAN.bells.find((b) => p.covers.includes(b.id))!.centre, far = Math.hypot(eye.x - at[0], eye.z - at[1]) > AFAR_BELL, on = s.state === 'here' && !this.e.film?.playing && this.outdoors && far && !this.e.unseen && this.seen(s, p, sees, sight)
+      if (was === undefined ? !(on && !p.root.visible && !p.hid && f.places[0].root.visible) : false) continue; const k = on && f.state === 'here' ? Math.min(1, (was ?? 0) + dt / FADES) : 1; appear(p.root, k); if (k < 1) this.grows.set(s, k); else this.grows.delete(s) }
+  }
+  private small8(p: Place) { return p.covers.some((c) => BELLS.includes(c)) }
   /** Between which heights the gong is about to carry the visitor. Those storeys of the shaft, and the rooms it is open to there, are fetched before all else and stay: a ride waits once, before it begins, and does not go dark at every storey. */
   way: readonly [number, number] | null = null
   private onWay(s: Suite) { const w = this.way; if (!w || s.far) return false; if (inShaft(s)) return !s.box.isEmpty() && s.box.max.y > w[0] - 1 && s.box.min.y < w[1] + 4; return !s.of && opensTo(s.info, w[0] + P.EYE, w[1] + P.EYE) }
@@ -997,8 +1008,8 @@ export class House {
   show(sees: readonly P.ZoneId[], dt: number, sight: Seen | null = null) {
     if (++this.turnWord % 10 === 0) this.aim(); this.pictures.step(dt); this.lend(); this.tall.value = this.e.post.scene.height || 720
     const eye = this.e.camera.position, gong = P.THE_GONG, docked = gong.aloft && gong.still, now = performance.now(), own = this.suites.some((s) => s.id === GONG && s.state === 'here'), hall = get().zone === 'dancer', calm = get().still, local = new THREE.Vector3(), bare = flameless(this.standing, eye); for (const id of ['iron', 'thread']) thrownIn(id)?.step(now / 1000, this.e.hours.at, calm); yields(get().zone, dt); this.pit.stands(own || gong.aboard({ x: eye.x, y: eye.y - P.EYE, z: eye.z }) || !this.suites.some((s) => s.id === GONG && !s.gave), dt, this.e.unseen); this.inside = this.within(eye); for (const s of this.suites) if (s.far && inShaft(s.far) && (inTube(sight) || this.besideStairs(s) !== null)) s.seen = now // it stays loaded wherever the shaft can be seen, or will be at the top of the flight
-    for (const s of this.suites) for (const p of s.places) {
-      const on = s.state === 'here' && (this.seen(s, p, sees, sight) || this.flown(s, p)) && !this.lone(s); const was = p.hid; p.hid = on && this.behind(s, eye); p.root.visible = on && !p.hid; if (on) s.seen = now; if (!on) { p.air.rest(); continue } if (p.root.visible && p.deep && this.turnWord % 10 === 0) sparing(p.deep, eye)
+    this.grow(dt, sees, sight, eye); for (const s of this.suites) for (const p of s.places) {
+      const on = s.state === 'here' && (this.e.film?.playing && this.small8((s.far ?? s).places[Math.max(0, s.places.indexOf(p))]) ? this.flown(s, p) : this.seen(s, p, sees, sight) || (!!s.far && this.grows.has(s.far))) && !this.lone(s); const was = p.hid; p.hid = on && this.behind(s, eye); p.root.visible = on && !p.hid; if (on) s.seen = now; if (!on) { p.air.rest(); continue } if (p.root.visible && p.deep && this.turnWord % 10 === 0) sparing(p.deep, eye)
       if (p.under?.length) throughDoors(s.id, p.under, this.e.camera); this.swing(p, dt); this.pick(s, p, was && !p.hid); if (p.outer.length && s.info.hull) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); const n = beneath(s.info.hull, local.x, local.y, local.z) ? 0 : Infinity; for (const m of p.outer) m.geometry.setDrawRange(0, n) } if (p.through) { const out = !p.covers.includes(this.home) && outOfDrum(eye.x, eye.y, eye.z); for (const t of p.through) t.g.setDrawRange(0, out ? t.within : Infinity); if (p.lampsIn && p.flames) (p.flames.geometry as THREE.InstancedBufferGeometry).instanceCount = p.lampsIn[out ? 0 : 1] } if (p.blades) for (const t of p.blades) t.g.setDrawRange(0, t.out(eye.x, eye.y, eye.z) ? t.within : Infinity); if (p.folk) { const c = this.e.camera; this.view.setFromProjectionMatrix(this.seenBy.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); p.folk.step(local.copy(eye), reach(this.e.post.scene.height || 720, c.fov), this.view) } if (!calm) for (const m of p.motion) m.tick(this.e.u.uTime.value as number); for (const c of p.coals) c.glow.copy(c.own).multiplyScalar(calm ? 1 : glowOf(c.by, this.e.u.uTime.value as number)); if (p.shake) { local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4); if (calm) p.air.rest(); else { p.air.step(local.x, local.y, local.z, dt); p.shake.uTime.value += dt } p.air.write(p.shake.uVisitor.value, local.x, local.y, local.z) } if (p.sparks) p.sparks.visible = !calm; if (p.flames) { p.flames.visible = true; if (s.id === 'outside') for (const f of p.flames.children) f.visible = !this.inside && !bare } p.glass?.step(this.e.held?.slot.id ?? null, dt); for (const t of p.tray) t.visible = docked && !own
       for (const m of p.steps) (m.userData.fullBowls as ((c: THREE.Camera) => void) | undefined)?.(this.e.camera)
       for (const m of p.steps) if (m.userData.beyond) m.visible = this.halls; else if (m.userData.dusk) { const k = (m.material as THREE.RawShaderMaterial).uniforms.uDusk; k.value = dusk(k.value as number, this.leafOpen(m), dt, calm || this.e.unseen /* who stood in the dark before it finds it open */); m.visible = k.value > 0; const f = (m.material as THREE.RawShaderMaterial).uniforms.uFace; f.value = face(f.value as number, gong.state === 'moving', dt, calm) }
