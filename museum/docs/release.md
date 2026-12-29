@@ -179,3 +179,7 @@ A visitor never stands still for a file. Each one is asked for three times; then
 41. **The second button of the cover** says "Go to the entrance" on a tablet where "Go back" is meant, and also at the entrance itself.
 42. **The sea of clouds in closed halls:** its corners are sent to the graphics card there too when the eye looks down. At the Fire on Low, on a Radeon, this costs 0.7 ms.
 43. **A streaky band in the sea of clouds,** seen from close by on a phone.
+44. **A file that is stuck** keeps its place in the queue until its waiting time is over. The loader should give the place back sooner, so that the files behind it come first.
+45. **Walking into the Fire on foot** while the shaft's lowest storey has not come: to be covered by a test.
+46. **The dark at the opening** once lasted 20.9 s on a Radeon on Low with a line of 20 Mbit/s; the limit for one dark is 20 s.
+47. **A thin black line at the Lamp's gate:** a slit between the stand-in shaft and the gate.
