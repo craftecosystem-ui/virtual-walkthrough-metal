@@ -11,5 +11,7 @@
 .st:has(.ui-drawer) .cp-far { display: none; }
 @media (pointer: coarse) { .cp-ride button { min-height: 44px; } .cp-step .ui-kbd { display: none; } }
 @media (max-width: 640px), (max-height: 560px) { .cp { width: 28px; height: 28px; } .cp-far .cp-step > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .cp-far { padding: 0 6px 0 2px; } }
+/* on a phone it stands at the end of the line on which the label of a work begins */
+@media (max-width: 640px) { .st:has(.cp-far) .ui-prompt { box-sizing: border-box; max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r) - 124px); } .st:has(.cp-far[data-rides]) .ui-prompt { visibility: hidden; } }
 html.a11y-reduce-motion .cp-far { animation: none; } @media (prefers-reduced-motion: reduce) { .cp-far { animation: none; } }
 @media (forced-colors: active) { .cp-to { fill: Highlight; } .cp-far { border: 1px solid; } }

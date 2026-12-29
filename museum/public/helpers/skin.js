@@ -171,11 +171,14 @@ if (typeof importScripts === 'function') {
 
   /** As in src/metal/engine/again.ts: what is lost on the way, or goes silent, is asked for again up to three times, past every store. */
   const PAUSES = [400, 1200, 3000], SILENT = 45000
+  /** That bytes are coming is told a few times a second: else the museum takes the line for idle. Without a number, so that a page of an older day passes it over. */
+  let told = 0
+  const heard = () => { const t = performance.now(); if (t - told > 250) { told = t; postMessage({ heard: true }) } }
   const once = async (f, past, cut) => {
     const stop = new AbortController(), off = () => stop.abort(); let bell = 0; if (cut.aborted) off(); cut.addEventListener('abort', off, { once: true }); const wait = () => { clearTimeout(bell); bell = setTimeout(() => stop.abort(), SILENT) }; wait()
     try {
       const r = await fetch(f, past ? { signal: stop.signal, cache: 'reload' } : { signal: stop.signal }); if (!r.ok) throw Object.assign(new Error(`${f}: ${r.status}`), { gone: r.status < 500 && r.status !== 408 && r.status !== 429 })
-      const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); all.push(value) }
+      const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); heard(); all.push(value) }
       return await new Blob(all).arrayBuffer()
     } finally { clearTimeout(bell); cut.removeEventListener('abort', off) }
   }

@@ -201,7 +201,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
           {phase === 'walk' && page.station && <StationPanel id={page.station} />}
           {phase === 'inspect' && <Inspect />}
           {phase === 'inspect' && page.closer && <Closer />}
-          {phase === 'walk' && !page.station && <Drawers sheet={page.sheet} company={company} />}
+          {inside && !page.station && <Drawers sheet={page.sheet} company={company} />}
           {phase === 'film' && <Film />}
           <Bringing />
           {page.shoot && <PhotoMode />}

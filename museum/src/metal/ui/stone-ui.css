@@ -161,6 +161,7 @@ html:not(:lang(en)) .st-where p { line-height: 1.4; }
 .st-heard { position: absolute; z-index: 5; left: 50%; translate: -50% 0; bottom: calc(var(--edge) + var(--safe-b) + 76px); display: grid; justify-items: center; gap: 4px; pointer-events: none; width: max-content; max-width: calc(100vw - 32px); } .st-heard p { margin: 0; padding: 4px 12px; font-size: 14px; color: var(--text); background: var(--slab); border-radius: var(--radius-sm); }
 .st:has(.st-guide) .st-heard { bottom: calc(var(--edge) + var(--safe-b) + 250px); }
 @media (min-width: 641px) { .st:has(.ui-hint.is-visible) .st-heard { bottom: calc(var(--edge) + var(--safe-b) + 140px); } }
+/* a panel opened over a work covers the sheet of that work, which waits under it */ .st:has(.ui-drawer) .st-piece { visibility: hidden; }
 @media (max-width: 720px) { .st:has(.ui-drawer) .st-heard { visibility: hidden; } .st-heard { max-width: 46vw; inset-inline-start: var(--edge); translate: none; justify-items: start; } }
 .st-trail { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 12px; } .st-trail li { padding: 10px 0 12px; border-bottom: 1px solid var(--line); } .st-trail li p { margin: 0 0 6px; } .st-trail li[data-on] p { opacity: .7; }
 
@@ -256,9 +257,10 @@ html.a11y-large .st-sheet__in { zoom: 1.2; max-height: calc(min(860px, 100dvh - 
 .ui-icon-btn.st-row-btn { display: none; }
 @media (max-width: 720px) {
   .ui-icon-btn.st-row-btn { display: inline-flex; width: 44px; height: 44px; border: 1px solid var(--hairline); border-radius: 50%; background: var(--panel); }
-  .ui-hud__right[data-row='shut'] > :not(.st-row-btn) { display: none; } .st[data-phase='inspect'] .st-where { visibility: hidden; }
+  .ui-hud__right[data-row='shut'] > :not(.st-row-btn) { display: none; }
   .ui-hud__right[data-row='open'] { display: grid; grid-template-columns: 1fr auto; justify-items: end; align-items: center; gap: 6px; } .ui-hud__right[data-row='open'] > .st-row-btn { grid-area: 1 / 2; } .ui-hud__right[data-row='open'] > .ui-account { grid-area: 1 / 1; } .ui-hud__right[data-row='open'] > .ui-hud__actions { grid-area: 2 / 1 / auto / span 2; }
 }
+/* where the room's name would lie over the work: the sheet of the work says it too */ @media (max-width: 980px), (max-height: 560px) { .st[data-phase='inspect'] .st-where { visibility: hidden; } }
 .ui-account { z-index: 2; }
 .st-part .ui-atmos__panel + .st-lamp { margin-top: 12px; padding-top: 6px; border-top: 1px solid var(--hairline); }
 @media (min-width: 641px) and (max-width: 720px) { .st:has(.ui-hint.is-visible) .st-newseal { top: max(calc(var(--edge) + var(--safe-t) + 178px), calc(var(--under, 0px) + var(--hint-h, 0px))); } }

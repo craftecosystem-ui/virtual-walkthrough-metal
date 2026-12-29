@@ -1,10 +1,11 @@
 import * as THREE from 'three'
+import { hear } from './again'
 
 export interface Files { w: number; h: number; steps?: [level: number, file: string][]; small?: string; fine?: string }
 export const stepsOf = (f: Files): [level: number, file: string][] => f.steps ?? (f.fine ? [[1, f.small!], [0, f.fine]] : [[0, f.small!]])
 interface Level { data: Uint8Array; width: number; height: number }
 interface Made { kind: string; levels: Level[]; took: [number, number] }
-interface Answer extends Partial<Made> { up?: boolean; can?: boolean; n?: number; bad?: string }
+interface Answer extends Partial<Made> { /** Bytes of a file are coming in. */ heard?: boolean; up?: boolean; can?: boolean; n?: number; bad?: string }
 interface Job { n: number; files: string[]; /** No size wider than this is made. */ most?: number; /** Only to make room: every picture that somebody waits for goes before it. */ later?: boolean; /** The smallest goes first, asked when a helper is free: the visitor has walked on meanwhile. */ rank?: () => number; ok: (m: Made) => void; no: (e: Error) => void }
 /** Why a picture did not come that nobody wants any more. */
 const CUT = 'broken off'
@@ -44,6 +45,7 @@ export class Helpers {
   private begin(h: Helper, i: number, up: () => void = () => {}) {
     const worker = (h.worker = new Worker(START, { name: `skin ${i}` }))
     worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+      if (data.heard) { hear(); return }
       if (data.up) { h.up = Boolean(data.can); up(); this.next(h); return }
       const at = h.jobs.findIndex((q) => q.job.n === data.n), j = at < 0 ? null : h.jobs[at].job; if (at >= 0) { clearTimeout(h.jobs[at].bell); h.jobs.splice(at, 1) } if (j) { if (data.bad || !data.levels) j.no(new Error(data.bad ?? 'nothing came back')); else j.ok({ kind: data.kind!, levels: data.levels, took: data.took! }) } this.next(h)
     }
