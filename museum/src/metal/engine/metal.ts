@@ -455,7 +455,7 @@ void main(){
   if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
   if(uTorch.w>0.){vec3 l=uTorch.xyz-vW;float d2=dot(l,l);c+=lit(vec3(1.,.80,.56)*uTorch.w/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
 #ifdef THROWN
-  c+=throwOn(uMany>0?4.:1.,p,mat3(uFrame)*N,M,mat3(uFrame)*v,base,metal,rough);
+  c+=throwOn(uMany>0?7.:1.,p,mat3(uFrame)*N,M,mat3(uFrame)*v,base,metal,rough);
 #endif
   o=give(c);
 }`

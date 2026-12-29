@@ -16,9 +16,9 @@ export const HOLES = 48
 interface Room { cone: Cone; /** Toward the light by evening. It comes from the side of the sun, but steeper: the sun itself stands three degrees high, and its light would never come down to the floor. */ low: V3; /** The works the holes look at: x, height, z, half the width of the light there. */ on?: readonly (readonly [number, number, number, number])[]; /** The corners in which the sheets are riveted, in degrees round the axis. */ seams?: readonly number[]; /** Where on the floor the coins of light shall lie: before the door. */ coins?: readonly [number, number] }
 export const ROOMS: Readonly<Record<string, Room>> = {
   iron: { cone: { at: [14.6185, -35.2922], r: 11.48, k: 0.345, rim: 2.2, top: 12 }, low: dir(EVENING - 20, 36), seams: [-22.5, 67.5, 157.5, -112.5], coins: [12.2, -30], on: [
-    [14.62, 1.25, -35.29, 0.3], [18.62, 1.38, -38.87, 0.13], [20.48, 1.55, -33.56, 0.2], [17.9, 1.35, -33.76, 0.13], [9.24, 1.4, -38.13, 0.2], [16.06, 1.42, -41.2, 0.16], [17.78, 1.4, -40.5, 0.14], [21.46, 1.55, -31.15, 0.2], [6.82, 1.4, -37.23, 0.15], [14.3, 1.42, -40.65, 0.13], [11.32, 1.35, -36.57, 0.14], [20.4, 1.3, -29.5, 0.2],
+    [14.62, 1.25, -35.29, 0.24], [18.62, 1.38, -38.87, 0.13], [20.48, 1.55, -33.56, 0.2], [17.9, 1.35, -33.76, 0.13], [9.24, 1.4, -38.13, 0.2], [16.06, 1.42, -41.2, 0.16], [17.78, 1.4, -40.5, 0.14], [21.46, 1.55, -31.15, 0.2], [6.82, 1.4, -37.23, 0.15], [14.3, 1.42, -40.65, 0.13], [11.32, 1.35, -36.57, 0.14], [20.4, 1.3, -29.5, 0.2],
   ] },
-  thread: { cone: { at: [-14.6185, -35.2922], r: 11.9, k: 0.357, rim: 2.2, top: 12.4 }, low: dir(EVENING, 27) },
+  thread: { cone: { at: [-14.6185, -35.2922], r: 11.9, k: 0.357, rim: 2.2, top: 12.4 }, low: dir(EVENING - 42, 27) },
 }
 const TONE: Record<'gold' | 'day' | 'night', V3> = { gold: [1, 0.6, 0.27], day: [1, 0.93, 0.82], night: [0.3, 0.4, 0.62] }
 /** How far the light swings to either side, in degrees, and in how many seconds it comes back: slow enough that one sees it only when one waits. */
@@ -81,9 +81,9 @@ vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float 
 `
 /** A shaft in the air: a strip that always turns its broad side to the eye. */
 const SHAFT_VS = `${HEAD}in vec3 position;in vec4 from;in vec4 to;out float vFaint;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uThrow;out vec2 at;out float vLong;
-void main(){float l=distance(from.xyz,to.xyz);vec3 d=uThrow.xyz,a=from.w>.5?from.xyz:to.xyz+d*l,b=a-d*l,p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*mix(.022,to.w,position.y));at=vec2(position.x,position.y);vLong=l*position.y;vFaint=from.w>.5?.45:1.;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
+void main(){float l=distance(from.xyz,to.xyz);vec3 d=uThrow.xyz,a=from.w>.5?from.xyz:to.xyz+d*l,b=a-d*l,p=mix(a,b,position.y),s=normalize(cross(d,cameraPosition-p)+1e-5);p+=s*(position.x*mix(.022,to.w,position.y));at=vec2(position.x,position.y);vLong=l*position.y;float r=mix(.022,to.w,position.y);vFaint=(from.w>.5?.5:1.)*sqrt(.05/(.03+r))*smoothstep(.6,3.5,distance(cameraPosition,p));gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);}`
 const SHAFT_FS = `${HEAD}in vec2 at;in float vLong;in float vFaint;out vec4 o;uniform vec3 uThrowTone;uniform vec4 uThrow;uniform float uTime;${GIVE}
-void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(smoothstep(0.,.45,x)*dust*vFaint*.055*uThrow.w*(mix(1.5,.5,sqrt(at.y))+7.*exp(-vLong*5.))/uExpo)).rgb,0.);}`
+void main(){float x=1.-at.x*at.x,dust=.8+.2*sin(vLong*2.1+uTime*.21)*sin(vLong*.83-uTime*.13);o=vec4(give(uThrowTone*(smoothstep(0.,.9,x)*dust*vFaint*.055*uThrow.w*(mix(1.5,.5,sqrt(at.y))+7.*exp(-vLong*5.))/uExpo)).rgb,0.);}`
 
 /** What throws the light in one room. */
 export class Thrown {
