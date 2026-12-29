@@ -45,8 +45,15 @@ const FLOOR_SHARE = '.70,.77,.99', PLATE_SHARE = '.56,.63,.80'
 export const TABLE = { r: '4.38', top: '1.05', pillar: '1.5' }
 export const LOOK = `
 uniform samplerCube uCap;uniform vec3 uCapAt;uniform vec4 uHull[4];uniform vec4 uAxis;uniform vec3 uTurn;uniform mat4 uFrame;
+#ifndef TWO
+#define STEP1(l) (l)
+#endif
 #ifdef TWO
 uniform samplerCube uCap2;uniform vec3 uCapAt2;uniform float uMix;uniform float uPost;
+/* How many halvings of their full size the two panoramas of the gong still lack. The steps of a panorama are counted from its full size: counted from the size that is here, a small one was mirrored far more vaguely and in another colour. */
+uniform vec2 uLods;
+#define STEP1(l) max((l)-uLods.x,0.)
+#define STEP2(l) max((l)-uLods.y,0.)
 #ifdef THREE_
 uniform samplerCube uCap3;uniform vec3 uCapAt3;
 #endif
@@ -85,9 +92,9 @@ vec3 image(vec3 p,vec3 r,float al,out float wide){
   float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t),k=mirror(p,r,uCapAt2,t),j=mirror(p,r,uCapAt3,t);vec3 w=shares(p),h=min(sqrt(al*al*min(vec3(q.w*q.w,k.w*k.w,j.w*j.w),2.)+vec3(grain(q.xyz),grain(k.xyz),grain(j.xyz))*.15),1.),l=7.*sqrt(vec3(vaguer(h.x,p,r,uCapAt,q.xyz),vaguer(h.y,p,r,uCapAt2,k.xyz),vaguer(h.z,p,r,uCapAt3,j.xyz))),c=vec3(0.);wide=dot(w,h);
   if(w.x>.004)c+=w.x*textureLod(uCap,q.xyz,l.x).rgb;if(w.y>.004)c+=w.y*textureLod(uCap2,k.xyz,l.y).rgb;if(w.z>.004)c+=w.z*textureLod(uCap3,j.xyz,l.z).rgb;return c;
 #else
-  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t);float g=grain(q.xyz)*.15;wide=min(sqrt(al*al*min(q.w*q.w,2.)+g),1.);vec3 c=textureLod(uCap,q.xyz,7.*sqrt(vaguer(wide,p,r,uCapAt,q.xyz))).rgb;
+  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t);float g=grain(q.xyz)*.15;wide=min(sqrt(al*al*min(q.w*q.w,2.)+g),1.);vec3 c=textureLod(uCap,q.xyz,STEP1(7.*sqrt(vaguer(wide,p,r,uCapAt,q.xyz)))).rgb;
 #ifdef TWO
-  vec4 k=mirror(p,r,uCapAt2,t);float h=min(sqrt(al*al*min(k.w*k.w,2.)+grain(k.xyz)*.15),1.);c=mix(c,textureLod(uCap2,k.xyz,7.*sqrt(vaguer(h,p,r,uCapAt2,k.xyz))).rgb,second(p));
+  vec4 k=mirror(p,r,uCapAt2,t);float h=min(sqrt(al*al*min(k.w*k.w,2.)+grain(k.xyz)*.15),1.);c=mix(c,textureLod(uCap2,k.xyz,STEP2(7.*sqrt(vaguer(h,p,r,uCapAt2,k.xyz)))).rgb,second(p));
 #endif
   return c;
 #endif
@@ -298,12 +305,12 @@ void main(){
 #ifdef LIFTED
   E*=uLift;
 #endif
-  vec3 S7=textureLod(uCap,soft(vP,N),7.).rgb+discOn(vP,N);
+  vec3 S7=textureLod(uCap,soft(vP,N),STEP1(7.)).rgb+discOn(vP,N);
 #ifdef TWO
-  if(uMix>0.)S7=mix(S7,textureLod(uCap2,N*4.+vP-uCapAt2,7.).rgb,uMix);
+  if(uMix>0.)S7=mix(S7,textureLod(uCap2,N*4.+vP-uCapAt2,STEP2(7.)).rgb,uMix);
 #endif
 #ifdef FOLK
-  E=vLit*clamp(S7/max(textureLod(uCap,soft(vP,vec3(0.,1.,0.)),7.).rgb,vec3(1e-4)),.3,2.5);
+  E=vLit*clamp(S7/max(textureLod(uCap,soft(vP,vec3(0.,1.,0.)),STEP1(7.)).rgb,vec3(1e-4)),.3,2.5);
 #endif
   float wide;vec3 L=image(vP,r,rough*rough,wide);float re=sqrt(max(wide,rough*rough));
 #ifdef FEW
@@ -447,9 +454,9 @@ ${FOUR}
 #if defined(FEW)||defined(APART)
   o3+=(1.-base)*rim*more*metal;
 #endif
-  if(metal<.985){float f=uFlat.w*ab.x+ab.y;vec3 bent=(textureLod(uCap,soft(vP,n),7.).rgb+discOn(vP,n))/max(S7,vec3(1e-4));
+  if(metal<.985){float f=uFlat.w*ab.x+ab.y;vec3 bent=(textureLod(uCap,soft(vP,n),STEP1(7.)).rgb+discOn(vP,n))/max(S7,vec3(1e-4));
 #ifdef FEW
-  if(uHours.x>0.)bent=(textureLod(uCap,soft(vP,n),7.).rgb+discOn(vP,n)+back)/max(S7,vec3(1e-4));
+  if(uHours.x>0.)bent=(textureLod(uCap,soft(vP,n),STEP1(7.)).rgb+discOn(vP,n)+back)/max(S7,vec3(1e-4));
 #endif
 #ifdef OUTER
   bent=vec3(1.);

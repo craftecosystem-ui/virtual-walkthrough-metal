@@ -56,6 +56,7 @@ import { ceilingOf, floorOf, GROUND, Pit, SUNKEN, TOP, topOf } from './pit'
 import { OPEN_AIR } from './plain'
 import { LAYER, HIGH, RIDES, mirrors, reflected, type Polished } from './polish'
 import { between } from './storeys'
+import { Worn, WORN_AT } from './worn'
 import { paneSeen, panesOf, panesShown, wideOf } from './panes'
 import { Wake } from './wake'
 import { Waves } from './voice'
@@ -483,7 +484,7 @@ export class House {
     discIn(l, s.info); if (caps[0]?.turns) (l.uTurn.value as THREE.Vector3).set(...caps[0].turns, 1)
     if (h?.profile) { const p = h.profile, n = p.length; (l.uAxis.value as THREE.Vector4).set(h.axis[0], h.axis[1], ...heightsOf(p)); for (let i = 0; i < 4 && i + 1 < n; i++) { const [r0, y0] = p[i], [r1, y1] = p[i + 1]; (l.uHull.value as THREE.Vector4[])[i].set(r0, y0, (r1 - r0) / Math.max(1e-3, y1 - y0), 0) } }
     vaguely(s.id, l.uHull)
-    if (pair || rides) { l.uCap2 = { value: this.cubes.in }; l.uCapAt2 = { value: new THREE.Vector3(...(pair ?? caps[0] ?? { at: [0, 0, 1] as V3 }).at) }; l.uMix = { value: rides ? 0 : -1 }; l.uPost = { value: 0 }; l.uDrum = { value: DRUM_WITHIN[s.id]?.drum ?? 0 }; l.uWalls = { value: acrossOf(s.id).map((w) => new THREE.Vector2(...w)) } }
+    if (pair || rides) { l.uCap2 = { value: this.cubes.in }; l.uCapAt2 = { value: new THREE.Vector3(...(pair ?? caps[0] ?? { at: [0, 0, 1] as V3 }).at) }; l.uMix = { value: rides ? 0 : -1 }; l.uPost = { value: 0 }; l.uLods = { value: new THREE.Vector2() }; l.uDrum = { value: DRUM_WITHIN[s.id]?.drum ?? 0 }; l.uWalls = { value: acrossOf(s.id).map((w) => new THREE.Vector2(...w)) } }
     const third = rides ? undefined : caps[thirdOf(caps)]; if (third) { l.uCap3 = { value: this.cubes.in }; l.uCapAt3 = { value: new THREE.Vector3(...third.at) } }
     return l
   }
@@ -491,7 +492,7 @@ export class House {
   private lit(s: Suite, p: Place, skin: string): Lighting { const l = this.lit_(s, p, skin), q = s.shades?.[skin] ?? (s.pairs?.skins.includes(skin) ? s.pairs.light : undefined); return q ? { ...l, ...q } : l }
   private lit_(s: Suite, p: Place, skin: string): Lighting {
     const k = capOf(s.info.captures ?? [], skin); if (!k) return p.light; let l = p.others.get(k); if (l) return l
-    l = { ...p.light, uCap: { value: this.cubes.in }, uCapAt: { value: new THREE.Vector3() }, uTurn: { value: new THREE.Vector3() } }; for (const n of ['uCap2', 'uCapAt2', 'uMix', 'uPost', 'uCap3', 'uCapAt3']) delete l[n]; if (s.info.captures![k].far) { const { uHull, uAxis } = lighting(this.cubes.in); Object.assign(l, { uHull, uAxis }) }
+    l = { ...p.light, uCap: { value: this.cubes.in }, uCapAt: { value: new THREE.Vector3() }, uTurn: { value: new THREE.Vector3() } }; for (const n of ['uCap2', 'uCapAt2', 'uMix', 'uPost', 'uLods', 'uCap3', 'uCapAt3']) delete l[n]; if (s.info.captures![k].far) { const { uHull, uAxis } = lighting(this.cubes.in); Object.assign(l, { uHull, uAxis }) }
     p.others.set(k, l); return l
   }
   /** Works that mirror a picture taken at their own stand. What lies close by has its place on a narrow drum round the stand and on the stand itself. */
@@ -538,13 +539,28 @@ export class House {
       for (const [k, l] of p.others) { const c = this.cube(p, k), own = s.info.captures![k], at = l.uCapAt.value as THREE.Vector3, turn = l.uTurn.value as THREE.Vector3; l.uCap.value = c ?? p.light.uCap.value; if (!c) { at.copy(p.light.uCapAt.value as THREE.Vector3); turn.copy(p.light.uTurn.value as THREE.Vector3) } else { at.set(...own.at); if (own.turns) turn.set(...own.turns, 1); else turn.set(0, 0, 0) } }
     }
   }
-  /** The gong mirrors the storey it is at, and on the way the two it is between. Where one of them has not come yet its own panorama stands in, never that of a storey further off. */
+  /** The panoramas of the storeys the gong mirrors, by their files. It holds them itself: they belong to the storeys too, which come in two forms and go again. */
+  private mirrors = new Map<string, { p: Picture; at: V3 }>()
+  private worn = new Worn<string>()
+  private worn_ = 0
+  private mirrorOf(stop: number) { for (const q of this.storeys) for (const c of q.s.info.captures ?? []) if (c.at[1] > stop && c.at[1] < stop + 2) return c.file; return '' }
+  private worthy(of: string) { const p = this.mirrors.get(of)?.p; return !!p && p.top <= p.aim(WORN_AT) }
+  /** Whether the gong still waits for the panorama of the storey it lies at: until then it is not shown, and the plain one lies there. */
+  private get unmirrored() { const [a, b] = between(P.THE_GONG.stops, P.THE_GONG.y); return [a, b].some((s) => { const of = this.mirrorOf(s.y), p = this.mirrors.get(of)?.p; return !!p && !p.failed && !this.worthy(of) }) }
+  /** Takes the panoramas of the storeys the gong is at, is between or goes to, and gives back those it neither needs nor shows any more. */
+  private reflect() {
+    const s = this.suites.find((q) => q.id === GONG), [a, b] = between(P.THE_GONG.stops, P.THE_GONG.y), goal = this.goal ? P.THE_GONG.stops.find((q) => q.id === this.goal) : null, need = new Set(!s || s.state === 'away' ? [] : [a, b, ...(goal ? [goal] : [])].map((q) => this.mirrorOf(q.y)).filter(Boolean)), on = this.worn.shown
+    if (!s || s.state === 'away') this.worn.shown = null; else if (on) for (const of of [on.from, on.to]) if (of) need.add(of)
+    for (const of of need) if (!this.mirrors.has(of)) this.mirrors.set(of, { p: this.pictures.take(of, 'cap'), at: this.storeys.flatMap((q) => q.s.info.captures ?? []).find((c) => c.file === of)!.at })
+    for (const [of, m] of this.mirrors) if (!need.has(of)) { this.mirrors.delete(of); this.pictures.give(m.p) }
+  }
+  /** The gong mirrors the storey it is at, and on the way the two it is between. A storey that has not come yet is left out, and what was mirrored until then stays (worn.ts). */
   private ride(p: Place) {
     const y = P.THE_GONG.y, m = p.root.matrix.elements; if (Math.abs(m[13] - y) > 1e-5) { p.root.matrix.copy(p.turn).premultiply(new THREE.Matrix4().makeTranslation(0, y, 0)); p.root.updateMatrixWorld(true); (p.light.uFrame.value as THREE.Matrix4).copy(p.root.matrix).invert() }
-    const { uCap, uCapAt, uCap2, uCapAt2, uMix, uPost } = p.light, own = p.capAt ??= (uCapAt.value as THREE.Vector3).clone(); if (!uCap2) return
-    const of = (stop: number) => { for (const q of this.storeys) for (const [k, c] of (q.s.info.captures ?? []).entries()) if (c.at[1] > stop && c.at[1] < stop + 2) { const cube = this.cube(q.p, k); if (cube) return { cube, at: new THREE.Vector3(c.at[0], c.at[1] - y, c.at[2]) } } return { cube: this.cube(p) ?? this.cubes.in, at: own } }
-    const [a, b, k] = between(P.THE_GONG.stops, y), from = of(a.y), to = b === a ? from : of(b.y)
-    uCap.value = from.cube; (uCapAt.value as THREE.Vector3).copy(from.at); uCap2.value = to.cube; (uCapAt2.value as THREE.Vector3).copy(to.at); uMix.value = k * k * (3 - 2 * k); uPost.value = P.POST.head - y
+    const { uCap, uCapAt, uCap2, uCapAt2, uMix, uPost, uLods } = p.light, own = p.capAt ??= (uCapAt.value as THREE.Vector3).clone(); if (!uCap2) return
+    const [a, b, k] = between(P.THE_GONG.stops, y), now = performance.now(), dt = Math.min(0.1, (now - this.worn_) / 1000), at = (of: string) => { const c = this.mirrors.get(of)?.at; return c ? new THREE.Vector3(c[0], c[1] - y, c[2]) : own }, cube = (of: string) => { const c = this.mirrors.get(of)?.p; return c && c.top < 90 ? c.held.value : (this.cube(p) ?? this.cubes.in) }, lacks = (of: string) => { const c = this.mirrors.get(of)?.p ?? p.cubes[0]; return c && c.top < 90 ? c.top : 0 }
+    this.worn_ = now; const { from, to, mix } = this.worn.step(this.mirrorOf(a.y), this.mirrorOf(b.y), k * k * (3 - 2 * k), (of) => this.worthy(of), '', this.e.unseen || !p.root.visible, dt)
+    uCap.value = cube(from); (uCapAt.value as THREE.Vector3).copy(at(from)); uCap2.value = cube(to); (uCapAt2.value as THREE.Vector3).copy(at(to)); uMix.value = mix; (uLods.value as THREE.Vector2).set(lacks(from), lacks(to)); uPost.value = P.POST.head - y
   }
 
   private picture(s: Suite, source: Source, kind: 'light' | 'cap' | 'skin') { const p = this.pictures.take(source, kind); s.pictures.push(p); return p }
@@ -773,7 +789,7 @@ export class House {
         p.deep = [...(p.deep ?? []).filter((d) => d.parent), ...depthFirst(p.root, this.e.tier === 'high')]; if (p.waves) p.root.add(p.waves.early)
       }
       for (const o of scenes) o.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose() })
-      mark('dressed'); this.aim(); for (let i = 0; i < 4800 && !this.dead && s.pictures.some((p) => this.waitsFor(s, p)); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.quick = this.e.unseen; this.pictures.stream(8) }
+      mark('dressed'); if (s.id === GONG) this.reflect(); this.aim(); for (let i = 0; i < 4800 && !this.dead && (s.pictures.some((p) => this.waitsFor(s, p)) || (s.id === GONG && this.unmirrored)); i++) { await new Promise((r) => setTimeout(r, 25)); this.pictures.quick = this.e.unseen; this.pictures.stream(8) }
       mark('pictures'); await this.whole(s); if (this.dead) return; mark('place')
       const kinds = new Set<string>(), step = (from: number, part: number) => { s.made = Math.max(s.made ?? 0, from + part) }; for (const p of s.places) p.root.traverse((n) => { const m = (n as THREE.Mesh).isMesh ? (n as THREE.Mesh).material : null; for (const q of Array.isArray(m) ? m : m ? [m] : []) kinds.add(recipe(q)) }); let made = 0
       this.lend(); for (const p of s.places) await oneByOne(patient(this.e.gl), p.root, this.e.camera, this.e.scene, () => { made += this.e.hidden ? 8 : 1; step(MADE.dressed, (MADE.programs - MADE.dressed) * Math.min(1, made / Math.max(1, kinds.size))); return this.turn(s) }, () => this.dead, recipe, () => this.e.hidden); if (this.dead) return
@@ -882,6 +898,7 @@ export class House {
     }
     /* a storey of the shaft and its far form share one picture of their light: what the storey on its way waits for is asked for, however coarse the far form wants it, or it would wait for ever */
     for (const s of this.suites) if (s.state === 'coming' && s.light) s.light.want = Math.min(s.light.want, s.light.gate)
+    for (const [of, { p }] of this.mirrors) { if (p.round !== this.round) { p.want = 99; p.near = 1e9; p.round = this.round } p.want = Math.min(p.want, WORN_AT); p.gate = Math.min(p.gate, WORN_AT); p.near = Math.min(p.near, AT_GONG); p.aside = false; if (!this.worthy(of)) p.urgent = true }
     this.round++
   }
   private round = 1
@@ -1101,7 +1118,7 @@ export class House {
     for (const s of this.suites) for (const p of s.places) if (p.hid) p.root.visible = on
   }
   show(sees: readonly P.ZoneId[], dt: number, sight: Seen | null = null) {
-    if (++this.turnWord % 10 === 0) this.aim(); this.pictures.step(dt); this.lend(); this.tall.value = this.e.post.scene.height || 720
+    if (++this.turnWord % 10 === 0) this.aim(); this.pictures.step(dt); this.reflect(); this.lend(); this.tall.value = this.e.post.scene.height || 720
     const eye = this.e.camera.position, gong = P.THE_GONG, docked = gong.aloft && gong.still, now = performance.now(), own = this.suites.some((s) => s.id === GONG && s.state === 'here'), hall = get().zone === 'dancer', calm = get().still, local = new THREE.Vector3(), bare = flameless(this.standing, eye); for (const id of ['iron', 'thread']) thrownIn(id)?.step(now / 1000, this.e.hours.at, calm); yields(get().zone, dt); this.pit.stands(own || gong.aboard({ x: eye.x, y: eye.y - P.EYE, z: eye.z }) || !this.suites.some((s) => s.id === GONG && !s.gave), dt, this.e.unseen); this.inside = this.within(eye); for (const s of this.suites) if (s.far && inShaft(s.far) && (inTube(sight) || this.besideStairs(s) !== null)) s.seen = now // it stays loaded wherever the shaft can be seen, or will be at the top of the flight
     this.grow(dt, sees, sight, eye); for (const s of this.suites) for (const p of s.places) {
       const on = s.state === 'here' && (this.e.film?.playing && this.small8((s.far ?? s).places[Math.max(0, s.places.indexOf(p))]) ? this.flown(s, p) : this.seen(s, p, sees, sight) || (!!s.far && this.grows.has(s.far))) && !this.lone(s); const was = p.hid; p.hid = on && this.behind(s, eye); p.root.visible = on && !p.hid; if (on) s.seen = now; if (!on) { p.air.rest(); continue } if (p.root.visible && p.deep && this.turnWord % 10 === 0) sparing(p.deep, eye)
