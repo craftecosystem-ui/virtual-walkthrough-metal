@@ -724,7 +724,7 @@ export const en = {
   'card.lamp': 'A whole room shaped like an oil lamp, with small flames along its rim.',
   'card.crown': 'A lotus of eight metals opens above the clouds, and in a ring of small flames Shiva dances.',
   'card.market': 'A lane between walls of brass and copper vessels, with bright cloths and great scales overhead.',
-  'card.sky': 'Walls like a meteorite cut open, its green and golden stones lit from behind.',
+  'card.sky': 'The floor is a dial of 24 hours, with noon in the south, and a beam of light falls on the hour.',
   'card.field': 'Between red walls folded like a blade, the hoe lies as carefully as the sword.',
   'card.name.body': 'The Body',
   'card.name.lamp': 'The Lamp',
