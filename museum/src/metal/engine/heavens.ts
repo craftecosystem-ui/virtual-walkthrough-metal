@@ -22,7 +22,7 @@ const UP = [Math.sin(SIDE) * Math.sin(TILT), Math.cos(TILT), Math.cos(SIDE) * Ma
 const OPENING = 20.4
 
 export const HEAVENS = `
-uniform sampler2D uChart;uniform vec3 uTurned;/* the sky's turn, the bearing of the sun, its way from the pole */uniform vec4 uRay;/* the beam's colour, and how much it is day */
+uniform sampler2D uChart;uniform vec4 uTurned;/* the sky's turn, the bearing of the hour, and of the sun on its path: its way from the pole, its bearing */uniform vec4 uRay;/* the beam's colour, and how much it is day */
 const vec3 GOLD=vec3(1.,.70,.27);
 float vaultAt(float r){return ${Y}+8.6-4.4*pow(max(r-11.3,0.)/12.2,1.6);}
 vec2 laid(float r,float a){return vec2(sin(a),-cos(a))*r/${n(2 * HALF)}+.5;}
@@ -68,9 +68,9 @@ void heavens(vec3 p,vec3 N,vec3 v,inout vec3 base,inout vec3 orm,inout vec3 n,ve
     gold=max(max(ruled(abs(abs(y)-.20),.012,f),ruled(abs(h-.95),.012,f)),band*max(ruled(tick(deg,r),.012,g)*step(-.02,y),ruled(tick(deg/5.,r)*5.,.018,g)));gold=max(gold,ruled(tick(deg/15.,r)*15.,.010,g)*step(.95,h)*.9);own=.04*gold;
   }else if(round_){
     float rho=r+down,keep=smoothstep(4.3,5.3,h);vec2 at=laid(rho,a-uTurned.x);vec3 c=texture(uChart,at).rgb;float st=drawn(c.r)*keep,li=drawn(c.g)*keep;gold=max(st,li*.8);own=max(st*.95,li*.09);
-    float b=a-uTurned.y;vec2 q=vec2(sin(b)*rho,cos(b)*rho-${n(OPENING)}),k=vec2(q.x,cos(b)*rho-uTurned.z);float l=length(q),g=atan(q.y,q.x),ray=abs(fract(g*3.8197)-.5)*2.;
+    float b=a-uTurned.y;vec2 q=vec2(sin(b)*rho,cos(b)*rho-${n(OPENING)}),k=vec2(sin(a-uTurned.w)*rho,cos(a-uTurned.w)*rho-uTurned.z);float l=length(q),g=atan(q.y,q.x),ray=abs(fract(g*3.8197)-.5)*2.;
     float w=fwidth(l)+.003,disc=1.-smoothstep(.42,.42+w,l),rays=(1.-smoothstep(.0,.06,ray*l-.30*(.95-l)))*step(.50,l)*step(l,.95)*uRay.w;
-    float ball=(1.-smoothstep(.17,.17+w,length(k)))*step(.9,abs(uTurned.z-${n(OPENING)}));/* where the sun truly stands on its path, when that is not at the opening */
+    float ball=(1.-smoothstep(.17,.17+w,length(k)))*step(1.,l);/* where the sun truly stands on its path, beside the opening */
     gold=max(gold*step(1.,l),max(max(disc,rays),ball));own=l<1.?0.:max(own,ball);shine+=uRay.rgb*(disc*2.4+rays*.6+.13*exp(-l*l*.4));
   }
   base=mix(base,GOLD*.85,gold);orm.g=mix(orm.g,.32,gold);orm.b=mix(orm.b,1.,gold);n=normalize(mix(n,N,gold*.8));shine+=GOLD*own;
@@ -83,10 +83,10 @@ export function sunOn(day: Date) {
   const R = Math.PI / 180, d = day.getTime() / 864e5 - 10957.5, g = (357.529 + 0.98560028 * d) * R, l = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * R, e = 23.439 * R
   return { ra: Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / R, dec: Math.asin(Math.sin(e) * Math.sin(l)) / R }
 }
-/** How the hall stands at an hour of the clock: noon in the south, morning in the east. The sky is turned so that the sun on its path stands over the hour. In high summer its place there would lie inside the shaft: it stays at the edge of the vault then. */
-export function standing(hours: number, day: Date) {
-  const { ra, dec } = sunOn(day), bearing = 180 + (hours - 12) * 15, own = EQUATOR * Math.tan(((90 - dec) * Math.PI) / 360)
-  return { turn: ((bearing + ra) * Math.PI) / 180, bearing: (bearing * Math.PI) / 180, path: Math.max(12, own) }
+/** How the hall stands at a moment: the beam by the hour of the clock, noon in the south and morning in the east; the stars and the sun on its path as they truly stand then over a place of this longitude. Clocks keep the time of a zone, so the two may lie apart by some minutes. In high summer the sun's place would lie inside the shaft: it stays at the edge of the vault then. */
+export function standing(hours: number, when: Date, lon: number) {
+  const { ra, dec } = sunOn(when), R = Math.PI / 180, turn = 180 + 280.46062 + 360.98564737 * (when.getTime() / 864e5 - 10957.5) + lon
+  return { turn: (turn % 360) * R, sun: ((turn - ra) % 360) * R, bearing: (180 + (hours - 12) * 15) * R, path: Math.max(12, EQUATOR * Math.tan(((90 - dec) * R) / 2)) }
 }
 const vault = (r: number) => FLOORS.sky + 8.6 - 4.4 * (Math.max(r - 11.3, 0) / 12.2) ** 1.6
 const outer = (a: number) => { const c = -Math.cos(a); return 2.5 * c + Math.sqrt(441 - 6.25 * (1 - c * c)) }
@@ -98,7 +98,7 @@ export function placeIn(from: number, a: number): THREE.Vector3 {
 }
 
 export class Heavens {
-  readonly u: Uniforms = { uChart: { value: null }, uTurned: { value: new THREE.Vector3(0, 0, 18) }, uRay: { value: new THREE.Vector4(1, 0.8, 0.5, 1) } }
+  readonly u: Uniforms = { uChart: { value: null }, uTurned: { value: new THREE.Vector4(0, 0, 18, 0) }, uRay: { value: new THREE.Vector4(1, 0.8, 0.5, 1) } }
   readonly beam: THREE.Mesh
   readonly lamp: THREE.Mesh
   private tone = new THREE.Vector3()
@@ -118,9 +118,9 @@ void main(){vec3 v=normalize(cameraPosition-vP),w=normalize(uTo-uFrom);v=normali
   /** Only who comes near the hall fetches its chart. */
   fetch() { if (this.asked) return; this.asked = true; new THREE.TextureLoader().load(`/world/sky/chart-${this.tier === 'low' ? '1k' : '2k'}.png`, (t) => { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; this.u.uChart.value = t }) }
   /** `up`: whether the sun is over the horizon; without it the light is the moon's. */
-  at(hours: number, up = hours > 5.75 && hours < 18.25, day = new Date()) {
-    const s = standing(hours, day), low = THREE.MathUtils.smoothstep(Math.abs(hours - 12), 3, 6), m = (this.beam.material as THREE.RawShaderMaterial).uniforms, [r, g, b] = up ? [1.45, 1.12 - 0.27 * low, 0.72 - 0.34 * low] : [0.6, 0.76, 1.12]
-    ;(this.u.uTurned.value as THREE.Vector3).set(s.turn, s.bearing, s.path); (this.u.uRay.value as THREE.Vector4).set(r, g, b, up ? 1 : 0); this.tone.set(r, g, b).multiplyScalar(up ? 0.22 : 0.17)
+  at(hours: number, up = hours > 5.75 && hours < 18.25, when = new Date(), lon = 88) {
+    const s = standing(hours, when, lon), low = THREE.MathUtils.smoothstep(Math.abs(hours - 12), 3, 6), m = (this.beam.material as THREE.RawShaderMaterial).uniforms, [r, g, b] = up ? [1.45, 1.12 - 0.27 * low, 0.72 - 0.34 * low] : [0.6, 0.76, 1.12]
+    ;(this.u.uTurned.value as THREE.Vector4).set(s.turn, s.bearing, s.path, s.sun); (this.u.uRay.value as THREE.Vector4).set(r, g, b, up ? 1 : 0); this.tone.set(r, g, b).multiplyScalar(up ? 0.22 : 0.17)
     ;(m.uFrom.value as THREE.Vector3).copy(placeIn(OPENING, s.bearing)); (m.uTo.value as THREE.Vector3).set(Math.sin(s.bearing) * DIAL, FLOORS.sky + 0.01, -Math.cos(s.bearing) * DIAL)
   }
   /** Before a picture is drawn: whether the hall is in it. */
