@@ -35,7 +35,7 @@ await p.evaluate((from) => {
     const f = e.film, now = performance.now(), gone = (now - was) / 1000; was = now; if (!f.playing) { if (begun) { const v = e.visitor.pos; log.over = { t: f.t, end: [v.x, v.y, v.z].map((n) => +n.toFixed(2)), phase: window.__museum.store.getState().phase }; return } return requestAnimationFrame(look) }
     begun = true; log.frames++; const seen = Math.min(e.post.fade, e.post.shut), at = [+f.t.toFixed(2), ...e.camera.position.toArray().map((n) => +n.toFixed(2))]
     if (seen > 0.05 && !e.hereAt(e.camera.position)) { if (++nah === 2) log.faults.push(['not here', ...at, e.house.asksAt(e.camera.position).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`).join(' ') || 'a work']) } else nah = 0
-    if (seen > 0.5 && f.t - t > 0.12 && dark < 0.01) log.faults.push(['a jump', t, ...at])
+    /* the dark at a cut is short: a slow machine draws no picture in it */ if (seen > 0.5 && f.t - t > 0.12 && dark < 0.01 && !f.stops.some((k) => k.cut && k.t > t && k.t <= f.t)) log.faults.push(['a jump', t, ...at])
     if (seen < 0.05) { if (!dark) log.darks.push([+f.t.toFixed(1), 0]); dark += gone; log.darks[log.darks.length - 1][1] = +dark.toFixed(1); log.darks[log.darks.length - 1][2] = +f.t.toFixed(1) } else dark = 0
     if (seen > 0.9 && f.t - t < 1e-4) { still += gone; if (still > 1) { if (still - gone <= 1) log.stills.push([at, 0]); log.stills[log.stills.length - 1][1] = +still.toFixed(1) } } else still = 0
     if (seen > 0.9 && f.t - sure > 0.7) { sure = f.t; const n = nearest(); if (n.d < 0.3) log.near.push([+n.d.toFixed(2), ...at, n.what]) }
@@ -54,4 +54,5 @@ for (;;) {
 const log = await p.evaluate(async () => { const e = window.__museum.engine; if (e.film.playing) { e.film.leave(); await new Promise((f) => setTimeout(f, 1500)); const v = e.visitor.pos; window.__log.over = { t: e.film.t, end: [v.x, v.y, v.z].map((n) => +n.toFixed(2)), phase: window.__museum.store.getState().phase, zone: window.__museum.store.getState().zone } } return window.__log })
 for (const f of log.faults) red(...f); for (const n of log.near) red('too near', ...n)
 console.log(`${log.frames} frames`); console.log('stood still', JSON.stringify(log.stills)); console.log('dark', JSON.stringify(log.darks)); console.log('left at', JSON.stringify(log.over)); if (log.over?.phase !== 'entered') red('nobody can walk after the film')
-await wait(6000); await p.screenshot({ path: path.join(out, `left-${from}.png`) }); await b.close(); if (wrong) process.exitCode = 1
+const light = await p.waitForFunction(() => { const e = window.__museum.engine; return e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 600000, polling: 1000 }).then(() => true, () => false); if (!light) red('it stays dark after the film', JSON.stringify(await p.evaluate(() => { const e = window.__museum.engine, s = window.__museum.store.getState(); return { zone: s.zone, waits: s.awaited, lacks: e.lacksHall, fit: e.fitToSee } }).catch((x) => String(x))))
+await wait(3000); await p.screenshot({ path: path.join(out, `left-${from}.png`) }); await b.close(); if (wrong) process.exitCode = 1
