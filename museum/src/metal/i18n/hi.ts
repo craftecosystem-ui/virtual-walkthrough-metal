@@ -180,7 +180,7 @@ export const hi: Words = {
     'help.contrast.note': 'ठोस पैनल और गहरा पाठ',
     'help.large': 'बड़ा पाठ',
     'help.large.note': 'स्क्रीन का पाठ बड़ा करता है',
-    'help.pointer': 'मेरे उपकरण का अपना पॉइंटर इस्तेमाल करें',
+    'help.pointer': 'मेरे डिवाइस का अपना पॉइंटर इस्तेमाल करें',
     'hint.look': 'देखने के लिए',
     'hint.walk': 'चलने के लिए',
     'hint.work': 'पास से देखने के लिए',
