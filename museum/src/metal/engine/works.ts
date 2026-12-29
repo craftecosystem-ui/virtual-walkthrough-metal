@@ -71,6 +71,8 @@ interface Eye { x: number; y: number; z: number }
 /** What is seen from one place, wherever one turns: `rooms` null means every room of those zones. `only`: whoever begins in the open air, in this zone; until the cover lifts nothing else is fetched. */
 export interface InSight { eye: Eye; zones: readonly P.ZoneId[]; rooms: ReadonlySet<string> | null; only?: P.ZoneId | null }
 const inView = (q: Placed, { eye, zones, rooms }: InSight) => zones.includes(q.slot.zone) && (!rooms || rooms.has(q.slot.room)) && Math.hypot(q.slot.x - eye.x, q.slot.z - eye.z) < SIGHT && !(q.slot.y < 6 && q.slot.y > -1 && behindCore(eye, q.slot.x, q.slot.z, q.radius + 1))
+/** Metres from which a phone short of memory shows a work of another hall in its far form. */
+const ACROSS = 10
 export class Works {
   readonly placed = new Map<string, Placed>()
   /** Enlargements of works. They are drawn and loaded as works are, but no list, count or card knows them. */
@@ -255,8 +257,8 @@ export class Works {
   private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full' && !q.gone?.has('full') && !q.gone?.has('far'), (q) => this.apart(q)) }
   /** The file each work should have now: what it wants, unless others nearer to the eye have all the places for finest files. */
   due() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); if (l === 'near' && this.spares(q)) return 'far'; return l === 'full' && ((this.e.held !== q && !may.has(q)) || this.tooMuch(q)) ? 'near' : l } }
-  /** Whether a work in a room that cannot be seen from here does with its far file, because more is held than should be. Once given up the near file is asked for again only with a quarter of all to spare, or when its room comes in sight: else it would go and come. */
-  private spares(q: Placed) { const { house: h, sight } = this.e; return !!sight && !!q.far && !!h.most && this.e.held !== q && !sight.rooms.has(q.slot.room) && q.slot.zone !== get().zone && (q.near ? h.over : h.room < h.most / 4) }
+  /** Whether a work in a room that cannot be seen from here does with its far file, because more is held than should be. Once given up the near file is asked for again only with a quarter of all to spare, or when its room comes in sight: else it would go and come. On a phone, whose limit is about half as high, the same holds for works in sight in another hall, farther away than `ACROSS`. */
+  private spares(q: Placed) { const { house: h, sight } = this.e; return !!sight && !!q.far && !!h.most && this.e.held !== q && q.slot.zone !== get().zone && (!sight.rooms.has(q.slot.room) || (h.small && this.apart(q) > ACROSS)) && (q.near ? h.over : h.room < h.most / 4) }
   /** Bytes that may still be laid on the card for the finest file of this work. One in the hand may go further, High has no such limit. */
   private roomOf(q: Placed) { const h = this.e.house; if (this.e.tier === 'high' || h.room === undefined) return Infinity; return this.e.held === q ? IN_HAND - h.held : h.room }
   /** For the work in the hand: the finest files of others go first, then rooms that are not needed here. */

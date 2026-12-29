@@ -72,3 +72,10 @@ test('over the limit a work in a room out of sight does with its far file, and d
   q.near = null; house.over = false; house.room = 120; assert.equal(due(), 'far', 'not asked for again at once'); house.room = 300; assert.equal(due(), 'near'); house.room = -50; e.sight = { rooms: new Set(['iron', 'hold-steam']) }; assert.equal(due(), 'near', 'in sight nothing is held back')
   q.far = null; q.near = o; house.over = true; e.sight = { rooms: new Set(['iron']) }; assert.equal(due(), 'near', 'without a far file the near one stays'); q.near = null; e.sight = null; house.over = false; house.room = 1000
 })
+test('on a phone over its limit works of another hall do with their far files though they are in sight, unless they are near', () => {
+  const q = own.find((k) => k.slot.room === 'hold-steam' && k.dims)!, h = house as unknown as { small: boolean }, o = new THREE.Object3D(), due = () => (works as unknown as { due(): (q: Placed, d?: number) => string }).due()(q, 3)
+  q.far = o; q.near = o; e.sight = { rooms: new Set(['iron', 'hold-steam']) }; house.over = true; house.room = -50
+  camera.position.copy(q.mid).add(new V(20, 0, 0)); h.small = false; assert.equal(due(), 'near', 'a laptop keeps all that is in sight'); h.small = true; assert.equal(due(), 'far')
+  camera.position.copy(q.mid).add(new V(5, 0, 0)); assert.equal(due(), 'near', 'close by nothing is held back'); camera.position.copy(q.mid).add(new V(20, 0, 0)); house.over = false; house.room = 1000; q.near = null; assert.equal(due(), 'near', 'with room to spare it comes back')
+  h.small = false; q.far = null; e.sight = null
+})
