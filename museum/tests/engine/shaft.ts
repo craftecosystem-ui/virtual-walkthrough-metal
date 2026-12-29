@@ -203,7 +203,7 @@ const halls = () => {
 /** A place so far from the middle of the gong, on the way to this gate. */
 const out = (g: { at: readonly number[]; floor: number }, r: number) => { const k = r / Math.hypot(g.at[0], g.at[1]); return { x: g.at[0] * k, y: g.floor, z: g.at[1] * k } }
 test('whoever steps off the gong is stopped in the light before the closed leaves of a hall that is not here, at every storey; the way back is free, nobody is held between the leaves, and the gate opens by itself', () => {
-  const m = halls(), { h, held, gates } = m, step = (t: number) => h.holdDoors(t, () => false); assert.equal(gates.length, 14); assert.ok(gates.every((g) => HALL.test(g.to)))
+  const m = halls(), { h, held, gates } = m, step = (t: number) => h.holdDoors(t, () => false); assert.equal(gates.length, 16, 'the Fire has no doors, and the feet stay on the gong there too'); assert.ok(gates.every((g) => HALL.test(g.to)))
   for (let t = 1000; t < 1200000; t += 5000) step(t) // twenty minutes
   for (const g of gates) {
     const own = m.own(g.to), radius = (p: { x: number; z: number }) => Math.hypot(p.x, p.z), walk = (from: number, to: number) => { const p = out(g, from), by = Math.sign(to - from) * 0.05; for (let i = 0; i < Math.abs(to - from) / 0.05; i++) { const u = out(g, 1); p.x += u.x * by; p.z += u.z * by; const s = held.shove(p, 0.3, 1.7, 0.3); if (s) { p.x += s.x * s.dep; p.z += s.z * s.dep } if (from < 10 && held.shut(g.to)) assert.equal(zoneIn(p.x, g.floor + 0.2, p.z), 'gong', `${g.to}: in the dark at ${radius(p)}`) } return radius(p) }
