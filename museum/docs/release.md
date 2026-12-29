@@ -166,5 +166,6 @@ A visitor never stands still for a file. Each one is asked for three times; then
 28. **Large light files at the Fire's door.** Rooms that share the line ask for their large lights while the picture is dark, 31.5 MB at that door, and some are broken off halfway.
 29. **A flash of 0.2 seconds on the stairs to the Market,** when the far forms of Gold and Copper change.
 30. **Dark on the middle bridge of The Hold:** 8.5 seconds in one walk.
-31. **Small things of the interface and the halls:** the headset button stays while a work is open; a hairline shows at the leaves of the doors; one striker in the Bronze is dark; the gong's card says "Step onto it" while its doors are still shut.
+31. **Small things of the interface and the halls:** the headset button stays while a work is open; a hairline shows at the leaves of the doors; the gong's card says "Step onto it" while its doors are still shut.
 32. **To be tried by hand on the live site:** the voice on an iPhone and an iPad, "Open it in your room" on a real phone, the notes under a work, the curators' hour, and the headers of the files under `/world`, which should be kept for a year.
+33. **Wide works on a phone.** At 20 Mbit/s the opened furnace `d6a39f45` was visible all the time, but after 103 seconds the eye moved to a place where a golden bell covers the left third of the picture. After 240 seconds it still waited for a better one, because the room `hold-hand` was missing. Whether that room was still in the queue or found no place in memory is not known.
