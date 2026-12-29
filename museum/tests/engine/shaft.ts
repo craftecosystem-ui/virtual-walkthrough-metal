@@ -288,13 +288,34 @@ test('by the door of a small bell the cover never lifts on the open sky: it wait
   }
 })
 
-test('under the cover the ways whose floor reaches in at a bell are waited for, and asked for after the bell and before all that stands farther off', async () => {
+test('under the cover the light form of the ways that reach in at a bell comes right after the bell, before all that stands farther off, and is enough for the cover and for the dark', async () => {
   for (const [id, x, z] of BY_DOOR) {
     const { h, e, by, begun, run } = await packed('away'), eye = new THREE.Vector3(x, 1.62, z), sight = SIGHT.look(eye)!; set({ zone: id }); e.camera.position.copy(eye); run(id, sight, 2000)
-    const at = (k: string) => begun.indexOf(k), far = begun.filter((k) => k.endsWith('-far') || k === 'outside'); assert.ok(at(id) >= 0 && at('crossings') > at(id), `${id}: ${begun}`); for (const k of far) assert.ok(at(k) > at('crossings'), `${id}: ${k} goes before the ways, ${begun}`)
-    by('crossings').state = 'coming'; assert.ok(h.awaits(id, sight, false, true).includes('crossings'), id); by('crossings').gave = true; assert.ok(!h.awaits(id, sight, false, true).includes('crossings'), 'one that will not come holds nobody')
+    const at = (k: string) => begun.indexOf(k), ways = at('crossings-far'), far = begun.filter((k) => k !== 'crossings-far' && (k.endsWith('-far') || k === 'outside')); assert.ok(at(id) >= 0 && ways > at(id), `${id}: ${begun}`); for (const k of far) assert.ok(at(k) > ways, `${id}: ${k} goes before the ways, ${begun}`)
+    const waits = () => h.awaits(id, sight, false, true).filter((k) => k.startsWith('crossings')), dark = () => h.awaits(id, sight).filter((k) => k.startsWith('crossings'))
+    by('crossings').state = 'away'; by('crossings-far').state = 'coming'; assert.deepEqual(waits(), ['crossings-far'], id); assert.deepEqual(dark(), ['crossings'], id)
+    by('crossings-far').state = 'here'; assert.deepEqual([waits(), dark()], [[], []], `${id}: the light form is enough for both`)
+    by('crossings-far').state = 'away'; by('crossings-far').gave = true; assert.deepEqual(waits(), ['crossings'], `${id}: without the light one the finished one`); by('crossings').state = 'here'; assert.deepEqual([waits(), dark()], [[], []])
   }
 })
+
+test('the cover never lifts while the dark would close behind it for want of a room, or the wall of the great Bell is missing where one sees it: after two minutes it says so and offers to ask again', async (c) => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'); let t = 1e7, shut = 0, wall = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {})
+  const spots = [...BY_DOOR.map(([id, x, z]) => [id, x, 1.62, z] as const), ...ZONES.filter((q) => q.id !== 'gong').map((q) => { const { eye } = arrive(q.id); return [q.id, eye.x, eye.y, eye.z] as const })]
+  for (const [id, x, y, z] of spots) {
+    const m = await packed(), { h, e, l } = m, zone = zoneIn(x, y - 0.62, z), eye = new THREE.Vector3(x, y, z), sight = SIGHT.look(eye)!; set({ zone }); e.camera.position.copy(eye); Object.assign(h, { askedAgain: -1e9 })
+    const engine = Object.assign(Object.create(Engine.prototype), { film: { playing: false }, flight: null, visitor: { pos: { x, y: y - 1.62, z } }, cover: new Patience(), lifted: false, coverHeld: false, post: { shut: 0, fade: 0 }, stocked: true, eyes: false, sight, house: h, works: { lacks: () => false, settled: 0 }, stands: () => true }) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean; coverHeld: boolean }
+    const closes = () => { let n = 0; for (let k = 0; k < 8 && !n; k++) { e.camera.rotation.set(0, (k * Math.PI) / 4, 0); e.camera.updateMatrixWorld(true); n += h.there(zone, sight) ? 0 : 1 } e.camera.rotation.set(0, 0, 0); e.camera.updateMatrixWorld(true); return n > 0 }
+    for (const own of l.filter((s) => !s.id.endsWith('-far'))) {
+      const forms = l.filter((s) => s === own || s.far === own); for (const s of forms) s.state = 'coming'
+      const why = closes() ? 'the dark would close' : own.id === 'outside' && (h as unknown as { overhead(s: Part, z: ZoneId, q: Seen): boolean }).overhead(own, zone, sight) ? 'no wall' : null
+      if (why) { if (own.id === 'outside') wall++; else shut++; assert.ok(!engine.fitToSee, `${id}, without ${own.id}: ${why}, and the cover takes it for whole`); const from = t; let lifts = false; for (; t - from < 160000; t += 20000) lifts ||= coverOf(engine.fitToSee, t - from, engine.coverEnded(t - from)).stays === false; assert.ok(!lifts, `${id}, without ${own.id}: ${why}, and it lifts`); assert.ok(engine.coverHeld, `${id}, without ${own.id}: it does not say so`) }
+      for (const s of forms) s.state = 'here'; engine.coverHeld = false; Object.assign(engine, { cover: new Patience(), lifted: false }); t += 1e6
+    }
+  }
+  assert.ok(shut >= 30 && wall >= 2, `${shut} and ${wall} cases`)
+})
+
 test('after a jump to any hall that is held back or given up the cover never lifts: it says so, asks again once a minute and at once when wanted, and lifts by itself when the hall is here', async (c) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'), { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[] }>
   let t = 1e7, n = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {})
