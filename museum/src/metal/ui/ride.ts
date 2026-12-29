@@ -22,6 +22,8 @@ export interface Ride { to: FloorId | null; step: Step }
 const LONG = 40, LOOK = 2500, THINK = 4, EVERY = 0.12, STUCK = 2.5, LEAPT = 3
 /** The last steps, from the north gate of the Lamp to where one arrives in the Crown. Found by the same search as every way, which takes seconds for it: so it is kept, and a test walks it. */
 const CLIMB: readonly Spot[] = [[0, 56, -12.1], [0, 56, -21.5], [0, 56, -25], [1.62, 56, -25.37], [3.87, 56.07, -25.12], [6.57, 56.47, -24.53], [10.33, 56.95, -23.2], [13.83, 57.42, -21.3], [17, 57.89, -18.88], [19.74, 58.36, -15.98], [22, 58.84, -12.7], [24.39, 59.54, -7.29], [25.07, 59.89, -3.77], [24.99, 60.25, -1.31], [24.14, 60.73, 2.54], [22.43, 61.2, 6.01], [20.06, 61.67, 8.93], [17.25, 62.14, 11.2], [14.24, 62.62, 12.82], [11.2, 63.09, 13.84], [8.3, 63.56, 14.38], [5.6, 64.03, 14.6], [4.12, 64.31, 14.65], [0.1, 64.82, 14.81], [0, 64.82, 14.5], [0, 64.82, 9.3], [0, 64.82, 8.6]].map(([x, y, z]) => ({ x, y, z }))
+/** On the plate round the post to its north gate, and on up. Nothing stands on the plate, so this is not searched for either: from its south side that took longer than one may wait, and the visitor was set down in the Crown instead of walking. */
+export function climbFrom(p: Spot): Spot[] { const a = Math.atan2(p.x, -p.z), n = Math.ceil(Math.abs(a) / 0.5), l: Spot[] = []; for (let k = 0; k <= n; k++) { const q = n ? a * (1 - k / n) : 0; l.push({ x: BOARD * Math.sin(q), y: CLIMB[0].y, z: -BOARD * Math.cos(q) }) } return [...l, ...CLIMB] }
 const deg = (a: number) => (a * 180) / Math.PI
 
 let ride: Ride | null = null, raf = 0, last = 0, off: (() => void) | null = null
@@ -33,7 +35,7 @@ export const useRide = () => useSyncExternalStore((f) => { subs.add(f); return (
 
 const stopOf = (id: FloorId) => THE_GONG.stops.find((s) => s.id === id)
 /** The floor of the gong for a floor: the Crown has no stop, and the last steps begin in the Lamp. */
-const stopFor = (id: FloorId): FloorId => (id === 'crown' ? 'lamp' : id)
+export const stopFor = (id: FloorId): FloorId => (id === 'crown' ? 'lamp' : id)
 /** Whether the gong leads to a floor at present. */
 export const reaches = (id: FloorId) => { const s = stopOf(stopFor(id)); return OPEN[id] && !!s && !stopShut(s.y) && !(id === 'crown' && closed('dancer')) }
 export const fades = () => { const p = getPrefs(); return p.fade ?? p.still }
@@ -133,7 +135,9 @@ function tick(t: number) {
     was = at; if (!onGong(p)) return end(); if (!THE_GONG.still || THE_GONG.after !== null || THE_GONG.stops[THE_GONG.at]?.id !== stopFor(r.to!)) { if (THE_GONG.still && THE_GONG.after === null) end(); return }
     if (r.to === 'crown') { stuck = 0; return put({ to: 'crown', step: 'climb' }) } return end()
   }
-  const there = goTo(at, CLIMB[0], dt, LONG); if (there === null) { endRide(); visitRoom('dancer') } else if (there && climbs) endRide(); else if (there) { climbs = true; stuck = next = 0; lead = new Lead(way!, [...CLIMB]); if (barred(at, lead.path)) { endRide(); visitRoom('dancer') } }
+  const up = (path: Spot[]) => { climbs = true; stuck = next = 0; lead = new Lead(way!, path); if (barred(at, path)) { endRide(); visitRoom('dancer') } }
+  if (!climbs && !lead && onGong(p)) return up(climbFrom(at))
+  const there = goTo(at, CLIMB[0], dt, LONG); if (there === null) { endRide(); visitRoom('dancer') } else if (there && climbs) endRide(); else if (there) up([...CLIMB])
 }
 /** On the gong: it is struck, or that was all. */
 function arrive() { const to = ride?.to; if (!to) return end(); THE_GONG.send(stopFor(to)); lead = null; if (stopFor(to) === from) { stuck = 0; put(to === 'crown' ? { to, step: 'climb' } : ride); if (to !== 'crown') end(); return } put({ to, step: 'ride' }) }

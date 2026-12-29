@@ -8,7 +8,7 @@ import { Compass, Needle, RideLine, StepOn } from './Compass'
 import { atGate, onGong } from './onGong'
 import { RIM, type FloorId } from './plan2d'
 import { getPrefs, setPrefs, usePrefs, type Prefs } from './prefs'
-import { stepOn, strike, useRide } from './ride'
+import { stepOn, stopFor, strike, useRide } from './ride'
 import { covered, current, nearest } from './session'
 
 interface Now { place: 'aboard' | 'gate' | null; floor: FloorId | null; at: FloorId | null; to: FloorId | null; /** Where it will stand when all orders are carried out. */ last: FloorId | null; state: typeof THE_GONG.state; blocked: boolean; waits: boolean }
@@ -39,7 +39,8 @@ function Card({ now }: { now: Now }) {
   const { t } = useT(), prefs = usePrefs(), fade = fades(prefs), disc = useRef<HTMLSpanElement>(null), list = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), [asked, ask] = useState<FloorId | null>(null), [hits, setHits] = useState(0), [open, unfold] = useState(false)
   const { place, floor, at, to, last, state, blocked, waits } = now, aboard = place === 'aboard', still = state === 'open' && at === to, /** It stands on a floor and has no order. */ free = at === last && state !== 'moving', next = STOPS[STOPS.indexOf(at!) - 1] ?? STOPS.find((id) => id !== at) ?? null
   const ride = useRide(), /** It stands open before them, and they are not on it. */ step1 = !aboard && still && at === floor
-  const goal = aboard ? (asked && asked !== last ? asked : free ? next : last) : floor, can = goal !== null && goal !== last
+  const /** Taken along from the map: the floor is chosen and the gong is struck for them. Under way another floor may still be asked for. */ taken = ride?.to && !(aboard && ride.step === 'ride' && asked && asked !== last) ? stopFor(ride.to) : null
+  const goal = taken ?? (aboard ? (asked && asked !== last ? asked : free ? next : last) : floor), can = !taken && goal !== null && goal !== last
   const go = useCallback(() => { if (can && goal && strike(goal, fades(getPrefs()))) { setHits((n) => n + 1); ask(null); unfold(false) } }, [can, goal])
   const pick = useCallback((by: number) => { if (!aboard || !goal) return; for (let k = STOPS.indexOf(goal) + by; k >= 0 && k < STOPS.length; k += by) if (!free || STOPS[k] !== at) return ask(STOPS[k]) }, [aboard, free, goal, at])
   useEffect(() => {
@@ -73,13 +74,13 @@ function Card({ now }: { now: Now }) {
           <div key={run.ids[0]} className="gc-run" data-shut={!run.open || undefined}>
             {run.ids.map((id) => { const here = (aboard ? at === id && still : floor === id), chosen = goal === id && (!free || goal !== at); return (
               <button key={id} type="button" className="gc-stop" role="radio" aria-checked={chosen} aria-disabled={!run.open || !aboard || undefined} tabIndex={run.open && aboard && (chosen || (!goal && here)) ? 0 : -1} data-stop={id} data-here={here || undefined} data-goal={chosen || undefined}
-                aria-label={!run.open ? t('map.shutAt', { room: name(id) }) : here ? t('map.hereAt', { room: name(id) }) : name(id)} onClick={() => { const q = look(); if (run.open && q.place === 'aboard' && (q.at !== q.last || q.state === 'moving' || id !== q.at)) ask(id) /* what the card shows may be a tenth of a second old: the gong itself is asked */ }}><i aria-hidden="true" /><span>{name(id)}</span></button>) })}
+                aria-label={!run.open ? t('map.shutAt', { room: name(id) }) : here ? t('map.hereAt', { room: name(id) }) : name(id)} onClick={() => { const q = look(); if (run.open && (!taken || ride?.step === 'ride') && q.place === 'aboard' && (q.at !== q.last || q.state === 'moving' || id !== q.at)) ask(id) /* what the card shows may be a tenth of a second old: the gong itself is asked */ }}><i aria-hidden="true" /><span>{name(id)}</span></button>) })}
             {!run.open && <small aria-hidden="true">{t('map.shut')}</small>}
           </div>
         ))}
         <span ref={disc} className="gc-disc" aria-hidden="true" />
       </div></div>
-      {(aboard || at !== floor || !still) && <button type="button" className="gc-strike" aria-keyshortcuts="E Enter" disabled={!can} onClick={go}><span key={hits} className="gc-wave" data-hit={hits > 0 || undefined} aria-hidden="true" /><b>{t(aboard || !can ? 'gong.strike' : 'gong.call')}</b>{can && <kbd className="ui-kbd" aria-hidden="true">E</kbd>}</button>}
+      {!taken && (aboard || at !== floor || !still) && <button type="button" className="gc-strike" aria-keyshortcuts="E Enter" disabled={!can} onClick={go}><span key={hits} className="gc-wave" data-hit={hits > 0 || undefined} aria-hidden="true" /><b>{t(aboard || !can ? 'gong.strike' : 'gong.call')}</b>{can && <kbd className="ui-kbd" aria-hidden="true">E</kbd>}</button>}
       <label className="gc-fade"><input type="checkbox" role="switch" checked={fade} onChange={(e) => setPrefs({ fade: e.target.checked })} /><span aria-hidden="true" /><span>{t('gong.fade')}</span></label>
     </section>
   )
