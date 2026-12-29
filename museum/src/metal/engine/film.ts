@@ -22,6 +22,8 @@ const BEFORE = 0.8
 const AHEAD = 14, LOOK = 0.7
 /** What comes later is asked for as far as there is memory for it, at fixed seconds, so that each of these views is looked up only once. */
 const LATER = 90, EACH = 2
+/** The leaves on the way open so long before the eye comes, seconds; and so many places are looked at with one picture. */
+const SOON = 3.2, AT_ONCE = 3
 /** It looks again so often, and grows slower over so many seconds before a place that is not here yet. */
 const AGAIN = 0.25, SLOWS = 2.5
 /** The dark before a cut begins so long before it, seconds. */
@@ -55,6 +57,7 @@ export class Film {
   private to: number | null = null
   private ending = false
   private looked = 0
+  private looks: Generator<void> | null = null
   private since = 0
   private stoodFor = 0
   /** The way ahead leads into a room that is closed at present. */
@@ -69,7 +72,7 @@ export class Film {
   play(from = 0, to = ARRIVAL[ARRIVAL.length - 1].t, then: (() => void) | null = null) { this.tour = false; this.begin(from, to, then) }
   /** The film through all levels, from any second of it. Called under the dark. */
   show(from = 0, then: (() => void) | null = null) { this.tour = true; from = this.from(from) ?? 0; this.weather = { was: weatherOf(get()), now: weatherOf(get()) }; this.hours = true; this.begin(from, KEYS[KEYS.length - 1].t, then) }
-  private begin(from: number, to: number, then: (() => void) | null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; this.pace = 1; this.waited = this.stoodFor = this.looked = 0; this.to = null; this.ending = false; this.clear = from; set({ phase: 'film', open: null }); if (this.tour) this.opens(); this.update(0) }
+  private begin(from: number, to: number, then: (() => void) | null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; this.pace = 1; this.waited = this.stoodFor = this.looked = 0; this.looks = null; this.to = null; this.ending = false; this.clear = from; set({ phase: 'film', open: null }); if (this.tour) this.opens(); this.update(0) }
   stop() {
     if (!this.playing) return; this.playing = false; this.soon = []; this.next = this.ride = null; this.to = null; this.e.house.trip = []
     /* the visitor's own weather comes back, unless he has chosen another meanwhile */ const w = this.weather; this.weather = null; if (w && w.now !== w.was && weatherOf(get()) === w.now) setWeather(w.was)
@@ -96,7 +99,7 @@ export class Film {
   private ends(then: (() => void) | null = null) { this.ending = true; this.dips(() => { if (!this.playing) return; this.leave(); then?.() }) }
   /** To any second of the film, under the dark, also into a room that is not here yet. */
   go(t: number) { if (!this.playing) return; const was = this.to, at = this.from(Math.max(0, Math.min(this.end - 0.2, t))); if (at === null) return this.ends(); this.to = at; if (was === null) this.dips(() => this.lands()); else if (this.e.hidden) this.lands() }
-  private lands() { if (!this.playing || this.to === null) return; this.t = this.clear = this.to; this.to = null; this.pace = 1; this.stoodFor = this.looked = 0; this.opens(); this.update(0); this.e.post.snap = true; this.e.sight = null }
+  private lands() { if (!this.playing || this.to === null) return; this.t = this.clear = this.to; this.to = null; this.pace = 1; this.stoodFor = this.looked = 0; this.looks = null; this.opens(); this.update(0); this.e.post.snap = true; this.e.sight = null }
   /** The gong and the weather of this second at once: nobody sees them change. */
   private opens() { this.gong(); this.mood() }
   private mood() {
@@ -111,18 +114,21 @@ export class Film {
     const k = (id: string) => g.stops.findIndex((s) => s.id === id), a = k(now.ride.from), b = k(now.ride.to); if (a < 0 || b < 0) return
     g.v = (gongAt(KEYS, this.t + 0.05)!.y - now.y) * 20 * this.pace; g.y = now.y; g.dy = 0; g.after = null; g.gate = now.gate; g.to = b; g.at = now.at === now.ride.to ? b : a; g.state = now.at === null ? 'moving' : now.at === now.ride.from ? 'closing' : 'opening'
   }
-  /** Looks along the way: what is here, up to where, and what has to come. */
+  /** Looks along the way: what is here, up to where, and what has to come. A few places with every picture, so that no picture is late for it; all at once only when the light comes back. */
   private look(now: number) {
-    const dark = this.e.hidden
-    if (now - this.looked < AGAIN * 1000) return; this.looked = now
-    const e = this.e, p = new THREE.Vector3(), l = new THREE.Vector3(), was = new THREE.Vector3(), wish: THREE.Vector3[] = [], cut = cutAfter(KEYS, this.t), last = Math.min(this.end, this.t + (dark ? 0.1 : AHEAD) /* under the dark only the place itself */), rides = ridesOf(KEYS); let clear = last, open = true; this.shut = false; this.soon = []; this.next = null; this.at(this.t, was, l)
-    for (let u = this.t; u <= last; u += LOOK) {
-      /* what lies behind a cut is asked for, but only its own dark waits for it */ if (cut && u > cut.from) { if (open) { clear = Math.max(clear, last); open = false } if (u < cut.to) continue }
-      this.at(u, p, l); wish.push(p.clone()); if (!open) continue; if (!this.open(u)) { this.shut = true; clear = Math.max(this.t, u - LOOK); open = false; continue } if (u - this.t < 3.2) this.soon.push(p.clone())
-      const shut = u > this.t && !e.house.doors.clearWay(was, p), leaves = rides.some((r) => u >= r.t0 && u - LOOK < r.t0) && !e.house.wayThere, here = !shut && !leaves && e.hereAt(p); if (!here) { clear = Math.max(this.t, u - LOOK); open = false; this.next = p.clone() } was.copy(p)
+    const dark = this.e.hidden; if (dark) { this.looks = null; this.looked = 0; for (const _ of this.along(true)); return }
+    if (!this.looks) { if (this.looked && now - this.looked < AGAIN * 1000) return; this.looks = this.along(false); if (!this.looked) { this.looked = now; for (const _ of this.looks); this.looks = null; return } }
+    this.looked = now; for (let k = 0; k < AT_ONCE; k++) if (this.looks.next().done) { this.looks = null; return }
+  }
+  private *along(dark: boolean): Generator<void> {
+    const e = this.e, at = this.t, p = new THREE.Vector3(), l = new THREE.Vector3(), was = new THREE.Vector3(), wish: THREE.Vector3[] = [], soon: THREE.Vector3[] = [], cut = cutAfter(KEYS, at), last = Math.min(this.end, at + (dark ? 0.1 : AHEAD) /* under the dark only the place itself */), rides = ridesOf(KEYS); let clear = last, open = true, closes = false, next: THREE.Vector3 | null = null; this.at(at, was, l)
+    for (let u = at; u <= last; u += LOOK) {
+      /* what lies behind a cut is asked for, but only its own dark waits for it */ if (cut && u > cut.from) { open = false; if (u < cut.to) continue }
+      this.at(u, p, l); wish.push(p.clone()); if (!open) { yield; continue } if (!this.open(u)) { closes = true; clear = Math.max(at, u - LOOK); open = false; continue } if (u - at < SOON) soon.push(p.clone())
+      const shut = u > at && !e.house.doors.clearWay(was, p), leaves = rides.some((r) => u >= r.t0 && u - LOOK < r.t0) && !e.house.wayThere; if (shut || leaves || !e.hereAt(p)) { clear = Math.max(at, u - LOOK); open = false; next = p.clone() } was.copy(p); yield
     }
     const later: THREE.Vector3[] = []; if (!dark) for (let u = (Math.floor(last / EACH) + 1) * EACH; u <= Math.min(this.end, last + LATER); u += EACH) if (this.open(u)) { this.at(u, p, l); later.push(p.clone()) }
-    this.clear = clear; e.house.wish(wish, later)
+    this.clear = clear; this.shut = closes; this.soon = soon; this.next = next; e.house.wish(wish, later)
   }
   update(dt: number) {
     if (this.tour) return this.through(dt)
