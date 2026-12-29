@@ -24,7 +24,7 @@ if(uHours.x>0.)c=mix(c,nightAt(d,0.),uHours.x);
 if(uHours.y>0.)c=mix(c,min(dayAt(d,0.),vec3(1.)),uHours.y);
 if(uCloudy>0.)c=covered(c,d);
 o=give(c);}`
-export const paneMaterial = (u: Uniforms, sky: Uniforms) => raw(VS, PANE_FS, { ...u, ...sky })
+export const paneMaterial = (u: Uniforms, sky: Uniforms) => raw(VS, PANE_FS, { uRival: { value: 0 }, ...u, ...sky })
 
 type V3 = readonly [number, number, number]
 const mix = (a: number, b: number, k: number) => a + (b - a) * k, smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
