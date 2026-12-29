@@ -10,12 +10,26 @@ export interface Still {
   /** The height of the floor, and between which distances from the axis it lies. */ y: number; from: number; to: number
   /** What stands between a flame and the floor: the core, up to this distance from the axis, and four walls at this bearing from north and south, each with one door (its middle and its half width along the wall, its height). */
   core: number; wall: number; door: readonly [middle: number, half: number, high: number]
-  /** The skins that stand in the oil with the flames, and how much of their light it gives back when one looks down and when one looks along it; so many metres up it has fallen to a third. */ skins: readonly string[]; shows: readonly [down: number, along: number, high: number]
-  /** What the flames stand on: it stays as clear further down, or they would hang in the dark. */ gold: readonly string[]
   /** How the floor mirrors straight from above, and how sharp the skin of the oil is (the width of its gleam as the metals reckon it). */ f0: number; sharp: number
 }
+/** What stands turned over in a still floor. */
+export interface Turned {
+  /** The height of the floor, its middle, and between which distances from there it is polished. */ y: number; middle: readonly [x: number, z: number]; from: number; to: number
+  /** Only on the smallest step of quality: the others have the mirrored picture of this floor, and it shows the same. */ small?: true
+  /** The skins that stand in it, and how much of their light it gives back when one looks down and when one looks along it; so many metres up it has fallen to a third. */ skins: readonly string[]; shows: readonly [down: number, along: number, high: number]
+  /** What stays as clear further down: the gold under the flames, or they would hang in the dark. */ clear?: readonly string[]
+  /** Lit openings north and south: how far from the axis they stand, half their width and their height. What is behind them is not drawn again; a soft warm shine stands for it. */ lit?: readonly [at: number, half: number, high: number]
+  /** How much of its loose grey gleam the stone gives up where one looks along it, so that it is black again and what stands in it is seen. */ black?: number
+  /** How soft it is, in steps of its pictures: a fine pattern needs less. */ soft: number
+}
 /** As the rooms were built: `DOORS`, `DOOR` and `EDGE` in the Lamp's lamp.py, `f0` of its floor in its skin.py. The oil is sharper than the ground under it (there 0.16 and more, squared): else no flame would be left of a flame. */
-export const STILL: Readonly<Record<string, Still>> = { lamp: { y: 56, from: 11.36, to: 21.4, core: 11.3, wall: 12.2, door: [17.05, 1.5, 3], skins: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim', 'l-bronze', 'l-inner', 'l-wall', 'l-niche', 'l-niche2', 'l-vault', 'l-stand'], shows: [0.34, 0.6, 2.4], gold: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim'], f0: 0.05, sharp: 0.008 } }
+export const STILL: Readonly<Record<string, Still>> = { lamp: { y: 56, from: 11.36, to: 21.4, core: 11.3, wall: 12.2, door: [17.05, 1.5, 3], f0: 0.05, sharp: 0.008 } }
+/** In the Lamp the golden terrace and the walls, and the lit gates of the shaft, the brightest thing for one who arrives. Under Bidri's canopy the ribbon with its inlaid fields and the dark leaves, and nothing of the stars. */
+export const TURNED: Readonly<Record<string, Turned>> = {
+  lamp: { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim', 'l-bronze', 'l-inner', 'l-wall', 'l-niche', 'l-niche2', 'l-vault', 'l-stand'], shows: [0.34, 0.6, 2.4], clear: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim'], soft: 3 },
+  'shaft-lamp': { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['shaft-mould', 'shaft-reveal', 'shaft-spandrel', 'shaft-polish', 'shaft-quiet', 'shaft-leaf', 'shaft-shutter'], shows: [0.34, 0.6, 2.4], lit: [10.9, 1.5, 3.4], soft: 2 },
+  bidri: { y: 0, middle: [35.292, -14.618], from: 0, to: 7.7, small: true, skins: ['garden0', 'garden1', 'garden2', 'garden3', 'calm', 'lattice', 'scales', 'chevron', 'make0', 'make1', 'makeback', 'satin', 'edge', 'filed'], shows: [0.62, 0.92, 1.7], black: 0.6, soft: 1.5 },
+}
 
 /** How much longer and wider a flame of this height stands in the floor than in the air. `far`: from the place in the floor to the flame; `steep`: the sine of the angle under which one looks down. */
 export function spreadOf(high: number, far: number, steep: number, sharp: number): [wide: number, long: number] {
@@ -77,17 +91,21 @@ export const TURN_OVER = `w.y=2.*uStill.x-w.y;vec4 s=projectionMatrix*(viewMatri
   gl_Position=vec4(s.xy,zf-.004*(s.w-s.z),s.w);`
 const OVER_VS = `${HEAD}in vec3 position;in vec3 normal;in vec2 uv;in vec2 uv1;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uStill;out vec3 vW;out vec3 vN;out vec2 vUv;out vec2 vL;invariant gl_Position;
 void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vUv=uv;vL=uv1;vN=mat3(modelMatrix)*normal;${TURN_OVER}}`
-export const OVER_CUT = `if(vW.y<uStill.x+.004)discard;vec3 go=vW-cameraPosition;float up=vW.y-uStill.x,eye=cameraPosition.y-uStill.x;vec2 on=cameraPosition.xz+go.xz*(eye/(eye+up));float rr=length(on);if(eye<.05||rr<uStill.y||rr>uStill.z)discard;`
+export const OVER_CUT = `if(vW.y<uStill.x+.004)discard;vec3 go=vW-cameraPosition;float up=vW.y-uStill.x,eye=cameraPosition.y-uStill.x;vec2 on=cameraPosition.xz+go.xz*(eye/(eye+up));float rr=length(on-uMiddle);if(eye<.05||rr<uStill.y||rr>uStill.z)discard;`
 /** The floor of the two halls tells itself what stands over it (rowson.ts); here it is left out. */
-const NOT_HALLS = 'if(atan(abs(on.x),abs(on.y))<.193)discard;'
+const NOT_HALLS = `
+#ifdef HALLS
+if(atan(abs(on.x),abs(on.y))<.193)discard;
+#endif
+`
 const inHall = (m: THREE.Mesh) => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld), z = Math.min(Math.abs(b.min.z), Math.abs(b.max.z)); return b.min.z * b.max.z > 0 && Math.max(Math.abs(b.min.x), Math.abs(b.max.x)) < Math.max(z, 11) * 0.23 }
-const DEEP_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;void main(){${OVER_CUT}${NOT_HALLS}o=vec4(0.);}`
-const OVER_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec3 uShows;uniform sampler2D uLight;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uTint;${GIVE}
+const DEEP_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;void main(){${OVER_CUT}${NOT_HALLS}o=vec4(0.);}`
+const OVER_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec4 uShows;uniform sampler2D uLight;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uTint;${GIVE}
 #ifdef ROWS
 ${ROWS_ON}
 #endif
 void main(){${OVER_CUT}${NOT_HALLS}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z),soft=smoothstep(.2,1.8,up);
-  vec3 c=textureLod(uColour,vUv*uTile,3.+3.*soft).rgb*uTint*(textureLod(uLight,vL,3.*soft).rgb
+  vec3 c=textureLod(uColour,vUv*uTile,uShows.w*(1.+soft)).rgb*uTint*(textureLod(uLight,vL,uShows.w*soft).rgb
 #ifdef ROWS
   +rowsOn(vW,normalize(vN),normalize(vN))
 #endif
@@ -101,15 +119,42 @@ function seenBelow(m: THREE.Mesh, y: number): THREE.BufferGeometry {
 }
 
 /** Gives the shapes that the oil shows a second, dark drawing under the floor. It is shown and taken away with the shape. */
-export function turnedOver(room: string, root: THREE.Object3D): THREE.Mesh[] {
-  const s = STILL[room], own: THREE.Mesh[] = []; if (!s) return own
-  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.name.startsWith(UNDER) && s.skins.includes((m.material as THREE.Material).userData?.skin) && m.geometry.getAttribute('uv1') && !inHall(m) && !m.children.some((c) => c.name.startsWith(UNDER))) own.push(m) })
-  const still = { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, back = THREE.BackSide /* turned over, a face looks the other way */
-  const depth = (side: THREE.Side) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: OVER_VS, fragmentShader: DEEP_FS, uniforms: { uStill: still }, colorWrite: false, transparent: true, side }), deep = depth(back), both = depth(THREE.DoubleSide), made = new Map<THREE.Material, THREE.RawShaderMaterial>()
+export function turnedOver(room: string, root: THREE.Object3D, small: boolean): THREE.Mesh[] {
+  const s = TURNED[room], own: THREE.Mesh[] = [], halls = room === 'lamp', only = halls ? { HALLS: '' } : {}; if (!s || (s.small && !small)) return own
+  root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.name.startsWith(UNDER) && s.skins.includes((m.material as THREE.Material).userData?.skin) && m.geometry.getAttribute('uv1') && !(halls && inHall(m)) && !m.children.some((c) => c.name.startsWith(UNDER))) own.push(m) })
+  const still = { value: new THREE.Vector4(s.y, s.from, s.to, 0) }, middle = { value: new THREE.Vector2(...s.middle) }, back = THREE.BackSide /* turned over, a face looks the other way */
+  const depth = (side: THREE.Side) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: OVER_VS, fragmentShader: DEEP_FS, uniforms: { uStill: still, uMiddle: middle }, defines: only, colorWrite: false, transparent: true, side }), deep = depth(back), both = depth(THREE.DoubleSide), made = new Map<THREE.Material, THREE.RawShaderMaterial>()
   const copy = (m: THREE.Mesh, stuff: THREE.Material, order: number) => { const d = new THREE.Mesh(seenBelow(m, s.y), stuff); d.name = `${UNDER} ${m.name}`; d.renderOrder = order; d.raycast = () => {}; d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.matrixWorld = m.matrixWorld; m.add(d); return d }
   return own.flatMap((m) => {
     const from = m.material as THREE.RawShaderMaterial, { uLight, uColour, uTile, uTint, uExpo } = from.uniforms; let x = made.get(from)
-    if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, uStill: still, uShows: { value: new THREE.Vector3(s.shows[0], s.shows[1], s.shows[2] * (s.gold.includes(from.userData.skin) ? 3 : 1)) }, ...(from.uniforms.uRows && { uRows: from.uniforms.uRows, uRowsWall: from.uniforms.uRowsWall, uRowsTone: from.uniforms.uRowsTone }) }, { defines: from.uniforms.uRows ? { ROWS: '' } : {}, side: from.side === THREE.DoubleSide ? THREE.DoubleSide : back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose(); both.dispose() }) }
+    if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, uStill: still, uMiddle: middle, uShows: { value: new THREE.Vector4(s.shows[0], s.shows[1], s.shows[2] * (s.clear?.includes(from.userData.skin) ? 3 : 1), s.soft) }, ...(from.uniforms.uRows && { uRows: from.uniforms.uRows, uRowsWall: from.uniforms.uRowsWall, uRowsTone: from.uniforms.uRowsTone }) }, { defines: from.uniforms.uRows ? { ...only, ROWS: '' } : only, side: from.side === THREE.DoubleSide ? THREE.DoubleSide : back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose(); both.dispose() }) }
     return [copy(m, from.side === THREE.DoubleSide ? both : deep, 11.4), copy(m, x, 11.5)]
   })
+}
+
+/** The light of an opening as the oil shows it: the sill, and the white and gold tiers of the great lamp as one soft upright glow, without an edge; and a faint glow about it, which also takes the hardness from the strips of wall beside the gate. */
+const LIT_FS = `${HEAD}in vec3 vW;in vec2 vUv;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec4 uShows;uniform vec3 uLit;${GIVE}
+void main(){${OVER_CUT}if((cameraPosition.z-vW.z)*vW.z<=0.)discard;float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z),x=abs(vW.x-uMiddle.x)/uLit.y,h=up/uLit.z;
+  if(vUv.x>.5){k*=.30*exp(-x*x*1.1)*(1.-smoothstep(1.2,1.9,x))*(1.-smoothstep(.5,1.3,h));o=vec4(give(vec3(.42,.235,.095)).rgb*k,k*.4);return;}
+  /* The great lamp stands in the middle: tiers of white and gold, each a little softer than the one below it; beside it the dusk of the storey, and at the sill the pale floor. */
+  float deep_=.5+.5*h,lamp=(1.-smoothstep(.62-.30*deep_,.62+.22*deep_,x))*smoothstep(.10,.24,h)*(1.-smoothstep(.72,1.,h)),tier=.62+.38*smoothstep(-.5-deep_,1.,cos(h*21.+.6)),sill=(1.-smoothstep(.05,.26,h));
+  k*=(1.-smoothstep(.75,1.1,x))*(1.-smoothstep(.66,1.05,h));vec3 c=vec3(.17,.105,.055)+vec3(1.05,.70,.33)*lamp*tier+vec3(.62,.46,.30)*sill;o=vec4(give(c).rgb*k,k);}`
+
+const BLACK_VS = `${HEAD}in vec3 position;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*(viewMatrix*w);}`
+const BLACK_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform float uBlack;void main(){vec3 d=normalize(cameraPosition-vW);o=vec4(0.,0.,0.,uBlack*pow(1.-clamp(d.y,0.,1.),2.)*(1.-smoothstep(uStill.z-.06,uStill.z,length(vW.xz-uMiddle))));}`
+/** What takes the grey from a black floor, before anything is drawn into it: one square just over it. */
+function blackOf(s: Turned): THREE.Mesh {
+  const g = new THREE.PlaneGeometry(2 * s.to, 2 * s.to).rotateX(-Math.PI / 2).translate(s.middle[0], s.y + 0.002, s.middle[1])
+  const m = new THREE.Mesh(g, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: BLACK_VS, fragmentShader: BLACK_FS, uniforms: { uStill: { value: new THREE.Vector4(s.y, s.from, s.to, 0) }, uMiddle: { value: new THREE.Vector2(...s.middle) }, uBlack: { value: s.black } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))
+  m.name = `${UNDER} the black`; m.renderOrder = 11.3; m.raycast = () => {}; return m
+}
+/** The shine of the lit openings of a room, both in one shape, as loud as the frames about them, or the black of a floor; null where there is neither. */
+export function shineOf(room: string, root: THREE.Object3D, small: boolean): THREE.Mesh | null {
+  const s = TURNED[room]; if (!s || (s.small && !small)) return null; if (s.black) return blackOf(s); if (!s.lit) return null
+  let expo: THREE.IUniform | undefined; root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.RawShaderMaterial | undefined; if (!expo && s.skins.includes(m?.userData?.skin)) expo = m!.uniforms?.uExpo }); if (!expo) return null
+  const [at, half, high] = s.lit, P: number[] = [], U: number[] = [], I: number[] = []
+  for (const way of [-1, 1]) for (const [glow, far, w, h] of [[0, at, half * 1.1, high], [1, s.from + 0.005, half * 1.9, high * 1.3]] as const) { const n = P.length / 3; for (const [x, y] of [[-w, 0], [w, 0], [w, h], [-w, h]]) { P.push(s.middle[0] + x, s.y + y, s.middle[1] + way * far); U.push(glow, 0) } I.push(n, n + 1, n + 2, n, n + 2, n + 3) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('uv1', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I)
+  const m = new THREE.Mesh(g, raw(OVER_VS, LIT_FS, { uExpo: expo, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, 0) }, uMiddle: { value: new THREE.Vector2(...s.middle) }, uShows: { value: new THREE.Vector4(...s.shows, s.soft) }, uLit: { value: new THREE.Vector3(at, half, high) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))
+  m.name = `${UNDER} the lit gates`; m.frustumCulled = false; m.renderOrder = 11.6; m.raycast = () => {}; return m
 }

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { GIVE, HEAD, raw, type Uniforms } from './glsl'
-import { OVER_CUT, STILL, TURN_OVER } from './doubled'
+import { OVER_CUT, STILL, TURN_OVER, TURNED } from './doubled'
 import { LOOK, type Lighting } from './metal'
 import { ROWS_ON } from './rowson'
 
@@ -138,9 +138,9 @@ export function rowsMesh(rows: readonly Row[], u: Uniforms, light: Lighting, sid
 
 /** The same lamps as the oil shows them: turned over and dark, so that they stand before the wall that stands in it. */
 const UNDER_VS = VS.replace('uniform mat4 uFrame;', 'uniform mat4 uFrame;uniform vec3 cameraPosition;uniform vec4 uStill;out vec3 vW;').replace('gl_Position=projectionMatrix*viewMatrix*w;', `vW=w.xyz;{${TURN_OVER}}`)
-const UNDER_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec3 vO;in vec3 vW;flat in float vOf;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec3 uShows;${GIVE}${ROWS_ON}
+const UNDER_FS = `${HEAD}in vec3 vP;in vec3 vN;in vec3 vO;in vec3 vW;flat in float vOf;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec3 uShows;${GIVE}${ROWS_ON}
 void main(){${OVER_CUT}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z);vec3 n=normalize(vN);
   o=vec4(give((vOf>.5?vec3(.08,.038,.016):vec3(.5,.32,.13))*(rowsOn(vP,n,n)*1.5+uRowsTone*3.)).rgb*k,.7*(1.-smoothstep(3.,7.,up)));}`
 export function rowsUnder(rows: readonly Row[], u: Uniforms, light: Lighting): THREE.Mesh {
-  const s = STILL.lamp, m = new THREE.Mesh(lampShape(rows, 6), raw(UNDER_VS, UNDER_FS, { ...u, ...light, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, uShows: { value: new THREE.Vector3(...s.shows) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); m.name = 'rows of lamps under the oil'; m.renderOrder = 11.6; { const b = m.geometry.boundingSphere!; b.radius += b.center.y - FLOOR; b.center.y = FLOOR } m.raycast = () => {}; return m
+  const s = STILL.lamp, m = new THREE.Mesh(lampShape(rows, 6), raw(UNDER_VS, UNDER_FS, { ...u, ...light, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, uMiddle: { value: new THREE.Vector2(...TURNED.lamp.middle) }, uShows: { value: new THREE.Vector3(...TURNED.lamp.shows) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })); m.name = 'rows of lamps under the oil'; m.renderOrder = 11.6; { const b = m.geometry.boundingSphere!; b.radius += b.center.y - FLOOR; b.center.y = FLOOR } m.raycast = () => {}; return m
 }
