@@ -7,8 +7,8 @@ import { arrival } from '../../src/metal/world/before'
 import { walkable, zoneAt } from '../../src/metal/world/plan'
 
 it('only the metal of the Fire runs, and only the skins of the Fire are lit by it', () => {
-  assert.equal(moltenOf('round', 'molten'), null); assert.equal(moltenOf('fire', 'brick'), 0)
-  for (const skin of ['molten', 'gridfar@g3', 'tapmelt']) assert.ok(moltenOf('fire', skin)! > 1, skin)
+  assert.equal(moltenOf('round', 'molten'), null); assert.equal(moltenOf('fire', 'brick'), 0); assert.equal(moltenOf('shaft-mouth', 'shaft-pit'), 0)
+  for (const skin of ['molten', 'gridfar@g3', 'tapmelt']) assert.ok(moltenOf('fire', skin)! > 0, skin)
   assert.ok(LIVE.every((n) => n > 0))
 })
 it('more sparks at the tapping hole and the pour, and nowhere else', () => {

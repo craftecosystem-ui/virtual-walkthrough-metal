@@ -417,7 +417,7 @@ ${FOUR}
   own*=breathe(vP,uTime);
 #endif
 #ifdef MOLTEN
-  if(uMolten>0.)own=uMolten*runs(vP,own);else o3+=molten(vP,n,v,base,rough,metal)*(.35+.65*open);
+  if(uMolten>0.)own=runs(vP,own);else o3+=molten(vP,n,v,base,rough,metal)*(.35+.65*open);
 #endif
   o3+=own;
 #ifdef GLINTS
@@ -507,11 +507,11 @@ void main(){
 }`
 export const workGlass = (u: Uniforms, s: (Skin & { tone: THREE.Vector4 }) | null = null) => (s ? raw(WORK_VS, TINT_FS, { ...u, uMap: { value: s.map }, uNrm: { value: s.nrm }, uMR: { value: s.mr }, uHas: { value: new THREE.Vector4(s.map ? 1 : 0, s.nrm ? 1 : 0, s.mr ? 1 : 0, s.up ? 1 : -1) }, uTone: { value: s.tone }, uGrain: { value: s.own?.grain ?? new THREE.Vector2(0.04, 0) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }) : glassMaterial(u, u as Lighting, new THREE.Vector2(-1, 0)))
 
-export interface Cover { /** Its roughness is drawn together round the first number, to the second's part of its spread, where the lamps share one highlight (Low and Medium); as it is where nothing is told. */ even?: readonly [number, number]; /** How much of what the lamps themselves would show in this skin is shown, 0 to 1; 1 where nothing is told. What a room mirrors otherwise, the light picture and the works keep all of theirs. */ gleam?: number; /** It shows the gleam of the lamps in the list of its place, and none of the others together or of the small flames: a wide smooth floor draws those as scratches, where the direction they come from changes from one cell to the next. */ named?: boolean; colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean; /** Its glowing shapes are balls: they look round. */ ball?: boolean; /** Lit by the running metal of the Fire (0), or that metal itself: so many times its own light (molten.ts). */ molten?: number | null }
+export interface Cover { /** Its roughness is drawn together round the first number, to the second's part of its spread, where the lamps share one highlight (Low and Medium); as it is where nothing is told. */ even?: readonly [number, number]; /** How much of what the lamps themselves would show in this skin is shown, 0 to 1; 1 where nothing is told. What a room mirrors otherwise, the light picture and the works keep all of theirs. */ gleam?: number; /** It shows the gleam of the lamps in the list of its place, and none of the others together or of the small flames: a wide smooth floor draws those as scratches, where the direction they come from changes from one cell to the next. */ named?: boolean; colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean; /** Its glowing shapes are balls: they look round. */ ball?: boolean; /** Lit by the running metal of the Fire (0), or that metal itself (1, and 2 under painted bars; molten.ts). */ molten?: number | null }
 export interface Kind { cut?: boolean; beams?: boolean; two?: boolean; three?: boolean; few?: boolean; molten?: boolean }
 export const ALWAYS: readonly Kind[] = [{}, { cut: true }, { beams: true }, { beams: true, cut: true }, { two: true }, { two: true, cut: true }]
 /** The lowest floor has lamps and two panoramas at once. Its program is built with the others once that floor is open, and by nobody before. */
-export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }, { beams: true, two: true, molten: true }]
+export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }, { beams: true, two: true, molten: true }, { beams: true, molten: true }]
 /** The open air has many lamps far apart. Built up front once visitors may go out. */
 export const WITH_AIR: readonly Kind[] = [{ few: true }, { few: true, cut: true }]
 export const kindsAt = (fire: boolean, air = false): readonly Kind[] => [...ALWAYS, ...(fire ? WITH_FIRE : []), ...(air ? WITH_AIR : [])]
