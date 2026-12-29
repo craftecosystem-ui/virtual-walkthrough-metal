@@ -95,7 +95,7 @@ export class Film {
   /** Whether the room of this second is open at present: the museums' office may close any. */
   private open(t: number) { const [x, y, z] = filmAt(KEYS, t).p; return !closed(zoneOf({ x, y, z }, null)) }
   /** This second, or behind the next cut that leads into an open room; null when none does. */
-  private from(t: number): number | null { while (!this.open(t)) { const cut = cutAfter(KEYS, t); if (!cut) return null; t = cut.to } return t }
+  private from(t: number): number | null { while (!this.open(t)) { let k = 0; while (k < KEYS.length && !(KEYS[k].cut && KEYS[k].t > t)) k++; if (k === KEYS.length) return null; t = KEYS[k].t } return t }
   private ends(then: (() => void) | null = null) { this.ending = true; this.dips(() => { if (!this.playing) return; this.leave(); then?.() }) }
   /** To any second of the film, under the dark, also into a room that is not here yet. */
   go(t: number) { if (!this.playing) return; const was = this.to, at = this.from(Math.max(0, Math.min(this.end - 0.2, t))); if (at === null) return this.ends(); this.to = at; if (was === null) this.dips(() => this.lands()); else if (this.e.hidden) this.lands() }
