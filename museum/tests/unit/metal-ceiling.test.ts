@@ -22,10 +22,10 @@ test('the capital and the lining of the eye leave the table of the gong its way,
   assert.ok(THROAT.from > GONG.dock + 0.09, 'over the plate where it stands under the Crown')
 })
 test('nobody sees the capital come or go: the plate of the gong is before it, and it never stands in the Crown', () => {
-  const all = corners(capital(light)); assert.equal(capitalShown(FLOORS.lamp, false, FLOORS.lamp + 1.62), true); assert.equal(capitalShown(FLOORS.lamp, true, FLOORS.lamp + 1.62), false); assert.equal(capitalShown(GONG.dock, false, FLOORS.lamp + 1.62), false); assert.equal(capitalShown(FLOORS.lamp, false, FLOORS.crown + 1.62), false)
+  const all = corners(capital(light)), at = (x: number, y: number) => ({ x, y: y + 1.62, z: 0 }); for (const s of THE_GONG.stops) assert.equal(capitalShown(s.y, at(7, s.y)), true); assert.equal(capitalShown(GONG.dock, at(14, FLOORS.lamp)), false); assert.equal(capitalShown(FLOORS.lamp, at(7, FLOORS.crown)), false); assert.equal(capitalShown(FLOORS.lamp, at(60, 0)), false)
   // from the storey of the Lamp and all below it, at the height where it is switched: every line of sight to it goes through the plate, through the lid outside its eye, or through the wall of the shaft over its gates and lattices
   for (const eye of [FLOORS.lamp + 1.8, FLOORS.lamp + 1.2, FLOORS.sky + 1.62, FLOORS.fire + 1.62]) for (let from = 1.7; from < 27.2; from += 0.4) for (const q of all) for (const s of [1, -1]) {
-    const at = (y: number) => Math.abs(from + ((s * q.r - from) * (y - eye)) / (q.y - eye)); assert.ok(at(HIDDEN_FROM) < GONG.edge || at(LID.y) > LID.eye || (from > 10.62 && at(63) > 10.5), `eye ${eye} at ${from} m, corner ${q.r} ${q.y}`)
+    const way = (y: number) => Math.abs(from + ((s * q.r - from) * (y - eye)) / (q.y - eye)); assert.ok(way(HIDDEN_FROM) < GONG.edge || way(LID.y) > LID.eye || (from > 10.62 && way(63) > 10.5), `eye ${eye} at ${from} m, corner ${q.r} ${q.y}`)
   }
 })
 test('it comes only to the storey of the Lamp, with the skin and the light of the lid, and is light', () => {
@@ -38,5 +38,5 @@ test('it comes only to the storey of the Lamp, with the skin and the light of th
     for (let i = 0; i < ix.count; i += 3) { a.fromBufferAttribute(p, ix.getX(i)); b.fromBufferAttribute(p, ix.getX(i + 1)).sub(a); c.fromBufferAttribute(p, ix.getX(i + 2)).sub(a); assert.ok(b.cross(c).dot(nn.fromBufferAttribute(q, ix.getX(i))) > -1e-6) }
   }
   const root = new THREE.Group(); root.add(form); const ring = form.children.find((m) => m.name === NAMES.ring)!, top = form.children.find((m) => m.name === NAMES.capital)!; for (const m of form.children) m.matrixAutoUpdate = false
-  rideCeiling(root, GONG.dock, true, 66); assert.ok(Math.abs(ring.matrixWorld.elements[13] - (ringAt(GONG.dock) - LID.y)) < 1e-9); assert.equal(top.visible, false); rideCeiling(root, FLOORS.lamp, false, 57.6); assert.equal(ring.matrixWorld.elements[13], 0); assert.equal(top.visible, true)
+  rideCeiling(root, GONG.dock, new THREE.Vector3(0, 66, 8)); assert.ok(Math.abs(ring.matrixWorld.elements[13] - (ringAt(GONG.dock) - LID.y)) < 1e-9); assert.equal(top.visible, false); rideCeiling(root, FLOORS.lamp, new THREE.Vector3(0, 57.6, 7)); assert.equal(ring.matrixWorld.elements[13], 0); assert.equal(top.visible, true)
 })

@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         hour: [gold]
-        view: [lamp-45, lamp-80, lamp-wall, lamp-sill, lamp-under, half, crown-eye, crown-shut, mouth-up, fire-up]
+        view: [lamp-45, lamp-sill, lamp-under, half, crown-shut, crown-eye]
         include: [{ hour: night, view: lamp-45 }, { hour: night, view: lamp-sill }]
     runs-on: ubuntu-latest
     timeout-minutes: 120

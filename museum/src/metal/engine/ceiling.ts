@@ -28,8 +28,9 @@ const PETAL: readonly (readonly [number, number])[] = [[0, 0.62], [0.15, 0.84], 
 const along = (l: readonly (readonly [number, number])[], t: number) => { let i = 1; while (i < l.length - 1 && l[i][0] < t) i++; const [a, b] = [l[i - 1], l[i]]; return a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]) }
 /** Above this height of the gong its plate hides the eye in the lid from everybody under it. */
 export const HIDDEN_FROM = 62.5
-/** The capital stands where the Crown has its own middle, so the two are never drawn together; and it comes and goes only while the plate of the gong or the Crown's floor is before it. */
-export const capitalShown = (gong: number, crown: boolean, eye: number) => !crown && gong < HIDDEN_FROM && eye < FLOORS.crown
+/** The bud stands round the slender lamp of the Crown. So whoever is in the Crown, on its steps or in the open air never has it: only who looks up from inside, no higher than the storey of the Lamp. It goes while the plate of the gong is before it. */
+export const UNDER = 58.5, INSIDE = 30
+export const capitalShown = (gong: number, eye: { x: number; y: number; z: number }) => gong < HIDDEN_FROM && eye.y < UNDER && Math.hypot(eye.x, eye.z) < INSIDE
 
 type V = [number, number, number]
 /** The stored light of the lid round a circle: `a` in turns from the north over the east, rising from seam to seam. */
@@ -109,10 +110,10 @@ export function ceiling(room: string, form: THREE.Object3D): number {
   let n = 0; for (const [name, g] of [[NAMES.ring, slotRing(outer)], [NAMES.eye, throat(inner)], [NAMES.capital, capital(inner)]] as const) { const m = new THREE.Mesh(g, own.material); m.name = name; form.add(m); n += g.index!.count / 3 }
   form.updateMatrixWorld(true); return n
 }
-/** Before a picture: the ring goes with the railing, and the capital shows only where the Crown is not. */
-export function rideCeiling(root: THREE.Object3D, gong: number, crown: boolean, eye: number) {
+/** Before a picture: the ring goes with the railing, and the capital shows only to who looks up from below. */
+export function rideCeiling(root: THREE.Object3D, gong: number, eye: { x: number; y: number; z: number }) {
   for (const shape of root.children) for (const m of shape.children) {
-    if (m.name === NAMES.capital) m.visible = capitalShown(gong, crown, eye)
+    if (m.name === NAMES.capital) m.visible = capitalShown(gong, eye)
     else if (m.name === NAMES.ring) { const y = ringAt(gong) - LID.y; if (m.matrix.elements[13] !== y) { m.matrix.makeTranslation(0, y, 0); m.updateMatrixWorld(true) } }
   }
 }

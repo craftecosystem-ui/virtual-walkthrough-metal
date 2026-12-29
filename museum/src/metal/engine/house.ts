@@ -970,7 +970,7 @@ export class House {
       if (p.hinges.some((h) => !h.door)) { p.called = docked && hall ? p.called + dt : 0; const open = p.called > LEAVES_WAIT; if (open !== p.open) { p.open = open; tell({ k: 'leaves', open }) } }
       for (const h of p.hinges) { const want = h.door ? (!this.shut(h) && Math.hypot(eye.x - h.world.x, eye.z - h.world.z) < 3.4 && Math.abs(eye.y - h.world.y) < 3 ? 1 : 0) : p.open ? 1 : 0, was = h.open; h.open += Math.sign(want - h.open) * Math.min(Math.abs(want - h.open), dt / (h.door ? 1.1 : 6)); if (h.open === was) continue; const k = h.open * h.open * (3 - 2 * h.open); h.node.matrix.copy(h.base).premultiply(new THREE.Matrix4().makeTranslation(-h.at.x, -h.at.y, -h.at.z)).premultiply(new THREE.Matrix4().makeRotationAxis(h.axis, h.turn * k)).premultiply(new THREE.Matrix4().makeTranslation(h.at.x, h.at.y, h.at.z)); h.node.updateMatrixWorld(true) }
     }
-    { const crown = this.suites.some((s) => s.info.covers.includes('crown') && s.places.some((p) => p.root.visible)); for (const s of this.suites) if (/^shaft-lamp(-far)?$/.test(s.id)) for (const p of s.places) if (p.root.visible) rideCeiling(p.root, gong.y, crown, eye.y) }
+    for (const s of this.suites) if (/^shaft-lamp(-far)?$/.test(s.id)) for (const p of s.places) if (p.root.visible) rideCeiling(p.root, gong.y, eye)
     this.closePit(sight) /* after the storeys, so that it is gone in the same picture in which the last of them is drawn */
     const veiled = new Set<string>(this.outdoors ? this.raw : []); if (Math.abs(eye.y) < BEYOND.level && this.halls) for (const c of INNER) veiled.add(c)
     for (const c of this.unbuiltFrom(eye)) veiled.add(c); if (this.suites.some((s) => this.lone(s))) veiled.add(BRIDGE)
