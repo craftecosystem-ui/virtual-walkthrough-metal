@@ -7,7 +7,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 | First | 29 December 2026, 05:31 | `3f8f28d6` | not noted here | all rooms, 671 works |
 | Second | 29 December 2026, 17:19 | `4c57f81d` | `16938c81b928`: 6,967 files of 57 rooms and 2,045 of works, 11,735 MB | see below |
 | Third | 29 December 2026, 18:14 | `21c5acfb` | `16938c81b928`, the same files | see below |
-| Fourth | 29 December 2026, evening | named by `/api/health` | the same files, and six of the Body anew | see below |
+| Fourth | 29 December 2026, 19:39 | `7e915332` | `293e37aca265`: the same files, and six of the Body anew | see below |
 
 `https://great-bell.vercel.app/api/health` names the commit that is live.
 
@@ -244,3 +244,5 @@ It holds for later releases as well, but for the points on the opening itself.
 55. **The Body, what is left:** on Low the floor is dark and plain, and the line of the ceiling is wavy. The studs, the wires, the shields, the sills and the light before the mirror are mended. No view of the hall has been counted on the state of the release, and on High nobody has looked at it yet.
 56. **The opening film:** one of the light rings has a black piece behind the crown until the true rings are here, and the upper sky is blurred until second 11, at 20 Mbit/s until second 33.
 57. **The dearest view out of doors on Medium,** from the bridge towards the Round: 33.8 ms on a Radeon, with 2,111,585 triangles. The first walk through the Lamp's south hall stutters.
+58. **Patches on the way from the Sky to the Lamp.** On Low pale discs and dark wedges with sharp edges lie on the walls beside the small wall lamps, most clearly at 4 of the 15 places looked at. The cause is not known.
+59. **The moon that curators set.** Its phase and its size are proven by tests of the program only. Before a curator uses them, the night sky should be seen with a half moon, a crescent and a moon of twice the size.
