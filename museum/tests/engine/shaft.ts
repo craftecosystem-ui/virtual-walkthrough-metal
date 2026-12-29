@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { coverOf } from '../../src/metal/engine/cover'
 import { ceilingOf } from '../../src/metal/engine/pit'
 import { HALL, hallGates, Held, STOREY, storeyGates } from '../../src/metal/engine/held'
-import { farOf, House } from '../../src/metal/engine/house'
+import { acrossAir, farOf, House } from '../../src/metal/engine/house'
 import { Plain, theRough } from '../../src/metal/engine/plain'
 import { set } from '../../src/metal/engine/state'
 import { bedGoes, wallless } from '../../src/metal/engine/until'
@@ -54,6 +54,10 @@ test('whoever walks or rides is never put into the dark for a storey, and on the
 test('under the cover on the gong no far form begins, and all of them come once it has lifted', () => {
   const { e, l, begun, run } = museum(), { eye, sight } = arrive('gong'); e.camera.position.copy(eye); run('gong', sight); assert.ok(begun.length > 3); assert.deepEqual(begun.filter((id) => id.endsWith('-far')), [])
   e.hidden = false; run('gong', sight, 1500); assert.ok(l.filter((s) => s.far).every((s) => s.state === 'here'))
+})
+test('whoever is set down on the gong gets the storey round about first, at every stop', () => {
+  for (const { id, y } of THE_GONG.stops) { if (!HIGH[id]) continue; const { e, begun, run } = museum(); THE_GONG.set(id); const eye = new THREE.Vector3(4.6, y + 1.62, 7.6); set({ zone: 'gong' }); e.camera.position.copy(eye); run('gong', SIGHT.look(eye)!); assert.equal(begun[0], `shaft-${id}`, `${id}: ${begun}`) }
+  THE_GONG.set('mouth')
 })
 test('a storey thrown out while its gate is in sight: its far form stands there in the same picture, never both and never neither, and nothing plain', () => {
   const { h, e, l, by, plain } = museum(), { eye, sight } = arrive('lamps'); e.hidden = false; e.camera.position.copy(eye); const now = performance.now(), own = by('shaft-lamp'), far = by('shaft-lamp-far'), shown = (s: Part) => s.state === 'here' && h.seen(s, s.places[0], SEES.lamps, sight), leaf = (y: number) => (plain as unknown as { tube: { holds(y: number): boolean } }).tube.holds(y)
@@ -273,18 +277,18 @@ test('after a jump the hall of the place holds the cover without end, the ways b
   assert.deepEqual([...met].sort(), [...bells].sort(), 'at the door of each the ways reach in')
   l.find((s) => s.id === 'crossings')!.state = 'here'; for (const s of l) if (s.id !== 'crossings') s.state = 'away'; assert.ok(lacks(-4.2, 1.62, -30.66).includes('thread'), 'the hall itself is still waited for')
 })
-/** The museum as it is packed, all but the storeys of the shaft and the gong, each room with its light form. */
+/** The museum as it is packed, all but the storeys of the shaft and the gong, each room with the light form the engine makes for it. */
 const packed = async (state = 'here') => {
   const { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[]; far?: unknown; outer?: unknown }>, zone = new Map(LAYOUT.rooms.map((r) => [r.id, r.zone])), m = museum(); m.l.length = 0
-  for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) { const made = (id: string, far?: Part) => { const s = part(id, 'hold', r.covers, [0, 1], state, far); return Object.assign(s, { places: [{ ...s.places[0], covers: far ? [] : r.covers, zones: new Set(r.covers.map((c) => zone.get(c) ?? 'hold')) }] }) }, s = made(k); m.l.push(s); if (r.far || r.outer) m.l.push(made(`${k}-far`, s)) }
+  for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) { const made = (id: string, far?: Part) => { const s = part(id, 'hold', r.covers, [0, 1], state, far); return Object.assign(s, { places: [{ ...s.places[0], covers: far ? [] : r.covers, zones: new Set(r.covers.map((c) => zone.get(c) ?? 'hold')) }] }) }, s = made(k); m.l.push(s); if (r.far && acrossAir(r as unknown as Parameters<typeof acrossAir>[0], r.covers)) m.l.push(made(`${k}-far`, s)) }
   return m
 }
 const BY_DOOR = [['iron', 5.308, -31.127], ['thread', -4.204, -30.655]] as const
 
-test('by the door of a small bell the cover never lifts on the open sky: it waits for the wall of the great Bell, in either form, given up or not', async () => {
+test('by the door of a small bell the cover never lifts on the open sky: it waits for the wall of the great Bell, given up or not', async () => {
   for (const [id, x, z] of BY_DOOR) for (const gave of [false, true]) {
     const { h, e, by } = await packed(), lacks = () => (h as unknown as { missing(e: { x: number; y: number; z: number }): Part[] }).missing({ x, y: 1.62, z }).map((s) => s.id); set({ zone: id }); e.camera.position.set(x, 1.62, z); assert.deepEqual(lacks(), [], id)
-    Object.assign(by('outside'), { state: gave ? 'away' : 'coming', gave }); by('outside-far').state = 'away'; assert.deepEqual(lacks(), ['outside'], `${id}, given up: ${gave}`); by('outside-far').state = 'here'; assert.deepEqual(lacks(), [], `${id}: its light form will do`)
+    Object.assign(by('outside'), { state: gave ? 'away' : 'coming', gave }); assert.deepEqual(lacks(), ['outside'], `${id}, given up: ${gave}`); by('outside').state = 'here'; assert.deepEqual(lacks(), [], id)
   }
 })
 
@@ -315,6 +319,22 @@ test('the cover never lifts while the dark would close behind it for want of a r
   }
   assert.ok(shut >= 30 && wall >= 2, `${shut} and ${wall} cases`)
 })
+
+test('in the small rooms before the hall the cover and the dark ask only for what no closed leaf hides, and the leaf to a bridge opens only when no bell is lacking behind it', async () => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine')
+  for (const [id, room, way, own] of [['treasury', 'mouth-south', 'cross-4', 'mouth-up-west'], ['drawers', 'mouth-north', 'cross-0', 'mouth-up-east']] as const) {
+    const m = await packed('away'), { h, e, l, by, begun, run } = m, { eye, sight } = arrive(id), zone = zoneIn(eye.x, eye.y - 0.62, eye.z), engine = Object.assign(Object.create(Engine.prototype), { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, house: h, sight, works: { lacks: () => false } }) as { readonly fitToSee: boolean }
+    assert.ok(SIGHT.standing(eye).includes(room), id); set({ zone }); e.camera.position.copy(eye); e.camera.updateMatrixWorld(true)
+    Object.assign((h as unknown as { doors: object }).doors, { waited: () => false }); const inner = h as unknown as { missing(e: object): Part[]; leafOpen(m: object): boolean; waitedIn(r: ReadonlySet<string>, z: ZoneId, s: Seen): ReadonlySet<string> }, lacks = () => inner.missing(eye).map((s) => s.id), stair = [...l].find((s) => s.id === own)!, dark = () => { const n = new Set<string>(); for (let k = 0; k < 8; k++) { e.camera.rotation.set(0, (k * Math.PI) / 4, 0); e.camera.updateMatrixWorld(true); for (const q of h.awaits(zone, sight)) n.add(q) } return [...n] }
+    assert.deepEqual(lacks(), [own], id); assert.deepEqual(dark(), [own], id); run(zone, sight, 19); assert.equal(begun[0], own, `${id}: the stair one stands on comes first, ${begun}`)
+    /* it comes with its leaves closed */ stair.state = 'here'; const leaf = (to: string, air: boolean) => ({ userData: { dusk: to, air, leaf: { way: { from: room, to, at: [0, eye.z + 90], out: [0, 1], wide: 2.4 }, level: 0 } }, material: { uniforms: { uDusk: { value: 1 } } } }), leaves = P_WAYS.filter(([a]) => a === room).map(([, to]) => leaf(to, to.startsWith('cross-'))), out = leaves.find((q) => q.userData.dusk === way)!; Object.assign(stair.places[0], { steps: leaves }); for (const s of l) if (s !== stair) s.state = 'away'
+    assert.ok(engine.fitToSee, `${id}: behind closed leaves only the stair is waited for, not ${lacks()}`); assert.deepEqual([lacks(), dark()], [[], []], id); const seen = inner.waitedIn(sight.rooms, zone, sight); assert.ok(seen.has(room) && !seen.has('round') && ![...seen].some((q) => q.startsWith('cross-') || q === 'iron'), `${id}: works behind the leaves do not count, ${[...seen]}`)
+    { const w = out.userData.leaf.way as { at: number[]; out: number[] }, was = w.at; w.at = [eye.x, eye.z - 1]; w.out = [0, 1]; assert.ok(lacks().includes('outside'), `${id}: who stands past the leaf has the open air before him`); w.at = was }
+    for (const s of l) s.state = 'here'; assert.ok(inner.leafOpen(out), id); for (const [far, near] of [['iron-far', 'iron'], ['gold-far', 'gold']]) { by(far).state = by(near).state = 'away'; assert.ok(!inner.leafOpen(out), `${id}: without ${near} one would see the sky there`); by(far).state = 'here'; assert.ok(inner.leafOpen(out), `${id}: its light form is enough`); by(far).state = 'away'; by(far).gave = true; assert.ok(inner.leafOpen(out), `${id}: one that will not come holds nobody`); by(far).gave = false; by(near).state = by(far).state = 'here' }
+    /* once the leaf stands open the rules of an open door hold again */ out.material.uniforms.uDusk.value = 0; for (const s of l) if (s.id === 'outside') s.state = 'away'; assert.ok(lacks().includes('outside'), `${id}: through the open leaf the wall of the great Bell counts`); assert.ok(!engine.fitToSee, id)
+  }
+})
+const P_WAYS = LAYOUT.doors.flatMap(({ a, b }) => [[a, b], [b, a]] as [string, string][]).filter(([a, b]) => /^mouth-(north|south)$/.test(a) && !b.startsWith('mouth-up-'))
 
 test('after a jump to any hall that is held back or given up the cover never lifts: it says so, asks again once a minute and at once when wanted, and lifts by itself when the hall is here', async (c) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'), { readFileSync } = await import('node:fs'), rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { covers: string[] }>
