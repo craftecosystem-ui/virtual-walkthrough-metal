@@ -38,6 +38,11 @@ test('the film: long enough, its lines can be read out before the next one, and 
   for (const r of ridesOf(TOUR_STOPS)) for (let t = r.t0; t < r.t1; t += 0.1) assert.ok(Math.abs(plateAt(TOUR_STOPS, t + 0.1) - plateAt(TOUR_STOPS, t)) < 0.34, `the ride at ${r.t0} s is too fast`)
   assert.deepEqual(moodAt([stop(0, [0, 0, 0], { hour: 'gold' }), stop(3, [0, 0, 1], { sky: 'rain' })], 4), { hour: 'gold', sky: 'rain' })
 })
+test('on the gong a stop is measured from the plate, wherever the film has it', () => {
+  const ride = (y: number) => [stop(0, [0, -7.38, 7], { gong: 'fire' }), stop(3, [0, y, 7])]; assert.equal(normalizeFilm(ride(-7.38)).length, 2); assert.throws(() => normalizeFilm(ride(-8.9)), /under the floor/)
+  assert.throws(() => normalizeFilm([stop(0, [0, -7.38, 7]), stop(3, [0, -7.38, 6])]), /under the floor/, 'no stop says that it stands below')
+  assert.throws(() => normalizeFilm([stop(0, [0, 1.62, 7], { gong: 'house' }), stop(3, [0, 1.62, 6])]), /under the floor/, 'the gong stands above'); assert.throws(() => normalizeFilm([stop(0, [0, 40, 200], { gong: 'fire' }), stop(3, [0, -20, 120])]), /under the floor/)
+})
 test('a long list and what a stop may say pass the check; what it does not know is refused', () => {
   const many = Array.from({ length: 150 }, (_, i) => stop(i, [0, 40 + i / 10, 200])); assert.equal(normalizeFilm(many).length, 150)
   const [, b] = normalizeFilm([stop(0, [0, 40, 200]), stop(2, [0, 40, 190], { sky: 'storm', cut: true, gong: 'sky', strike: true })]); assert.deepEqual([b.sky, b.cut, b.gong, b.strike], ['storm', true, 'sky', true])

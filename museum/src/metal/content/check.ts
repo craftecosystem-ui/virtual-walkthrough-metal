@@ -3,8 +3,9 @@ import { hourAt, sunHeight } from '../sky/sun'
 import { isOwn } from '../world/cases'
 import { BY_PERMISSION, PIECES } from '../world/collection'
 import { NEAR } from '../world/layout'
-import { groundY, PLANNED } from '../world/plan'
+import { GONG, groundY, PLANNED } from '../world/plan'
 import { sameMetal } from './built'
+import { gongAt } from './course'
 import { checkFit } from './fit'
 import { shutOff } from './ways'
 import { LICENSES, STOREYS, type Dims, type FilmStop, type Hour, type Sky, type Storey, type OpeningHour, type Problem, type StonePiece } from './types'
@@ -142,7 +143,8 @@ export function normalizeFilm(v: unknown): FilmStop[] {
   if (!Array.isArray(v)) return no('film', 'A film is a list of stops.')
   if (v.length < 2 || v.length > FILM_MAX) return no('film', `A film has between 2 and ${FILM_MAX} stops.`)
   let last = -1
-  return v.map((s, i) => {
+  const under = (i: number) => no(`film[${i}].p`, `Stop ${i + 1} is under the floor.`), onPlate: number[] = []
+  const all = v.map((s, i) => {
     const at = `film[${i}]`, name = `Stop ${i + 1}`
     if (!isObj(s)) return no(at, `${name} cannot be read.`)
     const vec = (k: 'p' | 'l'): [number, number, number] => {
@@ -157,7 +159,7 @@ export function normalizeFilm(v: unknown): FilmStop[] {
     last = t
     const p = vec('p'), l = vec('l')
     if (Math.hypot(p[0] - l[0], p[1] - l[1], p[2] - l[2]) < 0.1) no(`${at}.l`, `${name} must look at something other than itself.`)
-    if (p[1] < 14 && p[1] < groundY(p[0], p[2], p[1] - NEAR) + EYE_MIN) no(`${at}.p`, `${name} is under the floor.`)
+    /* on the gong the floor is its plate, at the height where this film has it, and not where it lies now */ if (Math.hypot(p[0], p[2]) < GONG.edge && v.some((q) => isObj(q) && q.gong)) onPlate.push(i); else if (p[1] < 14 && p[1] < groundY(p[0], p[2], p[1] - NEAR) + EYE_MIN) under(i)
     const out: FilmStop = { t, p, l }
     if (s.say !== undefined && s.say !== '') out.say = typeof s.say === 'string' && s.say.trim().length <= 240 ? s.say.trim() : no(`${at}.say`, `${name}: the line may have at most 240 characters.`)
     if (s.hour !== undefined && s.hour !== '') out.hour = HOURS.includes(s.hour as Hour) ? (s.hour as Hour) : no(`${at}.hour`, `${name}: the hour is day, gold or night.`)
@@ -168,6 +170,8 @@ export function normalizeFilm(v: unknown): FilmStop[] {
     if (i === 0) delete out.cut
     return out
   })
+  for (const i of onPlate) { const g = gongAt(all, all[i].t); if (all[i].p[1] < 14 && all[i].p[1] < (g ? g.y : groundY(all[i].p[0], all[i].p[2], all[i].p[1] - NEAR)) + EYE_MIN) under(i) }
+  return all
 }
 
 export const stable = (v: unknown): string => JSON.stringify(v, (_k, x: unknown) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x))
