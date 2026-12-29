@@ -9,7 +9,7 @@ import { findExhibition, type Item, listStamps, putItem } from '../contentStore'
 import type { Db } from '../db'
 import { route } from '../http'
 import { siteId } from '../site'
-import { listReleases, newInBuild, publish, readDraft, readPublished, readRelease, restoreDraft, rollback, saveFilm, saveOpening } from '../stone'
+import { listReleases, newInBuild, publish, readDraft, readPublished, restoreDraft, rollback, saveFilm, saveOpening } from '../stone'
 import type { StorageDriver } from '../storage'
 import { seenThrough, valuesFor } from '../sutradhar'
 import { fail, ID_RE, isRecord } from '../util'
@@ -34,8 +34,8 @@ export const publicStone = route(async (c) => {
 export const studio = route(async (c) => {
   await c.requireCurator()
   const ex = await adminExhibition(c)
-  const [d, stamps, rel, fresh] = await Promise.all([readDraft(c.db, ex), listStamps(c.db, ex.id), listReleases(c.db, ex.id), newInBuild(c.db, ex.id)])
-  const live = rel.live ? ((await readRelease(c.db, ex.id, rel.live))?.content ?? null) : null
+  const [d, stamps, rel, fresh] = await Promise.all([readDraft(c.db, ex), listStamps(c.db, ex.id), listReleases(c.db, ex), newInBuild(c.db, ex.id)])
+  const live = rel.live ? await readPublished(c.db, ex) : null
   return {
     pieces: d.all, broken: d.broken, film: d.film, opening: d.opening, texts: d.texts, digest: d.digest,
     stamps: Object.fromEntries(d.all.map((p) => [p.id, stamps[`objects/${p.id}`]])),
@@ -99,7 +99,7 @@ export const putOpening = route(async (c) => {
   return { opening: await saveOpening(c.db, ex, user, isRecord(b) ? b.hour : undefined) }
 })
 export const syncBuild = route(async (c) => {
-  const user = await c.requireCurator(), ex = await adminExhibition(c), shown = (await readDraft(c.db, ex)).all.filter((p) => p.visible && !p.held).map((p) => ({ slot: p.slot })), added = await newInBuild(c.db, ex.id)
+  const user = await c.requireCurator(), ex = await adminExhibition(c), added = await newInBuild(c.db, ex.id), fresh = new Set(added.map((p) => p.id)), shown = (await readDraft(c.db, ex)).all.filter((p) => p.visible && !p.held && !fresh.has(p.id)).map((p) => ({ slot: p.slot }))
   for (const p of added) { const visible = hasPlace(p.slot, shown); if (visible) shown.push({ slot: p.slot }); await putItem(c.db, 'objects', { ...p, visible }, ex.id, { actor: user, expectedUpdatedAt: 'new' }) }
   if (added.length) await audit(c.db, user, { action: 'stone.sync', targetKind: 'exhibition', targetId: ex.id, exhibitionId: ex.id, summary: `Added ${added.length} new pieces from this build to “${ex.title}”`, detail: { ids: added.map((p) => p.id) } })
   return { added: added.length }

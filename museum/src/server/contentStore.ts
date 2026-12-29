@@ -302,7 +302,7 @@ export function putItem(db: Db, collection: Collection | StoneRows, input: Item,
     const ex = await resolveId(q, exhibitionId)
     const existing = await lockedStampOf(db, q, ex, collection, input.id)
     checkExpected(opts.expectedUpdatedAt, existing)
-    const item = guardStone(existing ? parseJson<Item>(existing.json) : null, input, opts.op === 'restore', opts.actor)
+    const item = guardStone(existing ? parseJson<Item>(existing.json) : collection === 'objects' ? ((bundledPieces().find((p) => p.id === input.id) as unknown as Item | undefined) ?? null) : null, input, opts.op === 'restore', opts.actor)
     let sort = existing?.sort
     if (sort === undefined) {
       const max = await q.one<{ m: number | null }>('SELECT MAX(sort) AS m FROM content_items WHERE exhibition_id = $1 AND collection = $2', [ex, collection])

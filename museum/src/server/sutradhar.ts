@@ -15,9 +15,10 @@ import { isShown, normalizePiece } from '../metal/content/check'
 import type { StoneContent, StonePiece } from '../metal/content/types'
 import { type Row } from '../metal/sutradhar/reach'
 import { cleanRows, LINES } from '../metal/sutradhar/settings'
-import { type ExhibitionRow, listItems } from './contentStore'
+import type { ExhibitionRow } from './contentStore'
 import type { Queryable } from './db'
 import { siteId } from './site'
+import { readDraft } from './stone'
 
 type Rec = Record<string, unknown>
 interface ChangeRow { type: string; item: string; path: string; after: unknown; op: string }
@@ -146,7 +147,7 @@ async function putIn(db: Queryable, ex: ExhibitionRow, on: StoneContent, rows: r
   for (const r of of('sculptures')) works.set(r.item, [...(works.get(r.item) ?? []), r])
   let pieces = on.pieces
   if (works.size) {
-    const stored = new Map((await listItems(db, 'objects', ex.id)).filter((i) => i.kind === 'stone-piece').map((i) => [i.id, i as Rec]))
+    const stored = new Map((await readDraft(db, ex)).all.map((p) => [p.id, p as unknown as Rec]))
     const seen = (id: string, l: ChangeRow[]): StonePiece[] => {
       const next = withDrafts(id, stored.get(id) ?? null, l)
       if (!next) return []
