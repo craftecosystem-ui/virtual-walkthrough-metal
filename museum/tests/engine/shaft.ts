@@ -55,6 +55,10 @@ test('under the cover on the gong no far form begins, and all of them come once 
   const { e, l, begun, run } = museum(), { eye, sight } = arrive('gong'); e.camera.position.copy(eye); run('gong', sight); assert.ok(begun.length > 3); assert.deepEqual(begun.filter((id) => id.endsWith('-far')), [])
   e.hidden = false; run('gong', sight, 1500); assert.ok(l.filter((s) => s.far).every((s) => s.state === 'here'))
 })
+test('whoever is set down on the gong gets the storey round about first, at every stop', () => {
+  for (const { id, y } of THE_GONG.stops) { if (!HIGH[id]) continue; const { e, begun, run } = museum(); THE_GONG.set(id); const eye = new THREE.Vector3(4.6, y + 1.62, 7.6); set({ zone: 'gong' }); e.camera.position.copy(eye); run('gong', SIGHT.look(eye)!); assert.equal(begun[0], `shaft-${id}`, `${id}: ${begun}`) }
+  THE_GONG.set('mouth')
+})
 test('a storey thrown out while its gate is in sight: its far form stands there in the same picture, never both and never neither, and nothing plain', () => {
   const { h, e, l, by, plain } = museum(), { eye, sight } = arrive('lamps'); e.hidden = false; e.camera.position.copy(eye); const now = performance.now(), own = by('shaft-lamp'), far = by('shaft-lamp-far'), shown = (s: Part) => s.state === 'here' && h.seen(s, s.places[0], SEES.lamps, sight), leaf = (y: number) => (plain as unknown as { tube: { holds(y: number): boolean } }).tube.holds(y)
   for (const s of l) { if (s.far) continue; s.state = 'here'; s.seen = now; h.stands(s, s.places[0], true) }
