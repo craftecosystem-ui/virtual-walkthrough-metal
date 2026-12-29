@@ -12,7 +12,7 @@ A room named in `museum/scripts/rooms/waiting.json` is packed but stays closed u
 | Room | Archive in `metal-baked` | Sum (first 12 signs) | Uploaded (UTC) | Works entered | Places without a work |
 |---|---|---|---|---|---|
 | bidri | `bidri-abd9947-lists.zip` | `01973901ae20` | 2026-12-27 16:25 | 12 |  |
-| body | `body-6eb4519-round.zip` | `ddce058812e7` | 2026-12-29 18:26 | 60 |  |
+| body | `body-6eb4519-soft.zip` | `aed3cd4e2955` | 2026-12-29 21:00 | 60 |  |
 | body-up-east | `body-up-east-b41f90d.zip` | `187d39c08f04` | 2026-12-27 18:42 |  |  |
 | body-up-west | `body-up-west-b41f90d.zip` | `e68731cc9aff` | 2026-12-27 18:42 |  |  |
 | brass | `brass-aa2724c-group2.zip` | `63486078b50b` | 2026-12-27 16:52 | 14 |  |
