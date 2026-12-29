@@ -11,11 +11,12 @@ import pp from 'puppeteer-core'
 import { SHOTS } from './landing-shots.mjs'
 import { noted } from './landing-seen.mjs'
 import { arranging } from './arranged.mjs'
+import { unasked } from './unasked.mjs'
 
 const [base = 'http://localhost:3000', out = 'out'] = process.argv.slice(2), HERO = SHOTS.find((s) => s.name === 'hero-gold'), FPS = 30, N = FPS * 18, OVER = FPS * 1.5, W = 1920, H = 1080, wait = (ms) => new Promise((f) => setTimeout(f, ms))
 const dir = path.join(out, 'pictures'); fs.mkdirSync(dir, { recursive: true })
 const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 1500000, defaultViewport: null, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.env.ANGLE ?? 'metal'}`] })
-const p = await b.newPage(); await p.setViewport({ width: W, height: H, deviceScaleFactor: 1 }); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }])
+const p = await b.newPage(); await p.setViewport({ width: W, height: H, deviceScaleFactor: 1 }); await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]); await unasked(p, 'the film', () => { process.exitCode = 1 })
 await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&hour=${HERO.hour ?? 'day'}&quality=high&autostart&noarrival&room=${HERO.room}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
 await p.waitForFunction(() => window.__museum?.store.getState().phase === 'entered', { timeout: 420000, polling: 500 })
 const whole = () => p.waitForFunction(() => { const e = window.__museum.engine; return e.settled && e.post.fade >= 1 && e.post.shut >= 1 }, { timeout: 600000, polling: 500 })
