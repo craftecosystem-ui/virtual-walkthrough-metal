@@ -31,7 +31,7 @@ import type { Uniforms } from './glsl'
 import { shownAt, type Turning as Hourly } from './hours'
 import type { Files } from './helpers'
 import { evenOf } from './even'
-import { softOf } from './soft'
+import { postOf, softOf } from './soft'
 import { FADES } from './afar'
 import { appear } from './appear'
 import { moltenOf, sparksWith } from './molten'
@@ -522,7 +522,7 @@ export class House {
   private picture(s: Suite, source: Source, kind: 'light' | 'cap' | 'skin') { const p = this.pictures.take(source, kind); s.pictures.push(p); return p }
   private cover(s: Suite, name: string): { cover: Cover; own: Picture[] } {
     const k: PackedSkin = this.index.skins[s.info.skins[name]] ?? { metres: [1, 1] }, own: Picture[] = [], f = this.pictures.helped ? k.files : undefined, pic = (source?: Source) => { if (!source) return null; const p = this.picture(s, source, 'skin'); p.once = !!k.once; own.push(p); return p.held }
-    return { own, cover: behindWorks(s.id, name, { colour: pic(f?.colour ?? k.colour), normal: pic(f?.normal ?? k.normal), orm: pic(f?.rm ?? k.orm), rm: !!f?.rm, metres: k.metres, normalScale: k.normalScale ?? 1, tint: k.colourFactor ?? [0.4, 0.36, 0.3], rough: k.roughFactor ?? 0.5, metal: k.metalFactor ?? 0, f0: k.f0 ?? 0.04, cut: k.cut ?? 0, glow: stripIn(s.id, name) ?? k.glowColour ?? null, glowAll: k.glowFactor ?? null, twoSided: k.twoSided ?? !!k.cut, adds: k.blend === 'add', ball: !!k.ball, breathes: s.info.motion?.embers?.skin === name, gleam: s.info.gleams?.[name] ?? 1, even: evenOf(s.id, name), soft: softOf(s.id, name), molten: moltenOf(s.id, name) }) }
+    return { own, cover: behindWorks(s.id, name, { colour: pic(f?.colour ?? k.colour), normal: pic(f?.normal ?? k.normal), orm: pic(f?.rm ?? k.orm), rm: !!f?.rm, metres: k.metres, normalScale: k.normalScale ?? 1, tint: k.colourFactor ?? [0.4, 0.36, 0.3], rough: k.roughFactor ?? 0.5, metal: k.metalFactor ?? 0, f0: k.f0 ?? 0.04, cut: k.cut ?? 0, glow: stripIn(s.id, name) ?? k.glowColour ?? null, glowAll: k.glowFactor ?? null, twoSided: k.twoSided ?? !!k.cut, adds: k.blend === 'add', ball: !!k.ball, breathes: s.info.motion?.embers?.skin === name, gleam: s.info.gleams?.[name] ?? 1, even: evenOf(s.id, name), soft: softOf(s.id, name), post: postOf(s.id, name), molten: moltenOf(s.id, name) }) }
   }
   /** The low steps in the cases of a place, in a skin of the room. Each takes the baked light of the felt it stands on, point for point. */
   private async step(s: Suite, p: Place, covers: Map<string, Cover>) {
