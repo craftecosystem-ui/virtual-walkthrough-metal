@@ -250,6 +250,228 @@
    "b4528bbe": "b8ead9733001"
   }
  },
+ "crown": {
+  "program": "055416a8f3dc075265b4feb2eb6cb8f1333fee5f",
+  "asked": "30b98842ab27",
+  "rooms": {
+   "crown": {
+    "archive": "8289a1d8c6e7",
+    "packed": "8f2956aa5225"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "last-steps": {
+    "archive": "c5392ff788d4",
+    "packed": "10e49b2d3529"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "shaft-lamp": {
+    "archive": "aab5831db033",
+    "packed": "606cebfe2065"
+   }
+  },
+  "works": {
+   "80446812": "b0c653154204",
+   "0f5e1ad4": "ba7b0c73f2fd",
+   "42bbd99b": "a6ffca8c078b",
+   "596a42bd": "c2eed7906c8b",
+   "6862a3c6": "f2c118722215",
+   "6a04aa6f": "0355f278a0d7",
+   "c4377b02": "425785369c65",
+   "d84f0239": "3595d701b091",
+   "dbdf5dff": "1e0055ec1d83",
+   "de059263": "cc85f9c6607d",
+   "ec12fc2c": "7eccbbbaf2d8"
+  }
+ },
+ "f-bell": {
+  "program": "055416a8f3dc075265b4feb2eb6cb8f1333fee5f",
+  "asked": "17e700aa2ef0",
+  "rooms": {
+   "bidri": {
+    "archive": "01973901ae20",
+    "packed": "77b37290ccd6"
+   },
+   "brass": {
+    "archive": "63486078b50b",
+    "packed": "ad0071a09292"
+   },
+   "bronze": {
+    "archive": "2a6ebb829e66",
+    "packed": "716c09ccc423"
+   },
+   "copper": {
+    "archive": "7cb6bd6a6527",
+    "packed": "bf1f2bee5d92"
+   },
+   "crossings": {
+    "archive": "a1f1940548ed",
+    "packed": "bb54cb5b694a"
+   },
+   "gold": {
+    "archive": "973055123758",
+    "packed": "562c7073756f"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "hold-bridge": {
+    "archive": "4e5344b6905b",
+    "packed": "33f4be1ab437"
+   },
+   "hold-east": {
+    "archive": "cf3c7661c343",
+    "packed": "ccd487953c61"
+   },
+   "hold-engine": {
+    "archive": "141f006d1304",
+    "packed": "fa74ef59d082"
+   },
+   "hold-west": {
+    "archive": "ed1c1c5d94d2",
+    "packed": "9a3cbcafed91"
+   },
+   "iron": {
+    "archive": "f253bf53b19d",
+    "packed": "c762815e5622"
+   },
+   "lip": {
+    "archive": "0803c615a175",
+    "packed": "c46948433d66"
+   },
+   "market": {
+    "archive": "6d39f6f7cf35",
+    "packed": "37a692f5cc0d"
+   },
+   "market-up-east": {
+    "archive": "e34ce3736ed7",
+    "packed": "e6ca2307b34b"
+   },
+   "market-up-west": {
+    "archive": "fc9da6f1684b",
+    "packed": "749760dba7d2"
+   },
+   "mouth-up-east": {
+    "archive": "ed8f4e552c3e",
+    "packed": "6f1eb7ac0d54"
+   },
+   "mouth-up-west": {
+    "archive": "73a859d5df80",
+    "packed": "2a2a0827f3c5"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "round": {
+    "archive": "dca1ebc92525",
+    "packed": "e11710b47974"
+   },
+   "shaft-mouth": {
+    "archive": "1b610e04eee9",
+    "packed": "6dc7ebc9b269"
+   },
+   "silver": {
+    "archive": "eb1a08595e97",
+    "packed": "5e8c811c79bc"
+   },
+   "thread": {
+    "archive": "746af95df368",
+    "packed": "126491b7c088"
+   }
+  },
+  "works": {
+   "21495772": "2b7d54b01e45",
+   "42514874": "d6c2572ca2be",
+   "04673029": "458e98038461",
+   "0526d2ad": "4820edc5b8b1",
+   "080bb9dc": "d3428783da9b",
+   "12ae1559": "7e09a7aaff6a",
+   "19d374be": "3a722f101713",
+   "1ca2ab06": "b37147661609",
+   "26dee141": "aa241e27b525",
+   "27e6eca9": "6f33a9551488",
+   "3244236d": "dc5b16392f41",
+   "3864c014": "ab37a761ef2f",
+   "38bde23c": "7473945fb000",
+   "390cf67a": "10f47ca81063",
+   "396bb981": "d4ab9e0698a9",
+   "39734e2c": "0da7d3a6c635",
+   "399da740": "ad6b89581763",
+   "39a6a95b": "0fc8fbb2f832",
+   "3a7146f1": "fa3f7fc2584c",
+   "3ccd4b12": "d1b1c050ef89",
+   "3ef6b573": "b0a73e257f5c",
+   "3f748694": "921001b00194",
+   "41d25920": "83edb2d975ba",
+   "4393d15c": "b6ac7e169bdc",
+   "46a7d32c": "96bf5c1af032",
+   "4804dc03": "0ad373e98371",
+   "4848ad09": "a7ced0440fa7",
+   "520789aa": "f506432a649b",
+   "521be39e": "8cc4e8c3240b",
+   "5374b8d0": "4c7bb9fb0b0d",
+   "55a10e60": "fdda8f526cfd",
+   "5a07dc52": "b03773a44d91",
+   "681f76e1": "c7405e4dbec2",
+   "6c7a54bf": "5fe1778b1822",
+   "75eaa126": "a2829332ced4",
+   "76660da5": "7f185e1dc94e",
+   "7785f990": "7a627c54fdf4",
+   "88b3bd9c": "2d1105fdb9a8",
+   "88c20d9e": "5c97c0cbbeeb",
+   "8a2c2c1f": "d7a9d18d2847",
+   "96fe1a40": "09915e043db8",
+   "9fc93473": "980ea7a14998",
+   "9fde8186": "9637fc330e4f",
+   "a780de1f": "ae73b18ee5fd",
+   "af15e798": "6dc1c185c20d",
+   "b3c5a0b6": "6b45af3c5b78",
+   "b4528bbe": "b8ead9733001",
+   "b6b1ea06": "eb8564438141",
+   "c0ee4ef3": "32fe54ef46d1",
+   "c155f1ba": "dc0937bc1fb0",
+   "c19129f7": "ce2e2508184f",
+   "c259433d": "e2938ce0c9cc",
+   "cd34ca28": "1bf96e792ea7",
+   "cf5710fa": "623b67fe665b",
+   "d501c3ff": "f512f9e50986",
+   "d6166dc7": "fedd6e02aaa2",
+   "d9b3c2dd": "e05870da6712",
+   "d9cda5e3": "09292d214ebe",
+   "dbd76b2d": "e30fcd9f2a6f",
+   "dc468842": "cd275c47d5ff",
+   "dcd2f3f5": "fc42cb64aec3",
+   "defb702e": "1111072474b8",
+   "df774252": "8f0cfa9b5f0b",
+   "e91ef068": "f3ba06600f0a",
+   "e99f78a9": "d328b727de82",
+   "e9b974a6": "073d1795f2f3",
+   "ee473765": "fb67359cf677",
+   "eed91621": "8aa6832c0cb3",
+   "efc5f183": "cb4670db1823",
+   "f27bf87f": "4d31b0e293a5",
+   "f4097b28": "4bcc25ef7560",
+   "f54d3b40": "8b39577d0501",
+   "f5e16872": "8f09e84a5eda",
+   "f5f6785f": "cbd4533afcbf",
+   "f694a5ea": "42efa0a33c05",
+   "f7343740": "e4a02821b2fc",
+   "met248493": "a9e202fab938",
+   "met315119": "fb80a2c36d8f",
+   "si-48cbf553": "3706b64c7ba9",
+   "smkDEP48": "b9098bb94e5e",
+   "zen10346408": "966226aeafea",
+   "zen18949215": "e1b9a510877d",
+   "zen20371912": "d352885bc881"
+  }
+ },
  "f-closer": {
   "program": "d68fd4675cd03363dcb040f712e81e872e76cc29",
   "asked": "876e4f551695",
@@ -667,6 +889,38 @@
    "ec93d69f": "31c458cd2089",
    "met444585": "cd9a5caeacf9",
    "met448240": "27f0ef2bb599"
+  }
+ },
+ "f-guide": {
+  "program": "055416a8f3dc075265b4feb2eb6cb8f1333fee5f",
+  "asked": "eb85d154bfbc",
+  "rooms": {
+   "crown": {
+    "archive": "8289a1d8c6e7",
+    "packed": "8f2956aa5225"
+   },
+   "gong": {
+    "archive": "32dee9f793a7",
+    "packed": "1080906bb617"
+   },
+   "last-steps": {
+    "archive": "c5392ff788d4",
+    "packed": "10e49b2d3529"
+   },
+   "outside": {
+    "archive": "28dfc5e5af23",
+    "packed": "b92bb9479fc7"
+   },
+   "shaft-lamp": {
+    "archive": "aab5831db033",
+    "packed": "606cebfe2065"
+   }
+  },
+  "works": {
+   "0f5e1ad4": "ba7b0c73f2fd",
+   "6862a3c6": "f2c118722215",
+   "c4377b02": "425785369c65",
+   "dbdf5dff": "1e0055ec1d83"
   }
  },
  "f-headset": {
