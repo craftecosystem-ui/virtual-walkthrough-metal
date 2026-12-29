@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
+import { FILM } from '../../src/metal/i18n/en'
 import { bcp47, dirOf, ENGLISH, isLang, LANGS, tongue, wordsOf, WORDS } from '../../src/metal/i18n/core'
 import en from '../../src/metal/i18n/labels/en.json'
 import { bodyOf, bookIn, type Written } from '../../src/metal/i18n/labels'
@@ -31,6 +32,9 @@ test('a language comes in whole or not at all', async () => {
   // The sign at the path of the sun waits for somebody who writes these two languages; until then it is shown in English there.
   const waits: Partial<Record<keyof typeof MORE, string[]>> = { mni: ['text / ours.path: missing'], sat: ['text / ours.path: missing'] }
   for (const l of Object.keys(MORE) as (keyof typeof MORE)[]) assert.deepEqual(lacks((await MORE[l]!()) as never), waits[l] ?? [], l)
+})
+test('the film speaks every one of its lines in all twenty-two languages, and each line is sound', async () => {
+  for (const l of LANGUAGES) { if (l.id === 'en') continue; const film = (await wordsOf(l.id as keyof typeof WORDS)).film as Record<string, string>; assert.deepEqual(Object.keys(film), [...FILM], l.id); for (const e of FILM) assert.deepEqual(textFaults(e, film[e], l), [], `${l.id}: ${e}`) }
 })
 test('a language without labels shows those of the works in English and says so in its own words', async () => {
   for (const l of Object.keys(MORE) as (keyof typeof MORE)[]) { const w = await wordsOf(l), b = await bookIn(l), id = '6862a3c6'; if (!WORKS[l]) { assert.deepEqual(w.works, {}); if (b.work(id)) assert.equal(b.work(id)!.title!.lang, 'en') } assert.equal(b.word('head.sources').lang, l); assert.notEqual(tongue(l, w).t('lang.follows'), ENGLISH.text['lang.follows']) }
