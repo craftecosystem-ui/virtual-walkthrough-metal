@@ -70,7 +70,7 @@ void main(){own=lit;fire=0.;q=vec2(0.);k=0.;id=0.;at_=vec3(0.);go_=vec3(0.,-1.,0
 /** A flame as still oil shows it: bright where it meets the wick, drawn out downward, wider and softer the deeper it goes, with slow ripples across it and a warm glow about it. */
 const FS = `${HEAD}in vec2 q;in float k;flat in float id;flat in float fire;flat in float own;in vec3 at_;in vec3 go_;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec4 uWalls;out vec4 o;uniform float uTime;uniform vec3 uFlame;${GIVE}${ONLY}
 /* The metal sill of a door lies a little higher than the oil, and shows nothing. */
-void main(){vec2 on=abs(cameraPosition.xz+go_.xz*((cameraPosition.y-uStill.x)/max(-go_.y,1e-4)));float turn=atan(on.x,on.y);if(turn>uWalls.x-.0237&&turn<uWalls.x+.0024&&abs(length(on)-uWalls.y)<uWalls.z+.06)discard;
+void main(){vec2 on=abs(cameraPosition.xz+go_.xz*((cameraPosition.y-uStill.x)/max(-go_.y,1e-4)));float turn=atan(on.x,on.y);if(turn>uWalls.x-.0237&&turn<uWalls.x+.0292&&abs(length(on)-uWalls.y)<uWalls.z+.06)discard;
   float t=(q.y-.153)/.847,d=max(t,0.),x=q.x+.10*d*sin(d*17.-uTime*1.7+id*40.)+.05*d*sin(d*31.-uTime*2.9+id*77.),w=mix(.15,.40,sqrt(d));
   float body=exp(-x*x/(w*w))*smoothstep(-.03,.05,t)*pow(max(1.-d,0.),1.5)*(1.-.35*d*(.5+.5*sin(d*23.-uTime*1.3+id*29.)));
   float edge=(1.-smoothstep(.55,1.,abs(q.x)))*(1.-smoothstep(.55,1.,d))*smoothstep(0.,.16,q.y),halo=exp(-(q.x*q.x*4.5+(t-.2)*(t-.2)*7.))*edge;
