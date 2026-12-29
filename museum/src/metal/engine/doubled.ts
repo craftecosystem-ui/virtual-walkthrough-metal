@@ -1,0 +1,59 @@
+import * as THREE from 'three'
+import { HEAD, raw } from './glsl'
+import { FS } from './flames'
+
+/**
+ * The small flames a second time, in the floor under them: the Lamp's floor is dark oil that stands still. The mirrored picture of the finer steps loses them, for they are smaller than its softness, and the smallest step has no such picture; so on every step each flame is drawn once more, where the floor shows it.
+ * One call for each room, no picture and no file.
+ */
+export interface Still {
+  /** The height of the floor, and between which distances from the axis it lies. */ y: number; from: number; to: number
+  /** What stands between a flame and the floor: the core, up to this distance from the axis, and four walls at this bearing from north and south, each with one door (its middle and its half width along the wall, its height). */
+  core: number; wall: number; door: readonly [middle: number, half: number, high: number]
+  /** How the floor mirrors straight from above, and how sharp the skin of the oil is (the width of its gleam as the metals reckon it). */ f0: number; sharp: number
+}
+/** As the rooms were built: `DOORS`, `DOOR` and `EDGE` in the Lamp's lamp.py, `f0` of its floor in its skin.py. The oil is sharper than the ground under it (there 0.16 and more, squared): else no flame would be left of a flame. */
+export const STILL: Readonly<Record<string, Still>> = { lamp: { y: 56, from: 11.36, to: 21.4, core: 11.3, wall: 12.2, door: [17.05, 1.5, 3], f0: 0.05, sharp: 0.008 } }
+
+/** How much longer and wider a flame of this height stands in the floor than in the air. `far`: from the place in the floor to the flame; `steep`: the sine of the angle under which one looks down. */
+export function spreadOf(high: number, far: number, steep: number, sharp: number): [wide: number, long: number] {
+  const e = 2.4 * sharp * far; return [Math.hypot(1, (e * steep) / (0.33 * high)), Math.hypot(1, e / high)]
+}
+/** Whether nothing solid stands between a place in the floor and a flame; both from the axis, the heights from the floor. The program below reckons the same. */
+export function clearTo(s: Still, q: readonly [number, number], f: readonly [number, number, number]): boolean {
+  const dx = f[0] - q[0], dz = f[2] - q[1], a = dx * dx + dz * dz, t = a > 1e-6 ? Math.min(1, Math.max(0, -(q[0] * dx + q[1] * dz) / a)) : 0
+  if (Math.hypot(q[0] + dx * t, q[1] + dz * t) < s.core) return false
+  const w = (s.wall * Math.PI) / 180, S = Math.sin(w), C = Math.cos(w)
+  for (const ex of [1, -1]) for (const ez of [1, -1]) {
+    const n = [C * ex, -S * ez], a0 = q[0] * n[0] + q[1] * n[1], a1 = f[0] * n[0] + f[2] * n[1]; if (a0 * a1 >= 0) continue
+    const k = a0 / (a0 - a1), r = (q[0] + dx * k) * S * ex + (q[1] + dz * k) * C * ez; if (r > 0 && (Math.abs(r - s.door[0]) > s.door[1] || f[1] * k > s.door[2])) return false
+  }
+  return true
+}
+
+const VS = `${HEAD}in vec3 position;in vec4 at;in float lit;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform float uTime;uniform float uTall;uniform vec4 uStill;uniform vec4 uWalls;uniform vec3 uSkin;
+out vec2 q;out float k;flat out float id;flat out float fire;flat out float own;out vec3 at_;
+float clear_(vec2 a,vec3 f){vec2 d=f.xz-a;float t=clamp(-dot(a,d)/max(dot(d,d),1e-6),0.,1.),on=smoothstep(uStill.w,uStill.w+.15,length(a+d*t)),S=sin(uWalls.x),C=cos(uWalls.x);
+  for(int i=0;i<4;i++){vec2 e=vec2((i&1)==0?1.:-1.,(i&2)==0?1.:-1.),n=vec2(C*e.x,-S*e.y);float a0=dot(a,n),a1=dot(f.xz,n);if(a0*a1>=0.)continue;float x=a0/(a0-a1),r=dot(a+d*x,vec2(S*e.x,C*e.y));if(r>0.)on*=smoothstep(uWalls.z,uWalls.z-.15,abs(r-uWalls.y))*smoothstep(uWalls.w,uWalls.w-.2,f.y*x);}
+  return on;}
+void main(){own=lit;fire=0.;q=vec2(0.);k=0.;id=0.;at_=vec3(0.);gl_Position=vec4(2.,2.,2.,1.);
+  vec3 F=(modelMatrix*vec4(at.xyz,1.)).xyz;float up=F.y-uStill.x,eye=cameraPosition.y-uStill.x;if(up<.02||eye<.05)return;
+  vec2 go=F.xz-cameraPosition.xz,on=cameraPosition.xz+go*(eye/(eye+up));float rr=length(on);if(rr<uStill.y||rr>uStill.z)return;
+  float seen=clear_(on,vec3(F.x,up,F.z));if(seen<=0.)return;
+  float D=length(vec3(go,eye+up)),steep=(eye+up)/D,off=D*up/(eye+up),e=2.4*uSkin.y*off;
+  id=fract(dot(at.xz,vec2(.7549,.5698))+at.y*.31);float tall=at.w*(1.+.07*sin(uTime*6.3+id*41.)+.05*sin(uTime*11.7+id*97.));
+  vec4 c=viewMatrix*vec4(F.x,2.*uStill.x-F.y,F.z,1.);if(c.z>-.05)return;
+  vec3 high=normalize(mat3(viewMatrix)*vec3(0.,1.,0.)),side=normalize(cross(high,-c.xyz)),lean=side*(.05*sin(uTime*3.1+id*63.)+.03*sin(uTime*7.9+id*29.))*tall;
+  float px=2.*-c.z/(projectionMatrix[1][1]*uTall),wide=max(tall,px*1.6);vec2 more=sqrt(1.+vec2(e*steep/(.33*wide),e/wide)*vec2(e*steep/(.33*wide),e/wide));
+  k=tall/wide;k*=k*seen*(uSkin.x+(1.-uSkin.x)*pow(1.-steep,5.))/(more.x*more.y);q=vec2(position.x*2.6,position.y*3.6-1.3);
+  vec3 p=c.xyz+side*(q.x*wide*more.x)-high*(tall*.5+(q.y-.5)*wide*more.y)+lean*max(q.y,0.);vec4 s=projectionMatrix*vec4(p,1.);
+  /* It stands under the floor and is seen on it: each point has the depth of the floor before it, three millimetres up. So whatever stands on the floor hides it. */
+  vec3 ray=vec3((s.x/s.w+projectionMatrix[2][0])/projectionMatrix[0][0],(s.y/s.w+projectionMatrix[2][1])/projectionMatrix[1][1],-1.);float z=-projectionMatrix[2][2]-projectionMatrix[3][2]*dot(high,ray)/(eye-.003);
+  gl_Position=vec4(s.xy,z*s.w,s.w);}`
+
+/** Takes the flames as they are drawn, the same list, and gives them back in the floor. They go together: the program with the shape. */
+export function doubled(room: string, flames: THREE.Mesh): THREE.Mesh | null {
+  const s = STILL[room]; if (!s) return null
+  const m = new THREE.Mesh(flames.geometry, raw(VS, FS, { ...(flames.material as THREE.RawShaderMaterial).uniforms, uStill: { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, uWalls: { value: new THREE.Vector4((s.wall * Math.PI) / 180, ...s.door) }, uSkin: { value: new THREE.Vector3(s.f0, s.sharp, 0) } }, { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor }))
+  m.name = `${flames.name} in the floor`; m.frustumCulled = false; m.renderOrder = 12; flames.geometry.addEventListener('dispose', () => (m.material as THREE.Material).dispose()); return m
+}
