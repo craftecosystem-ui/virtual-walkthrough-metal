@@ -71,3 +71,26 @@ test('a part that broke off is asked for again as the same part, past every stor
   const how: unknown[] = [], get = (async (_: string, o: RequestInit) => { how.push([new Headers(o.headers).get('range'), o.cache]); return new Response(new Uint8Array(how.length > 1 ? 3 : 1), { status: 206, headers: { 'content-length': '3' } }) }) as unknown as typeof fetch
   assert.equal((await part('/a', 4, 7, { get, pauses: [1] })).b.length, 3); assert.deepEqual(how, [['bytes=4-6', undefined], ['bytes=4-6', 'reload']])
 })
+/** A machine on which one picture takes `ms`: bytes come meanwhile, but the clock has gone on and the bells ring before anybody reads them. */
+async function heavily<T>(t: TestContext, ms: number, most: number, work: () => Promise<T>): Promise<{ v: T; pictures: number }> {
+  clock = Math.max(clock, performance.now()); t.mock.method(performance, 'now', () => clock); t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
+  try { let over = false, n = 0; const w = work().finally(() => { over = true }); w.catch(() => {}); while (!over) { if (++n > most) throw new Error(`not done after ${most} pictures`); for (let i = 0; i < 4; i++) await new Promise((f) => setImmediate(f)); clock += ms; t.mock.timers.tick(ms) } return { v: await w, pictures: n } } finally { t.mock.timers.reset(); t.mock.restoreAll() }
+}
+/** A store that gives `per` bytes with every picture, and says how it was asked. */
+const store = (size: number, per: number, every: number, breaks = Infinity) => { const file = Uint8Array.from({ length: size }, (_, i) => i % 251), asked: string[] = []; return { file, asked, get: (async (_: string, o: RequestInit) => { const range = new Headers(o.headers).get('range'), from = range ? Number(/=(\d+)/.exec(range)![1]) : 0; asked.push(range ?? 'whole'); let n = from, given = 0; return new Response(new ReadableStream<Uint8Array>({ start(c) { const t = setInterval(() => { if (given >= breaks && asked.length === 1) { clearInterval(t); c.error(new TypeError('network error')); return } c.enqueue(file.slice(n, n + per)); given++; if ((n += per) >= size) { clearInterval(t); c.close() } }, every) } }), { status: range ? 206 : 200, headers: { 'content-length': String(size - from) } }) }) as unknown as typeof fetch } }
+test('the door that stayed shut for forty minutes: with 18 seconds to a picture a file that still brings bytes is never given up, and is asked for once', async (t) => {
+  for (const ms of [17700, 40000]) { const s = store(2000, 100, ms * 0.9); const { v, pictures } = await heavily(t, ms, 60, () => bytes('/rooms/hold-bridge/room.0123abcd.glb', { get: s.get })); assert.deepEqual(new Uint8Array(v), s.file); assert.deepEqual(s.asked, ['whole'], `${ms}`); assert.ok(pictures < 40, `${pictures} pictures`) }
+})
+test('and three rooms side by side, of which one waits behind the others, all come at the first question', async (t) => {
+  const a = store(1000, 100, 17000), b = store(1500, 100, 17000), late = store(300, 100, 17000), names = ['crossings', 'hold-bridge', 'hold-out-far'].map((r) => `/rooms/${r}/room.89abcdef.glb`), hold = (async (u: string, o: RequestInit) => { await new Promise((k) => setTimeout(k, 17700 * 8)); return late.get(u, o) }) as unknown as typeof fetch
+  const { v } = await heavily(t, 17700, 60, () => Promise.all([bytes(names[0], { get: a.get }), bytes(names[1], { get: b.get, low: true }), bytes(names[2], { get: hold, low: true })])); assert.deepEqual(v.map((x) => x.byteLength), [1000, 1500, 300]); for (const s of [a, b, late]) assert.deepEqual(s.asked, ['whole'])
+})
+test('one from which nothing more comes is still given up there, after some pictures', async (t) => {
+  await assert.rejects(heavily(t, 17700, 60, () => bytes('/rooms/x/room.00000001.glb', { get: (() => new Promise(() => {})) as unknown as typeof fetch, hangs: 2 })), (e: Lost) => e.mute)
+})
+test('what came of a file that broke off is kept, and only the rest is asked for, also when the room gave up and asks anew; a file whose name does not say what is in it is fetched whole', async () => {
+  const s = store(1000, 100, 1, 4); assert.deepEqual(new Uint8Array(await bytes('/rooms/a/room.aaaaaaaa.glb', { get: s.get, pauses: quick })), s.file); assert.deepEqual(s.asked, ['whole', 'bytes=400-999'])
+  const r = store(1000, 100, 1, 4); await assert.rejects(bytes('/rooms/b/room.bbbbbbbb.glb', { get: r.get, pauses: [] }), Lost); assert.deepEqual(new Uint8Array(await bytes('/rooms/b/room.bbbbbbbb.glb', { get: r.get })), r.file); assert.deepEqual(r.asked, ['whole', 'bytes=400-999'])
+  const w = store(1000, 100, 1, 4); assert.deepEqual(new Uint8Array(await bytes('/index.json', { get: w.get, pauses: quick })), w.file); assert.deepEqual(w.asked, ['whole', 'whole'])
+  const all = store(1000, 100, 1, 4), whole = (async (u: string, o: RequestInit) => { const q = await all.get(u, { ...o, headers: {} }); return q }) as unknown as typeof fetch; assert.deepEqual(new Uint8Array(await bytes('/rooms/c/room.cccccccc.glb', { get: whole, pauses: quick })), all.file, 'a store that gives no parts sends the whole, and it is taken from its beginning')
+})
