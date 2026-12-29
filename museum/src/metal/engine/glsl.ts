@@ -6,7 +6,7 @@ export type Uniforms = Record<string, THREE.IUniform>
 export const HEAD = 'precision highp float;precision highp int;precision highp sampler2D;precision highp samplerCube;precision highp sampler2DArray;precision highp sampler3D;\n'
 /** The upper bound: one point without end, or that is no number, would spread through the glow as a dark patch. */
 /** `uRival`: how much this place gives way to a dark hall in which the visitor stands (see thrown.ts); nothing where it is not set. */
-export const GIVE = 'uniform float uExpo;uniform float uRival;\nvec3 squeeze(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}\nvec4 give(vec3 c){return vec4(squeeze(min(max(c*uExpo*mix(vec3(1.),vec3(.44,.5,.6),uRival),vec3(0.)),vec3(6e4))),1.);}\n'
+export const GIVE = 'uniform float uExpo;uniform float uRival;\nvec3 squeeze(vec3 c){return c/(1.+max(c.r,max(c.g,c.b)));}\nvec4 give(vec3 c){return vec4(squeeze(min(max(c*uExpo,vec3(0.)),vec3(6e4))*mix(vec3(1.),vec3(.44,.5,.6),uRival)),1.);}\n'
 /** What only adds light covers no more than it shines. On the screen that changes nothing; in the picture a floor mirrors, a dark corner of a flame's square would else hide the room behind it. */
 export const ONLY = 'vec4 only(vec4 l){return vec4(l.rgb,min(1.25*sqrt(max(l.r,max(l.g,l.b))),1.));}\n'
 /** By day the air is clear: so much of the evening's haze is gone. Lit by the sun it would lie as a pale veil on the enamel and the copper of the bell. */
