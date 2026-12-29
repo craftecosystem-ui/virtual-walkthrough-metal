@@ -333,6 +333,8 @@ export class House {
     if (!s.far || !inShaft(s.far) || s.far.state === 'here' || s.far.box.isEmpty() || this.way || this.e.hidden || get().zone === GONG) return false
     const eye = this.e.camera.position, floor = eye.y - P.EYE; if (floor < 3 || Math.hypot(eye.x, eye.z) > CORE.r) return false; return this.besideStairs(s) !== null || this.overGate(s, floor) !== null
   }
+  /** The light form of the uppermost storey, for whoever comes up the last flight. It alone keeps its gate closed, for there is none above it, and behind far bells and landings it was asked for only in the hall: one stood before the gate for a quarter of a minute. */
+  private lastGate(s: Suite) { return !!s.far && s.state === 'away' && this.besideStairs(s) !== null && this.e.camera.position.y < s.far.box.min.y + P.EYE && !this.aboveIt(s.far.id).length }
   /** How far above the floor somebody stands on a storey is: 0 for the one behind his own gate, 1 and 2 for the two over it, which one sees with it; null for all others. */
   private overGate(s: Suite, floor: number): number | null { const own = this.suites.find((q) => inShaft(q) && !q.far && !q.box.isEmpty() && around({ low: q.box.min.y, top: q.box.max.y }, floor)); if (!own) return null; const k = [own.id, ...this.aboveIt(own.id)].indexOf(s.far!.id); return k < 0 || k > 2 ? null : k }
   /** Told before the feet move. `lacks`: whether a work of a bell that can be seen from here is missing. A bell that will not come stops nobody. */
@@ -895,6 +897,7 @@ export class House {
     const must = (s: Suite) => (path ? this.needed(s, here, sight) : needs(s))
     // the storey behind the gate ahead waits for nothing but the rooms one stands in while it is dark: it begins beside whatever is on its way, one after the other
     if (!this.covered && line !== 'dark' && !this.suites.some((s) => s.state === 'coming' && this.gateNext(s))) { const x = all.find((q) => this.gateNext(q.s) && !((path || bells) && this.besideStairs(q.s) !== null) /* on the stairs the next room goes before it */); if (x) void this.bring(x.s) }
+    if (!this.covered && line !== 'dark') { const x = this.suites.find((s) => this.lastGate(s) && now - s.lost > (s.gave ? 60000 : 15000) && mayFetch(this.cost(s), false, held + promised, most)); if (x) void this.bring(x) }
     const waited = (s: Suite) => (path ? must(s) : (s.far && inShaft(s.far) ? needs(s.far) : needs(s) && !(inShaft(s) && lightOf(s))) || this.underfoot(s, feet)), idles = (l: Suite[]) => l.filter((s) => this.stuck(s)).length
     // the light forms of the bells come beside all else, and until the last of them has begun nothing begins but what the visitor stands in or rides through
     const lights = all.filter((x) => x.s.state === 'away' && this.standIn(x.s) && (!path || must(x.s))), forms = this.suites.filter((s) => s.state === 'coming' && this.standIn(s)), lane = this.covered ? 0 : Math.max(0, (this.small ? 2 : 4) - forms.length), more = this.covered ? 0 : Math.max(0, (this.small ? 2 : 4) - forms.length + idles(forms)); for (const { s } of lights.slice(0, lane)) void this.bring(s); for (const { s } of lights.filter((x) => waited(x.s)).slice(0, more)) if (s.state === 'away') void this.bring(s)
