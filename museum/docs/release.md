@@ -8,7 +8,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 | Second | 29 December 2026, 17:19 | `4c57f81d` | `16938c81b928`: 6,967 files of 57 rooms and 2,045 of works, 11,735 MB | see below |
 | Third | 29 December 2026, 18:14 | `21c5acfb` | `16938c81b928`, the same files | see below |
 | Fourth | 29 December 2026, 19:39 | `7e915332` | `293e37aca265`: the same files, and six of the Body anew | see below |
-| Fifth | 29 December 2026, evening | named by `/api/health` | the same files | see below |
+| Fifth | 29 December 2026, 21:42 | `eedc1ea1` | `293e37aca265`, the same files | see below |
 
 `https://great-bell.vercel.app/api/health` names the commit that is live.
 
@@ -256,3 +256,7 @@ It holds for later releases as well, but for the points on the opening itself.
 57. **The dearest view out of doors on Medium,** from the bridge towards the Round: 33.8 ms on a Radeon, with 2,111,585 triangles. The first walk through the Lamp's south hall stutters.
 58. **Patches on the way from the Sky to the Lamp.** On Low pale discs and dark wedges with sharp edges lie on the walls beside the small wall lamps, most clearly at 4 of the 15 places looked at. The cause is not known.
 59. **The moon that curators set.** Its phase and its size are proven by tests of the program only. Before a curator uses them, the night sky should be seen with a half moon, a crescent and a moon of twice the size.
+60. **`tsx` stays at 4.23.16** until all rooms are packed anew for another reason. The packer runs through it, and the packing compares the print of its whole code and lock file (`codePrint` in `museum/scripts/deploy/carry.mjs`), so a newer version would pack every room again.
+61. **The packer's print should cover what it computes,** not a tool that only starts it. Then a new `tsx` or a package the packer does not load changes nothing, and the second entry of `NARROW` can go.
+62. **Opened by a shared link, the Drawers and Copper stayed dark** for more than 276 seconds on machines without a graphics card, seen on the fourth release. The fifth does not mend it.
+63. **The closed doors on a real graphics card.** Before the fifth release seven walks from the Drawers and the Treasury to the bridge and the hall were made on a Radeon at 20 Mbit/s, on Low and Medium. The doors stood shut for 18 to 30 seconds with words from the first moment, and the visitor was through after 29 to 34. Two walks had a dark of 7.5 and 7.9 seconds.
