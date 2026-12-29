@@ -68,8 +68,8 @@ n = 0
 for f in sorted(stars, key=lambda f: f["properties"]["mag"]):
     m, (ra, dec) = float(f["properties"]["mag"]), f["geometry"]["coordinates"]
     p = sky(ra, dec)
-    if m < 4.6 and 7 < math.hypot(*p) < HALF - .5:
-        star(p, max(.045, .40 * 10 ** (-.17 * m)))
+    if m < 5.3 and 7 < math.hypot(*p) < HALF - .5:
+        star(p, max(.050, .42 * 10 ** (-.165 * m)))
         n += 1
 print(n, "stars")
 for f in json.loads((SRC / "constellations.lines.json").read_text())["features"]:
@@ -79,7 +79,7 @@ for f in json.loads((SRC / "constellations.lines.json").read_text())["features"]
             l = np.linalg.norm(q - p)
             if l > .5 and 7 < np.hypot(*p) < HALF and 7 < np.hypot(*q) < HALF:
                 g = (q - p) / l * .17
-                seg("g", p + g, q - g, .009)
+                seg("g", p + g, q - g, .015)
 # the sun's path: a double line with the borders of the twelve signs and their thirds
 ob = math.radians(23.44)
 ecl = lambda l, off=0: sky(math.degrees(math.atan2(math.sin(l) * math.cos(ob), math.cos(l))), math.degrees(math.asin(math.sin(ob) * math.sin(l))) + off)
@@ -94,7 +94,7 @@ ring("g", EQ, .010)
 
 # the floor: the hours round the shaft, noon in the south. A numeral stands upright for whoever walks with the sun
 at = lambda r, b: (r * math.sin(math.radians(b)), -r * math.cos(math.radians(b)))
-for r, w in ((12.15, .012), (12.55, .030), (14.35, .012), (14.52, .030), (14.86, .010), (16.35, .010), (16.50, .030), (18.9, .012)):
+for r, w in ((12.15, .020), (12.55, .034), (14.35, .020), (14.52, .034), (14.86, .020), (16.35, .020), (16.50, .034), (18.9, .020)):
     ring("b", r, w)
 for k in range(360):
     seg("b", at(14.52, k), at(14.86, k), .014 if k % 5 else .024)
@@ -103,8 +103,8 @@ for k in range(96):
     seg("b", at(12.15 if k % 4 else 11.6, b), at(12.55, b), .012)
 for h in range(24):
     b = 180 + (h - 12) * 15
-    seg("b", at(16.50, b), at(18.9, b), .014)
-    seg("b", at(12.55, b), at(14.35, b), .014)
+    seg("b", at(16.50, b), at(18.9, b), .020)
+    seg("b", at(12.55, b), at(14.35, b), .020)
     seg("b", at(16.35, b + 7.5), at(16.1, b + 7.5), .014)
     r, e = 15.60, math.radians(b)
     out, on = np.array([math.sin(e), -math.cos(e)]), np.array([math.cos(e), math.sin(e)])      # outwards; with the sun
