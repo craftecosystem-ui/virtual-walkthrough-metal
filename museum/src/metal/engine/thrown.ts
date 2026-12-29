@@ -94,13 +94,13 @@ float coinsAt(vec2 q,float w){if(uCoins<2)return 0.;float n=float(uCoins/2-1);in
 float thrown(vec3 P){
   if(uMany>0){vec2 q=vec2(dot(P,uThrowU),dot(P,uThrowV));float w=dot(P,uThrow.xyz),s=coinsAt(q,w);if(P.y>.55&&P.y<2.4)for(int i=0;i<12;i++){if(i>=uMany)break;vec4 h=uHoles[i];s=max(s,discAt(q,h)*step(h.z,w));}return s;}
   vec2 x=P.xz-uCone.xy;float m=uCone.z-uCone.w*P.y;vec3 d=uThrow.xyz;float a=dot(d.xz,d.xz)-uCone.w*uCone.w*d.y*d.y,b=dot(x,d.xz)+m*uCone.w*d.y,c=dot(x,x)-m*m,t=(-b+sqrt(max(b*b-a*c,0.)))/a;
-  if(t<.6)return 0.;vec3 H=P+d*t;vec2 h=H.xz-uCone.xy;return (1.-netAt(atan(h.y,h.x),H.y,.02+t*.005))*smoothstep(2.1,2.5,H.y)*(1.-smoothstep(11.6,12.4,H.y));
+  if(t<.6)return 0.;/* on the cloth itself the net fades with height and toward its own side, it never ends at a line */float near_=smoothstep(.6,4.,t)*(1.-smoothstep(4.,8.5,P.y));vec3 H=P+d*t;vec2 h=H.xz-uCone.xy;return (1.-netAt(atan(h.y,h.x),H.y,.02+t*.005))*near_*smoothstep(2.1,2.5,H.y)*(1.-smoothstep(10.4,12.4,H.y));
 }
 #ifdef HEARTH
 ${HEAT}
 #endif
 vec3 throwOn(float gain,vec3 P,vec3 N,vec3 n,vec3 v,vec3 base,float metal,float rough){
-  vec3 o=vec3(0.);float g=dot(N,uThrow.xyz),round_=gain>2.?.7:0.;/* a work stands in its own light: what the leaf behind it throws back reaches its near side too */if(g>-round_){float s=thrown(P);if(s>0.){float nl=max((dot(n,uThrow.xyz)+round_)/(1.+round_),0.);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)+vec3(.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
+  vec3 o=vec3(0.);float g=dot(N,uThrow.xyz),round_=gain>2.?.7:0.;/* a work stands in its own light: what the leaf behind it throws back reaches its near side too */if(g>-round_){float s=thrown(P);if(s>0.){float nl=max((dot(n,uThrow.xyz)+round_)/(1.+round_),0.)*smoothstep(-round_,.22-round_,g);vec3 h=normalize(v+uThrow.xyz);float e=mix(90.,6.,rough),k=pow(max(dot(n,h),0.),e)*(e+2.)*.04;o=uThrowTone*(s*uThrow.w*gain*nl)*(base*mix(1.,.6,metal)+vec3(.03)+mix(vec3(.04),base,metal)*min(k,2.));}}
 #ifdef HEARTH
   o+=hearth(P,n)*(base*mix(1.,.75,metal)+vec3(.035));
 #endif
