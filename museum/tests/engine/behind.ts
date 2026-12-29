@@ -39,6 +39,11 @@ test('standing before the closed door is enough: its bridge and what one sees fr
 test('from farther off, and from inside, nothing changes: the door asks for nothing', () => {
   const m = museum(), [g] = GATES; m.step(0); for (const back of [8.2, 12, -1, -3]) assert.equal(m.h.doors.before({ x: g.at[0] - g.out[0] * back, y: P.EYE, z: g.at[1] - g.out[1] * back }), null, `${back}`); assert.equal(m.h.doors.before({ x: g.at[0], y: 14, z: g.at[1] }), null, 'on another storey')
 })
+test('whoever walks into the hall passes the closed doors of two bells, and they hold back nothing that the hall needs', () => {
+  const m = museum(), d = m.h.doors, bells = P.PLAN.bells.map((b) => b.id as string); d.step(0, (id) => bells.includes(id), () => false, () => 0, 0); for (const id of ['copper', 'gold']) assert.ok(d.shut(id)); let near = 0
+  for (let z = 60; z > 20; z -= 0.25) { assert.equal(d.before({ x: 0, y: P.EYE, z }), null, `${z}`); if (d.gates.some((g) => bells.includes(g.to) && Math.hypot(g.at[0], g.at[1] - z) < 4)) near++ } assert.ok(near > 8, 'close by')
+  const h = m.h as unknown as { doorAt: string | null; hallAhead: boolean }; m.by('shaft-mouth').state = 'away'; m.look_(30, 'round'); const was = h.hallAhead; assert.equal(h.doorAt, null); d.on = true; const g = d.gates.find((q) => q.to === 'copper' && Math.hypot(q.at[0], q.at[1] - 30) < 4)!; assert.ok(d.shove({ x: g.at[0], y: 0, z: g.at[1] }, 0.3, 1.7, 0.3)); assert.equal(d.asks, 'copper'); assert.equal(h.doorAt, null, 'the rule for bells is the old one'); assert.ok(was); assert.equal(h.hallAhead, was)
+})
 test('of two closed doors close together the nearest is the one that is asked for', () => {
   const m = museum(), d = m.h.doors, bells = new Set(P.PLAN.bells.map((b) => b.id as string)), g = GATES.find((q) => q.to === 'hold-bridge')!; d.on = true; d.step(0, () => true, () => false, () => 0, 0); const p = { x: g.at[0], y: 0, z: g.at[1] + 0.36 }
   assert.ok(d.gates.some((q) => bells.has(q.to) && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < 3), 'a bell is near too'); assert.ok(d.shove(p, 0.3, 1.7, 0.3)); assert.equal(d.asks, 'hold-bridge'); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), NORTH); d.step(1, (id) => id !== NORTH, () => false, () => 0, 0); assert.equal(d.before({ x: 0, y: P.EYE, z: -23.6 }), 'hold-bridge', 'from the landing on')

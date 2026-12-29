@@ -71,10 +71,12 @@ export class Held extends Barred {
     if (zoneIn(from.x, from.y + 0.2, from.z) === zone) return true
     const g = this.gates.filter((q) => q.zone === zone && (q.to === zone || off(q) < LEAP)).sort((a, b) => off(a) - off(b))[0]; if (!g || !this.shut(g.to) || this.free.has(g.to)) return true; this.asked = g.to; return false
   }
-  /** What lies behind the closed door somebody stands before or comes up to, on its outer side. */
+  /** Whether it is the door of a bell. Of these only the one that somebody leans against is asked for: on the way into the hall one passes two of them close by, and what the hall needs would wait behind bells that nobody wants to enter. */
+  bell(id: string) { return this.gates.some((g) => g.to === id && g.zone === id && !g.inward) }
+  /** What lies behind the closed door somebody stands before or comes up to, on its outer side: a door of the Hold, or the hall's north door. */
   before(p: { x: number; y: number; z: number }): string | null {
     let best = Infinity, to: string | null = null; if (Math.abs(p.y) > 3) return null
-    for (const g of this.gates) { if (!this.shut(g.to)) continue; const x = p.x - g.at[0], z = p.z - g.at[1], far = Math.hypot(x, z); if (far < best && far < (g.zone === 'hold' ? BEFORE_HOLD : BEFORE_IT) && x * g.out[0] + z * g.out[1] < 0.6) { best = far; to = g.to } }
+    for (const g of this.gates) { if (!this.shut(g.to) || this.bell(g.to)) continue; const x = p.x - g.at[0], z = p.z - g.at[1], far = Math.hypot(x, z); if (far < best && far < (g.zone === 'hold' ? BEFORE_HOLD : BEFORE_IT) && x * g.out[0] + z * g.out[1] < 0.6) { best = far; to = g.to } }
     return to
   }
   /** The bell whose closed door somebody waits before, or nothing. */

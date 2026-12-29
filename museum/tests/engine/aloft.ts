@@ -8,7 +8,7 @@ import type { ZoneId } from '../../src/metal/world/plan'
 
 interface Inside { raw: Set<string>; suites: object[]; seen(s: object, p: object, sees: string[], sight: object | null): boolean; aim(): void; round: number; rank(s: object, p: object, sees: string[], sight: object | null, here: string): number }
 const air = { covers: ['chain'], zones: new Set(['chain']) }, outside = { id: 'outside', info: {}, places: [air] }, round = { covers: [] as string[], zones: air.zones }, rings = { id: 'outside-rings', info: {}, of: outside, places: [round] }, sight = (...rooms: string[]) => ({ rooms: new Set(rooms), zones: [], low: 0, high: 0 })
-const house = () => { const h = Object.create(House.prototype) as Inside; Object.assign(h, { doors: { asks: '', before: () => null, shut: () => false }, raw: new Set(['gold']), going: new THREE.Vector3(), suites: [outside, rings], round: 1 }); return h }
+const house = () => { const h = Object.create(House.prototype) as Inside; Object.assign(h, { doors: { asks: '', before: () => null, bell: () => true, shut: () => false }, raw: new Set(['gold']), going: new THREE.Vector3(), suites: [outside, rings], round: 1 }); return h }
 
 test('who stands in the crown sees the great rings pass over it, and nothing else of the open air', () => {
   const h = house(); Object.defineProperty(h, 'outdoors', { value: false }); set({ zone: 'dancer' as ZoneId })

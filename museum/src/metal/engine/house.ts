@@ -233,7 +233,7 @@ export class House {
   private behindDoor(s: Suite, id: string) { if (this.isHull(s.far ?? s)) return (id === NORTH || id === BRIDGE) && !this.hullHere && (!!s.far || !this.suites.some((q) => q.far === s && !q.gave)); if (id === NORTH) return !s.far && !s.of && (s.id === 'outside' || s.places.some((p) => p.covers.includes(NORTH) || p.covers.includes(BRIDGE))); const l = OVER.get(id); return !s.far && !s.of && s.places.some((p) => p.covers.some((c) => c === id || !!l?.has(c))) }
   /** What lies behind the closed door before which the visitor stands is as good as entered: it comes before the far storeys of the shaft and all else that is merely in sight, and is not given back. */
   private atDoor(s: Suite) { const id = this.doorAt; return !!id && this.behindDoor(s, id) }
-  private get doorAt() { if (this.e.hidden || this.way) return null; const id = this.doors.before(this.e.camera.position) || this.doors.asks; return id && this.doors.shut(id) ? id : null }
+  private get doorAt() { if (this.e.hidden || this.way) return null; const id = this.doors.before(this.e.camera.position) || this.doors.asks; return id && !this.doors.bell(id) && this.doors.shut(id) ? id : null }
   private built(id: string) { return this.suites.some((r) => r.places.some((o) => o.covers.includes(id))) }
   private home = ''
   /** What is not built, and what is still on its way, is not drawn for whoever stands in a finished room: beside the closed ways, and through an open door before its room has come, one sees the open air and no coloured plain walls. Between two rooms the last one counts. */
@@ -603,7 +603,7 @@ export class House {
   private going = new THREE.Vector3()
   /** In how many seconds the visitor walks into a room; never on a ride or under the cover. */
   private enters(s: Suite) {
-    if (this.atDoor(s)) return 0 // whoever stands before its closed door is as good as in it
+    if (this.atDoor(s) || (!this.e.hidden && !s.far && !!this.doors.asks && s.places.some((p) => p.covers.includes(this.doors.asks)))) return 0 // whoever stands before its closed door is as good as in it
     if (this.way || this.e.hidden || s.far || s.of || s.id === 'outside' || inShaft(s) || s.box.isEmpty()) return Infinity; const speed = this.going.length(); if (!speed) return Infinity
     return Math.min(...s.places.map((p) => { const m = p.light.uFrame.value as THREE.Matrix4, eye = this.e.camera.position.clone().applyMatrix4(m), to = s.box.clampPoint(eye, new THREE.Vector3()).sub(eye), away = to.length(); return away < 0.01 ? 0 : entersIn(away, speed, to.dot(this.going.clone().transformDirection(m)) / away) }))
   }
