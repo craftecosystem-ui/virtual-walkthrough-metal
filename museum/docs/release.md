@@ -9,6 +9,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 | Third | 29 December 2026, 18:14 | `21c5acfb` | `16938c81b928`, the same files | see below |
 | Fourth | 29 December 2026, 19:39 | `7e915332` | `293e37aca265`: the same files, and six of the Body anew | see below |
 | Fifth | 29 December 2026, 21:42 | `eedc1ea1` | `293e37aca265`, the same files | see below |
+| Sixth | 29 December 2026, 22:08 | `38488a09` | `293e37aca265`, the same files | see below |
 
 `https://great-bell.vercel.app/api/health` names the commit that is live.
 
@@ -50,6 +51,13 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **The home page.** The picture of the Body shows its new rooms.
 - **Reports of faults.** A notice that browsers give by themselves is no longer reported.
 - **Large copies.** The large copies beside small works answer the pointer and a click, also in the first moment after arriving.
+
+**What the sixth release brought**
+
+- **Shared links.** Whoever opens the Drawers or the Treasury by its address stands in the dark for about 10 seconds instead of 97 (a Radeon on Low at 20 Mbit/s), and the card names the room one is set down in. A link keeps its storey.
+- **Pointing at a work.** The work that is really met under the pointer is meant, to the edges of a wide one, and a press opens it also where no way leads. Of about 755 works 3 to 10 still miss within four metres, before it was 25 to 35: what is left opens the neighbour in front.
+- **The open sky.** A jump into the Thread Bell no longer shows a strip of sky under the rim of the small bell.
+- **For those who build it.** The tools of the rooms run on Python 3.15, and the documentation has the drawn floor plan.
 
 What is left: [After the release](#after-the-release).
 
@@ -258,5 +266,7 @@ It holds for later releases as well, but for the points on the opening itself.
 59. **The moon that curators set.** Its phase and its size are proven by tests of the program only. Before a curator uses them, the night sky should be seen with a half moon, a crescent and a moon of twice the size.
 60. **`tsx` stays at 4.23.16** until all rooms are packed anew for another reason. The packer runs through it, and the packing compares the print of its whole code and lock file (`codePrint` in `museum/scripts/deploy/carry.mjs`), so a newer version would pack every room again.
 61. **The packer's print should cover what it computes,** not a tool that only starts it. Then a new `tsx` or a package the packer does not load changes nothing, and the second entry of `NARROW` can go.
-62. **High on this list: a shared link opens into a long dark.** On a Radeon at 20 Mbit/s the Drawers and the Treasury stayed dark for 97 seconds after the start and Copper, on Low, for 82; on machines without a graphics card the Drawers and Copper stayed so for more than 276. Words stand there from the first second, and the room then comes up whole. The fifth release does not mend it.
-63. **The closed doors on a real graphics card.** Before the fifth release seven walks from the Drawers and the Treasury to the bridge and the hall were made on a Radeon at 20 Mbit/s, on Low and Medium. The doors stood shut for 18 to 30 seconds with words from the first moment, and the visitor was through after 29 to 34. Two walks had a dark of 7.5 and 7.9 seconds.
+62. **High on this list: a shared link to Copper opens into a long dark.** On a Radeon on Low at 20 Mbit/s it lasted 82 and 91 seconds. Copper itself is ready after 40; the light then waits for far rooms that are set up one after the other. Words stand there meanwhile. The Drawers and the Treasury are mended in the sixth release.
+63. **The closed doors on a real graphics card.** Before the fifth release eight walks from the Drawers and the Treasury to the bridge and the hall were made on a Radeon at 20 Mbit/s, on Low and Medium. The doors stood shut for 18 to 30 seconds with words from the first moment, and the visitor was through after 29 to 34. Two walks had a dark of 7.5 and 7.9 seconds.
+64. **After a jump into the Thread Bell** a patch of open sky, about 110 by 30 pixels, is left between the basket and the pot when the cover lifts. A machine hall of the Hold belongs there; it came between 5 and 25 seconds later.
+65. **The bridge south of the Treasury on Medium** kept its plain form to the end, without the lamp and the knobs. The cause is not known.
