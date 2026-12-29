@@ -26,7 +26,10 @@ export class Lost extends Error {
 export const goneFor = (x: unknown) => x instanceof Lost && !x.passing
 const ended = (s: AbortSignal) => (s.reason instanceof Error ? s.reason : new DOMException('stopped', 'AbortError'))
 let heard = 0
-export const lastByte = () => heard
+const rooms = new Map<string, number>(), roomIn = (url: string) => /\/rooms\/([^/]+)\//.exec(url)?.[1]
+/** When the last byte came: of all files, or of those of one room. */
+export const lastByte = (room?: string) => (room === undefined ? heard : rooms.get(room) ?? 0)
+const came = (url: string) => { const room = roomIn(url), now = performance.now(); if (room) rooms.set(room, now); return (heard = now) }
 /** The helpers fetch the skins outside this file, and tell of their bytes here. */
 export const hear = () => { heard = performance.now() }
 
@@ -37,14 +40,14 @@ async function once(url: string, o: Asking, past: boolean): Promise<{ body: Arra
   o.signal?.addEventListener('abort', off, { once: true }); bell = setTimeout(watch, silent)
   const over = new Promise<never>((_, no) => stop.signal.addEventListener('abort', () => no(ended(stop.signal)), { once: true })); over.catch(() => {})
   try {
-    const r = await Promise.race([(o.get ?? fetch)(url, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(o.only ? { headers: { Range: `bytes=${o.only[0]}-${o.only[1] - 1}` } } : {}) }), over]); last = heard = performance.now()
+    const r = await Promise.race([(o.get ?? fetch)(url, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(o.only ? { headers: { Range: `bytes=${o.only[0]}-${o.only[1] - 1}` } } : {}) }), over]); last = came(url)
     if (!r.ok) { void r.body?.cancel().catch(() => {}); throw new Lost(url, r.status, String(r.status)) }
     const from = o.only && r.status === 206 ? o.only[0] : 0, type = r.headers.get('content-type') ?? '', packed = !!r.headers.get('content-encoding'), whole = packed ? 0 : Number(r.headers.get('content-length')) || 0
     if (!r.body) { const body = await Promise.race([r.arrayBuffer(), over]); return { body, type, from } }
     const source = r.body.getReader(); let to = new Uint8Array(whole || 65536), n = 0
     for (;;) {
       const { done, value } = await Promise.race([source.read(), over]); if (done) break
-      last = heard = performance.now(); if (n + value.length > to.length) { const more = new Uint8Array(Math.max(to.length * 2, n + value.length)); more.set(to.subarray(0, n)); to = more }
+      last = came(url); if (n + value.length > to.length) { const more = new Uint8Array(Math.max(to.length * 2, n + value.length)); more.set(to.subarray(0, n)); to = more }
       to.set(value, n); n += value.length
     }
     if (cutOff(to, n)) throw new Lost(url, 0, `broke off at ${n}`)

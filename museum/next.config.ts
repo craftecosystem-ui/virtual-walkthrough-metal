@@ -57,6 +57,8 @@ const nextConfig: NextConfig = {
       { source: office ? '/((?!sutradhar(?:/|$)).*)' : '/:path*', headers: security },
       { source: `/rooms/:room/${HASHED}`, headers: forever },
       { source: `/skins/${HASHED}`, headers: forever },
+      { source: `/world/${HASHED}`, headers: forever },
+      { source: `/world/lamp/${HASHED}`, headers: forever },
       { source: '/basis/:path*', headers: immutable },
       { source: '/world/:file.webp', headers: immutable },
       { source: '/rooms/index.json', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },

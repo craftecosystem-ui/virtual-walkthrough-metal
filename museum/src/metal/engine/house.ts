@@ -168,7 +168,7 @@ const AHEAD: Record<Tier, number> = { low: 40, medium: 100, high: 200 }
 /** So long, ms, no byte may come while something is waited for in the dark; and so long what was held back is let go then. */
 const IDLE = 1500, FREED = 5000
 /** After so long before a closed gate, ms, it is said that its storey cannot be fetched just now. */
-const STALLS = 30000
+const STALLS = 30000, STALLS_ALL = 120000
 export class House {
   readonly root = new THREE.Group()
   readonly suites: Suite[] = []
@@ -321,13 +321,13 @@ export class House {
   get gateWaits(): number | null { if (this.e.hidden || this.way) return null; const id = this.doors.storey(this.e.camera.position); if (!id || !this.suites.some((q) => q.id === id)) return null; const l = [id, ...this.aboveIt(id).slice(0, 1)].map((k) => Math.max(...this.suites.filter((q) => q.id === k || q.far?.id === k).map((q) => this.partHere(q)))); return l.reduce((a, b) => a + b, 0) / l.length }
   /** What keeps this gate closed: the light form first, then the storey itself, and the one above only where it is that which is missing. */
   private keepsShut(id: string) { return [id, ...(this.lacksAbove(id) ? this.aboveIt(id).slice(0, 1) : [])].filter((k) => !this.storeyHere(k)).flatMap((k) => this.suites.filter((s) => s.id === k || s.far?.id === k)).sort((a, b) => Number(!!b.far) - Number(!!a.far)) }
-  private stall: { id: string; since: number; seen: number; share: number; moved: number; asked: number } | null = null
-  /** Whether somebody has stood before this closed gate for half a minute and nothing of its storey has come for as long, or it was given up. While it comes in, however slowly, it is not. `share`: how much of it is here, null where no gate is closed. What the store does not have is asked for again here once a minute; elsewhere it never is. */
+  private stall: { id: string; since: number; seen: number; share: number; moved: number; asked: number; said: boolean } | null = null
+  /** Whether somebody has stood before this closed gate for half a minute and nothing of its storey has come for as long, or for two minutes in all, or it was given up. What comes for other rooms does not count. Once said it stays said until the gate opens or the visitor has walked away: the words went again before one could read them. `share`: how much of it is here, null where no gate is closed. What the store does not have is asked for again here once a minute; elsewhere it never is. */
   gateStalls(now: number, share: number | null): boolean {
     const id = share === null ? null : this.doors.storey(this.e.camera.position); if (share === null || !id) { if (this.stall && now - this.stall.seen > 3000) this.stall = null; return false }
-    const g = this.stall?.id === id ? this.stall : (this.stall = { id, since: now, seen: now, share, moved: now, asked: now }), l = this.keepsShut(id), away = l.length > 0 && l.every((s) => s.state === 'away'); g.seen = now; if (share !== g.share) { g.share = share; g.moved = now }
-    if (l.some((s) => s.state === 'coming')) g.moved = Math.max(g.moved, lastByte()); if (away && l.some((s) => s.lost === Infinity) && now - g.asked > 60000) this.tryGate(now)
-    return now - g.since > STALLS && (now - g.moved > STALLS || (away && l.some((s) => !!s.gave)))
+    const g = this.stall?.id === id ? this.stall : (this.stall = { id, since: now, seen: now, share, moved: now, asked: now, said: false }), l = this.keepsShut(id), away = l.length > 0 && l.every((s) => s.state === 'away'); g.seen = now; if (share > g.share) { g.share = share; g.moved = now }
+    g.moved = Math.max(g.moved, ...l.map((s) => lastByte((s.far ?? s).id))); if (away && l.some((s) => s.lost === Infinity) && now - g.asked > 60000) this.tryGate(now)
+    return (g.said ||= now - g.since > STALLS && (now - g.moved > STALLS || now - g.since > STALLS_ALL || (away && l.some((s) => !!s.gave))))
   }
   /** Asks at once for what keeps the gate closed, past every pause; for nothing twice while it is on its way. */
   tryGate(now = performance.now()) { const g = this.stall; if (!g) return; g.asked = g.moved = now; for (const s of this.keepsShut(g.id)) if (s.state === 'away') void this.bring(s) }
