@@ -136,7 +136,7 @@ export function checkContent(c: { pieces: readonly StonePiece[]; film: readonly 
   return out
 }
 
-export const FILM_MAX = 200
+export const FILM_MAX = 240
 const SKIES: readonly Sky[] = ['clear', 'rain', 'storm']
 const EYE_MIN = 0.4
 export function normalizeFilm(v: unknown): FilmStop[] {

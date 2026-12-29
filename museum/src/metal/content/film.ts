@@ -17,9 +17,11 @@ export const FILM_STOPS: FilmStop[] = [
 export const TOUR_STOPS: FilmStop[] = tour as unknown as FilmStop[]
 export const ARRIVED = FILM_STOPS[FILM_STOPS.length - 1].t
 
+/** A line is over so long before the next cut, seconds: nothing is said into the dark. */
+const BEFORE_CUT = 0.9
 export interface Line { t: number; end: number; say: string }
 export function linesOf(stops: readonly FilmStop[]): Line[] {
   const said = stops.filter((k) => k.say), last = stops.length ? stops[stops.length - 1].t : 0
-  return said.map((k, i) => ({ t: k.t, say: k.say!, end: Math.min(k.t + Math.max(4, k.say!.split(/\s+/).length / 2.4 + 0.6), said[i + 1]?.t ?? last) }))
+  return said.map((k, i) => ({ t: k.t, say: k.say!, end: Math.min(k.t + Math.max(4, k.say!.split(/\s+/).length / 2.4 + 0.6), said[i + 1]?.t ?? last, (stops.find((c) => c.cut && c.t > k.t)?.t ?? Infinity) - BEFORE_CUT) }))
 }
 export const captionAt = (lines: readonly Line[], t: number): string => lines.find((l) => t >= l.t && t < l.end)?.say ?? ''
