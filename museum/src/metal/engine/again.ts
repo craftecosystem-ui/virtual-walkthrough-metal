@@ -35,27 +35,37 @@ const came = (url: string) => { const room = roomIn(url), now = performance.now(
 /** The helpers fetch the skins outside this file, and tell of their bytes here. */
 export const hear = () => { heard = performance.now() }
 
+/** What has come of files that broke off: the next question asks only for the rest. Only files whose name says what is in them, for one that may change cannot be put together from two answers. */
+const rests = new Map<string, { b: Uint8Array<ArrayBuffer>; n: number }>(), NAMED = /\.[0-9a-f]{8,}\.\w+$/, RESTS = 64 * 1048576
+const keep = (url: string, b: Uint8Array<ArrayBuffer>, n: number) => { rests.delete(url); rests.set(url, { b, n }); let all = 0; for (const [u, r] of [...rests].reverse()) if ((all += r.b.length) > RESTS) rests.delete(u) }
+
 async function once(url: string, o: Asking, past: boolean): Promise<{ body: ArrayBuffer; type: string; from: number }> {
   const stop = new AbortController(), off = () => stop.abort(ended(o.signal!)), silent = o.silent ?? SILENT, queued = Math.max(silent, o.queued ?? QUEUED)
-  let last = performance.now(), bell: ReturnType<typeof setTimeout> | undefined
-  const watch = () => { const t = performance.now(), left = Math.min(Math.max(last, heard) + silent, last + queued) - t; if (left <= 0) stop.abort(new Lost(url, 0, 'went silent', true)); else bell = setTimeout(watch, left + 5) }
-  o.signal?.addEventListener('abort', off, { once: true }); bell = setTimeout(watch, silent)
+  let last = performance.now(), bell: ReturnType<typeof setTimeout> | undefined, at = last, still = 0, own = 0; const beat = Math.min(1000, silent / 5)
+  const rest = o.only || !NAMED.test(url) ? undefined : rests.get(url), only = o.only ?? (rest && ([rest.n, rest.b.length] as const)); let got: { b: Uint8Array<ArrayBuffer>; n: number } | null = rest ?? null; if (rest) rests.delete(url)
+  /* Only the time counts in which the page could listen. Where one picture takes 18 seconds the bytes lie at the door meanwhile, and this bell rings before anybody has opened: by the clock every file was given up there, again and again, and the door stayed shut for forty minutes. */
+  const watch = () => { const t = performance.now(), k = Math.min(t - at, silent / 5); still = Math.max(last, heard) >= at ? 0 : still + k; own = last >= at ? 0 : own + k; at = t; if (still >= silent || own >= queued) stop.abort(new Lost(url, 0, 'went silent', true)); else bell = setTimeout(watch, beat) }
+  o.signal?.addEventListener('abort', off, { once: true }); bell = setTimeout(watch, beat)
   const over = new Promise<never>((_, no) => stop.signal.addEventListener('abort', () => no(ended(stop.signal)), { once: true })); over.catch(() => {})
   try {
-    const r = await Promise.race([(o.get ?? fetch)(url, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(o.only ? { headers: { Range: `bytes=${o.only[0]}-${o.only[1] - 1}` } } : {}) }), over]); last = came(url); if (r.ok) o.began?.()
+    const r = await Promise.race([(o.get ?? fetch)(url, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(only ? { headers: { Range: `bytes=${only[0]}-${only[1] - 1}` } } : {}) }), over]); last = came(url); if (r.ok) o.began?.()
+    if (!r.ok && rest) { got = null; void r.body?.cancel().catch(() => {}); throw new Lost(url, 0, `the rest: ${r.status}`) }
     if (!r.ok) { void r.body?.cancel().catch(() => {}); throw new Lost(url, r.status, String(r.status)) }
-    const from = o.only && r.status === 206 ? o.only[0] : 0, type = r.headers.get('content-type') ?? '', packed = !!r.headers.get('content-encoding'), whole = packed ? 0 : Number(r.headers.get('content-length')) || 0
+    const from = o.only && r.status === 206 ? o.only[0] : 0, type = r.headers.get('content-type') ?? '', packed = !!r.headers.get('content-encoding'), on = rest && r.status === 206 && !packed ? rest : null, whole = on ? on.b.length : packed ? 0 : Number(r.headers.get('content-length')) || 0
+    if (!on) got = null
     if (!r.body) { const body = await Promise.race([r.arrayBuffer(), over]); return { body, type, from } }
-    const source = r.body.getReader(); let to = new Uint8Array(whole || 65536), n = 0
+    const source = r.body.getReader(); let to = on ? on.b : new Uint8Array(whole || 65536), n = on ? on.n : 0; const keeps = !o.only && whole > 0 && NAMED.test(url)
     for (;;) {
       const { done, value } = await Promise.race([source.read(), over]); if (done) break
       last = came(url); if (n + value.length > to.length) { const more = new Uint8Array(Math.max(to.length * 2, n + value.length)); more.set(to.subarray(0, n)); to = more }
-      to.set(value, n); n += value.length
+      to.set(value, n); n += value.length; if (keeps && n < whole) got = { b: to, n }
     }
+    if (n >= whole) got = null
     if (cutOff(to, n)) throw new Lost(url, 0, `broke off at ${n}`)
     if (n < whole) throw new Lost(url, 0, `broke off at ${n} of ${whole}`)
     return { body: n === to.length ? to.buffer : to.buffer.slice(0, n), type, from }
   } catch (e) {
+    if (got) keep(url, got.b, got.n)
     if (stop.signal.aborted) throw ended(stop.signal)
     throw e instanceof Lost ? e : new Lost(url, 0, String(e))
   } finally { clearTimeout(bell); o.signal?.removeEventListener('abort', off) }
