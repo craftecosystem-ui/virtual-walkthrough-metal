@@ -2,12 +2,17 @@ import type { Moment, Surface } from '../engine/events'
 import { setting, settingsTurn } from '../sutradhar/lines'
 import { FLOORS, PLAN, SLOTS, THE_GONG, type Vec3, type ZoneId } from '../world/plan'
 import { CARILLON, middleOf, OCTAVE, VOICES } from '../world/carillon'
+import { RUNS, SANDS } from '../world/figures'
+import { rustle } from './rustle'
 import { CRICKETS, FAR, SHY, singing, STILL, swell, type Cricket } from './crickets'
 import { answersAfter, arrives, otherOf, SHEAVES, SOUNDERS } from '../world/voice'
 import { AIR, ECHOES, echoOf, hear, HEARTHS, LOW, roomAt, trace, type EchoId, type RoomId } from './rooms'
 import { Shelf, type Name, type Take } from './recorded'
 import { sounding } from './things'
 import { breath, impulse, LOOPS, rest, slices } from './synth'
+import { lend, holdEcho, stopEcho } from './echo'
+import { leafGoes, leafRests } from './leaf'
+import { LEAF } from '../world/gates'
 import { after, aside, blown, driven, FALLS, over, RAIN, STORM, through, type Flash } from './storm'
 import { answers, centreOf, isBell, noteAt, RISE, SA, type BellId } from './tuning'
 import { Weather } from './weather'
@@ -25,6 +30,8 @@ interface Flame { at: Vec3; room: RoomId; far: number; loud: number; src: AudioB
 interface Singer { of: Cricket; src: AudioBufferSourceNode; g: GainNode; f: BiquadFilterNode; pan: PannerNode; on: boolean; still: number }
 interface Shot { at?: Vec3; home?: RoomId; gain: number; wet?: number; wide?: number; rate?: number; rise?: number; after?: number; dark?: number; reach?: number; whole?: boolean }
 
+/** As the recorded sounds have it: enough for a heavy gate, and half the work. */
+const LEAF_RATE = 24000
 const db = (d: number) => 10 ** (d / 20)
 const WIND: Partial<Record<EchoId, number>> = { open: 1, hollow: 0.42, pierced: 0.12, bell: 0.05, round: 0.05, dancer: 0.02 }
 const HUM: Partial<Record<EchoId, [gain: number, bright: number]>> = { round: [0.5, 5200], bell: [0.2, 900], pierced: [0.24, 1500], shaft: [0.4, 2400], way: [0.24, 340], hollow: [0.2, 700], hall: [0.05, 420] }
@@ -63,6 +70,8 @@ export class Soundscape {
   private wet: Wet | null = null
   private old: Wet[] = []
   private breaths: Record<'on' | 'off', AudioBuffer> | null = null
+  /** The gates of the gong, each way: how it runs, and how it comes to rest. */
+  private gates: Record<'go' | 'end', [shuts: AudioBuffer, opens: AudioBuffer]> | null = null
   private last: Listener | null = null
   private lastTake: Record<string, number> = {}
   private struckAt: Record<string, number> = {}
@@ -101,6 +110,7 @@ export class Soundscape {
     this.dry.connect(this.soft); this.soft.connect(this.master).connect(lim).connect(trim).connect(c.destination)
     // thunder goes past the limiter, which would press the rain and the clap down together; its own only keeps it from being cut off
     this.boom = c.createGain(); this.boom.gain.value = this.quiet ? 0 : 1; const end = c.createDynamicsCompressor(); end.threshold.value = -3; end.knee.value = 0; end.ratio.value = 20; end.attack.value = 0.002; end.release.value = 0.15; this.boom.connect(end).connect(c.destination)
+    if (!this.o.context) lend({ ctx: c as AudioContext, answer: () => this.answer('shaft'), play: (b) => this.giveBack(b) })
   }
 
   /** How loud the curators want a kind of sound, where the visitor is now. */
@@ -124,6 +134,8 @@ export class Soundscape {
     { const b = await wind; if (gone()) return; this.wind = [this.bed(b, -0.75, 0), this.bed(b, 0.75, 5)]; this.wind[1].src.playbackRate.value = 0.93 }
     await near; if (gone()) return
     this.breaths = { on: breath(c.sampleRate, true), off: breath(c.sampleRate, false) }
+    const own = (d: Float32Array<ArrayBuffer>) => { const b = c.createBuffer(1, d.length, LEAF_RATE); b.copyToChannel(d, 0); return b }, both = async (f: (open: boolean) => Float32Array<ArrayBuffer>): Promise<[AudioBuffer, AudioBuffer]> => { const a = own(f(false)); await rest(); const b = own(f(true)); await rest(); return [a, b] }
+    await rest(); const go = await both((open) => leafGoes(LEAF_RATE, open, LEAF.moves)), end = await both((open) => leafRests(LEAF_RATE, open)); if (gone()) return; this.gates = { go, end }
     for (const n of NEXT) { await this.take([n]); if (gone()) return; if (n === 'hum') this.openHum(); if (n === 'note') this.openNote() }
     { const b = await LOOPS.sing(c.sampleRate); if (gone()) return; this.sing = this.bed(b, 0, 0); this.sing.f.frequency.value = 3000 }
     { const b = await LOOPS.flame(c.sampleRate); if (gone()) return; this.flames = FLAMES.map(({ at, room, far = 9, loud = 0.5 }) => { const src = c.createBufferSource(), g = c.createGain(), pan = this.panner(false); src.buffer = b; src.loop = true; src.playbackRate.value = 0.9 + 0.2 * Math.random(); g.gain.value = 0; g.connect(pan); src.start(0, Math.random() * b.duration); return { at, room, far, loud, src, g, pan, on: false } }) }
@@ -173,6 +185,7 @@ export class Soundscape {
     this.hum.forEach((q) => { q.g.gain.setTargetAtTime(h * up * still * own.own, t, 0.8); q.f.frequency.setTargetAtTime(bright, t, 0.6) })
   }
   private rise(l: Listener, room: RoomId, t: number) {
+    if (THE_GONG.state !== 'open') holdEcho(1.2)
     const g = THE_GONG, was = this.ride; if (g.state === 'closing' && was.state !== 'closing' && was.state !== 'moving') this.strike(l)
     if (Math.abs(g.y - was.y) < 6) for (const r of RISE) { const up = was.y < r.y && g.y >= r.y, down = was.y > r.y && g.y <= r.y; if (up || down) this.ring(r.bell, r.y, Math.abs(g.v) < 0.8) }
     this.ride = { y: g.y, state: g.state }; const n = this.note; if (!n) return
@@ -250,6 +263,13 @@ export class Soundscape {
   }
   private again(key: string, secs: number) { const t = this.ctx!.currentTime; if (t < (this.struckAt[key] ?? -1) + secs) return false; this.struckAt[key] = t; return true }
 
+  /** The nearer of the two gates of this floor, straight from its place in the wall of the shaft. */
+  private leaf(open: boolean, part: 'go' | 'end', y: number) { const l = this.last!, b = this.gates?.[part][open ? 1 : 0]; if (b) this.play(b, { at: [0, y + 1, l.z < 0 ? -LEAF.r : LEAF.r], gain: 1.5 * this.set(l).own, wide: 3.5, wet: 0.5, reach: 40 }) }
+  /** The visitor's own words, as the gong gives them back. */
+  private giveBack(b: AudioBuffer): () => void {
+    const c = this.ctx; if (!c || this.quiet || this.dead) return () => {}
+    const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; src.connect(g).connect(this.soft); src.onended = () => { src.disconnect(); g.disconnect() }; src.start(); return () => { g.gain.setTargetAtTime(0, c.currentTime, 0.08); try { src.stop(c.currentTime + 0.5) } catch { } }
+  }
   private strike(l: Listener) { if (this.again('gong', 1)) this.any('gong', { at: [0, THE_GONG.y + 1, 0], home: 'gong', gain: 0.8 * this.set(l).bells, wide: 9, wet: 0.7 }) }
   private ring(id: BellId, y: number, stop: boolean) { if (this.again('ring-' + id, 2)) this.any(`bell-${id}`, { at: [0, y + 2, 0], home: 'gong', gain: (stop ? 1 : 0.6) * setting('sound', 'bells'), wide: 10, wet: 0.9, dark: stop ? 0 : 3, rise: stop ? 0 : 0.03 }) }
   private bell(id: BellId, hard: number) {
@@ -266,6 +286,11 @@ export class Soundscape {
     own(i, 0.8, 0); own(otherOf(i), 0.34, answersAfter(i))
     SHEAVES.forEach((h, n) => this.any('horn-soft', { at: [side * h.at[0], h.at[1], h.at[2]], gain: 0.17 * k, wide: 4, wet: 0.7, after: 0.25 + arrives(i, h.way), rate: STEPS[n] }))
   }
+  /** The plate of sand in a bell, quietly: the voice of its bell an octave up, and for the second figure as much higher as that tone of the plate lies. */
+  private sand(id: string, i: number, still = false) { const s = SANDS[id]; if (!s || !isBell(id) || !this.again('sand-' + id, 0.3)) return; this.any(`bell-${id}`, { at: [s.at[0], s.y + 0.1, s.at[1]], home: id, gain: 0.38 * this.set(this.last!).bells, wide: 4, wet: 0.4, rate: (OCTAVE * s.figures[i].tone) / s.figures[0].tone })
+    if (still) return; if (!this.grains) { const c = this.ctx!, d = rustle(c.sampleRate, RUNS); this.grains = c.createBuffer(1, d.length, c.sampleRate); this.grains.copyToChannel(d, 0) } this.play(this.grains, { at: [s.at[0], s.y + 0.05, s.at[1]], home: id, gain: 0.55 * this.set(this.last!).bells, wide: 4, wet: 0.2, reach: 16 })
+  }
+  private grains: AudioBuffer | null = null
   /** One soft tone that follows a loudness told to it from picture to picture, and is let go when it is silent. */
   private hush(loud: number) {
     const c = this.ctx; if (!c) return
@@ -283,7 +308,9 @@ export class Soundscape {
     else if (m.k === 'bell') { if (isBell(m.id)) this.bell(m.id, m.hard) }
     else if (m.k === 'chime') this.chime(m.n - 1)
     else if (m.k === 'sounder') this.sounder(m.i)
+    else if (m.k === 'sand') this.sand(m.id, m.i, m.still)
     else if (m.k === 'cymbals') { if (this.again('cymbals', 0.4)) this.any('cymbals', { at: GATE, home: 'hollow', gain: 0.75 * this.set(l).bells, wide: 9, wet: 0.5 }) }
+    else if (m.k === 'gate') this.leaf(m.open, m.part, m.y)
     else if (m.k === 'wake') this.hush(m.loud)
     else if (m.k === 'leaves') { if (m.open && this.again('great', 4)) this.any('great', { at: CROWN, home: 'dancer', gain: this.set(l).bells, wide: 16, wet: 0.6 }) }
   }
@@ -299,6 +326,7 @@ export class Soundscape {
   setVolume(v: number) { this.vol = Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0)); if (this.ctx && !this.quiet) this.master.gain.setTargetAtTime(this.loud, this.ctx.currentTime, 0.08) }
   duck(on: boolean) { if (this.ctx) this.soft.gain.setTargetAtTime(on ? Math.max(0, 1 - 0.58 * setting('sound', 'hush')) : 1, this.ctx.currentTime, on ? 0.15 : 0.6) }
   mute(on = true) {
+    if (on) stopEcho()
     this.quiet = on; const c = this.ctx; if (!c) return; if (this.stopTimer) clearTimeout(this.stopTimer); this.stopTimer = 0
     this.boom.gain.setTargetAtTime(on ? 0 : 1, c.currentTime, 0.12)
     if (on) { this.master.gain.setTargetAtTime(0, c.currentTime, 0.12); this.stopTimer = setTimeout(() => this.sleep(), 900) } else { this.wake(); this.master.gain.setTargetAtTime(this.loud, c.currentTime, 0.25) }
@@ -307,6 +335,7 @@ export class Soundscape {
   private wake() { const c = this.ctx as AudioContext | null; if (c && !this.o.context && !this.quiet && !this.dead && c.state !== 'closed' && !document.hidden) void c.resume().catch(() => {}) }
   private seen = () => { if (document.hidden) this.sleep(); else this.wake() }
   dispose() {
+    if (this.ctx && !this.o.context) lend(null)
     this.dead = true; if (this.stopTimer) clearTimeout(this.stopTimer); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', this.seen)
     for (const q of [...this.wind, ...this.hum, ...this.flames, ...(this.singers ?? []), ...(this.pours ? [this.pours.open, this.pours.within] : []), ...(this.sing ? [this.sing] : []), ...(this.note ? [this.note] : [])]) { try { q.src.stop() } catch { } q.src.disconnect() }
     const c = this.ctx as AudioContext | null; if (c && !this.o.context && c.state !== 'closed') void c.close().catch(() => {}); this.ctx = null; this.wind = []; this.hum = []; this.flames = []; this.singers = null; this.pours = null; this.weather = null; this.claps.clear(); this.sing = null; this.sa = null; this.note = null; this.takes.clear(); this.wets.clear()

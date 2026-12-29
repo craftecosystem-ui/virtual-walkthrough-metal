@@ -10,7 +10,7 @@ const json = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8'))
 test('a room that waits is not shown, and every waiting room is marked in the list', () => {
   assert.deepEqual(Object.keys(seen({ a: { waits: true }, b: {}, c: { waits: false } })), ['b', 'c'])
   const list = json('public/rooms/index.json').rooms; for (const id of json('scripts/rooms/waiting.json')) if (list[id]) assert.equal(list[id].waits, true, id)
-  assert.match(fs.readFileSync('src/metal/engine/house.ts', 'utf8'), /rooms: seen\(this\.index\.rooms\)/)
+  assert.match(fs.readFileSync('src/metal/engine/house.ts', 'utf8'), /rooms: peopled\(seen\(this\.index\.rooms\)\)/)
 })
 test('the lamps above the six hearths are left out only when asked for', () => {
   const dark = json('scripts/rooms/added.json').house.dark, beams = [...dark.map((d: { at: number[] }) => ({ at: d.at })), { at: [0, 9.5, 0] }]

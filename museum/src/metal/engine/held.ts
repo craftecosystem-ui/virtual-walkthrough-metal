@@ -2,11 +2,11 @@ import { Barred, BRINK, type Bar } from '../world/barred'
 import { outline } from '../world/outline'
 import { LAYOUT, PLAN, zoneIn } from '../world/plan'
 import { LONG } from './dusk'
-import { ends } from './shut'
+import { ends, type End } from './shut'
 import { Patience } from './without'
 
 interface Spot { x: number; y: number; z: number }
-interface Gate extends Bar { to: string; /** The zone one is in behind it. */ zone: string; /** It stops whoever comes from the near side and nobody who comes from behind it. */ inward?: boolean }
+interface Gate extends Bar { to: string; /** The zone one is in behind it. */ zone: string; /** It stops whoever comes from the near side and nobody who comes from behind it. */ inward?: boolean; /** Where the way really ends, and in which room: there its closed leaves stand. */ way?: End }
 const STEP = 0.05, /** So far before the outline of the bell, where its closed door stands, the bar begins: the feet stop 1.2 m before the door, so that it is seen as a door, metres. */ BEFORE = 0.6, /** The landing before the north door is short, and the flight begins beside it. */ NARROW = 0.3, /** So far from the middle of a gate one still leans against it. */ NEAR = 3, /** Who was stopped so short a time ago is still being stopped, ms. */ JUST = 500, /** Whoever comes so near to a closed door is about to go through it, metres. */ BEFORE_IT = 4, /** Behind a door of the Hold lie several rooms: they are asked for from the landing on, metres. */ BEFORE_HOLD = 8, /** From farther off no leap ends behind a door of the Hold. */ LEAP = 12
 const BELLS = new Map(LAYOUT.rooms.filter((r) => PLAN.bells.some((b) => b.id === r.id)).map((r) => [r.id as string, outline(r.shape)]))
 /** Where the feet stop on the ways to the bells: a little before the closed door, and in any case before the place at which the visitor would count as being in the bell, and so would stand in the dark while it is not here. */
@@ -35,6 +35,14 @@ export const NORTH = 'cross-0'
 export function northGate(doors: Parameters<typeof gatesOf>[0]): Gate[] {
   return doors.flatMap((d) => (d.a === 'mouth-north' && d.b === NORTH) || (d.b === 'mouth-north' && d.a === NORTH) ? ends([{ ...d, p: [d.p[0], d.p[1]], q: [d.q[0], d.q[1]] }], new Set(['mouth-north']), () => false, (id, x, z) => !!SHAPES.get(id)?.holds(x, z)).map(({ at, out, wide }) => ({ at: [at[0] - out[0] * NARROW, at[1] - out[1] * NARROW] as const, out, wide, floor: 0, pit: true, to: NORTH, zone: NORTH, inward: true })) : [])
 }
+/** The gates of the halls round the shaft. Behind each stands one storey of it; while neither that nor its light form was here one looked through the open gate at black walls and past them into the sky. So the gate stays closed until then, however long it takes: nobody is let into the open air by waiting, and the stairs are free meanwhile. */
+export const STOREY = /^shaft-/
+export function storeyGates(doors: readonly { a: string; b: string; p: readonly number[]; q: readonly number[]; w: number; y?: readonly number[]; level?: string }[]): Gate[] {
+  return doors.flatMap((d) => {
+    const from = [d.a, d.b].find((id) => /-hall-(?:north|south)$/.test(id)); if (!from || !(d.a === 'gong' || d.b === 'gong') || !d.level || d.level === 'fire' /* the way onto the gong is a gap in a railing there, and a door in it stood free in the hall */) return []; const to = `shaft-${d.level}`, floor = d.y ? Math.min(...d.y) : 0
+    return ends([{ ...d, p: [d.p[0], d.p[1]], q: [d.q[0], d.q[1]] }], new Set([from]), () => false, (id, x, z) => !!SHAPES.get(id)?.holds(x, z)).map((e) => ({ at: [e.at[0] - e.out[0] * NARROW, e.at[1] - e.out[1] * NARROW] as const, out: e.out, wide: e.wide, floor, pit: true, to, zone: 'gong', inward: true, way: { ...e, to } }))
+  })
+}
 /**
  * The closed doors before the bells. A bell that is still on its way has a closed door (dusk.ts), and nobody walks through it into the dark or into the open sky: the feet stop on the bridge until the bell is here
  * with the works one sees through its door, and the door has opened. If nothing more comes of it, the visitor goes on after the same time as in every other wait.
@@ -49,7 +57,7 @@ export class Held extends Barred {
   private last_ = -1e9
   private now = 0
   private patience = new Patience()
-  constructor(readonly gates: readonly Gate[] = [...gatesOf(LAYOUT.doors, PLAN.bells.map((b) => b.id)), ...holdGates(LAYOUT.doors), ...northGate(LAYOUT.doors)]) { super() }
+  constructor(readonly gates: readonly Gate[] = [...gatesOf(LAYOUT.doors, PLAN.bells.map((b) => b.id)), ...holdGates(LAYOUT.doors), ...northGate(LAYOUT.doors), ...storeyGates(LAYOUT.doors)]) { super() }
   /** `missing`: the bell, or the bridge of the Hold, or what the north door hides, is not here. `lacks`: something behind it that would be seen from the door is not; it keeps a closed door closed and closes none. `bare`: there is no floor behind it. No waiting opens such a door: the bridge comes, or is given up and then missing no more. */
   step(now: number, missing: (id: string) => boolean, lacks: (id: string) => boolean, share: (id: string) => number, heard: number, still = false, bare: (id: string) => boolean = () => false) {
     this.now = now; const bars: Gate[] = []
@@ -67,27 +75,31 @@ export class Held extends Barred {
   waited(id: string) { return this.free.has(id) || (this.free.size > 0 && this.gates.some((g) => g.zone === id && this.free.has(g.to))) }
   /** For all that moves without feet, the camera of the film and the leap with a headset: whether one gets from a place to another, or a closed door is between them. Whoever is turned away has asked, and the waiting has begun. */
   lets(from: Spot, to: Spot) {
-    const zone = zoneIn(to.x, to.y + 0.2, to.z), off = (g: Gate) => Math.hypot(from.x - g.at[0], from.z - g.at[1]); for (const g of this.gates) if (g.inward && this.shut(g.to) && !this.free.has(g.to) && Math.abs(from.y) < 3 && passes(g, from, to)) { this.asked = g.to; return false }
+    const zone = zoneIn(to.x, to.y + 0.2, to.z), off = (g: Gate) => Math.hypot(from.x - g.at[0], from.z - g.at[1]); for (const g of this.gates) if (g.inward && this.shut(g.to) && !this.free.has(g.to) && Math.abs(from.y - g.floor) < 3 && passes(g, from, to)) { this.asked = g.to; return false }
     if (zoneIn(from.x, from.y + 0.2, from.z) === zone) return true
-    const g = this.gates.filter((q) => q.zone === zone && (q.to === zone || off(q) < LEAP)).sort((a, b) => off(a) - off(b))[0]; if (!g || !this.shut(g.to) || this.free.has(g.to)) return true; this.asked = g.to; return false
+    const g = this.gates.filter((q) => q.zone === zone && !STOREY.test(q.to) && (q.to === zone || off(q) < LEAP)).sort((a, b) => off(a) - off(b))[0]; if (!g || !this.shut(g.to) || this.free.has(g.to)) return true; this.asked = g.to; return false
   }
   /** Whether it is the door of a bell. Of these only the one that somebody leans against is asked for: on the way into the hall one passes two of them close by, and what the hall needs would wait behind bells that nobody wants to enter. */
   bell(id: string) { return this.gates.some((g) => g.to === id && g.zone === id && !g.inward) }
   /** What lies behind the closed door somebody stands before or comes up to, on its outer side: a door of the Hold, or the hall's north door. */
   before(p: { x: number; y: number; z: number }): string | null {
     let best = Infinity, to: string | null = null; if (Math.abs(p.y) > 3) return null
-    for (const g of this.gates) { if (!this.shut(g.to) || this.bell(g.to)) continue; const x = p.x - g.at[0], z = p.z - g.at[1], far = Math.hypot(x, z); if (far < best && far < (g.zone === 'hold' ? BEFORE_HOLD : BEFORE_IT) && x * g.out[0] + z * g.out[1] < 0.6) { best = far; to = g.to } }
+    for (const g of this.gates) { if (!this.shut(g.to) || this.bell(g.to) || STOREY.test(g.to)) continue; const x = p.x - g.at[0], z = p.z - g.at[1], far = Math.hypot(x, z); if (far < best && far < (g.zone === 'hold' ? BEFORE_HOLD : BEFORE_IT) && x * g.out[0] + z * g.out[1] < 0.6) { best = far; to = g.to } }
     return to
+  }
+  /** The storey behind the closed gate of a hall that somebody is coming up to, or nothing: so that it can be said what is waited for. */
+  storey(eye: { x: number; y: number; z: number }): string | null {
+    const g = this.gates.find((q) => STOREY.test(q.to) && this.shut(q.to) && eye.y > q.floor && eye.y < q.floor + 3 && Math.hypot(eye.x - q.at[0], eye.z - q.at[1]) < BEFORE_HOLD && (eye.x - q.at[0]) * q.out[0] + (eye.z - q.at[1]) * q.out[1] < 0.6); return g?.to ?? null
   }
   /** The bell whose closed door somebody waits before, or nothing. */
   get asks() { return this.asked }
   /** Whether somebody leans against a closed door just now. */
   get stops() { return this.now - this.last_ < JUST }
   shove(p: { x: number; y: number; z: number }, lo: number, hi: number, r: number) {
-    const all = this.bars as readonly Gate[], own = all.filter((b) => !b.inward || (p.x - b.at[0]) * b.out[0] + (p.z - b.at[1]) * b.out[1] < BRINK.to / 2); if (own.length < all.length) { this.bars = own; try { return this.press(p, lo, hi, r) } finally { this.bars = all } } return this.press(p, lo, hi, r)
+    const all = this.bars as readonly Gate[], own = all.filter((b) => !b.inward || (p.x - b.at[0]) * b.out[0] + (p.z - b.at[1]) * b.out[1] < (BRINK.from + BRINK.to) / 2 - 1e-6 /* from here on the bar pushes back to the near side, and never in again whoever comes out */); if (own.length < all.length) { this.bars = own; try { return this.press(p, lo, hi, r) } finally { this.bars = all } } return this.press(p, lo, hi, r)
   }
   private press(p: { x: number; y: number; z: number }, lo: number, hi: number, r: number) {
     const q = this.on ? super.shove(p, lo, hi, r) : null; if (!q) return null
-    const off = (b: Gate) => Math.hypot(p.x - b.at[0], p.z - b.at[1]), g = (this.bars as readonly Gate[]).filter((b) => off(b) < NEAR).sort((a, b) => off(a) - off(b))[0] /* the ways to two bells and to the Hold begin close together: the nearest is the one that stops */; this.last_ = this.now; if (g && this.closed.get(g.to)) this.asked = g.to; return q
+    const off = (b: Gate) => Math.hypot(p.x - b.at[0], p.z - b.at[1]), g = (this.bars as readonly Gate[]).filter((b) => off(b) < NEAR && Math.abs(p.y - b.floor) < 3).sort((a, b) => off(a) - off(b))[0] /* the ways to two bells and to the Hold begin close together: the nearest is the one that stops */; this.last_ = this.now; if (g && this.closed.get(g.to)) this.asked = g.to; return q
   }
 }

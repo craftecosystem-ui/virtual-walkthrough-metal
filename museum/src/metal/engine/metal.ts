@@ -9,8 +9,12 @@ import { OVER } from './wet'
 import { GIVE, HAZE, HEAD, raw, type Uniforms, ONLY } from './glsl'
 import { gleamDefines, gleaming, gleamUniforms, type Gleam } from './gleam'
 import { EMBERS } from './keys/motion'
+import { LIVE, MOLTEN } from './molten'
+import { THROWN } from './thrown'
 import { TREMBLE } from './keys/tremble'
 import { WAVES_FS, WAVES_VS } from './waves'
+import { VAGUE_GLSL } from './vague'
+import { HEAVENS } from './heavens'
 
 /** One round lamp in the middle of a room that shines only down, mirrored where it is and not where a panorama saw it. The packer takes it out of the panoramas. The floor under it does not mirror it: from the door its image lay on the way in as a burnt white spot. */
 export const DISC = `
@@ -69,14 +73,15 @@ float second(vec3 p){if(uMix>=0.)return uMix;vec3 a=p-uCapAt,b=p-uCapAt2;float x
 vec3 shares(vec3 p){vec3 a=p-uCapAt,b=p-uCapAt2,c=p-uCapAt3,d=vec3(dot(a,a),dot(b,b),dot(c,c))+1e-4,e=d.yzx,f=d.zxy,w=smoothstep(.36,.64,e/(d+e))*smoothstep(.36,.64,f/(d+f));return w/max(w.x+w.y+w.z,1e-4);}
 #endif
 #endif
+${VAGUE_GLSL}
 vec3 image(vec3 p,vec3 r,float al,out float wide){
 #ifdef THREE_
-  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t),k=mirror(p,r,uCapAt2,t),j=mirror(p,r,uCapAt3,t);vec3 w=shares(p),h=min(sqrt(al*al*min(vec3(q.w*q.w,k.w*k.w,j.w*j.w),2.)+vec3(grain(q.xyz),grain(k.xyz),grain(j.xyz))*.15),1.),l=7.*sqrt(h),c=vec3(0.);wide=dot(w,h);
+  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t),k=mirror(p,r,uCapAt2,t),j=mirror(p,r,uCapAt3,t);vec3 w=shares(p),h=min(sqrt(al*al*min(vec3(q.w*q.w,k.w*k.w,j.w*j.w),2.)+vec3(grain(q.xyz),grain(k.xyz),grain(j.xyz))*.15),1.),l=7.*sqrt(vec3(vaguer(h.x,p,r,uCapAt,q.xyz),vaguer(h.y,p,r,uCapAt2,k.xyz),vaguer(h.z,p,r,uCapAt3,j.xyz))),c=vec3(0.);wide=dot(w,h);
   if(w.x>.004)c+=w.x*textureLod(uCap,q.xyz,l.x).rgb;if(w.y>.004)c+=w.y*textureLod(uCap2,k.xyz,l.y).rgb;if(w.z>.004)c+=w.z*textureLod(uCap3,j.xyz,l.z).rgb;return c;
 #else
-  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t);float g=grain(q.xyz)*.15;wide=min(sqrt(al*al*min(q.w*q.w,2.)+g),1.);vec3 c=textureLod(uCap,q.xyz,7.*sqrt(wide)).rgb;
+  float t=way(p,r);vec4 q=mirror(p,r,uCapAt,t);float g=grain(q.xyz)*.15;wide=min(sqrt(al*al*min(q.w*q.w,2.)+g),1.);vec3 c=textureLod(uCap,q.xyz,7.*sqrt(vaguer(wide,p,r,uCapAt,q.xyz))).rgb;
 #ifdef TWO
-  vec4 k=mirror(p,r,uCapAt2,t);float h=min(sqrt(al*al*min(k.w*k.w,2.)+grain(k.xyz)*.15),1.);c=mix(c,textureLod(uCap2,k.xyz,7.*sqrt(h)).rgb,second(p));
+  vec4 k=mirror(p,r,uCapAt2,t);float h=min(sqrt(al*al*min(k.w*k.w,2.)+grain(k.xyz)*.15),1.);c=mix(c,textureLod(uCap2,k.xyz,7.*sqrt(vaguer(h,p,r,uCapAt2,k.xyz))).rgb,second(p));
 #endif
   return c;
 #endif
@@ -179,8 +184,14 @@ float lampFall(float kind,float t,float b,float c){if(kind>.5){float f=clamp((t-
 uniform vec4 uFarAt[${MERGED}];uniform vec3 uFarTone[${MERGED}];
 #endif
 uniform sampler3D uNear;uniform vec3 uNearLow;uniform vec3 uNearPer;uniform vec3 uNearTone;
+#if defined(BREATHES)||defined(MOLTEN)
+uniform float uTime;
+#endif
 #ifdef BREATHES
-uniform float uTime;${EMBERS}
+${EMBERS}
+#endif
+#ifdef MOLTEN
+uniform vec3 uLive;${MOLTEN}
 #endif
 #ifdef OUTER
 ${OPEN_AIR}
@@ -203,6 +214,12 @@ ${MOMENT_GOLD}
 #endif
 #ifdef WAVES
 ${WAVES_FS}
+#endif
+#ifdef THROWN
+${THROWN}
+#endif
+#ifdef CHART
+${HEAVENS}
 #endif
 void main(){
 #ifdef FOLK
@@ -250,9 +267,25 @@ void main(){
 #ifdef EVEN
   orm.g=uEven.x+(orm.g-uEven.x)*uEven.y;
 #endif
+#ifdef CHART
+  vec3 shine_;heavens(vP,N,v,base,orm,n,
+#ifdef COLOUR
+  textureLod(uColour,t,12.).rgb
+#else
+  uTint
+#endif
+  ,shine_);
+#endif
   float rough=clamp(orm.g,.04,1.),metal=orm.b,open=orm.r,nv=dot(n,v);if(nv<.03){n=normalize(n+v*(.03-nv));nv=.03;}
   vec3 r=reflect(-v,n);float low=dot(r,N);if(low<0.){r=normalize(r-N*(low*1.02));low=clamp(1.+low*2.,0.,1.);}else low=1.;
   vec2 lx=dFdx(vL),ly=dFdy(vL);vec3 E=texture(uLight,vL).rgb;if(texture(uPart,vL).r<.5){vec2 z=vec2(textureSize(uLight,0));lx*=z;ly*=z;E=textureLod(uLight,vL,max(1.,.5*log2(max(max(dot(lx,lx),dot(ly,ly)),1e-9)))).rgb;}
+#if defined(CHART)
+#if CHART==3
+  E=mix(E,calmed(E,textureLod(uLight,vec2(.5),20.).rgb,vP),vP.x>.215*length(vP.xz)?1.:.6);
+#elif CHART<3
+  E=calmed(E,textureLod(uLight,vec2(.5),20.).rgb,vP);{float b_=smoothstep(.9,3.2,lum(E)/max(lum(textureLod(uLight,vec2(.5),20.).rgb),1e-3));base=mix(base,vec3(.21,.150,.125),b_*.30*step(base.r,base.b));}/* near a lamp the blue turns to straw */
+#endif
+#endif
   vec3 S7=textureLod(uCap,soft(vP,N),7.).rgb+discOn(vP,N);
 #ifdef TWO
   if(uMix>0.)S7=mix(S7,textureLod(uCap2,N*4.+vP-uCapAt2,7.).rgb,uMix);
@@ -419,7 +452,22 @@ ${FOUR}
 #ifdef BREATHES
   own*=breathe(vP,uTime);
 #endif
+#ifdef MOLTEN
+  if(uMolten>0.)own=runs(vP,own);else o3+=molten(vP,n,v,base,rough,metal)*(.35+.65*open);
+#endif
   o3+=own;
+#ifdef THROWN
+  o3+=throwOn(uMany>0?1.6:1.,vP,N,n,v,base,metal,rough);
+#ifdef INHEAT
+  o3=inHeat(o3,vP,v,n,base);
+#endif
+#ifdef LEAF
+  o3+=leafRim(v,n);
+#endif
+#endif
+#ifdef CHART
+  o3+=shine_;
+#endif
 #ifdef GLINTS
   if(uMoment.x>=0.)o3=o3*(1.+uMoment.w)+base*glint(vP.y,1.);
 #endif
@@ -440,7 +488,10 @@ void main(){o=only(give(uGlow*max(1.016-texture(uColour,vUv*uTile).a*1.032,0.)))
 
 const WORK_VS = `${HEAD}in vec3 position;in vec3 normal;in vec2 uv;in vec4 color;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;out vec3 vW;out vec3 vN;out vec2 vUv;out vec4 vC;
 void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vUv=uv;vC=color;gl_Position=projectionMatrix*viewMatrix*w;}`
-export const WORK_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec4 vC;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uMap;uniform sampler2D uNrm;uniform sampler2D uMR;uniform vec4 uHas;uniform vec3 uDye;uniform vec2 uGrain;uniform vec4 uShine;uniform float uDull;uniform vec3 uKeyDir;uniform vec3 uRimDir;uniform vec3 uKey;uniform vec3 uRim;uniform vec4 uKeyAt;uniform vec4 uRimAt;uniform vec2 uSpan;uniform float uLampOn;uniform vec3 uLampP;${GIVE}${LOOK}
+export const WORK_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec4 vC;out vec4 o;uniform vec3 cameraPosition;uniform sampler2D uMap;uniform sampler2D uNrm;uniform sampler2D uMR;uniform vec4 uHas;uniform vec3 uDye;uniform vec2 uGrain;uniform vec4 uShine;uniform float uDull;uniform vec3 uKeyDir;uniform vec3 uRimDir;uniform vec3 uKey;uniform vec3 uRim;uniform vec4 uKeyAt;uniform vec4 uRimAt;uniform vec2 uSpan;uniform float uLampOn;uniform vec3 uLampP;uniform float uLampWarm;${GIVE}${LOOK}
+#ifdef THROWN
+${THROWN}
+#endif
 vec3 lit(vec3 c,vec3 l,vec3 v,vec3 n,float nv,vec3 base,vec3 f0,float f9,float metal,float a,vec3 more){float nl=dot(n,l);if(nl<=0.)return vec3(0.);vec3 h=normalize(l+v);float nh=max(dot(n,h),0.),vh=max(dot(v,h),0.);vec3 f=f0+(f9-f0)*pow(1.-vh,5.);return c*nl*((1.-metal)*base*(1.-f)*uDull+f*more*ggx(a,nh)*seen(a,nl,nv));}
 void main(){
   vec3 v=normalize(cameraPosition-vW),N=normalize(vN);if(!gl_FrontFacing)N=-N;vec4 b=uHas.x>.5?texture(uMap,vUv):vec4(1.);vec3 m=uHas.z>.5?texture(uMR,vUv).rgb:vec3(1.),n=N;m.gb*=uGrain;
@@ -452,8 +503,14 @@ void main(){
   float up=clamp((vW.y-uSpan.x)*uSpan.y,-1.,1.);float far=abs(up)*2.;vec4 at=up<0.?vec4(uKeyAt.yx,uRimAt.yx):vec4(uKeyAt.zw,uRimAt.zw);vec2 gets=far<1.?mix(vec2(1),at.xz,far):mix(at.xz,at.yw,far-1.);
   c+=lit(uKey*gets.x*(uDull<1.?vC.r:vC.g),uKeyDir,v,n,nv,base,f0,f9,metal,a,more)+lit(uRim*gets.y*(uDull<1.?vC.r:vC.b),uRimDir,v,n,nv,base,f0,f9,metal,a,more);
   c+=discSpread(p,M,mat3(uFrame)*v,nv,rough)*f0*more*so;
-  if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
+  if(uLampOn>0.){vec3 l=uLampP-vW;float d2=dot(l,l);c+=lit(vec3(1.,.82,.6)*uLampOn*(1.-uLampWarm*vec3(0.,.17,.40))/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
   if(uTorch.w>0.){vec3 l=uTorch.xyz-vW;float d2=dot(l,l);c+=lit(vec3(1.,.80,.56)*uTorch.w/(1.+d2),l/sqrt(d2),v,n,nv,base,f0,f9,metal,a,more);}
+#ifdef THROWN
+#ifdef HEARTH
+  c*=mix(1.,2.8,smoothstep(8.5,13.5,distance(p.xz,vec2(11.25,-27.16))));/* the lamps of the works far from the door */
+#endif
+  c+=throwOn(uMany>0?7.:1.,p,mat3(uFrame)*N,M,mat3(uFrame)*v,base,metal,rough);
+#endif
   o=give(c);
 }`
 
@@ -507,11 +564,11 @@ void main(){
 }`
 export const workGlass = (u: Uniforms, s: (Skin & { tone: THREE.Vector4 }) | null = null) => (s ? raw(WORK_VS, TINT_FS, { ...u, uMap: { value: s.map }, uNrm: { value: s.nrm }, uMR: { value: s.mr }, uHas: { value: new THREE.Vector4(s.map ? 1 : 0, s.nrm ? 1 : 0, s.mr ? 1 : 0, s.up ? 1 : -1) }, uTone: { value: s.tone }, uGrain: { value: s.own?.grain ?? new THREE.Vector2(0.04, 0) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }) : glassMaterial(u, u as Lighting, new THREE.Vector2(-1, 0)))
 
-export interface Cover { /** Its roughness is drawn together round the first number, to the second's part of its spread, where the lamps share one highlight (Low and Medium); as it is where nothing is told. */ even?: readonly [number, number]; /** How much of what the lamps themselves would show in this skin is shown, 0 to 1; 1 where nothing is told. What a room mirrors otherwise, the light picture and the works keep all of theirs. */ gleam?: number; /** It shows the gleam of the lamps in the list of its place, and none of the others together or of the small flames: a wide smooth floor draws those as scratches, where the direction they come from changes from one cell to the next. */ named?: boolean; colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean; /** Its glowing shapes are balls: they look round. */ ball?: boolean }
-export interface Kind { cut?: boolean; beams?: boolean; two?: boolean; three?: boolean; few?: boolean }
+export interface Cover { /** Its roughness is drawn together round the first number, to the second's part of its spread, where the lamps share one highlight (Low and Medium); as it is where nothing is told. */ even?: readonly [number, number]; /** How much of what the lamps themselves would show in this skin is shown, 0 to 1; 1 where nothing is told. What a room mirrors otherwise, the light picture and the works keep all of theirs. */ gleam?: number; /** It shows the gleam of the lamps in the list of its place, and none of the others together or of the small flames: a wide smooth floor draws those as scratches, where the direction they come from changes from one cell to the next. */ named?: boolean; colour: THREE.IUniform | null; normal: THREE.IUniform | null; orm: THREE.IUniform | null; rm: boolean; metres: [number, number]; normalScale: number; tint: [number, number, number]; rough: number; metal: number; f0: number; cut: number; glow: [number, number, number] | null; glowAll: [number, number, number] | null; twoSided: boolean; adds?: boolean; breathes?: boolean; /** Its glowing shapes are balls: they look round. */ ball?: boolean; /** Lit by the running metal of the Fire (0), or that metal itself (1, and 2 under painted bars; molten.ts). */ molten?: number | null }
+export interface Kind { cut?: boolean; beams?: boolean; two?: boolean; three?: boolean; few?: boolean; molten?: boolean }
 export const ALWAYS: readonly Kind[] = [{}, { cut: true }, { beams: true }, { beams: true, cut: true }, { two: true }, { two: true, cut: true }]
 /** The lowest floor has lamps and two panoramas at once. Its program is built with the others once that floor is open, and by nobody before. */
-export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }]
+export const WITH_FIRE: readonly Kind[] = [{ beams: true, two: true }, { beams: true, two: true, molten: true }, { beams: true, molten: true }]
 /** The open air has many lamps far apart. Built up front once visitors may go out. */
 export const WITH_AIR: readonly Kind[] = [{ few: true }, { few: true, cut: true }]
 export const kindsAt = (fire: boolean, air = false): readonly Kind[] => [...ALWAYS, ...(fire ? WITH_FIRE : []), ...(air ? WITH_AIR : [])]
@@ -520,10 +577,10 @@ export function kindOf(s: Pick<Cover, 'colour' | 'normal' | 'orm' | 'rm' | 'cut'
   return d
 }
 const NO_FIRE: Uniforms = { uNear: { value: (() => { const t = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t })() }, uNearLow: { value: new THREE.Vector3() }, uNearPer: { value: new THREE.Vector3() }, uNearTone: { value: new THREE.Vector3() } }
-export function roomMaterial(u: Uniforms, light: Lighting, map: THREE.IUniform, s: Cover, part: THREE.IUniform, shake: Uniforms | null = null, outer: { axis: readonly [number, number]; shell: boolean; bare?: boolean } | null = null, folk: Uniforms | null = null, floor: Uniforms | null = null, glints: Uniforms | null = null) {
+export function roomMaterial(u: Uniforms, light: Lighting, map: THREE.IUniform, s: Cover, part: THREE.IUniform, shake: Uniforms | null = null, outer: { axis: readonly [number, number]; shell: boolean; bare?: boolean } | null = null, folk: Uniforms | null = null, floor: Uniforms | null = null, glints: Uniforms | null = null, chart: { kind: number; u: Uniforms } | null = null) {
   if (s.adds && s.colour) return raw(ROOM_VS, ADD_FS, { ...u, uFrame: light.uFrame, uColour: s.colour, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uGlow: { value: new THREE.Vector3(...(s.glow ?? [1, 1, 1])) } }, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor })
-  const more = { ...(s.breathes && (s.glow || s.glowAll) ? { BREATHES: '' } : {}), ...(s.ball && (s.glow || s.glowAll) ? { BALL: '' } : {}), ...(shake ? { SHAKES: '' } : {}), ...(folk ? { FOLK: '' } : {}), ...(floor ? { POLISHED: '', ...(floor.uMirrored && { MIRRORED: '' }), ...(floor.uFarAt && { MANY: '' }), ...(floor.uPanes && { PANES: (floor.uPaneAt.value as unknown[]).length, POINTS: floor.uPoints.value as number }) } : {}), ...(glints ? { GLINTS: '' } : {}), ...(outer ? { OUTER: '', ...(outer.shell ? { SHELL: '' } : {}) } : {}) }
+  const more = { ...(s.molten != null ? { MOLTEN: '' } : {}), ...(s.breathes && (s.glow || s.glowAll) ? { BREATHES: '' } : {}), ...(s.ball && (s.glow || s.glowAll) ? { BALL: '' } : {}), ...(shake ? { SHAKES: '' } : {}), ...(folk ? { FOLK: '' } : {}), ...(floor ? { POLISHED: '', ...(floor.uMirrored && { MIRRORED: '' }), ...(floor.uFarAt && { MANY: '' }), ...(floor.uPanes && { PANES: (floor.uPaneAt.value as unknown[]).length, POINTS: floor.uPoints.value as number }) } : {}), ...(glints ? { GLINTS: '' } : {}), ...(chart ? { CHART: chart.kind } : {}), ...(outer ? { OUTER: '', ...(outer.shell ? { SHELL: '' } : {}) } : {}) }
   const evens = !!u.uCalm && !!s.even && s.even[1] !== 1, byAlpha = !s.glowAll && !!s.glow && !!s.colour && !s.cut, g = s.glowAll ?? (byAlpha ? s.glow! : [0, 0, 0])
-  return raw(ROOM_VS, ROOM_FS, { ...u, ...NO_FIRE, ...light, ...shake, ...folk, ...floor, ...glints, ...(outer && { uBell: { value: new THREE.Vector3(...outer.axis, outer.shell ? (outer.bare ? -1 : 0) : 1) } }), uLight: map, uPart: part, uColour: s.colour ?? NONE, uNormal: s.normal ?? NONE, uOrm: s.orm ?? NONE, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uFlat: { value: new THREE.Vector4(s.rough, s.metal, s.normalScale, s.f0) }, uTint: { value: new THREE.Vector3(...s.tint) }, uGlow: { value: new THREE.Vector3(...g) }, uCut: { value: new THREE.Vector2(s.cut, byAlpha ? 1 : 0) }, uGleam: { value: s.gleam ?? 1 }, ...(evens && { uEven: { value: new THREE.Vector2(...s.even!) } }) }, { defines: { ...kindOf(s, light), ...(u.uCalm && { CALM: '' }), ...(evens && { EVEN: '' }), ...(s.named && { NAMED: '' }), ...(light.uDisc && { DISC: '' }), ...more }, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide, alphaToCoverage: !!s.cut })
+  return raw(ROOM_VS, ROOM_FS, { ...u, ...NO_FIRE, ...light, ...shake, ...folk, ...floor, ...glints, ...chart?.u, ...(outer && { uBell: { value: new THREE.Vector3(...outer.axis, outer.shell ? (outer.bare ? -1 : 0) : 1) } }), uLight: map, uPart: part, uColour: s.colour ?? NONE, uNormal: s.normal ?? NONE, uOrm: s.orm ?? NONE, uTile: { value: new THREE.Vector2(1 / s.metres[0], 1 / s.metres[1]) }, uFlat: { value: new THREE.Vector4(s.rough, s.metal, s.normalScale, s.f0) }, uTint: { value: new THREE.Vector3(...s.tint) }, uGlow: { value: new THREE.Vector3(...g) }, uCut: { value: new THREE.Vector2(s.cut, byAlpha ? 1 : 0) }, uGleam: { value: s.gleam ?? 1 }, ...(s.molten != null && { uMolten: { value: s.molten }, uLive: { value: new THREE.Vector3(...LIVE) } }), ...(evens && { uEven: { value: new THREE.Vector2(...s.even!) } }) }, { defines: { ...kindOf(s, light), ...(u.uCalm && { CALM: '' }), ...(evens && { EVEN: '' }), ...(s.named && { NAMED: '' }), ...(light.uDisc && { DISC: '' }), ...more }, side: s.twoSided ? THREE.DoubleSide : THREE.FrontSide, alphaToCoverage: !!s.cut })
 }
 const NONE: THREE.IUniform = { value: null }

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { get } from '../engine/state'
 import { useT } from '../i18n'
 import { useTourHeight } from '../ui/column'
@@ -7,15 +7,15 @@ import { usePage } from '../ui/Hud'
 import { IconClose, IconInfo, IconNarration, IconNext, IconPause, IconPlay, IconPrev } from '../ui/icons'
 import { planShown, setPrefs, usePrefs } from '../ui/prefs'
 import { current, openStation } from '../ui/session'
-import { Speaker } from '../ui/voice'
+import { hasVoice, onVoices, Speaker } from '../ui/voice'
 import { againGuide, goOn, heed, holdGuide, lastStop, nextStop, stopGuide } from './guide'
 import { recordingAt, wordsAt } from './stops'
 
 export function GuideCard() {
-  const { guide: g, sheet } = usePage(), prefs = usePrefs(), w = useT(), { t } = w, aloud = prefs.voice && prefs.sound, was = useRef(aloud), box = useRef<HTMLElement>(null); useTourHeight(box, !!g)
+  const { guide: g, sheet } = usePage(), prefs = usePrefs(), w = useT(), { t } = w, aloud = prefs.voice && prefs.sound, was = useRef(aloud), box = useRef<HTMLElement>(null), voice = useSyncExternalStore(onVoices, () => hasVoice(w.lang), () => false); useTourHeight(box, !!g)
   useEffect(() => { if (was.current !== aloud) { was.current = aloud; heed() } }, [aloud])
   if (!g) return null
-  const { title, text, langs } = wordsAt(g.place, w, get().pieces), place = w.room(g.place.zone).name, walking = g.stage === 'walk' && !g.held, done = g.stage === 'done', { piece } = g.place, { machine } = g.place.stop
+  const { title, text, langs, aloud: read } = wordsAt(g.place, w, get().pieces), place = w.room(g.place.zone).name, walking = g.stage === 'walk' && !g.held, done = g.stage === 'done', { piece } = g.place, { machine } = g.place.stop
   return (
     <section ref={box} className={`ui-tour ui-panel st-guide${planShown(prefs.plan) ? ' has-map' : ''}${sheet ? ' has-panel' : ''}`} aria-label={t('walk.title')} data-stage={g.stage} data-held={g.held ?? undefined}>
       <div className="ui-tour__top"><span className="ui-kicker">{t('walk.stop', { i: g.i + 1, n: g.n })}<span className="ui-tour__place"> · {place}</span></span>
@@ -32,7 +32,7 @@ export function GuideCard() {
             <button type="button" className="ui-icon-btn" aria-label={t('walk.back')} data-tip={`${t('walk.back')} · [`} aria-keyshortcuts="[" disabled={g.i === 0} onClick={lastStop}><IconPrev /></button>
             <button type="button" className="ui-icon-btn ui-tour__play" aria-label={t(g.held ? 'walk.on' : 'film.pause')} data-tip={`${t(g.held ? 'walk.on' : 'film.pause')} · Space`} onClick={holdGuide}>{g.held ? <IconPlay /> : <IconPause />}</button>
             <button type="button" className="ui-icon-btn" aria-label={t(walking ? 'walk.skip' : 'walk.next')} data-tip={`${t(walking ? 'walk.skip' : 'walk.next')} · ]`} aria-keyshortcuts="]" onClick={nextStop}><IconNext /></button>
-            {(Speaker.available || !!recordingAt(g.place, w.lang)) && <button type="button" className="ui-icon-btn" aria-pressed={aloud} aria-label={t('walk.voice')} data-tip={t('walk.voice')} onClick={() => setPrefs(aloud ? { voice: false } : { voice: true, sound: true })}><IconNarration />{!aloud && <span className="ui-tour__slash" aria-hidden="true" />}</button>}
+            {((Speaker.available && (voice || read?.lang === 'en')) || !!recordingAt(g.place, w.lang)) && <button type="button" className="ui-icon-btn" aria-pressed={aloud} aria-label={t('walk.voice')} data-tip={t('walk.voice')} onClick={() => setPrefs(aloud ? { voice: false } : { voice: true, sound: true })}><IconNarration />{!aloud && <span className="ui-tour__slash" aria-hidden="true" />}</button>}
           </div>
           {(piece || machine) && g.stage === 'look' && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm ui-tour__more" aria-label={t('walk.more')} onClick={() => (machine ? openStation(machine) : piece && current()?.openPiece(piece))}><IconInfo /> <span className="ui-tour__more-long">{t('walk.more')}</span><span className="ui-tour__more-short">{t('walk.moreShort')}</span></button>}
         </>}

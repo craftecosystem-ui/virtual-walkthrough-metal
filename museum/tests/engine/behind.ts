@@ -3,18 +3,21 @@ import { test } from 'node:test'
 import * as THREE from 'three'
 import { Held, holdGates, northGate, NORTH } from '../../src/metal/engine/held'
 import { House } from '../../src/metal/engine/house'
+import { ahead, onward } from '../../src/metal/engine/onward'
 import { set } from '../../src/metal/engine/state'
 import { look } from '../../src/metal/engine/sight'
+import { ends } from '../../src/metal/engine/shut'
+import { outline } from '../../src/metal/world/outline'
 import * as P from '../../src/metal/world/plan'
 
 /* Whoever goes from a crossing into the Hold before its bridge is here stops before the closed door, and what lies behind it comes before all that is only in sight. */
-interface Part { id: string; state: string; gave?: boolean; far?: Part; seen: number }
+interface Part { id: string; state: string; gave?: boolean; far?: Part; seen: number; places: { steps?: THREE.Object3D[] }[] }
 interface Inside { seen(s: Part, p: unknown, z: readonly P.ZoneId[], sight: unknown): boolean; lone(s: Part): boolean; standIn(s: Part): boolean; needed(s: Part, z: P.ZoneId, sight: unknown): boolean; doors: Held; stream(z: readonly P.ZoneId[], s: null): void; holdDoors(now: number, lacks: (id: string) => boolean): void; opens(id: string): boolean; makeRoom(held: number, now: number, sight: null): boolean }
 const PACKED: Record<string, string[]> = { crossings: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => `cross-${k}`), 'hold-bridge': ['hold-bridge'], 'hold-west': ['hold-west', 'hold-bridge-west'], 'hold-east': ['hold-east', 'hold-bridge-east'], 'hold-engine': ['hold-engine'], 'hold-water': ['hold-water'], 'hold-steam': ['hold-steam'], 'hold-quiet': ['hold-quiet'], 'hold-hand': ['hold-hand'], silver: ['silver'], outside: ['chain'] }
 const GATES = holdGates(P.LAYOUT.doors), HOME = new Map(P.LAYOUT.rooms.map((r) => [r.id as string, r.zone as string])), sees = P.SEES.round
 const museum = () => {
   const l: Part[] = [], begun: string[] = [], thrown: string[] = [], camera = new THREE.PerspectiveCamera(60, 16 / 9), e = { hidden: false, unseen: false, tier: 'low', sight: null, camera, post: { fade: 1, shut: 1 } }
-  const one = (id: string, covers: string[], zone: string, box: THREE.Box3, far?: Part) => { const s = { id, far, state: 'away', seen: 0, freed: 1, lost: -1e9, got: 0, solid: 0, pictures: [], box, info: { covers, glb: '' }, places: [{ zones: new Set([zone]), covers: far ? [] : covers, root: new THREE.Group(), light: { uFrame: { value: new THREE.Matrix4() } } }] } as unknown as Part; l.push(s); return s }
+  const one = (id: string, covers: string[], zone: string, box: THREE.Box3, far?: Part) => { const s = { id, far, state: 'away', seen: 0, freed: 1, lost: -1e9, got: 0, solid: 0, pictures: [], box, info: { covers, glb: '' }, places: [{ zones: new Set([zone]), covers: far ? [] : covers, root: new THREE.Group(), steps: [], light: { uFrame: { value: new THREE.Matrix4() } } }] } as unknown as Part; l.push(s); return s }
   for (const [id, covers] of Object.entries(PACKED)) one(id, covers, HOME.get(covers[0])!, new THREE.Box3())
   for (const [id, y] of [['mouth', 0], ['house', 8], ['market', 15], ['field', 20], ['voice', 30], ['body', 40], ['sky', 46], ['lamp', 55]] as const) { const box = new THREE.Box3(new THREE.Vector3(-11, y, -11), new THREE.Vector3(11, y + 8, 11)); one(`shaft-${id}-far`, ['shaft'], 'gong', box, one(`shaft-${id}`, ['shaft'], 'gong', box)) }
   one('hold-out-far', ['hold-out'], 'hold', new THREE.Box3(), one('hold-out', ['hold-out'], 'hold', new THREE.Box3()))
@@ -23,7 +26,7 @@ const museum = () => {
   const by = (id: string) => l.find((s) => s.id === id)!; for (const id of ['crossings', 'outside', 'hold-out-far']) by(id).state = 'here'; set({ zone: 'round' })
   const stand = (g: (typeof GATES)[number], back: number) => camera.position.set(g.at[0] - g.out[0] * back, P.EYE, g.at[1] - g.out[1] * back), none = () => false
   const look_ = (z: number, zone: P.ZoneId) => { set({ zone }); camera.position.set(0, P.EYE, z); e.sight = look({ x: 0, y: P.EYE, z }) as never }
-  return { e, look_, h, l, by, begun, thrown, stand, step: (t: number) => h.holdDoors(t, none), turn: () => { h.stream(sees, null) } }
+  return { e, one, look_, h, l, by, begun, thrown, stand, step: (t: number) => h.holdDoors(t, none), turn: () => { h.stream(sees, null) } }
 }
 
 test('the Hold has a door on each of its three bridges, and the feet stop on the crossing, well before it', () => {
@@ -90,4 +93,127 @@ test('wherever the bridge is in sight from the hall, the gong, the landing or a 
 })
 test('the bridge is never drawn without the hull at its end, except for whoever stands in the Hold or in the open valley', () => {
   const m = museum(), b = m.by('hold-bridge'); m.look_(-24, 'treasury'); b.state = 'here'; assert.ok(!m.h.lone(b)); m.by('hold-out-far').state = 'away'; assert.ok(m.h.lone(b)); m.step(0); assert.ok(m.h.doors.shut('hold-bridge')); m.by('hold-out').state = 'here'; assert.ok(!m.h.lone(b)); m.by('hold-out').state = 'away'; for (const zone of ['hold', 'chain'] as const) { set({ zone }); assert.ok(!m.h.lone(b), zone) } set({ zone: 'round' })
+})
+
+/** Somewhere in the storeys: the rooms named here are built besides, and the eye stands on the floor `y`. */
+const above = (at: readonly [number, number, number], zone: P.ZoneId, rooms: Record<string, readonly string[]>) => {
+  const m = museum(); for (const s of m.l) s.state = 'here'; for (const [id, covers] of Object.entries(rooms)) m.one(id, [...covers], HOME.get(covers[0])!, new THREE.Box3()); set({ zone }); m.e.camera.position.set(at[0], at[1] + P.EYE, at[2]); m.e.sight = look({ x: at[0], y: at[1] + P.EYE, z: at[2] }) as never; m.step(0)
+  return { ...m, go: (n = 40) => { for (let i = 0; i < n; i++) m.h.stream(P.SEES[zone], m.e.sight) } }
+}
+test('on a landing of the storeys the stair one is about to step on comes before the far hull of the Hold, which waits half a minute for it at the most', () => {
+  const make = () => { const m = above([0, 15.4, -23.9], 'treasury', { 'house-up-west': ['house-up-west', 'house-south'], 'market-up-east': ['market-up-east', 'market-north'] }); assert.ok((m.e.sight as unknown as { rooms: Set<string> }).rooms.has('hold-bridge')); m.by('market-up-east').state = 'here'; for (const id of ['hold-out', 'hold-out-far']) m.by(id).state = 'away'; return m }
+  const m = make(); m.go(1); assert.deepEqual(m.begun, ['house-up-west']); m.go(); assert.ok(!m.begun.includes('hold-out-far'), `${m.begun}`); m.by('house-up-west').state = 'here'; m.go(); assert.ok(m.begun.includes('hold-out-far'), `${m.begun}`)
+  const n = make(); n.by('house-up-west').state = 'coming'; assert.ok(!n.h.standIn(n.by('hold-out-far'))); const h = n.h as unknown as { stepsSince: number }; assert.ok(h.stepsSince > 0); h.stepsSince = performance.now() - 31000; assert.ok(n.h.standIn(n.by('hold-out-far')), 'one that does not come keeps it back for ever')
+})
+test('in a hall of the storeys the landings come before the bells behind the windows, and have the line for themselves; on a flight the hall at its end does', () => {
+  const m = above([0, 15.4, 16], 'counter', { copper: ['copper'], 'market-up-west': ['market-up-west', 'market-south'] }); assert.ok(m.h.seen(m.by('copper'), (m.by('copper') as unknown as { places: unknown[] }).places[0], P.SEES.counter, m.e.sight)); m.go(1); assert.deepEqual(m.begun, ['market-up-west'])
+  const s = m.by('market-up-west') as Part & { since: number }; s.since = performance.now() - 8000; m.go(); assert.deepEqual(m.begun, ['market-up-west'], 'eight seconds on a slow line'); s.since = performance.now() - 21000; m.go(); assert.ok(m.begun.includes('copper'), 'one that takes long no longer holds up the rest')
+  const n = above([-23.9, 12.5, 2], 'treasury', { copper: ['copper'], 'mouth-up-east': ['mouth-up-east'], house: ['house-hall-north', 'house-hall-south'] }); n.go(1); assert.deepEqual(n.begun, ['house'])
+})
+test('on the ground floor and on the bridges the order is the old one', () => {
+  for (const on of [['mouth-north'], ['mouth-south'], ['round'], ['cross-7'], ['hold-bridge'], ['gong'], []]) for (const r of P.LAYOUT.rooms) assert.equal(onward(on, [r.id]), null, `${on} ${r.id}`)
+  assert.equal(onward(['market-north'], ['house-up-west']), 1); assert.equal(onward(['house-up-west'], ['house-hall-south']), 1.5); assert.equal(onward(['house-up-west'], ['mouth-up-east']), 2); assert.equal(onward(['house-up-west'], ['house-up-west']), null); assert.equal(onward(['house-up-west'], ['copper']), null)
+})
+test('whoever goes along a flight, over a landing or out of a hall comes to one room next, and the hall behind it after that; whoever turns round comes to the other', () => {
+  const at = (x: number, y: number, z: number, wx: number, wz: number) => { const eye = { x, y: y + P.EYE, z }; return Object.fromEntries(ahead(P.SIGHT.standing(eye), eye, { x: wx, y: 0, z: wz })) }
+  let n = 0; for (const d of P.LAYOUT.doors as unknown as { a: string; b: string; p: number[]; y?: number[] }[]) {
+    if (!/^(?:fire|mouth|house|market|field|voice|body|sky)-up-(?:east|west)$/.test(d.a) || !/-(?:north|south)$/.test(d.b)) continue // the door at the top of each flight
+    const top = d.y![1], hall = d.b.replace('-', '-hall-'), foot = (P.LAYOUT.doors as unknown as { a: string; b: string; p: number[] }[]).find((q) => q.b === d.a)!, side = Math.sign(foot.p[0] * d.p[1] - foot.p[1] * d.p[0]) || 1, r = Math.hypot(d.p[0], d.p[1]); void side
+    for (let a = 0.15; a < 1; a += 0.2) { const u = Math.atan2(d.p[0], -d.p[1]), v = -0.35 * Math.sign(Math.sin(u - Math.atan2(foot.p[0], -foot.p[1]))) * a, x = Math.sin(u + v) * r, z = -Math.cos(u + v) * r, t = [Math.cos(u + v) * -Math.sign(v), Math.sin(u + v) * -Math.sign(v)], on = P.SIGHT.standing({ x, y: top - 0.6 * a + P.EYE, z }); if (on.join() !== d.a) continue
+      n++; const up = at(x, top - 0.6 * a, z, t[0], t[1]), down = at(x, top - 0.6 * a, z, -t[0], -t[1]); assert.equal(up[d.b], 0, `${d.a} up: ${JSON.stringify(up)}`); if (P.LAYOUT.rooms.some((q) => q.id === hall)) assert.equal(up[hall], 0.5, `${d.a}: the hall behind the landing`); assert.equal(down[foot.a], 0, `${d.a} down: ${JSON.stringify(down)}`) }
+  }
+  assert.ok(n >= 16, `${n} places on the flights`)
+  assert.deepEqual(at(0, 0, 22.5, 1, 0.2), { 'fire-up-east': 0, 'fire-north': 0.75 }); assert.deepEqual(at(0, 0, 22.5, 0, 1), {}, 'the bridges have their own order'); assert.equal(at(0, 15.4, 18, 0, 1)['market-south'], 0); assert.deepEqual(at(30, 0, 0, -1, 0), {})
+})
+test('the next room begins at once beside whatever is on its way, and until it is here no far bell and no far storey begins: down to the Fire, up to the Market and to the Lamp', () => {
+  const bells = { silver: ['silver'], bidri: ['bidri'], gold: ['gold'] }
+  for (const [name, spot, way, rooms, want] of [
+    ['the Fire', [0, 0, 22.5], [1, 0, 0.2], { 'fire-up-east': ['fire-up-east', 'fire-north'], fire: ['fire-hall-north', 'fire-hall-south'] }, ['fire-up-east']],
+    ['the Fire, on the flight', [16.97, -4.5, 16.97], [1, 0, -1], { fire: ['fire-hall-north', 'fire-hall-south'] }, ['fire']],
+    ['the Market', [-16.97, 12, -16.97], [1, 0, -1], { 'market-up-east': ['market-up-east', 'market-north'], market: ['market-hall-north', 'market-hall-south'] }, ['market-up-east', 'market']],
+    ['the Lamp', [16.97, 52, 16.97], [-1, 0, 1], { 'last-steps': ['lamp-north', 'lamp-south'], lamp: ['lamp-hall-north', 'lamp-hall-south'] }, ['last-steps', 'lamp']]
+  ] as unknown as [string, [number, number, number], [number, number, number], Record<string, string[]>, string[]][]) {
+    const m = above(spot, 'treasury', { ...bells, ...rooms }); set({ phase: 'walk' }); try {
+      const h = m.h as unknown as { going: THREE.Vector3; waySince: number }; h.going.set(...way).multiplyScalar(1.4); m.by('silver').state = 'coming'; m.by('gold').state = 'coming'; for (const q of m.l) if (/^shaft-.*-far$/.test(q.id)) { q.state = 'away'; m.by(q.id.slice(0, -4)).state = 'away' }
+      m.go(); assert.deepEqual(m.begun.filter((id) => !rooms[id]), [], `${name}: ${m.begun}`); assert.deepEqual(m.begun.slice(0, want.length), want, name)
+      for (const id of [...Object.keys(rooms), 'silver', 'gold']) m.by(id).state = 'here'; m.go(); assert.ok(m.begun.length > want.length, `${name}: when it is here the rest follows`)
+      m.begun.length = 0; for (const q of m.l) q.state = 'here'; const [late] = Object.keys(rooms); Object.assign(m.by(late), { state: 'coming', since: performance.now() - 31000 }); m.by('bidri').state = 'away'; h.waySince = performance.now() - 31000; m.go(); assert.ok(m.begun.some((id) => !rooms[id]), `${name}: a room that never comes keeps nothing back for ever`)
+    } finally { set({ phase: 'loading' }) }
+  }
+})
+test('at every door the view waits from the closed leaf on, not from the border behind it, and only for whoever walks into the leaf', () => {
+  const shapes = new Map(P.LAYOUT.rooms.map((r) => [r.id as string, outline(r.shape)])), bells = new Set(P.PLAN.bells.map((b) => b.id as string)), level = (id: string, at: readonly number[]) => { const y = (P.LAYOUT.rooms.find((r) => r.id === id) as { y?: unknown }).y ?? 0; return typeof y === 'function' ? (y as (x: number, z: number) => number)(at[0], at[1]) : (y as number) }
+  interface Walks { passes(eye: THREE.Vector3 | null): void; past: { leaf: unknown } | null; hides(leaf: unknown, s: Part): boolean }
+  let n = 0, gap = 0; set({ phase: 'walk' }); try {
+    for (const d of P.LAYOUT.doors as unknown as { a: string; b: string; p: [number, number]; q: [number, number]; w: number }[]) for (const from of [d.a, d.b]) {
+      const way = ends([d], new Set([from]), () => false, (id, x, z) => !!shapes.get(id)?.holds(x, z))[0]; if (!way || [way.to, from].some((id) => bells.has(id) || id === 'gong')) continue; n++
+      const floor = level(from, way.at), name = `${from} to ${way.to}`, m = museum(), a = m.one('near', [from], HOME.get(from)!, new THREE.Box3()), b = m.one('next', [way.to], HOME.get(way.to)!, new THREE.Box3()), leaf = new THREE.Object3D(); leaf.userData = { dusk: way.to, leaf: { way, level: floor } }; for (const s of m.l) if (s !== a) s.places.length = s === b ? 1 : 0; a.places[0].steps = [leaf]; for (const s of m.l) s.state = 'here'; b.state = 'away'
+      const h = m.h as unknown as Walks, at = (k: number) => { const x = way.at[0] + way.out[0] * k, z = way.at[1] + way.out[1] * k; return new THREE.Vector3(x, P.groundY(x, z, floor) + P.EYE, z) }, zone = P.zoneIn(at(-0.6).x, floor + 0.2, at(-0.6).z), waits = () => !!h.past && h.hides(h.past.leaf, b) && m.h.needed(b, zone, null)
+      const border = (() => { for (let k = 0; k < 3; k += 0.02) { const e = at(k); if (P.zoneIn(e.x, e.y - P.EYE + 0.2, e.z) !== zone) return k } return 0 })(); gap = Math.max(gap, border)
+      h.passes(null); for (let k = -1.2; k < Math.max(border, 1.2); k += 0.11) { h.passes(at(k)); if (k < -0.1) assert.ok(!waits(), `${name}: too early, ${k}`); else if (k > -0.07) assert.ok(waits(), `${name}: in the air ${k} m behind the end of the way`) }
+      h.passes(at(1)); b.state = 'here'; assert.ok(!waits(), name); h.passes(at(1)); b.state = 'away'; h.passes(at(1)); assert.ok(!waits(), `${name}: who is through is not called back`)
+      h.passes(null); for (let k = 1.2; k > -1; k -= 0.11) { h.passes(at(k)); assert.ok(!waits(), `${name}: who comes from behind`) } h.passes(at(0.2)); assert.ok(waits(), name); Object.assign(b, { gave: true }); h.passes(at(0.3)); assert.ok(!waits(), `${name}: given up`); h.passes(null)
+    }
+  } finally { set({ phase: 'loading' }) }
+  assert.ok(n > 200, `${n} doors`); assert.ok(gap > 0.5 && gap < 2.4, `${gap}`)
+})
+test('a leaf stays closed for the works in sight behind it, for half a minute at the most, an open one is never closed again for them, and whoever walks into it waits there', () => {
+  set({ phase: 'walk', zone: 'treasury' }); try {
+    const way = { from: 'market-north', to: 'market-hall-north', at: [0, -20], out: [0, 1], wide: 2 }, m = museum(), a = m.one('near', ['market-north'], 'treasury', new THREE.Box3()), b = m.one('next', ['market-hall-north'], 'counter', new THREE.Box3()), leaf = new THREE.Object3D(); for (const s of m.l) { s.state = 'here'; if (s !== a) s.places.length = s === b ? 1 : 0 } a.places[0].steps = [leaf]; leaf.userData = { dusk: way.to, leaf: { way, level: 15.4 } }
+    const h = m.h as unknown as { wanted: { zone: string; eye: { z: number } } | null; allFrom: (e: { x: number; y: number; z: number }, z: P.ZoneId) => boolean; leafOpen(m: THREE.Object3D): boolean; halts: boolean; passes(e: THREE.Vector3 | null): void }, eye = m.e.camera.position, all = { are: false }, asked: [number, string][] = [], again = () => { leaf.userData.bare = undefined }; h.allFrom = (e, z) => { asked.push([e.z, z]); return all.are }; const wants = () => h.wanted as { zone: string; eye: { z: number } } | null
+    eye.set(0, 15.4 + P.EYE, -40); assert.equal(h.leafOpen(leaf), false); assert.deepEqual(asked[0], [-19, 'counter'], 'looked at from behind the door'); assert.ok(!leaf.userData.near, 'the half minute begins when somebody is near'); assert.ok(!wants())
+    eye.z = -22; assert.equal(h.leafOpen(leaf), false); assert.ok(leaf.userData.near); h.passes(eye.clone()); assert.ok(!h.halts); assert.deepEqual([wants()?.zone, wants()?.eye.z], ['counter', -19], 'its works are fetched for the place behind it, not before it'); eye.z = -19.8; h.passes(eye.clone()); assert.ok(h.halts, 'who walks into it waits'); all.are = true; again(); assert.ok(!h.halts); h.passes(eye.clone()); assert.equal(h.leafOpen(leaf), true)
+    all.are = false; again(); assert.equal(h.leafOpen(leaf), true, 'open is open'); b.state = 'away'; assert.equal(h.leafOpen(leaf), false); assert.ok(!h.halts, 'that is the room, not its works'); b.state = 'here'; again(); assert.equal(h.leafOpen(leaf), false); leaf.userData.near = performance.now() - 31000; assert.equal(h.leafOpen(leaf), true, 'not for ever')
+  } finally { set({ phase: 'loading' }) }
+})
+test('files of other rooms that are still on their way are broken off for the next room, each twice at the most, and never those of the room itself', () => {
+  const rooms = { 'fire-up-east': ['fire-up-east', 'fire-north'], silver: ['silver'], bidri: ['bidri'] }, m = above([0, 0, 22.5], 'treasury', rooms); set({ phase: 'walk' }); try {
+    (m.h as unknown as { going: THREE.Vector3 }).going.set(1.4, 0, 0.3); const cuts = { silver: 0, bidri: 0, 'fire-up-east': 0 } as Record<string, number>, begin = (id: string) => { const s = m.by(id) as unknown as { state: string; stop: AbortController | null }; s.state = 'coming'; s.stop = new AbortController(); s.stop.signal.addEventListener('abort', () => { cuts[id]++; s.state = 'away'; s.stop = null }) }
+    begin('silver'); (m.by('bidri') as unknown as { state: string }).state = 'coming'; m.go(1); assert.deepEqual(cuts, { silver: 1, bidri: 0, 'fire-up-east': 0 }, 'bidri has its files and goes on'); begin('fire-up-east'); for (let i = 0; i < 4; i++) { begin('silver'); m.go() } assert.deepEqual(cuts, { silver: 2, bidri: 0, 'fire-up-east': 0 })
+    m.by('fire-up-east').state = 'here'; Object.assign(m.by('silver'), { cuts: 0 }); begin('silver'); m.go(); assert.equal(cuts.silver, 2, 'the way is free again')
+  } finally { set({ phase: 'loading' }) }
+})
+test('light forms that are held back for another take no place in the row: the one that is waited for begins beside four of them', () => {
+  const names = ['bidri', 'brass', 'bronze', 'copper', 'gold'], m = above([0, 15.4, -23.9], 'treasury', {}), pic = (o: object) => ({ short: true, top: 99, want: 0, urgent: false, ahead: false, failed: 0, stop: null, bytes: 0, ...o }), far = names.map((id) => m.one(`${id}-far`, [id], HOME.get(id)!, new THREE.Box3(), m.one(id, [id], HOME.get(id)!, new THREE.Box3()))), h = m.h as unknown as { stuck(s: Part): boolean; pictures: { bound: boolean } }
+  Object.assign(m.e, { hidden: true, post: { fade: 1, shut: 0 } }); const gold = far[4]; for (const f of far.slice(0, 4)) Object.assign(f, { state: 'coming', pictures: [pic({})] }); Object.defineProperty(m.h, 'needed', { value: (s: Part) => s === gold }); m.go(); assert.ok(h.pictures.bound); assert.ok(far.slice(0, 4).every((f) => h.stuck(f))); assert.ok(m.begun.includes('gold-far'), `${m.begun}`)
+  const n = above([0, 15.4, -23.9], 'treasury', {}), l = [...names, 'iron'].map((id) => n.one(`${id}-far`, [id], HOME.get(id)!, new THREE.Box3(), n.one(id, [id], HOME.get(id)!, new THREE.Box3()))); Object.assign(n.e, { hidden: true, post: { fade: 1, shut: 0 } }); for (const f of l.slice(0, 4)) Object.assign(f, { state: 'coming', pictures: [pic({})] }); Object.defineProperty(n.h, 'needed', { value: (s: Part) => s === l[4] }); Object.defineProperty(n.h, 'early', { value: (s: Part) => (s === l[5] ? 10 : null) }); n.go(); assert.deepEqual(n.begun, ['gold-far'], 'and nobody else has these places, though he may come in the dark')
+  for (const o of [{ urgent: true }, { ahead: true }, { stop: {} }, { short: false, top: 1 }]) { Object.assign(far[0], { pictures: [pic(o)] }); assert.ok(!h.stuck(far[0]), JSON.stringify(o)) } h.pictures.bound = false; Object.assign(far[0], { pictures: [pic({})] }); assert.ok(!h.stuck(far[0]))
+})
+test('while the leaf waits for the works behind it they are fetched, though the dark keeps the line for the zone before it', async () => {
+  const { Engine } = await import('../../src/metal/engine/engine'), { Works } = await import('../../src/metal/engine/works'), asked: string[] = [], work = (id: string, zone: string, z: number) => ({ id, far: null, near: null, full: null, lost: -1e9, state: 0, radius: 0.5, slot: { room: zone, zone, x: 0, y: 15.4, z } }), here = work('on the landing', 'treasury', -23), there = work('in the hall', 'counter', -17), all = [here, there]
+  const w = Object.create(Works.prototype) as { stream(s: readonly string[], most: number, v: object | null): void; lacks(e: object, z: string[], r: null): boolean }; Object.assign(w, { busy: 0, placed: new Map(all.map((q) => [q.id, q])), large: new Map(), e: { camera: { position: { x: 0, y: 17, z: -20 }, matrixWorld: { elements: [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1] } } } /* it looks at the leaf */, tidy: () => {}, due: () => () => 'far', folded: () => false, apart: (q: { slot: { z: number } }) => Math.abs(q.slot.z + 20), fetch: (q: { id: string; state: number }) => { asked.push(q.id); q.state = 3 } })
+  const eye = { x: 0, y: 17, z: -19 }, house = { wanted: { eye, zone: 'counter' } as object | null, halts: true, keeps: true, waitedIn: () => null }, e = Object.create(Engine.prototype) as { behindLeaf(z: string): { zones: string[] } | null }, own = { are: true }; Object.assign(e, { house, own: () => own.are })
+  const before = { eye: { ...eye, z: -21 }, zones: ['treasury'], rooms: null, only: 'treasury' }; Object.assign(here, { far: {} }); assert.ok(w.lacks(eye, ['counter'], null)); w.stream(['treasury', 'counter'], 12, before); assert.deepEqual(asked, [], 'that was the idle line'); w.stream(['treasury', 'counter'], 12, e.behindLeaf('treasury')); assert.deepEqual(asked, ['in the hall'])
+  house.halts = false; assert.deepEqual(e.behindLeaf('treasury')?.zones, ['counter'], 'on the way to the leaf already'); own.are = false; assert.equal(e.behindLeaf('treasury'), null, 'but after those where one stands'); own.are = true; house.keeps = false; assert.equal(e.behindLeaf('treasury'), null); house.wanted = null; house.halts = true; assert.equal(e.behindLeaf('treasury'), null)
+})
+test('on the last flight the light form of the uppermost storey is asked for beside far bells, not in the dark, and on no other flight', () => {
+  const up = (y: number, at: readonly [number, number], dark = false) => { const m = above([at[0], y, at[1]], 'drawers', { copper: ['copper'] }); for (const id of ['shaft-lamp-far', 'shaft-sky-far', 'shaft-market-far']) m.by(id).state = 'away'; m.one('copper-far', ['copper'], HOME.get('copper')!, new THREE.Box3(), m.by('copper')).state = 'coming'; m.by('copper').state = 'away'; Object.assign(m.e, { hidden: dark, unseen: false, post: { shut: dark ? 0 : 1, fade: 1 } }); for (let i = 0; i < 60; i++) m.h.stream(P.SEES.drawers, m.e.sight); return m.begun }
+  assert.ok(up(50, [8.7, -26]).includes('shaft-lamp-far')); assert.ok(!up(50, [8.7, -26], true).includes('shaft-lamp-far'), 'what ends the dark goes first'); assert.ok(!up(12, [7.7, -23]).includes('shaft-lamp-far')); assert.ok(!up(12, [7.7, -23]).includes('shaft-market-far'), 'the other flights are as they were')
+})
+test('in the dark before the stairs the skins of a storey that is only on its way do not go before those of the stairs', () => {
+  const m = above([0.94, 0, 23.94], 'treasury', { 'fire-up-east': ['fire-up-east', 'fire-north'] }), pic = () => ({ urgent: false, ahead: false }), stairs = m.by('fire-up-east'), field = m.by('shaft-field-far'), voice = m.by('shaft-voice-far'), h = m.h as unknown as { hasten(): void }; for (const s of [stairs, field, voice]) Object.assign(s, { state: 'coming', pictures: [pic()] }); const marks = (s: Part) => { const [p] = (s as unknown as { pictures: { urgent: boolean; ahead: boolean }[] }).pictures; return [p.urgent, p.ahead] }
+  Object.defineProperty(m.h, 'early', { value: (s: Part) => (s === field ? 40 : s === voice ? 50 : null) }); const need = new Set([stairs]); Object.defineProperty(m.h, 'needed', { value: (s: Part) => need.has(s) }); Object.assign(m.e, { hidden: true, post: { fade: 1, shut: 0 } })
+  h.hasten(); assert.deepEqual(marks(stairs), [true, true]); assert.deepEqual([marks(field), marks(voice)], [[true, false], [true, false]], 'they fill the line behind it'); need.add(field.far!); h.hasten(); assert.deepEqual(marks(field), [true, true], 'the light form of one that ends the dark'); assert.deepEqual(marks(voice), [true, false])
+})
+test('while something is waited for in the dark the line is never idle: after a moment without a byte what held it back is let go, and what is waited for begins first', () => {
+  type Net = { darkSince: number; freed_: number; pictures: { only: string | null; bound: boolean }; stuck(s: Part): boolean }; const pic = () => ({ short: true, top: 99, want: 0, urgent: false, ahead: false, failed: 0, stop: null, bytes: 0 }), rooms = { copper: ['copper'], silver: ['silver'], iron: ['iron'], brass: ['brass'], bidri: ['bidri'], bronze: ['bronze'], market: ['market-hall-south'] }
+  for (const post of [{ fade: 1, shut: 0 }, { fade: 0, shut: 0 }]) for (const zone of ['counter', 'treasury'] as const) {
+    const m = above(zone === 'counter' ? [0, 15.4, 16] : [0, 15.4, 23.9], zone, rooms), h = m.h as unknown as Net, want = m.by('market'), others = ['copper', 'silver', 'iron', 'brass', 'bidri', 'bronze'].map((id) => m.by(id)), say = `${zone} ${post.fade}`; Object.defineProperty(m.h, 'needed', { value: (s: Part) => s === want && s.state !== 'here' }); Object.assign(m.e, { hidden: true, unseen: true, post }); h.stuck = () => false
+    for (const s of others) Object.assign(s, { state: 'coming', pictures: [pic()] }); m.go(); assert.ok(h.pictures.bound, say); assert.equal(h.pictures.only, 'dark'); assert.ok(h.darkSince > 0); m.begun.length = 0; want.state = 'away'; h.darkSince = performance.now() - 1600; m.go(12); assert.equal(m.begun[0], 'market', `${say}: ${m.begun}`); assert.ok(!h.pictures.bound); assert.equal(h.pictures.only, null)
+    h.darkSince = performance.now(); h.freed_ = performance.now() - 5100; m.go(1); assert.ok(h.pictures.bound, `${say}: the order holds again`); want.state = 'here'; m.go(1); assert.equal(h.darkSince, 0, 'nothing is waited for')
+  }
+})
+test('the picture is dark with an open card as well as without one', async () => {
+  const { Engine } = await import('../../src/metal/engine/engine'), e = Object.create(Engine.prototype) as { hidden: boolean }, is = (o: object) => { for (const [k, value] of Object.entries({ eyes: null, stocked: true, inspect: null, post: { shut: 1, fade: 1 }, ...o })) Object.defineProperty(e, k, { value, configurable: true }); return e.hidden }
+  for (const inspect of [null, {}]) { assert.equal(is({ inspect }), false); assert.equal(is({ inspect, post: { shut: 0, fade: 1 } }), true); assert.equal(is({ inspect, post: { shut: 1, fade: 0 } }), true); assert.equal(is({ inspect, stocked: false, post: { shut: 0, fade: 1 } }), false) }
+})
+test('under the cover of a jump the line carries only what the cover waits for: nothing is sharpened and no other room comes until that is here', () => {
+  const m = above([0, 15.4, 16], 'counter', { 'market-far-end': ['market-hall-north'], market: ['market-hall-south'], copper: ['copper'], silver: ['silver'] }), pictures = (m.h as unknown as { pictures: { only: string | null; bound: boolean } }).pictures, copper = m.by('copper') as unknown as { state: string; stop: AbortController | null }; Object.assign(m.e, { hidden: true, unseen: true, post: { fade: 0, shut: 0 } }); copper.state = 'coming'; copper.stop = new AbortController()
+  assert.ok(m.h.needed(m.by('market'), 'counter', m.e.sight)); m.go(); assert.deepEqual([pictures.only, pictures.bound], ['dark', true]); assert.ok(copper.stop.signal.aborted, 'what was on its way for another room'); assert.ok(m.begun.includes('market'), `${m.begun}`); assert.ok(!m.begun.includes('silver'), `${m.begun}`)
+  for (const s of m.l) if (s.id !== 'silver') s.state = 'here'; m.go(); assert.deepEqual([pictures.only, pictures.bound], [null, false])
+})
+test('skins of far bells on their way are broken off for the next room too, those it waits for never', async () => {
+  const { Pictures } = await import('../../src/metal/engine/light'), pic = (o: object) => ({ short: true, want: 0, stop: new AbortController(), cuts: 0, turning: false, ...o }), own = pic({ ahead: true }), far = pic({}), fine = pic({ short: false }), feet = pic({ short: false, blurred: true }), p = Object.create(Pictures.prototype) as { only: string | null; bound: boolean; all: Map<string, object>; cut(waited: boolean): void }
+  const cut = () => [own, far, fine, feet].map((q) => q.stop.signal.aborted); Object.assign(p, { all: new Map([own, far, fine, feet].map((q, i) => [`${i}`, q])), only: 'way', bound: false }); p.cut(true); assert.deepEqual(cut(), [false, false, false, false], 'its shapes are here, and the rest goes on'); p.bound = true; p.cut(false); assert.deepEqual(cut(), [false, true, true, false])
+  for (const q of [far, fine]) q.stop = new AbortController(); p.cut(false); for (const q of [far, fine]) q.stop = new AbortController(); p.cut(false); assert.deepEqual(cut(), [false, false, false, false], 'twice at the most')
 })

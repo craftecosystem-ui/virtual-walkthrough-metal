@@ -4,7 +4,7 @@ import { SITE } from '../../src/site'
 import { StoneClient } from '../../src/metal/ui/StoneClient'
 import { found } from '../found'
 
-export const generateMetadata = (): Promise<Metadata> => found({ title: SITE.name, description: SITE.description, siteName: SITE.name, page: 'Enter' })
+export const generateMetadata = (): Promise<Metadata> => found({ title: SITE.name, description: SITE.description, siteName: SITE.name, page: { absolute: SITE.shortName } })
 
 /** Made anew once a minute at most, for what the curators have set. */
 export const revalidate = 60

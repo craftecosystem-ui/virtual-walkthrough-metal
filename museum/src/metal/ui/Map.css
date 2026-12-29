@@ -49,7 +49,7 @@ html:not(:lang(en)) .mm-field text { font-size: calc(7.4px * var(--fit, 1)) !imp
 /* the list beside the full plan: every floor by its name, the one that is shown with its rooms under it */
 .st-map[data-style='dial'] .st-legend .st-key-work { background: #6f665c; }
 .mm-floors { list-style: none; margin: 10px 0 0; padding: 0; } .mm-floors > li + li { border-top: 1px solid var(--line); }
-.mm-floor { all: unset; box-sizing: border-box; width: 100%; min-height: 38px; padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; } .mm-floor:is(:hover, [data-hot]) { background: var(--pick); } .mm-floor:focus-visible { outline: 3px solid var(--lamp); outline-offset: -3px; } .mm-floor small { color: var(--soft); font-size: .84rem; text-align: end; } .mm-floor[aria-expanded='true'] .ui-kicker { color: var(--lamp); } .mm-floors .st-hint { padding: 0 12px; margin: 0 0 4px; }
+.mm-floor { all: unset; box-sizing: border-box; width: 100%; min-height: 38px; padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; } .mm-floor:is(:hover, [data-hot]) { background: var(--pick); } .mm-floor:focus-visible { outline: 3px solid var(--lamp); outline-offset: -3px; } .mm-floor small { color: var(--soft); font-size: .84rem; text-align: end; } .mm-floor[data-shown] .ui-kicker { color: var(--lamp); } .mm-floors .st-hint { padding: 0 12px; margin: 0 0 4px; }
 .st-map .mm-floors .st-rooms { margin: 0 0 8px; border-top: 1px solid var(--line); }
 .mm-row { display: flex; } .st-room[aria-disabled] { cursor: default; } .st-room[aria-disabled] .st-room__name { color: var(--soft); } .mm-unfold { all: unset; box-sizing: border-box; flex: none; width: 40px; display: grid; place-items: center; cursor: pointer; color: var(--soft); } .mm-unfold:hover { background: var(--pick); } .mm-unfold:focus-visible { outline: 3px solid var(--lamp); outline-offset: -3px; } .mm-unfold svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s; } .mm-unfold[aria-expanded='true'] svg { rotate: 180deg; }
 .mm-list { list-style: none; margin: 0; }
@@ -72,3 +72,5 @@ html.a11y-contrast .mm-field[data-shut] text { fill: #f0cf8d; } html.a11y-contra
 @media (max-width: 350px) { .mm-views { flex: 1 0 100%; box-sizing: border-box; justify-content: space-between; } }
 /* near, over the whole screen */
 .st-map .st-round.mm-wide { width: min(100%, calc(100dvh - 190px)); margin: 12px auto 0; } @media (max-width: 760px) { .st-map .st-round.mm-wide { width: min(100%, 52dvh); } }
+/* the name of a floor rides there; the arrow beside it only opens its plan */
+.mm-floors .mm-floor { flex: 1; min-width: 0; width: auto; } .mm-floors .mm-look { width: 44px; min-height: 44px; border-inline-start: 1px solid var(--line); }

@@ -55,7 +55,7 @@ function to(i: number, now = false) {
 }
 const foot = (p: Place): Spot => ({ x: p.pose[0], y: p.pose[4], z: p.pose[1] })
 /** Whether a way leads through a room that is closed: then one is set down at the stop instead. */
-function barred(from: Spot, path: readonly Spot[]): boolean {
+export function barred(from: Spot, path: readonly Spot[]): boolean {
   if (!anyClosed()) return false
   return path.some((b, i) => { const a = i ? path[i - 1] : from, n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5) || 1; for (let k = 1; k <= n; k++) if (shutAt(a.x + ((b.x - a.x) * k) / n, a.z + ((b.z - a.z) * k) / n, a.y + ((b.y - a.y) * k) / n)) return true; return false })
 }

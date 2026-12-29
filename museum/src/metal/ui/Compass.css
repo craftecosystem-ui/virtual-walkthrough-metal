@@ -1,0 +1,17 @@
+.cp { display: block; flex: none; width: 34px; height: 34px; overflow: visible; }
+.cp > circle { fill: #f3d079; stroke: #4a2f14; stroke-width: 1; } .cp-ticks { fill: none; stroke: #4a2f14; stroke-width: .9; } .cp > g { transform-origin: 0 0; } .cp > g > circle { fill: #4a2f14; }
+.cp-to { fill: #a92a18; stroke: #fff4dc; stroke-width: .5; stroke-linejoin: round; } .cp-from { fill: #6b4818; opacity: .75; }
+.cp-step { appearance: none; border: 0; background: none; box-sizing: border-box; min-height: 44px; padding: 5px 6px; display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--ink); font: 600 14px/1.2 var(--font-ui); text-align: start; cursor: pointer; border-radius: var(--radius-sm); }
+.cp-step:hover { background: rgb(43 38 33 / .06); } .cp-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; } .cp-step small { color: var(--muted); font: 500 13px/1.2 var(--font-ui); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gc .cp-step { justify-self: stretch; border: 1px solid var(--hairline-strong); flex-wrap: wrap; gap: 4px 8px; }
+.cp-ride { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; font: 400 13px/1.35 var(--font-ui); color: var(--muted); } .cp-ride b { color: #a92a18; font-weight: 700; }
+.cp-ride button { appearance: none; border: 1px solid var(--hairline-strong); border-radius: 999px; background: none; min-height: 30px; padding: 3px 13px; color: var(--ink); font: 500 13px/1.2 var(--font-ui); cursor: pointer; } .cp-ride button:hover { background: rgb(43 38 33 / .06); } .cp-ride button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* under the bar at the top: the middle of the edge belongs to the cards of what one stands before */
+.cp-far { position: fixed; z-index: 3; inset-inline-end: calc(var(--edge) + var(--safe-r)); top: calc(var(--edge) + var(--safe-t) + max(56px, var(--bar-h, 0px) + 8px)); box-sizing: border-box; padding: 2px 8px 2px 4px; max-width: 240px; color: var(--ink); pointer-events: auto; animation: gc-in .35s cubic-bezier(.2, .8, .3, 1) both; } .cp-far[data-rides] { padding-bottom: 8px; }
+.st:has(.ui-drawer) .cp-far { display: none; }
+@media (pointer: coarse) { .cp-ride button { min-height: 44px; } .cp-step .ui-kbd { display: none; } }
+@media (max-width: 640px), (max-height: 560px) { .cp { width: 28px; height: 28px; } .cp-far .cp-step > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .cp-far { padding: 0 6px 0 2px; } }
+/* on a phone it stands at the end of the line on which the label of a work begins */
+@media (max-width: 640px) { .st:has(.cp-far) .ui-prompt { box-sizing: border-box; max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r) - 124px); } .st:has(.cp-far[data-rides]) .ui-prompt { visibility: hidden; } }
+html.a11y-reduce-motion .cp-far { animation: none; } @media (prefers-reduced-motion: reduce) { .cp-far { animation: none; } }
+@media (forced-colors: active) { .cp-to { fill: Highlight; } .cp-far { border: 1px solid; } }

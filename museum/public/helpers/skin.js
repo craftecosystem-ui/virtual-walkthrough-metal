@@ -171,23 +171,29 @@ if (typeof importScripts === 'function') {
 
   /** As in src/metal/engine/again.ts: what is lost on the way, or goes silent, is asked for again up to three times, past every store. */
   const PAUSES = [400, 1200, 3000], SILENT = 45000
-  const once = async (f, past) => {
-    const stop = new AbortController(); let bell = 0; const wait = () => { clearTimeout(bell); bell = setTimeout(() => stop.abort(), SILENT) }; wait()
+  /** That bytes are coming is told a few times a second: else the museum takes the line for idle. Without a number, so that a page of an older day passes it over. */
+  let told = 0
+  const heard = () => { const t = performance.now(); if (t - told > 250) { told = t; postMessage({ heard: true }) } }
+  const once = async (f, past, cut) => {
+    const stop = new AbortController(), off = () => stop.abort(); let bell = 0; if (cut.aborted) off(); cut.addEventListener('abort', off, { once: true }); const wait = () => { clearTimeout(bell); bell = setTimeout(() => stop.abort(), SILENT) }; wait()
     try {
       const r = await fetch(f, past ? { signal: stop.signal, cache: 'reload' } : { signal: stop.signal }); if (!r.ok) throw Object.assign(new Error(`${f}: ${r.status}`), { gone: r.status < 500 && r.status !== 408 && r.status !== 429 })
-      const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); all.push(value) }
+      const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); heard(); all.push(value) }
       return await new Blob(all).arrayBuffer()
-    } finally { clearTimeout(bell) }
+    } finally { clearTimeout(bell); cut.removeEventListener('abort', off) }
   }
-  const asked = async (f) => { for (let k = 0; ; k++) try { return await once(f, k > 0) } catch (e) { if (e.gone || k >= PAUSES.length) throw e; await new Promise((ok) => setTimeout(ok, PAUSES[k] * (1 + 0.3 * Math.random()))) } }
+  const asked = async (f, cut) => { for (let k = 0; ; k++) try { return await once(f, k > 0, cut) } catch (e) { if (cut.aborted || e.gone || k >= PAUSES.length) throw e; await new Promise((ok) => setTimeout(ok, PAUSES[k] * (1 + 0.3 * Math.random()))) } }
 
   /** One picture is made at a time; the next one is fetched meanwhile. */
   let turn = Promise.resolve()
+  /** The pictures whose files are still on their way: they may be broken off when another room goes first. */
+  const cuts = new Map()
   self.onmessage = async ({ data }) => {
     if (data.ask) { postMessage({ up: true, can: typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function' }); return }
-    let done = () => {}
+    if (data.stop) { cuts.get(data.n)?.abort(); return }
+    let done = () => {}; const cut = new AbortController(); cuts.set(data.n, cut)
     try {
-      const t = performance.now(), files = await Promise.all(data.files.map(asked)), t0 = performance.now(), before = turn; turn = new Promise((ok) => { done = ok }); await before; const t1 = performance.now()
+      const t = performance.now(), files = await Promise.all(data.files.map((f) => asked(f, cut.signal))).finally(() => cuts.delete(data.n)), t0 = performance.now(), before = turn; turn = new Promise((ok) => { done = ok }); await before; const t1 = performance.now()
       let levels = [], kind = ''
       for (const f of files) {
         const long = new DataView(f).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(f, 4, long)))

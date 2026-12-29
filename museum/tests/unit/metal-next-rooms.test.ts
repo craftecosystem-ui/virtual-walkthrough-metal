@@ -28,3 +28,8 @@ test('memory has an end, and a room that is no longer next gives its own back', 
   const { a, soon, come } = line(10); a.want(['a', 'b', 'c']); await come('a', 8); await come('b', 8); assert.deepEqual(soon, ['a', 'b'], 'full')
   a.want(['c']); assert.deepEqual(soon, ['a', 'b', 'c']); a.stop()
 })
+test('for the next room what is fetched ahead for others is broken off, and counts neither as lost nor as a fault', async () => {
+  const asked: string[] = [], held = (u: string, stop?: AbortSignal) => { asked.push(u); return new Promise<ArrayBuffer>((_, no) => stop?.addEventListener('abort', () => no(new Error('stopped')))) }, a = new Ahead(1e9, held, held)
+  a.want(['far', 'next']); assert.ok(a.busy); a.cut((u) => u === 'next'); await rest(); assert.deepEqual(asked, ['far', 'next']); a.cut((u) => u === 'next'); await rest(); assert.ok(a.busy, 'the one that is wanted goes on')
+  a.want(['next', 'far']); a.cut(() => false); await rest(); assert.ok(!a.busy); a.want(['far']); assert.deepEqual(asked, ['far', 'next', 'far'], 'not lost'); const stop = new AbortController(), p = a.take('far', stop.signal); stop.abort(); await assert.rejects(p, /stopped/); assert.equal(asked.length, 3, 'nobody asks again for what was broken off'); a.stop()
+})

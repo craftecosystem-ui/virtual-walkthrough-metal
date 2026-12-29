@@ -9,4 +9,4 @@ test('on the closed floor of the Crown nobody is on the gong below it, and its c
   for (const s of THE_GONG.stops) { THE_GONG.set(s.id); for (const up of [0, 0.5, 1.2]) assert.equal(onGong({ x: 0, y: s.y + up, z: 7.6 }), true, `${s.id}, ${up} m up`); assert.equal(onGong({ x: 0, y: s.y, z: 20 }), false, s.id) }
   THE_GONG.set('mouth')
 })
-test('the card and its strike ask this and nothing else', () => { const s = readFileSync('src/metal/ui/GongCard.tsx', 'utf8'); assert.ok(!s.includes('.aboard(')); assert.equal(s.split('onGong(').length - 1, 2) })
+test('the card and its strike ask this and nothing else', () => { for (const [file, asks] of [['GongCard', /aboard = onGong\(p\)/], ['ride', /if \(!fade \|\| !onGong\(e\.visitor\.pos\)\) return THE_GONG\.send\(id\)/]] as const) { const s = readFileSync(`src/metal/ui/${file}.ts${file === 'ride' ? '' : 'x'}`, 'utf8'); assert.ok(!s.includes('.aboard(')); assert.match(s, asks) } })

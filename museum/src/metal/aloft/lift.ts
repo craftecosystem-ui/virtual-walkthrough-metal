@@ -2,7 +2,7 @@
 import { get } from '../engine/state'
 import { setting } from '../sutradhar/lines'
 import { stopGuide } from '../tour/guide'
-import { current, cut, getPage, setPage } from '../ui/session'
+import { closePiece, current, cut, getPage, setPage } from '../ui/session'
 import { eye, held, perchFor, PERCHES, type Air, type PerchId } from './perch'
 
 let want: Air = { yaw: 0, down: 40, far: 130 }, now: Air = want, touched = false
@@ -10,8 +10,9 @@ const perch = (id: PerchId) => PERCHES.find((p) => p.id === id)!
 /** The one near where one stands, if it is offered; else the first that is. */
 const here = (): PerchId => { const near = perchFor(get().zone), l = setting('walks', 'views'); return l.length && !l.includes(near) ? (l[0] as PerchId) : near }
 export function lift(id: PerchId = here()) {
-  const e = current(); if (!e || get().phase !== 'walk' || e.eyes || !setting('walks', 'aloft')) return
+  const e = current(); if (!e || (get().phase !== 'walk' && get().phase !== 'inspect') || e.eyes || !setting('walks', 'aloft')) return
   if (e.gong.aboard(e.visitor.pos) && !e.gong.still) return // it would ride on without its rider
+  if (get().phase === 'inspect') closePiece()
   if (getPage().guide) stopGuide()
   setPage({ sheet: null, station: null }); e.visitor.halt(); e.visitor.marks?.clear()
   cut(() => {

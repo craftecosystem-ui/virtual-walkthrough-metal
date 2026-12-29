@@ -1,0 +1,72 @@
+# The gate of the gong and the voice in it: types, lint and tests; both as files to listen to; and the button in the museum, with a spoken file for a microphone. Free Linux machines only.
+name: sound look
+
+on:
+  push:
+    branches: ['up2/sounds', 'sound/**']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sound-look-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  GH_TOKEN: ${{ github.token }}
+  ROOMS_RUN: 52250582874
+
+jobs:
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: museum } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: "museum\n.github\nscripts" }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm, cache-dependency-path: museum/package-lock.json }
+      - run: npm ci
+      - &words
+        name: words for the microphone, spoken by a machine
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libttspico-utils ffmpeg > /dev/null
+          pico2wave -l en-GB -w "$RUNNER_TEMP/a.wav" "Hello, great bell. Do you hear me?" && ffmpeg -loglevel error -i "$RUNNER_TEMP/a.wav" -af "adelay=1500,apad=whole_dur=16" -ar 48000 -ac 1 -c:a pcm_s16le "$RUNNER_TEMP/words.wav"
+      - run: node scripts/sound/hear.mjs "$RUNNER_TEMP/out" "$RUNNER_TEMP/words.wav"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: heard, path: '${{ runner.temp }}/out', if-no-files-found: ignore, retention-days: 3 }
+      - if: always()
+        run: npm run typecheck
+      - if: always()
+        run: npm run lint
+      - if: always()
+        run: npm test
+  museum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults: { run: { working-directory: museum } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: museum }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm, cache-dependency-path: museum/package-lock.json }
+      - run: npm ci
+      - *words
+      - name: the rooms of the last packing that the gong sees
+        run: |
+          fetch() { for i in 1 2 3 4 5 6; do gh run download "$ROOMS_RUN" -R "$GITHUB_REPOSITORY" -n "room-$1" -D "$RUNNER_TEMP/parts/room-$1" && return 0; sleep 20; done; return 1; }
+          for k in outside crossings round gong shaft-mouth shaft-house shaft-fire house; do fetch "$k"; done
+          node scripts/deploy/apart.mjs "$RUNNER_TEMP/parts" && node scripts/deploy/rooms.mjs join "$RUNNER_TEMP/parts"
+          node -e 'const f = "public/rooms/index.json", fs = require("fs"), v = JSON.parse(fs.readFileSync(f)); for (const r of Object.values(v.rooms)) delete r.waits; fs.writeFileSync(f, JSON.stringify(v))'
+      - run: npm run build > build.log 2>&1 || { tail -40 build.log; exit 1; }
+      - run: |
+          nohup npm run start -- -p 3000 > start.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && break; sleep 2; done
+          curl -sI http://localhost:3000/gallery | grep -i permissions-policy
+          node scripts/look/echo.mjs http://localhost:3000 "$RUNNER_TEMP/out" "$RUNNER_TEMP/words.wav"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: museum, path: '${{ runner.temp }}/out', if-no-files-found: ignore, retention-days: 3 }

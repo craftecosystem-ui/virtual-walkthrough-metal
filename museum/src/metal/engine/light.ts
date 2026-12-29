@@ -98,6 +98,9 @@ export class Picture {
   /** Its picture does not repeat upwards. */
   once = false
   constructor(source: Source, readonly kind: Kind, readonly empty: THREE.Texture) { this.held = { value: empty }; this.files = typeof source === 'string' ? null : source; this.steps = this.files ? stepsOf(this.files).map(([k]) => k) : []; this.url = this.base = typeof source === 'string' ? source : stepsOf(source)[0][1]; if (this.files) { this.w = this.files.w; this.h = this.files.h } }
+  /** Breaks off what is on its way, and how often that was done. */
+  stop: AbortController | null = null
+  cuts = 0
   get known() { return this.files !== null || this.levels.length > 0 }
   get rest() { return this.aim(Math.max(0, Math.ceil(Math.log2(Math.max(this.w, this.h) / 512)))) }
   fits(k: number) { return ((this.w >> k) % 4 === 0 && (this.h >> k) % 4 === 0) || k === 0 }
@@ -183,19 +186,19 @@ export class Pictures {
   }
   private unmask(p: Picture, to: THREE.Texture) { const old = p.mask.value; p.mask.value = to; if (old !== WHOLE) old.dispose() }
 
-  private async part(url: string, from: number, to: number): Promise<{ from: number; b: Uint8Array }> {
-    const r = await part(url, from, to, { signal: this.leave.signal }); this.sent += r.b.length; return r
+  private async part(p: Picture, from: number, to: number): Promise<{ from: number; b: Uint8Array }> {
+    const r = await part(p.url, from, to, { signal: p.stop?.signal ?? this.leave.signal }); this.sent += r.b.length; return r
   }
   /** Whether the file is here so far. When the hour has turned meanwhile, what comes belongs to another file: kept, its beginning would stand before the rest of the new one, and that could never be read. */
   private async reach(p: Picture, to: number): Promise<boolean> {
     const { url, got } = p, had = got?.length ?? 0; if (had >= to) return true
-    const { from, b } = await this.part(url, had, to); if (p.url !== url || p.got !== got) return false; if (!from) { p.got = b; return true }
+    const { from, b } = await this.part(p, had, to); if (p.url !== url || p.got !== got) return false; if (!from) { p.got = b; return true }
     const all = new Uint8Array(from + b.length); all.set(got!); all.set(b, from); p.got = all; return true
   }
   private async whole_(url: string) { const b = new Uint8Array(await bytes(url, { signal: this.leave.signal })); this.sent += b.length; return b }
   private async made(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number } | null> {
     const f = p.files, k = lower ?? p.now; if (lower === undefined && k >= p.top) return null
-    return { t: await this.helpers!.texture(f!, k, lower !== undefined, () => p.rank), k }
+    return { t: await this.helpers!.texture(f!, k, lower !== undefined, () => p.rank, p.stop?.signal), k }
   }
   private async unpacked(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number; mask?: Mask } | null> {
     const { url } = p; if (!p.known) { if (!(await this.reach(p, FIRST[p.kind]))) return null; const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels; if (p.fit) p.want = p.gate = p.fit(p.w) }
@@ -205,7 +208,7 @@ export class Pictures {
     if (p.url !== url) return null; const t = await read_(fromLevel(p.got!, k)).catch((x) => { if (p.url === url) { p.got = null; p.levels = [] } /* what is here is spoilt: the next try begins anew */ throw x }); if (k === 0) p.got = null; return { t, k }
   }
   private async bring(p: Picture, lower?: number) {
-    p.busy = true; if (lower === undefined) this.busy++; else this.less++; const { url, turning } = p
+    p.busy = true; const stop = lower === undefined ? (p.stop = new AbortController()) : null; if (lower === undefined) this.busy++; else this.less++; const { url, turning } = p
     try {
       const got = await (p.files ? this.made(p, lower) : this.unpacked(p, lower)); if (!got) return; const { t, k } = got, mask = (got as { mask?: Mask }).mask; if (this.dead || !p.users) { t.dispose(); return }
       t.wrapS = wrapOf(p.kind); t.wrapT = upwards(p.kind, p.once); t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter
@@ -213,7 +216,7 @@ export class Pictures {
       if (p.url !== url || p.turning !== turning) { t.dispose(); return }
       this.gl.initTexture(t); this.lighten(t); if (turning) { p.next = { t, k }; p.failed = 0; came(p.url); return } const old = p.held.value, was = p.top, cut = p.cut; p.held.value = t; p.top = k; if (mask || cut) this.unmask(p, mask ? masked(mask) : WHOLE); if (old && old !== p.empty) old.dispose(); if (was < 90 && k < was && !cut && !mask) { p.open = was - k; this.soften(p) } p.loose = 0
       p.failed = 0; came(p.url)
-    } catch (x) { p.failed = performance.now(); if (!this.dead && lower === undefined) { console.warn('[metal] picture not here', p.url, x); fell(p.url, x) } } finally { p.busy = false; if (lower === undefined) this.busy--; else this.less-- }
+    } catch (x) { if (stop?.signal.aborted) return; p.failed = performance.now(); if (!this.dead && lower === undefined) { console.warn('[metal] picture not here', p.url, x); fell(p.url, x) } } finally { p.busy = false; p.stop = null; if (lower === undefined) this.busy--; else this.less-- }
   }
   private lighten(t: THREE.Texture) { const c = t as THREE.CompressedTexture; if (Array.isArray(c.mipmaps)) c.mipmaps = []; if (Array.isArray(t.image)) for (const f of t.image as { mipmaps?: unknown[] }[]) f.mipmaps = [] }
   private soften(p: Picture) {
@@ -224,19 +227,23 @@ export class Pictures {
 
   /** The visitor walks: the reserve, the largest pictures of all, comes one by one, and only when nothing else is under way. */
   walks = false
-  /** What the line is kept for. 'ahead': the hall one walks to has no form yet, so nothing finer goes before it, but for what is plainly blurred at one's feet, and that only while no first picture is lacking. 'dark': nobody sees anything, and the line carries only what the view waits for, as long as there is something of it to fetch. */
-  only: 'ahead' | 'dark' | null = null
+  /** What the line is kept for. 'ahead': the hall one walks to has no form yet, so nothing finer goes before it, but for what is plainly blurred at one's feet, and that only while no first picture is lacking. 'dark': nobody sees anything, and the line carries only what the view waits for, as long as there is something of it to fetch. 'way': the next room is on its way, and the pictures of all others wait for it, but for what is plainly blurred at one's feet. */
+  only: 'ahead' | 'dark' | 'way' | null = null
+  /** The room that ends the dark, or the one behind the door ahead, is on its way or not even asked for: until it has come nothing else of a first picture passes, or the skins of bells far off fill the line while its shapes are read. */
+  bound = false
   /** Whether this may be fetched now. `waited`: something the view waits for lacks its first size. */
-  private may(p: Picture, waited: boolean) { return !this.only || (this.only === 'ahead' ? p.short || (p.blurred && !waited) : p.short && (p.urgent || p.ahead || !waited)) }
+  private may(p: Picture, waited: boolean) { return !this.only || (this.only === 'way' ? (p.short ? p.urgent || p.ahead || !(waited || this.bound) : p.blurred && !waited) : this.only === 'ahead' ? p.short || (p.blurred && !waited) : p.short && (p.urgent || p.ahead || !(waited || this.bound))) }
+  /** What is on its way for another room is broken off while the next one waits for the line, each picture twice at the most. */
+  private cut(waited: boolean) { if (this.bound && (this.only === 'dark' || this.only === 'way')) for (const p of this.all.values()) if (p.stop && !p.stop.signal.aborted && !p.turning && p.cuts < CUTS && !this.may(p, waited)) { p.cuts++; p.stop.abort() } }
   stream(most = 6) {
     // those already under way count too: they may still stand in the line of the helpers
     for (const p of this.all.values()) p.shown = !this.quick
+    const waited = !!this.only && [...this.all.values()].some((p) => p.short && p.want < 90 && (p.urgent || p.ahead) && !p.failed); this.cut(waited)
     if (this.helpers) { let on = false; for (const p of this.all.values()) if (p.near < BESIDE && p.want < 90 && !p.failed && p.behind) { on = true; break } this.helpers.pressed = on }
     if (this.quick && this.helpers) most = Math.max(most, this.helpers.most + 2)
     // what is too coarse beside the visitor does not wait until the pictures of another room have left a place free
     const most_ = most + MORE; if (this.busy >= most_) return
     const now = performance.now(), list = [...this.all.values()].filter((p) => !p.busy && p.want < 90 && p.lacks && (!p.failed || now - p.failed > 8000)).sort((a, b) => Number(b.blurred) - Number(a.blurred) || Number(b.ahead && b.short) - Number(a.ahead && a.short) || Number(b.blurs) - Number(a.blurs) || Number(b.beside || b.finishing) - Number(a.beside || a.finishing) || Number(b.urgent && b.short) - Number(a.urgent && a.short) || Number(a.known) - Number(b.known) || a.rank - b.rank)
-    const waited = !!this.only && [...this.all.values()].some((p) => p.short && p.want < 90 && (p.urgent || p.ahead) && !p.failed)
     for (const p of list) { if (!this.may(p, waited)) continue; if (p.brief && !p.short && p.top <= p.first) continue; if (this.walks && !this.quick && p.known && !p.short && !p.behind && !p.nearly && this.busy) continue; if (this.busy >= (p.blurs || p.beside || (p.ahead && p.short) ? most_ : p.behind || p.finishing ? most : most / 2)) return; void this.bring(p) }
   }
   /** `soon`: more is held than should be, so several go side by side, and sooner after the visitor has passed. */
@@ -250,8 +257,10 @@ export class Pictures {
   /** Files that lie here still packed. */
   get packed() { let n = 0; for (const p of this.all.values()) n += p.got?.byteLength ?? 0; return n }
   get list() { return [...this.all.values()] }
-  dispose() { this.dead = true; this.leave.abort(); for (const p of this.all.values()) this.free(p); this.all.clear(); for (const t of Object.values(this.empty)) t.dispose(); this.ktx.dispose(); this.helpers?.stop() }
+  dispose() { this.dead = true; this.leave.abort(); for (const p of this.all.values()) { p.stop?.abort(); this.free(p) } this.all.clear(); for (const t of Object.values(this.empty)) t.dispose(); this.ktx.dispose(); this.helpers?.stop() }
   get blank() { return this.empty }
   get whole() { return WHOLE }
 }
+/** So often one picture, or one room, may be broken off for the next room's sake. */
+export const CUTS = 2
 const next = () => new Promise<void>((r) => { let done = false; const go = () => { if (!done) { done = true; r() } }; requestAnimationFrame(go); setTimeout(go, 60) })

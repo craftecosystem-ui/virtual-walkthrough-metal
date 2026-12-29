@@ -77,7 +77,7 @@ test('a picture may replace a stand-in when it is there and at most one step too
 })
 test('the room waits for that as long as anything moves, and lets others load meanwhile', () => {
   const s = src('src/metal/engine/house.ts'), whole = s.slice(s.indexOf('private async whole('), s.indexOf('private async bring(')); assert.match(whole, /usable\(p\) \|\| without\.has\(p\.url\)/); assert.match(whole, /!s\.pictures\.every\(here\) && !patience\.ended\(/); assert.match(whole, /this\.count--; try .* finally \{ this\.count\+\+ \}/); assert.ok(!/i < \d|failed/.test(whole), 'no number of tries, and a picture that failed once does not count as there')
-  assert.ok(s.indexOf('await this.whole(s)') < s.indexOf("s.state = 'here'")); assert.match(s, /catch \(x\) \{ if \(!this\.dead\) \{ console\.warn\('\[metal\] room not here', s\.id, x\); s\.gave = fell\(s\.id, x\) \} this\.clear\(s\)/, 'a room that fails goes back to away, and its stand-in stays')
+  assert.ok(s.indexOf('await this.whole(s)') < s.indexOf("s.state = 'here'")); assert.match(s, /catch \(x\) \{ if \(stop\.signal\.aborted\) \{ this\.clear\(s\); return \} if \(!this\.dead\) \{ console\.warn\('\[metal\] room not here', s\.id, x\); s\.gave = fell\(s\.id, x\) \} this\.clear\(s\)/, 'a room that fails goes back to away, and its stand-in stays')
 })
 test('the room with the stand-in comes before the room it stands in for', () => {
   const by = awaitedIn({ 'shaft-mouth': { moves: { 'pit-embers': 'until:fire', 'pit-lining': 'until:fire', leaf: { degrees: 90 }, gate: 'shut:house' } }, round: {} }); assert.deepEqual([...by].map(([k, v]) => [k, [...v]]), [['fire', ['shaft-mouth']]])

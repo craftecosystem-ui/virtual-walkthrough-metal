@@ -181,6 +181,12 @@ export const IconSun = (p: P) => (
   </Svg>
 )
 
+export const IconMenu = (p: P) => (
+  <Svg {...p}>
+    <path d="M5 7.5h14M5 12h14M5 16.5h14" />
+  </Svg>
+)
+
 export const IconMore = (p: P) => (
   <Svg {...p}>
     <circle cx="6" cy="12" r="1.1" fill="currentColor" stroke="none" />

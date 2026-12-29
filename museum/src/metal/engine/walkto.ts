@@ -5,6 +5,7 @@ import { bellOn, CARILLON, middleOf } from '../world/carillon'
 import { MACHINE_TOP } from '../world/machines'
 import { GONG, groundY, poolAt, POOLS, THE_GONG } from '../world/plan'
 import { plainId } from '../world/twins'
+import { strikerOn } from '../world/figures'
 import { sounderOn, SOUNDERS } from '../world/voice'
 import { struck } from './carillon'
 import { ringDue } from './voice'
@@ -20,6 +21,7 @@ export type Aim =
   | { k: 'gong' }
   | { k: 'chime'; n: number }
   | { k: 'sounder'; i: number }
+  | { k: 'striker'; n: number }
   | { k: 'floor'; p: THREE.Vector3; n: THREE.Vector3; wet: boolean }
 const ray = new THREE.Raycaster(), face = new V(), DEEP = 90
 
@@ -34,6 +36,7 @@ export function aimAt(e: Engine, ndc: THREE.Vector2): Aim | null {
   const over = e.pick(ndc, 40), g = e.pickCase(o.toArray(), d.toArray()), q = over && g && (over.slot.id === g.q.slot.id || g.t * Math.hypot(d.x, d.z) < Math.hypot(over.slot.x - o.x, over.slot.z - o.z) - over.radius) ? null : over
   const b = bellOn(o.toArray(), d.toArray()); if (b && b.t < wall + 0.4 && !(q && Math.hypot(q.slot.x - o.x, q.slot.z - o.z) < b.t * Math.hypot(d.x, d.z) - 1)) return { k: 'chime', n: b.i + 1 }
   const big = sounderOn(o.toArray(), d.toArray()), first = big && big.t < wall + 1.3 && !(g && g.t < big.t) && !(q && Math.hypot(q.slot.x - o.x, q.slot.z - o.z) < big.t * Math.hypot(d.x, d.z) - 0.6); if (first) return { k: 'sounder', i: big.i }
+  const s = strikerOn(o.toArray(), d.toArray()); if (s && s.t < wall + 0.3 && !(q && Math.hypot(q.slot.x - o.x, q.slot.z - o.z) < s.t * Math.hypot(d.x, d.z) - 0.6)) return { k: 'striker', n: s.n }
   if (q && pressOf(plainId(q.piece.id)) !== 'none') {
     const dx = q.slot.x - o.x, dz = q.slot.z - o.z, l = Math.hypot(d.x, d.z) || 1, off = Math.abs(dx * d.z - dz * d.x) / l, along = (dx * d.x + dz * d.z) / l, far = off > q.radius * 1.5 + 0.3 || along < 0
     if (far ? true : Math.hypot(dx, dz) - q.radius * 1.3 < wall * l + 0.3) return { k: 'work', id: plainId(q.piece.id), far }

@@ -9,7 +9,7 @@ import { foundMarks, findMark, onMarks } from '../games/marks'
 import { onMoment } from '../engine/events'
 import { MARKS } from '../world/marks'
 import { thingOf } from '../world/machines'
-import { IconCamera, IconClose, IconFullscreen, IconFullscreenExit, IconHelp, IconInfo, IconMap, IconMore, IconReset, IconSoundOff, IconSoundOn, IconTour } from './icons'
+import { IconCamera, IconClose, IconFullscreen, IconFullscreenExit, IconHelp, IconInfo, IconMap, IconMenu, IconMore, IconReset, IconSoundOff, IconSoundOn, IconTour } from './icons'
 import { Keys } from './Frame'
 import { useClearOfJump, useHintHeight, useNameBox } from './column'
 import { AccountMenu, AtmosphereMenu, LanguageMenu, QualityMenu } from './Menus'
@@ -17,6 +17,7 @@ import { onStamp, SEALS, stamp } from './passport'
 import { planShown, setPrefs, usePrefs } from './prefs'
 import { MarkSign, Seal } from './Seal'
 import { current, facing, getPage, leaveFilm, modal, nearest, onPage, openPiece, oursHere, openStation, playFilm, setPage, stationHere, visitRoom } from './session'
+import { spendTap } from './tap'
 import { IconFilm, IconMouse, IconPanel, IconPassport, IconPeople, IconTodo, IconVR } from './stoneIcons'
 import { enterHeadset } from '../xr/Headset'
 import { startGuide, stopGuide } from '../tour/guide'
@@ -44,6 +45,22 @@ function useFold() {
   }, [open])
   return { open, setOpen, ref }
 }
+/** On a phone the row would lie over the head of a tall work: while one is open it waits behind one button in the corner (stone-ui.css), and it is folded again by a tap beside it, by Escape and by another work. */
+function useRow(work: string | null, shutFold: () => void) {
+  const [row, setRow] = useState(false), ref = useRef<HTMLDivElement>(null), menu = useRef<HTMLButtonElement>(null), shut = useRef(shutFold)
+  useEffect(() => { shut.current = shutFold })
+  useEffect(() => { setRow(false); shut.current() }, [work])
+  useEffect(() => {
+    if (!row) return
+    const fold = () => { setRow(false); shut.current() }
+    const down = (e: PointerEvent) => { const on = e.target as Element; if (!ref.current?.contains(on) && !on.closest?.('dialog, [role="dialog"]')) { spendTap(); fold() } }
+    // the menus of the row close first, each by itself
+    const key = (e: KeyboardEvent) => { if (e.key !== 'Escape' || document.querySelector('dialog[open], .ui-drawer, .ui-hud__right :is(.ui-quality__menu, .ui-atmos__panel)')) return; e.stopPropagation(); fold(); menu.current?.focus({ preventScroll: true }) }
+    addEventListener('pointerdown', down, true); addEventListener('keydown', key, true)
+    return () => { removeEventListener('pointerdown', down, true); removeEventListener('keydown', key, true) }
+  }, [row])
+  return { row, setRow, ref, menu }
+}
 function useReach() {
   useEffect(() => {
     let keys = coarse()
@@ -55,14 +72,15 @@ function useReach() {
 }
 
 export function Hud({ hush, company }: { hush: boolean; company: boolean }) {
-  const phase = useStone((s) => s.phase), prefs = usePrefs(), { sheet, guide } = usePage(), { t } = useT(), fold = useFold(), fs = useFullscreen(); useReach()
+  const phase = useStone((s) => s.phase), prefs = usePrefs(), { sheet, guide } = usePage(), { t } = useT(), fold = useFold(), fs = useFullscreen(), work = useStone((s) => (s.phase === 'inspect' ? s.open : null)), { row, setRow, ref, menu } = useRow(work, () => fold.setOpen(false)); useReach()
   const held = useStone((s) => s.held), [mouse] = useState(() => matchMedia('(pointer: fine)').matches && 'requestPointerLock' in Element.prototype)
   const filming = phase === 'film', map = planShown(prefs.plan)
   const sound = <>{prefs.sound ? <IconSoundOn /> : <IconSoundOff />}</>, soundName = t(prefs.sound ? 'hud.soundMute' : 'hud.soundPlay'), turnSound = () => setPrefs({ sound: !prefs.sound }), turnMap = () => setPrefs({ plan: !map })
   return (
     <div className="ui-hud is-visible">
       {!filming && <RoomName />}
-      <div className="ui-hud__right">
+      <div className="ui-hud__right" ref={ref} data-row={phase === 'inspect' ? (row ? 'open' : 'shut') : undefined}>
+        {phase === 'inspect' && <button ref={menu} type="button" className="ui-icon-btn ui-panel ui-interactive st-row-btn" aria-label={t('hud.controls')} aria-expanded={row} onClick={() => { fold.setOpen(false); setRow(!row) }}><IconMenu /></button>}
         <AccountMenu />
         <nav className="ui-hud__actions ui-panel ui-interactive" aria-label={t('hud.controls')}>
           {(guide || offered('guide')) && <button type="button" className="ui-icon-btn ui-hud__primary" aria-label={t(guide ? 'walk.end' : 'walk.start')} data-tip={t(guide ? 'walk.end' : 'walk.start')} aria-pressed={!!guide} onClick={() => (guide ? stopGuide() : startGuide())}><IconTour /></button>}
