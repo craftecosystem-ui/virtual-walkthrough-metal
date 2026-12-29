@@ -45,7 +45,7 @@ await p.evaluate((from) => {
 }, from)
 let next = from, last = -1, quiet = Date.now()
 for (;;) {
-  const s = await p.evaluate(() => { const e = window.__museum.engine, s = window.__museum.store.getState(); return { t: e.film.t, on: e.film.playing, over: window.__log.over, fade: Math.min(e.post.fade, e.post.shut), zone: s.zone, hour: s.hour, rain: s.rain, storm: s.storm, gong: +e.gong.y.toFixed(1), clear: e.film.clear, line: s.caption } })
+  const s = await p.evaluate(() => { const e = window.__museum.engine, s = window.__museum.store.getState(); return { t: e.film.t, on: e.film.playing, over: window.__log.over, fade: Math.min(e.post.fade, e.post.shut), zone: s.zone, hour: s.hour, rain: s.rain, storm: s.storm, gong: +e.gong.y.toFixed(1), clear: e.film.clear, line: s.caption, gate: e.house.doors.asks, lacks: e.house.trip.slice(0, e.house.tripNear).filter((q) => q.state !== 'here').map((q) => `${q.id}:${q.state}`).join(' ') } })
   if (s.t !== last) { last = s.t; quiet = Date.now() } else if (Date.now() - quiet > 420000) { red('nothing moves any more', JSON.stringify(s)); await p.screenshot({ path: path.join(out, `stuck-${s.t.toFixed(1)}.png`) }); break }
   if (s.over || s.t > to) break
   if (s.t >= next && s.fade >= 1) { await p.screenshot({ path: path.join(out, `${s.t.toFixed(1).padStart(5, '0')}-${s.zone}.png`) }); console.log(s.t.toFixed(1), s.zone, s.hour, s.rain ? 'rain' : '', s.storm ? 'storm' : '', `gong ${s.gong}`, `clear to ${s.clear.toFixed(1)}`, s.line); next = s.t + 3 }

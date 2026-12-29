@@ -11,7 +11,7 @@ type Spot = { x: number; y: number; z: number }
 function filmed(here: (p: Spot, clock: number) => boolean = () => true) {
   let clock = 1000; mock.method(performance, 'now', () => clock); const jumps: number[][] = [], hours: string[] = [], shown: { t: number; ok: boolean }[] = []; let change: (() => void) | null = null, dark = 0
   const post = { fade: 1, shut: 1, snap: false }, camera = new THREE.PerspectiveCamera(), hereAt = (p: Spot) => here(p, clock)
-  const e = { camera, post, sight: null, get hidden() { return post.fade <= 0 }, hereAt, setHour: (h: string) => { hours.push(h); set({ hour: h as never }) }, obstacles: () => [], visitor: { jump: (...a: number[]) => jumps.push(a) }, house: { doors: { clearWay: () => true, lets: () => true }, wish: () => {}, trip: [], wayThere: true, onFloor: true }, arrived: 'whole' }
+  const e = { camera, post, sight: null, get hidden() { return post.fade <= 0 }, hereAt, setHour: (h: string) => { hours.push(h); set({ hour: h as never }) }, obstacles: () => [], visitor: { jump: (...a: number[]) => jumps.push(a) }, house: { doors: { closedOn: () => null, lets: () => true }, wish: () => {}, lacksTrip: false, trip: [], wayThere: true, onFloor: true }, arrived: 'whole' }
   const f = new Film(e as never); f.dips = (c) => { change = c; dark ||= 0.001 }
   const run = (s: number, until: () => boolean = () => false) => { for (let i = 0; i < s * 30 && f.playing && !until(); i++) {
     clock += 1000 / 30; if (dark) { dark += 1 / 30; if (change && dark > 0.25) { post.fade = 0; const c: () => void = change; change = null; c(); dark = 0.26 } else if (change) post.fade = 1 - dark * 4; else if (hereAt(camera.position)) { post.fade = Math.min(1, post.fade + 4 / 30); if (post.fade >= 1) dark = 0 } else dark = 0.26 }
@@ -41,3 +41,6 @@ test('from any second one is set down where one can walk, and the gong stands wh
   const ride = KEYS.findIndex((k, i) => k.gong && KEYS.slice(i + 1).find((q) => q.gong)?.gong !== k.gong), next = KEYS.slice(ride + 1).find((q) => q.gong)!, m = filmed(); m.f.show(KEYS[ride].t + 0.05); m.run(20, () => m.f.t > next.t + 0.1); assert.ok(THE_GONG.still, THE_GONG.state); assert.equal(THE_GONG.stops[THE_GONG.at]?.id, next.gong)
 })
 test('the arrival is what it was: its own seven stops, 24 seconds', () => { const m = filmed(); m.f.play(); assert.equal(m.f.end, 24); m.run(12); assert.ok(Math.abs(m.f.t - 12) < 0.05); assert.ok(!m.f.tour) })
+test('while only later rooms come, a closed way does not hold the film for minutes', () => {
+  const cut = cutAfter(KEYS, 30)!, m = filmed(); (m.e.house.doors as { closedOn: () => string | null }).closedOn = () => 'shaft-fire'; m.f.show(cut.from - 10); m.run(40, () => m.f.t >= cut.to); assert.ok(m.f.t >= cut.to, `${m.f.t}`)
+})

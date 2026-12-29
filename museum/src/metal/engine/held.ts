@@ -104,9 +104,9 @@ export class Held extends Barred {
     if (zoneIn(from.x, from.y + 0.2, from.z) === zone) return true
     const g = this.gates.filter((q) => q.zone === zone && !STOREY.test(q.to) && (q.to === zone || off(q) < LEAP)).sort((a, b) => off(a) - off(b))[0]; if (!g || !this.shut(g.to) || this.free.has(g.to)) return true; this.asked = g.to; return false
   }
-  /** Whether nothing closed stands between two places of a way that is only looked at: no shut door, and none whose leaves are still opening. What closes it is asked for. */
-  clearWay(from: Spot, to: Spot): boolean {
-    const g = this.gates.find((q) => (this.shut(q.to) || this.now - (this.opened.get(q.to) ?? -1e9) < LONG * 1000) && Math.abs(from.y - q.floor) < 3.5 && passes(q, from, to)); if (g && this.shut(g.to)) this.asked = g.to; return !g
+  /** What closes the way between two places that are only looked at: a shut door, or one whose leaves are still opening; null when it is free. It is asked for. */
+  closedOn(from: Spot, to: Spot): string | null {
+    const g = this.gates.find((q) => (this.shut(q.to) || this.now - (this.opened.get(q.to) ?? -1e9) < LONG * 1000) && Math.abs(from.y - q.floor) < 3.5 && passes(q, from, to)); if (g && this.shut(g.to)) this.asked = g.to; return g?.to ?? null
   }
   /** Whether it is the door of a bell. Of these only the one that somebody leans against is asked for: on the way into the hall one passes two of them close by, and what the hall needs would wait behind bells that nobody wants to enter. */
   bell(id: string) { return this.gates.some((g) => g.to === id && g.zone === id && !g.inward) }

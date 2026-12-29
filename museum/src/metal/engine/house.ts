@@ -1004,14 +1004,15 @@ export class House {
   /** Whether all of that is here. */
   hereFor(eye: { x: number; y: number; z: number }) { return this.asksAt(eye).every((s) => s.state === 'here') }
   /** The places the film comes to next, in their order. */
-  wish(way: readonly { x: number; y: number; z: number }[], later: readonly { x: number; y: number; z: number }[]) {
-    const near = new Set(way.flatMap((p) => this.asksAt(p))); this.tripNear = near.size
+  wish(way: readonly { x: number; y: number; z: number }[], later: readonly { x: number; y: number; z: number }[], gate: string | null = null) {
+    /* a closed door on the way opens for its own rooms, which one need not see from it: the storey above, the gong */ const near = new Set([...(gate ? this.keepsShut(behindIt(gate)) : []), ...way.flatMap((p) => this.asksAt(p))]); this.tripNear = near.size
     const views = this.views, all = later.flatMap((p) => { const id = `${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}`; let v = views.get(id); if (!v) views.set(id, (v = { sight: look(p), on: [...P.SIGHT.standing(p)] })); return this.asksAt(p, v) }); this.trip = [...new Set([...near, ...all])]
   }
   private views = new Map<string, { sight: Seen | null; on: string[] }>()
   /** So many of these are needed in the next seconds; the others are fetched only into memory that is free. */
   private tripNear = 0
-  private get lacksTrip() { return this.trip.slice(0, this.tripNear).some((s) => s.state !== 'here' && !s.gave) }
+  /** Whether something of the next seconds is still on its way. */
+  get lacksTrip() { return this.trip.slice(0, this.tripNear).some((s) => s.state !== 'here' && !s.gave) }
   private bringTrip(now: number) {
     if (!this.trip.length) return; let on = 0; for (const s of this.trip) { if (s.state === 'here') { if (this.trip.indexOf(s) < this.tripNear) s.seen = now } else if (s.state === 'coming') on++ }
     const soon = new Set(this.trip.slice(0, this.tripNear)); for (const [i, s] of this.trip.filter((q) => q.state !== 'here').entries()) {

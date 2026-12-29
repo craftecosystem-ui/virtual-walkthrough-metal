@@ -121,14 +121,14 @@ export class Film {
     this.looked = now; for (let k = 0; k < AT_ONCE; k++) if (this.looks.next().done) { this.looks = null; return }
   }
   private *along(dark: boolean): Generator<void> {
-    const e = this.e, at = this.t, p = new THREE.Vector3(), l = new THREE.Vector3(), was = new THREE.Vector3(), wish: THREE.Vector3[] = [], soon: THREE.Vector3[] = [], cut = cutAfter(KEYS, at), last = Math.min(this.end, at + (dark ? 0.1 : AHEAD) /* under the dark only the place itself */), rides = ridesOf(KEYS); let clear = last, open = true, closes = false, next: THREE.Vector3 | null = null; this.at(at, was, l)
+    const e = this.e, at = this.t, p = new THREE.Vector3(), l = new THREE.Vector3(), was = new THREE.Vector3(), wish: THREE.Vector3[] = [], soon: THREE.Vector3[] = [], cut = cutAfter(KEYS, at), last = Math.min(this.end, at + (dark ? 0.1 : AHEAD) /* under the dark only the place itself */), rides = ridesOf(KEYS); let clear = last, open = true, closes = false, next: THREE.Vector3 | null = null, gate: string | null = null; this.at(at, was, l)
     for (let u = at; u <= last; u += LOOK) {
       /* what lies behind a cut is asked for, but only its own dark waits for it */ if (cut && u > cut.from) { open = false; if (u < cut.to) continue }
       this.at(u, p, l); wish.push(p.clone()); if (!open) { yield; continue } if (!this.open(u)) { closes = true; clear = Math.max(at, u - LOOK); open = false; continue } if (u - at < SOON) soon.push(p.clone())
-      const shut = u > at && !e.house.doors.clearWay(was, p), leaves = rides.some((r) => u >= r.t0 && u - LOOK < r.t0) && !e.house.wayThere; if (shut || leaves || !e.hereAt(p)) { clear = Math.max(at, u - LOOK); open = false; next = p.clone() } was.copy(p); yield
+      if (u > at) gate = e.house.doors.closedOn(was, p); const leaves = rides.some((r) => u >= r.t0 && u - LOOK < r.t0) && !e.house.wayThere; if (gate || leaves || !e.hereAt(p)) { clear = Math.max(at, u - LOOK); open = false; next = p.clone() } was.copy(p); yield
     }
     const later: THREE.Vector3[] = []; if (!dark) for (let u = (Math.floor(last / EACH) + 1) * EACH; u <= Math.min(this.end, last + LATER); u += EACH) if (this.open(u)) { this.at(u, p, l); later.push(p.clone()) }
-    this.clear = clear; this.shut = closes; this.soon = soon; this.next = next; e.house.wish(wish, later)
+    this.clear = clear; this.shut = closes; this.soon = soon; this.next = next; e.house.wish(wish, later, gate)
   }
   update(dt: number) {
     if (this.tour) return this.through(dt)
@@ -145,7 +145,7 @@ export class Film {
   /** The film through the museum. It goes no faster than its rooms come, and never into one that is not here. */
   private through(dt: number) {
     const e = this.e, c = e.camera, l = new THREE.Vector3(), now = performance.now(), dark = e.hidden, was = this.t; this.look(now)
-    /* it stands still under the dark, and begins again with the first light */ if (dark) dt = 0
+    /* it stands still under the dark, and begins again with the first light */ if (dark) dt = 0; if (!dt) this.stoodFor = 0
     if (dt > 0) {
       const ahead = this.clear - this.t, end = this.clear >= Math.min(this.end, this.t + AHEAD) - LOOK * 1.5, may = end ? 1 : Math.max(0, Math.min(1, (ahead - 0.2) / SLOWS)); this.pace += (may - this.pace) * (1 - Math.exp(-dt * 2)); this.pace = Math.min(this.pace, end ? 1 : Math.max(0, ahead / 0.4))
       const cut = cutAfter(KEYS, this.t), stop = cut?.from ?? this.end; this.t = Math.min(stop, this.t + dt * this.pace)
@@ -153,7 +153,7 @@ export class Film {
         if (cut && this.t >= cut.from - DUSK) this.go(cut.to)
         else if (!cut && this.t >= this.end - DUSK) this.ends(this.then)
         else if (ahead <= 0 && this.pace < 0.02 && !e.hereAt(c.position)) this.go(this.t) /* what one stood in has gone: the dark comes over it, and stays until it is back */
-        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; if (this.shut || now - Math.max(this.since, lastByte()) > STILL * 1000 || this.stoodFor > MOST) { this.stoodFor = 0; if (cut) this.go(cut.to); else this.ends() } } else this.stoodFor = 0
+        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; const long = now - this.since, silent = e.house.lacksTrip ? now - lastByte() : long /* what still comes is for later: nothing of it opens this way */; if (this.shut || Math.min(long, silent) > STILL * 1000 || long > MOST * 1000) { this.stoodFor = 0; if (cut) this.go(cut.to); else this.ends() } } else this.stoodFor = 0
       }
     }
     this.at(this.t, c.position, l); c.up.set(0, 1, 0); if (c.position.distanceToSquared(l) > 1e-6) c.lookAt(l); c.updateMatrixWorld(); this.gong(); if (this.hours) this.mood()
