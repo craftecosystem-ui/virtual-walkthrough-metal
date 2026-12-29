@@ -21,7 +21,7 @@ behind walls are drawn too ([release.md](../museum/docs/release.md#after-the-rel
 a million that is watched has its own limit with its cause in [`heavy.json`](../museum/scripts/look/heavy.json); four of them are above two million. In the opening film up to 1,015,634 are allowed on Low. `room-check.mjs` turns red when a bell has more than 132,000 triangles or its far shapes
 more than 33,000 (the aim stays 24,000). The Iron may have 135,000 with its rest for two arms. Gold may have 240,000 near by as long as no view draws more than 150,000 of them. With their groups Copper may have 162,000 near by and Brass 170,000, and one view may draw all of it.
 With their groups Silver may have 131,000 and Sky 150,000, and no single view there may draw more than 120,000. For rooms made of several halves it has wider limits, written in the file. The Field may
-have 300,000 near by, the Voice 320,000 and the Body 415,000 with their groups and, in the Body, the five great beads, both halves together, as long as no view draws more than 150,000 of them at once. The Market may have
+have 300,000 near by, the Voice 320,000 and the Body 435,000 with their groups and, in the Body, the five great beads, both halves together, as long as no view draws more than 150,000 of them at once. The Market may have
 390,000, for its rounder vessels and the group on its nine counters (at most 50,000 of them), and no single view more than 150,000. The House may have 292,000 with its
 north hall, and no single view more than 150,000.
 
