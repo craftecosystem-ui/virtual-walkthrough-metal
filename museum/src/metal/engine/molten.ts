@@ -28,7 +28,7 @@ vec4 channel(vec3 p){float r=max(length(p.xz),.01),a=atan(p.x,-p.z);vec2 d=p.xz/
 /* with each pour a wave of fresh metal leaves the tapping hole and reaches the mould when the ladle tips */
 float wave(float s){float d=fract(uTime/48.)*48.*3.7-s;return d>0.?smoothstep(0.,1.4,d)*exp(-d*.17):0.;}
 /* white-hot where it is fresh, orange at the far ends */
-float warmth(float s){return 1.-.60*smoothstep(15.,46.,s)+.42*wave(s);}
+float warmth(float s){return .88-.48*smoothstep(15.,46.,s)+.44*wave(s);}
 float heat(float s){float t=uTime,w=warmth(s);return w*w*(.90+.10*sin(s*1.9-t*1.5+1.3*sin(s*.7-t*.6))+.06*sin(s*5.3-t*3.1)+.03*sin(t*7.3+s));}
 float pouring(){float b=fract(uTime/48.);return smoothstep(.193,.205,b)-smoothstep(.555,.6,b);}
 vec3 glows(float h){vec3 c=mix(vec3(.035,.004,0.),vec3(.62,.10,.003),smoothstep(0.,.34,h));c=mix(c,vec3(.95,.42,.004),smoothstep(.30,.56,h));c=mix(c,vec3(1.8,1.2,.04),smoothstep(.52,.78,h));return mix(c,vec3(5.5,4.1,.70),smoothstep(.74,1.,h));}
@@ -42,7 +42,7 @@ vec3 one(vec3 l,vec3 e,vec3 n,vec3 v,vec3 base,float rough,float metal){float nl
 vec3 molten(vec3 p,vec3 n,vec3 v,vec3 skin,float rough,float metal){
   float low=1.-smoothstep(-2.5,.5,p.y);if(low<=0.)return vec3(0.);
   /* sooty iron takes at least this much of it, so that a black machine shows its shape */
-  vec3 base=max(skin,vec3(.13,.12,.11)),tap=vec3(-10.157,-8.45,-17.807);
+  vec3 base=max(skin,vec3(.09,.083,.076)),tap=vec3(-10.157,-8.45,-17.807);
   vec4 run=channel(p);vec3 to=vec3(run.x,-8.98,run.y)-p;to.y=min(to.y,-.02);float d=length(to),r=length(p.xz);vec3 l=to/d;
   /* within the pit the kerb hides the channel from what stands low */
   float open=r<10.9?mix(.25,1.,smoothstep(-9.,-4.5,p.y)):1.;
@@ -51,11 +51,11 @@ vec3 molten(vec3 p,vec3 n,vec3 v,vec3 skin,float rough,float metal){
   to=tap-p;d=length(to);all+=one(to/d,vec3(1.,.44,.10)*(uLive.y*flick/(d*d+.8)),n,v,base,rough,metal);
   float w=pouring();if(w>0.){to=vec3(13.85,-6.1,0.)-p;d=length(to);all+=one(to/d,vec3(1.,.50,.14)*(uLive.z*w*flick/(d*d+1.2)),n,v,base,rough,metal);}
   /* the great machines in the west stand between two lights: the metal to the north of them and the slit of sky to the south. Black iron shows both along its edges, and so its outline and its working parts. */
-  if(p.x<-7.&&p.y>-8.95){float iron=(1.-smoothstep(.10,.30,dot(skin,vec3(.3,.6,.1))))*smoothstep(-7.,-10.,p.x)*smoothstep(12.5,15.,r)*(1.-smoothstep(.75,.95,n.y));
-    if(iron>0.){float edge=pow(1.-max(dot(n,v),0.),2.2);vec3 m=normalize(normalize(tap-p)+l*.6),sky=normalize(vec3(-7.52,-2.85,20.67)-p);
-      all+=iron*(vec3(1.,.40,.06)*(.10+.95*edge)*max(.25+.75*dot(n,m),0.)*min(heat(run.z),1.2)+vec3(.34,.48,.78)*(.07+.55*edge)*max(.2+.8*dot(n,sky),0.));}}
+  if(p.x<-7.&&p.y>-8.95){float iron=(1.-smoothstep(.10,.30,dot(skin,vec3(.3,.6,.1))))*smoothstep(-7.,-10.,p.x)*smoothstep(12.5,15.,r)*(1.-smoothstep(20.3,21.2,r))*(1.-smoothstep(-4.6,-3.2,p.y))*(1.-smoothstep(.75,.95,n.y));
+    if(iron>0.){float edge=pow(1.-max(dot(n,v),0.),2.2);vec3 m=normalize(normalize(tap-p)+l*.6),sky=vec3(-7.52,-2.85,20.67)-p;float far=dot(sky,sky);sky/=sqrt(far);
+      all+=iron*(vec3(1.,.40,.06)*(.05+.55*edge)*max(.25+.75*dot(n,m),0.)*min(heat(run.z),1.2)+vec3(.36,.44,.58)*(.05+.45*edge)*max(.2+.8*dot(n,sky),0.)*(60./(60.+far)));}}
   /* past this strength the film turns orange to pink */
   return low*all/(1.+.9*max(all.r,max(all.g,all.b)));}
 `
 /** How strong: the channel for each metre, the tapping hole, the pour. */
-export const LIVE = [11, 26, 60] as const
+export const LIVE = [8.5, 15, 55] as const
