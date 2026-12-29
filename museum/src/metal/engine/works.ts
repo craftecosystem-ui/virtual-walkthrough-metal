@@ -17,6 +17,7 @@ import { goneFor, parsed, READ, within } from './again'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
 import { gleamOf } from './gleam'
+import { catches } from './thrown'
 import { sizeOf } from './keys/pose'
 import { roomOnly } from '../world/roomOnly'
 import { LAYER, SHARE } from './polish'
@@ -324,7 +325,7 @@ export class Works {
         if (isGlass(std) && isClear(std)) { m.material = workGlass(q.uniforms); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
         for (const t of [std.map, std.normalMap, std.roughnessMap, gleam?.hue, gleam?.force]) if (t) { t.anisotropy = l === 'far' ? 2 : 4; t.colorSpace = THREE.NoColorSpace; maps.add(t); if (t === std.map || t === std.normalMap) fine.add(t) }
         if (isGlass(std)) { m.material = workGlass(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), own: ownOf(std), tone: new THREE.Vector4(std.color.r, std.color.g, std.color.b, std.opacity) }); m.renderOrder = 5; std.dispose(); bb.expandByObject(m); return }
-        m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish, OUTER_SIDE.has(plainId(q.piece.id))); std.dispose(); bb.expandByObject(m)
+        m.material = workMaterial(q.uniforms, { map: std.map, nrm: std.normalMap, mr: std.roughnessMap, up: alongV(std.userData.green), shine: shineOf(std), own: ownOf(std, METAL[plainId(q.piece.id)]), gleam }, q.finish, OUTER_SIDE.has(plainId(q.piece.id))); catches(m.material as THREE.RawShaderMaterial, q.slot.room); std.dispose(); bb.expandByObject(m)
       })
       if (l === 'full' && q.near && !this.fits(q, bytesOf(scene) + takes(maps, this.e.tier, fine))) { came(this.url(q, l)); for (const t of maps) (t.source.data as { close?: () => void } | null)?.close?.(); this.free(scene); q.state = prev; return }
       lay(this.e.gl, maps, this.e.tier, fine)
