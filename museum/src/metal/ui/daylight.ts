@@ -10,7 +10,7 @@ const KEY = 'metal.place'
 const AT: Record<Hour, number> = { day: 13, gold: 17.25, night: 21.5 }
 let engine: Engine | null = null, tick: ReturnType<typeof setInterval> | 0 = 0
 let state: Daylight = { live: true, hours: 12, fixed: null, place: { lat: 23, lon: 88, name: '' } }
-const subs = new Set<() => void>(), put = (p: Partial<Daylight>) => { state = { ...state, ...p }; subs.forEach((f) => f()) }
+const subs = new Set<() => void>(), put = (p: Partial<Daylight>) => { state = { ...state, ...p }; engine?.heavens.at(state.hours); subs.forEach((f) => f()) }
 export const useDaylight = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f) } }, () => state, () => state)
 export const daylight = () => state
 const height = () => sunHeight(state.live ? new Date() : atHour(new Date(), state.hours), state.place.lat, state.place.lon)
