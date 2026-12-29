@@ -177,3 +177,4 @@ A visitor never stands still for a file. Each one is asked for three times; then
 39. **The scripts that take the pictures** end green although a page reported an error. They should end red.
 40. **Lamps still to come:** those at the works of the Sky. The change from simple to round bowls at the Lamp was not looked at while walking, nor timed on a Radeon.
 41. **The second button of the cover** says "Go to the entrance" on a tablet where "Go back" is meant, and also at the entrance itself.
+42. **The sea of clouds in closed halls:** its corners are sent to the graphics card there too when the eye looks down. At the Fire on Low, on a Radeon, this costs 0.7 ms.
