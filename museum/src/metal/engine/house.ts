@@ -147,6 +147,7 @@ export const lighting = (cap: THREE.Texture): Lighting => ({ uCap: { value: cap 
 
 const discIn = (l: Lighting, i: PackedRoom) => { if (i.disc) { l.uDisc = { value: new THREE.Vector4(...i.disc.at, i.disc.r) }; l.uDiscTone = { value: new THREE.Vector3(...i.disc.tone) } } }
 /** Before a bell the deck runs on past the outline of the crossing, up to 3.4 m under the open sky: the dark door stands where the bell begins, or one would walk through it and look into the clouds. */
+const waysInto = (bell: string): End[] => P.LAYOUT.doors.flatMap((d) => { const from = d.a === bell ? d.b : d.b === bell ? d.a : null, holds = (id: string, x: number, z: number) => !!ROOM.get(id)?.holds(x, z); return from ? ends([d], new Set([from]), () => false, holds).map((e) => atBell(e, holds)) : [] })
 export function atBell(end: End, holds: (id: string, x: number, z: number) => boolean): End {
   if (!inAir(end.to)) return end; const [x, z] = end.at, [u, w] = end.out; for (let k = 0; k <= 4; k += 0.02) if (holds(end.to, x + u * k, z + w * k)) return { ...end, at: [x + u * k, z + w * k] }
   return end
@@ -885,7 +886,7 @@ export class House {
   /** Bells whose outside is not finished: who stands in the open air sees nothing in their place. */
   private raw: ReadonlySet<string> = new Set()
   /** The band that closes the mouth of a bell beside its door. */
-  private closedRound(way: End, floor: number, rise = 0) { const bell = P.PLAN.bells.find((b) => b.id === way.to)!, other = this.doors.gates.filter((g) => g.to === way.to).sort((a, b) => Math.hypot(b.at[0] - way.at[0], b.at[1] - way.at[1]) - Math.hypot(a.at[0] - way.at[0], a.at[1] - way.at[1]))[0]; return skirt(way, floor, ROOM.get(way.to)!.out.rings()[0], bell.centre, other.at, rise) }
+  private closedRound(way: End, floor: number, rise = 0) { const bell = P.PLAN.bells.find((b) => b.id === way.to)!, other = waysInto(way.to).sort((a, b) => Math.hypot(b.at[0] - way.at[0], b.at[1] - way.at[1]) - Math.hypot(a.at[0] - way.at[0], a.at[1] - way.at[1]))[0] /* the other door itself, and not the bar on its bridge: the two halves of the band did not meet, and at Thread two leaves were missing */; return skirt(way, floor, ROOM.get(way.to)!.out.rings()[0], bell.centre, other.at, rise) }
   /** The same doors and the same band seen from within, for whoever is set down in a bell before the others are here. They stand higher than the gap, for from within one looks up past the rim. */
   private closeMouth(s: Suite, p: Place) {
     const bell = p.covers.find((c) => BELLS.includes(c)); if (!bell) return; const holds = (id: string, x: number, z: number) => !!ROOM.get(id)?.holds(x, z), back = p.turn.clone().invert(), expo = this.given(p).uExpo as { value: number }, share = s.info.expose ?? 0.5, leaf = bell === 'gold' ? GOLD : GAP
