@@ -34,11 +34,11 @@ export function clearTo(s: Still, q: readonly [number, number], f: readonly [num
 }
 
 const VS = `${HEAD}in vec3 position;in vec4 at;in float lit;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform float uTime;uniform float uTall;uniform vec4 uStill;uniform vec4 uWalls;uniform vec3 uSkin;
-out vec2 q;out float k;flat out float id;flat out float fire;flat out float own;out vec3 at_;
+out vec2 q;out float k;flat out float id;flat out float fire;flat out float own;out vec3 at_;out vec3 go_;
 float clear_(vec2 a,vec3 f){vec2 d=f.xz-a;float t=clamp(-dot(a,d)/max(dot(d,d),1e-6),0.,1.),on=smoothstep(uStill.w,uStill.w+.15,length(a+d*t)),S=sin(uWalls.x),C=cos(uWalls.x);
   for(int i=0;i<4;i++){vec2 e=vec2((i&1)==0?1.:-1.,(i&2)==0?1.:-1.),n=vec2(C*e.x,-S*e.y);float a0=dot(a,n),a1=dot(f.xz,n);if(a0*a1>=0.)continue;float x=a0/(a0-a1),r=dot(a+d*x,vec2(S*e.x,C*e.y));if(r>0.)on*=smoothstep(uWalls.z,uWalls.z-.15,abs(r-uWalls.y))*smoothstep(uWalls.w,uWalls.w-.2,f.y*x);}
   return on;}
-void main(){own=lit;fire=0.;q=vec2(0.);k=0.;id=0.;at_=vec3(0.);gl_Position=vec4(2.,2.,2.,1.);
+void main(){own=lit;fire=0.;q=vec2(0.);k=0.;id=0.;at_=vec3(0.);go_=vec3(0.,-1.,0.);gl_Position=vec4(2.,2.,2.,1.);
   vec3 F=(modelMatrix*vec4(at.xyz,1.)).xyz;float up=F.y-uStill.x,eye=cameraPosition.y-uStill.x;if(up<.02||eye<.05)return;
   vec2 go=F.xz-cameraPosition.xz,on=cameraPosition.xz+go*(eye/(eye+up));float rr=length(on);if(rr<uStill.y||rr>uStill.z)return;
   float seen=clear_(on,vec3(F.x,up,F.z));if(seen<=0.)return;
@@ -48,14 +48,16 @@ void main(){own=lit;fire=0.;q=vec2(0.);k=0.;id=0.;at_=vec3(0.);gl_Position=vec4(
   vec3 high=normalize(mat3(viewMatrix)*vec3(0.,1.,0.)),side=normalize(cross(high,-c.xyz)),lean=side*(.05*sin(uTime*3.1+id*63.)+.03*sin(uTime*7.9+id*29.))*tall;
   float px=2.*-c.z/(projectionMatrix[1][1]*uTall),wide=max(tall,px*1.6);vec2 more=sqrt(1.+vec2(e*steep/(.33*wide),e/wide)*vec2(e*steep/(.33*wide),e/wide));
   k=tall/wide;k*=seen*(.5+.5*pow(1.-steep,3.));q=vec2(position.x*2.,position.y);float breath=1.+.13*sin(uTime*.9+id*51.)+.06*sin(uTime*2.3+id*83.),long_=tall*6.*breath*max(1.,more.y*.6);
-  vec3 p=c.xyz+side*(q.x*wide*1.1*more.x)-high*(q.y*1.18-.18)*max(long_,wide*4.5)+lean*q.y;vec4 s=projectionMatrix*vec4(p,1.);
+  vec3 p=c.xyz+side*(q.x*wide*1.1*more.x)-high*(q.y*1.18-.18)*max(long_,wide*4.5)+lean*q.y;vec4 s=projectionMatrix*vec4(p,1.);go_=transpose(mat3(viewMatrix))*p;
   /* It stands under the floor and is seen on it: each point has the depth of the floor before it, a finger's breadth up. So whatever stands on the floor hides it. */
   vec3 ray=vec3((s.x/s.w+projectionMatrix[2][0])/projectionMatrix[0][0],(s.y/s.w+projectionMatrix[2][1])/projectionMatrix[1][1],-1.);float z=-projectionMatrix[2][2]-projectionMatrix[3][2]*dot(high,ray)/(eye-.012);
   gl_Position=vec4(s.xy,z*s.w,s.w);}`
 
 /** A flame as still oil shows it: bright where it meets the wick, drawn out downward, wider and softer the deeper it goes, with slow ripples across it and a warm glow about it. */
-const FS = `${HEAD}in vec2 q;in float k;flat in float id;flat in float fire;flat in float own;in vec3 at_;out vec4 o;uniform float uTime;uniform vec3 uFlame;${GIVE}${ONLY}
-void main(){float t=(q.y-.153)/.847,d=max(t,0.),x=q.x+.10*d*sin(d*17.-uTime*1.7+id*40.)+.05*d*sin(d*31.-uTime*2.9+id*77.),w=mix(.15,.40,sqrt(d));
+const FS = `${HEAD}in vec2 q;in float k;flat in float id;flat in float fire;flat in float own;in vec3 at_;in vec3 go_;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec4 uWalls;out vec4 o;uniform float uTime;uniform vec3 uFlame;${GIVE}${ONLY}
+/* The metal sill of a door lies a little higher than the oil, and shows nothing. */
+void main(){vec2 on=abs(cameraPosition.xz+go_.xz*((cameraPosition.y-uStill.x)/max(-go_.y,1e-4)));float turn=atan(on.x,on.y);if(turn>uWalls.x-.0237&&turn<uWalls.x+.0024&&abs(length(on)-uWalls.y)<uWalls.z+.06)discard;
+  float t=(q.y-.153)/.847,d=max(t,0.),x=q.x+.10*d*sin(d*17.-uTime*1.7+id*40.)+.05*d*sin(d*31.-uTime*2.9+id*77.),w=mix(.15,.40,sqrt(d));
   float body=exp(-x*x/(w*w))*smoothstep(-.03,.05,t)*pow(max(1.-d,0.),1.5)*(1.-.35*d*(.5+.5*sin(d*23.-uTime*1.3+id*29.)));
   float edge=(1.-smoothstep(.55,1.,abs(q.x)))*(1.-smoothstep(.55,1.,d))*smoothstep(0.,.16,q.y),halo=exp(-(q.x*q.x*4.5+(t-.2)*(t-.2)*7.))*edge;
   vec3 c=mix(vec3(1.,.62,.22),vec3(.85,.27,.045),smoothstep(0.,.55,d))*(uFlame.x*.20*body*edge)+vec3(1.,.42,.10)*(.05*halo);o=only(give(c*k*own));}`
@@ -100,16 +102,26 @@ function seenBelow(m: THREE.Mesh, y: number): THREE.BufferGeometry {
   from.addEventListener('dispose', () => g.dispose()); return g
 }
 
+/** On which side of the halls a shape stands: 1 where x is positive, -1 where it is negative, 0 on both. */
+const sideOf = (m: THREE.Mesh) => { const b = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld); return b.min.x > -0.5 ? 1 : b.max.x < 0.5 ? -1 : 0 }
 /** Gives the shapes that the oil shows a second, dark drawing under the floor. It is shown and taken away with the shape. */
 export function turnedOver(room: string, root: THREE.Object3D): THREE.Mesh[] {
   const s = STILL[room], own: THREE.Mesh[] = []; if (!s) return own
   root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.name.startsWith(UNDER) && s.skins.includes((m.material as THREE.Material).userData?.skin) && m.geometry.getAttribute('uv1') && !inHall(m) && !m.children.some((c) => c.name.startsWith(UNDER))) own.push(m) })
   const still = { value: new THREE.Vector4(s.y, s.from, s.to, s.core) }, back = THREE.BackSide /* turned over, a face looks the other way */
   const depth = (side: THREE.Side) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: OVER_VS, fragmentShader: DEEP_FS, uniforms: { uStill: still }, colorWrite: false, transparent: true, side }), deep = depth(back), both = depth(THREE.DoubleSide), made = new Map<THREE.Material, THREE.RawShaderMaterial>()
-  const copy = (m: THREE.Mesh, stuff: THREE.Material, order: number) => { const d = new THREE.Mesh(seenBelow(m, s.y), stuff); d.name = `${UNDER} ${m.name}`; d.renderOrder = order; d.raycast = () => {}; d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.matrixWorld = m.matrixWorld; m.add(d); return d }
+  const copy = (m: THREE.Mesh, stuff: THREE.Material, order: number) => { const d = new THREE.Mesh(seenBelow(m, s.y), stuff); d.name = `${UNDER} ${m.name}`; d.renderOrder = order; d.raycast = () => {}; d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.matrixWorld = m.matrixWorld; d.userData.side = sideOf(m); m.add(d); return d }
   return own.flatMap((m) => {
     const from = m.material as THREE.RawShaderMaterial, { uLight, uColour, uTile, uTint, uExpo } = from.uniforms; let x = made.get(from)
     if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, uStill: still, uShows: { value: new THREE.Vector3(s.shows[0], s.shows[1], s.shows[2] * (s.gold.includes(from.userData.skin) ? 3 : 1)) }, ...(from.uniforms.uRows && { uRows: from.uniforms.uRows, uRowsWall: from.uniforms.uRowsWall, uRowsTone: from.uniforms.uRowsTone }) }, { defines: from.uniforms.uRows ? { ROWS: '' } : {}, side: from.side === THREE.DoubleSide ? THREE.DoubleSide : back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose(); both.dispose() }) }
     return [copy(m, from.side === THREE.DoubleSide ? both : deep, 11.4), copy(m, x, 11.5)]
   })
+}
+
+/** From within a hall the rooms beside it are seen through the doors only, and so are their shapes in the oil: a door out of sight, and they are not drawn. */
+const view = new THREE.Frustum(), seenBy = new THREE.Matrix4(), door = new THREE.Sphere(), spot = new THREE.Vector3()
+export function throughDoors(room: string, shapes: readonly THREE.Mesh[], camera: THREE.Camera) {
+  const s = STILL[room]; if (!s || !shapes.length) return; const eye = spot.setFromMatrixPosition(camera.matrixWorld), r = Math.hypot(eye.x, eye.z), within = r > s.core && r < 22.6 && Math.atan2(Math.abs(eye.x), Math.abs(eye.z)) < 0.193, z = Math.sign(eye.z), seen = [true, true]
+  if (within) { view.setFromProjectionMatrix(seenBy.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); [1, -1].forEach((x, i) => { seen[i] = false; for (let a = 0; a < 9 && !seen[i]; a++) for (let b = 0; b < 7 && !seen[i]; b++) { const q = s.door[0] + (a / 4 - 1) * s.door[1]; door.set(spot.set(x * q * Math.sin(0.192), s.y + (b / 6) * (s.door[2] + 0.5), z * q * Math.cos(0.192)), 0.3); seen[i] = view.intersectsSphere(door) } }) }
+  for (const m of shapes) { const x = (m.userData.side as number | undefined) ?? 0; m.visible = x > 0 ? seen[0] : x < 0 ? seen[1] : seen[0] || seen[1] }
 }
