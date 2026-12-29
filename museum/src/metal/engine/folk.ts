@@ -1,6 +1,10 @@
 import * as THREE from 'three'
 import { steps, type Crowd, type Feet } from '../world/crowd'
 import { HEAD, raw } from './glsl'
+import { setting } from '../sutradhar/lines'
+
+/** The list of rooms, with the people who stand in them only if the museum wants them (Sutradhar, Rooms, off as built): of a room that names none nothing is fetched. */
+export const peopled = <R extends { crowd?: Crowd }>(rooms: Readonly<Record<string, R>>, on = setting('rooms', 'figures')): Record<string, R> => Object.fromEntries(Object.entries(rooms).map(([id, r]) => [id, on || !r.crowd ? r : { ...r, crowd: undefined }]))
 
 const FEET_VS = `${HEAD}in vec3 position;in vec4 stand;in float tall;uniform mat4 modelMatrix;uniform mat4 viewMatrix;uniform mat4 projectionMatrix;uniform vec3 cameraPosition;uniform vec4 uFeet;uniform vec2 uFade;out vec2 q;out float k;
 void main(){q=position.xz;float s=sin(stand.w),c=cos(stand.w);vec2 p=position.xz*uFeet.xy*tall;vec4 w=modelMatrix*vec4(stand.x+c*p.x+s*p.y,stand.y+uFeet.w,stand.z-s*p.x+c*p.y,1.);k=uFeet.z*smoothstep(uFade.x,uFade.y,distance(stand.xz,cameraPosition.xz));gl_Position=projectionMatrix*viewMatrix*w;}`

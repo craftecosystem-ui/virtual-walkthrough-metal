@@ -29,23 +29,25 @@ jobs:
       - run: npm ci
       - run: npm run typecheck && npm run lint && npm test
   look:
-    name: ${{ matrix.site }} ${{ matrix.room }} ${{ matrix.tier }}
+    name: ${{ matrix.view }} ${{ matrix.tier }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        site: [open, here]
-        room: [iron, thread]
-        tier: [low, high]
+        view: [iron-gold-arrive, iron-gold-middle, iron-gold-up, iron-gold-floor, iron-night-arrive, iron-night-middle, iron-day-arrive]
+        tier: [low]
+        include:
+          - { view: iron-gold-arrive, tier: high }
+          - { view: iron-gold-middle, tier: high }
     defaults:
       run:
         working-directory: museum
     env:
-      SITE: ${{ matrix.site == 'here' && 'http://localhost:3000' || 'https://great-bell.vercel.app' }}
-      HERE: ${{ matrix.site == 'here' && '1' || '' }}
+      SITE: http://localhost:3000
+      HERE: '1'
       VIEWS: scripts/look/iron-thread.json
-      ROOM: ${{ matrix.room }}
+      VIEW: ${{ matrix.view }}
       TIER: ${{ matrix.tier }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,8 +59,7 @@ jobs:
           cache: npm
           cache-dependency-path: museum/package-lock.json
       - run: npm ci
-      - if: matrix.site == 'here'
-        run: |
+      - run: |
           F=$(node -p 'JSON.parse(fs.readFileSync("public/rooms/index.json")).rooms.lamp.flames.file')
           export S3_PUBLIC_BASE_URL=$(curl -sI "https://great-bell.vercel.app$F" | tr -d '\r' | sed -nE 's#^[Ll]ocation: (.*)/metal/files/.*#\1#p')
           test -n "$S3_PUBLIC_BASE_URL"
@@ -66,20 +67,11 @@ jobs:
           nohup npm run start -- -p 3000 > start.log 2>&1 &
           for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/ && break; sleep 2; done
           curl -sI "http://localhost:3000$F" | head -1
-      - run: node scripts/look/halls.mjs "$SITE" "$RUNNER_TEMP/gold" "$TIER" "$ROOM-gold"
+      - run: node scripts/look/halls.mjs "$SITE" "$RUNNER_TEMP/gold" "$TIER" "$VIEW"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: gold-${{ matrix.site }}-${{ matrix.room }}-${{ matrix.tier }}
+          name: ${{ matrix.view }}-${{ matrix.tier }}
           path: ${{ runner.temp }}/gold
-          if-no-files-found: ignore
-          retention-days: 3
-      - if: always()
-        run: for h in night day; do node scripts/look/halls.mjs "$SITE" "$RUNNER_TEMP/more" "$TIER" "$ROOM-$h"; done
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: more-${{ matrix.site }}-${{ matrix.room }}-${{ matrix.tier }}
-          path: ${{ runner.temp }}/more
           if-no-files-found: ignore
           retention-days: 3

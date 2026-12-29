@@ -1,4 +1,5 @@
 import type { ZoneId } from '../world/base'
+import type { Leaf } from '../world/gates'
 
 export type Surface = 'plate' | 'link' | 'gong'
 export type Wet = 'dry' | 'wade' | 'swim' | 'under'
@@ -22,6 +23,8 @@ export type Moment =
   | { k: 'sounder'; i: number }
   | { k: 'gong'; to: string }
   | { k: 'leaves'; open: boolean }
+  /** A gate of the gong on the visitor's own floor starts to move, or comes to rest; `y`: that floor. */
+  | ({ k: 'gate' } & Leaf)
   /** The soft Sa of a room that wakes round who stands still in it. */
   | { k: 'wake'; loud: number }
   /** At the door of a room that is closed at present. */

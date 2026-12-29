@@ -9,6 +9,8 @@ export const amongPetals = (x: number, y: number, z: number) => y > TALL[0] && y
 const SHELL: readonly string[] = ['bronze@fire', 'gilt@fire'], FLIGHT = [22, 25.5], DEEP = [-10.5, 2.2]
 /** Whether an eye is in the flights between the Mouth and the Fire, or on a landing at their ends. They have no window, and from the Mouth's doorways the sill hides the plate, so nobody sees the shell go. */
 export const byTheFire = (x: number, y: number, z: number) => { const r = Math.hypot(x, z); return r > FLIGHT[0] && r < FLIGHT[1] && y > DEEP[0] && y < DEEP[1] }
+/** Whether the open air's own flames are left out there: the tall ones over the bed under the Bell are 22 metres from its middle. They stood in the stairs to the Fire, whose walls hide the bed, and from the rails of the Mouth and the House they stood in the empty pit until the Fire had come. Within the Bell only the bed itself glows meanwhile. */
+export const flameless = (on: readonly string[], e: { x: number; y: number; z: number }) => (on.length > 0 && on.every((id) => /^(?:round|gong)$|^(?:fire|mouth|house|market|field|voice|body|sky|lamp)-/.test(id))) || (e.y < 0 && byTheFire(e.x, e.y, e.z))
 /** From where such a mesh is left out, in part or whole. */
 export const leftOut = (name: string) => (SHELL.includes(name) ? byTheFire : amongPetals)
 /** The faces of such a mesh, first those that stay, then those that stand in a flight: an eye within the Bell sees only the first `within` corners. Nothing for every other mesh. */

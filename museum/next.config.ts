@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
       { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
-      { key: 'Permissions-Policy', value: 'xr-spatial-tracking=(self), camera=(self), microphone=(), geolocation=(self)' },
+      { key: 'Permissions-Policy', value: 'xr-spatial-tracking=(self), camera=(self), microphone=(self), geolocation=(self)' },
     ]
     // Sutradhar's own address may frame the gallery (and nothing else) when it is named at build time: src/museum/sutradhar/switches.ts
     const viewer = process.env.NEXT_PUBLIC_SUTRADHAR_ORIGIN ?? ''

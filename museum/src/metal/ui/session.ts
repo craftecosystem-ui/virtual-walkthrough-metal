@@ -77,7 +77,7 @@ export function backdrop(then?: () => void) {
 }
 
 let fading = 0, began = 0, dark = 0, pending: (() => void) | null = null, before: Pose | null = null
-const brought = () => { dark = 0; if (get().bringing || get().share !== null) set({ bringing: false, share: null, slow: false }) }
+const brought = () => { dark = 0; if (get().bringing || get().share !== null) set({ bringing: false, behind: null, share: null, slow: false }) }
 export function cut(change: () => void) {
   const e = engine; if (!e) return
   shutter?.abort()
@@ -94,7 +94,7 @@ function lift(e: Engine) {
     if (t >= 1 && pending) { const f = pending; pending = null; f(); dark = performance.now() }
     if (t >= 1 && dark) {
       const c = coverOf(e.fitToSee, performance.now() - dark, e.coverEnded(performance.now() - dark))
-      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const s = get(), share = percent(e.share, s.bringing ? s.share : 0); if (!s.bringing || s.share !== share || s.slow !== c.tells) set({ bringing: true, share, slow: c.tells }) } fading = requestAnimationFrame(run); return }
+      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says) { const s = get(), share = percent(e.share, s.bringing ? s.share : 0); if (!s.bringing || s.share !== share || s.slow !== c.tells) set({ bringing: true, behind: null, share, slow: c.tells }) } fading = requestAnimationFrame(run); return }
       brought()
     }
     e.post.fade = t < 1 ? 1 - t : Math.min(1, t - 1)
@@ -111,6 +111,9 @@ function travel(change: () => void, then?: () => void) { if (!engine) return; cu
 /** Down from the air, wherever one goes next. */
 function land() { const e = engine; if (page.aloft) setPage({ aloft: null }); if (e?.flight) { e.flight = null; e.rig = null; e.post.snap = true } }
 function walk() { const e = engine!; land(); if (page.station) setPage({ station: null }); if (e.film.playing) e.film.stop(); if (get().phase === 'inspect') e.closePiece(); set({ phase: 'walk', caption: '' }) }
+
+/** On one's own feet in a room, with every panel, work and film closed. */
+export function onFeet() { if (!engine) return; walk(); setPage({ sheet: null, shoot: false }) }
 
 export interface Link { piece?: string; station?: string; zone?: ZoneId; at?: Pose; hour?: Hour; sky?: Weather }
 export function readLink(): Link {

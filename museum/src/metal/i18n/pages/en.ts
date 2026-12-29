@@ -51,6 +51,7 @@ export const pages = {
   'privacy.lead': 'You can walk through the whole museum without telling it who you are.',
   'privacy.device': 'On your own device',
   'privacy.device.text': 'Your settings, the seals in your passport, the founders’ marks you have found, your games, the pieces in your Bazaar list and the works you keep stay in your browser. If you let the sun follow your own place, that place is rounded to about ten kilometres, kept in the browser and sent nowhere. Clearing the browser’s data for this site removes them.',
+  'privacy.device.voice': 'In the gong you can hear your own voice as an echo, if you press the button for it and allow the microphone. A few words are held in the memory of the page until the gong has answered. They are not recorded, not stored and not sent, and the microphone is switched off when you leave the gong.',
   'privacy.visit': 'A visit',
   'privacy.visit.text': 'The museum counts which rooms and works are reached, and roughly where people walk. A random number stands for the browser tab, with no name and no advertising cookie. Browsers that ask not to be tracked are not counted. If something breaks, a report of the fault is sent so that it can be mended.',
   'privacy.others.text': 'While you walk, others in the museum see your place as a small light with no name. This can be switched off inside, under Help. It passes through Supabase and is not stored by the museum. Whoever leads or joins a tour is shown to the others by name, or as a numbered visitor when not signed in.',

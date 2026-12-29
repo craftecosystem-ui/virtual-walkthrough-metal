@@ -9,6 +9,7 @@ import { tell, type Surface } from './events'
 import { buzz } from './buzz'
 import { closer, freeWay, LEAN, room, WITHIN } from './leaning'
 import { openPad } from './pad'
+import { overSill } from './sill'
 import { beforeStation, beforeWork, type Pose } from '../world/before'
 import { strikeBell } from './carillon'
 import { strikeVoice } from './voice'
@@ -156,7 +157,7 @@ export class Visitor {
     else if (a.k === 'chime') strikeBell(a.n)
     else if (a.k === 'sounder') strikeVoice(a.i, get().still)
     else if (setting('walking', 'click')) {
-      const told = a.wet && this.body?.wet === 'dry'; buzz(told ? 'no' : 'floor'); if (told) this.marks?.no(a.p, a.n); this.set({ to: { x: a.p.x, y: a.p.y, z: a.p.z }, hit: a.p, n: a.n, told })
+      const told = a.wet && this.body?.wet === 'dry'; buzz(told ? 'no' : 'floor'); if (told) this.marks?.no(a.p, a.n); this.set({ to: overSill({ x: a.p.x, y: a.p.y, z: a.p.z }, this.pos), hit: a.p, n: a.n, told })
     }
   }
   private set(t: Pick<Trip, 'to'> & Partial<Trip>) {

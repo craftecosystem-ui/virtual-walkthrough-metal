@@ -15,7 +15,7 @@ export default async function PrivacyPage({ searchParams }: Props) {
       <Head s={s} />
       <main id="main" className="pg-doc">
         <header><h1>{p('privacy.title')}</h1><p className="pg-lead">{p('privacy.lead')}</p></header>
-        {PARTS.map((k) => <section key={k} aria-labelledby={`p-${k}`}><h2 id={`p-${k}`}>{head(k)}</h2><p>{p(`privacy.${k}.text`)}</p></section>)}
+        {PARTS.map((k) => <section key={k} aria-labelledby={`p-${k}`}><h2 id={`p-${k}`}>{head(k)}</h2><p>{p(`privacy.${k}.text`)}</p>{k === 'device' && <p>{p('privacy.device.voice')}</p>}</section>)}
       </main>
       <Foot s={s} />
     </div>

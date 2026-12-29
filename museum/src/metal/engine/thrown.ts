@@ -59,26 +59,27 @@ export function shaftsOf(r: Room, d: V3): Shaft[] {
 }
 
 /**
- * The tree of the Iron Bell is in heat, as under a smith's hand: orange and yellow at the root, cherry red up the trunk and into the first forks, then black iron with the blue of tempering, and the leaves cold.
+ * The tree of the Iron Bell is in heat, as under a smith's hand: orange at the root, cherry red in its lower third and again in the first forks, else black iron with the blue of tempering, and the leaves cold.
  * The three smaller pieces with embers in their feet have the same in small. How hot a place is follows from where it is on the tree (measured on room.glb) and from the grain of the forging; there is no picture for it.
  */
 const TRUNK = 'vec3(15.7,2.9,-36.95)', FEET = ['vec2(17.05,-41.16)', 'vec2(9.27,-38.32)', 'vec2(20.54,-33.65)']
 export const HEAT = `uniform float uHeat;
 float forged(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 k=vec4(0.,57.,113.,170.)+dot(i,vec3(1.,57.,113.));vec4 a=fract(sin(k)*43758.5453),b=fract(sin(k+1.)*43758.5453),c=mix(a,b,f.x);vec2 d=mix(c.xz,c.yw,f.y);return mix(d.x,d.y,f.z);}
+/* Hot in the lower third and again where the trunk forks; between them and beyond them black iron with the colours of tempering. */
 float heatAt(vec3 P){
-  float r=distance(P.xz,${TRUNK}.xz),s=P.y+max(r-.65,0.)*.95,t=(1.04-s*.168)*(1.-smoothstep(.75,1.05,r)*(1.-smoothstep(2.3,2.8,P.y)))*(1.-smoothstep(3.2,4.2,r));
+  float r=distance(P.xz,${TRUNK}.xz),s=P.y+max(r-.65,0.)*.95,t=max(max(1.08-s*.46,.78*exp(-(s-3.)*(s-3.)*5.)),.38-s*.07)*(1.-smoothstep(.75,1.05,r)*(1.-smoothstep(2.3,2.8,P.y)))*(1.-smoothstep(3.2,4.2,r));
 ${FEET.map((f) => `  r=distance(P.xz,${f});t=max(t,(.95-.44*(P.y+max(r-.42,0.)*1.3))*(1.-smoothstep(.9,1.5,r)));`).join('\n')}
   return t*smoothstep(.05,.2,P.y);}/* the plates the feet stand on are cold */
 /* What iron of that heat gives of itself: nothing below a dark red. */
 vec3 ironAt(float t){return vec3(.15,.008,.0008)*smoothstep(.36,.6,t)+vec3(.34,.052,.002)*smoothstep(.6,.92,t)+vec3(.50,.21,.014)*smoothstep(.88,1.08,t);}
 /* The light of the hot trunk, a standing line, and of the three feet, on whatever stands round them. */
 vec3 hearth(vec3 P,vec3 n){
-  vec3 l=vec3(${TRUNK}.x,clamp(P.y,.25,2.9),${TRUNK}.z)-P;float d=dot(l,l),e=0.;if(d<49.)e=max(dot(n,l)/sqrt(d+1e-4)+.12,0.)*4.6/(.55+d*.62)*(1.-smoothstep(25.,49.,d));if(P.y<3.6){
+  vec3 l=vec3(${TRUNK}.x,clamp(P.y,.25,1.3),${TRUNK}.z)-P;float d=dot(l,l),e=0.;if(d<49.)e=max(dot(n,l)/sqrt(d+1e-4)+.12,0.)*4.6/(.55+d*.62)*(1.-smoothstep(25.,49.,d));if(P.y<3.6){
 ${FEET.map((f) => `  l=vec3(${f},.55).xzy-P;d=dot(l,l);if(d<9.)e+=max(dot(n,l)/sqrt(d+1e-4)+.12,0.)*.9/(.3+d)*(1.-smoothstep(4.,9.,d));`).join('\n')}}
   return vec3(1.,.36,.085)*e*uHeat;}
 /* The iron of the tree itself. o: how it is lit; what comes back is also what it gives. */
 vec3 inHeat(vec3 o,vec3 P,vec3 v,vec3 n,vec3 base){
-  float g=forged(P*vec3(9.,5.,9.))*.6+forged(P*vec3(31.,17.,31.))*.4,t=heatAt(P)+(g-.5)*.22,nv=max(dot(n,v),0.);
+  float g=forged(P*vec3(9.,5.,9.))*.6+forged(P*vec3(31.,17.,31.))*.4,t=heatAt(P)+(g-.5)*.36,nv=max(dot(n,v),0.);
   o*=mix(vec3(1.),mix(vec3(.68,.84,1.5),vec3(1.35,.95,.6),smoothstep(.16,.30,t)),smoothstep(-.02,.12,t)*(1.-smoothstep(.34,.46,t)));
   o*=1.-.78*smoothstep(.5,.85,t);/* what glows shows its own light, not that of the lamps: bright filed iron would turn pink */
   float scale=mix(.10,1.,smoothstep(.38,.68,g+dot(base,vec3(.4))));return o+ironAt(t)*scale*(.55+.45*nv)*uHeat/uExpo;}
@@ -153,6 +154,8 @@ const DARK = 'iron', EASES = 1.6, rival = { value: 0 }, none = { value: 0 }; let
 export function yields(zone: string, dt: number) { part = Math.max(0, Math.min(1, part + ((zone === DARK ? 1 : -1) * dt) / EASES)); rival.value = part * part * (3 - 2 * part) }
 /** What the materials of a room take: its own never give way. */
 export const rivalOf = (room: string) => (room === DARK ? none : rival)
+/** A door, a gate's plate or a lid gives way like the room it belongs to. */
+export function givesWay(m: THREE.Mesh, room: string): THREE.Mesh { (m.material as THREE.RawShaderMaterial).uniforms.uRival = rivalOf(room); return m }
 const made = new Map<string, Thrown>()
 /** The one of a room; null for a room whose wall lets no light through. Its walls, its works and its shafts share it, so that they always show the same light. */
 export function thrownIn(room: string): Thrown | null { const r = ROOMS[room]; if (!r) return null; let t = made.get(room); if (!t) made.set(room, (t = new Thrown(r, room === 'iron' ? 2.2 : 1.35))); return t }

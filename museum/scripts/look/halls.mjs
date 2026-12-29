@@ -1,6 +1,7 @@
 /**
  * Every hall as a visitor finds it, on the site that is open to all: from the place where one arrives, turned to both sides, and along the hall, with the eyes at their own height (scripts/look/halls.json).
  *   node scripts/look/halls.mjs https://great-bell.vercel.app out low house
+ * Instead of a part the name of one view may be given, with dashes for its spaces.
  * `at` of a view: x, z, the way one looks (compass), up or down, the floor. `wide`: a second picture of 1920 x 1080. The room is fetched while small pictures are drawn; the photograph is a whole frame of the page, without its buttons.
  */
 import fs from 'node:fs'
@@ -8,7 +9,7 @@ import path from 'node:path'
 import pp from 'puppeteer-core'
 import { unasked } from './unasked.mjs'
 
-const [base, out, tier = 'low', part] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)), views = JSON.parse(fs.readFileSync(process.env.VIEWS ?? new URL('./halls.json', import.meta.url), 'utf8')).filter((v) => v.part === part), rows = []; let wrong = 0
+const [base, out, tier = 'low', part] = process.argv.slice(2), wait = (ms) => new Promise((f) => setTimeout(f, ms)), views = JSON.parse(fs.readFileSync(process.env.VIEWS ?? new URL('./halls.json', import.meta.url), 'utf8')).filter((v) => v.part === part || v.name.replace(/[^a-z0-9]+/g, '-') === part), rows = []; let wrong = 0
 fs.mkdirSync(out, { recursive: true }); if (!views.length) throw new Error(`no views for ${part}`)
 const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 900000, defaultViewport: { width: 1536, height: 640, deviceScaleFactor: 1 }, args: [...(process.env.HERE ? ['--disable-web-security'] : []), '--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] })
 try {
