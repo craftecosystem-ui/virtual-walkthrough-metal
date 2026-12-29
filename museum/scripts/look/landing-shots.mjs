@@ -14,6 +14,14 @@ export const SHOTS = [
   { name: 'lip', room: 'carillon', at: [57.5, -23, 332.3, -3, 15.4], lens: 54, built: ['lip'] },
   { name: 'round', room: 'round', at: [0, 17.6, 60, 4, 0], lens: 54 },
   { name: 'field', room: 'blade', at: [15.78, -4.53, 267.42, 1.59, 20.8], lens: 57 },
+  { name: 'crown', room: 'crown', at: [0, 9.9, 0, 5.65, 64.82], lens: 49, gong: 'crown', hour: 'gold', clear: 4 },
+  { name: 'house', room: 'house', at: [-7.114, 14.195, 296.47, -6.37, 8.6], lens: 44.5, hour: 'gold', clear: 4 },
+  // the hammered pot in the middle of the bell, against the open side
+  { name: 'copper', room: 'copper', at: [-13.38, 32.33, 202.5, -4, 0], lens: 46, hour: 'gold', clear: 4 },
+  { name: 'brass', room: 'brass', at: [-33.421, -10.416, 336, 6, 0], lens: 55.4, hour: 'gold', clear: 4 },
+  { name: 'thread', room: 'thread', at: [-4.204, -30.655, 294, 7, 0], lens: 50.5, hour: 'gold', clear: 4 },
+  { name: 'iron', room: 'iron', at: [20.816, -31.231, 96.522, -16.676, 0], lens: 36, hour: 'gold', clear: 4 },
+  { name: 'bidri', room: 'bidri', at: [34.426, -13.862, 228.89, -24, 0], lens: 65.8, hour: 'gold', clear: 4 },
   // places to look for, and the headset's view at the height of the eyes
   { name: 'f-india', room: 'cymbals', at: [3.2, 58, 270, 14, 0], lens: 60 },
   { name: 'f-gong', room: 'link', at: [4.2, 7.4, 346.2, 32.16, 40.4], lens: 58, gong: 'body', built: ['shaft-body', 'shaft-sky', 'shaft-lamp'] },
