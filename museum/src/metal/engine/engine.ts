@@ -254,7 +254,7 @@ export class Engine {
     i.yaw = o.yaw; i.dist = i.view.dist = o.dist; i.view.most = Math.max(i.view.most, o.dist)
   }
   /** Whether a place for the eye is in the hall of the work, and all that is seen from there is here. From the next hall one looks through a doorway, and where a room is still being brought the picture stays dark. */
-  private fromOwnHall({ zone: z, x, z: along }: P.Slot, at: THREE.Vector3) { return P.zoneIn(at.x, at.y, at.z) === z && P.hallAt(z, at.x, at.z) === P.hallAt(z, x, along) && this.house.there(z, this.house.small ? look(at) : groundIn(at, look(at))) }
+  private fromOwnHall({ zone: z, x, z: along }: P.Slot, at: THREE.Vector3) { return P.zoneIn(at.x, at.y, at.z) === z && P.hallAt(z, at.x, at.z) === P.hallAt(z, x, along) && !this.house.awaits(z, this.house.small ? look(at) : groundIn(at, look(at))).length }
   /** Where the eye stands before the opened work: never under its floor, and before a wall that would be between. */
   private eyeOf(yaw: number, dist: number, at: THREE.Vector3): THREE.Vector3 {
     const i = this.inspect!, q = i.piece, mid = q.mid
