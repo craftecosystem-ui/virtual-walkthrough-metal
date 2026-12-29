@@ -219,7 +219,7 @@ export class House {
   private floor_: THREE.Mesh | null = null
   private closePit(sight: Seen | null) {
     const c = this.e.camera.position, gong = P.THE_GONG, drawn = (id: string) => this.suites.some((q) => q.state === 'here' && (q.id === id || q.far?.id === id) && q.places.some((p) => p.root.visible || p.hid)), down = (id: string) => (id === gong.stops[0].id ? drawn(id) || drawn(`shaft-${GROUND}`) : drawn(`shaft-${id}`))
-    const y = sight?.rooms.has(TUBE) ? floorOf({ r: Math.hypot(c.x, c.z), y: c.y - P.EYE }, gong.stops, { y: gong.y, here: this.suites.some((q) => q.id === GONG && q.state === 'here') }, down, P.SHAFT.r + P.SHAFT.wall + 0.3) : null
+    const y = sight?.rooms.has(TUBE) ? floorOf({ r: Math.hypot(c.x, c.z), y: c.y - P.EYE }, gong.stops, { y: gong.y, here: this.suites.some((q) => q.id === GONG && q.state === 'here') }, down, P.SHAFT.r) : null
     if (y === null) { if (this.floor_) this.floor_.visible = false; return }
     if (!this.floor_) { this.floor_ = doorOf(cover(P.SHAFT.r), new THREE.Matrix4(), bronze({ from: '', to: GONG, at: [0, 0], out: [0, 1], wide: 0 }, 0, this.e.u.uExpo as { value: number }, 0, FLOOR), 'closed floor over the pit'); this.root.add(this.floor_) }
     const m = this.floor_; m.visible = true; m.position.y = y - SUNKEN; ((m.material as THREE.RawShaderMaterial).uniforms.uLamp.value as THREE.Vector3).y = y + 3; m.updateMatrixWorld(true)
