@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [typecheck, lint, test, build]
+        run: [typecheck, lint, build]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +47,55 @@ jobs:
           cache-dependency-path: museum/package-lock.json
       - run: npm ci
       - run: npm run ${{ matrix.run }}
+
+  # the unit tests on six machines, each file on one of them (museum/scripts/tests/parts.mjs); the job `test` counts afterwards that all have run
+  part:
+    name: test ${{ matrix.part }} of 6
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            museum
+            docs
+            .github/workflows
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: museum/package-lock.json
+      - run: npm ci
+      - run: node scripts/tests/parts.mjs run ${{ matrix.part }}/6 "$RUNNER_TEMP/part-${{ matrix.part }}.jsonl"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-part-${{ matrix.part }}
+          path: ${{ runner.temp }}/part-${{ matrix.part }}.jsonl
+          overwrite: true
+          retention-days: 7
+
+  # green only when every test file has run exactly once and there are not fewer tests than before
+  test:
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: tests-part-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/rows
+      - run: node scripts/tests/parts.mjs count 6 "$RUNNER_TEMP/rows"
 
   postgres:
     name: ${{ matrix.file }} on Postgres
