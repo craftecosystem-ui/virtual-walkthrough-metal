@@ -254,7 +254,9 @@ export class Works {
   /** The works of one kind that may have their finest file now. One in the hand has it besides. */
   private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full' && !q.gone?.has('full') && !q.gone?.has('far'), (q) => this.apart(q)) }
   /** The file each work should have now: what it wants, unless others nearer to the eye have all the places for finest files. */
-  due() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); return l === 'full' && ((this.e.held !== q && !may.has(q)) || this.tooMuch(q)) ? 'near' : l } }
+  due() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); if (l === 'near' && this.spares(q)) return 'far'; return l === 'full' && ((this.e.held !== q && !may.has(q)) || this.tooMuch(q)) ? 'near' : l } }
+  /** Whether a work in a room that cannot be seen from here does with its far file, because more is held than should be. Once given up the near file is asked for again only with a quarter of all to spare, or when its room comes in sight: else it would go and come. */
+  private spares(q: Placed) { const { house: h, sight } = this.e; return !!sight && !!q.far && !!h.most && this.e.held !== q && !sight.rooms.has(q.slot.room) && q.slot.zone !== get().zone && (q.near ? h.over : h.room < h.most / 4) }
   /** Bytes that may still be laid on the card for the finest file of this work. One in the hand may go further, High has no such limit. */
   private roomOf(q: Placed) { const h = this.e.house; if (this.e.tier === 'high' || h.room === undefined) return Infinity; return this.e.held === q ? IN_HAND - h.held : h.room }
   /** For the work in the hand: the finest files of others go first, then rooms that are not needed here. */
@@ -307,7 +309,7 @@ export class Works {
     /* where memory is short the last finest file goes too when nobody stands before its work any more: some take 500 MB, and one stayed through the whole Hold */ const may = new Set(this.full()); if (this.e.held) this.e.held.wished = now; for (const q of all) { if (may.has(q)) q.wished = now; else if (q.full && q.near && this.e.house.full && now - (q.wished ??= now) > LASTS) { this.free(q.full); q.full = null } }
     /* a work that should have its near file keeps it, also while all turns are taken and nobody asks for the next: else on a slow line it would go and come for ever */ let due: ReturnType<Works['due']> | undefined; const asked = (q: Placed) => this.near(q, sees) && this.instead(q, (due ??= this.due())(q)) !== 'far'
     for (const q of old('near', T.keepNear)) if (now - q.used > 1500 && !asked(q)) { this.free(q.near!); q.near = null }
-    for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > 20000 && !asked(q)) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > (this.e.house.over ? 20000 : 60000)) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
+    for (const q of all) { if (q.full && this.wants(q) !== 'full' && now - q.used > 4000) { this.free(q.full); q.full = null } if (q.near && now - q.used > (this.e.house.over && this.spares(q) ? 4000 : 20000) && !asked(q)) { this.free(q.near); q.near = null } if (q.far && !this.near(q, sees) && now - q.used > (this.e.house.over ? 20000 : 60000)) { this.free(q.far); q.far = null; if (!q.near && !q.full) this.unrest(q) } q.state = q.near || q.full ? 2 : q.far ? 1 : 0 }
   }
   url(q: Placed, l: Lod) { const m = q.piece.model; return m.endsWith('.glb') ? m : `${m}${l === 'near' ? '' : '.' + l}.glb` }
   async fetch(q: Placed, l: Lod) {

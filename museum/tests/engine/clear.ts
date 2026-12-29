@@ -66,3 +66,9 @@ test('the coins of the tray in the Market, pressed from beside it', () => {
   camera.position.set(13.86, 17.02, -16.16); for (const id of ['1f5a0ce9', '45ba53ef', 'b571a7de', '960e5355', 'f0b54bc9']) { const q = by(id); camera.lookAt(q.mid); camera.updateMatrixWorld(); assert.equal(works.pick(new THREE.Vector2(), [q.slot.zone])?.piece.id, id) }
   const q = by('1f5a0ce9'), at = q.mid.clone(); at.y += 0.012; camera.lookAt(at); camera.updateMatrixWorld(); assert.equal(works.pick(new THREE.Vector2(), [q.slot.zone])?.piece.id, '1f5a0ce9', 'a finger a little beside it finds it still')
 })
+test('over the limit a work in a room out of sight does with its far file, and does not come and go', () => {
+  const q = own.find((k) => k.slot.room === 'hold-steam' && k.dims)!, stand = own.find((k) => k.slot.zone === 'iron')!, due = () => (works as unknown as { due(): (q: Placed) => string }).due()(q), o = new THREE.Object3D()
+  camera.position.copy(q.mid).add(new V(3, 0, 0)); assert.ok(stand); q.far = o; q.near = o; e.sight = { rooms: new Set(['iron']) }; assert.equal(due(), 'near'); house.over = true; house.room = -50; assert.equal(due(), 'far')
+  q.near = null; house.over = false; house.room = 120; assert.equal(due(), 'far', 'not asked for again at once'); house.room = 300; assert.equal(due(), 'near'); house.room = -50; e.sight = { rooms: new Set(['iron', 'hold-steam']) }; assert.equal(due(), 'near', 'in sight nothing is held back')
+  q.far = null; q.near = o; house.over = true; e.sight = { rooms: new Set(['iron']) }; assert.equal(due(), 'near', 'without a far file the near one stays'); q.near = null; e.sight = null; house.over = false; house.room = 1000
+})
