@@ -68,7 +68,7 @@ float forged(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 k=vec4(0.,5
 /* Hot in the lower third and again where the trunk forks; between them and beyond them black iron with the colours of tempering. */
 float heatAt(vec3 P){
   vec3 l;float r=distance(P.xz,${TRUNK}.xz),s=P.y+max(r-.65,0.)*.95,t=max(max(1.04-s*.46,.78*exp(-(s-3.)*(s-3.)*5.)),.38-s*.07)*(1.-smoothstep(.75,1.05,r)*(1.-smoothstep(2.3,2.8,P.y)))*(1.-smoothstep(3.2,4.2,r));
-${FEET.map((f) => `  l=vec3(${f},.76).xzy-P;t=max(t,1.3*exp(-dot(l,l)*3.6));`).join('\n')}
+${FEET.map((f) => `  l=vec3(${f},.72).xzy-P;l.y*=1.+.7*step(l.y,0.);t=max(t,1.24*exp(-dot(l,l)*4.2));`).join('\n')}
   return t*smoothstep(.05,.2,P.y);}/* the plates the feet stand on are cold */
 /* What iron of that heat gives of itself: nothing below a dark red. */
 vec3 ironAt(float t){return vec3(.13,.007,.0008)*smoothstep(.32,.66,t)+vec3(.34,.052,.002)*smoothstep(.54,1.,t)+vec3(.50,.21,.014)*smoothstep(.8,1.12,t);}
@@ -90,7 +90,7 @@ const own = `uniform vec4 uThrow;uniform vec3 uThrowTone;uniform vec4 uCone;unif
 export const THROWN = `${own}
 /* The net: two sets of slanting wires, none quite straight or quite as thick as the next, with a knot where two cross. */
 float netAt(float turn,float y,float soft_){float a=turn*17.188734,b=y*1.83;vec2 u=vec2(a+b,a-b);u+=.09*vec2(sin(turn*31.+y*2.3),sin(turn*23.-y*2.9+1.7))+.05*vec2(sin(turn*67.-y*5.1),sin(turn*71.+y*4.3));vec2 k=floor(u+.5),c=abs(u-k);k=mod(k,108.);vec2 w=.062+.026*sin(k*vec2(2.4,3.7)+vec2(.3,1.1));vec2 l=1.-smoothstep(w-soft_,w+soft_,c);return max(max(l.x,l.y),1.-smoothstep(.15-soft_*1.4,.15+soft_*1.4,length(c)));}
-float discAt(vec2 q,vec4 h){return 1.-smoothstep(h.w*.5,h.w*1.12,distance(q,h.xy));}
+float discAt(vec2 q,vec4 h){return 1.-smoothstep(h.w*.2,h.w*1.35,distance(q,h.xy));}
 /* The double row is found by its place along the row: two holes are asked, never all. */
 float coinsAt(vec2 q,float w){if(uCoins<2)return 0.;float n=float(uCoins/2-1);int i=int(clamp(floor(dot(q-uRow.xy,uRow.zw)*n+.5),0.,n))*2+uMany;vec4 a=uHoles[i],b=uHoles[i+1];return max(discAt(q,a)*step(a.z,w),discAt(q,b)*step(b.z,w));}
 float thrown(vec3 P){
