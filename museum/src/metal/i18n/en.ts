@@ -99,6 +99,8 @@ export const en = {
   'half.west': 'West half',
   'shut.title': 'Not open yet',
   'shut.text': '{name} will open later. This is the first part of the museum.',
+  'gate.waits': 'This floor cannot be fetched just now. The museum keeps trying.',
+  'gate.now': 'Try now',
   'way.west': 'Way up in the west wall',
   'way.east': 'Way up in the east wall',
   'way.bells': 'To the eight bells',

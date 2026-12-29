@@ -158,6 +158,8 @@ const AHEAD: Record<Tier, number> = { low: 40, medium: 100, high: 200 }
 
 /** So long, ms, no byte may come while something is waited for in the dark; and so long what was held back is let go then. */
 const IDLE = 1500, FREED = 5000
+/** After so long before a closed gate, ms, it is said that its storey cannot be fetched just now. */
+const STALLS = 30000
 export class House {
   readonly root = new THREE.Group()
   readonly suites: Suite[] = []
@@ -305,6 +307,18 @@ export class House {
   private lacksAbove(id: string) { const [k] = this.aboveIt(id); return k !== undefined && !this.storeyHere(k) && !this.suites.some((s) => (s.id === k || s.far?.id === k) && s.gave) }
   /** The closed gate somebody comes up to: how much of the storey behind it is here, 0 to 1; null where none is closed. */
   get gateWaits(): number | null { if (this.e.hidden || this.way) return null; const id = this.doors.storey(this.e.camera.position); if (!id || !this.suites.some((q) => q.id === id)) return null; const l = [id, ...this.aboveIt(id).slice(0, 1)].map((k) => Math.max(...this.suites.filter((q) => q.id === k || q.far?.id === k).map((q) => this.partHere(q)))); return l.reduce((a, b) => a + b, 0) / l.length }
+  /** What keeps this gate closed: the light form first, then the storey itself, and the one above only where it is that which is missing. */
+  private keepsShut(id: string) { return [id, ...(this.lacksAbove(id) ? this.aboveIt(id).slice(0, 1) : [])].filter((k) => !this.storeyHere(k)).flatMap((k) => this.suites.filter((s) => s.id === k || s.far?.id === k)).sort((a, b) => Number(!!b.far) - Number(!!a.far)) }
+  private stall: { id: string; since: number; seen: number; share: number; moved: number; asked: number } | null = null
+  /** Whether somebody has stood before this closed gate for half a minute and nothing of its storey has come for as long, or it was given up. While it comes in, however slowly, it is not. `share`: how much of it is here, null where no gate is closed. What the store does not have is asked for again here once a minute; elsewhere it never is. */
+  gateStalls(now: number, share: number | null): boolean {
+    const id = share === null ? null : this.doors.storey(this.e.camera.position); if (share === null || !id) { if (this.stall && now - this.stall.seen > 3000) this.stall = null; return false }
+    const g = this.stall?.id === id ? this.stall : (this.stall = { id, since: now, seen: now, share, moved: now, asked: now }), l = this.keepsShut(id), away = l.length > 0 && l.every((s) => s.state === 'away'); g.seen = now; if (share !== g.share) { g.share = share; g.moved = now }
+    if (l.some((s) => s.state === 'coming')) g.moved = Math.max(g.moved, lastByte()); if (away && l.some((s) => s.lost === Infinity) && now - g.asked > 60000) this.tryGate(now)
+    return now - g.since > STALLS && (now - g.moved > STALLS || (away && l.some((s) => !!s.gave)))
+  }
+  /** Asks at once for what keeps the gate closed, past every pause; for nothing twice while it is on its way. */
+  tryGate(now = performance.now()) { const g = this.stall; if (!g) return; g.asked = g.moved = now; for (const s of this.keepsShut(g.id)) if (s.state === 'away') void this.bring(s) }
   /** The light form of the storey behind the gate one is about to come to: that of the hall one is in, and on the stairs those next to one. It fills the picture as soon as the gate is in sight, and stood behind far bells and storeys far below. One that was given up is asked for again here after its pause, for the gate stays closed until then. On the ground floor the hall has its own order, `early`. */
   private gateNext(s: Suite) {
     if (!s.far || !inShaft(s.far) || s.far.state === 'here' || s.far.box.isEmpty() || this.way || this.e.hidden || get().zone === GONG) return false
