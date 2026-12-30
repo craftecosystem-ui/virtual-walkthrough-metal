@@ -56,8 +56,9 @@ export class Film {
   next: THREE.Vector3 | null = null
   /** The heights between which the gong carries the film now or in a moment, and where to. */
   ride: { way: readonly [number, number]; goal: string } | null = null
-  /** Whether it has stood still for a while because something is on its way. */
-  get waits() { return this.playing && this.tour && this.stoodFor > 0 && performance.now() - this.since > SAYS }
+  /** Whether it has stood still, or been dark, for a while because something is on its way. */
+  get waits() { const now = performance.now(); return this.playing && this.tour && ((this.stoodFor > 0 && now - this.since > SAYS) || (this.dark > 0 && now - this.dark > SAYS)) }
+  private dark = 0
   /** Seconds ahead at which something was not here when they were looked at. */
   private gaps: number[] = []
   private reach = LATER
@@ -85,7 +86,7 @@ export class Film {
   play(from = 0, to = ARRIVAL[ARRIVAL.length - 1].t, then: (() => void) | null = null) { this.tour = false; this.begin(from, to, then) }
   /** The film through all levels, from any second of it. Called under the dark. */
   show(from = 0, then: (() => void) | null = null) { this.tour = true; from = this.from(from) ?? 0; this.weather = { was: weatherOf(get()), now: weatherOf(get()) }; this.hours = true; this.begin(from, KEYS[KEYS.length - 1].t, then) }
-  private begin(from: number, to: number, then: (() => void) | null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; this.pace = 1; this.waited = this.stoodFor = this.looked = 0; this.looks = null; this.to = null; this.ending = false; this.reach = LATER; this.left = -Infinity; this.clear = from; set({ phase: 'film', open: null }); if (this.tour) this.opens(); this.update(0) }
+  private begin(from: number, to: number, then: (() => void) | null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; this.pace = 1; this.waited = this.stoodFor = this.looked = 0; this.looks = null; this.to = null; this.ending = false; this.reach = LATER; this.left = -Infinity; this.dark = 0; this.gaps = []; this.clear = from; set({ phase: 'film', open: null }); if (this.tour) this.opens(); this.update(0) }
   stop() {
     if (!this.playing) return; this.playing = false; this.soon = []; this.next = this.ride = null; this.to = null; this.e.house.trip = []
     /* the visitor's own weather comes back, unless he has chosen another meanwhile */ const w = this.weather; this.weather = null; if (w && w.now !== w.was && weatherOf(get()) === w.now) setWeather(w.was)
@@ -169,7 +170,7 @@ export class Film {
   /** The film through the museum. It goes no faster than its rooms come, and never into one that is not here. */
   private through(dt: number) {
     const e = this.e, c = e.camera, l = new THREE.Vector3(), now = performance.now(), dark = e.hidden, was = this.t; this.look(now)
-    /* it stands still under the dark, and begins again with the first light */ if (dark) dt = 0; if (!dt) this.stoodFor = 0
+    /* it stands still under the dark, and begins again with the first light */ if (dark) { dt = 0; this.dark ||= now } else this.dark = 0; if (!dt) this.stoodFor = 0
     if (dt > 0) {
       const ahead = this.clear - this.t, end = this.clear >= Math.min(this.end, this.t + AHEAD) - LOOK * 1.5, may = end ? 1 : Math.max(0, Math.min(1, (ahead - 0.2) / SLOWS)); this.pace += (may - this.pace) * (1 - Math.exp(-dt * 2)); this.pace = Math.min(this.pace, end ? 1 : Math.max(0, ahead / 0.4))
       const cut = cutAfter(KEYS, this.t), stop = cut?.from ?? this.end; this.t = Math.min(stop, this.t + dt * this.pace)
@@ -177,7 +178,7 @@ export class Film {
         if (cut && this.t >= cut.from - DUSK) this.go(cut.to)
         else if (!cut && this.t >= this.end - DUSK) this.ends(this.then)
         else if (ahead <= 0 && this.pace < 0.02 && !e.hereAt(c.position)) this.go(this.t) /* what one stood in has gone: the dark comes over it, and stays until it is back */
-        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; if (e.house.lacksTrip) this.awaited = now; const long = now - this.since, silent = now - (e.house.lacksTrip ? lastByte() : this.awaited) /* when all has come, what still comes is for later: nothing of it opens this way, but it has the same time to open */; if (this.shut || (this.stoodFor > DRAWN && Math.min(long, silent) > STILL * 1000)) { this.stoodFor = 0; const on = this.shut ? cut?.to ?? null : this.beyond(); if (on !== null) this.go(on); else this.ends() } } else this.stoodFor = 0
+        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; const lacks = e.house.lacksTrip || (!!this.next && e.house.hereFor(this.next) && !e.hereAt(this.next)) /* a room, or a work of the next place */; if (lacks) this.awaited = now; const long = now - this.since, silent = now - (lacks ? lastByte() : this.awaited) /* when all has come, what still comes is for later: nothing of it opens this way, but it has the same time to open */; if (this.shut || (this.stoodFor > DRAWN && Math.min(long, silent) > STILL * 1000)) { this.stoodFor = 0; const on = this.shut ? cut?.to ?? null : this.beyond(); if (on !== null) this.go(on); else this.ends() } } else this.stoodFor = 0
       }
     }
     this.at(this.t, c.position, l); c.up.set(0, 1, 0); if (c.position.distanceToSquared(l) > 1e-6) c.lookAt(l); c.updateMatrixWorld(); this.gong(); if (this.hours) this.mood()
