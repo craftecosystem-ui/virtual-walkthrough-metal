@@ -60,6 +60,7 @@ jobs:
       max-parallel: 12
       matrix:
         include:
+          - { name: quick, args: '--only round --most 24', prove: 20 }
           - { name: round, args: '--only round --most 80', prove: 60 }
           - { name: gong, args: '--only gong --most 80', prove: 60 }
           - { name: gold, args: '--only gold --most 80', prove: 60 }
