@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { face, faced } from '../../src/metal/engine/door'
+import { face, faced, faceOf } from '../../src/metal/engine/door'
 import { doorway, dusk, duskOf, dusky, ownLeaves, GATE, plateAt, SECOND, toTheAir } from '../../src/metal/engine/dusk'
+import { ends } from '../../src/metal/engine/shut'
+import { LAYOUT } from '../../src/metal/world/plan'
+import { outline } from '../../src/metal/world/outline'
 
 test('the doorway of a room on its way is dark at once and softly gone when the room is there', () => {
   assert.equal(dusk(0, false, 0.016), 1); let k = 1, n = 0; while (k > 0 && n < 100) { const was = k; k = dusk(k, true, 0.05); assert.ok(k < was && was - k < 0.1); n++ } assert.ok(n > 8 && n < 20); assert.equal(dusk(1, true, 0.016, true), 0, 'who asked for no movement sees none')
@@ -32,6 +35,13 @@ test('the plate wears the bronze of the closed doors, keeps its fading, and is d
   const end = { from: 'a', to: 'b', at: [3, 7] as [number, number], out: [0, 1] as [number, number], wide: 2 }, turn = new THREE.Matrix4().makeRotationY(0.7), c = [2, 5, 7.1, 4, 5, 7.1, 4, 8, 7.1, 2, 8, 7.1], m = faced(duskOf(c, 'b', turn.clone().invert()), end, 5, turn, { value: 1 }, 0), u = (m.material as THREE.RawShaderMaterial).uniforms, size = u.uSize.value as THREE.Vector2
   assert.ok(Math.abs(size.x - 1) < 1e-4 && Math.abs(size.y - 3) < 1e-4, `${size.toArray()}`); assert.equal(u.uDusk.value, 1); assert.equal(u.uFace.value, 1); assert.equal((m.material as THREE.RawShaderMaterial).premultipliedAlpha, true)
   let k = 1, n = 0; while (k > 0 && n < 100) { const was = k; k = face(k, true, 0.05); assert.ok(was - k < 0.1); n++ } assert.ok(n > 8 && n < 20); assert.ok(face(0, false, 0.05) > 0); assert.equal(face(1, true, 0.01, true), 0)
+})
+test('on the gong the leaf at the back of a hall is bronze from the first picture on, moving or not; only the plates in the gates go dark', () => {
+  const back = { leaf: { way: {}, level: 29.8 } }; for (const still of [false, true]) { let k = 1; for (let i = 0; i < 100; i++) { k = faceOf(k, back, i < 60, 0.05, still); assert.equal(k, 1, `picture ${i}`) } }
+  let k = 1; for (let i = 0; i < 40; i++) k = faceOf(k, {}, true, 0.05); assert.equal(k, 0); for (let i = 0; i < 40; i++) k = faceOf(k, {}, false, 0.05); assert.equal(k, 1)
+  const house = readFileSync('src/metal/engine/house.ts', 'utf8'); assert.match(house, /f\.value = faceOf\(f\.value as number, m\.userData, gong\.state === 'moving'/); assert.match(house, /if \(!round_\) m\.userData\.leaf = \{ way, level \}/)
+  const shapes = new Map(LAYOUT.rooms.map((r) => [r.id as string, outline(r.shape)])), holds = (id: string, x: number, z: number) => !!shapes.get(id)?.holds(x, z); for (const f of ['house', 'market', 'field', 'voice', 'body', 'sky', 'lamp']) { const own = new Set(LAYOUT.rooms.filter((r) => new RegExp(`^${f}-(hall-|east$|west$)`).test(r.id)).map((r) => r.id)); assert.ok(own.size >= 4, f)
+    const out = ends(LAYOUT.doors, own, (id) => own.has(id), holds).filter((e) => dusky(e.from, e.to, () => false)); for (const side of ['north', 'south']) assert.ok(out.some((e) => e.from === `${f}-hall-${side}` && e.to === `${f}-${side}`), `${f}: no leaf in the ${side} doorway`) }
 })
 test('the two doorways of the hall below stay closed until the open air is here too: through the bridge alone one looked into the bare sky', () => {
   assert.ok(toTheAir('mouth-south', 'cross-4') && toTheAir('mouth-north', 'cross-0')); for (const [a, b] of [['mouth-south', 'mouth-up-west'], ['cross-4', 'mouth-south'], ['cross-4', 'copper'], ['mouth-up-west', 'house-north'], ['round', 'mouth-south']]) assert.ok(!toTheAir(a, b), `${a} ${b}`)
