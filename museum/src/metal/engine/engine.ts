@@ -26,6 +26,7 @@ import type { Live, LiveMaker } from './live'
 import { OPEN_AIR, Plain, theRough } from './plain'
 import { ownGleam } from './beams'
 import { LAYER, Polish } from './polish'
+import { CRAWL, Pace } from './pace'
 import { Post } from './post'
 import { Ready } from './ready'
 import { groundIn, look } from './sight'
@@ -61,8 +62,6 @@ const BELLS = new Set<string>(P.PLAN.bells.map((b) => b.id))
 /** From where rain can be seen: the open air, and the crown under its open leaves. */
 const OPEN_SKY: readonly P.ZoneId[] = [...OPEN_AIR, 'dancer']
 
-/** Milliseconds a picture from which the museum no longer moves but steps. */
-const CRAWL = 45
 /** How much stronger the visitor's own lamp is held to a work the more light that work has already: beside the strong lamps over the gold a small one was not to be seen, and over a dark bronze the same lamp would burn it pale. Silver and the other pale metals throw most of it back and would burn white: they get less. `material`: the first metal it names is the one most of the work is made of. Measured on four works. */
 export const besideOwn = (own: number, material = '') => Math.min(PALE.test(material) ? 4 : 16, Math.max(2, 1.6 * Math.sqrt(own)))
 const PALE = /^(nickel silver|silver|tin|pewter|platinum|palladium|alumini?um|chrom|nickel)\b/i
@@ -116,7 +115,9 @@ export class Engine {
   stats = { calls: 0, triangles: 0, programs: 0, ms: 0, scale: 1 }
   private clock = new THREE.Timer()
   private raf = 0
-  private scale = 1
+  private sharp = new Pace()
+  private get scale() { return this.sharp.scale }
+  private set scale(k) { this.sharp.scale = k }
   private times: number[] = []
   private dead = false
   private stocked = false
@@ -128,8 +129,6 @@ export class Engine {
   private paused = false
   private blank = false
   private seenOnce = false
-  private good = 0
-  private most = 1
   private ro: ResizeObserver
   private inspect: Hand | null = null
   private last: Placed | null = null
@@ -273,7 +272,7 @@ export class Engine {
   /** `of`: the very one that is meant, where an enlargement stands beside its work. */
   openPiece(id: string, of?: Placed) {
     const q = of ?? this.stood(id); if (!q) return
-    if (this.scale < 1 && !this.eyes) { this.scale = 1; this.times.length = this.span = 0; this.fit() }
+    if (this.scale < 1 && !this.eyes) { this.sharp.whole(); this.times.length = this.span = 0; this.fit() }
     const v = this.visitor, view = viewOf(q.tall, q.radius, this.fov, this.camera.aspect, q.dims ? faceOf([q.dims.w, q.dims.h, q.dims.d], q.slot.pose) : undefined); this.last = q; this.inspect = { piece: q, view, yaw: (this.faces(q) * Math.PI) / 180, pitch: view.pitch, spin: 0, to: 0, on: 0, more: 0, dist: view.dist, lamp: new THREE.Vector2(-0.62, 0.42), back: { p: v.pos.clone(), yaw: v.yaw, pitch: v.pitch } }
     this.placeEye(); if (this.covered) this.sight = null; q.used = performance.now(); set({ open: plainId(id), phase: 'inspect' })
   }
@@ -366,11 +365,9 @@ export class Engine {
   private pace(ms: number) {
     if (this.fixedScale || this.eyes || this.inspect) return
     if (ms > 1000) return; this.times.push(ms); this.span += ms; if (this.times.length < 50 && (this.span < 1500 || this.times.length < 6)) return
-    const s = [...this.times].sort((a, b) => a - b)[this.times.length >> 1], crawls = s > CRAWL; this.times.length = this.span = 0; let next = this.scale; const least = this.least
-    if (s > 21) { if (this.good < 0) this.most = Math.max(least, this.scale * 0.95); this.good = 0; next = Math.max(least, this.scale * (crawls ? 0.75 : 0.88)) }
-    else if (s < 17.8) { this.good = Math.abs(this.good) + 1; if (this.good % 60 === 0) this.most = 1; if (this.good % 3 === 0 && this.scale < this.most) { next = Math.min(this.most, this.scale * 1.08); this.good = -this.good } }
-    if (crawls && this.scale < least + 0.02 && this.stocked && !this.flight && this.house.idle && this.works.idle) { if (++this.heavy === 4) this.tooMuch() } else if (!crawls) this.heavy = 0
-    if (Math.abs(next - this.scale) > 0.005) { this.scale = next; this.fit() }
+    const s = [...this.times].sort((a, b) => a - b)[this.times.length >> 1], crawls = s > CRAWL; this.times.length = this.span = 0; const least = this.least, was = this.scale
+    if (crawls && (this.scale < least + 0.02 || this.sharp.tried) && this.stocked && !this.flight && this.house.idle && this.works.idle) { if (++this.heavy === 4) this.tooMuch() } else if (!crawls) this.heavy = 0
+    if (Math.abs(this.sharp.look(s, least) - was) > 0.005) this.fit()
   }
   private span = 0
   private heavy = 0

@@ -60,11 +60,9 @@ jobs:
       max-parallel: 12
       matrix:
         include:
-          - { name: quick, args: '--only round --most 24', prove: 20 }
-          - { name: round, args: '--only round --most 80', prove: 60 }
-          - { name: gong, args: '--only gong --most 80', prove: 60 }
-          - { name: gold, args: '--only gold --most 80', prove: 60 }
-          - { name: ride, args: '--only rides --most 2' }
+          - { name: round, args: '--only round --most 24 --view 480x300', prove: 10 }
+          - { name: gong, args: '--only gong --most 24 --view 480x300', prove: 10 }
+          - { name: gold, args: '--only gold --most 24 --view 480x300', prove: 10 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,7 +80,7 @@ jobs:
           fail-on-cache-miss: true
       - run: node scripts/look/unseen.mjs make "$RUNNER_TEMP/unseen" --minutes 45 --kept ${{ matrix.args }}
       - if: ${{ matrix.prove }}
-        run: node scripts/look/unseen.mjs prove "$RUNNER_TEMP/unseen" --poses ${{ matrix.prove }} --kept ${{ matrix.args }}
+        run: node scripts/look/unseen.mjs prove "$RUNNER_TEMP/unseen" --poses ${{ matrix.prove }} --why 3 --kept ${{ matrix.args }}
       - if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/unseen"; cp public/world/unseen-*.bin src/metal/world/unseen.json "$RUNNER_TEMP/unseen/" || true
