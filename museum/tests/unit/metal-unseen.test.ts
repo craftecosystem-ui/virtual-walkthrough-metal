@@ -8,7 +8,7 @@ import { nameOfPart, nameOfWork, packed, partsOf, put, roomOf, stampOf, Unseen }
 import TABLES from '../../src/metal/world/unseen.json'
 
 const head = { tier: 'high', rooms: [['round', 'aa-bb'], ['copper', 'cc-']] as [string, string][], parts: ['p0', 'p1', 'p2', ...Array.from({ length: 400 }, (_, i) => `q${i}`)], of: [0, 0, 1, ...Array(400).fill(1)] as number[], works: ['w0'], floors: ['round'] }
-const cell = (x: number, z: number, y: number, asked: number[], seen: number[], more: Partial<{ on: boolean; floor: number; askedBelow: number[]; seenBelow: number[] }> = {}) => ({ x, z, y, on: false, floor: 0, askedBelow: [], seenBelow: [], asked, seen, ...more })
+const cell = (x: number, z: number, y: number, asked: number[], seen: number[], more: Partial<{ on: number; floor: number; askedBelow: number[]; seenBelow: number[] }> = {}) => ({ x, z, y, on: 0, floor: 0, askedBelow: [], seenBelow: [], asked, seen, ...more })
 const table = (l: ReturnType<typeof cell>[]) => new Unseen(packed(head, l).buffer), at = (t: Unseen, x: number, z: number, floor: string | null = null) => t.hidden(x, 1.62, z, null, floor), list = (s?: ReadonlySet<number>) => [...(s ?? [])].sort((a, b) => a - b)
 
 test('hidden is only what was asked there and seen neither there nor beside it', () => {
@@ -18,9 +18,9 @@ test('hidden is only what was asked there and seen neither there nor beside it',
   assert.equal(t.number('q399'), 402); assert.equal(t.number('w0'), 403); assert.equal(t.number('other'), undefined)
 })
 test('another storey, an eye too low or too high, and the gong have their own answers', () => {
-  const t = table([cell(5, 0, 0, [0, 1], []), cell(5, 0, 8.6, [2], []), cell(5, 1, 0.5, [], [0]), cell(5, 1, 8.6, [], [1]), cell(5, 0, 0, [402], [], { on: true })])
+  const t = table([cell(5, 0, 0, [0, 1], []), cell(5, 0, 8.6, [2], []), cell(5, 1, 0.5, [], [0]), cell(5, 1, 8.6, [], [1]), cell(5, 0, 0, [402], [], { on: 1 }), cell(0, 0, 4, [403], [], { on: 2 })])
   assert.deepEqual(list(t.hidden(5.5, 1.6, 0.5, null, null)!.eye), [1], 'a step beside counts, a storey above does not'); assert.deepEqual(list(t.hidden(5.5, 10.2, 0.5, null, null)!.eye), [2])
-  for (const y of [0.9, 2, 5]) assert.equal(t.hidden(5.5, y, 0.5, null, null), null); assert.deepEqual(list(t.hidden(5.5, 1.6, 0.5, 0, null)!.eye), [402]); assert.equal(t.hidden(5.5, 5.6, 0.5, 4, null), null, 'between two storeys'); assert.equal(t.hidden(5.5, 2.4, 0.5, 0, null), null)
+  for (const y of [0.9, 2, 5]) assert.equal(t.hidden(5.5, y, 0.5, null, null), null); assert.deepEqual(list(t.hidden(5.5, 1.6, 0.5, 0, null)!.eye), [402]); assert.equal(t.hidden(5.5, 5.6, 0.5, 4, null), null, 'between two storeys'); for (const [x, z] of [[5.5, 0.5], [-8, 3]]) assert.deepEqual(list(t.hidden(x, 5.9, z, 4.3, null, true)!.eye), [403], 'under way all of the plate is one place'); assert.equal(t.hidden(5.5, 9, 0.5, 7.4, null, true), null); assert.equal(t.hidden(5.5, 2.4, 0.5, 0, null), null)
 })
 test('the mirror has an answer of its own, for one floor only', () => {
   const t = table([cell(0, 0, 0, [0, 1, 2], [], { floor: 1, askedBelow: [0, 1], seenBelow: [] }), cell(0, 1, 0, [], [], { floor: 1, seenBelow: [1] })])

@@ -757,8 +757,8 @@ export class House {
   }
   private get veil(): Hidden | null { return this.said.of('veil', () => this.veils()) }
   private veils(): Hidden | null {
-    const t = this.unseen; if (!t || !this.e.hides || this.grows.size) return null; const { x, y, z } = this.e.camera.position, g = P.THE_GONG, on = g.aboard({ x, y: y - P.EYE, z }); if (on && !g.still) return null
-    const v = t.hidden(x, y, z, on ? g.y : null, this.floorNow); return v && v.needs.every((id) => !this.stale.has(id) && this.suites.some((s) => s.id === id && s.state === 'here' && s.far?.state !== 'here')) ? v : null
+    const t = this.unseen; if (!t || !this.e.hides || this.grows.size) return null; const { x, y, z } = this.e.camera.position, g = P.THE_GONG, on = g.aboard({ x, y: y - P.EYE, z }); const goes = on && g.state === 'moving'; if (on && !g.still && !goes) return null
+    const v = t.hidden(x, y, z, on ? g.y : null, this.floorNow, goes); return v && v.needs.every((id) => !this.stale.has(id) && this.suites.some((s) => s.id === id && s.state === 'here' && s.far?.state !== 'here')) ? v : null
   }
   /** Leaves out the parts of a room that are hidden, and says whether that is all of it. */
   private unveil(s: Suite, p: Place): boolean {
@@ -766,7 +766,7 @@ export class House {
     const key = `${p.shapes.length} ${p.outer.length} ${p.deep?.length ?? 0} ${p.hinges.length} ${p.cells.length}`; let k = p.parts
     if (k?.key !== key) { const l = this.still(s, p).map(({ m, name }) => ({ m, n: t.number(name) })); k = p.parts = { key, list: l, said: null, odd: [] }; for (const q of l) put(q.m, false) }
     if (k.said !== v) { k.said = v; k.odd = []; for (const { m, n } of k.list) { const eye = !!v && n !== undefined && v.eye.has(n), below = !!v && n !== undefined && v.below.has(n); put(m, eye); if (eye !== below) k.odd.push({ m, eye, below }) } }
-    if (!v || !k.list.length) return false; const rest = t.number(short(`${s.id}|rest`)), all = (l: ReadonlySet<number>) => k.list.every(({ n }) => n !== undefined && l.has(n)) && (rest === undefined || l.has(rest)); if (!all(v.eye)) return false; p.gone = !v.floor || all(v.below); return true
+    /* what turns, opens or swings was looked for in one of its places only: such a room is never left out as a whole */ if (!v || !k.list.length || !!p.folk || [p.hinges, p.gates, p.until, p.shutters, p.rings, p.motion, p.tray].some((l) => l.length)) return false; const rest = t.number(short(`${s.id}|rest`)), all = (l: ReadonlySet<number>) => k.list.every(({ n }) => n !== undefined && l.has(n)) && (rest === undefined || l.has(rest)); if (!all(v.eye)) return false; p.gone = !v.floor || all(v.below); return true
   }
   /** Its parts that neither turn nor open nor come and go by a rule of their own, by their names in the table. All forms of a cell have one name: whichever is drawn, what was seen of one holds for all. */
   still(s: Suite, p: Place): { m: THREE.Mesh; name: string }[] {

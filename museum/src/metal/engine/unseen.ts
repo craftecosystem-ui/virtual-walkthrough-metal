@@ -7,8 +7,8 @@ import { DEEP } from './deep'
  * In doubt a thing is drawn: a part the table has not asked for, a place it was not looked from, a room that has changed since, or one of those that should be seen that is not here yet, for that one might be what hides the rest.
  */
 export interface Head { tier: string; /** The rooms it was made with, by the names of their files. */ rooms: [id: string, stamp: string][]; parts: string[]; /** The room of each part. */ of: number[]; works: string[]; floors: string[]; sets: number; cells: number }
-/** One place: `on`: aboard the gong, whose height is `y` then. Numbers of sets: what was asked and what was seen, by the eye and in the mirror of the floor `floor`. */
-interface Cell { x: number; z: number; y: number; on: boolean; floor: number; asked: number; seen: number; askedBelow: number; seenBelow: number }
+/** One place: `on`: 1 aboard the gong at a stop, whose height is `y` then; 2 aboard while it goes, and then the whole plate is one place, at x 0 and z 0. Numbers of sets: what was asked and what was seen, by the eye and in the mirror of the floor `floor`. */
+interface Cell { x: number; z: number; y: number; on: number; floor: number; asked: number; seen: number; askedBelow: number; seenBelow: number }
 export interface Hidden { /** From the eye. */ eye: ReadonlySet<number>; /** In the mirror of the floor. */ below: ReadonlySet<number>; floor: number; /** The rooms of which something is seen: all of them have to be here. */ needs: readonly string[] }
 
 /** The eye above its floor, metres: from a child's, seated, to a tall visitor's. */
@@ -41,7 +41,7 @@ export class Unseen {
   private last: { key: Cell; floor: number; out: Hidden | null } | null = null
   constructor(b: ArrayBuffer) {
     const v = new DataView(b), n = v.getUint32(0, true); this.head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))) as Head; const { parts, works, sets, cells } = this.head; this.names = new Map([...parts, ...works].map((k, i) => [k, i])); let o = 4 + n
-    for (let k = 0; k < cells; k++, o += CELL) { const c: Cell = { x: v.getInt16(o, true), z: v.getInt16(o + 2, true), y: v.getInt16(o + 4, true) / 100, on: v.getUint8(o + 6) === 1, floor: v.getUint8(o + 7), asked: v.getUint32(o + 8, true), seen: v.getUint32(o + 12, true), askedBelow: v.getUint32(o + 16, true), seenBelow: v.getUint32(o + 20, true) }, q = c.x * 4096 + c.z, l = this.at.get(q); if (l) l.push(c); else this.at.set(q, [c]) }
+    for (let k = 0; k < cells; k++, o += CELL) { const c: Cell = { x: v.getInt16(o, true), z: v.getInt16(o + 2, true), y: v.getInt16(o + 4, true) / 100, on: v.getUint8(o + 6), floor: v.getUint8(o + 7), asked: v.getUint32(o + 8, true), seen: v.getUint32(o + 12, true), askedBelow: v.getUint32(o + 16, true), seenBelow: v.getUint32(o + 20, true) }, q = c.x * 4096 + c.z, l = this.at.get(q); if (l) l.push(c); else this.at.set(q, [c]) }
     this.from = new Uint32Array(sets + 1); for (let k = 0; k <= sets; k++, o += 4) this.from[k] = v.getUint32(o, true); this.body = new Uint8Array(b, o)
   }
   /** The number of a part or work, or none. */
@@ -50,12 +50,12 @@ export class Unseen {
   private each(set: number, f: (n: number) => void) { let n = -1, step = 0, shift = 0; for (let i = this.from[set]; i < this.from[set + 1]; i++) { const b = this.body[i]; step |= (b & 127) << shift; if (b & 128) { shift += 7; continue } n += step + 1; f(n); step = shift = 0 } }
   /** Rooms whose files are other ones now. */
   changed(stamp: (id: string) => string | undefined): string[] { return this.head.rooms.filter(([id, s]) => stamp(id) !== s).map(([id]) => id) }
-  private own(x: number, y: number, z: number, aboard: number | null): Cell | undefined {
-    let best: Cell | undefined, d = Infinity; for (const c of this.at.get(Math.floor(x) * 4096 + Math.floor(z)) ?? []) { if (c.on !== (aboard !== null)) continue; const up = y - c.y, k = aboard === null ? Math.abs(up - 1.6) : Math.abs(aboard - c.y), tall = aboard === null ? up : y - aboard; if (tall > EYES.from && tall < EYES.to && (aboard === null || k < RIDE) && k < d) { d = k; best = c } } return best
+  private own(x: number, y: number, z: number, aboard: number | null, on: number): Cell | undefined {
+    let best: Cell | undefined, d = Infinity; for (const c of this.at.get(Math.floor(x) * 4096 + Math.floor(z)) ?? []) { if (c.on !== on) continue; const up = y - c.y, k = aboard === null ? Math.abs(up - 1.6) : Math.abs(aboard - c.y), tall = aboard === null ? up : y - aboard; if (tall > EYES.from && tall < EYES.to && (aboard === null || k < RIDE) && k < d) { d = k; best = c } } return best
   }
-  /** What is hidden from an eye there, or null where nothing is known. `aboard`: how high the gong is, if one stands on it; `floor`: the polished floor that mirrors, by its name. */
-  hidden(x: number, y: number, z: number, aboard: number | null, floor: string | null): Hidden | null {
-    const own = this.own(x, y, z, aboard); if (!own) return null; const f = floor === null ? 0 : this.head.floors.indexOf(floor) + 1; if (this.last?.key === own && this.last.floor === f) return this.last.out
+  /** What is hidden from an eye there, or null where nothing is known. `aboard`: how high the gong is, if one stands on it, and `goes` while it is under way with its gates shut; `floor`: the polished floor that mirrors, by its name. */
+  hidden(x: number, y: number, z: number, aboard: number | null, floor: string | null, goes = false): Hidden | null {
+    const own = goes ? this.own(0, y, 0, aboard, 2) : this.own(x, y, z, aboard, aboard === null ? 0 : 1); if (!own) return null; const f = floor === null ? 0 : this.head.floors.indexOf(floor) + 1; if (this.last?.key === own && this.last.floor === f) return this.last.out
     const eye = new Set<number>(), below = new Set<number>(), needs = new Set<number>(), P = this.head.parts.length; this.each(own.asked, (n) => eye.add(n)); if (f && own.floor === f) this.each(own.askedBelow, (n) => below.add(n))
     // the hair-thin look that opens half a step beside counts here already
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const c of this.at.get((own.x + i) * 4096 + own.z + j) ?? []) { if (c.on !== own.on || Math.abs(c.y - own.y) > STEP) continue; this.each(c.seen, (n) => { eye.delete(n); if (n < P) needs.add(this.head.of[n]) }); if (below.size) this.each(c.seenBelow, (n) => below.delete(n)) }
@@ -64,10 +64,10 @@ export class Unseen {
 }
 
 /** The table as a file. Equal sets are kept once. */
-export function packed(head: Omit<Head, 'sets' | 'cells'>, cells: readonly { x: number; z: number; y: number; on: boolean; floor: number; asked: readonly number[]; seen: readonly number[]; askedBelow: readonly number[]; seenBelow: readonly number[] }[]): Uint8Array<ArrayBuffer> {
+export function packed(head: Omit<Head, 'sets' | 'cells'>, cells: readonly { x: number; z: number; y: number; on: number; floor: number; asked: readonly number[]; seen: readonly number[]; askedBelow: readonly number[]; seenBelow: readonly number[] }[]): Uint8Array<ArrayBuffer> {
   const sets = new Map<string, number>(), bodies: number[][] = [], set = (l: readonly number[]) => { const s = [...new Set(l)].sort((a, b) => a - b), k = s.join(); let n = sets.get(k); if (n === undefined) { sets.set(k, (n = sets.size)); const out: number[] = []; let was = -1; for (const v of s) { let d = v - was - 1; was = v; while (d > 127) { out.push((d & 127) | 128); d >>>= 7 } out.push(d) } bodies.push(out) } return n }
   const rows = cells.map((c) => ({ ...c, k: [c.asked, c.seen, c.askedBelow, c.seenBelow].map(set) })), h = new TextEncoder().encode(JSON.stringify({ ...head, sets: bodies.length, cells: rows.length } satisfies Head)), bytes = bodies.reduce((n, l) => n + l.length, 0), out = new Uint8Array(4 + h.length + rows.length * CELL + (bodies.length + 1) * 4 + bytes), v = new DataView(out.buffer); v.setUint32(0, h.length, true); out.set(h, 4); let o = 4 + h.length
-  for (const c of rows) { v.setInt16(o, c.x, true); v.setInt16(o + 2, c.z, true); v.setInt16(o + 4, Math.round(c.y * 100), true); v.setUint8(o + 6, c.on ? 1 : 0); v.setUint8(o + 7, c.floor); c.k.forEach((n, i) => v.setUint32(o + 8 + i * 4, n, true)); o += CELL }
+  for (const c of rows) { v.setInt16(o, c.x, true); v.setInt16(o + 2, c.z, true); v.setInt16(o + 4, Math.round(c.y * 100), true); v.setUint8(o + 6, c.on); v.setUint8(o + 7, c.floor); c.k.forEach((n, i) => v.setUint32(o + 8 + i * 4, n, true)); o += CELL }
   let at = 0; for (const l of [...bodies, []]) { v.setUint32(o, at, true); o += 4; at += l.length } for (const l of bodies) { out.set(l, o); o += l.length } return out
 }
 /** The room of a form that stands in for it from afar. */
