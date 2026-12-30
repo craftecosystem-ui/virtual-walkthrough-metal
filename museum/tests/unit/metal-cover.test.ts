@@ -25,7 +25,7 @@ test('the picture that stays outlasts every picture of a long wait, those drawn 
   const size = 7, screen = new Shown(), rest = new Pause(), seen: string[] = []; let on = 'nothing', drawn = 0
   /* the engine's loop, sixty pictures a second: `lack` seconds from 1 on something is waited for */
   const walk = (lack: number, seconds: number, fade = 1, wide = (_: number) => size) => { on = 'nothing'; drawn = 0; seen.length = 0; for (let i = 0; i < seconds * 60; i++) {
-    const t = i / 60, waits = t >= 1 && t < 1 + lack; post = { shut: waits ? 0 : 1, fade: waits ? fade : 1 }, dark = post.shut * post.fade <= 0
+    const t = i / 60, waits = t >= 1 && t < 1 + lack, post = { shut: waits ? 0 : 1, fade: waits ? fade : 1 }, dark = post.shut * post.fade <= 0
     if (!dark) rest.up(); const next = screen.next(true, post, wide(t), dark, dark && rest.due(t * 1000)); if (next === 'clear') on = 'black'; if (next === 'draw') { if (!screen.stays) on = post.shut * post.fade > 0.99 ? 'whole' : post.shut * post.fade > 0 ? 'dim' : 'black'; if (dark) { drawn++; rest.drew(t * 1000) } screen.drew(post.shut * post.fade, wide(t)) } seen.push(on) } }
   walk(6, 9); assert.deepEqual([...new Set(seen)], ['whole'], 'never black and never half light'); assert.ok(drawn >= 5, `${drawn} drawn behind it`)
   walk(6, 9, 0); assert.ok(seen.includes('black'), 'under the cover of a jump the old place goes'); assert.equal(seen.at(-1), 'whole')
