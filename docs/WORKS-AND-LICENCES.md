@@ -426,4 +426,5 @@ and brought to their stated size. Where a file did not say how its surface shine
 ## The rest of this repository
 
 Code, drawings and texts carry no licence yet. The icons of the README come from [Lucide](https://lucide.dev), under the
-[ISC licence](readme-kit/LICENSE-lucide.txt).
+[ISC licence](readme-kit/LICENSE-lucide.txt). The microphone at the great bell is "mic" of Google's
+[Material Icons](https://fonts.google.com/icons), under the [Apache licence 2.0](https://www.apache.org/licenses/LICENSE-2.0).
