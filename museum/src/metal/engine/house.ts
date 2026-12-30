@@ -106,6 +106,8 @@ interface PackedRoom {
 interface Index { rooms: Record<string, PackedRoom>; skins: Record<string, PackedSkin> }
 interface Points { colour: Picture[]; metres: [number, number]; at: Float32Array; door: number }
 /** Where the closed leaf of a doorway stands. */
+/** A place, and for the film where it looks from there. */
+export interface Spot { x: number; y: number; z: number; to?: { x: number; y: number; z: number } }
 interface Leaf { way: End; level: number }
 interface Hinge { node: THREE.Object3D; base: THREE.Matrix4; at: THREE.Vector3; axis: THREE.Vector3; turn: number; door: boolean; waits: string | null; open: number; world: THREE.Vector3 }
 /** Pieces of a flight that reach through the skin of the great Bell, and how much of each lies within it. */
@@ -1068,12 +1070,12 @@ export class House {
   set trip(l: readonly Suite[]) { this.trip_ = l }
   private trip_?: readonly Suite[]
   /** What has to be here for an eye at this place, wherever it looks: the rooms round it, and of those farther off their light form where there is one. */
-  private asksAt(eye: { x: number; y: number; z: number }, kept?: { sight: Seen | null; on: string[] }): Suite[] {
+  private asksAt(eye: Spot, kept?: { sight: Seen | null; on: string[] }): Suite[] {
     const { sight, on } = kept ?? { sight: look(eye), on: P.SIGHT.standing(eye) }, out: { s: Suite; d: number }[] = [], at = new THREE.Vector3(eye.x, eye.y, eye.z)
     if (!sight) return this.suites.filter((s) => s.id === 'outside' || s.of?.id === 'outside' || (this.farBell(s) && s.far!.state !== 'here'))
     /* in the Fire the ceiling is closed until every storey over it is here: the film never shows that lid */ const below = eye.y < 0 && on.some((id) => id.startsWith('fire')), inside = byGong(eye), without = beyondCore(eye, on), hold = beyondHold(eye, on)
     for (const s of this.suites) {
-      if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s), over = tube && below; if (!own && !over && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue; if (!own && ((without && IN_CORE.test(s.id)) || (hold && IN_HOLD.test(s.id)) || (!tube && (inside || HALLS.test(s.id)) && this.offLevel(s, eye.y - P.EYE)))) continue
+      if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s), over = tube && below; if (!own && !tube && this.aback(s, eye)) continue; if (!own && !over && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue; if (!own && ((without && IN_CORE.test(s.id)) || (hold && IN_HOLD.test(s.id)) || (!tube && (inside || HALLS.test(s.id)) && this.offLevel(s, eye.y - P.EYE)))) continue
       if (tube && !over && !s.box.isEmpty() && !(s.box.min.y < sight.high && s.box.max.y > sight.low)) continue
       const d = own || s.box.isEmpty() ? 0 : s.box.distanceToPoint(at), far = this.suites.find((q) => q.far === s && !q.gave), close = own || (d < 8 && !tube); if (this.small && !close && !over && d > 10) continue
       out.push({ s: close || !far || s.state === 'here' ? s : far, d })
@@ -1081,15 +1083,21 @@ export class House {
     }
     return out.sort((a, b) => a.d - b.d).map((q) => q.s)
   }
+  /** Whether a room lies wholly beside or behind the picture of the film, which nobody turns: it looks one way only. By the points of the compass, with a margin for what it turns between two looks. A room that stands in several places is always asked for. */
+  private aback(s: Suite, eye: Spot) {
+    if (!eye.to || s.id === 'outside' || s.places.length > 1 || s.box.isEmpty()) return false; const { min, max } = s.box, dx = eye.to.x - eye.x, dz = eye.to.z - eye.z, d = Math.hypot(dx, dz); if (d < 0.4 * Math.hypot(d, eye.to.y - eye.y) || (eye.x > min.x - 3 && eye.x < max.x + 3 && eye.z > min.z - 3 && eye.z < max.z + 3)) return false
+    const c = this.e?.camera, half = Math.min(80 * RAD, Math.atan(Math.tan(((c?.fov ?? 58) * RAD) / 2) * Math.max(c?.aspect ?? 1, 16 / 9)) + ASIDE), at = [[min.x, min.z], [min.x, max.z], [max.x, min.z], [max.x, max.z]].map(([x, z]) => { const u = x - eye.x, w = z - eye.z; return [(u * dx + w * dz) / d, (w * dx - u * dz) / d] }), sin = Math.sin(half), cos = Math.cos(half)
+    return [1, -1].some((k) => at.every(([on, off]) => k * off * cos - on * sin > 0))
+  }
   /** From the gong a hall far above or below the feet is seen as its closed leaves, which stand in the gates of the shaft until it is here. */
   private offLevel(s: Suite, feet: number) { if (s.id === 'outside') return false; let ys = this.levels.get(s.id); if (!ys) this.levels.set(s.id, (ys = P.PLAN.rooms.filter((r) => s.places.some((p) => p.covers.includes(r.id))).map((r) => r.y))); return ys.length > 0 && ys.every((y) => Math.abs(y - feet) >= LEVEL) }
   private levels = new Map<string, number[]>()
   /** The rooms in sight whose works the film waits for: a hall behind such leaves hides its works too. */
-  onLevel(rooms: ReadonlySet<string>, eye: { x: number; y: number; z: number }): ReadonlySet<string> { const inside = byGong(eye), on = P.SIGHT.standing(eye), without = beyondCore(eye, on), hold = beyondHold(eye, on); return new Set([...rooms].filter((id) => { if (on.includes(id)) return true; if ((without && IN_CORE.test(id)) || (hold && IN_HOLD.test(id))) return false; if (!inside && !HALLS.test(id)) return true; const r = P.PLAN.rooms.find((q) => q.id === id); return !r || Math.abs(r.y - (eye.y - P.EYE)) < LEVEL })) }
+  onLevel(rooms: ReadonlySet<string>, eye: Spot): ReadonlySet<string> { const back = new Set(eye.to ? this.suites.filter((s) => !s.far && !s.of && !inShaft(s) && this.aback(s, eye)).flatMap((s) => s.places.flatMap((p) => p.covers)) : []), inside = byGong(eye), on = P.SIGHT.standing(eye), without = beyondCore(eye, on), hold = beyondHold(eye, on); return new Set([...rooms].filter((id) => { if (on.includes(id)) return true; if (back.has(id) || (without && IN_CORE.test(id)) || (hold && IN_HOLD.test(id))) return false; if (!inside && !HALLS.test(id)) return true; const r = P.PLAN.rooms.find((q) => q.id === id); return !r || Math.abs(r.y - (eye.y - P.EYE)) < LEVEL })) }
   /** Whether all of that is here. */
-  hereFor(eye: { x: number; y: number; z: number }) { return this.asksAt(eye).every((s) => s.state === 'here') }
+  hereFor(eye: Spot) { return this.asksAt(eye).every((s) => s.state === 'here') }
   /** The places the film comes to next, in their order. */
-  wish(way: readonly { x: number; y: number; z: number }[], later: readonly { x: number; y: number; z: number }[], gate: string | null = null) {
+  wish(way: readonly Spot[], later: readonly Spot[], gate: string | null = null) {
     /* a closed door on the way opens for its own rooms, which one need not see from it: the storey above, the gong */ const near = new Set([...(gate ? this.keepsShut(behindIt(gate)) : []), ...way.flatMap((p) => this.asksAt(p))]); this.tripNear = near.size
     const views = this.views, all = later.flatMap((p) => { const id = `${p.x.toFixed(2)} ${p.y.toFixed(2)} ${p.z.toFixed(2)}`; let v = views.get(id); if (!v) views.set(id, (v = { sight: look(p), on: [...P.SIGHT.standing(p)] })); return this.asksAt(p, v) }); this.trip = [...new Set([...near, ...all])]
   }
@@ -1325,6 +1333,8 @@ const LEVEL = 5
 /** What lies within the core of the great Bell over and under the Mouth, by the name of the room or of its archive: from outside its walls and the leaves of its doors hide it. */
 const IN_CORE = /^(?:fire|house|market|field|voice|body|sky|lamp|crown|last-steps|shaft-)/, HALLS = /^(?:fire|house|market|field|voice|body|sky|lamp)(?:$|-(?:hall|east|west))/
 const beyondCore = (eye: { x: number; z: number }, on: readonly string[]) => Math.hypot(eye.x, eye.z) > CORE.r && !on.some((id) => IN_CORE.test(id))
+/** So far beside the picture a room is still asked for, radians. */
+const ASIDE = (18 * Math.PI) / 180
 /** The halls within the hull of the Hold. From the Lip above it and from beyond the great Bell one sees its closed hull and its shut doors, never its halls. */
 const IN_HOLD = /^hold-(?:engine|steam|water|hand|quiet)$/, HOLD_AT = { z: -52, far: 60, over: 8 }
 const beyondHold = (eye: { x: number; y: number; z: number }, on: readonly string[]) => (eye.y > HOLD_AT.over || Math.hypot(eye.x, eye.z - HOLD_AT.z) > HOLD_AT.far) && !on.some((id) => id.startsWith('hold-'))

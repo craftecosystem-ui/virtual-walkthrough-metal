@@ -42,6 +42,9 @@ const DRAWN = 8
 /** How far to every side of the eye a floor is looked for when somebody leaves the film, metres. */
 const BESIDE = 9
 
+/** A place of the film's way, and where it looks from there. */
+export class Place extends THREE.Vector3 { to = new THREE.Vector3(); clone() { const p = new Place(this.x, this.y, this.z); p.to.copy(this.to); return p as this } }
+
 export class Film {
   playing = false
   t = 0
@@ -58,7 +61,9 @@ export class Film {
   /** Where the eye will be in the next seconds: the leaves there open before it comes. */
   soon: THREE.Vector3[] = []
   /** The next place of the way whose works are not here, for the works to be fetched there too. */
-  next: THREE.Vector3 | null = null
+  next: Place | null = null
+  /** Where the eye is now, and where it looks. */
+  readonly place = new Place()
   /** The heights between which the gong carries the film now or in a moment, and where to. */
   ride: { way: readonly [number, number]; goal: string } | null = null
   /** Whether it has stood still, or been dark, for a while because something is on its way. */
@@ -145,26 +150,26 @@ export class Film {
     this.looked = now; for (let k = 0; k < AT_ONCE; k++) if (this.looks.next().done) { this.looks = null; return }
   }
   private *along(dark: boolean): Generator<void> {
-    const e = this.e, at = this.t, p = new THREE.Vector3(), l = new THREE.Vector3(), was = new THREE.Vector3(), wish: THREE.Vector3[] = [], soon: THREE.Vector3[] = [], cut = cutAfter(KEYS, at), last = Math.min(this.end, at + (dark ? 0.1 : AHEAD) /* under the dark only the place itself */), rides = ridesOf(KEYS); let clear = last, first = Infinity, open = true, closes = false, next: THREE.Vector3 | null = null, gate: string | null = null; this.at(at, was, l)
-    /* a gap between two walls is in sight for half a second: found once, it is asked about again until all is here */ this.gaps = this.gaps.filter((u) => u > at && u <= last && !e.hereAt((this.at(u, p, l), p))); if (this.gaps.length) { first = Math.min(...this.gaps); this.at(first, p, l); next = p.clone(); wish.push(p.clone()) } const gap = next as THREE.Vector3 | null; next = null
+    const e = this.e, at = this.t, p = new Place(), l = p.to, was = new Place(), wish: Place[] = [], soon: THREE.Vector3[] = [], cut = cutAfter(KEYS, at), last = Math.min(this.end, at + (dark ? 0.1 : AHEAD) /* under the dark only the place itself */), rides = ridesOf(KEYS); let clear = last, first = Infinity, open = true, closes = false, next: Place | null = null, gate: string | null = null; this.at(at, was, was.to)
+    /* a gap between two walls is in sight for half a second: found once, it is asked about again until all is here */ this.gaps = this.gaps.filter((u) => u > at && u <= last && !e.hereAt((this.at(u, p, l), p))); if (this.gaps.length) { first = Math.min(...this.gaps); this.at(first, p, l); next = p.clone(); wish.push(p.clone()) } const gap = next as Place | null; next = null
     for (let u = at; u <= last; u += LOOK) {
       /* what lies behind a cut is asked for, but only its own dark waits for it */ if (cut && u > cut.from) { open = false; if (u < cut.to) continue }
       this.at(u, p, l); wish.push(p.clone()); if (!open) { yield; continue } if (!this.open(u)) { closes = true; clear = Math.max(at, u - LOOK); open = false; continue } if (u - at < SOON) soon.push(p.clone())
       const ride = rides.find((r) => u >= r.t0 && u - LOOK < r.t0)
       if (u > at) gate = e.house.doors.closedOn(was, p); const lacks = ride ? this.lacking(ride.t0, ride.t1) : null, leaves = !!ride && !e.house.wayThere; if (gate || leaves || lacks || !e.hereAt(p)) { clear = Math.max(at, u - LOOK); open = false; next = e.hereAt(p) && lacks ? lacks : p.clone(); if (!e.hereAt(p) && !this.gaps.includes(u)) this.gaps.push(u) } was.copy(p); yield
     }
-    const later: THREE.Vector3[] = []; if (!dark) for (let u = (Math.floor(last / EACH) + 1) * EACH; u <= Math.min(this.end, last + this.reach); u += EACH) if (this.open(u)) { this.at(u, p, l); later.push(p.clone()) }
+    const later: Place[] = []; if (!dark) for (let u = (Math.floor(last / EACH) + 1) * EACH; u <= Math.min(this.end, last + this.reach); u += EACH) if (this.open(u)) { this.at(u, p, l); later.push(p.clone()) }
     if (first - LOOK < clear) { clear = Math.max(at, first - LOOK); next = gap }
     if (!dark && last + this.reach < this.end) this.reach += FARTHER; this.clear = clear; this.shut = closes; this.soon = soon; this.next = next; e.house.wish(wish, later, gate)
     const works: InSight[] = []; if (!dark) for (let u = at, k = 0; u <= Math.min(this.end, at + WORKS); u += u < last ? LOOK * 2 : EACH) { if (!this.open(u)) continue; this.at(u, p, l); const v = e.lacksAt(p); if (v) works.push(v); if (++k % 2 === 0) yield }
     this.works = works; e.house.worksFirst = works.length > 0
   }
   /** The first place of a ride of which something is not here. It waits once, before the gong leaves, and not at every storey. */
-  private lacking(t0: number, t1: number): THREE.Vector3 | null { const p = new THREE.Vector3(), l = new THREE.Vector3(); for (let u = t0; ; u = Math.min(t1, u + LOOK)) { this.at(u, p, l); if (!this.e.hereAt(p)) return p; if (u >= t1) return null } }
+  private lacking(t0: number, t1: number): Place | null { const p = new Place(), l = p.to; for (let u = t0; ; u = Math.min(t1, u + LOOK)) { this.at(u, p, l); if (!this.e.hereAt(p)) return p; if (u >= t1) return null } }
   /** Where it goes on when nothing comes any more: the end of the ride that waits, else the next place that is here, else behind the next cut; null at the end. */
   private beyond(): number | null {
     const ride = ridesOf(KEYS).find((r) => this.t < r.t1 - 0.1 && this.clear + LOOK * 1.5 >= r.t0); if (ride) return ride.t1 + 0.05
-    const cut = cutAfter(KEYS, this.t), last = cut?.from ?? this.end, p = new THREE.Vector3(), l = new THREE.Vector3(), again = Math.abs(this.t - this.left) < 6 /* the way is closed there too */; if (!again) for (let u = this.clear + LOOK * 2; u < last - 1; u += LOOK) { this.at(u, p, l); if (this.open(u) && this.e.hereAt(p) && !ridesOf(KEYS).some((r) => u > r.t0 && u < r.t1)) return (this.left = u) }
+    const cut = cutAfter(KEYS, this.t), last = cut?.from ?? this.end, p = new Place(), l = p.to, again = Math.abs(this.t - this.left) < 6 /* the way is closed there too */; if (!again) for (let u = this.clear + LOOK * 2; u < last - 1; u += LOOK) { this.at(u, p, l); if (this.open(u) && this.e.hereAt(p) && !ridesOf(KEYS).some((r) => u > r.t0 && u < r.t1)) return (this.left = u) }
     return cut?.to ?? null
   }
   update(dt: number) {
@@ -190,11 +195,11 @@ export class Film {
       if (this.to === null && !this.ending) {
         if (cut && this.t >= cut.from - DUSK) this.go(cut.to)
         else if (!cut && this.t >= this.end - DUSK) this.ends(this.then)
-        else if (ahead <= 0 && this.pace < 0.02 && !e.hereAt(c.position)) this.go(this.t) /* what one stood in has gone: the dark comes over it, and stays until it is back */
+        else if (ahead <= 0 && this.pace < 0.02 && !e.hereAt(this.place)) this.go(this.t) /* what one stood in has gone: the dark comes over it, and stays until it is back */
         else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; const lacks = e.house.lacksTrip || (!!this.next && e.house.hereFor(this.next) && !e.hereAt(this.next)) /* a room, or a work of the next place */; if (lacks) this.awaited = now; const long = now - this.since, silent = now - (lacks ? lastByte() : this.awaited) /* when all has come, what still comes is for later: nothing of it opens this way, but it has the same time to open */; if (this.shut || (this.stoodFor > DRAWN && Math.min(long, silent) > STILL * 1000)) { this.stoodFor = 0; const on = this.shut ? cut?.to ?? null : this.beyond(); if (on !== null) this.go(on); else this.ends() } } else this.stoodFor = 0
       }
     }
-    this.at(this.t, c.position, l); c.up.set(0, 1, 0); if (c.position.distanceToSquared(l) > 1e-6) c.lookAt(l); c.updateMatrixWorld(); this.gong(); if (this.hours) this.mood()
+    this.at(this.t, c.position, l); this.place.copy(c.position); this.place.to.copy(l); c.up.set(0, 1, 0); if (c.position.distanceToSquared(l) > 1e-6) c.lookAt(l); c.updateMatrixWorld(); this.gong(); if (this.hours) this.mood()
     if (this.t > was) for (const k of KEYS) if (k.strike && k.t > was && k.t <= this.t) tell({ k: 'struck' })
     set({ caption: this.to !== null && dark ? '' : captionAt(linesOf(KEYS), this.t), filmT: (this.to ?? this.t) / this.length })
   }
