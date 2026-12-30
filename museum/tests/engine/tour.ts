@@ -91,6 +91,15 @@ for (const mbit of [5, 20, 200]) test(`on a line of ${mbit} Mbit/s it comes to i
   console.log(`${mbit} Mbit/s: ${(clock / 1000).toFixed(0)} s by the clock for ${end.toFixed(0)} s of film`)
   /* where it stands or creeps in the light for longer than three and a half seconds it says that it is loading */ let mute = 0; for (let i = 45, n = 0; i < seen.length; i++) { const a = seen[i - 45], b = seen[i]; if (b.clock - a.clock > 4600 || b.t - a.t > 0.8 || b.says) { n = 0; continue } mute = Math.max(mute, ++n) } assert.ok(mute === 0, `slow and mute for ${(mute / 10).toFixed(1)} s more`)
 })
+test('along the Lip, with the valley given back for want of memory, it does not stand for halls under the closed hull', () => {
+  let clock = 1000, dark = true, fade = 0, change: (() => void) | null = null, over = false, shown = 0, begun = 0; mock.method(performance, 'now', () => clock); const line = lined(20), camera = new THREE.PerspectiveCamera(), hereAt = (p: Spot) => line.h.hereFor(p) && !line.lacksAt(p), dt = 0.1, stood: Record<number, number> = {}, lacked = new Set<string>()
+  const e = { camera, post: { get fade() { return fade }, shut: 1, snap: false }, sight: null, get hidden() { return fade <= 0 }, hereAt, lacksAt: line.lacksAt, setHour: () => {}, obstacles: () => [], visitor: { jump: () => { over = true } }, house: line.h, arrived: 'whole' }, f = new Film(e as never); f.dips = (c) => { change = c }
+  f.show(366); for (let i = 0; i < 6000 && !over && f.t < 390; i++) {
+    clock += dt * 1000; if (change) { fade = 0; const c: () => void = change; change = null; c(); dark = true } else if (dark && hereAt(camera.position)) { dark = false; fade = 1; begun ||= clock }
+    line.step(dt, clock, f); const was = f.t; f.update(dt); if (fade > 0) { shown = f.t; const k = Math.floor(f.t); stood[k] = (stood[k] ?? 0) + dt - (f.t - was); if (f.t - was < 0.02 && f.next) for (const q of (line.h as unknown as { asksAt(p: Spot): { id: string; state: string }[] }).asksAt(f.next)) if (q.state !== 'here') lacked.add(q.id) }
+  }
+  const all = Object.values(stood).reduce((n, s) => n + s, 0); console.log(`along the Lip at 20 Mbit/s: ${all.toFixed(0)} s late from 366 to ${shown.toFixed(0)} s: ${Object.entries(stood).filter(([, n]) => n > 1).map(([k, n]) => `${k} s +${n.toFixed(0)}`).join(', ')}; for ${[...lacked].join(' ')}`); assert.ok(shown > 389); assert.ok(![...lacked].some((id) => /^hold-(engine|steam|water|hand|quiet)$/.test(id)))
+})
 test('from the gong in the Fire nobody waits for halls far above, and on foot nothing asks by the film\'s list', () => {
   const { h, suites } = lined(20), at = filmAt(KEYS, 166.4).p, need = (h as unknown as { asksAt(p: Spot): { id: string }[] }).asksAt({ x: at[0], y: at[1], z: at[2] }).map((s) => s.id); assert.ok(suites.length > 40); assert.ok(need.includes('fire') && need.includes('gong') && need.some((id) => id.startsWith('shaft-mouth')), `${need}`)
   for (const id of ['market', 'field', 'iron-far', 'thread-far', 'hold-bridge-far', 'hold-engine', 'house']) assert.ok(!need.includes(id), `${id} is not seen from there`)
