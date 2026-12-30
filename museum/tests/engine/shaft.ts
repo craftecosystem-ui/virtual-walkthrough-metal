@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import * as THREE from 'three'
 import { coverOf } from '../../src/metal/engine/cover'
 import { ceilingOf, topOf } from '../../src/metal/engine/pit'
-import { HALL, hallGates, Held, STOREY, storeyGates } from '../../src/metal/engine/held'
+import { HALL, hallGates, Held, sillGates, STOREY, storeyGates } from '../../src/metal/engine/held'
 import { acrossAir, farOf, House } from '../../src/metal/engine/house'
 import { Plain, theRough } from '../../src/metal/engine/plain'
 import { look } from '../../src/metal/engine/sight'
@@ -48,6 +48,19 @@ test('through every gate, on every storey and wherever the gong lies, one walks 
     for (let r = 17.6; r > -10.4; r -= 0.4) { const [z, sight] = at(r); if (z !== 'gong') continue; assert.deepEqual(h.awaits(z, sight), [], `${hall}, the gong at ${stop}, ${r.toFixed(1)} m from the middle`); assert.equal(by('gong').state === 'here' || stop !== g.to.slice(6), true) } walks++
   }
   assert.ok(walks >= 48, `${walks} walks`)
+})
+test('the Round and the Fire lie open towards the gong: the feet are held before the step onto it until all is here that one sees from it, with the words, and never whoever comes back or finds the gong gone', (c) => {
+  c.after(() => THE_GONG.set('mouth')); const gates = sillGates(LAYOUT.doors); assert.deepEqual(gates.map((g) => g.to).sort(), ['sill fire', 'sill fire', 'sill mouth', 'sill mouth'])
+  for (const g of gates) {
+    const id = g.to.slice(5), { h, e, l, by } = museum(), zone = (id === 'fire' ? 'fire' : 'round') as ZoneId, side = Math.sign(g.at[1]); THE_GONG.set(id); if (id === 'fire') l.push(part('fire', zone, ['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], [-9, -1]))
+    const at = (r: number) => { const p = new THREE.Vector3(0, g.floor + 1.62, side * r), z = zoneIn(0, g.floor + 1, side * r) as ZoneId; e.camera.position.copy(p); set({ zone: z }); return [z, look(p)] as const }, feet = (r: number) => ({ x: 0, y: g.floor, z: side * r })
+    Object.assign(e, { hidden: false, unseen: false, post: { shut: 1, fade: 1 } }); by(id === 'fire' ? 'fire' : 'round').state = 'here'; set({ phase: 'walk' })
+    const doors = new Held(), inner = Object.assign(h, { doors, stall: null, way: null }) as unknown as { gateWaits: number | null; gateTo: string; keepsShut(id: string): Part[]; holdDoors(t: number, l: () => boolean): void }; doors.on = true; let t = 0; const step = () => inner.holdDoors((t += 100), () => false)
+    const [, before] = at(Math.abs(g.at[1]) + 0.3); step(); assert.ok(doors.shut(g.to), g.to); assert.ok(doors.shove(feet(Math.abs(g.at[1])), 0.3, 1.7, 0.3), 'the feet are held'); assert.equal(doors.shove(feet(9.6), 0.3, 1.7, 0.3), null, 'whoever stands on the gong is free'); assert.equal(typeof inner.gateWaits, 'number', 'there are words'); assert.equal(inner.gateTo, 'gong'); assert.deepEqual(h.awaits(zone, before), [], 'and light')
+    for (let n = 0; doors.shut(g.to); n++) { assert.ok(n < 14, `${g.to}: it never frees the feet`); const next = inner.keepsShut(g.to)[0]; assert.ok(next, `${g.to}: held for nothing`); next.state = 'here'; step() }
+    assert.equal(doors.shove(feet(Math.abs(g.at[1])), 0.3, 1.7, 0.3), null, 'free at once'); at(12); assert.equal(inner.gateWaits, null); for (let r = 13; r > -10.4; r -= 0.4) { const [z, sight] = at(r); if (z === 'gong') assert.deepEqual(h.awaits(z, sight), [], `${g.to}, ${r.toFixed(1)} m from the middle`) }
+    at(12); for (const s of l) if (/^shaft/.test(s.id)) s.state = 'away'; THE_GONG.set('lamp'); step(); assert.ok(!doors.shut(g.to), 'where the gong does not lie there is no step onto it')
+  }
 })
 test('from the Fire nobody waits for the storeys over its closed ceiling, only for the Fire and the piece of the shaft that reaches down into it, wherever the gong lies', (c) => {
   c.after(() => THE_GONG.set('mouth')); SIGHT.pit(['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], -1, ['round']); const order = ['mouth', 'house', 'market', 'field', 'voice', 'body', 'sky', 'lamp']

@@ -44,7 +44,7 @@ import { get, set, type Hour, type Tier } from './state'
 import { lastByte } from './again'
 import { goOn, MOST, Patience, without } from './without'
 import { Visitor } from './visitor'
-import { percent, SLOW, staysOn } from './cover'
+import { percent, Shown, SLOW } from './cover'
 import { BROAD, HIGH, STRIKERS } from '../world/figures'
 import { Works, type Placed, type InSight } from './works'
 import { ofGrade, RoomLight } from '../sutradhar/light'
@@ -383,9 +383,8 @@ export class Engine {
   /** The first dark picture has said what it waits for, before the dark was reckoned. */
   private told = false
   /** While something is waited for on foot the last whole picture stays on the screen: what comes is drawn behind it, and neither a black one nor an unfinished one is shown. */
-  stays = false
-  /** The size of the screen while a whole, light picture stands on it; 0 when none does. */
-  private litAt = 0
+  private shown = new Shown()
+  get stays() { return this.shown.stays }
   private get across() { return this.canvas.width * 65536 + this.canvas.height }
   /** The closed gate somebody stands at says what it waits for, in the very picture in which he comes to it: asked after the feet have moved. */
   private saysGate(now: number, step?: number) {
@@ -424,12 +423,11 @@ export class Engine {
     this.works.show(sees); this.stall.show(sees); this.marks.update(dt, sees); this.house.show(sees, dt, this.sight); this.works.stand(); this.sky.show(this.house.sky, dt, BELLS.has(zone)); if (this.plain) { this.plain.afar = this.afar.show(this.house.airHere, this.film.flies, step ?? Math.min(0.05, real), this.house.ringsHere); this.plain.show(zone, sees, dt) } this.signs?.show(sees); for (const f of this.onFrame) f(dt)
     this.heavens.show(sees.includes('heavens') || sees.includes('hours'))
     const draw = (cam: THREE.PerspectiveCamera, to: THREE.WebGLRenderTarget | null) => { this.gl.setClearColor(0x020202, 1); this.gl.setRenderTarget(this.post.scene); this.gl.clear(); this.gl.render(this.scene, cam); this.post.lid = this.visitor.lid * this.hours.lid; if (!this.stays) this.post.run(to) }
-    const under = step === undefined && this.hidden && this.seenOnce; if (!under) this.rest.up(); else if (!this.rest.due(t0)) { this.gl.setRenderTarget(null); this.gl.setClearColor(0x000000, 1); this.gl.clear(); this.litAt = 0; this.times.length = this.span = 0; return }
-    this.stays = staysOn(step === undefined && !this.eyes && !this.rig, this.post, this.litAt, this.across)
+    const under = step === undefined && this.hidden && this.seenOnce; if (!under) this.rest.up(); const next = this.shown.next(step === undefined && !this.eyes && !this.rig, this.post, this.across, under, under && this.rest.due(t0)); if (next !== 'draw') { if (next === 'clear') { this.gl.setRenderTarget(null); this.gl.setClearColor(0x000000, 1); this.gl.clear() } this.times.length = this.span = 0; return }
     this.sky.clouds?.drawn(!under) /* asked anew in each picture, after the cover has moved: the first one that is seen has them */
     if (this.sky.clouds) this.sky.clouds.walled = walledIn(zone, this.sight, OPEN_SKY)
     const floor = this.eyes ? null : this.house.floorAt(zone), mirror = () => { if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.works.mirrored(true); this.house.mirrored(true); this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.works.mirrored(false); this.house.mirrored(false); this.sky.above.value = 0 } }
-    this.twice(mirror, () => { if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null); this.sky.clouds?.drawn(true) }); if (!this.stays) this.litAt = this.post.fade * this.post.shut * this.post.lid > 0.99 ? this.across : 0
+    this.twice(mirror, () => { if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null); this.sky.clouds?.drawn(true) }); this.shown.drew(this.post.fade * this.post.shut * this.post.lid, this.across)
     this.heavens.show(false); this.stats = { calls: this.gl.info.render.calls, triangles: this.gl.info.render.triangles, programs: this.gl.info.programs?.length ?? 0, ms: performance.now() - t0, scale: this.scale }
     this.seenOnce = true; if (under) this.rest.drew(performance.now()); if (step === undefined && real > 0) this.pace(real * 1000)
   }
