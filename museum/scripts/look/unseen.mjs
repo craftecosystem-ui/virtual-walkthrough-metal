@@ -1,6 +1,6 @@
 /**
  * What cannot be seen from where: the table by which the museum leaves out what stands behind walls (src/metal/engine/unseen.ts). It is looked up in the finished rooms themselves, by the graphics chip, never in a list of doors.
- *   node scripts/look/unseen.mjs make  <folder> [--tier high] [--only round,mouth] [--card nvidia]   writes <folder>/<tier>.jsonl as it goes (started again it goes on from there), then public/world/unseen-<tier>.<hash>.bin and src/metal/world/unseen.json
+ *   node scripts/look/unseen.mjs make  <folder> [--tier high] [--only round,mouth] [--card nvidia] [--most 60]   writes <folder>/<tier>.jsonl as it goes (started again it goes on from there), then public/world/unseen-<tier>.<hash>.bin and src/metal/world/unseen.json
  *   node scripts/look/unseen.mjs prove <folder> [--tier high] [--poses 3000] [--seed 1] [--only …]    draws poses by lot with the table and without it, and counts the points that differ: writes <folder>/<tier>-proof.json, red if a single pose is wrong
  *   node scripts/look/unseen.mjs page  <folder>   writes only the page's own script, unseen-app.js, to try it in a browser elsewhere
  * Rooms, works and textures have to lie in public/, as for time.mjs. It has to be made again when rooms change: until then every place that sees a changed room is drawn whole.
@@ -45,7 +45,7 @@ function looker() {
     for (const [q, k, under] of asked) { while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) await tick(); const n = id(k); out[under ? 'askedBelow' : 'asked'].add(n); if (G.getQueryParameter(q, G.QUERY_RESULT)) out[under ? 'seenBelow' : 'seen'].add(n); pool.push(q) }
     return out
   }
-  const ready = () => e.house.idle && e.works.idle && e.post.shut === 1, stand = async (x, z, y) => { e.visitor.place(x, z, 0, 0, y); e.frame(1e-4); for (let k = 0; k < 4 && !ready(); k++) { await e.settle(); e.frame(0.02) } return ready() }
+  const ready = () => e.house.idle && e.works.idle && e.post.shut === 1 && e.house.suites.some((s) => s.state === 'here' && s.places.some((p) => p.root.visible)) /* where nothing at all is here, nothing can be said */, stand = async (x, z, y) => { e.visitor.place(x, z, 0, 0, y); e.frame(1e-4); for (let k = 0; !k || (k < 4 && !ready()); k++) { await e.settle(); e.frame(0.02) } return ready() }
   /** `cell`: [x, z, y, stop of the gong if one stands on it]. */
   window.asks = async (cells) => {
     const all = []; e.veils = 'never'
@@ -111,7 +111,7 @@ const only = opt.only?.split(',') ?? null, stampOf = (r) => [r.glb, r.far].map((
 async function make() {
   fs.mkdirSync(folder, { recursive: true }); const { page, close, rooms } = await open(), kept = path.join(folder, `${tier}.jsonl`), stamp = createHash('sha256').update(JSON.stringify(Object.entries(rooms).map(([id, r]) => [id, stampOf(r)]))).digest('hex').slice(0, 16)
   try {
-    const rows = fs.existsSync(kept) ? fs.readFileSync(kept, 'utf8').split('\n').filter(Boolean).flatMap((l) => { try { const r = JSON.parse(l); return r.stamp === stamp ? [r] : [] } catch { return [] } }) : [], done = new Set(rows.map((r) => r.cell.join())), all = await places(page, only), left = all.filter((c) => !done.has(c.join())); console.log(`${all.length} places, ${left.length} to look from`)
+    const rows = fs.existsSync(kept) ? fs.readFileSync(kept, 'utf8').split('\n').filter(Boolean).flatMap((l) => { try { const r = JSON.parse(l); return r.stamp === stamp ? [r] : [] } catch { return [] } }) : [], done = new Set(rows.map((r) => r.cell.join())), all = (await places(page, only)).slice(0, Number(opt.most ?? Infinity)), left = all.filter((c) => !done.has(c.join())); console.log(`${all.length} places, ${left.length} to look from`)
     const t0 = Date.now(); for (let i = 0; i < left.length; i += 12) { const { all: got, names } = await page.evaluate((c) => asks(c), left.slice(i, i + 12)), say = (l) => l.map((n) => names[n]).filter((k) => !UNNAMED.some((u) => k.startsWith(`w|${u}`)))
       const lines = got.map((r) => ({ stamp, cell: r.cell, missed: r.missed, got: r.got.map((c) => ({ ...c, asked: say(c.asked), seen: say(c.seen), askedBelow: say(c.askedBelow), seenBelow: say(c.seenBelow) })) })); fs.appendFileSync(kept, lines.map((l) => JSON.stringify(l) + '\n').join('')); rows.push(...lines)
       if (i % 120 === 0) { const s = (Date.now() - t0) / 1000, n = Math.min(left.length, i + 12); console.log(`${n} of ${left.length}, ${(s / 60).toFixed(0)} min, about ${((s / n) * (left.length - n) / 60).toFixed(0)} more; missed ${got.reduce((k, r) => k + r.missed, 0)}`) } }
@@ -129,7 +129,7 @@ async function make() {
 async function prove() {
   fs.mkdirSync(folder, { recursive: true }); const { page, close } = await open()
   try {
-    let seed = Number(opt.seed ?? 1); const lot = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff }, stops = await page.evaluate(() => plan.THE_GONG.stops.filter((s) => !e.house.index.rooms[s.id]?.waits).map((s) => s.id)), all = await places(page, only), n = Number(opt.poses ?? 3000), l = []
+    let seed = Number(opt.seed ?? 1); const lot = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff }, stops = await page.evaluate(() => plan.THE_GONG.stops.filter((s) => !e.house.index.rooms[s.id]?.waits).map((s) => s.id)), all = (await places(page, only)).slice(0, Number(opt.most ?? Infinity)), n = Number(opt.poses ?? 3000), l = []
     // ten poses about one spot, so that the rooms do not have to come anew for each
     for (let k = 0; k < n; k += 10) { const [x, z, y, on] = all[Math.floor(lot() * all.length)]; for (let i = 0; i < 10; i++) l.push([x + lot() * (i ? 3 : 1) - (i ? 1 : 0), z + lot() * (i ? 3 : 1) - (i ? 1 : 0), y, on ?? stops[Math.floor(lot() * stops.length)], lot() * 360, lot() * 120 - 60, [1.15, 1.62, 1.84][Math.floor(lot() * 3)], Math.floor(lot() * 24)]) }
     await page.evaluate(() => e.house.learn()); const out = []; for (let i = 0; i < l.length; i += 10) { out.push(...(await page.evaluate((p) => compares(p), l.slice(i, i + 10)))); if (i % 200 === 0) console.log(`${i + 10} of ${l.length}, wrong so far ${out.filter((r) => r.differ > r.noise).length}`) }
