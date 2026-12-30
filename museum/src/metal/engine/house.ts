@@ -424,7 +424,7 @@ export class House {
   /** What is seen from the sills and from the gong at a storey: it changes only while the gong moves. */
   private fromSill(id: string): Seen[] {
     const all = (this.sills_ ??= new Map()), was = all.get(id), y = P.THE_GONG.y; if (was && Math.abs(was.y - y) < 0.25) return was.l
-    const stop = P.THE_GONG.stops.find((s) => `shaft-${s.id}` === id), l = !stop ? [] : BEHIND_GATE.filter((z) => P.zoneIn(0, stop.y + 1, z) === GONG).map((z) => look({ x: 0, y: stop.y + P.EYE, z })).filter((q): q is Seen => !!q); all.set(id, { y, l }); return l
+    const stop = P.THE_GONG.stops.find((s) => `shaft-${s.id}` === id), l = !stop ? [] : BEHIND_GATE.filter((z) => P.zoneIn(0, stop.y + 1, z) === GONG).map((z) => look({ x: 0, y: stop.y + P.EYE, z })).filter((q) => q !== null); all.set(id, { y, l }); return l
   }
   private sills_?: Map<string, { y: number; l: Seen[] }>
   /** What the closed gate of the storey one stands on hides: the shaft and the gong. Whoever is set down in a hall round the shaft finds its gate closed, as on foot, until these are here: the cover waited for them 11 to 24 s after the hall itself had come. */
@@ -1234,8 +1234,8 @@ export class House {
     const bells = this.suites.some((s) => s.state === 'coming' && this.farBell(s)) /* a bell seen from a flight goes before the storeys, which are seen only at its top */
     // on the way to the next room only what is lacking where one stands goes beside it: under the cover the storeys count too, on foot they would fill the line
     const must = (s: Suite) => (path ? this.needed(s, here, sight) : needs(s))
-    // the storey behind the gate ahead waits for nothing but the rooms one stands in while it is dark: it begins beside whatever is on its way, one after the other
-    if (!this.covered && line !== 'dark' && !this.suites.some((s) => s.state === 'coming' && this.gateNext(s))) { const x = all.find((q) => this.gateNext(q.s) && !((path || bells) && this.besideStairs(q.s) !== null) /* on the stairs the next room goes before it */); if (x) void this.bring(x.s) }
+    // the storeys behind the gate ahead wait for nothing but the rooms one stands in while it is dark: they begin beside whatever is on its way, some side by side, for the gate waits for all of them
+    if (!this.covered && line !== 'dark') for (const x of all.filter((q) => this.gateNext(q.s) && !((path || bells) && this.besideStairs(q.s) !== null) /* on the stairs the next room goes before it */).slice(0, Math.max(0, (this.small ? 1 : 3) - this.suites.filter((s) => s.state === 'coming' && this.gateNext(s)).length))) void this.bring(x.s)
     const waited = (s: Suite) => (path ? must(s) : (s.far && inShaft(s.far) ? needs(s.far) : needs(s) && !(inShaft(s) && lightOf(s))) || this.underfoot(s, feet)), idles = (l: Suite[]) => l.filter((s) => this.stuck(s)).length
     // the light forms of the bells come beside all else, and until the last of them has begun nothing begins but what the visitor stands in or rides through
     const lights = all.filter((x) => x.s.state === 'away' && this.standIn(x.s) && (!path || must(x.s))), forms = this.suites.filter((s) => s.state === 'coming' && this.standIn(s)), lane = this.covered ? 0 : Math.max(0, (this.small ? 2 : 4) - forms.length), more = this.covered ? 0 : Math.max(0, (this.small ? 2 : 4) - forms.length + idles(forms)); for (const { s } of lights.slice(0, lane)) void this.bring(s); for (const { s } of lights.filter((x) => waited(x.s)).slice(0, more)) if (s.state === 'away') void this.bring(s)
