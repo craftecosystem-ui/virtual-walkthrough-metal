@@ -115,8 +115,8 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
         console.error(x); report(x, 'load')
         // the graphics were lost while the museum was still coming: what was being handed over then fails, often before the browser says why. That is `lost`'s to mend, which builds it again
         if (canvas.dataset.lost) return
-        if (engine?.gl.getContext().isContextLost()) return lost(new Event('webglcontextlost'))
-        setTrouble(returning && !hasGL() ? 'lost' : 'load')
+        if (canvas.getContext('webgl2')?.isContextLost()) return lost(new Event('webglcontextlost')) // asked of the canvas: the engine itself may have failed to stand
+        setTrouble(hasGL() ? 'load' : 'lost')
       }
     })()
     return () => { dead = true; canvas.removeEventListener('webglcontextlost', lost); uncount(); unpace(); off(); onCue(null); noise?.dispose(); setSound(null); if (engine) { engine.dispose(); engine.gl.forceContextLoss() } canvas.remove(); delete window.__museum }
