@@ -20,7 +20,7 @@ export const en = {
   'entry.footer': 'Metal crafts of India and the world',
   'entry.presentedBy': 'Presented by',
   'entry.logoIit': 'Indian Institute of Technology Kharagpur',
-  'room.coming': 'Bringing in this room, whole',
+  'room.coming': 'Bringing in the whole room',
   'room.share': '{n}% of it is here',
   'room.back': 'Go back to where you were',
   'room.entrance': 'Go to the entrance',

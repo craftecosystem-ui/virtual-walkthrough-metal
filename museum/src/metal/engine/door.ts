@@ -54,8 +54,10 @@ export function banded(band: THREE.Mesh, b: { normal: number[]; across: number[]
   const m = band.material as THREE.RawShaderMaterial, g = band.geometry, n = new THREE.BufferAttribute(new Float32Array(b.normal), 3); n.transformDirection(turned.clone().invert()); g.setAttribute('normal', n); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(b.across), 2)); m.vertexShader = BAND_VS; m.fragmentShader = BAND_FS
   Object.assign(m.uniforms, { uLamp: { value: hung(end, floor) }, uKeep: { value: keep ?? 1 }, uOwn: { value: keep ? 1 : 0 }, uExpo: steady(expo, expose), uSize: { value: new THREE.Vector2(leaf.half, leaf.high) }, uFace: { value: 1 } }); return band
 }
-/** Whoever rides on the gong passes storey after storey: there the doorways go softly dark, so that no door flashes by, and the bronze comes back when the gong stands. */
+/** Whoever rides on the gong passes storey after storey: there the gates go softly dark, so that no door flashes by, and the bronze comes back when the gong stands. */
 export const face = (now: number, rides: boolean, dt: number, still = false) => { const to = rides ? 0 : 1, step = dt / 0.7; return still || Math.abs(to - now) <= step ? to : now + Math.sign(to - now) * step }
+/** Only the plates in the gates do that, which one passes close by. The leaf in a doorway at the back of a hall keeps its bronze: the hall is lit and in full view from the gong, and its doorway was a black hole in the wall until the gong stood or the room behind had come. */
+export const faceOf = (now: number, own: { leaf?: unknown }, rides: boolean, dt: number, still = false) => face(now, rides && !own.leaf, dt, still)
 export function doorOf(s: Sheet, turned: THREE.Matrix4, material: THREE.Material, name: string): THREE.Mesh {
   const g = new THREE.BufferGeometry(), a = (v: number[], n: number) => new THREE.BufferAttribute(new Float32Array(v), n); g.setAttribute('position', a(s.position, 3)); g.setAttribute('normal', a(s.normal, 3)); g.setAttribute('uv', a(s.uv, 2)); g.setIndex(s.index); g.applyMatrix4(turned); g.computeBoundingSphere()
   const m = new THREE.Mesh(g, material); m.name = name; m.renderOrder = 2; return m
