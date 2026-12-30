@@ -50,7 +50,7 @@ export const WORDS = 16
 /** What the packer has chosen: the names in all cells, how many cells there are, and a sum over the lamps they were chosen from. */
 export interface Named { who: Uint32Array; cells: V3; of: number; /** Cell after cell how many more lamps it sees than it names, and which. Empty where nobody asked what a cell sees. */ more: Uint16Array }
 /** The lamps that light each cell, named or not; without word of what a cell sees, null. */
-export function seenIn(n: Named): number[][] | null {
+export function seenIn(n: Pick<Named, 'who' | 'more'>): number[][] | null {
   if (!n.more.length) return null
   let at = 0; return Array.from({ length: n.who.length / WORDS }, (_, c) => { const l: number[] = []; for (let m = 0; m < NAMED; m++) { const k = (n.who[c * WORDS + ((m / 3) | 0)] >>> (10 * (m % 3))) & 1023; if (k === 1023) break; l.push(k) } for (let left = n.more[at++]; left > 0; left--) l.push(n.more[at++]); return l })
 }
