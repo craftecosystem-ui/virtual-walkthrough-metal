@@ -4,7 +4,7 @@
  *   node scripts/look/unseen.mjs join  <folder> [--tier high]   all <tier>….jsonl of the folder together: public/world/unseen-<tier>.<hash>.bin and src/metal/world/unseen.json. A `make` without --part does this itself
  *   node scripts/look/unseen.mjs prove <folder> [--tier high] [--part 3/20] [--poses 3000] [--seed 1] [--only …]   draws poses by lot with the table and without it, and counts the points that differ: <folder>/<tier>…-proof.json, red if a single pose is wrong
  *   node scripts/look/unseen.mjs page  <folder>   only the page's own script, unseen-app.js, to try it in a browser elsewhere
- * `--from https://…`: what does not lie in public/ is fetched there. `--shapes`: pictures are not fetched at all, the table needs none (not for prove). `--size`: points across one of the six pictures of a look. `--card nvidia`: stops if it is another card.
+ * `--from https://…`: what does not lie in public/ is fetched there. `--size`: points across one of the six pictures of a look. `--card nvidia`: stops if it is another card.
  * `--at-once`: so many browsers share the places; each needs about 3.5 GB of the graphics card. Every tier needs a table of its own, for its rooms come in other forms: without one it draws everything.
  * The table has to be made again when rooms change: until then every place that sees a changed room is drawn whole.
  */
@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), need = createRequire(path.join(root, 'package.json')), words = process.argv.slice(2), opt = {}, files = []
-for (let i = 0; i < words.length; i++) if (words[i] === '--shapes') opt.shapes = true; else if (words[i].startsWith('--')) opt[words[i].slice(2)] = words[++i]; else files.push(words[i])
+for (let i = 0; i < words.length; i++) if (words[i].startsWith('--')) opt[words[i].slice(2)] = words[++i]; else files.push(words[i])
 const [what, folder] = files, tier = opt.tier ?? 'high', pub = path.join(root, 'public'), at = (p) => path.join(root, p).replaceAll('\\', '/')
 const [part, parts] = (opt.part ?? '1/1').split('/').map(Number), mine = opt.part ? `${tier}-${part}-of-${parts}` : tier
 /** Works that are named in nothing this writes and fetched from nowhere. They are drawn always. */
@@ -102,7 +102,7 @@ async function open() {
   const handle = (q, r) => {
     const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style><body><script src="/unseen-app.js"></script>') }
     if (u === '/unseen-app.js') { r.writeHead(200, { 'content-type': KIND['.js'] }); return r.end(app) }
-    const f = path.normalize(path.join(pub, u)); if (UNNAMED.some((h) => u.includes(h)) || (opt.shapes && what === 'make' && /\.ktx2$/.test(u))) { r.writeHead(404); return r.end() }
+    const f = path.normalize(path.join(pub, u)); if (UNNAMED.some((h) => u.includes(h))) { r.writeHead(404); return r.end() }
     if (opt.from && f.startsWith(pub + path.sep) && !fs.existsSync(f)) { fetched(u, f).then(() => r.headersSent || handle(q, r), () => { r.writeHead(404); r.end() }); return }
     if (!f.startsWith(pub + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end() }
     const size = fs.statSync(f).size, part = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? ''), head = { 'content-type': KIND[path.extname(f)] ?? 'application/octet-stream', 'accept-ranges': 'bytes' }
@@ -176,7 +176,7 @@ async function prove() {
     let seed = Number(opt.seed ?? 1) * 7919 + part * 104729; const lot = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff }, stops = await page.evaluate(() => plan.THE_GONG.stops.filter((s) => !e.house.index.rooms[s.id]?.waits).map((s) => s.id)), all = (await places(page, only)).slice(0, Number(opt.most ?? Infinity)).filter((c) => c[3] !== 'goes'), n = Math.ceil(Number(opt.poses ?? 3000) / parts), l = []
     // ten poses about one spot, so that the rooms do not have to come anew for each
     for (let k = 0; k < n; k += 10) { const [x, z, y, on] = all[Math.floor(lot() * all.length)]; for (let i = 0; i < 10; i++) l.push([x + lot() * (i ? 3 : 1) - (i ? 1 : 0), z + lot() * (i ? 3 : 1) - (i ? 1 : 0), y, on ?? stops[Math.floor(lot() * stops.length)], lot() * 360, lot() * 120 - 60, [1.15, 1.62, 1.84][Math.floor(lot() * 3)], Math.floor(lot() * 24)]) }
-    await page.evaluate(() => e.house.learn()); const out = []; for (let i = 0; i < l.length; i += 10) { out.push(...(await page.evaluate((p) => compares(p), l.slice(i, i + 10)))); if (i % 200 === 0) console.log(`${i + 10} of ${l.length}, wrong so far ${out.filter((r) => r.differ > r.noise).length}`) }
+    await page.evaluate(() => e.house.learn()); const out = []; for (let i = 0; i < l.length; i += 10) { out.push(...(await page.evaluate((p) => compares(p), l.slice(i, i + 10)))); if (i % 200 === 0 || process.env.CI) console.log(`${i + 10} of ${l.length}, wrong so far ${out.filter((r) => r.differ > r.noise).length}`) }
     const drawn = out.filter((r) => !r.skipped), wrong = drawn.filter((r) => r.differ > r.noise).sort((a, b) => b.differ - a.differ), knows = drawn.filter((r) => r.knows), mean = (l, k) => (l.reduce((a, r) => a + r[k], 0) / (l.length || 1)).toFixed(0)
     fs.writeFileSync(path.join(folder, `${mine}-proof.json`), JSON.stringify({ drawn: drawn.length, skipped: out.length - drawn.length, knows: knows.length, wrong, all: drawn }, null, 1)); console.log(`${drawn.length} poses drawn, ${out.length - drawn.length} skipped, the table knew ${knows.length}; calls ${mean(knows, 'whole')} without it, ${mean(knows, 'calls')} with it; wrong: ${wrong.length}`)
     for (const r of wrong.slice(0, 20)) console.log(`${r.differ} points (noise ${r.noise}) in ${r.zone}, ${r.pose.map((v) => (typeof v === 'number' ? +v.toFixed(2) : v)).join(' ')}`); if (wrong.length || knows.length < drawn.length / 3) process.exitCode = 1
