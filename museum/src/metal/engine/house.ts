@@ -273,9 +273,11 @@ export class House {
     for (let r = 0; r <= 6; r++) for (let a = 0; a < 48; a++) { v.set(Math.cos((a * Math.PI) / 24) * P.SHAFT.r * (r / 6), y, Math.sin((a * Math.PI) / 24) * P.SHAFT.r * (r / 6)).applyMatrix4(c.matrixWorldInverse); if (v.z >= 0) continue; v.applyMatrix4(c.projectionMatrix); if (Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1) return true } return false
   }
   private plate(s: Sheet, name: string) { const m = doorOf(s, new THREE.Matrix4(), bronze({ from: '', to: GONG, at: [0, 0], out: [0, 1], wide: 0 }, 0, this.e.u.uExpo as { value: number }, 0, FLOOR), name); this.root.add(m); return givesWay(m, '') }
+  /** Whether a storey is here and only not drawn because it lies higher than one can look: nothing is missing there, and no ceiling has to hide it. */
+  private overSight(id: string, sight: Seen | null) { return !!sight && this.suites.some((q) => q.state === 'here' && (q.id === id || q.far?.id === id) && !!q.box && !q.box.isEmpty() && q.box.min.y >= sight.high) }
   private closePit(sight: Seen | null) {
     const c = this.e.camera.position, gong = P.THE_GONG, drawn = (id: string) => this.suites.some((q) => q.state === 'here' && (q.id === id || q.far?.id === id) && q.places.some((p) => p.root.visible || p.hid)), down = (id: string) => (id === gong.stops[0].id ? drawn(id) || drawn(`shaft-${GROUND}`) : drawn(`shaft-${id}`))
-    const lies = gong.y > TOP.y && this.suites.some((q) => q.id === GONG && q.state === 'here'), gap = gong.stops.some((s) => s.y > TOP.y && !(lies && s.y > gong.y + 0.5) && this.suites.some((q) => q.id === `shaft-${s.id}`) && !drawn(`shaft-${s.id}`)) /* the storeys that no gong hides from below */
+    const lies = gong.y > TOP.y && this.suites.some((q) => q.id === GONG && q.state === 'here'), gap = gong.stops.some((s) => s.y > TOP.y && !(lies && s.y > gong.y + 0.5) && this.suites.some((q) => q.id === `shaft-${s.id}`) && !drawn(`shaft-${s.id}`) && !this.overSight(`shaft-${s.id}`, sight)) /* the storeys that no gong hides from below */
     const over = !!sight && topOf({ r: Math.hypot(c.x, c.z), y: c.y }, drawn('fire'), drawn('round') && !gap); if (over && !this.top_) { const m = (this.top_ = this.plate(lid(TOP.r, TOP.y, 96), 'closed ceiling over the Fire')); ((m.material as THREE.RawShaderMaterial).uniforms.uLamp.value as THREE.Vector3).y = TOP.y - 3 } if (this.top_) this.top_.visible = over
     const above = sight?.rooms.has(TUBE) ? ceilingOf(c.y - P.EYE, gong.stops, (id) => drawn(`shaft-${id}`), (id) => { const b = this.suites.find((q) => q.id === `shaft-${id}`)?.box; return b && !b.isEmpty() ? b.min.y : null }) : null, held = this.lidHeld(above, sight, performance.now()), up = held ? held.y : above, shut = up !== null && c.y < up - 0.3
     if (shut && !this.lid_) { this.lid_ = this.plate(lid(P.SHAFT.r, 0, 96), 'closed ceiling of the shaft'); (this.lid_.material as THREE.RawShaderMaterial).uniforms.uKeep.value = CEILING } if (this.lid_) { this.lid_.visible = shut; if (shut) { const m = this.lid_.material as THREE.RawShaderMaterial, k = held?.k ?? 1; m.transparent = k < 1; m.depthWrite = k >= 1; m.blending = k < 1 ? THREE.CustomBlending : THREE.NormalBlending; m.blendSrc = THREE.ConstantAlphaFactor; m.blendDst = THREE.OneMinusConstantAlphaFactor; m.blendAlpha = k; this.lid_.position.y = up; (m.uniforms.uLamp.value as THREE.Vector3).y = up - 3; this.lid_.updateMatrixWorld(true) } }
@@ -1069,9 +1071,9 @@ export class House {
   private asksAt(eye: { x: number; y: number; z: number }, kept?: { sight: Seen | null; on: string[] }): Suite[] {
     const { sight, on } = kept ?? { sight: look(eye), on: P.SIGHT.standing(eye) }, out: { s: Suite; d: number }[] = [], at = new THREE.Vector3(eye.x, eye.y, eye.z)
     if (!sight) return this.suites.filter((s) => s.id === 'outside' || s.of?.id === 'outside' || (this.farBell(s) && s.far!.state !== 'here'))
-    /* in the Fire the ceiling is closed until every storey over it is here: the film never shows that lid */ const below = eye.y < 0 && on.some((id) => id.startsWith('fire')), inside = byGong(eye), without = beyondCore(eye, on)
+    /* in the Fire the ceiling is closed until every storey over it is here: the film never shows that lid */ const below = eye.y < 0 && on.some((id) => id.startsWith('fire')), inside = byGong(eye), without = beyondCore(eye, on), hold = beyondHold(eye, on)
     for (const s of this.suites) {
-      if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s), over = tube && below; if (!own && !over && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue; if (!own && ((without && IN_CORE.test(s.id)) || (!tube && (inside || HALLS.test(s.id)) && this.offLevel(s, eye.y - P.EYE)))) continue
+      if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s), over = tube && below; if (!own && !over && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue; if (!own && ((without && IN_CORE.test(s.id)) || (hold && IN_HOLD.test(s.id)) || (!tube && (inside || HALLS.test(s.id)) && this.offLevel(s, eye.y - P.EYE)))) continue
       if (tube && !over && !s.box.isEmpty() && !(s.box.min.y < sight.high && s.box.max.y > sight.low)) continue
       const d = own || s.box.isEmpty() ? 0 : s.box.distanceToPoint(at), far = this.suites.find((q) => q.far === s && !q.gave), close = own || (d < 8 && !tube); if (this.small && !close && !over && d > 10) continue
       out.push({ s: close || !far || s.state === 'here' ? s : far, d })
@@ -1083,7 +1085,7 @@ export class House {
   private offLevel(s: Suite, feet: number) { if (s.id === 'outside') return false; let ys = this.levels.get(s.id); if (!ys) this.levels.set(s.id, (ys = P.PLAN.rooms.filter((r) => s.places.some((p) => p.covers.includes(r.id))).map((r) => r.y))); return ys.length > 0 && ys.every((y) => Math.abs(y - feet) >= LEVEL) }
   private levels = new Map<string, number[]>()
   /** The rooms in sight whose works the film waits for: a hall behind such leaves hides its works too. */
-  onLevel(rooms: ReadonlySet<string>, eye: { x: number; y: number; z: number }): ReadonlySet<string> { const inside = byGong(eye), on = P.SIGHT.standing(eye), without = beyondCore(eye, on); return new Set([...rooms].filter((id) => { if (on.includes(id)) return true; if (without && IN_CORE.test(id)) return false; if (!inside && !HALLS.test(id)) return true; const r = P.PLAN.rooms.find((q) => q.id === id); return !r || Math.abs(r.y - (eye.y - P.EYE)) < LEVEL })) }
+  onLevel(rooms: ReadonlySet<string>, eye: { x: number; y: number; z: number }): ReadonlySet<string> { const inside = byGong(eye), on = P.SIGHT.standing(eye), without = beyondCore(eye, on), hold = beyondHold(eye, on); return new Set([...rooms].filter((id) => { if (on.includes(id)) return true; if ((without && IN_CORE.test(id)) || (hold && IN_HOLD.test(id))) return false; if (!inside && !HALLS.test(id)) return true; const r = P.PLAN.rooms.find((q) => q.id === id); return !r || Math.abs(r.y - (eye.y - P.EYE)) < LEVEL })) }
   /** Whether all of that is here. */
   hereFor(eye: { x: number; y: number; z: number }) { return this.asksAt(eye).every((s) => s.state === 'here') }
   /** The places the film comes to next, in their order. */
@@ -1096,10 +1098,12 @@ export class House {
   private tripNear = 0
   /** Whether something of the next seconds is still on its way. */
   get lacksTrip() { return this.trip.slice(0, this.tripNear).some((s) => s.state !== 'here' && !s.gave) }
+  /** Works of the film's next half minute are not here: until they are, no room begins that is needed only later. */
+  worksFirst = false
   private bringTrip(now: number) {
     if (!this.trip.length) return; let on = 0; for (const s of this.trip) { if (s.state === 'here') { if (this.trip.indexOf(s) < this.tripNear) s.seen = now } else if (s.state === 'coming') on++ }
     const soon = new Set(this.trip.slice(0, this.tripNear)); for (const [i, s] of this.trip.filter((q) => q.state !== 'here').entries()) {
-      if (on >= (this.small ? 2 : 4)) return; if (s.state !== 'away' || now - s.lost <= (s.gave ? 60000 : 15000)) continue
+      if (on >= (this.small ? 2 : 4)) return; if (this.worksFirst && !soon.has(s)) return; if (s.state !== 'away' || now - s.lost <= (s.gave ? 60000 : 15000)) continue
       const need = this.cost(s); if (!mayFetch(need, true, this.held, this.most)) { if (!soon.has(s)) return; /* what comes later gives way to what comes next */ this.trip = this.trip.slice(0, this.tripNear); this.roomFor(need); if (i > 0 && !mayFetch(need, true, this.held, this.most)) return } on++; void this.bring(s)
     }
   }
@@ -1321,6 +1325,9 @@ const LEVEL = 5
 /** What lies within the core of the great Bell over and under the Mouth, by the name of the room or of its archive: from outside its walls and the leaves of its doors hide it. */
 const IN_CORE = /^(?:fire|house|market|field|voice|body|sky|lamp|crown|last-steps|shaft-)/, HALLS = /^(?:fire|house|market|field|voice|body|sky|lamp)(?:$|-(?:hall|east|west))/
 const beyondCore = (eye: { x: number; z: number }, on: readonly string[]) => Math.hypot(eye.x, eye.z) > CORE.r && !on.some((id) => IN_CORE.test(id))
+/** The halls within the hull of the Hold. From the Lip above it and from beyond the great Bell one sees its closed hull and its shut doors, never its halls. */
+const IN_HOLD = /^hold-(?:engine|steam|water|hand|quiet)$/, HOLD_AT = { z: -52, far: 60, over: 8 }
+const beyondHold = (eye: { x: number; y: number; z: number }, on: readonly string[]) => (eye.y > HOLD_AT.over || Math.hypot(eye.x, eye.z - HOLD_AT.z) > HOLD_AT.far) && !on.some((id) => id.startsWith('hold-'))
 /** On the gong, or in a gate before it. */
 const byGong = (eye: { x: number; z: number }) => Math.hypot(eye.x, eye.z) < P.SHAFT.r + P.SHAFT.wall + 1.2
 const inShaft = (s: Suite) => s.places.some((p) => p.covers.includes(TUBE))
