@@ -479,6 +479,7 @@
   "account.join": "खाता बनाउनुहोस्",
   "account.email": "इमेल",
   "account.password": "पासवर्ड",
+  "account.password.show": "पासवर्ड देखाउनुहोस्",
   "account.password.note": "कम्तीमा आठ अक्षर",
   "account.name": "देखाउने नाम",
   "account.name.note": "तपाईंले लेखेको कुराको छेउमा देखाइन्छ",

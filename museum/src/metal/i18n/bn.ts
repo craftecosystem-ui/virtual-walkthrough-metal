@@ -425,6 +425,7 @@ export const bn: Words = {
     'account.join': 'অ্যাকাউন্ট খুলুন',
     'account.email': 'ইমেল',
     'account.password': 'পাসওয়ার্ড',
+    'account.password.show': 'পাসওয়ার্ড দেখান',
     'account.password.note': 'অন্তত আটটি অক্ষর',
     'account.name': 'যে নাম দেখানো হবে',
     'account.name.note': 'আপনি যা লিখবেন তার পাশে দেখা যাবে',

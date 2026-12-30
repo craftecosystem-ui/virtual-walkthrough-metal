@@ -431,6 +431,7 @@ export const en = {
   'account.join': 'Make an account',
   'account.email': 'Email',
   'account.password': 'Password',
+  'account.password.show': 'Show password',
   'account.password.note': 'At least eight characters',
   'account.name': 'Name to show',
   'account.name.note': 'Shown beside what you write',

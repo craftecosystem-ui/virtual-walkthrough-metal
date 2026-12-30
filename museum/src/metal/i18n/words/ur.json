@@ -479,6 +479,7 @@
   "account.join": "اکاؤنٹ بنائیں",
   "account.email": "ای میل",
   "account.password": "پاس ورڈ",
+  "account.password.show": "پاس ورڈ دکھائیں",
   "account.password.note": "کم از کم آٹھ حروف یا ہندسے",
   "account.name": "دکھایا جانے والا نام",
   "account.name.note": "آپ کی تحریر کے ساتھ دکھایا جاتا ہے",

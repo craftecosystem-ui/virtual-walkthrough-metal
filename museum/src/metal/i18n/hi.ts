@@ -425,6 +425,7 @@ export const hi: Words = {
     'account.join': 'खाता बनाएँ',
     'account.email': 'ईमेल',
     'account.password': 'पासवर्ड',
+    'account.password.show': 'पासवर्ड दिखाएँ',
     'account.password.note': 'कम से कम आठ अक्षर',
     'account.name': 'दिखाया जाने वाला नाम',
     'account.name.note': 'आप जो लिखेंगे, उसके साथ दिखेगा',

@@ -479,6 +479,7 @@
   "account.join": "একাউণ্ট খোলক",
   "account.email": "ইমেইল",
   "account.password": "পাছৱৰ্ড",
+  "account.password.show": "পাছৱৰ্ড দেখুৱাওক",
   "account.password.note": "কমেও আঠটা আখৰ বা চিহ্ন",
   "account.name": "দেখুৱাবলগীয়া নাম",
   "account.name.note": "আপুনি লিখা কথাৰ কাষত দেখুওৱা হয়",

@@ -479,6 +479,7 @@
   "account.join": "ఖాతా తెరవండి",
   "account.email": "ఈమెయిల్",
   "account.password": "పాస్‌వర్డ్",
+  "account.password.show": "పాస్‌వర్డ్‌ను చూపించు",
   "account.password.note": "కనీసం ఎనిమిది అక్షరాలు",
   "account.name": "చూపించాల్సిన పేరు",
   "account.name.note": "మీరు రాసినదాని పక్కన కనిపిస్తుంది",

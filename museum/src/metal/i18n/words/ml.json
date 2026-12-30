@@ -479,6 +479,7 @@
   "account.join": "അക്കൗണ്ട് ഉണ്ടാക്കുക",
   "account.email": "ഇമെയിൽ",
   "account.password": "പാസ്‌വേഡ്",
+  "account.password.show": "പാസ്‌വേഡ് കാണിക്കുക",
   "account.password.note": "കുറഞ്ഞത് എട്ട് അക്ഷരങ്ങൾ",
   "account.name": "കാണിക്കേണ്ട പേര്",
   "account.name.note": "നിങ്ങൾ എഴുതുന്നതിനരികിൽ കാണിക്കും",

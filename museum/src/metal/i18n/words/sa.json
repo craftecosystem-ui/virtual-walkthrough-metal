@@ -479,6 +479,7 @@
   "account.join": "लेखां रचयतु",
   "account.email": "वि-पत्रम्",
   "account.password": "कूटशब्दः",
+  "account.password.show": "कूटशब्दं दर्शयतु",
   "account.password.note": "न्यूनातिन्यूनम् अष्ट अक्षराणि",
   "account.name": "दर्शनीयं नाम",
   "account.name.note": "भवतः लेखनस्य पार्श्वे दर्श्यते",

@@ -479,6 +479,7 @@
   "account.join": "கணக்கை உருவாக்கவும்",
   "account.email": "மின்னஞ்சல்",
   "account.password": "கடவுச்சொல்",
+  "account.password.show": "கடவுச்சொல்லைக் காட்டு",
   "account.password.note": "குறைந்தது எட்டு எழுத்துகள்",
   "account.name": "காட்ட வேண்டிய பெயர்",
   "account.name.note": "நீங்கள் எழுதுவதன் அருகில் காட்டப்படும்",

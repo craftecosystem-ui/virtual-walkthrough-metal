@@ -479,6 +479,7 @@
   "account.join": "खाते उघडा",
   "account.email": "ईमेल",
   "account.password": "पासवर्ड",
+  "account.password.show": "पासवर्ड दाखवा",
   "account.password.note": "किमान आठ अक्षरे",
   "account.name": "दाखवायचे नाव",
   "account.name.note": "तुम्ही लिहिलेल्या मजकुराशेजारी दिसते",

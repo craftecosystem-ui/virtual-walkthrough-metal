@@ -479,6 +479,7 @@
   "account.join": "ಖಾತೆ ತೆರೆಯಿರಿ",
   "account.email": "ಇಮೇಲ್",
   "account.password": "ಪಾಸ್‌ವರ್ಡ್",
+  "account.password.show": "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ",
   "account.password.note": "ಕನಿಷ್ಠ ಎಂಟು ಅಕ್ಷರಗಳು",
   "account.name": "ತೋರಿಸಬೇಕಾದ ಹೆಸರು",
   "account.name.note": "ನೀವು ಬರೆದದ್ದರ ಪಕ್ಕದಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ",
