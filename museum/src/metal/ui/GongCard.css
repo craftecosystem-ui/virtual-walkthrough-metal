@@ -124,6 +124,9 @@ html.a11y-reduce-motion .gf { animation: none !important; } @media (prefers-redu
   /* what is heard stands in the same gap, over the label; .st three times, because the build joins the general rule for .st-heard with stronger ones into one :is() */
   .st.st.st:has(.gc) .st-heard { --clear: calc(var(--edge) + var(--safe-l)); left: calc(50vw + var(--turn, 1) * (var(--clear) - var(--beside)) / 2); bottom: calc(var(--edge) + var(--safe-b) + 96px); box-sizing: border-box; max-width: calc(100vw - var(--clear) - var(--beside)); }
   .st.st.st:has(.gc):has(.ui-map:not([hidden]) .ui-map__card) .st-heard { --clear: calc(var(--edge) + var(--safe-l) + min(350px, max(27vw, min(250px, 34vw))) + 36px); }
+  /* with the hint showing, hint and label stand higher: what is heard goes above both */
+  .st.st.st:has(.gc):has(.ui-hint.is-visible) .st-heard { bottom: calc(var(--edge) + var(--safe-b) + 210px); }
+  .st.st.st:has(.gc):not(:has(.ui-drawer, .ui-info.is-open)) .st-newseal { left: calc(50vw + var(--turn, 1) * (var(--edge) - var(--beside)) / 2); max-width: calc(100vw - var(--edge) - var(--beside)); box-sizing: border-box; }
 }
 /* on the smallest tablets the gap is narrow: the label takes two lines and touches neither side */
 @media (min-width: 641px) and (max-width: 1100px) and (min-height: 561px) and (max-height: 940px) and (pointer: coarse) {
