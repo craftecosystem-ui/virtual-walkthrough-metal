@@ -366,3 +366,15 @@ test('after a jump to any hall that is held back or given up the cover never lif
   assert.ok(n >= 100, `${n} jumps`)
   const s = readFileSync('src/metal/ui/session.ts', 'utf8'); assert.match(s, /stalled: e\.coverHeld/); assert.match(s, /e\.lacksHall\.length\) \{ e\.post\.fade = 0; cut\(/, 'nor does the end of a film show it')
 })
+
+test('on the ground floor the plain ceiling of the shaft never rises storey by storey: it goes once, when all of them are here, unseen or softly', () => {
+  const ups = THE_GONG.stops.filter((s) => s.y > 0.5), make = (z: number, pitch: number) => {
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9); camera.position.set(0, 1.62, z); camera.rotation.set(pitch, 0, 0, 'YXZ'); camera.updateMatrixWorld(); const l = THE_GONG.stops.map((s) => ({ id: `shaft-${s.id}`, state: s.y > 0.5 ? 'away' : 'here', gave: false, places: [] }))
+    const h = Object.assign(Object.create(House.prototype), { suites: l, e: { camera }, lidAt: null, lidDone: 0 }) as { way?: object; lidHeld(above: number | null, sight: unknown, now: number): { y: number; k: number } | null }, sight = SIGHT.look({ x: 0, y: 1.62, z })
+    const above = () => { const s = ups.find((q) => l.find((x) => x.id === `shaft-${q.id}`)!.state !== 'here'); return s ? s.y - 0.7 : null }; return { h, l, camera, held: (now: number) => h.lidHeld(above(), sight, now), come: (id: string) => { l.find((x) => x.id === `shaft-${id}`)!.state = 'here' } }
+  }, low = ups[0].y - 0.7
+  { const m = make(11.5, 0.9); assert.deepEqual(m.held(0), { y: low, k: 1 }); for (const [i, s] of ups.entries()) { assert.deepEqual(m.held(i), { y: low, k: 1 }, `it rises before ${s.id}`); m.come(s.id) } assert.deepEqual(m.held(100), { y: low, k: 1 }, 'it goes before one who looks at it'); assert.deepEqual(m.held(10000), { y: low, k: 1 }); const k = m.held(10600)!.k; assert.ok(k > 0.4 && k < 0.6, `${k}`); assert.equal(m.held(11200), null); assert.equal(m.held(11300), null) }
+  { const m = make(11.5, 0.9); m.held(0); for (const s of ups) m.come(s.id); assert.ok(m.held(50)); m.camera.rotation.set(-0.9, 0, 0, 'YXZ'); m.camera.updateMatrixWorld(); assert.equal(m.held(60), null, 'nobody looks at it') }
+  { const m = make(20, 0.3); m.held(0); for (const s of ups) m.come(s.id); assert.equal(m.held(50), null, 'from the threshold nobody sees it') }
+  { const m = make(8, 0.9); m.held(0); for (const s of ups) m.come(s.id); m.held(50); m.h.way = {}; const k = m.held(60)!.k; assert.ok(k <= 1 && k > 0.9); assert.equal(m.held(12000), null, 'the gong leaves') }
+})
