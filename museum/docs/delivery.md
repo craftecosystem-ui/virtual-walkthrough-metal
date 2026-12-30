@@ -17,9 +17,17 @@ In the store:
 
 Nothing in it is ever changed or deleted, so files are cached for a year, and a page that was opened before a release keeps its own rooms. `/rooms/index.json`
 is the site's own and is asked for anew each time; it says which files belong to this version. `next.config.ts` leads every other name to the store. The museum does not take
-that way at its first question: it knows the store's address from the same `assets.json` (`src/metal/engine/direct.ts`) and asks there. Only what does not come is asked for again by the site's own address.
+that way at its first question: it knows the store's address from the same `assets.json` (`src/metal/engine/direct.ts`) and asks there. What does not come from there is asked for at the site in the same breath: its own copy, or for rooms, skins and works the way `/through/…`, which the site fetches from the store and hands on. If the store refuses, answers with a fault of its own or stays silent for five seconds, everything goes by the site for five minutes, and then the store is asked again.
 
 A new bake: enter its name and digest in the list, push to a branch `site/…`, wait for `rooms` and `look`, commit what lies in `kept`, and after it is on `main` start `store`.
 The bucket has to allow `GET` and `HEAD` from the site's address (CORS); requests for a part of a file (`Range: bytes=…`) need no further header.
 
 To build with rooms that lie in `public/` instead: `DELIVERY=inside npm run vercel-build`.
+
+## The shapes packed, and the site's large files
+
+The store sends files as they lie there. The shapes of the rooms therefore lie there a second time, packed with brotli (198 MB become 87), and beside them the large files of the site itself: clouds and storm, sounds, both films, the table of the market. Lights, skins and works do not get smaller by it and lie there once.
+
+They lie under `metal/near/<release>/`. The release is a hash of their names, their contents and the way they are packed, so it changes only when one of these files changes. `scripts/deploy/near.mjs` packs, sends and compares them (`dry`, `send`, `there`); the workflow `store` started without the number of a run does only this, also from a branch `next/…`. It only ever adds. `complete.json` closes the release; until it is there the build on Vercel stops and the live site stays as it is. `NEAR=without` builds a site that does without it.
+
+The CDN does not tell the page that a file is packed (`Content-Encoding` is not among the headers a page may read), so the page knows it from the address. A packed file cannot be taken up again in the middle: after a break it is asked for from its beginning.
