@@ -189,6 +189,13 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
   }, [])
   useEffect(() => { document.addEventListener('keydown', keys); return () => document.removeEventListener('keydown', keys) }, [keys])
 
+  // without a connection the page still opens, out of its own store, and then its rooms cannot come: once the connection is back they are asked for again
+  useEffect(() => {
+    if (trouble !== 'load') return
+    const back = () => { setTrouble('none'); setRound((n) => n + 1) }
+    window.addEventListener('online', back); return () => window.removeEventListener('online', back)
+  }, [trouble])
+
   if (trouble !== 'none') return <Trouble kind={trouble} least={tier === 'low'} retry={() => {
     if (trouble === 'lost') { const less = Regain.lighter(tier); if (less) { if (!forced) { was.current = hold.current = true; setPrefs({ quality: less }) } setTier(less); toast(t('trouble.lighter')) } }
     if (trouble === 'nogl') return location.reload()
