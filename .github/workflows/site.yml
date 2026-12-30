@@ -47,6 +47,13 @@ jobs:
           cache-dependency-path: museum/package-lock.json
       - run: npm ci
       - run: npm run ${{ matrix.run }}
+      # what only shows in the built site: the worker of the lamps' light, in a real browser
+      - if: ${{ matrix.run == 'build' }}
+        timeout-minutes: 6
+        run: |
+          npm run start -- -p 3000 > "$RUNNER_TEMP/start.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fsS -o /dev/null http://localhost:3000/brand/landing/bell.svg && break; sleep 1; done
+          npx tsx scripts/look/worker.mjs http://localhost:3000 || { tail -30 "$RUNNER_TEMP/start.log"; exit 1; }
       # started by hand, the pages and scripts of this build can be taken down for some days, to try them on a real machine before they are released; no room, no work and nothing of a server is among them
       - if: ${{ matrix.run == 'build' && github.event_name == 'workflow_dispatch' }}
         run: |
