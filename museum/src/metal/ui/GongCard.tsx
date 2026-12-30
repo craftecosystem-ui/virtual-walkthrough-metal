@@ -27,7 +27,7 @@ function look(): Now {
   const p = current()?.visitor.pos; if (!p) return AWAY
   const aboard = onGong(p), gate = atGate(p)
   if (!aboard && !gate) return AWAY
-  return { place: aboard ? 'aboard' : 'gate', floor: (gate?.id as FloorId | undefined) ?? null, at: stopAt(THE_GONG.at), to: stopAt(THE_GONG.to), last: stopAt(THE_GONG.goal), state: THE_GONG.state, blocked: THE_GONG.state === 'closing' && THE_GONG.between(p) && !current()?.house.doors.heldBefore(p), waits: aboard && THE_GONG.waits, shut: !aboard && !!gate && THE_GONG.isOpen(gate.id) && ((current()?.house.pit.ready ?? 1) <= 0.8 || !!current()?.house.doors.shut(`sill ${gate.id}`)) }
+  return { place: aboard ? 'aboard' : 'gate', floor: (gate?.id as FloorId | undefined) ?? null, at: stopAt(THE_GONG.at), to: stopAt(THE_GONG.to), last: stopAt(THE_GONG.goal), state: THE_GONG.state, blocked: THE_GONG.state === 'closing' && THE_GONG.between(p) && !current()?.house.doors.heldBefore(p), waits: aboard && THE_GONG.waits, shut: !aboard && !!gate && THE_GONG.isOpen(gate.id) && (current()?.house.pit.ready ?? 1) <= 0.8 || (!aboard && !!gate && !!current()?.house.doors.shut(`sill ${gate.id}`)) /* and where the feet are held before the open gong */ }
 }
 function useNow(): Now {
   const [now, setNow] = useState(AWAY)
