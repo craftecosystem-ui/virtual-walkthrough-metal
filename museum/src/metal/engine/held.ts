@@ -85,6 +85,9 @@ export class Held extends Barred {
   /** Only the feet are stopped. Who looks for a way finds it through the closed door, for it will be open. */
   on = false
   private closed = new Map<string, boolean>()
+  private doors?: Map<string, Gate[]>
+  /** The gates by what lies behind them, in the order of the gates. */
+  private get to() { if (!this.doors) { this.doors = new Map(); for (const g of this.gates) this.doors.set(g.to, [...(this.doors.get(g.to) ?? []), g]) } return this.doors }
   private opened = new Map<string, number>()
   private free = new Set<string>()
   private asked = ''
@@ -95,14 +98,14 @@ export class Held extends Barred {
   /** `missing`: the bell, or the bridge of the Hold, or what the north door hides, is not here. `lacks`: something behind it that would be seen from the door is not; it keeps a closed door closed and closes none. `bare`: there is no floor behind it. No waiting opens such a door: the bridge comes, or is given up and then missing no more. */
   step(now: number, missing: (id: string) => boolean, lacks: (id: string) => boolean, share: (id: string) => number, heard: number, still = false, bare: (id: string) => boolean = () => false) {
     this.now = now; const bars: Gate[] = []
-    for (const id of new Set(this.gates.map((g) => g.to))) {
+    for (const [id, own] of this.to) {
       const was = this.closed.get(id) ?? false, gone = missing(id), is = gone || (was && !this.free.has(id) && lacks(id)); this.closed.set(id, is); if (was && !is) { this.opened.set(id, now); if (this.asked === id) this.asked = '' } if (!gone && !is && !(this.further(id) && lacks(id))) this.free.delete(id)
-      if (is ? !this.free.has(id) : !still && now - (this.opened.get(id) ?? -1e9) < LONG * 1000) bars.push(...this.gates.filter((g) => g.to === id))
+      if (is ? !this.free.has(id) : !still && now - (this.opened.get(id) ?? -1e9) < LONG * 1000) bars.push(...own)
     }
     this.bars = bars; const id = this.asked; if (this.patience.ended(!!id, id, id ? share(id) : 1, heard, now) && id && !bare(id)) { this.free.add(id); this.asked = '' }
   }
   /** Whether more lies behind this door than the one room it leads into: a bridge of the Hold. */
-  private further(id: string) { return this.gates.some((g) => g.to === id && g.zone !== id) }
+  private further(id: string) { return !!this.to.get(id)?.some((g) => g.zone !== id) }
   /** Whether the door of a bell is to be seen closed. */
   shut(id: string) { return this.closed.get(id) ?? false }
   /** Whether the visitor waited long enough before it: then it does not grow dark in there for the same wait once more. */
@@ -118,7 +121,7 @@ export class Held extends Barred {
     const g = this.gates.find((q) => (this.shut(q.to) || this.now - (this.opened.get(q.to) ?? -1e9) < LONG * 1000) && Math.abs(from.y - q.floor) < 3.5 && passes(q, from, to)); if (g && this.shut(g.to)) this.asked = g.to; return g?.to ?? null
   }
   /** Whether it is the door of a bell. Of these only the one that somebody leans against is asked for: on the way into the hall one passes two of them close by, and what the hall needs would wait behind bells that nobody wants to enter. */
-  bell(id: string) { return this.gates.some((g) => g.to === id && g.zone === id && !g.inward) }
+  bell(id: string) { return !!this.to.get(id)?.some((g) => g.zone === id && !g.inward) }
   /** What lies behind the closed door somebody stands before or comes up to, on its outer side: a door of the Hold, or the hall's north door. */
   /** The halls behind the closed doors of the small room somebody has entered, whichever way he faces: they are asked for as soon as he is in it, not only at the door. */
   entered(p: { x: number; y: number; z: number }): string[] { return this.gates.filter((g) => isLanding(g.to) && this.shut(g.to) && Math.abs(p.y - g.floor) < 3 && Math.hypot(p.x - g.at[0], p.z - g.at[1]) < BEFORE_IT && (p.x - g.at[0]) * g.out[0] + (p.z - g.at[1]) * g.out[1] < 0.6).map((g) => behindIt(g.to)) }
