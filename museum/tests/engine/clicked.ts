@@ -56,3 +56,7 @@ test('a click on each work of the hall below from 2, 5 and 8 m opens that work, 
   }
   console.log(tell.join('\n')); assert.deepEqual(wrong, [])
 })
+test('the copper dagger in the Blade opens from the edge of the wheat, 5 m away, with the bodies of all stands in the way', () => {
+  const was = c.posts; (e as unknown as { settlePosts(): void }).settlePosts()
+  try { stand(21.14, 20.8, 1.28); look(named('2e3160e8')[0].mid); v.click(new THREE.Vector2()); const w = walks(); assert.equal(w.opened, '2e3160e8'); assert.ok(w.t < 4 && w.way > 3, `${w.t} s, ${w.way} m`) } finally { c.posts = was }
+})
