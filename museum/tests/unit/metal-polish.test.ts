@@ -44,7 +44,7 @@ test('the plate of the gong is mirrored where the gong is, and found where its r
   assert.equal(gong.rides, true); assert.ok(p.includes('layers.set(rides ? RIDES : LAYER)') && p.includes('.set(1 / w, 1 / h, 1, held)')); assert.ok(h.includes('y: f.y + P.THE_GONG.y, held: f.y'))
 })
 test('the floor of the gong mirrors no more light than comes down to it, also between two storeys', () => {
-  const m = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.ok(m.includes('if(uMix>=0.)L*=mix(1.,clamp(here,.2,1.),smoothstep(.9,.98,N.y)*(1.-rub));')); assert.ok(m.includes('if(uMix>0.)S7=mix(S7,textureLod(uCap2,N*4.+vP-uCapAt2,7.).rgb,uMix);'))
+  const m = readFileSync('src/metal/engine/metal.ts', 'utf8'); assert.ok(m.includes('if(uMix>=0.)L*=mix(1.,clamp(here,.2,1.),smoothstep(.9,.98,N.y)*(1.-rub));')); assert.ok(m.includes('if(uMix>0.)S7=mix(S7,textureLod(uCap2,N*4.+vP-uCapAt2,STEP2(7.)).rgb,uMix);'))
 })
 test('the floor and the plate of the gong give back the shares measured against the traced pictures, and no other room does', () => {
   const m = readFileSync('src/metal/engine/metal.ts', 'utf8'), at = m.indexOf('vec3(${PLATE_SHARE}):vec3(${FLOOR_SHARE})'); assert.ok(at > m.indexOf('L=polished(L,re,nv,N,vP,eye);'), 'after the mirror, or the plate would not have its share')
