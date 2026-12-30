@@ -126,7 +126,8 @@ PIECES.push(
   { from: on(19, 116, F.body + EYE), look: work('body-east-18', 0), k: 0.88, legs: [
     { to: at(19, 106), s: 5.6, look: work('body-east-15', 0), say: 22 },
     { to: at(17.4, 72), s: 4.4, look: [13, 42.4, -14] },
-    { to: [6.4, -17.4], s: 5.6, look: [-6, 42.2, -17.6] },
+    { to: at(18.2, 42), s: 3.4, look: [0, 42.4, -17.6] },
+    { to: [5.4, -17.9], s: 3, look: [-6, 42.2, -17.6] },
     { to: [0, -17.6], s: 2, look: [-9, 42.4, -15.5] },
     { to: [-5.6, -16.8], s: 2.6, look: [-13, 42.4, -13.5] },
     { to: at(18, 302), s: 6, look: [-11, 42.6, -17], say: 23 },
@@ -159,7 +160,8 @@ PIECES.push(
   // by night along the Lip, from the Carillon round the north to the Bazaar
   { from: on(61, 91, 15.4 + EYE), look: [62.6, 19.2, 1.2], legs: [
     { to: at(61, 86), s: 5, look: [62.6, 19.2, 1.2], say: 32 },
-    { to: at(61.6, 58), s: 7, look: on(120, 48, 24) },
+    { to: at(61.2, 82), s: 2, look: [62.6, 19, 1.2] },
+    { to: at(61.6, 58), s: 6, look: on(120, 48, 24) },
     { to: at(61.6, 20), s: 5.6, look: on(120, 20, 24) },
     { to: at(61.6, 336), s: 7, look: on(140, 325, 45), say: 31 },
     { to: at(61.8, 296), s: 6.4, look: on(110, 290, 26) },
