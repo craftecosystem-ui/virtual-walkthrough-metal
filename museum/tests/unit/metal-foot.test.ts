@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { test } from 'node:test'
-import { footOf, levelAt, lidsOf, SIZE } from '../../src/metal/engine/foot'
+import * as THREE from 'three'
+import { type Foot, footOf, footUnder, levelAt, lidsOf, SIZE } from '../../src/metal/engine/foot'
 
 const plate = (wide: number, y: number, n = 120) => Array.from({ length: n * n }, (_, i) => [((i % n) / (n - 1) - 0.5) * wide, y, (((i / n) | 0) / (n - 1) - 0.5) * wide]).flat()
 const at = (f: NonNullable<ReturnType<typeof footOf>>, x: number, z: number) => f.data[Math.floor(((z - f.min[1]) / (f.max[1] - f.min[1])) * SIZE) * SIZE + Math.floor(((x - f.min[0]) / (f.max[0] - f.min[0])) * SIZE)]
@@ -22,4 +24,15 @@ test('no seam is seen through the thin bottom of an open dish, and the one round
   const points: number[] = []; for (let x = -r; x <= r + 1e-9; x += 0.004) for (let z = -r; z <= r + 1e-9; z += 0.004) points.push(x, y, z)
   const was = footOf(points, y)!, now = footOf(points, y, lids)!; assert.deepEqual(now.min, was.min); for (const x of [0, 0.05, -0.09]) assert.equal(at(now, x, x), 0)
   assert.ok(at(was, 0.1485, 0) > 40, `${at(was, 0.1485, 0)}`); for (const x of [0.1485, 0.152, 0.158]) assert.equal(at(now, x, 0), at(was, x, 0))
+})
+
+/** A dish of plain sums: `n` x `n` cells, `wide` metres, its middle `deep` lower than its rim. As three's own geometry, with an index. */
+const dish = (wide: number, deep: number, n: number) => { const at: number[] = [], ix: number[] = []; for (let k = 0; k <= n; k++) for (let i = 0; i <= n; i++) { const x = i / n - 0.5, z = k / n - 0.5; at.push(x * wide, (x * x + z * z) * 2 * deep, z * wide); if (i < n && k < n) { const a = k * (n + 1) + i; ix.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2) } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(at), 3)); g.setIndex(ix); return g }
+const sum = (f: Foot) => createHash('sha256').update(f.data).digest('hex').slice(0, 12)
+test('in small steps the seam is the one that was reckoned in one piece, to the last point', () => {
+  for (const [wide, deep, n, is] of [[0.08, 0.03, 150, '05b4618f6945'], [0.5, 0.001, 150, 'a9f2eb7bb536']] as const) {
+    const m = new THREE.Mesh(dish(wide, deep, n)), root = new THREE.Group(); root.add(m); root.position.set(3, 1.25, -2); root.updateMatrixWorld(true); const s = footUnder(root, 1.25)
+    root.position.y = 9; root.updateMatrixWorld(true) // lifted meanwhile
+    let steps = 1, r = s.next(); while (!r.done) { steps++; r = s.next() } assert.equal(sum(r.value!), is); assert.ok(steps > 8, `${steps}`)
+  }
 })

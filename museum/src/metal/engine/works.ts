@@ -24,7 +24,7 @@ import { roomOnly } from '../world/roomOnly'
 import { LAYER, SHARE } from './polish'
 import { OUTER_SIDE, isClear, isGlass, ownOf, shineOf, workGlass, alongV, workMaterial } from './metal'
 import { facing } from './facing'
-import { footMesh, footOf, lidsOf } from './foot'
+import { type Foot, footMesh, footUnder } from './foot'
 import { dress } from './rest'
 import { middleOf, spun } from './seat'
 import { get, type Tier } from './state'
@@ -172,14 +172,20 @@ export class Works {
 
   private free(o: THREE.Object3D) { o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); const x = m.material as THREE.RawShaderMaterial; for (const k of ['uMap', 'uNrm', 'uMR', 'uHue', 'uForce']) (x.uniforms[k]?.value as THREE.Texture | null)?.dispose(); x.dispose() }); o.removeFromParent() }
   private bareFoot(q: Placed) { const m = q.foot_?.mesh; if (m) { (m.material as THREE.RawShaderMaterial).uniforms.uMap.value.dispose(); (m.material as THREE.RawShaderMaterial).dispose(); m.geometry.dispose(); m.removeFromParent() } q.foot_ = undefined }
-  /** The dark seam where a work touches its stand, finer than the light of the room can hold it. It waits for the room, and gives up after a few tries. */
+  /** The dark seam where a work touches its stand, finer than the light of the room can hold it. It waits for the room, and gives up after a few tries. Reckoned a little in every picture, for one work at a time; under the cover, where nobody sees a stutter, in longer pieces. */
   private tread(q: Placed) {
-    const f = (q.foot_ ??= { mesh: null, tries: 0, next: 0 }), now = performance.now(), from = q.near ?? q.full; if (f.mesh || f.tries > 5 || now < f.next || !from || RESTS.has(plainId(q.piece.id))) return
-    f.next = now + 1500; if (!this.e.house.ready(q.slot)) return; f.tries++; const at: number[] = [], lids: number[] = [], v = new V(); q.root.updateMatrixWorld(true)
-    from.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const p = m.geometry.attributes.position, all = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).toArray(all, i * 3); if (v.y < q.slot.y + 0.035) at.push(v.x, v.y, v.z) } lidsOf(all, m.geometry.index?.array ?? null, q.slot.y, lids) })
-    const s = footOf(at, q.slot.y, lids); if (!s) return; const level = this.e.house.level(q.slot, q.slot.y, s.min, s.max); if (!level.length) return
+    const f = (q.foot_ ??= { mesh: null, tries: 0, next: 0 }), now = performance.now(), from = q.near ?? q.full; if (f.mesh || !from || RESTS.has(plainId(q.piece.id))) return
+    if (this.seam?.of !== f) {
+      if (f.tries > 5 || now < f.next || now - this.trod < 5 /* one in this picture is enough */ || (this.seam && now - this.seam.last < 500 /* another work has its turn, unless the visitor left it */)) return
+      f.next = now + 1500; if (!this.e.house.ready(q.slot)) return; q.root.updateMatrixWorld(true); this.seam = { of: f, last: now, steps: footUnder(from, q.slot.y) }
+    }
+    const w = this.seam, most = this.e.unseen ? 30 : 4; w.last = now; let r = w.steps.next(); while (!r.done && performance.now() - now < most) r = w.steps.next(); if (!r.done) return
+    this.seam = null; if (!this.e.unseen) this.trod = performance.now(); f.tries++; f.next = now + 1500; const s = r.value; if (!s) return; const level = this.e.house.level(q.slot, q.slot.y, s.min, s.max); if (!level.length) return
     f.mesh = footMesh(s, level); this.e.scene.add(f.mesh)
   }
+  /** The seam that is being reckoned, and when it last had a turn. */
+  private trod = 0
+  private seam: { of: object; last: number; steps: Generator<void, Foot | null> } | null = null
   private drop(q: Placed) { this.bareFoot(q); for (const l of LEVELS) if (q[l]) { this.free(q[l]!); q[l] = null } this.unrest(q); q.root.removeFromParent() }
   private unrest(q: Placed) { if (q.rest) { this.free(q.rest); q.rest = null } }
   /** The support under a work, with its soft shadow. An enlargement lies on blocks of its own. If the file does not come, the work is shown without it and the next step of the work asks again. */
