@@ -250,6 +250,8 @@ export class Works {
     const now = performance.now(); for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && !(q.state === 3 && now - (q.since ?? now) > HOLDS) && inView(q, { eye, zones, rooms }) && !(least && 2 * q.radius < least * Math.hypot(q.slot.x - eye.x, q.slot.y - eye.y, q.slot.z - eye.z))) return true
     return false
   }
+  /** Whether a work that this view lacks can be asked for now: all others of it are on their way. */
+  asks({ eye, zones, rooms }: InSight, least = 0) { return this.all.some((q) => !q.far && !q.near && !q.full && q.lost < 0 && q.state !== 3 && inView(q, { eye, zones, rooms }) && !(least && 2 * q.radius < least * Math.hypot(q.slot.x - eye.x, q.slot.y - eye.y, q.slot.z - eye.z))) }
   /** Works that came after their room was seen, and since when they appear, ms. */
   private coming = new Map<Placed, number>()
   private appearing(now: number) { for (const [q, t] of this.coming) { const k = q.far ? (now - t) / APPEARS : 1; if (q.far) appear(q.far, k); if (k >= 1) this.coming.delete(q) } }

@@ -16,7 +16,7 @@ import { Film } from './film'
 import { Afar } from './afar'
 import afar from '../content/afar.json'
 import { firstCorner, type Uniforms } from './glsl'
-import { APART, House, OUT_OF_DOORS } from './house'
+import { APART, House, OUT_OF_DOORS, type Spot } from './house'
 import { Heavens } from './heavens'
 import type { About } from './leaning'
 import { pick, shapeOf } from './nearby'
@@ -219,9 +219,13 @@ export class Engine {
   private behindLeaf(z: P.ZoneId): InSight | null { const w = this.house.wanted; if (!w || !(this.house.halts || ((this.house.keeps || w.hall) && this.own(z)))) return null; const s = look(w.eye); return { eye: w.eye, zones: [w.zone], rooms: s ? this.house.waitedIn(s.rooms, w.zone, s) : null, only: null } }
   /** Where the visitor stands, or in the film the floor under its eye. */
   private get feet(): { x: number; y: number; z: number } { if (!(this.film.playing && this.film.tour)) return this.visitor.pos; const { x, y, z } = this.camera.position; return { x, y: y - P.EYE, z } }
-  private viewAt(eye: { x: number; y: number; z: number }): InSight { const s = look(eye); return { eye: { x: eye.x, y: eye.y, z: eye.z }, zones: s ? s.zones : P.SEES[P.zoneIn(eye.x, eye.y - P.EYE + 1, eye.z)], rooms: s ? this.house.onLevel(s.rooms, eye) : null, only: null } }
+  private viewAt(eye: Spot): InSight { const s = look(eye); return { eye: { x: eye.x, y: eye.y, z: eye.z }, zones: s ? s.zones : P.SEES[P.zoneIn(eye.x, eye.y - P.EYE + 1, eye.z)], rooms: s ? this.house.onLevel(s.rooms, eye) : null, only: null } }
   /** Whether everything is here that the film shows from this place, but for works too small to be seen from there. */
-  hereAt(eye: { x: number; y: number; z: number }) { const v = this.viewAt(eye); return this.house.hereFor(eye) && !this.works.lacks(v.eye, v.zones, v.rooms, (6 * 2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.post.scene.height || 720)) }
+  hereAt(eye: Spot) { return this.house.hereFor(eye) && !this.lacksAt(eye) }
+  /** What is seen from this place of the film, if works of it are not here. */
+  lacksAt(eye: Spot): InSight | null { const v = this.viewAt(eye); return this.works.lacks(v.eye, v.zones, v.rooms, this.tiny) ? v : null }
+  /** The share of its distance under which a work is too small for the film to wait for it: six points of the screen. */
+  private get tiny() { return (6 * 2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.post.scene.height || 720) }
   private viewFrom(z: P.ZoneId): InSight { const e = this.feet, eye = { x: e.x, y: e.y + 1.62, z: e.z }, s = look(eye); return { eye, zones: s ? [...s.zones, z] : P.SEES[z], rooms: s ? this.house.waitedIn(s.rooms, z, s, true) : null, only: OUT_OF_DOORS.includes(z) ? z : null } }
   /** From the gong a work smaller than four points of the screen is not waited for. */
   private stands(z: P.ZoneId) { const { eye, zones, rooms } = this.viewFrom(z); return !this.works.lacks(eye, zones, rooms, z === 'gong' ? (4 * 2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.post.scene.height || 720) : 0) }
@@ -233,7 +237,7 @@ export class Engine {
   private round(z: P.ZoneId) { const e = this.feet, all = z === 'gong'; return [z, all ? look({ x: e.x, y: e.y + 1.62, z: e.z }) : this.sightIn(z), all, true] as const }
   /** Whether one may see where one stands: the room is there with its light, and every work in sight at least in its far form. */
   get fitToSee() {
-    if (this.film.playing && this.film.tour) return this.hereAt(this.camera.position)
+    if (this.film.playing && this.film.tour) return this.hereAt(this.film.place)
     if (this.film.playing || this.flight) return true
     const e = this.visitor.pos, z = P.zoneIn(e.x, e.y + 1, e.z); return !this.lacksHall.length && this.house.there(...this.round(z)) && this.stands(z)
   }
@@ -402,7 +406,7 @@ export class Engine {
     if (s.phase === 'walk' && this.gong.still && !this.gong.aboard(this.visitor.pos)) { if (zone === 'steps' && !this.gong.aloft) this.gong.send('dock'); else if (zone === 'lamps' && this.gong.aloft) this.gong.send('lamp') }
     for (const [q, k] of this.unwind) { const n = Math.abs(k) < 0.004 ? 0 : k * Math.exp(-dt * 5); this.works.turn(q, n); if (n) this.unwind.set(q, n); else this.unwind.delete(q) }
     const target = (this.house.exposure(zone) ?? EXPO[zone] ?? INSIDE) * setting('rooms', 'exposure') * (this.hours.at.y > 0 && OPEN_SKY.includes(zone) ? DAY_EYE : 1); this.expo *= Math.pow(target / this.expo, step === 0 || this.hours.lid === 0 ? 1 : 1 - Math.exp(-dt * 2.2)); if (step === 0) this.post.snap = true; this.u.uExpo.value = this.expo; if (ours) this.lights.frame(this.expo, zone, this.post.wb, this.placed.values(), plainId, dt)
-    this.sight = this.flight ? null : this.house.small ? look(c.position) : groundIn(c.position, look(c.position)) /* from the air everything out of doors is meant, wherever the eye goes */; const sees = this.sees(zone); if (step === undefined || this.eyes) { const dark = this.hidden || this.post.fade <= 0; const tour = this.film.playing && this.film.tour, before = tour ? (dark ? c.position : this.film.next) : null /* what the film stands before goes first, whatever else is asked for from here */, back = tour ? null : this.behindLeaf(zone); this.works.stream(back && !sees.includes(back.zones[0]) ? [...sees, ...back.zones] : sees, dark ? 12 : 2, before ? { ...this.viewAt(before), film: true } : tour ? null : back ?? (this.house.keeps ? { ...this.viewFrom(zone), zones: [zone], only: zone } : dark ? this.viewFrom(zone) : null)); this.house.stream(sees, this.sight) }
+    this.sight = this.flight ? null : this.house.small ? look(c.position) : groundIn(c.position, look(c.position)) /* from the air everything out of doors is meant, wherever the eye goes */; const sees = this.sees(zone); if (step === undefined || this.eyes) { const dark = this.hidden || this.post.fade <= 0; const tour = this.film.playing && this.film.tour, before = tour ? (dark ? this.film.place : this.film.next) : null /* what the film stands before goes first, whatever else is asked for from here */, back = tour ? null : this.behindLeaf(zone), first = before && this.viewAt(before), coming = tour && !dark && !(first && this.works.asks(first, this.tiny)) ? this.film.works.find((v) => this.works.asks(v, this.tiny)) : null /* once these are on their way, those of the next half minute, in the order of the way */; this.works.stream(back && !sees.includes(back.zones[0]) ? [...sees, ...back.zones] : sees, dark ? 12 : 2, coming ?? first ? { ...(coming ?? first)!, film: true } : tour ? null : back ?? (this.house.keeps ? { ...this.viewFrom(zone), zones: [zone], only: zone } : dark ? this.viewFrom(zone) : null)); this.house.stream(sees, this.sight) }
     { const pass = step ?? Math.max(1e-4, Math.min(0.05, real)); this.hours.step(s.hour, pass, this.house.turning); this.carry(pass, s.torch && s.phase !== 'film' && !this.film.playing); this.weather.step(pass, { rain: s.rain, storm: s.storm, hour: s.hour, eye: c.position, open: OPEN_SKY.some((z) => sees.includes(z)), still: s.still }) }
     this.works.show(sees); this.stall.show(sees); this.marks.update(dt, sees); this.house.show(sees, dt, this.sight); this.works.stand(); this.sky.show(this.house.sky, dt, BELLS.has(zone)); if (this.plain) { this.plain.afar = this.afar.show(this.house.airHere, this.film.flies, step ?? Math.min(0.05, real), this.house.ringsHere); this.plain.show(zone, sees, dt) } this.signs?.show(sees); for (const f of this.onFrame) f(dt)
     this.heavens.show(sees.includes('heavens') || sees.includes('hours'))
