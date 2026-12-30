@@ -108,3 +108,10 @@ html.a11y-reduce-motion :is(.gc, .gc-wave) { animation: none !important; } @medi
 @media (pointer: coarse) { .gc-turn { width: 44px; height: 44px; inset-inline-end: 0; top: 0; } .gc h2 { padding-inline-end: 38px; } .gf p b { min-height: 34px; padding-inline-end: 34px; } .gf-strike { min-height: 44px; } }
 @media (max-height: 560px) and (pointer: coarse) { .gf { inset-inline-end: calc(var(--edge) + var(--safe-r) + var(--stick) - 4px); } }
 html.a11y-reduce-motion .gf { animation: none !important; } @media (prefers-reduced-motion: reduce) { .gf { animation: none !important; } }
+/* where the card has no title, whatever stands in its first line keeps clear of the button that folds it, and stands level with it */
+@media (min-width: 641px) and (min-height: 561px) and (hover: hover) and (pointer: fine) and (max-width: 1440px), (min-width: 641px) and (min-height: 561px) and (hover: hover) and (pointer: fine) and (max-height: 860px) {
+  .gc:not(:hover, :focus-within, [data-told]) header { min-height: 24px; align-content: center; padding-inline-end: 30px; } .gc:not(:hover, :focus-within, [data-told]) header p { text-align: start; }
+}
+@media (max-width: 640px), (max-height: 560px) and (pointer: coarse) {
+  .gc:not([data-open]) header { min-height: 30px; align-content: center; padding-inline-end: 36px; } .gc:not([data-open]) header p { text-align: start; } .gc[data-open] .gc-open { margin-inline-end: 36px; }
+}
