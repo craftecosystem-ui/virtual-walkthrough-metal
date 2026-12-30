@@ -216,7 +216,7 @@ export class Engine {
   private lifted = false
   /** Whether a work that can be seen from where one stands is still missing. Finer files, and works in halls that are not in sight, are waited for by nobody. */
   /** What is seen of a hall from behind its closed leaf, while the leaf waits for the works there: then they are the ones to fetch, once those where one stands are here. */
-  private behindLeaf(z: P.ZoneId): InSight | null { const w = this.house.wanted; if (!w || !(this.house.halts || (this.house.keeps && this.own(z)))) return null; const s = look(w.eye); return { eye: w.eye, zones: [w.zone], rooms: s ? this.house.waitedIn(s.rooms, w.zone, s) : null, only: null } }
+  private behindLeaf(z: P.ZoneId): InSight | null { const w = this.house.wanted; if (!w || !(this.house.halts || ((this.house.keeps || w.hall) && this.own(z)))) return null; const s = look(w.eye); return { eye: w.eye, zones: [w.zone], rooms: s ? this.house.waitedIn(s.rooms, w.zone, s) : null, only: null } }
   private viewFrom(z: P.ZoneId): InSight { const e = this.visitor.pos, eye = { x: e.x, y: e.y + 1.62, z: e.z }, s = look(eye); return { eye, zones: s ? [...s.zones, z] : P.SEES[z], rooms: s ? this.house.waitedIn(s.rooms, z, s, true) : null, only: OUT_OF_DOORS.includes(z) ? z : null } }
   /** From the gong a work smaller than four points of the screen is not waited for. */
   private stands(z: P.ZoneId) { const { eye, zones, rooms } = this.viewFrom(z); return !this.works.lacks(eye, zones, rooms, z === 'gong' ? (4 * 2 * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.post.scene.height || 720) : 0) }
