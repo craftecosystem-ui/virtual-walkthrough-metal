@@ -35,7 +35,7 @@ const plinth = (u, y, w = 0.9, h = 0.95) => shape([[u - w / 2, y], [u - w / 2, y
 const out = []
 
 out.push(`<rect width="100%" height="100%" fill="url(#sky)"/>`)
-for (let i = 0; i < 420; i++) { const u = BOX.u0 + rnd() * (BOX.u1 - BOX.u0), y = 52 + rnd() * 94; out.push(disc(u, y, 0.03 + rnd() * 0.07, { fill: '#fff4d8', opacity: f(Math.min(1, (y - 45) / 70) * (0.3 + rnd() * 0.7)) })) }
+for (let i = 0; i < 420; i++) { const u = BOX.u0 + rnd() * (BOX.u1 - BOX.u0), y = 52 + rnd() * 94, star = disc(u, y, 0.03 + rnd() * 0.07, { fill: '#fff4d8', opacity: f(Math.min(1, (y - 45) / 70) * (0.3 + rnd() * 0.7)) }); if (u > BOX.u0 + 95 || y < 124) out.push(star) }
 const cloud = (y, amp, c, o, s) => { let u = BOX.u0 - 4; seed = s; const top = []; while (u < BOX.u1 + 8) { const w = 5 + rnd() * 11; top.push([u, w]); u += w * 0.82 } let p = `M${pt([BOX.u0 - 5, BOX.y0 - 5])}L${pt([BOX.u0 - 5, y])}`; for (const [a, w] of top) p += `A${f(w * 5.2)} ${f(w * 4.1)} 0 0 1 ${pt([a + w * 0.82, y + amp * Math.sin(a / 23 + s)])}`; return shape(p + `L${pt([BOX.u1 + 9, BOX.y0 - 5])}Z`, { fill: c, opacity: o }) }
 out.push(cloud(-17, 3, '#f7dfb4', 0.3, 11), cloud(-24, 3, '#e9bf92', 0.42, 23))
 

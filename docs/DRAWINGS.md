@@ -71,7 +71,7 @@ From the top down. Red dashes are the way up, dots the way down. The lowest leve
 
 ### 4 Voice, +29.8 m
 
-![Plan of the Voice: a waving ring with three broad waves on each side](architecture/level-voice.png)
+![Plan of the Voice: a waving ring round the shaft](architecture/level-voice.png)
 
 *Music. The Struck in the east, the Blown in the west. Two balconies look down on the eight bells. Large: [SVG](architecture/level-voice.svg), [PNG](architecture/level-voice.png).*
 
@@ -107,7 +107,7 @@ The lowest level, with the eight bells and The Hold: [see above](#the-lowest-lev
 
 ![Ten round plates of the map: the Dancer, Lamp, Sky, Body, Voice, Field, Market, House, the Round with its eight bells, and the Fire](architecture/map-plates.png)
 
-*The plates as the museum shows them. The plate of the Body still has the row of beads from the first design; the hall is now one open ring. Single plates as SVG: [museum/public/map](../museum/public/map). Large: [PNG](architecture/map-plates.png).*
+*The plates as the museum shows them. Three of them are a little behind the building: the Body still has the row of beads from the first design, and the outlines of the Fire and the Lamp have changed slightly since. Single plates as SVG: [museum/public/map](../museum/public/map). Large: [PNG](architecture/map-plates.png).*
 
 ## Side views of the halls
 
@@ -135,9 +135,9 @@ the Lamp, the Dancer and The Hold there is no side view. For Silver and the othe
 
 ### The Iron Bell
 
-![The four walls of the Iron Bell unrolled, riveted plates with one glowing seam, the crown from below and a section](architecture/hall-iron.png)
+![The four walls of the Iron Bell unrolled, riveted plates with one glowing seam, the crown from below and a section](../outbox/9/scenes/rooms/iron/elevation.jpg)
 
-*The four walls, the crown from below and a section. The split bar in the middle has since become a tree of glowing iron. Large: [SVG](../outbox/9/scenes/rooms/iron/elevation.svg), [PNG](architecture/hall-iron.png).*
+*The four walls, the crown from below and a section. The split bar in the middle has since become a tree of glowing iron. Large: [SVG](../outbox/9/scenes/rooms/iron/elevation.svg), [JPG](../outbox/9/scenes/rooms/iron/elevation.jpg).*
 
 ### The Fire and the Ironworks
 
@@ -180,7 +180,7 @@ does not look like this today.**
 
 #### Silver
 
-![Four walls of the Silver Bell unrolled, chased with flowers, goats and griffins, with four slits of light](architecture/first/hall-silver.png)
+![Four walls of the Silver Bell unrolled, chased with flowers, a lion after a goat and a winged griffin, with four slits of light](architecture/first/hall-silver.png)
 
 *The chased relief, front and back. Later the walls became darker and great discs of the moon came in. Large: [SVG](../outbox/9/rooms/silver/elevation.svg), [PNG](architecture/first/hall-silver.png).*
 
@@ -192,7 +192,7 @@ does not look like this today.**
 
 #### Body
 
-![Walls of the Body unrolled: seven domed bead rooms side by side in the east and in the west](architecture/first/hall-body.png)
+![Walls of the Body unrolled: domed bead rooms side by side in the east and in the west](architecture/first/hall-body.png)
 
 *A string of bead rooms. Today it is one open ring with five great beads. Large: [SVG](../outbox/9/scenes/rooms/body/body-walls.svg), [PNG](architecture/first/hall-body.png).*
 
@@ -210,7 +210,7 @@ does not look like this today.**
 
 #### Market
 
-![Walls of the Market unrolled: seven booths and doors in blue and cream](../outbox/9/scenes/rings/sheets/market.jpg)
+![Walls of the Market unrolled: booths and doors in blue and cream](../outbox/9/scenes/rings/sheets/market.jpg)
 
 *Booths and doors in blue. Today the booths stand between walls of stacked vessels. Above the outer wall, below the wall of the shaft. Large: [outer SVG](../outbox/9/scenes/rings/sheets/market-outer.svg), [inner SVG](../outbox/9/scenes/rings/sheets/market-inner.svg), [JPG](../outbox/9/scenes/rings/sheets/market.jpg).*
 

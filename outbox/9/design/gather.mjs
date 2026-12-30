@@ -11,7 +11,7 @@ const png = async (from, to, width) => { const src = path.join(ROOT, from); let 
 const jpg = async (from, to, width) => { const i = await sharp(path.join(ROOT, from)).resize({ width }).jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(TO, to)); console.log(to, (i.size / 1e6).toFixed(2), 'MB') }
 fs.mkdirSync(path.join(TO, 'first'), { recursive: true })
 const ROOMS = 'outbox/9/scenes/rooms'
-for (const id of ['brass', 'copper', 'gold', 'iron']) await png(`${ROOMS}/${id}/elevation.svg`, `hall-${id}.png`, 1800)
+for (const id of ['brass', 'copper', 'gold']) await png(`${ROOMS}/${id}/elevation.svg`, `hall-${id}.png`, 1800)
 for (const [id, file] of [['silver', 'outbox/9/rooms/silver/elevation.svg'], ['sky', `${ROOMS}/sky/sky-walls.svg`], ['body', `${ROOMS}/body/body-walls.svg`], ['voice', `${ROOMS}/voice/voice-walls.svg`]]) await png(file, `first/hall-${id}.png`, 1800)
 for (const id of ['section', 'level-lowest', 'rings', 'crown', 'ring-voice']) await jpg(`outbox/9/design/${id}.png`, `first/${id}.jpg`, 1600)
 
