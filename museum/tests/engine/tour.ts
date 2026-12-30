@@ -69,9 +69,9 @@ function lined(mbit: number) {
   return { h, suites, step: (dt: number, now: number) => { h.bringTrip(now); const l = suites.filter((s) => s.state === 'coming'); for (const s of l) { hear(); s.got += (mbit * 125000 * dt) / l.length; if (s.got >= s.left) s.state = 'here' } } }
 }
 for (const mbit of [5, 20, 200]) test(`on a line of ${mbit} Mbit/s it comes to its end, with all three rides whole and nothing unfinished`, () => {
-  let clock = 1000, dark = false, fade = 1, change: (() => void) | null = null; mock.method(performance, 'now', () => clock); const line = lined(mbit), camera = new THREE.PerspectiveCamera(), hereAt = (p: Spot) => line.h.hereFor(p), dt = 0.1, seen: { t: number; clock: number }[] = []; const bare: string[] = []; let over = false
+  let clock = 1000, dark = true, fade = 0, change: (() => void) | null = null; mock.method(performance, 'now', () => clock); const line = lined(mbit), camera = new THREE.PerspectiveCamera(), hereAt = (p: Spot) => line.h.hereFor(p), dt = 0.1, seen: { t: number; clock: number }[] = []; const bare: string[] = []; let over = false
   const e = { camera, post: { get fade() { return fade }, shut: 1, snap: false }, sight: null, get hidden() { return fade <= 0 }, hereAt, setHour: () => {}, obstacles: () => [], visitor: { jump: () => { over = true } }, house: line.h, arrived: 'whole' }, f = new Film(e as never); f.dips = (c) => { change = c }
-  fade = 0; dark = true; f.show(0); for (let i = 0; i < 36000 && !over; i++) {
+  f.show(0); for (let i = 0; i < 36000 && !over; i++) {
     clock += dt * 1000; if (change) { fade = 0; const c: () => void = change; change = null; c(); dark = true } else if (dark && hereAt(camera.position)) { dark = false; fade = 1 }
     line.step(dt, clock); if (over) break; f.update(dt); if (fade > 0 && f.playing) { seen.push({ t: f.t, clock }); if (!hereAt(camera.position)) bare.push(`${f.t.toFixed(2)} (clear ${f.clear.toFixed(2)}): ${(line.h as unknown as { asksAt(p: Spot): { id: string; state: string }[] }).asksAt(camera.position).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`)}`) }
   }
