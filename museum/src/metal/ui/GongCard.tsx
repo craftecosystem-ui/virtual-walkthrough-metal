@@ -58,7 +58,7 @@ function Card({ now }: { now: Now }) {
   useEffect(() => { const v = current()?.visitor; if (!v) return; v.onGong = step1 ? stepOn : go; return () => { v.onGong = () => {} } }, [go, step1])
   useEffect(() => {
     const f = (e: globalThis.KeyboardEvent) => {
-      const el = e.target as HTMLElement; if (e.ctrlKey || e.metaKey || e.altKey || covered() || /INPUT|TEXTAREA|SELECT|BUTTON/.test(el.tagName) || el.closest?.('[role="button"], [role="radio"]')) return
+      const el = e.target as HTMLElement; if (e.ctrlKey || e.metaKey || e.altKey || covered() || /INPUT|TEXTAREA|SELECT/.test(el.tagName) || (e.key.toLowerCase() !== 'e' /* a button has no use for this letter: whoever has just folded the card strikes with it */ && (el.tagName === 'BUTTON' || el.closest?.('[role="button"], [role="radio"]')))) return
       const by = e.key === 'PageUp' ? -1 : e.key === 'PageDown' ? 1 : 0, hit = e.key.toLowerCase() === 'e' || e.key === 'Enter'
       if (by) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) pick(by) } else if (hit && (can || step1) && !nearest()) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) (step1 ? stepOn : go)() }
     }
