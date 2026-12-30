@@ -2,6 +2,7 @@ import { Barred, BRINK, type Bar } from '../world/barred'
 import { outline } from '../world/outline'
 import { LAYOUT, PLAN, zoneIn } from '../world/plan'
 import { GAP, LONG } from './dusk'
+import { renew } from './moment'
 import { ends, type End } from './shut'
 import { Patience } from './without'
 
@@ -99,7 +100,7 @@ export class Held extends Barred {
   step(now: number, missing: (id: string) => boolean, lacks: (id: string) => boolean, share: (id: string) => number, heard: number, still = false, bare: (id: string) => boolean = () => false) {
     this.now = now; const bars: Gate[] = []
     for (const [id, own] of this.to) {
-      const was = this.closed.get(id) ?? false, gone = missing(id), is = gone || (was && !this.free.has(id) && lacks(id)); this.closed.set(id, is); if (was && !is) { this.opened.set(id, now); if (this.asked === id) this.asked = '' } if (!gone && !is && !(this.further(id) && lacks(id))) this.free.delete(id)
+      const was = this.closed.get(id) ?? false, gone = missing(id), is = gone || (was && !this.free.has(id) && lacks(id)); this.closed.set(id, is); if (was !== is) renew(); if (was && !is) { this.opened.set(id, now); if (this.asked === id) this.asked = '' } if (!gone && !is && !(this.further(id) && lacks(id))) this.free.delete(id)
       if (is ? !this.free.has(id) : !still && now - (this.opened.get(id) ?? -1e9) < LONG * 1000) bars.push(...own)
     }
     this.bars = bars; const id = this.asked; if (this.patience.ended(!!id, id, id ? share(id) : 1, heard, now) && id && !bare(id)) { this.free.add(id); this.asked = '' }

@@ -394,7 +394,8 @@ export class House {
     }
     this.trod!.copy(eye)
   }
-  private opens(id: string) { if (HALL.test(id)) return this.hallHere(id); if (STOREY.test(id)) return this.storeyHere(id) && !(this.doors.shut(id) && this.lacksMore(id)); if (this.doors.shut(id) && !this.doors.waited(id)) return false; const of = this.said.of(`ofAll ${id}`, () => this.suites.filter((s) => (s.far ?? s).places.some((p) => p.covers.includes(id)))); return of.some((s) => s.state === 'here' && (!s.far || (this.farBell(s) && (this.doors.waited(id) || !!s.far.gave)))) }
+  private opens(id: string): boolean { return this.said.of(`opens ${id}`, () => this.opensTo(id)) }
+  private opensTo(id: string) { if (HALL.test(id)) return this.hallHere(id); if (STOREY.test(id)) return this.storeyHere(id) && !(this.doors.shut(id) && this.lacksMore(id)); if (this.doors.shut(id) && !this.doors.waited(id)) return false; const of = this.said.of(`ofAll ${id}`, () => this.suites.filter((s) => (s.far ?? s).places.some((p) => p.covers.includes(id)))); return of.some((s) => s.state === 'here' && (!s.far || (this.farBell(s) && (this.doors.waited(id) || !!s.far.gave)))) }
   /** The rooms of a hall round the shaft. Its leaves towards the gong stand nearer to the middle than `AT_GONG`, those towards the stairs farther out. */
   private hallOf(id: string) { return this.said.of(`hallOf ${id}`, () => this.suites.filter((s) => !s.far && !s.of && s.places.some((p) => p.covers.includes(id)))) }
   /** Whether a hall stands there, and nothing of it is still on its way. One that will not come at all is not here: no gate opens onto the dark. */
@@ -586,7 +587,7 @@ export class House {
     return l.map((q, i) => ({ from: new THREE.Vector3(...q.from).transformDirection(p.turn), light: q.light, gets: here?.[i] ? parts.map((e) => Math.min(2, e[i] / here[i])) : [1, 1, 1, 1] }))
   }
   /** Whether the true room round a stand is here. */
-  ready(slot: P.Slot) { const p = this.bySpace.get(slot.room); return !!p && this.suites.some((q) => q.state === 'here' && q.places.includes(p)) }
+  ready(slot: P.Slot) { const p = this.bySpace.get(slot.room); return !!p && this.said.of('placesHere', () => new Set(this.suites.flatMap((q) => (q.state === 'here' ? q.places : [])))).has(p) }
   /** Whether the stand of a work is in what is drawn of its room now. It is asked only for the rooms whose light form has none. */
   holdsStand(slot: P.Slot) { if (!STANDLESS.has(slot.room)) return true; const p = this.bySpace.get(slot.room), s = p && this.suites.find((q) => q.places.includes(p)); return !p || !s || stoodIn(slot.room, stands(p), p.cells.map((c) => c.at), askedOf(s.info, s.late)) }
   /** The level triangles of a room at the height of a stand, in the museum, inside a rectangle. */

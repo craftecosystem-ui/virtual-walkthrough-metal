@@ -28,6 +28,12 @@ test('what is shown stands where three.js would put it, whatever was hidden mean
   each((t) => { t.leaf.visible = false; t.leaf.position.x = 2 }); same('moved while hidden'); each((t) => { t.leaf.visible = true }); same('and shown')
   each((t) => { t.form.visible = false; t.copy.matrix.makeTranslation(0, 9, 0); t.copy.updateMatrixWorld(true) }); each((t) => { t.form.visible = true }); same('placed by hand while hidden'); assert.equal(b.copy.matrixWorld.elements[13], 12)
 })
+test('drawn twice in one picture, only what was not shown the first time is placed the second time', () => {
+  const scene = new THREE.Scene(), a = new THREE.Group(), b = new THREE.Group(), leaf = new THREE.Mesh(); scene.add(a, b); b.add(leaf); const twice = placesShown(scene), at = (o: THREE.Object3D) => o.matrixWorld.elements[12]; scene.updateMatrixWorld()
+  a.position.x = 1; b.position.x = 2; b.visible = false; twice(() => scene.updateMatrixWorld(), () => { assert.deepEqual([at(a), at(leaf)], [1, 0]); b.visible = true; leaf.visible = false; a.visible = false; scene.updateMatrixWorld(); assert.deepEqual([at(b), at(leaf)], [2, 0]) })
+  a.visible = leaf.visible = true; a.position.x = 3; scene.updateMatrixWorld(); assert.deepEqual([at(a), at(leaf)], [3, 2], 'the next picture places all of it')
+  a.position.x = 4; twice(() => {}, () => scene.updateMatrixWorld()); assert.equal(at(a), 4, 'the mirror was left out: nothing was placed yet'); a.position.x = 5; scene.updateMatrixWorld(); assert.equal(at(a), 5)
+})
 test('what reckons more than its place is asked itself, and only while it is shown', () => {
   const scene = new THREE.Scene(), group = new THREE.Group(), eye = new THREE.PerspectiveCamera(); scene.add(group); group.add(eye); placesShown(scene); group.position.x = 4; scene.updateMatrixWorld(); assert.equal(eye.matrixWorldInverse.elements[12], -4)
   eye.visible = false; group.position.x = 5; scene.updateMatrixWorld(); assert.equal(eye.matrixWorldInverse.elements[12], -4); eye.visible = true; scene.updateMatrixWorld(); assert.equal(eye.matrixWorldInverse.elements[12], -5)

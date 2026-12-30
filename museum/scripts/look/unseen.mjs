@@ -112,7 +112,7 @@ function looker(SIZE = 2048) {
         const row = { pose, eye: p.toArray().map((v) => +v.toFixed(2)), zone, knows, noise, tries, after, differ: lack.size, touch: touch(lack), where: [...lack].slice(0, 6).map((i) => [i % W(), Math.floor(i / W())]), whole, calls }; if (noise || after) row.moves = { rooms: e.house.idle, works: e.works.idle, entire: e.house.entire, owing: e.works.owing(), expo: e.expo, weather: e.weather.settled(window.state.get().rain, window.state.get().storm), hours: e.hours.settled(window.state.get().hour), gong: e.gong.state, time: e.u.uTime.value }; out.push(row)
         if (most > 0 && !after && !noise && (row.differ > 3 || row.touch)) {
           most--; e.veils = 'always'; const why = culprits(a); e.veils = 'never'; shot(); const aboard = e.gong.aboard({ x: p.x, y: p.y - e.visitor.eye, z: p.z }), r = await look(aboard), byId = [...names.keys()], sees = (set, n) => [...set].some((k) => byId[k].endsWith(`|${n}`))
-          row.why = why.map((q) => ({ ...q, asked: sees(r.asked, q.name), looked: sees(r.seen, q.name), lookedBelow: sees(r.seenBelow, q.name) }))
+          row.why = why.map((q) => ({ ...q, asked: sees(r.asked, q.name), looked: sees(r.seen, q.name), lookedBelow: sees(r.seenBelow, q.name), /* metres to the nearest place that sees it */ metres: ((t, n) => (n === undefined ? null : t.nearest(n, p.x, p.y, p.z, aboard ? e.gong.y : null, !!goes)))(e.house.unseen, e.house.unseen.number(q.name)) }))
         }
       } finally { go(); held = null }
     } return out

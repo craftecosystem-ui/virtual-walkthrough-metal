@@ -60,6 +60,12 @@ export class Unseen {
   private own(x: number, y: number, z: number, aboard: number | null, on: number): Cell | undefined {
     let best: Cell | undefined, d = Infinity; for (const c of this.at.get(Math.floor(x) * 4096 + Math.floor(z)) ?? []) { if (c.on !== on) continue; const up = y - c.y, k = aboard === null ? Math.abs(up - 1.6) : Math.abs(aboard - c.y), tall = aboard === null ? up : y - aboard; if (tall > EYES.from && tall < EYES.to && (aboard === null || k < RIDE) && k < d) { d = k; best = c } } return best
   }
+  /** How many metres off the nearest place is from which this was seen, by the eye or in a floor; null if it is seen from nowhere near this height. For the proof: how wide the margin has to be. */
+  nearest(n: number, x: number, y: number, z: number, aboard: number | null, goes = false): number | null {
+    const own = goes ? this.own(0, y, 0, aboard, 2) : this.own(x, y, z, aboard, aboard === null ? 0 : 1); if (!own) return null; let best: number | null = null
+    for (const l of this.at.values()) for (const c of l) { if (c.on !== own.on || Math.abs(c.y - own.y) > STEP) continue; const far = Math.max(Math.abs(c.x - own.x), Math.abs(c.z - own.z)); if (best !== null && far >= best) continue; const has = (set: number) => { let is = false; this.each(set, (k) => { is ||= k === n }); return is }; if (has(c.seen) || has(c.seenBelow)) best = far }
+    return best
+  }
   /** What is hidden from an eye there, or null where nothing is known. `aboard`: how high the gong is, if one stands on it, and `goes` while it is under way with its gates shut; `floor`: the polished floor that mirrors, by its name. */
   hidden(x: number, y: number, z: number, aboard: number | null, floor: string | null, goes = false): Hidden | null {
     const own = goes ? this.own(0, y, 0, aboard, 2) : this.own(x, y, z, aboard, aboard === null ? 0 : 1); if (!own) return null; const f = floor === null ? 0 : this.head.floors.indexOf(floor) + 1; if (this.last?.key === own && this.last.floor === f) return this.last.out

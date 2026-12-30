@@ -17,6 +17,10 @@ test('hidden is only what was asked there and seen neither there nor beside it',
   assert.deepEqual([...h.looked].sort(), ['copper', 'round']); assert.equal(at(t, 5, 5), null, 'nobody looked from there'); assert.deepEqual(list(at(t, -6.5, -2.5)!.eye), [1, 2], 'left of nought and before it')
   assert.equal(t.number('q399'), 402); assert.equal(t.number('w0'), 403); assert.equal(t.number('other'), undefined)
 })
+test('it is known how far the nearest place is that sees a thing', () => {
+  const t = table([cell(0, 0, 0, [0, 1, 2], [0]), cell(4, 1, 0, [], [1]), cell(-6, 0, 0, [], [1]), cell(1, 0, 9, [], [2])]), far = (n: number) => t.nearest(n, 0.5, 1.62, 0.5, null)
+  assert.deepEqual([0, 1, 2].map(far), [0, 4, null], 'another storey does not count'); assert.equal(t.nearest(0, 30, 1.62, 0, null), null)
+})
 test('another storey, an eye too low or too high, and the gong have their own answers', () => {
   const t = table([cell(5, 0, 0, [0, 1], []), cell(5, 0, 8.6, [2], []), cell(5, 1, 0.5, [], [0]), cell(5, 1, 8.6, [], [1]), cell(5, 0, 0, [402], [], { on: 1 }), cell(0, 0, 4, [403], [], { on: 2 })])
   assert.deepEqual(list(t.hidden(5.5, 1.6, 0.5, null, null)!.eye), [1], 'a step beside counts, a storey above does not'); assert.deepEqual(list(t.hidden(5.5, 10.2, 0.5, null, null)!.eye), [2])

@@ -38,7 +38,7 @@ import { DAY_EYE, Hours } from './hours'
 import { Weather, weatherUniforms } from './weather'
 import { Marks } from './marks'
 import { moment, renew } from './moment'
-import { placesShown } from './placing'
+import { placesShown, type Twice } from './placing'
 import { Stall } from './stall'
 import { get, set, type Hour, type Tier } from './state'
 import { lastByte } from './again'
@@ -137,7 +137,7 @@ export class Engine {
 
   /** Whether each lamp of a room gives a highlight of its own: on the high step. */
   lone = false
-  constructor(public canvas: HTMLCanvasElement, public tier: Tier) { placesShown(this.scene)
+  constructor(public canvas: HTMLCanvasElement, public tier: Tier) { this.twice = placesShown(this.scene)
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false }); firstCorner(this.gl)
     this.gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'; this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.toneMapping = THREE.NoToneMapping; this.gl.info.autoReset = false
     const own = ownGleam(tier, new URLSearchParams(location.search).get('gleam')); this.lone = !!own; if (own) APART.value.set(...own, APART.value.w); else this.u.uCalm = { value: 0 }; if (!own) this.u.uWide = { value: 0 }; this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.hours = new Hours(this.u, tier); this.weather = new Weather(this.scene, this.gl, this.u, tier); this.sky = new Sky(this.scene, this.u, this.hours); this.heavens = new Heavens(this.u); this.scene.add(this.heavens.beam, this.heavens.lamp); this.house = new House(this); this.works = new Works(this); this.stall = new Stall(this); this.marks = new Marks(this); this.visitor = new Visitor(this); this.film = new Film(this)
@@ -371,6 +371,7 @@ export class Engine {
   }
   private span = 0
   private asksIn: P.ZoneId | null = null
+  private twice: Twice
   private heavy = 0
   /** Told once a visit, when this level is more than the machine can carry. */
   tooMuch: () => void = () => {}
@@ -421,8 +422,8 @@ export class Engine {
     const under = step === undefined && this.hidden && this.seenOnce; if (!under) this.rest.up(); else if (!this.rest.due(t0)) { this.gl.setRenderTarget(null); this.gl.setClearColor(0x000000, 1); this.gl.clear(); this.times.length = this.span = 0; return }
     this.sky.clouds?.drawn(!under) /* asked anew in each picture, after the cover has moved: the first one that is seen has them */
     if (this.sky.clouds) this.sky.clouds.walled = walledIn(zone, this.sight, OPEN_SKY)
-    const floor = this.eyes ? null : this.house.floorAt(zone); if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.works.mirrored(true); this.house.mirrored(true); this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.works.mirrored(false); this.house.mirrored(false); this.sky.above.value = 0 }
-    if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null); this.sky.clouds?.drawn(true)
+    const floor = this.eyes ? null : this.house.floorAt(zone), mirror = () => { if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.works.mirrored(true); this.house.mirrored(true); this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.works.mirrored(false); this.house.mirrored(false); this.sky.above.value = 0 } }
+    this.twice(mirror, () => { if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null); this.sky.clouds?.drawn(true) })
     this.heavens.show(false); this.stats = { calls: this.gl.info.render.calls, triangles: this.gl.info.render.triangles, programs: this.gl.info.programs?.length ?? 0, ms: performance.now() - t0, scale: this.scale }
     this.seenOnce = true; if (under) this.rest.drew(performance.now()); if (step === undefined && real > 0) this.pace(real * 1000)
   }
