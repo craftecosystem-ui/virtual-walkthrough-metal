@@ -89,6 +89,8 @@ export const outwardGates = (doors: Parameters<typeof storeyGates>[0]): Gate[] =
   const from = [d.a, d.b].find((id) => HALL.test(id)), to = from && (from === d.a ? d.b : d.a); if (!from || !to || !SMALL.test(to) || /^(?:span|crown)-/.test(to)) return []; const y = LAYOUT.rooms.find((r) => r.id === from)?.y ?? 0
   return ends([{ ...d, p: [d.p[0], d.p[1]], q: [d.q[0], d.q[1]] }], new Set([from]), () => false, (id, x, z) => !!SHAPES.get(id)?.holds(x, z)).map(({ at, out, wide }) => ({ at: [at[0] - out[0] * NARROW, at[1] - out[1] * NARROW] as const, out, wide, floor: typeof y === 'function' ? y(...at) : y, pit: true, to: to + LANDING, zone: 'landing', inward: true }))
 })
+/** Doors that hold only feet: neither a leap nor the film waits before them. */
+const feetOnly = (id: string) => OPEN_SILL.test(id) || (isLanding(id) && SMALL.test(behindIt(id)))
 export const behindIt = (id: string) => (isLanding(id) ? id.slice(0, -LANDING.length) : id)
 export const isLanding = (id: string) => id.endsWith(LANDING)
 /**
@@ -128,9 +130,9 @@ export class Held extends Barred {
   waited(id: string) { return this.free.has(id) || (this.free.size > 0 && this.gates.some((g) => g.zone === id && this.free.has(g.to))) }
   /** For all that moves without feet, the camera of the film and the leap with a headset: whether one gets from a place to another, or a closed door is between them. Whoever is turned away has asked, and the waiting has begun. */
   lets(from: Spot, to: Spot) {
-    const zone = zoneIn(to.x, to.y + 0.2, to.z), off = (g: Gate) => Math.hypot(from.x - g.at[0], from.z - g.at[1]); for (const g of this.gates) if (g.inward && !OPEN_SILL.test(g.to) /* only feet are held there */ && this.shut(g.to) && !this.free.has(g.to) && Math.abs(from.y - g.floor) < 3 && passes(g, from, to)) { this.asked = g.to; return false }
+    const zone = zoneIn(to.x, to.y + 0.2, to.z), off = (g: Gate) => Math.hypot(from.x - g.at[0], from.z - g.at[1]); for (const g of this.gates) if (g.inward && !feetOnly(g.to) /* only feet are held there */ && this.shut(g.to) && !this.free.has(g.to) && Math.abs(from.y - g.floor) < 3 && passes(g, from, to)) { this.asked = g.to; return false }
     if (zoneIn(from.x, from.y + 0.2, from.z) === zone) return true
-    const g = this.gates.filter((q) => q.zone === zone && !STOREY.test(q.to) && !OPEN_SILL.test(q.to) && (q.to === zone || off(q) < LEAP)).sort((a, b) => off(a) - off(b))[0]; if (!g || !this.shut(g.to) || this.free.has(g.to)) return true; this.asked = g.to; return false
+    const g = this.gates.filter((q) => q.zone === zone && !STOREY.test(q.to) && !feetOnly(q.to) && (q.to === zone || off(q) < LEAP)).sort((a, b) => off(a) - off(b))[0]; if (!g || !this.shut(g.to) || this.free.has(g.to)) return true; this.asked = g.to; return false
   }
   /** What closes the way between two places that are only looked at: a shut door, or one whose leaves are still opening; null when it is free. It is asked for. */
   closedOn(from: Spot, to: Spot): string | null {
