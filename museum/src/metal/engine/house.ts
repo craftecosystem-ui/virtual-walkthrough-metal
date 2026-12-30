@@ -772,7 +772,7 @@ export class House {
     const own = s.info.motion?.parts ?? [], cells = new Map(p.cells.flatMap((c) => (c.id ? c.lists.flat().map((o) => [o, c.id] as const) : []))); return partsOf([...p.shapes, ...p.outer], on).filter((m, i, l) => l.indexOf(m) === i && !own.some((q) => partOf(m, q.part))).map((m) => ({ m, name: cells.has(m) ? short([s.id, p.id, 'cell', cells.get(m)].join('|')) : nameOfPart(s.id, m) }))
   }
   /** Whether a work is hidden: from the eye, or in the floor too. */
-  hides(q: { id: string; at: { x: number; y: number; z: number } }): 'eye' | 'all' | null { const v = this.veil, n = v ? this.unseen!.number(nameOfWork(q.id, q.at)) : undefined; return !v || n === undefined || !v.eye.has(n) ? null : !v.floor || v.below.has(n) ? 'all' : 'eye' }
+  buries(q: { id: string; at: { x: number; y: number; z: number } }): 'eye' | 'all' | null { const v = this.veil, n = v ? this.unseen!.number(nameOfWork(q.id, q.at)) : undefined; return !v || n === undefined || !v.eye.has(n) ? null : !v.floor || v.below.has(n) ? 'all' : 'eye' }
   private onDeck = false
   /** Whether the floor under the visitor mirrors a work. The floor of the open air mirrors it only together with its room: else it would float there without its walls. What stands in the open air itself stays, and so does all in the floors of the rooms. */
   reflects(slot: P.Slot) { if (!this.onDeck) return true; const p = this.bySpace.get(slot.room), s = p && this.suites.find((q) => q.places.includes(p)); return !s || s.id === 'outside' || reflected(this.e.tier, s.info.polished) }
