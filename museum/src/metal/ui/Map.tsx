@@ -121,8 +121,8 @@ function Corner({ small }: { small: boolean }) {
         <button type="button" className="ui-icon-btn" data-map="full" aria-label={t('map.full')} title={t('map.full')} aria-keyshortcuts="Shift+M" onClick={() => setPage({ sheet: 'map' })}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg></button>
         <button type="button" className="ui-icon-btn" aria-label={t('hud.mapHide')} title={t('hud.mapHide')} onClick={() => setPrefs({ plan: false })}><IconMinus /></button>
       </div>
-      {hand === 'plan' ? (near ? <div className="st-round"><Paper kind="round" here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="whole" here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} />)
-        : <><Astrolabe kind={near ? 'round' : 'whole'} here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} />
+      {hand === 'plan' ? (near ? <div className="st-round"><Paper kind="round" here={here} shown={shown} choose={by.take} by={by} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="whole" here={here} shown={shown} choose={by.take} by={by} works={works} hot={hot} onHot={setHot} go={go} />)
+        : <><Astrolabe kind={near ? 'round' : 'whole'} here={here} shown={shown} choose={by.take} by={by} works={works} hot={hot} onHot={setHot} go={go} />
         <p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{room && <span>{room}</span>}{shut && <i>{t('map.shut')}</i>}</p></>}
     </div>
   )
@@ -198,11 +198,11 @@ export function MapSheet() {
     <SheetFrame title={t('plan.title')} kicker={t('map.button')} full>
       <div className="st-map" data-style={hand} data-view={map}>
         <ViewChoice />
-        {hand === 'plan' ? (near ? <div className="st-round mm-wide"><Paper kind="round" here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="full" here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} />) : <div className="st-planbox--full mm-full" style={{ '--map-aspect': SHAPE.dial } as CSSProperties}><Astrolabe kind={near ? 'round' : 'full'} here={here} shown={shown} choose={choose} by={by} works={works} hot={hot} onHot={setHot} go={go} /><p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{said && <span>{said}</span>}</p></div>}
+        {hand === 'plan' ? (near ? <div className="st-round mm-wide"><Paper kind="round" here={here} shown={shown} choose={by.take} by={by} works={works} hot={hot} onHot={setHot} go={go} /><b aria-hidden="true">{t('map.north')}</b></div> : <Paper kind="full" here={here} shown={shown} choose={by.take} by={by} works={works} hot={hot} onHot={setHot} go={go} />) : <div className="st-planbox--full mm-full" style={{ '--map-aspect': SHAPE.dial } as CSSProperties}><Astrolabe kind={near ? 'round' : 'full'} here={here} shown={shown} choose={by.take} by={by} works={works} hot={hot} onHot={setHot} go={go} /><p className="mm-caption" aria-hidden="true"><b>{t(floorKey(shown))}</b>{said && <span>{said}</span>}</p></div>}
         <div className="st-map__side">
           <ul className="st-legend"><li><i className="st-key-me" />{t('plan.here')}</li><li><i className="st-key-work" />{t('bar.works')}</li><li><i className="st-key-do" />{t('bar.todo')}</li>{others.length > 0 && <li><i className="st-key-other" />{t('live.title')}</li>}</ul>
           <p className="st-hint">{t('plan.key')}{!rode && ` ${t('map.rides')}`}</p>
-          <div className="mm-beside" onPointerLeave={by.leave}><Bell here={here} shown={shown} by={by} over={over} onOver={setOver} /><Rooms key={shown} here={here} shown={shown} choose={choose} ways={by} works={works} hot={hot} onHot={setHot} go={go} over={over} onOver={setOver} /></div>
+          <div className="mm-beside" onPointerLeave={by.leave}><Bell here={here} shown={shown} by={by} over={over} onOver={setOver} /><Rooms key={shown} here={here} shown={shown} choose={by.take} ways={by} works={works} hot={hot} onHot={setHot} go={go} over={over} onOver={setOver} /></div>
         </div>
       </div>
     </SheetFrame>
