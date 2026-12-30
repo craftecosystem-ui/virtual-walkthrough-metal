@@ -177,9 +177,9 @@ const AHEAD: Record<Tier, number> = { low: 40, medium: 100, high: 200 }
 const IDLE = 1500, FREED = 5000
 /** Metres from the middle. */
 const AT_GONG = 12
-/** So long the ceiling of the shaft waits for a moment when nobody looks at it, and so long it then takes to dissolve, ms. */
 /** Where it is asked what the dark would wait for behind the leaves from a bridge: metres from the middle of the great Bell, from the leaves to the far edge of the hall, and to the side. */
-const THROUGH = { steps: [25, 24, 23, 22, 21, 20, 18, 16, 14, 12, 11.2], aside: [0, 1.2, -1.2] }
+const THROUGH: readonly (readonly [number, number])[] = [...[25, 24, 23, 22, 21, 20, 18, 16, 14, 12, 11.2].flatMap((r) => [0, 1.2, -1.2].map((x) => [r, x] as const)), /* before the stairs on both sides of the small room */ ...[24.2, 23.4].flatMap((r) => [2.8, -2.8].map((x) => [r, x] as const))]
+/** So long the ceiling of the shaft waits for a moment when nobody looks at it, and so long it then takes to dissolve, ms. */
 const SETTLES = { waits: 10000, fades: 1000 }
 /** After so long before a closed gate, ms, it is said that its storey cannot be fetched just now. */
 /** From so far off, in metres, a small bell grows out of its light form; nearer by, where one walks into it, it is simply there. */
@@ -468,7 +468,7 @@ export class House {
   private darkBehind(id: string): Suite[] {
     const key = `${id} ${this.suites.map((s) => (s.state === 'here' ? 1 : s.gave ? 2 : 0)).join('')} ${P.THE_GONG.y.toFixed(1)}`; if (this.behind_?.key === key) return this.behind_.l
     const c = this.e.camera, was = c.position.clone(), past = this.past, way = id === 'mouth-south' ? 1 : -1, out = new Set<Suite>(); this.past = null; this.allRound = this.inside_ = true
-    try { for (const r of THROUGH.steps) for (const x of THROUGH.aside) { const k = `${x} ${way * r}`, eye = { x, y: P.EYE, z: way * r }; const kept = (this.through ??= new Map()); let v = kept.get(k); if (!v) kept.set(k, (v = { zone: P.zoneIn(x, 1, eye.z) as P.ZoneId, sight: look(eye) })); c.position.set(x, P.EYE, eye.z); for (const s of this.suites) if (s.state !== 'here' && this.needed(s, v.zone, v.sight)) out.add(s); for (const s of this.hollow(v.zone, v.sight)) out.add(s) } } finally { this.past = past; this.allRound = this.inside_ = false; c.position.copy(was); c.updateMatrixWorld() }
+    try { for (const [r, x] of THROUGH) { const k = `${x} ${way * r}`, eye = { x, y: P.EYE, z: way * r }; const kept = (this.through ??= new Map()); let v = kept.get(k); if (!v) kept.set(k, (v = { zone: P.zoneIn(x, 1, eye.z) as P.ZoneId, sight: look(eye) })); c.position.set(x, P.EYE, eye.z); for (const s of this.suites) if (s.state !== 'here' && this.needed(s, v.zone, v.sight)) out.add(s); for (const s of this.hollow(v.zone, v.sight)) out.add(s) } } finally { this.past = past; this.allRound = this.inside_ = false; c.position.copy(was); c.updateMatrixWorld() }
     this.behind_ = { key, l: [...out] }; return this.behind_.l
   }
   private behind_: { key: string; l: Suite[] } | null = null
