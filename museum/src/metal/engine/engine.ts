@@ -160,7 +160,7 @@ export class Engine {
     this.works.set(pieces); await this.gl.compileAsync(this.scene, this.camera).catch(() => {}); if (this.dead) return; onProgress(0.5)
     const first = [...this.placed.values()].filter((q) => FIRST_SEEN.includes(q.slot.zone)); await this.works.furnish(first, (k) => onProgress(0.5 + 0.48 * k)); if (this.dead) return
     await Promise.race([far, new Promise((r) => setTimeout(r, 6000))]); if (this.dead) return; this.sky.clouds?.fade(0); this.sky.clouds?.fade(0) /* the far clouds were on their way beside all this, and are up when the museum opens */
-    this.stocked = true; onProgress(1)
+    this.stocked = true; onProgress(1); void this.house.learn().catch((x) => console.warn('[metal] what is hidden', x))
   }
 
   private afar = new Afar(this.scene, afar)
@@ -390,7 +390,12 @@ export class Engine {
   }
   private spare = new Spare()
   frame(step?: number) { moment(() => this.picture(step)) }
+  /** Whether what is hidden is left out: while somebody walks. What is photographed, filmed, flown over or seen through glasses is drawn whole. `always` and `never` are for measuring (scripts/look/unseen.mjs). */
+  veils: 'walking' | 'always' | 'never' = 'walking'
+  private measured = false
+  get hides() { return this.veils === 'always' || (this.veils === 'walking' && !this.measured && get().phase === 'walk' && !this.eyes && !this.rig && !this.flight && !this.film.playing && !this.inspect) }
   private picture(step?: number) {
+    this.measured = step !== undefined
     if (this.paused && step === undefined) { this.clock.update(); return }
     if (step === undefined && !this.hidden && !this.film.playing) { const now = performance.now(); if (this.spare.holds(now, this.house.setsUp)) { this.times.length = this.span = 0; return } this.spare.drew(now) }
     this.clock.update(); const real = this.clock.getDelta(), t0 = performance.now(), s = get(), at = this.flight || s.zone

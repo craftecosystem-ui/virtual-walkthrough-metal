@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { gunzipSync } from 'node:zlib'
+import * as THREE from 'three'
+import { DEEP } from '../../src/metal/engine/deep'
+import { nameOfPart, nameOfWork, packed, partsOf, put, roomOf, stampOf, Unseen } from '../../src/metal/engine/unseen'
+import TABLES from '../../src/metal/world/unseen.json'
+
+const head = { tier: 'high', rooms: [['round', 'aa-bb'], ['copper', 'cc-']] as [string, string][], parts: ['p0', 'p1', 'p2', ...Array.from({ length: 400 }, (_, i) => `q${i}`)], of: [0, 0, 1, ...Array(400).fill(1)] as number[], works: ['w0'], floors: ['round'] }
+const cell = (x: number, z: number, y: number, asked: number[], seen: number[], more: Partial<{ on: boolean; floor: number; askedBelow: number[]; seenBelow: number[] }> = {}) => ({ x, z, y, on: false, floor: 0, askedBelow: [], seenBelow: [], asked, seen, ...more })
+const table = (l: ReturnType<typeof cell>[]) => new Unseen(packed(head, l).buffer), at = (t: Unseen, x: number, z: number, floor: string | null = null) => t.hidden(x, 1.62, z, null, floor), list = (s?: ReadonlySet<number>) => [...(s ?? [])].sort((a, b) => a - b)
+
+test('hidden is only what was asked there and seen neither there nor beside it', () => {
+  const t = table([cell(0, 0, 0, [0, 1, 2, 402, 403], [0]), cell(1, 1, 0, [0], [2]), cell(2, 0, 0, [], [1]), cell(-7, -3, 0, [1, 2], [])]), h = at(t, 0.5, 0.5)!
+  assert.deepEqual(list(h.eye), [1, 402, 403], 'the third is seen from the next square metre; two away does not count'); assert.deepEqual([...h.needs].sort(), ['copper', 'round']); assert.equal(at(t, 0.99, 0.01), h, 'the same answer all over the place')
+  assert.equal(at(t, 5, 5), null, 'nobody looked from there'); assert.deepEqual(list(at(t, -6.5, -2.5)!.eye), [1, 2], 'left of nought and before it')
+  assert.equal(t.number('q399'), 402); assert.equal(t.number('w0'), 403); assert.equal(t.number('other'), undefined)
+})
+test('another storey, an eye too low or too high, and the gong have their own answers', () => {
+  const t = table([cell(5, 0, 0, [0, 1], []), cell(5, 0, 8.6, [2], []), cell(5, 1, 0.5, [], [0]), cell(5, 1, 8.6, [], [1]), cell(5, 0, 0, [402], [], { on: true })])
+  assert.deepEqual(list(t.hidden(5.5, 1.6, 0.5, null, null)!.eye), [1], 'a step beside counts, a storey above does not'); assert.deepEqual(list(t.hidden(5.5, 10.2, 0.5, null, null)!.eye), [2])
+  for (const y of [0.9, 2, 5]) assert.equal(t.hidden(5.5, y, 0.5, null, null), null); assert.deepEqual(list(t.hidden(5.5, 1.6, 0.5, 0, null)!.eye), [402]); assert.equal(t.hidden(5.5, 5.6, 0.5, 4, null), null, 'between two storeys'); assert.equal(t.hidden(5.5, 2.4, 0.5, 0, null), null)
+})
+test('the mirror has an answer of its own, for one floor only', () => {
+  const t = table([cell(0, 0, 0, [0, 1, 2], [], { floor: 1, askedBelow: [0, 1], seenBelow: [] }), cell(0, 1, 0, [], [], { floor: 1, seenBelow: [1] })])
+  assert.deepEqual(list(at(t, 0.5, 0.5, 'round')!.below), [0]); assert.deepEqual(list(at(t, 0.5, 0.5, 'copper')!.below), [], 'under another floor nothing is hidden'); assert.equal(at(t, 0.5, 0.5, 'copper')!.eye.size, 3)
+})
+test('a part is known by what it is and where, and what moves is no part', () => {
+  const g = new THREE.BoxGeometry(1, 1, 1), a = new THREE.Mesh(g), b = new THREE.Mesh(g.clone().translate(0.2, 0, 0)), deep = new THREE.Mesh(g), door = new THREE.Group(), leaf = new THREE.Mesh(g), many = new THREE.InstancedMesh(g, new THREE.Material(), 3), all = new THREE.Group(), always = new THREE.Mesh(g)
+  always.frustumCulled = false; a.name = b.name = 'wall'; deep.name = DEEP; a.add(deep); door.add(leaf); all.add(a, b, door, many, always); assert.deepEqual(partsOf([all], new Set([door])), [a, b])
+  assert.equal(nameOfPart('round', a), nameOfPart('round', a)); assert.notEqual(nameOfPart('round', a), nameOfPart('round', b)); assert.notEqual(nameOfPart('round', a), nameOfPart('copper', a)); assert.notEqual(nameOfWork('w', { x: 1, y: 0, z: 0 }), nameOfWork('w', { x: 1.5, y: 0, z: 0 }))
+  const eye = new THREE.PerspectiveCamera(60, 1, 0.1, 50), f = new THREE.Frustum(); eye.position.z = 5; eye.updateMatrixWorld(); f.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)); a.updateMatrixWorld()
+  const drawn = () => [a, deep].map((m) => m.intersectsFrustum(f)); assert.deepEqual(drawn(), [true, true]); put(a, true); assert.deepEqual(drawn(), [false, false], 'with the copy that is drawn before it'); assert.equal(a.visible, true, 'whoever shows and hides it finds it as before'); put(a, false); assert.deepEqual(drawn(), [true, true]); assert.ok(!Object.hasOwn(a, 'intersectsFrustum'))
+})
+test('the tables that are there belong to the rooms that are there', () => {
+  const rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { glb?: string; far?: string }>
+  assert.ok(Object.values(rooms).every((r) => stampOf(r)!.length > 1), 'every room has a name that changes with it'); assert.equal(stampOf(undefined), undefined)
+  for (const [tier, file] of Object.entries(TABLES as Record<string, string>)) {
+    assert.ok(existsSync(`public${file}`), file); const z = gunzipSync(readFileSync(`public${file}`)), t = new Unseen(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer); assert.equal(t.head.tier, tier)
+    assert.deepEqual(t.changed((id) => stampOf(rooms[roomOf(id)])), [], 'these rooms are others now, and all places that see them are drawn whole: node scripts/look/unseen.mjs make <folder>')
+  }
+})
