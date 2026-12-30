@@ -21,15 +21,17 @@ const BEFORE = 0.8
 /** So far ahead the film asks for its rooms, and at such steps it looks along its way, seconds. */
 const AHEAD = 14, LOOK = 0.7
 /** What comes later is asked for as far as there is memory for it, at fixed seconds, so that each of these views is looked up only once. */
-const LATER = 90, EACH = 2
+const LATER = 90, EACH = 2, /* it looks so much farther with every look, to the end of the film: all at once would hold a picture up */ FARTHER = 6
 /** The leaves on the way open so long before the eye comes, seconds; and so many places are looked at with one picture. */
 const SOON = 3.2, AT_ONCE = 3
 /** It looks again so often, and grows slower over so many seconds before a place that is not here yet. */
 const AGAIN = 0.25, SLOWS = 2.5
 /** The dark before a cut begins so long before it, seconds. */
 const DUSK = 0.3
-/** So long it stands still for a room, seconds, when nothing more comes of it, or at the very most. Then it goes on behind the next cut. */
-const STILL = 20, MOST = 60
+/** So long it stands still, seconds, while nothing at all comes. As long as rooms come in it waits; then it goes on at the end of the ride before it, or at the next place that is here. */
+const STILL = 60
+/** After so long it says that it is loading, ms. */
+const SAYS = 3000
 /** But never before it has stood still for so many seconds of its own, a twentieth for each picture at most: a slow machine opens no door in fifteen pictures. */
 const DRAWN = 8
 /** How far to every side of the eye a floor is looked for when somebody leaves the film, metres. */
@@ -54,6 +56,9 @@ export class Film {
   next: THREE.Vector3 | null = null
   /** The heights between which the gong carries the film now or in a moment, and where to. */
   ride: { way: readonly [number, number]; goal: string } | null = null
+  /** Whether it has stood still for a while because something is on its way. */
+  get waits() { return this.playing && this.tour && this.stoodFor > 0 && performance.now() - this.since > SAYS }
+  private reach = LATER
   /** Up to which second everything is here. */
   clear = 0
   private to: number | null = null
@@ -74,7 +79,7 @@ export class Film {
   play(from = 0, to = ARRIVAL[ARRIVAL.length - 1].t, then: (() => void) | null = null) { this.tour = false; this.begin(from, to, then) }
   /** The film through all levels, from any second of it. Called under the dark. */
   show(from = 0, then: (() => void) | null = null) { this.tour = true; from = this.from(from) ?? 0; this.weather = { was: weatherOf(get()), now: weatherOf(get()) }; this.hours = true; this.begin(from, KEYS[KEYS.length - 1].t, then) }
-  private begin(from: number, to: number, then: (() => void) | null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; this.pace = 1; this.waited = this.stoodFor = this.looked = 0; this.looks = null; this.to = null; this.ending = false; this.clear = from; set({ phase: 'film', open: null }); if (this.tour) this.opens(); this.update(0) }
+  private begin(from: number, to: number, then: (() => void) | null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; this.pace = 1; this.waited = this.stoodFor = this.looked = 0; this.looks = null; this.to = null; this.ending = false; this.reach = LATER; this.clear = from; set({ phase: 'film', open: null }); if (this.tour) this.opens(); this.update(0) }
   stop() {
     if (!this.playing) return; this.playing = false; this.soon = []; this.next = this.ride = null; this.to = null; this.e.house.trip = []
     /* the visitor's own weather comes back, unless he has chosen another meanwhile */ const w = this.weather; this.weather = null; if (w && w.now !== w.was && weatherOf(get()) === w.now) setWeather(w.was)
@@ -127,10 +132,19 @@ export class Film {
     for (let u = at; u <= last; u += LOOK) {
       /* what lies behind a cut is asked for, but only its own dark waits for it */ if (cut && u > cut.from) { open = false; if (u < cut.to) continue }
       this.at(u, p, l); wish.push(p.clone()); if (!open) { yield; continue } if (!this.open(u)) { closes = true; clear = Math.max(at, u - LOOK); open = false; continue } if (u - at < SOON) soon.push(p.clone())
-      if (u > at) gate = e.house.doors.closedOn(was, p); const leaves = rides.some((r) => u >= r.t0 && u - LOOK < r.t0) && !e.house.wayThere; if (gate || leaves || !e.hereAt(p)) { clear = Math.max(at, u - LOOK); open = false; next = p.clone() } was.copy(p); yield
+      const ride = rides.find((r) => u >= r.t0 && u - LOOK < r.t0)
+      if (u > at) gate = e.house.doors.closedOn(was, p); const lacks = ride ? this.lacking(ride.t0, ride.t1) : null, leaves = !!ride && !e.house.wayThere; if (gate || leaves || lacks || !e.hereAt(p)) { clear = Math.max(at, u - LOOK); open = false; next = e.hereAt(p) && lacks ? lacks : p.clone() } was.copy(p); yield
     }
-    const later: THREE.Vector3[] = []; if (!dark) for (let u = (Math.floor(last / EACH) + 1) * EACH; u <= Math.min(this.end, last + LATER); u += EACH) if (this.open(u)) { this.at(u, p, l); later.push(p.clone()) }
-    this.clear = clear; this.shut = closes; this.soon = soon; this.next = next; e.house.wish(wish, later, gate)
+    const later: THREE.Vector3[] = []; if (!dark) for (let u = (Math.floor(last / EACH) + 1) * EACH; u <= Math.min(this.end, last + this.reach); u += EACH) if (this.open(u)) { this.at(u, p, l); later.push(p.clone()) }
+    if (!dark && last + this.reach < this.end) this.reach += FARTHER; this.clear = clear; this.shut = closes; this.soon = soon; this.next = next; e.house.wish(wish, later, gate)
+  }
+  /** The first place of a ride of which something is not here. It waits once, before the gong leaves, and not at every storey. */
+  private lacking(t0: number, t1: number): THREE.Vector3 | null { const p = new THREE.Vector3(), l = new THREE.Vector3(); for (let u = t0; ; u = Math.min(t1, u + LOOK)) { this.at(u, p, l); if (!this.e.hereAt(p)) return p; if (u >= t1) return null } }
+  /** Where it goes on when nothing comes any more: the end of the ride that waits, else the next place that is here, else behind the next cut; null at the end. */
+  private beyond(): number | null {
+    const ride = ridesOf(KEYS).find((r) => this.t < r.t1 - 0.1 && this.clear + LOOK * 1.5 >= r.t0); if (ride) return ride.t1 + 0.05
+    const cut = cutAfter(KEYS, this.t), last = cut?.from ?? this.end, p = new THREE.Vector3(), l = new THREE.Vector3(); for (let u = this.clear + LOOK * 2; u < last - 1; u += LOOK) { this.at(u, p, l); if (this.open(u) && this.e.hereAt(p) && !ridesOf(KEYS).some((r) => u > r.t0 && u < r.t1)) return u }
+    return cut?.to ?? null
   }
   update(dt: number) {
     if (this.tour) return this.through(dt)
@@ -155,7 +169,7 @@ export class Film {
         if (cut && this.t >= cut.from - DUSK) this.go(cut.to)
         else if (!cut && this.t >= this.end - DUSK) this.ends(this.then)
         else if (ahead <= 0 && this.pace < 0.02 && !e.hereAt(c.position)) this.go(this.t) /* what one stood in has gone: the dark comes over it, and stays until it is back */
-        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; const long = now - this.since, silent = e.house.lacksTrip ? now - lastByte() : long /* what still comes is for later: nothing of it opens this way */; if (this.shut || (this.stoodFor > DRAWN && (Math.min(long, silent) > STILL * 1000 || long > MOST * 1000))) { this.stoodFor = 0; if (cut) this.go(cut.to); else this.ends() } } else this.stoodFor = 0
+        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; const long = now - this.since, silent = e.house.lacksTrip ? now - lastByte() : long /* what still comes is for later: nothing of it opens this way */; if (this.shut || (this.stoodFor > DRAWN && Math.min(long, silent) > STILL * 1000)) { this.stoodFor = 0; const on = this.shut ? cut?.to ?? null : this.beyond(); if (on !== null) this.go(on); else this.ends() } } else this.stoodFor = 0
       }
     }
     this.at(this.t, c.position, l); c.up.set(0, 1, 0); if (c.position.distanceToSquared(l) > 1e-6) c.lookAt(l); c.updateMatrixWorld(); this.gong(); if (this.hours) this.mood()

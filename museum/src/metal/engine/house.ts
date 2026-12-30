@@ -1021,9 +1021,9 @@ export class House {
   private asksAt(eye: { x: number; y: number; z: number }, kept?: { sight: Seen | null; on: string[] }): Suite[] {
     const { sight, on } = kept ?? { sight: look(eye), on: P.SIGHT.standing(eye) }, out: { s: Suite; d: number }[] = [], at = new THREE.Vector3(eye.x, eye.y, eye.z)
     if (!sight) return this.suites.filter((s) => s.id === 'outside' || s.of?.id === 'outside' || (this.farBell(s) && s.far!.state !== 'here'))
-    /* in the Fire the ceiling is closed until every storey over it is here: the film never shows that lid */ const below = eye.y < 0 && on.some((id) => id.startsWith('fire'))
+    /* in the Fire the ceiling is closed until every storey over it is here: the film never shows that lid */ const below = eye.y < 0 && on.some((id) => id.startsWith('fire')), inside = Math.hypot(eye.x, eye.z) < P.SHAFT.r
     for (const s of this.suites) {
-      if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s), over = tube && below; if (!own && !over && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue
+      if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s), over = tube && below; if (!own && !over && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue; if (!own && !tube && inside && this.offLevel(s, eye.y - P.EYE)) continue
       if (tube && !over && !s.box.isEmpty() && !(s.box.min.y < sight.high && s.box.max.y > sight.low)) continue
       const d = own || s.box.isEmpty() ? 0 : s.box.distanceToPoint(at), far = this.suites.find((q) => q.far === s && !q.gave), close = own || (d < 8 && !tube); if (this.small && !close && !over && d > 10) continue
       out.push({ s: close || !far || s.state === 'here' ? s : far, d })
@@ -1031,6 +1031,11 @@ export class House {
     }
     return out.sort((a, b) => a.d - b.d).map((q) => q.s)
   }
+  /** From the gong a hall far above or below the feet is seen as its closed leaves, which stand in the gates of the shaft until it is here. */
+  private offLevel(s: Suite, feet: number) { if (s.id === 'outside') return false; let ys = this.levels.get(s.id); if (!ys) this.levels.set(s.id, (ys = P.PLAN.rooms.filter((r) => s.places.some((p) => p.covers.includes(r.id))).map((r) => r.y))); return ys.length > 0 && ys.every((y) => Math.abs(y - feet) >= LEVEL) }
+  private levels = new Map<string, number[]>()
+  /** The rooms in sight whose works the film waits for: a hall behind such leaves hides its works too. */
+  onLevel(rooms: ReadonlySet<string>, eye: { x: number; y: number; z: number }): ReadonlySet<string> { if (Math.hypot(eye.x, eye.z) >= P.SHAFT.r) return rooms; return new Set([...rooms].filter((id) => { const r = P.PLAN.rooms.find((q) => q.id === id); return !r || Math.abs(r.y - (eye.y - P.EYE)) < LEVEL })) }
   /** Whether all of that is here. */
   hereFor(eye: { x: number; y: number; z: number }) { return this.asksAt(eye).every((s) => s.state === 'here') }
   /** The places the film comes to next, in their order. */
@@ -1260,6 +1265,8 @@ const SOUTH = 'cross-4'
 const STAIRS: readonly string[] = ['treasury', 'drawers']
 /** The two small rooms before the hall, and the ways out of them that a leaf can close. */
 const MOUTH_ROOM = /^mouth-(north|south)$/, /** The hall below with the small rooms before it. */ BEHIND_PORCH = /^(?:round$|mouth-)/, MOUTH_WAYS = P.LAYOUT.doors.flatMap(({ a, b }) => [[a, b], [b, a]] as const).filter(([a, b]) => MOUTH_ROOM.test(a) && !b.startsWith('mouth-up-')), /** From the hall below: its own leaves to the small rooms, and theirs to the bridges. */ HALL_WAYS = P.LAYOUT.doors.flatMap(({ a, b }) => [[a, b], [b, a]] as const).filter(([a, b]) => (a === 'round' && MOUTH_ROOM.test(b)) || (MOUTH_ROOM.test(a) && b.startsWith('cross-'))), /** The storey behind the gates of each hall round the shaft, by the rooms of that hall. */ GATED = new Map(storeyGates(P.LAYOUT.doors).flatMap((g) => { const k = g.way!.from.split('-')[0]; return P.LAYOUT.rooms.filter((r) => new RegExp(`^${k}-(?:hall-)?(?:north|south|east|west)$`).test(r.id)).map((r) => [r.id as string, g.to] as const) }))
+/** So near to the feet, metres of height, a hall has to lie for the film to wait for it from the gong. */
+const LEVEL = 5
 const inShaft = (s: Suite) => s.places.some((p) => p.covers.includes(TUBE))
 /** What one sees across the open air, with nothing to close the view: no door is shut before it and no doorway dark, so where it is missing there is only the sky. */
 export const acrossAir = (o: PackedRoom, covers: readonly string[]) => !!o.outer || covers.some((c) => /^(lip|cross|hold-(out|bridge|east|west))(-|$)/.test(c))
