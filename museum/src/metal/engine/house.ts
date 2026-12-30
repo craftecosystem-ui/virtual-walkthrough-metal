@@ -461,7 +461,7 @@ export class House {
   }
   /** The same for whoever stands in a small bell or on a bridge while those leaves are closed: it goes before all else on the line. After the doors of Copper had opened, a neighbour whole and seven storeys of the shaft came between, and the leaves opened after 96 s, 80 s after the hall was here. Not for whoever leans on another closed door, stands in the dark, or walks away from the leaves. */
   private get toPorch(): Suite[] {
-    if (this.e.hidden || this.dim || this.way || this.mouth || this.e.film?.playing || this.e.flight) return []; const z = get().zone as string, c = this.e.camera.position, id = c.z > 0 ? 'mouth-south' : 'mouth-north', asks = this.doors.asks; if (!(BELLS.includes(z) || this.onBridge) || !this.doors.shut(id) || this.doors.waited(id) || (asks && !PORCH.test(asks))) return []
+    if (this.e.hidden || this.dim || this.way || this.mouth || this.e.film?.playing || this.e.flight) return []; const z = get().zone as string, c = this.e.camera.position, id = c.z > 0 ? 'mouth-south' : 'mouth-north', asks = this.doors.asks; if (!(BELLS.includes(z) || this.onBridge) || (asks && !PORCH.test(asks)) || !this.doors.shut(id) || this.doors.waited?.(id)) return []
     const g = this.going, r = Math.hypot(c.x, c.z); return this.onBridge && g.x * c.x + g.z * c.z > 0.3 * r ? [] : this.behindPorch(id)
   }
   /** Whether works of the hall below, or of the small room before it, are lacking that one sees on coming in by this door. They are fetched for that place as soon as somebody is on the bridge before it. */
