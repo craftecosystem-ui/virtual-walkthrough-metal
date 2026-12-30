@@ -56,7 +56,7 @@
 @media (max-width: 640px) {
   .st { --gc-w: 148px; } .gc:not([data-open]) { width: var(--gc-w); top: auto; translate: none; bottom: calc(var(--edge) + var(--safe-b) + 142px); }
   .gc[data-open] { --step: 40px; width: min(336px, calc(100vw / var(--a11y-zoom, 1) - 2 * var(--edge) - var(--safe-l) - var(--safe-r))); top: auto; translate: none; bottom: calc(var(--edge) + var(--safe-b)); padding: 10px 12px; } .gc[data-open] .gc-run:not([data-shut], .gc-run--crown) .gc-stop { height: var(--step); }
-  .st:has(.gc[data-open]) :is(.ui-map, .ui-joy, .ui-prompt, .ui-hint, .st-bringing) { visibility: hidden; }
+  .st:has(.gc[data-open]) :is(.ui-map, .ui-joy, .ui-prompt, .ui-hint, .st-bringing, .st-heard) { visibility: hidden; }
 }
 @media (max-width: 640px) and (max-height: 620px) { .gc[data-open] { --step: 30px; } }
 html.a11y-reduce-motion :is(.gc, .gc-wave) { animation: none !important; } @media (prefers-reduced-motion: reduce) { .gc, .gc-wave { animation: none !important; } }
@@ -113,5 +113,6 @@ html.a11y-reduce-motion .gf { animation: none !important; } @media (prefers-redu
 /* on a phone the card has no title either: its first line keeps clear of the button that folds it */
 @media (max-width: 640px), (max-height: 560px) and (pointer: coarse) {
   .gc:not([data-open]) header { min-height: 34px; align-content: center; } .gc:not([data-open]) header:not(:has(.gc-open)) p, .gc:not([data-open], [data-still]) header p { min-height: 34px; padding-inline-end: 36px; text-align: start; }
+  .gc[data-open]::before { content: ''; grid-area: 1 / 2; height: 36px; } /* unfolded, nothing of the column beside the floors begins under that button */
   .gc:not([data-open]) header .cp-ride { padding-inline-end: 36px; } .gc[data-still] .gc-open, .gc[data-open] .gc-open { margin-inline-end: 36px; }
 }

@@ -16,3 +16,7 @@ test('neither the button that folds the card nor its disc moves when the mouse c
   for (const l of grown) assert.doesNotMatch(l, /\.gc:(is|not)\(:hover[^{]*(header|gc-strike|gc-turn|h2)|\.gc:(is|not)\(:hover[^ ]*[^ ]* \{/)
   assert.match(css, /margin-block: 0 auto; max-height: var\(--room\)/); assert.match(css, /\.gf \{ top: var\(--head\); translate: none; \}/); assert.ok(css.indexOf('.gf { top: var(--head)') > css.indexOf('.gf { position: fixed'), 'the later rule wins'); assert.match(css, /\.gc header p \{ min-height: 0; padding-inline-end: 30px; \}/)
 })
+
+test('with the floors unfolded on a phone, the button that folds the card has a row of its own', () => {
+  assert.match(fs.readFileSync('src/metal/ui/GongCard.css', 'utf8'), /\.gc\[data-open\]::before \{ content: ''; grid-area: 1 \/ 2; height: 36px; \}/)
+})
