@@ -60,9 +60,11 @@ jobs:
       max-parallel: 11
       matrix:
         include:
-          - { name: high-try, prove: '--tier high --table high --only round,gong,gold --poses 40 --seed 5 --why 5 --view 640x400' }
-          - { name: low-try, prove: '--tier low --table high --only round,gong,gold --poses 60 --seed 6 --why 5 --view 640x400' }
-          - { name: high-more, prove: '--tier high --table high --only gong --poses 120 --seed 7 --why 5 --view 640x400' }
+          - { name: high-5, prove: '--tier high --table high --only round,gong,gold --poses 40 --seed 5 --why 8 --view 640x400' }
+          - { name: low-6, prove: '--tier low --table high --only round,gong,gold --poses 60 --seed 6 --why 8 --view 640x400' }
+          - { name: medium-6, prove: '--tier medium --table high --only round,gong,gold --poses 60 --seed 6 --why 8 --view 640x400' }
+          - { name: high-6, prove: '--tier high --table high --only round,gong,gold --poses 60 --seed 6 --why 8 --view 640x400' }
+          - { name: low-7, prove: '--tier low --table high --only round,gong,gold --poses 80 --seed 7 --why 8 --view 640x400' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
