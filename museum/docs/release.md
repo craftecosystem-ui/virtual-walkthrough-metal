@@ -258,7 +258,7 @@ It holds for later releases as well, but for the points on the opening itself.
 38. **The full count of all views** is still to be made. The heaviest 34 and the Body's 22 are counted first, on the live state. On `5b63c4dc`, a state before the release, nine of them did not come to rest within the waiting time on GitHub's machines; such views are counted on a computer with a graphics card, and no waiting time is changed for them.
 39. **The scripts that take the pictures** end green although a page reported an error. They should end red.
 40. **Lamps still to come:** those at the works of the Sky. The round bowls near the visitor were looked at from eye height and from above, and timed on a Radeon on Low: 22.8 ms.
-41. **The second button of the cover** says "Go to the entrance" on a tablet where "Go back" is meant.
+41. **The second button of the cover** says "Go to the entrance" on a tablet where "Go back" is meant. Mended for the next release: when one dark leads into another, the way back is to the last place that was seen; and "Go to the entrance" now does so also during a dark on foot, where it did nothing.
 42. **The sea of clouds in closed halls: measured, left.** Its corners are sent to the graphics card there too when the eye looks steeply down. At the Fire on Low, on a Radeon, this costs at most 0.67 ms, and nothing when looking straight ahead. Both cures would be seen: leaving the sea out shows the painted one for a picture or two when sky comes into view, and drawing it from a quarter of its corners changes single points by up to 110 of 255.
 43. **The streaky band in the sea of clouds** is mended: a step over a crest is cut into three, so that its edge is not torn.
 44. **A file that is stuck** keeps its place in the queue until its waiting time is over. The loader should give the place back sooner, so that the files behind it come first.
@@ -285,3 +285,18 @@ It holds for later releases as well, but for the points on the opening itself.
 65. **The bridge south of the Treasury on Medium** kept its plain form to the end, without the lamp and the knobs. The cause is not known.
 66. **The film on a slow line.** It fetches its halls while it plays, and stands still or turns dark at a cut until the next one is here. On a Radeon on Low at 20 Mbit/s all of its 434 seconds were shown and the gong rode all three times, but the film took 12:06 minutes instead of 7:14. It was dark for 44 seconds before its first picture, and then for 20 and for 16 seconds at two cuts. It stood for more than a minute at 6:22 to 6:25, at the carillon, and lost about 75 seconds in pieces between 0:28 and 0:47, part of it in slow motion. At the carillon it waited for rooms that lay behind the camera or under the closed hull of the Hold, by a reckoning on the numbers of that line. A mend is made and not live yet: the film waits only for what lies in its picture, asks for its works half a minute ahead, and says sooner that it is loading. By the numbers the whole film becomes only a little shorter with it. The word "Loading" comes in every dark longer than three seconds, but in the light only after seven to eight, and not at all while the film runs in slow motion. The plain ceiling over the gong goes at 2:41 before one's eyes; the same mend is meant to end that.
 67. **The gate of the Lamp in the oil.** Dark torn pieces lie in it at both jambs; their cause is not proven. While the wooden plate still stands before the gate, the oil shows the gilded leaves behind it and not the plate.
+
+## The old branches
+
+On 30 December 2026 the branches whose work had ended were taken off GitHub. Those that were not in `main` are kept whole: 930 branches in one file, `metal-branches-2026-12-30.bundle`, at the release [`kept-branches-2026-12-30`](https://github.com/craftecosystem-ui/virtual-walkthrough-metal/releases/tag/kept-branches-2026-12-30). That release is not a version of the museum, and no tool reads it. Beside the bundle lie a list of all 1,129 branches of that day with their last commits, and a text that names the real work in them that is not live.
+
+To get one back, in a clone with the whole history of `main`:
+
+```sh
+gh release download kept-branches-2026-12-30 -R craftecosystem-ui/virtual-walkthrough-metal -D kept-branches
+git fetch kept-branches/metal-branches-2026-12-30.bundle refs/heads/<name>:refs/heads/<name>
+```
+
+A branch that the list marks "in main" needs no bundle: `git branch <name> <commit>`.
+
+Some branches stay on GitHub because a tool fetches them or their commits by name: `pack/body` and the `site/` branches for the packer, and for `metal-skins.yml` and `metal-panoramas.yml` those that hold the commits of the kept bakes (most of the `rooms/9-` and `works/9-` ones).
