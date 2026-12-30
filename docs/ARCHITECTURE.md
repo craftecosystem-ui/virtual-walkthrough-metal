@@ -127,7 +127,7 @@ list, so that polished metal shows their highlights.
 Rooms come one after another while a visitor walks. Two things hide what is not here yet:
 
 - **The cover** falls over every jump, by the map or by a link. It lifts when all that is in sight is here. It stays for as long as one of these is missing, however long that takes: the hall one stands in, a room without which the picture would go dark at once, the ways between the small bells where their floor reaches in, and by the small bells the wall of the great Bell. After two minutes it says so and offers to ask again. Only what is none of these is given up after a while, so that the cover lifts without it.
-- **The dark on foot** closes when the next room is not here. Doors and gates stay shut, and the feet stop before them, until what lies behind has come.
+- **The dark on foot** closes when the next room is not here. Doors and gates stay shut, and the feet stop before them, until what lies behind has come. What a door waits for is found with the very question the picture asks, put from the first four metres behind it (`lackBehind` in [`house.ts`](../museum/src/metal/engine/house.ts)), and that is fetched first; of a storey of the shaft the light form is enough. The leaves of a hall wait for what is merely in sight for half a minute at most. If something is missing all the same, the last whole picture stays on the screen, with words, until the next whole one is drawn.
 
 Both ask by one rule (`missing` and `needed` in [`house.ts`](../museum/src/metal/engine/house.ts)), so that one does not close behind the other. For the small bells, the ways between them, the Lip and parts of The Hold a light form is enough at first. Measured times: [BUDGETS.md](BUDGETS.md#what-it-costs).
 

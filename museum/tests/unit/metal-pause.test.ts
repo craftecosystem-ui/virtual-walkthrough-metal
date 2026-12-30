@@ -12,5 +12,5 @@ test('under the cover a slow machine rests a whole second after each picture, ho
 })
 test('when the cover falls anew the first picture comes at once', () => { const b = new Pause(); assert.ok(b.due(0)); b.drew(900); b.up(); assert.ok(!b.due(1500)); b.up(); assert.ok(b.due(5000)) })
 test('the engine tells the end of each picture under the cover, and of no other', () => {
-  const s = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'), draw = s.indexOf('else draw(c, null)'), told = s.indexOf('if (under) this.rest.drew(performance.now())'); assert.ok(draw > 0 && told > draw); assert.equal(s.split('this.rest.drew(').length, 2); assert.ok(s.includes('if (!under) this.rest.up(); else if (!this.rest.due(t0)) {'))
+  const s = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'), draw = s.indexOf('else draw(c, null)'), told = s.indexOf('if (under) this.rest.drew(performance.now())'); assert.ok(draw > 0 && told > draw); assert.equal(s.split('this.rest.drew(').length, 2); assert.ok(s.includes('if (!under) this.rest.up(); const next = this.shown.next(') && s.includes('this.across, under, under && this.rest.due(t0)); if (next !== \'draw\') {'))
 })

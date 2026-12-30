@@ -84,6 +84,11 @@ export function mouthGates(doors: Parameters<typeof gatesOf>[0]): Gate[] {
   })
 }
 /** The room behind such a door; any other name stays as it is. */
+/** The same doors the other way: out of a hall into the small room by the stairs. Once nobody was held there, and the first step out was dark for the stairs and for bells far below. */
+export const outwardGates = (doors: Parameters<typeof storeyGates>[0]): Gate[] => doors.flatMap((d) => {
+  const from = [d.a, d.b].find((id) => HALL.test(id)), to = from && (from === d.a ? d.b : d.a); if (!from || !to || !SMALL.test(to) || /^(?:span|crown)-/.test(to)) return []; const y = LAYOUT.rooms.find((r) => r.id === from)?.y ?? 0
+  return ends([{ ...d, p: [d.p[0], d.p[1]], q: [d.q[0], d.q[1]] }], new Set([from]), () => false, (id, x, z) => !!SHAPES.get(id)?.holds(x, z)).map(({ at, out, wide }) => ({ at: [at[0] - out[0] * NARROW, at[1] - out[1] * NARROW] as const, out, wide, floor: typeof y === 'function' ? y(...at) : y, pit: true, to: to + LANDING, zone: 'landing', inward: true }))
+})
 export const behindIt = (id: string) => (isLanding(id) ? id.slice(0, -LANDING.length) : id)
 export const isLanding = (id: string) => id.endsWith(LANDING)
 /**
@@ -103,7 +108,7 @@ export class Held extends Barred {
   private last_ = -1e9
   private now = 0
   private patience = new Patience()
-  constructor(readonly gates: readonly Gate[] = [...gatesOf(LAYOUT.doors, PLAN.bells.map((b) => b.id)), ...holdGates(LAYOUT.doors), ...northGate(LAYOUT.doors), ...storeyGates(LAYOUT.doors), ...sillGates(LAYOUT.doors), ...hallGates(LAYOUT.doors), ...landingGates(LAYOUT.doors), ...mouthGates(LAYOUT.doors), ...porchGates(LAYOUT.doors)]) { super() }
+  constructor(readonly gates: readonly Gate[] = [...gatesOf(LAYOUT.doors, PLAN.bells.map((b) => b.id)), ...holdGates(LAYOUT.doors), ...northGate(LAYOUT.doors), ...storeyGates(LAYOUT.doors), ...sillGates(LAYOUT.doors), ...hallGates(LAYOUT.doors), ...landingGates(LAYOUT.doors), ...outwardGates(LAYOUT.doors), ...mouthGates(LAYOUT.doors), ...porchGates(LAYOUT.doors)]) { super() }
   /** `missing`: the bell, or the bridge of the Hold, or what the north door hides, is not here. `lacks`: something behind it that would be seen from the door is not; it keeps a closed door closed and closes none. `bare`: there is no floor behind it. No waiting opens such a door: the bridge comes, or is given up and then missing no more. */
   step(now: number, missing: (id: string) => boolean, lacks: (id: string) => boolean, share: (id: string) => number, heard: number, still = false, bare: (id: string) => boolean = () => false) {
     this.now = now; const bars: Gate[] = []
@@ -117,6 +122,8 @@ export class Held extends Barred {
   private further(id: string) { return !!this.to.get(id)?.some((g) => g.zone !== id) }
   /** Whether the door of a bell is to be seen closed. */
   shut(id: string) { return this.closed.get(id) ?? false }
+  /** Whether somebody is held before the open sill of a hall: they stand outside of it, and the gong may leave. */
+  heldBefore(p: { x: number; y: number; z: number }) { return this.gates.some((g) => { const x = p.x - g.at[0], z = p.z - g.at[1]; return OPEN_SILL.test(g.to) && this.shut(g.to) && Math.abs(p.y - g.floor) < 1.4 && Math.hypot(x, z) < NEAR && x * g.out[0] + z * g.out[1] < 0 }) }
   /** Whether the visitor waited long enough before it: then it does not grow dark in there for the same wait once more. */
   waited(id: string) { return this.free.has(id) || (this.free.size > 0 && this.gates.some((g) => g.zone === id && this.free.has(g.to))) }
   /** For all that moves without feet, the camera of the film and the leap with a headset: whether one gets from a place to another, or a closed door is between them. Whoever is turned away has asked, and the waiting has begun. */
