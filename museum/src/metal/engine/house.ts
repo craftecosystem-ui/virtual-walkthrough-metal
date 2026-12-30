@@ -1052,7 +1052,7 @@ export class House {
     if (!this.trip.length) return; let on = 0; for (const s of this.trip) { if (s.state === 'here') { if (this.trip.indexOf(s) < this.tripNear) s.seen = now } else if (s.state === 'coming') on++ }
     const soon = new Set(this.trip.slice(0, this.tripNear)); for (const [i, s] of this.trip.filter((q) => q.state !== 'here').entries()) {
       if (on >= (this.small ? 2 : 4)) return; if (s.state !== 'away' || now - s.lost <= (s.gave ? 60000 : 15000)) continue
-      const need = this.cost(s); if (!mayFetch(need, true, this.held, this.most)) { if (!soon.has(s)) return; this.roomFor(need); if (i > 0 && !mayFetch(need, true, this.held, this.most)) return } on++; void this.bring(s)
+      const need = this.cost(s); if (!mayFetch(need, true, this.held, this.most)) { if (!soon.has(s)) return; /* what comes later gives way to what comes next */ this.trip = this.trip.slice(0, this.tripNear); this.roomFor(need); if (i > 0 && !mayFetch(need, true, this.held, this.most)) return } on++; void this.bring(s)
     }
   }
   private small8(p: Place) { return p.covers.some((c) => BELLS.includes(c)) }
