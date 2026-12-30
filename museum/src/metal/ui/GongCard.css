@@ -62,15 +62,16 @@
 html.a11y-reduce-motion :is(.gc, .gc-wave) { animation: none !important; } @media (prefers-reduced-motion: reduce) { .gc, .gc-wave { animation: none !important; } }
 /* on a small screen with a mouse only where the gong is and its disc stand there; the floors open when the card is pointed at, stepped into, or a floor is chosen by key. */
 @media (min-width: 641px) and (min-height: 561px) and (hover: hover) and (pointer: fine) and (max-width: 1440px), (min-width: 641px) and (min-height: 561px) and (hover: hover) and (pointer: fine) and (max-height: 860px) {
-  .st { --gc-w: 132px; } .gc:is(:hover, :focus-within, [data-told]) { width: 232px; }
-  .gc:not(:hover, :focus-within, [data-told]) { padding: 10px; gap: 8px; } .gc:not(:hover, :focus-within, [data-told]) :is(header h2, .gc-stops, .gc-fade, .gv:not([data-on])) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  .gc:not(:hover, :focus-within, [data-told]) header p { min-height: 0; text-align: center; } .gc:not(:hover, :focus-within, [data-told]) .gc-strike { width: 92px; height: 92px; padding: 0 10px; } .gc:not(:hover, :focus-within, [data-told]) .gc-strike b { font-size: 13px; }
+  /* it grows only downwards, and neither the button that folds it nor the disc moves when the mouse comes to them: what stood there a moment ago would be a floor. So width, first line and disc are the same small and grown, and the floors come below the disc. */
+  .gc { width: var(--gc-w); padding: 10px 14px 12px; gap: 8px; } .gc header { min-height: 24px; align-content: center; } .gc header p { min-height: 0; padding-inline-end: 30px; } .gc header .cp-ride { padding-inline-end: 30px; }
+  .gc .gc-strike { width: 92px; height: 92px; padding: 0 10px; } .gc .gc-strike b { font-size: 13px; } .gc :is(.gc-list, .gv, .gc-fade) { order: 1; }
+  .gc header h2, .gc:not(:hover, :focus-within, [data-told]) :is(.gc-stops, .gc-fade, .gv:not([data-on])) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 }
 .gc-list { display: contents; }
 /* Whatever is in the card, it stands between the row of buttons and the foot of the window: what has no room is the list of the floors, and that scrolls. The row is measured (--bar-h), and large letters make a window as much smaller (--a11y-zoom). */
-.gc { --head: calc(var(--edge) + var(--safe-t) + max(56px, var(--bar-h, 0px) + 8px)); --foot: calc(var(--edge) + var(--safe-b)); --room: calc(100dvh / var(--a11y-zoom, 1) - var(--head) - var(--foot)); }
+:is(.gc, .gf) { --head: calc(var(--edge) + var(--safe-t) + max(56px, var(--bar-h, 0px) + 8px)); --foot: calc(var(--edge) + var(--safe-b)); --room: calc(100dvh / var(--a11y-zoom, 1) - var(--head) - var(--foot)); }
 @media (min-width: 641px) and (min-height: 561px) {
-  .gc { display: flex; flex-direction: column; align-items: center; top: var(--head); bottom: var(--foot); translate: none; height: fit-content; margin-block: auto; max-height: var(--room); }
+  .gc { display: flex; flex-direction: column; align-items: center; top: var(--head); bottom: var(--foot); translate: none; height: fit-content; margin-block: 0 auto; max-height: var(--room); } .gf { top: var(--head); translate: none; } /* folded or not, their button is at the same place */
   .gc > * { flex: none; } .gc > :is(header, .cp-step, .gc-list, .gv, .gc-fade) { align-self: stretch; }
   .gc-list { display: block; flex: 0 1 auto; min-height: calc(var(--step) * 2.5); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; touch-action: pan-y; padding-top: 4px; box-sizing: border-box; }
 }
@@ -108,10 +109,8 @@ html.a11y-reduce-motion :is(.gc, .gc-wave) { animation: none !important; } @medi
 @media (pointer: coarse) { .gc-turn { width: 44px; height: 44px; inset-inline-end: 0; top: 0; } .gc h2 { padding-inline-end: 38px; } .gf p b { min-height: 34px; padding-inline-end: 34px; } .gf-strike { min-height: 44px; } }
 @media (max-height: 560px) and (pointer: coarse) { .gf { inset-inline-end: calc(var(--edge) + var(--safe-r) + var(--stick) - 4px); } }
 html.a11y-reduce-motion .gf { animation: none !important; } @media (prefers-reduced-motion: reduce) { .gf { animation: none !important; } }
-/* where the card has no title, whatever stands in its first line keeps clear of the button that folds it, and stands level with it */
-@media (min-width: 641px) and (min-height: 561px) and (hover: hover) and (pointer: fine) and (max-width: 1440px), (min-width: 641px) and (min-height: 561px) and (hover: hover) and (pointer: fine) and (max-height: 860px) {
-  .gc:not(:hover, :focus-within, [data-told]) header { min-height: 24px; align-content: center; padding-inline-end: 30px; } .gc:not(:hover, :focus-within, [data-told]) header p { text-align: start; }
-}
+/* on a phone the card has no title either: its first line keeps clear of the button that folds it */
 @media (max-width: 640px), (max-height: 560px) and (pointer: coarse) {
-  .gc:not([data-open]) header { min-height: 30px; align-content: center; padding-inline-end: 36px; } .gc:not([data-open]) header p { text-align: start; } .gc[data-open] .gc-open { margin-inline-end: 36px; }
+  .gc:not([data-open]) header { min-height: 34px; align-content: center; } .gc:not([data-open]) header:not(:has(.gc-open)) p, .gc:not([data-open], [data-still]) header p { min-height: 34px; padding-inline-end: 36px; text-align: start; }
+  .gc:not([data-open]) header .cp-ride { padding-inline-end: 36px; } .gc[data-still] .gc-open, .gc[data-open] .gc-open { margin-inline-end: 36px; }
 }
