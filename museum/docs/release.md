@@ -10,7 +10,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 | Fourth | 29 December 2026, 19:39 | `7e915332` | `293e37aca265`: the same files, and six of the Body anew | see below |
 | Fifth | 29 December 2026, 21:42 | `eedc1ea1` | `293e37aca265`, the same files | see below |
 | Sixth | 29 December 2026, 22:08 | `38488a09` | `293e37aca265`, the same files | see below |
-| Seventh | on its way | not live yet | `9cbcb7113b32`: the same files, and the light picture of the Body anew | see below |
+| Seventh | 30 December 2026, 01:56 | `ec0763d6` | `9cbcb7113b32`: the same files, and the light picture of the Body anew | see below |
 
 `https://great-bell.vercel.app/api/health` names the commit that is live.
 
@@ -60,13 +60,13 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **The open sky.** A jump into the Thread Bell no longer shows a strip of sky under the rim of the small bell.
 - **For those who build it.** The tools of the rooms run on Python 3.15, and the documentation has the drawn floor plan.
 
-**What the seventh release brings**
+**What the seventh release brought**
 
 - **The Body.** Its ceiling has no hard-edged patches any more, its shields mirror the hall itself and no floor from elsewhere, and the sea of clouds is not drawn from inside the closed ring, where nobody sees it.
 - **The bells and the storeys by link and by jump.** Around a bell somebody jumps into, the far rooms are set up without holding up its light; the times stand in point 62.
 - **The Sky, the Lamp and the Crown.** No white lines at the star plate, the drum and the arches; the open gate shines in the oil without a grey square, and only as far as its leaves are open; no second dark door stands before the leaves of the Crown.
 - **Pointing at a work.** Up to eight metres in its own hall every one of the 758 works counted answers the pointer; before it was all but 52.
-- **The doors to the Round.** On the bridges the feet stop before its closed doors, which open when one can go straight in, without a dark behind them. What they wait for is fetched before all else: by the test they open about 36 seconds after the doors of a bell at 20 Mbit/s; on a Radeon it was more than 90 before. The plain ceiling that closes the shaft while upper storeys are missing goes once, and no longer storey by storey.
+- **The doors to the Round.** On the bridges the feet stop before its closed doors, which open when one can go straight in, without a dark behind them. What they wait for is fetched before all else: on a Radeon on Low at 20 Mbit/s they open 27 to 28 seconds after the doors of a bell; before it was more than 90. The plain ceiling that closes the shaft while upper storeys are missing goes once, and no longer storey by storey.
 - **The pointers.** The mouse shows what a click does: walk, open, act or turn. A switch in the help brings back the pointer of the system.
 - **The floor of the gong** mirrors its own storey from the first sight on, and no longer changes its colour while the rooms load.
 - **The Mouth.** The two small lamps on the posts of the gate are brass again, not white.
@@ -283,5 +283,5 @@ It holds for later releases as well, but for the points on the opening itself.
 63. **The closed doors on a real graphics card.** Before the fifth release eight walks from the Drawers and the Treasury to the bridge and the hall were made on a Radeon at 20 Mbit/s, on Low and Medium. The doors stood shut for 18 to 30 seconds with words from the first moment, and the visitor was through after 29 to 34. Two walks had a dark of 7.5 and 7.9 seconds.
 64. **After a jump into the Thread Bell** a patch of open sky, about 110 by 30 pixels, is left between the basket and the pot when the cover lifts. A machine hall of the Hold belongs there; it came between 5 and 25 seconds later.
 65. **The bridge south of the Treasury on Medium** kept its plain form to the end, without the lamp and the knobs. The cause is not known.
-66. **The film on a slow line.** It fetches its halls while it plays, and stands still or turns dark at a cut until the next one is here. On a Radeon on Low at 20 Mbit/s it was dark for 44 seconds before its first picture. In the state measured there, before its last mend, the whole film took 11:50 minutes and left out 76 of its 434 seconds; the mend keeps every part, and by the sizes of the rooms it takes about eleven minutes on such a line.
+66. **The film on a slow line.** It fetches its halls while it plays, and stands still or turns dark at a cut until the next one is here. On a Radeon on Low at 20 Mbit/s all of its 434 seconds were shown and the gong rode all three times, but the film took 12:06 minutes instead of 7:14. It was dark for 44 seconds before its first picture, and then for 20 and for 16 seconds at two cuts. It stood for more than a minute at 6:22 to 6:25, before the carillon, and lost about 75 seconds in pieces between 0:28 and 0:47, part of it in slow motion. What it waits for at the carillon is not known: its own list names no room there. The word "Loading" comes in every dark longer than three seconds, but in the light only after seven to eight, and not at all while the film runs in slow motion. The plain ceiling over the gong goes at 2:41 before one's eyes.
 67. **The gate of the Lamp in the oil.** Dark torn pieces lie in it at both jambs; their cause is not proven. While the wooden plate still stands before the gate, the oil shows the gilded leaves behind it and not the plate.
