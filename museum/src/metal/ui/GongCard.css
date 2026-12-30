@@ -93,6 +93,8 @@ html.a11y-reduce-motion :is(.gc, .gc-wave) { animation: none !important; } @medi
 /* the hint at the gate is a button of its own: its line above is only read out */
 .gc header .cp { justify-self: center; margin-top: 4px; } .gc[data-step] header p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .gc[data-step] .gc-list { order: 1; } .gc[data-step] .gc-fade { order: 2; }
 .gc .cp-ride { justify-content: flex-start; text-align: start; margin-top: 2px; } .gc header:has(.cp-ride > span) > p { display: none; }
+/* in the longer languages the name of the room stands under the buttons on a phone: the unfolded card ends below it, and its list scrolls */
+@media (max-width: 640px) and (orientation: portrait) { html:not(:lang(en)) .gc[data-open] { --head: calc(var(--edge) + var(--safe-t) + max(56px, var(--bar-h, 0px) + 8px) + 72px); } }
 /* the floors under a finger are 44 px high everywhere; where they have no room the list scrolls */
 @media (min-width: 641px) and (min-height: 561px) and (pointer: coarse) { .gc { --step: 44px; } }
 @media (max-width: 640px), (max-height: 560px) and (pointer: coarse) { .gc[data-open] { --step: 44px; } .gc[data-open] .gc-run:not([data-shut], .gc-run--crown) .gc-stop { height: 44px; } }
