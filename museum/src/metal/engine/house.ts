@@ -178,7 +178,7 @@ const IDLE = 1500, FREED = 5000
 /** Metres from the middle. */
 const AT_GONG = 12
 /** So long the ceiling of the shaft waits for a moment when nobody looks at it, and so long it then takes to dissolve, ms. */
-const LID = { waits: 10000, fades: 1000 }
+const SETTLES = { waits: 10000, fades: 1000 }
 /** After so long before a closed gate, ms, it is said that its storey cannot be fetched just now. */
 /** From so far off, in metres, a small bell grows out of its light form; nearer by, where one walks into it, it is simply there. */
 const AFAR_BELL = 40
@@ -261,8 +261,8 @@ export class House {
   private lidHeld(above: number | null, sight: Seen | null, now: number): { y: number; k: number } | null {
     const c = this.e.camera, on = !!sight?.rooms.has(TUBE) && c.position.y > 0 && c.position.y < 6 && !this.e.film?.playing; if (!on) { this.lidAt = null; this.lidDone = 0; return null }
     const late = P.THE_GONG.stops.some((s) => s.y > 0.5 && !this.storeyHere(`shaft-${s.id}`) && !this.suites.some((q) => (q.id === `shaft-${s.id}` || q.far?.id === `shaft-${s.id}`) && q.gave)); if (late || this.lidAt === null) { this.lidDone = 0; if (above !== null) this.lidAt = Math.min(this.lidAt ?? Infinity, above); return this.lidAt === null ? null : { y: this.lidAt, k: 1 } }
-    if (above === this.lidAt) return { y: above, k: 1 }; if (!this.lidDone) this.lidDone = now; if (this.way) this.lidDone = Math.min(this.lidDone, now - LID.waits) /* the gong leaves: at once, and softly */
-    const k = 1 - (now - this.lidDone - LID.waits) / LID.fades; if (k > 0 && (k < 1 || this.lidSeen(this.lidAt, sight!))) return { y: this.lidAt, k: Math.min(1, k) }; this.lidAt = above; this.lidDone = 0; return above === null ? null : { y: above, k: 1 }
+    if (above === this.lidAt) return { y: above, k: 1 }; if (!this.lidDone) this.lidDone = now; if (this.way) this.lidDone = Math.min(this.lidDone, now - SETTLES.waits) /* the gong leaves: at once, and softly */
+    const k = 1 - (now - this.lidDone - SETTLES.waits) / SETTLES.fades; if (k > 0 && (k < 1 || this.lidSeen(this.lidAt, sight!))) return { y: this.lidAt, k: Math.min(1, k) }; this.lidAt = above; this.lidDone = 0; return above === null ? null : { y: above, k: 1 }
   }
   private lidSeen(y: number, sight: Seen) {
     if (sight.high < y) return false /* the ceiling of the hall hides it */; const v = new THREE.Vector3(), c = this.e.camera
