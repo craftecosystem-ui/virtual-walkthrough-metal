@@ -177,6 +177,8 @@ const AHEAD: Record<Tier, number> = { low: 40, medium: 100, high: 200 }
 const IDLE = 1500, FREED = 5000
 /** Metres from the middle. */
 const AT_GONG = 12
+/** So long the ceiling of the shaft waits for a moment when nobody looks at it, and so long it then takes to dissolve, ms. */
+const LID = { waits: 10000, fades: 1000 }
 /** After so long before a closed gate, ms, it is said that its storey cannot be fetched just now. */
 /** From so far off, in metres, a small bell grows out of its light form; nearer by, where one walks into it, it is simply there. */
 const AFAR_BELL = 40
@@ -252,13 +254,27 @@ export class House {
   private top_: THREE.Mesh | null = null
   /** And over the shaft, as long as a storey above is not drawn. */
   private lid_: THREE.Mesh | null = null
+  /** Where it lies for whoever is on the ground floor, since when all storeys are here, and how much of it is still there: it rose a storey at a time before one's eyes. */
+  private lidAt: number | null = null
+  private lidDone = 0
+  /** On the ground floor the ceiling of the shaft stays where it is until every storey over it is here, in one of its forms, or given up. Then it goes once: at the first moment when it is out of the picture, and before one who looks up all the time it dissolves within a second, after ten. Null: nothing holds it. */
+  private lidHeld(above: number | null, sight: Seen | null, now: number): { y: number; k: number } | null {
+    const c = this.e.camera, on = !!sight?.rooms.has(TUBE) && c.position.y > 0 && c.position.y < 6 && !this.e.film?.playing; if (!on) { this.lidAt = null; this.lidDone = 0; return null }
+    const late = P.THE_GONG.stops.some((s) => s.y > 0.5 && !this.storeyHere(`shaft-${s.id}`) && !this.suites.some((q) => (q.id === `shaft-${s.id}` || q.far?.id === `shaft-${s.id}`) && q.gave)); if (late || this.lidAt === null) { this.lidDone = 0; if (above !== null) this.lidAt = Math.min(this.lidAt ?? Infinity, above); return this.lidAt === null ? null : { y: this.lidAt, k: 1 } }
+    if (above === this.lidAt) return { y: above, k: 1 }; if (!this.lidDone) this.lidDone = now; if (this.way) this.lidDone = Math.min(this.lidDone, now - LID.waits) /* the gong leaves: at once, and softly */
+    const k = 1 - (now - this.lidDone - LID.waits) / LID.fades; if (k > 0 && (k < 1 || this.lidSeen(this.lidAt, sight!))) return { y: this.lidAt, k: Math.min(1, k) }; this.lidAt = above; this.lidDone = 0; return above === null ? null : { y: above, k: 1 }
+  }
+  private lidSeen(y: number, sight: Seen) {
+    if (sight.high < y) return false /* the ceiling of the hall hides it */; const v = new THREE.Vector3(), c = this.e.camera
+    for (let r = 0; r <= 6; r++) for (let a = 0; a < 48; a++) { v.set(Math.cos((a * Math.PI) / 24) * P.SHAFT.r * (r / 6), y, Math.sin((a * Math.PI) / 24) * P.SHAFT.r * (r / 6)).applyMatrix4(c.matrixWorldInverse); if (v.z >= 0) continue; v.applyMatrix4(c.projectionMatrix); if (Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1) return true } return false
+  }
   private plate(s: Sheet, name: string) { const m = doorOf(s, new THREE.Matrix4(), bronze({ from: '', to: GONG, at: [0, 0], out: [0, 1], wide: 0 }, 0, this.e.u.uExpo as { value: number }, 0, FLOOR), name); this.root.add(m); return givesWay(m, '') }
   private closePit(sight: Seen | null) {
     const c = this.e.camera.position, gong = P.THE_GONG, drawn = (id: string) => this.suites.some((q) => q.state === 'here' && (q.id === id || q.far?.id === id) && q.places.some((p) => p.root.visible || p.hid)), down = (id: string) => (id === gong.stops[0].id ? drawn(id) || drawn(`shaft-${GROUND}`) : drawn(`shaft-${id}`))
     const lies = gong.y > TOP.y && this.suites.some((q) => q.id === GONG && q.state === 'here'), gap = gong.stops.some((s) => s.y > TOP.y && !(lies && s.y > gong.y + 0.5) && this.suites.some((q) => q.id === `shaft-${s.id}`) && !drawn(`shaft-${s.id}`)) /* the storeys that no gong hides from below */
     const over = !!sight && topOf({ r: Math.hypot(c.x, c.z), y: c.y }, drawn('fire'), drawn('round') && !gap); if (over && !this.top_) { const m = (this.top_ = this.plate(lid(TOP.r, TOP.y, 96), 'closed ceiling over the Fire')); ((m.material as THREE.RawShaderMaterial).uniforms.uLamp.value as THREE.Vector3).y = TOP.y - 3 } if (this.top_) this.top_.visible = over
-    const above = sight?.rooms.has(TUBE) ? ceilingOf(c.y - P.EYE, gong.stops, (id) => drawn(`shaft-${id}`), (id) => { const b = this.suites.find((q) => q.id === `shaft-${id}`)?.box; return b && !b.isEmpty() ? b.min.y : null }) : null, shut = above !== null && c.y < above - 0.3
-    if (shut && !this.lid_) this.lid_ = this.plate(lid(P.SHAFT.r, 0, 96), 'closed ceiling of the shaft'); if (this.lid_) { this.lid_.visible = shut; if (shut) { this.lid_.position.y = above; ((this.lid_.material as THREE.RawShaderMaterial).uniforms.uLamp.value as THREE.Vector3).y = above - 3; this.lid_.updateMatrixWorld(true) } }
+    const above = sight?.rooms.has(TUBE) ? ceilingOf(c.y - P.EYE, gong.stops, (id) => drawn(`shaft-${id}`), (id) => { const b = this.suites.find((q) => q.id === `shaft-${id}`)?.box; return b && !b.isEmpty() ? b.min.y : null }) : null, held = this.lidHeld(above, sight, performance.now()), up = held ? held.y : above, shut = up !== null && c.y < up - 0.3
+    if (shut && !this.lid_) this.lid_ = this.plate(lid(P.SHAFT.r, 0, 96), 'closed ceiling of the shaft'); if (this.lid_) { this.lid_.visible = shut; if (shut) { const m = this.lid_.material as THREE.RawShaderMaterial, k = held?.k ?? 1; m.transparent = k < 1; m.depthWrite = k >= 1; m.blending = k < 1 ? THREE.CustomBlending : THREE.NormalBlending; m.blendSrc = THREE.ConstantAlphaFactor; m.blendDst = THREE.OneMinusConstantAlphaFactor; m.blendAlpha = k; this.lid_.position.y = up; (m.uniforms.uLamp.value as THREE.Vector3).y = up - 3; this.lid_.updateMatrixWorld(true) } }
     const y = sight?.rooms.has(TUBE) ? floorOf({ r: Math.hypot(c.x, c.z), y: c.y - P.EYE }, gong.stops, { y: gong.y, here: this.suites.some((q) => q.id === GONG && q.state === 'here') }, down, P.SHAFT.r, drawn('round')) : null
     if (y === null) { if (this.floor_) this.floor_.visible = false; return }
     this.floor_ ??= this.plate(cover(P.SHAFT.r), 'closed floor over the pit')
