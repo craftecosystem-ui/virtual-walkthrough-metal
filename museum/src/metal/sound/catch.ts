@@ -3,9 +3,9 @@
  * So the microphone is never listened to while the museum answers, and nothing can whistle or go round for ever. Plain numbers: a test can feed it its own echo.
  */
 export const CATCH = {
-  /** The voice stands so far above the room, as a factor, and never below this. */ over: 3.6, least: 0.0055,
-  /** Seconds: what lies before the first sound, how long a rest ends a phrase, how short a sound is no phrase, and how long one may be. */ before: 0.16, rest: 0.85, short: 0.18, long: 6,
-  /** How loud a phrase is given on, whatever the microphone gave: its loudness while it speaks, its highest point, and how far a faint voice is lifted. */ loud: 0.11, top: 0.5, lift: 14,
+  /** The voice stands so far above the room, as a factor, and never below this. */ over: 3.6, least: 0.0035,
+  /** Seconds: what lies before the first sound, how long a rest ends a phrase, how short a sound is no phrase, and how long one may be. */ before: 0.3, rest: 0.7, short: 0.18, long: 6,
+  /** How loud a phrase is given on, whatever the microphone gave: its loudness while it speaks, its highest point, and how far a faint voice is lifted. */ loud: 0.11, top: 0.5, lift: 22,
 } as const
 const rms = (x: Float32Array) => { let s = 0; for (const v of x) s += v * v; return Math.sqrt(s / (x.length || 1)) }
 
