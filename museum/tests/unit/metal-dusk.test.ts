@@ -65,3 +65,8 @@ test('where a room brings its own leaves for a way, no plate is drawn before the
   for (const [id, r] of Object.entries(rooms) as [string, { moves?: Record<string, { waits?: string }> }][]) if (Object.values(r.moves ?? {}).some((m) => m.waits)) assert.ok(['crown', 'last-steps'].includes(id), `${id}: look at its doorway with and without the plate`)
   assert.ok(readFileSync('src/metal/engine/house.ts', 'utf8').includes('!(m.userData.own && this.suites.some((q) => q.id === m.userData.own && !q.gave))'))
 })
+test('a leaf drawn for the first time with all behind it here stands open at once; one that was seen closed fades, and none opens before what lies behind it is here', () => {
+  const run = (here: (i: number) => boolean) => { let k = 1, met = false; return Array.from({ length: 60 }, (_, i) => { k = dusk(k, here(i), 0.016, !met); met = true; return k }) }
+  assert.ok(run(() => true).every((k) => k === 0), 'the hall behind its patterned gate: no dark leaf in between'); assert.ok(run(() => false).every((k) => k === 1)); const late = run((i) => i > 4); assert.equal(late[4], 1); assert.ok(late[5] > 0.9 && late[20] > 0.4 && late[59] === 0, 'softly')
+  assert.match(readFileSync('src/metal/engine/house.ts', 'utf8'), /const first = !m\.userData\.met; m\.userData\.met = true;[^;]*dusk\(k\.value as number, this\.leafOpen\(m\), dt, first \|\| calm \|\| this\.e\.unseen/)
+})
