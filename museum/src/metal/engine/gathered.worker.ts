@@ -1,9 +1,12 @@
-import { DataUtils } from 'three/src/extras/DataUtils.js'
-import { gridRows, seenIn } from './gathered'
-import type { Question } from './gathering'
+import * as THREE from 'three'
+import { gridOf } from './beams'
+import { lists } from './cells'
+import type { Answer, Question } from './gathering'
 
-self.onmessage = ({ data: { n, beams, box, cell, even, seen, named } }: MessageEvent<Question & { n: number }>) => {
+const page = self as unknown as { onmessage: (e: MessageEvent<Question>) => void; postMessage(a: Answer, give?: Transferable[]): void }
+page.onmessage = ({ data: { n, beams, min, max, cell, even, cells } }) => {
   try {
-    const rows = gridRows(DataUtils.toHalfFloat, beams, box, cell, even, named ? seenIn(named) : seen); for (;;) { const r = rows.next(); if (!r.done) continue; (self as unknown as Worker).postMessage({ n, rows: r.value }, [r.value.vector.buffer, r.value.colour.buffer]); return }
-  } catch { (self as unknown as Worker).postMessage({ n }) }
+    const { vector, colour, low, per } = gridOf(beams, new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max)), cell, even, cells ? lists(cells) : null), v = vector.image as unknown as { data: Uint16Array<ArrayBuffer>; width: number; height: number; depth: number }, c = (colour.image as unknown as { data: Uint8Array<ArrayBuffer> }).data
+    page.postMessage({ n, made: { vector: v.data, colour: c, size: [v.width, v.height, v.depth], low: low.toArray(), per: per.toArray() } }, [v.data.buffer, c.buffer])
+  } catch { page.postMessage({ n }) }
 }
