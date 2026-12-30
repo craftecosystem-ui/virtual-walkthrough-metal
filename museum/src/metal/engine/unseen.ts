@@ -30,7 +30,7 @@ export function partsOf(shapes: readonly THREE.Object3D[], moving: ReadonlySet<T
 
 const never = () => false
 /** Taken out of the picture and put back, without a word to anybody who shows and hides it for reasons of their own: the part, and the copy that is drawn before it. */
-export function put(m: THREE.Mesh, out: boolean) { for (const o of [m, ...m.children.filter((c) => c.name === DEEP)] as (THREE.Mesh & { intersectsFrustum?: unknown })[]) if (out) o.intersectsFrustum = never; else if (Object.prototype.hasOwnProperty.call(o, 'intersectsFrustum')) delete (o as { intersectsFrustum?: unknown }).intersectsFrustum }
+export function put(m: THREE.Mesh, out: boolean) { for (const o of [m, ...m.children.filter((c) => c.name === DEEP)] as (THREE.Mesh & { intersectsFrustum?: unknown })[]) if (out) o.intersectsFrustum = never; else if (o.intersectsFrustum === never) o.intersectsFrustum = THREE.Mesh.prototype.intersectsFrustum /* not taken away: that would make the thing slow to read */ }
 
 export class Unseen {
   readonly head: Head

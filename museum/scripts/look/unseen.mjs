@@ -1,8 +1,9 @@
 /**
  * What cannot be seen from where: the table by which the museum leaves out what stands behind walls (src/metal/engine/unseen.ts). It is looked up in the finished rooms themselves, by the graphics chip, never in a list of doors.
- *   node scripts/look/unseen.mjs make  <folder> [--tier high] [--only round,mouth] [--card nvidia] [--most 60]   writes <folder>/<tier>.jsonl as it goes (started again it goes on from there), then public/world/unseen-<tier>.<hash>.bin and src/metal/world/unseen.json
+ *   node scripts/look/unseen.mjs make  <folder> [--tier high] [--only round,mouth] [--card nvidia] [--most 60] [--at-once 3]   writes <folder>/<tier>.jsonl as it goes (started again it goes on from there), then public/world/unseen-<tier>.<hash>.bin and src/metal/world/unseen.json
  *   node scripts/look/unseen.mjs prove <folder> [--tier high] [--poses 3000] [--seed 1] [--only …]    draws poses by lot with the table and without it, and counts the points that differ: writes <folder>/<tier>-proof.json, red if a single pose is wrong
  *   node scripts/look/unseen.mjs page  <folder>   writes only the page's own script, unseen-app.js, to try it in a browser elsewhere
+ * `--at-once`: so many browsers share the places; each needs about 3.5 GB of the graphics card. Every tier needs a table of its own, for its rooms come in other forms: without one it draws everything.
  * Rooms, works and textures have to lie in public/, as for time.mjs. It has to be made again when rooms change: until then every place that sees a changed room is drawn whole.
  */
 import { createHash } from 'node:crypto'
@@ -39,8 +40,9 @@ function looker() {
       if (!k || k.gong) draw.call(this, c, sc, geo, mat, o, gr); else { const q = pool.pop() ?? G.createQuery(); G.beginQuery(G.ANY_SAMPLES_PASSED, q); draw.call(this, c, sc, geo, mat, o, gr); G.endQuery(G.ANY_SAMPLES_PASSED); asked.push([q, k.k, below]) }
       mat.depthWrite = wrote
     }
-    try { for (const c of cams) { const d = c.userData.d; c.position.copy(E); c.up.set(d[3], d[4], d[5]); c.lookAt(E.x + d[0], E.y + d[1], E.z + d[2]); c.updateMatrixWorld(true); below = false; g.setRenderTarget(to); g.setClearColor(0, 1); g.clear(); g.render(e.scene, c)
-      if (floor && d[1] !== 1) { below = true; e.works.mirrored(true); e.house.mirrored(true); e.polish.draw(e.scene, c, floor, SIZE, SIZE); e.works.mirrored(false); e.house.mirrored(false) } } } finally { g.renderBufferDirect = draw; undo.forEach((f) => f()); g.setRenderTarget(rt) }
+    const placed = e.scene.matrixWorldAutoUpdate; let first = true /* nothing moves between two faces: it is placed once */
+    try { for (const c of cams) { const d = c.userData.d; c.position.copy(E); c.up.set(d[3], d[4], d[5]); c.lookAt(E.x + d[0], E.y + d[1], E.z + d[2]); c.updateMatrixWorld(true); below = false; g.setRenderTarget(to); g.setClearColor(0, 1); g.clear(); g.render(e.scene, c); if (first) { first = false; e.scene.matrixWorldAutoUpdate = false }
+      if (floor && d[1] !== 1) { below = true; e.works.mirrored(true); e.house.mirrored(true); e.polish.draw(e.scene, c, floor, SIZE, SIZE); e.works.mirrored(false); e.house.mirrored(false) } } } finally { g.renderBufferDirect = draw; undo.forEach((f) => f()); e.scene.matrixWorldAutoUpdate = placed; g.setRenderTarget(rt) }
     G.flush(); const out = { asked: new Set(), seen: new Set(), askedBelow: new Set(), seenBelow: new Set(), floor: name }
     for (const [q, k, under] of asked) { while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) await tick(); const n = id(k); out[under ? 'askedBelow' : 'asked'].add(n); if (G.getQueryParameter(q, G.QUERY_RESULT)) out[under ? 'seenBelow' : 'seen'].add(n); pool.push(q) }
     return out
@@ -48,19 +50,19 @@ function looker() {
   const ready = () => e.house.idle && e.works.idle && e.post.shut === 1 && e.house.suites.some((s) => s.state === 'here' && s.places.some((p) => p.root.visible)) /* where nothing at all is here, nothing can be said */, stand = async (x, z, y) => { e.visitor.place(x, z, 0, 0, y); e.frame(1e-4); for (let k = 0; !k || (k < 4 && !ready()); k++) { await e.settle(); e.frame(0.02) } return ready() }
   /** `cell`: [x, z, y, stop of the gong if one stands on it]. */
   window.asks = async (cells) => {
-    const all = []; e.veils = 'never'
+    const all = [], spent = { ready: 0, looks: 0, n: 0 }; e.veils = 'never'
     for (const [cx, cz, y, stop] of cells) {
       const got = new Map(), aboard = stop !== null, near = plan.THE_GONG.stops.reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a)).id
       const states = aboard ? [stop] : [near] /* its gate is open there, and the shaft behind it is asked */; let missed = 0
       for (const [n, at] of states.entries()) { if (at) e.gong.set(at)
         for (const [i, [dx, dz]] of SPOTS.entries()) for (const h of i ? [EYES[(i + n) % 3]] : EYES) {
-          if (!(await stand(cx + dx, cz + dz, y))) { missed++; continue } e.visitor.eye = h; e.frame(1e-4); const p = e.camera.position, on = e.gong.aboard({ x: p.x, y: p.y - h, z: p.z }); if (on !== aboard || Math.abs(p.y - y - h) > 0.7 || Math.hypot(p.x - cx - 0.5, p.z - cz - 0.5) > 1.6) continue
-          const key = `${Math.floor(p.x)},${Math.floor(p.z)}`, r = await look(aboard); let c = got.get(key); if (!c) got.set(key, (c = { x: Math.floor(p.x), z: Math.floor(p.z), y: aboard ? e.gong.y : p.y - h, on: aboard, floor: r.floor, own: false, asked: new Set(), seen: new Set(), askedBelow: new Set(), seenBelow: new Set() }))
+          const t0 = performance.now(), here = await stand(cx + dx, cz + dz, y); spent.ready += performance.now() - t0; if (!here) { missed++; continue } e.visitor.eye = h; e.frame(1e-4); const p = e.camera.position, on = e.gong.aboard({ x: p.x, y: p.y - h, z: p.z }); if (on !== aboard || Math.abs(p.y - y - h) > 0.7 || Math.hypot(p.x - cx - 0.5, p.z - cz - 0.5) > 1.6) continue
+          const key = `${Math.floor(p.x)},${Math.floor(p.z)}`, t1 = performance.now(), r = await look(aboard); spent.looks += performance.now() - t1; spent.n++; let c = got.get(key); if (!c) got.set(key, (c = { x: Math.floor(p.x), z: Math.floor(p.z), y: aboard ? e.gong.y : p.y - h, on: aboard, floor: r.floor, own: false, asked: new Set(), seen: new Set(), askedBelow: new Set(), seenBelow: new Set() }))
           if (c.x === cx && c.z === cz) c.own = true; for (const k of ['asked', 'seen']) r[k].forEach((v) => c[k].add(v)); if (r.floor === c.floor) for (const k of ['askedBelow', 'seenBelow']) r[k].forEach((v) => c[k].add(v)); else { c.floor = null; c.askedBelow.clear(); c.seenBelow.clear() }
         } }
       all.push({ cell: [cx, cz, y, stop], missed, got: [...got.values()].map((c) => ({ ...c, y: Math.round(c.y * 100) / 100, asked: [...c.asked], seen: [...c.seen], askedBelow: [...c.askedBelow], seenBelow: [...c.seenBelow] })) })
     }
-    return { all, names: [...names.keys()] }
+    return { all, names: [...names.keys()], spent }
   }
   const shot = () => { const w = G.drawingBufferWidth, h = G.drawingBufferHeight, b = new Uint8Array(w * h * 4); e.frame(1e-4) /* not 0: the eye would rise to its full height */; G.bindFramebuffer(G.FRAMEBUFFER, null); G.readPixels(0, 0, w, h, G.RGBA, G.UNSIGNED_BYTE, b); g.resetState(); return b }, off = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 3 || Math.abs(a[i + 1] - b[i + 1]) > 3 || Math.abs(a[i + 2] - b[i + 2]) > 3) n++; return n }
   /** `pose`: [x, z, y, stop, yaw, pitch, eye, how long its doors had]. */
@@ -109,12 +111,17 @@ const places = (page, only) => page.evaluate((only) => {
 const only = opt.only?.split(',') ?? null, stampOf = (r) => [r.glb, r.far].map((f) => f?.match(/\.([0-9a-f]{8})\./)?.[1] ?? '').join('-')
 
 async function make() {
-  fs.mkdirSync(folder, { recursive: true }); const { page, close, rooms } = await open(), kept = path.join(folder, `${tier}.jsonl`), stamp = createHash('sha256').update(JSON.stringify(Object.entries(rooms).map(([id, r]) => [id, stampOf(r)]))).digest('hex').slice(0, 16)
+  fs.mkdirSync(folder, { recursive: true }); const { page, close, rooms } = await open(), more = [], kept = path.join(folder, `${tier}.jsonl`), stamp = createHash('sha256').update(JSON.stringify(Object.entries(rooms).map(([id, r]) => [id, stampOf(r)]))).digest('hex').slice(0, 16)
   try {
     const rows = fs.existsSync(kept) ? fs.readFileSync(kept, 'utf8').split('\n').filter(Boolean).flatMap((l) => { try { const r = JSON.parse(l); return r.stamp === stamp ? [r] : [] } catch { return [] } }) : [], done = new Set(rows.map((r) => r.cell.join())), all = (await places(page, only)).slice(0, Number(opt.most ?? Infinity)), left = all.filter((c) => !done.has(c.join())); console.log(`${all.length} places, ${left.length} to look from`)
-    const t0 = Date.now(); for (let i = 0; i < left.length; i += 12) { const { all: got, names } = await page.evaluate((c) => asks(c), left.slice(i, i + 12)), say = (l) => l.map((n) => names[n]).filter((k) => !UNNAMED.some((u) => k.startsWith(`w|${u}`)))
-      const lines = got.map((r) => ({ stamp, cell: r.cell, missed: r.missed, got: r.got.map((c) => ({ ...c, asked: say(c.asked), seen: say(c.seen), askedBelow: say(c.askedBelow), seenBelow: say(c.seenBelow) })) })); fs.appendFileSync(kept, lines.map((l) => JSON.stringify(l) + '\n').join('')); rows.push(...lines)
-      if (i % 120 === 0) { const s = (Date.now() - t0) / 1000, n = Math.min(left.length, i + 12); console.log(`${n} of ${left.length}, ${(s / 60).toFixed(0)} min, about ${((s / n) * (left.length - n) / 60).toFixed(0)} more; missed ${got.reduce((k, r) => k + r.missed, 0)}`) } }
+    const t0 = Date.now(), many = Math.max(1, Math.min(Number(opt['at-once'] ?? 1), Math.ceil(left.length / 24))), share = Math.ceil(left.length / many); let n = 0, told = 0
+    // each browser has its own part of the building, so that rooms stay in it
+    const walk = async (page, l) => { for (let i = 0; i < l.length; i += 12) {
+      const { all: got, names, spent } = await page.evaluate((c) => asks(c), l.slice(i, i + 12)), say = (q) => q.map((n) => names[n]).filter((k) => !UNNAMED.some((u) => k.startsWith(`w|${u}`)))
+      const lines = got.map((r) => ({ stamp, cell: r.cell, missed: r.missed, got: r.got.map((c) => ({ ...c, asked: say(c.asked), seen: say(c.seen), askedBelow: say(c.askedBelow), seenBelow: say(c.seenBelow) })) })); fs.appendFileSync(kept, lines.map((l) => JSON.stringify(l) + '\n').join('')); rows.push(...lines); n += got.length
+      if (n >= told) { told = n + 120; const s = (Date.now() - t0) / 60000; console.log(`${n} of ${left.length}, ${s.toFixed(1)} min, about ${((s / n) * (left.length - n)).toFixed(0)} more; a look ${(spent.looks / (spent.n || 1)).toFixed(0)} ms, until all is here ${(spent.ready / (spent.n || 1)).toFixed(0)} ms; missed ${got.reduce((k, r) => k + r.missed, 0)}`) }
+    } }
+    while (more.length < many - 1) more.push(await open()); await Promise.all([page, ...more.map((m) => m.page)].map((p, k) => walk(p, left.slice(k * share, (k + 1) * share))))
     const wrong = rows.filter((r) => r.missed).length, ids = Object.keys(rooms), parts = new Map(), works = new Map(), floors = [], of = [], cells = new Map()
     for (const r of rows) for (const c of r.got) for (const k of [...c.asked, ...c.askedBelow]) { const [kind, own, name] = k.split('|'); if (kind === 'w') works.set(name, works.get(name) ?? works.size); else if (!parts.has(name)) { parts.set(name, parts.size); const n = ids.indexOf(own); of.push(n < 0 ? ids.push(own) - 1 : n) } }
     const number = (k) => { const [kind, , name] = k.split('|'); return kind === 'w' ? parts.size + works.get(name) : parts.get(name) }
@@ -124,7 +131,7 @@ async function make() {
     const head = { tier, rooms: ids.map((id) => [id, stampOf(rooms[id.replace(/-far$/, '')])]), parts: [...parts.keys()], of, works: [...works.keys()], floors }, bytes = Buffer.from(await page.evaluate(([h, l]) => Array.from(unseen.packed(h, l)), [head, list])), zipped = gzipSync(bytes, { level: 9 }), name = `unseen-${tier}.${createHash('sha256').update(zipped).digest('hex').slice(0, 8)}.bin`, says = path.join(root, 'src/metal/world/unseen.json')
     for (const f of fs.readdirSync(path.join(pub, 'world'))) if (f.startsWith(`unseen-${tier}.`)) fs.rmSync(path.join(pub, 'world', f)); fs.writeFileSync(path.join(pub, 'world', name), zipped); fs.writeFileSync(says, JSON.stringify({ ...JSON.parse(fs.readFileSync(says, 'utf8')), [tier]: `/world/${name}` }, null, 2) + '\n')
     const mean = (k) => (list.reduce((n, c) => n + c[k].length, 0) / list.length).toFixed(0); console.log(`${name}: ${zipped.length} bytes, ${list.length} places, ${parts.size} parts, ${works.size} works; of ${mean('asked')} asked ${mean('seen')} are seen; ${wrong} places where something was missing`)
-  } finally { await close() }
+  } finally { await Promise.all([close, ...more.map((m) => m.close)].map((f) => f())) }
 }
 async function prove() {
   fs.mkdirSync(folder, { recursive: true }); const { page, close } = await open()
