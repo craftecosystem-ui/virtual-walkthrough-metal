@@ -1023,7 +1023,7 @@ export class House {
     if (!sight) return this.suites.filter((s) => s.id === 'outside' || s.of?.id === 'outside' || (this.farBell(s) && s.far!.state !== 'here'))
     /* in the Fire the ceiling is closed until every storey over it is here: the film never shows that lid */ const below = eye.y < 0 && on.some((id) => id.startsWith('fire')), inside = byGong(eye), without = beyondCore(eye, on)
     for (const s of this.suites) {
-      if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s), over = tube && below; if (!own && !over && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue; if (!own && ((without && INNER.test(s.id)) || (!tube && (inside || HALLS.test(s.id)) && this.offLevel(s, eye.y - P.EYE)))) continue
+      if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s), over = tube && below; if (!own && !over && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue; if (!own && ((without && IN_CORE.test(s.id)) || (!tube && (inside || HALLS.test(s.id)) && this.offLevel(s, eye.y - P.EYE)))) continue
       if (tube && !over && !s.box.isEmpty() && !(s.box.min.y < sight.high && s.box.max.y > sight.low)) continue
       const d = own || s.box.isEmpty() ? 0 : s.box.distanceToPoint(at), far = this.suites.find((q) => q.far === s && !q.gave), close = own || (d < 8 && !tube); if (this.small && !close && !over && d > 10) continue
       out.push({ s: close || !far || s.state === 'here' ? s : far, d })
@@ -1035,7 +1035,7 @@ export class House {
   private offLevel(s: Suite, feet: number) { if (s.id === 'outside') return false; let ys = this.levels.get(s.id); if (!ys) this.levels.set(s.id, (ys = P.PLAN.rooms.filter((r) => s.places.some((p) => p.covers.includes(r.id))).map((r) => r.y))); return ys.length > 0 && ys.every((y) => Math.abs(y - feet) >= LEVEL) }
   private levels = new Map<string, number[]>()
   /** The rooms in sight whose works the film waits for: a hall behind such leaves hides its works too. */
-  onLevel(rooms: ReadonlySet<string>, eye: { x: number; y: number; z: number }): ReadonlySet<string> { const inside = byGong(eye), on = P.SIGHT.standing(eye), without = beyondCore(eye, on); return new Set([...rooms].filter((id) => { if (on.includes(id)) return true; if (without && INNER.test(id)) return false; if (!inside && !HALLS.test(id)) return true; const r = P.PLAN.rooms.find((q) => q.id === id); return !r || Math.abs(r.y - (eye.y - P.EYE)) < LEVEL })) }
+  onLevel(rooms: ReadonlySet<string>, eye: { x: number; y: number; z: number }): ReadonlySet<string> { const inside = byGong(eye), on = P.SIGHT.standing(eye), without = beyondCore(eye, on); return new Set([...rooms].filter((id) => { if (on.includes(id)) return true; if (without && IN_CORE.test(id)) return false; if (!inside && !HALLS.test(id)) return true; const r = P.PLAN.rooms.find((q) => q.id === id); return !r || Math.abs(r.y - (eye.y - P.EYE)) < LEVEL })) }
   /** Whether all of that is here. */
   hereFor(eye: { x: number; y: number; z: number }) { return this.asksAt(eye).every((s) => s.state === 'here') }
   /** The places the film comes to next, in their order. */
@@ -1268,8 +1268,8 @@ const MOUTH_ROOM = /^mouth-(north|south)$/, /** The hall below with the small ro
 /** So near to the feet, metres of height, a hall has to lie for the film to wait for it from the gong. */
 const LEVEL = 5
 /** What lies within the core of the great Bell over and under the Mouth, by the name of the room or of its archive: from outside its walls and the leaves of its doors hide it. */
-const INNER = /^(?:fire|house|market|field|voice|body|sky|lamp|crown|last-steps|shaft-)/, HALLS = /^(?:fire|house|market|field|voice|body|sky|lamp)(?:$|-(?:hall|east|west))/
-const beyondCore = (eye: { x: number; z: number }, on: readonly string[]) => Math.hypot(eye.x, eye.z) > CORE.r && !on.some((id) => INNER.test(id))
+const IN_CORE = /^(?:fire|house|market|field|voice|body|sky|lamp|crown|last-steps|shaft-)/, HALLS = /^(?:fire|house|market|field|voice|body|sky|lamp)(?:$|-(?:hall|east|west))/
+const beyondCore = (eye: { x: number; z: number }, on: readonly string[]) => Math.hypot(eye.x, eye.z) > CORE.r && !on.some((id) => IN_CORE.test(id))
 /** On the gong, or in a gate before it. */
 const byGong = (eye: { x: number; z: number }) => Math.hypot(eye.x, eye.z) < P.SHAFT.r + P.SHAFT.wall + 1.2
 const inShaft = (s: Suite) => s.places.some((p) => p.covers.includes(TUBE))
