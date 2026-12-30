@@ -21,7 +21,7 @@ import { Folk, peopled } from './folk'
 import { atStand, capOf, heightsOf, pairOf, thirdOf, type Cap } from './caps'
 import type { Engine } from './engine'
 import { tell } from './events'
-import { doubled, shineOf, throughDoors, turnedOver } from './doubled'
+import { doubled, openOf, shineOf, throughDoors, turnedOver } from './doubled'
 import { flamesOf as flamesOfRows, isHigh, mirrored, rowsLight, rowsMesh, rowsNear, rowsOfHalf, rowsUnder, wallsOf } from './rows'
 import { Flames, smallFlames } from './flames'
 import { vaguely } from './vague'
@@ -313,6 +313,8 @@ export class House {
   /** Told by the engine: the dark waits for works, so they have the line for themselves. */
   workless = false
   private leafOpen(m: THREE.Object3D) { if (m.userData.mouth) return this.mouth !== m.userData.mouth; if (!this.roomBehind(m)) { m.userData.went = false; m.userData.near = 0; return false } if (this.bareBehind(m)) return false; m.userData.went = true; return true }
+  /** How dark the plate before the closed gate of a storey still is, 0 where there is none. */
+  private plateBefore(storey: string) { let k = 0; const to = storey.replace(/-far$/, ''); for (const s of this.suites) for (const p of s.places) for (const m of p.steps) if (m.visible && m.userData.dusk === to && m.name.startsWith('closed gate to')) k = Math.max(k, (m.material as THREE.RawShaderMaterial).uniforms.uDusk.value as number); return k }
   private roomBehind(m: THREE.Object3D) { return this.opens(m.userData.dusk as string) && (!m.userData.air || (this.airHere && !this.suites.some((s) => this.lacksBell(s))) || this.doors.waited(m.userData.dusk as string)) }
   /** Whether a small bell stands in neither of its forms and may still come. Through the open door to a bridge one would see the sky in its place. */
   private lacksBell(s: Suite) { return this.farBell(s) && s.state !== 'here' && s.far!.state !== 'here' && !s.gave }
@@ -1180,6 +1182,7 @@ export class House {
       for (const m of p.steps) (m.userData.fullBowls as ((c: THREE.Camera) => void) | undefined)?.(this.e.camera)
       for (const m of p.steps) if (m.userData.beyond) m.visible = this.halls; else if (m.userData.dusk) { const k = (m.material as THREE.RawShaderMaterial).uniforms.uDusk; k.value = dusk(k.value as number, this.leafOpen(m), dt, calm || this.e.unseen /* who stood in the dark before it finds it open */); m.visible = k.value > 0 && !(m.userData.own && this.suites.some((q) => q.id === m.userData.own && !q.gave)); const f = (m.material as THREE.RawShaderMaterial).uniforms.uFace; f.value = face(f.value as number, gong.state === 'moving', dt, calm) }
       p.waves?.step(); if (p.wake) this.awake(s, p, local.copy(eye).applyMatrix4(p.light.uFrame.value as THREE.Matrix4), p.zones.has(get().zone), dt, calm)
+      for (const m of p.steps) if (m.userData.shines) (m.material as THREE.RawShaderMaterial).uniforms.uOpen.value = openOf(gong.gateAt(m.userData.shines) * this.pit.ready, this.plateBefore(s.id))
       for (const g of p.gates) { const k = g.id ? gong.gateAt(g.id) * this.pit.ready : gong.leaf; if (k === g.sunk) continue; g.sunk = k; g.node.visible = k < 0.985; g.node.matrix.copy(g.base).premultiply(new THREE.Matrix4().makeTranslation(0, -SUNK * k, 0)); g.node.updateMatrixWorld(true) }
       if (p.hinges.some((h) => !h.door)) { p.called = docked && hall ? p.called + dt : 0; const open = p.called > LEAVES_WAIT; if (open !== p.open) { p.open = open; tell({ k: 'leaves', open }) } }
       for (const h of p.hinges) { const want = h.door ? (!this.shut(h) && ((Math.hypot(eye.x - h.world.x, eye.z - h.world.z) < 3.4 && Math.abs(eye.y - h.world.y) < 3) || !!this.e.film?.soon?.some((q) => Math.hypot(q.x - h.world.x, q.z - h.world.z) < 2.4 && Math.abs(q.y - h.world.y) < 3)) ? 1 : 0) : p.open ? 1 : 0, was = h.open; h.open += Math.sign(want - h.open) * Math.min(Math.abs(want - h.open), dt / (h.door ? 1.1 : 6)); if (h.open === was) continue; const k = h.open * h.open * (3 - 2 * h.open); h.node.matrix.copy(h.base).premultiply(new THREE.Matrix4().makeTranslation(-h.at.x, -h.at.y, -h.at.z)).premultiply(new THREE.Matrix4().makeRotationAxis(h.axis, h.turn * k)).premultiply(new THREE.Matrix4().makeTranslation(h.at.x, h.at.y, h.at.z)); h.node.updateMatrixWorld(true) }

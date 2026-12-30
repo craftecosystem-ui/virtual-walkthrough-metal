@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { clearTo, shineOf, spreadOf, STILL, TURNED, turnedIn, turnedOver } from '../../src/metal/engine/doubled'
+import { clearTo, openOf, shineOf, spreadOf, STILL, TURNED, turnedIn, turnedOver } from '../../src/metal/engine/doubled'
 
 const s = STILL.lamp, at = (r: number, a: number): [number, number] => [r * Math.sin((a * Math.PI) / 180), -r * Math.cos((a * Math.PI) / 180)]
 const flame = (r: number, a: number, y: number): [number, number, number] => { const [x, z] = at(r, a); return [x, y, z] }
@@ -31,4 +31,13 @@ test('the open gate shines in the oil as soon as the light form of its storey is
   assert.equal(turnedIn('shaft-lamp-far'), TURNED['shaft-lamp']); assert.equal(turnedIn('voice-far'), undefined)
   const made = () => { const g = new THREE.BoxGeometry(2, 3, 0.2).translate(0, 57.5, 10.9), root = new THREE.Group(), stuff = new THREE.RawShaderMaterial({ uniforms: Object.fromEntries(['uLight', 'uColour', 'uTile', 'uTint', 'uExpo'].map((k) => [k, { value: null }])) }); g.setAttribute('uv1', g.getAttribute('uv')); stuff.userData.skin = 'shaft-mould'; root.add(new THREE.Mesh(g, stuff)); return root }
   for (const id of ['shaft-lamp', 'shaft-lamp-far']) { assert.equal(turnedOver(id, made(), true).length, 2, id); assert.ok(shineOf(id, made(), true)?.name.endsWith('the lit gates'), id) } assert.equal(shineOf('shaft-sky-far', made(), true), null)
+})
+test('the shine of an open gate lies in the oil only as far as its leaves are open, and never cuts through them', () => {
+  assert.equal(openOf(0, 0), 0); assert.equal(openOf(1, 1), 0); assert.equal(openOf(1, 0), 1); let last = -1; for (let k = 0; k <= 1; k += 0.125) { assert.ok(openOf(k, 0) > last); last = openOf(k, 0) }
+  const root = new THREE.Group(), stuff = new THREE.RawShaderMaterial({ uniforms: { uExpo: { value: 1 } } }); stuff.userData.skin = 'shaft-mould'; root.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), stuff))
+  const { shaft } = JSON.parse(readFileSync(new URL('../../src/metal/world/drawn.json', import.meta.url), 'utf8'))
+  for (const id of ['shaft-lamp', 'shaft-lamp-far']) {
+    const m = shineOf(id, root, true)!, u = (m.material as THREE.RawShaderMaterial).uniforms, at = m.geometry.getAttribute('position'), glow = m.geometry.getAttribute('uv'); assert.equal(m.userData.shines, 'lamp'); assert.equal(u.uOpen.value, 0, 'dark until the leaves open')
+    for (let i = 0; i < at.count; i++) if (glow.getX(i) < 0.5) assert.ok(Math.hypot(at.getX(i), at.getZ(i)) < shaft.r, 'within the wall in which the leaves stand')
+  }
 })
