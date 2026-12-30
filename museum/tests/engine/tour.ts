@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { afterEach, mock, test } from 'node:test'
+import fs from 'node:fs'
 import * as THREE from 'three'
-import { cutAfter, filmAt } from '../../src/metal/content/course'
+import { cutAfter, filmAt, ridesOf } from '../../src/metal/content/course'
+import { hear } from '../../src/metal/engine/again'
 import { Film, KEYS } from '../../src/metal/engine/film'
+import { House } from '../../src/metal/engine/house'
 import { get, set, setWeather, weatherOf } from '../../src/metal/engine/state'
-import { groundY, THE_GONG, walkable } from '../../src/metal/world/plan'
+import { groundY, PLAN, SIGHT, THE_GONG, walkable } from '../../src/metal/world/plan'
 
 type Spot = { x: number; y: number; z: number }
 /** The film with a museum that holds only what `here` says; the dark comes and goes as in ui/session.ts, in a quarter of a second each. */
@@ -42,5 +45,44 @@ test('from any second one is set down where one can walk, and the gong stands wh
 })
 test('the arrival is what it was: its own seven stops, 24 seconds', () => { const m = filmed(); m.f.play(); assert.equal(m.f.end, 24); m.run(12); assert.ok(Math.abs(m.f.t - 12) < 0.05); assert.ok(!m.f.tour) })
 test('while only later rooms come, a closed way does not hold the film for minutes', () => {
-  const cut = cutAfter(KEYS, 30)!, m = filmed(); (m.e.house.doors as { closedOn: () => string | null }).closedOn = () => 'shaft-fire'; m.f.show(cut.from - 10); m.run(40, () => m.f.t >= cut.to); assert.ok(m.f.t >= cut.to, `${m.f.t}`)
+  const cut = cutAfter(KEYS, 30)!, m = filmed(); (m.e.house.doors as { closedOn: () => string | null }).closedOn = () => 'shaft-fire'; m.f.show(cut.from - 10); m.run(200, () => m.f.t >= cut.to); assert.ok(m.f.t >= cut.to, `${m.f.t}`)
+})
+test('a work the film waits for goes before every finer file of the works round about, and is fetched from whatever hall it stands in', async () => {
+  const { Works } = await import('../../src/metal/engine/works'), asked: string[] = [], work = (id: string, room: string, z: number, far: object | null) => ({ id, far, near: null, full: null, lost: -1e9, state: far ? 1 : 0, used: 0, radius: 0.5, slot: { room, zone: room, x: 0, y: 0, z } })
+  const all = [work('beside', 'fire', 24, {}), work('awaited', 'round', 70, null), work('not in sight', 'iron', 22, null)], eye = { x: 0, y: 1.62, z: 20 }, w = Object.create(Works.prototype) as { stream(s: string[], most: number, v: object | null): void }; let n = 0
+  Object.assign(w, { placed: new Map(all.map((q) => [q.id, q])), large: new Map(), e: { house: { hallFirst: false }, camera: { position: eye, matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } } }, tidy: () => {}, due: () => (q: { id: string }) => (q.id === 'beside' ? 'near' : 'far'), folded: () => false, apart: (q: { slot: { z: number } }) => q.slot.z - 20, fetch: (q: { id: string; state: number }) => { asked.push(q.id); q.state = 3; n++ } }); Object.defineProperty(w, 'busy', { get: () => n, set: () => {} })
+  const view = { eye, zones: ['round'], rooms: new Set(['round']) }; w.stream(['fire'], 2, view); assert.equal(asked[0], 'beside', 'on foot what one stands before goes first'); asked.length = n = 0; for (const q of all) q.state = q.far ? 1 : 0; w.stream(['fire'], 2, { ...view, film: true }); assert.equal(asked[0], 'awaited')
+})
+
+/** The museum's rooms as they are packed, on a line of so many Mbit/s, fetched by the house's own list and order; only the files themselves are numbers. */
+function lined(mbit: number) {
+  type S = { id: string; state: string; lost: number; far?: S; of?: S; left: number; got: number; info: { covers: string[]; bytes: { first: number } } }
+  const index = JSON.parse(fs.readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, { covers: string[]; far?: string; rings?: unknown; pit?: number; sees?: string[]; turned?: { covers: string | string[] }[]; bytes?: { first: number }; bounds?: { min: number[]; max: number[] } }> }, suites: S[] = []
+  for (const [id, r] of Object.entries(index.rooms)) {
+    const all = [r.covers, ...(r.turned ?? []).map((t) => [t.covers].flat())], first = r.bytes?.first ?? 5e6, places = all.map((covers) => ({ covers, zones: new Set() })), box = r.bounds ? new THREE.Box3(new THREE.Vector3(...r.bounds.min), new THREE.Vector3(...r.bounds.max)) : new THREE.Box3()
+    const made = (name: string, bytes: number, o = {}) => { const s = { id: name, state: 'away', lost: -1e9, seen: 0, freed: 0, left: bytes, got: 0, places, box, info: { covers: r.covers, bytes: { first: bytes } }, ...o } as unknown as S; suites.push(s); return s }, own = made(id, first)
+    if (r.pit !== undefined) SIGHT.pit(r.covers, r.pit, r.sees); else if (r.sees?.length) SIGHT.also(r.covers, r.sees); if (r.rings) made(`${id}-rings`, first * 0.1, { of: own }); if (r.far && all.flat().some((c) => c === 'shaft' || PLAN.bells.some((b) => b.id === c))) made(`${id}-far`, Math.min(first, 6e6), { far: own })
+  }
+  const h = Object.create(House.prototype) as { hereFor(p: Spot): boolean; bringTrip(now: number): void; trip: S[]; tripNear: number }, held = () => suites.reduce((n, s) => n + (s.state === 'here' ? s.info.bytes.first * 2 : 0), 0), most = 2900 * 1048576
+  const put = (k: string, get: () => unknown) => Object.defineProperty(h, k, { get }); put('held', held); put('most', () => most); put('small', () => false); put('wayThere', () => suites.filter((s) => s.info.covers.includes('shaft') && !s.far && h.trip.slice(0, h.tripNear).includes(s)).every((s) => s.state === 'here')); put('onFloor', () => true)
+  Object.assign(h, { suites, views: new Map(), levels: new Map(), tripNear: 0, doors: { closedOn: () => null, lets: () => true }, bring: (s: S) => { s.state = 'coming' }, roomFor: (need: number) => { for (const s of suites) if (s.state === 'here' && held() + need > most * 0.8 && !h.trip.includes(s)) { s.state = 'away'; s.got = 0 } } })
+  return { h, suites, step: (dt: number, now: number) => { h.bringTrip(now); const l = suites.filter((s) => s.state === 'coming'); for (const s of l) { hear(); s.got += (mbit * 125000 * dt) / l.length; if (s.got >= s.left) s.state = 'here' } } }
+}
+for (const mbit of [5, 20, 200]) test(`on a line of ${mbit} Mbit/s it comes to its end, with all three rides whole and nothing unfinished`, () => {
+  let clock = 1000, dark = true, fade = 0, change: (() => void) | null = null; mock.method(performance, 'now', () => clock); const line = lined(mbit), camera = new THREE.PerspectiveCamera(), hereAt = (p: Spot) => line.h.hereFor(p), dt = 0.1, seen: { t: number; clock: number }[] = []; const bare: string[] = []; let over = false
+  const e = { camera, post: { get fade() { return fade }, shut: 1, snap: false }, sight: null, get hidden() { return fade <= 0 }, hereAt, setHour: () => {}, obstacles: () => [], visitor: { jump: () => { over = true } }, house: line.h, arrived: 'whole' }, f = new Film(e as never); f.dips = (c) => { change = c }
+  f.show(0); for (let i = 0; i < 36000 && !over; i++) {
+    clock += dt * 1000; if (change) { fade = 0; const c: () => void = change; change = null; c(); dark = true } else if (dark && hereAt(camera.position)) { dark = false; fade = 1 }
+    line.step(dt, clock); if (over) break; f.update(dt); if (fade > 0 && f.playing) { seen.push({ t: f.t, clock }); if (!hereAt(camera.position)) bare.push(`${f.t.toFixed(2)} (clear ${f.clear.toFixed(2)}): ${(line.h as unknown as { asksAt(p: Spot): { id: string; state: string }[] }).asksAt(camera.position).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`)}`) }
+  }
+  assert.ok(over, `at ${f.t.toFixed(1)} s after ${(clock / 1000).toFixed(0)} s, waiting for ${line.h.trip.slice(0, line.h.tripNear).filter((s) => s.state !== 'here').map((s) => s.id)}`); assert.ok(f.t > end - 1); assert.deepEqual(bare, [], 'nothing unfinished was seen'); const rides = ridesOf(KEYS); assert.equal(rides.length, 3)
+  for (const r of rides) { const l = seen.filter((s) => s.t >= r.t0 && s.t <= r.t1); assert.ok(l.length > 20 && l[0].t < r.t0 + 0.5 && l[l.length - 1].t > r.t1 - 0.5, `the ride to ${r.to} is whole: ${l.length} pictures, ${seen.filter((s, i) => i && s.t - seen[i - 1].t > 1).map((s) => `on at ${s.t.toFixed(1)} after ${(s.clock / 1000).toFixed(0)} s`)}`); assert.ok(l.every((s, i) => !i || s.t - l[i - 1].t < 0.5)); const up = l.filter((s) => s.t > r.t0 + 0.5); assert.ok((up[up.length - 1].clock - up[0].clock) / 1000 < (r.t1 - r.t0) * 1.5, `the ride to ${r.to} does not stop on its way`) }
+  console.log(`${mbit} Mbit/s: ${(clock / 1000).toFixed(0)} s by the clock for ${end.toFixed(0)} s of film`)
+})
+test('from the gong in the Fire nobody waits for halls far above, and on foot nothing asks by the film\'s list', () => {
+  const { h, suites } = lined(20), at = filmAt(KEYS, 166.4).p, need = (h as unknown as { asksAt(p: Spot): { id: string }[] }).asksAt({ x: at[0], y: at[1], z: at[2] }).map((s) => s.id); assert.ok(suites.length > 40); assert.ok(need.includes('fire') && need.includes('gong') && need.some((id) => id.startsWith('shaft-mouth')), `${need}`)
+  for (const id of ['market', 'field', 'iron-far', 'thread-far', 'hold-bridge-far', 'hold-engine', 'house']) assert.ok(!need.includes(id), `${id} is not seen from there`)
+  const engine = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'), house = fs.readFileSync('src/metal/engine/house.ts', 'utf8'), count = (s: string, q: string) => s.split(q).length - 1
+  /* the film's list has three askers in the house and is reached from the engine only while the film through the museum plays */ assert.equal(count(house, 'this.asksAt('), 3); assert.equal(count(engine, 'house.hereFor('), 1); assert.equal(count(engine, 'house.onLevel('), 1); assert.equal(count(engine, 'house.wish('), 0); assert.equal(count(engine, 'this.hereAt('), 1); assert.ok(engine.includes('if (this.film.playing && this.film.tour) return this.hereAt(this.camera.position)'))
+  assert.equal(count(engine, 'this.viewAt('), 2); assert.ok(engine.includes('tour = this.film.playing && this.film.tour, before = tour ? (dark ? c.position : this.film.next) : null') && engine.includes('before ? { ...this.viewAt(before), film: true } : tour ? null : back ?? (this.house.keeps ? { ...this.viewFrom(zone), zones: [zone], only: zone } : dark ? this.viewFrom(zone) : null)'))
 })

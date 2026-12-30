@@ -31,7 +31,7 @@ await p.evaluate((from) => {
     }); return best
   }
   /** What keeps the film from going on: the closed door, the rooms and the works that are not here at the next place of the way. */
-  const why = () => { const f = e.film, p = e.camera.position.clone(), l = p.clone(); f.at(Math.min(f.end, f.clear + 0.7), p, l); const v = e.viewAt(p); return { t: +f.t.toFixed(2), next: p.toArray().map((n) => +n.toFixed(2)), door: e.house.doors.closedOn(e.camera.position, p), asks: e.house.doors.asks, rooms: e.house.asksAt(p).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`), works: e.works.lacks(v.eye, v.zones, v.rooms, 0.01), trip: e.house.trip.slice(0, e.house.tripNear).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`), ride: f.ride, held: Math.round(e.house.held / 1e6), most: Math.round(e.house.most / 1e6) } }
+  const why = () => { const f = e.film, p = e.camera.position.clone(), l = p.clone(); f.at(Math.min(f.end, f.clear + 0.7), p, l); const v = e.viewAt(p); return { t: +f.t.toFixed(2), next: p.toArray().map((n) => +n.toFixed(2)), door: e.house.doors.closedOn(e.camera.position, p), asks: e.house.doors.asks, rooms: e.house.asksAt(p).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`), works: [...e.works.placed.values()].filter((w) => e.works.lacks.call({ all: [w] }, v.eye, v.zones, v.rooms, 0.01)).map((w) => `${w.piece.id}@${w.slot.room}:${w.state}`), busy: e.works.busy, trip: e.house.trip.slice(0, e.house.tripNear).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`), ride: f.ride, held: Math.round(e.house.held / 1e6), most: Math.round(e.house.most / 1e6) } }
   let told = 0
   let t = from, sure = -9, still = 0, dark = 0, begun = false, was = performance.now(), nah = 0
   const look = () => {
