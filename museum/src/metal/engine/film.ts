@@ -71,6 +71,8 @@ export class Film {
   private looks: Generator<void> | null = null
   private since = 0
   private stoodFor = 0
+  /** When something for the next seconds was last on its way. */
+  private awaited = 0
   /** The way ahead leads into a room that is closed at present. */
   private shut = false
   private weather: { was: Weather; now: Weather } | null = null
@@ -175,7 +177,7 @@ export class Film {
         if (cut && this.t >= cut.from - DUSK) this.go(cut.to)
         else if (!cut && this.t >= this.end - DUSK) this.ends(this.then)
         else if (ahead <= 0 && this.pace < 0.02 && !e.hereAt(c.position)) this.go(this.t) /* what one stood in has gone: the dark comes over it, and stays until it is back */
-        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; const long = now - this.since, silent = e.house.lacksTrip ? now - lastByte() : long /* what still comes is for later: nothing of it opens this way */; if (this.shut || (this.stoodFor > DRAWN && Math.min(long, silent) > STILL * 1000)) { this.stoodFor = 0; const on = this.shut ? cut?.to ?? null : this.beyond(); if (on !== null) this.go(on); else this.ends() } } else this.stoodFor = 0
+        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; if (e.house.lacksTrip) this.awaited = now; const long = now - this.since, silent = now - (e.house.lacksTrip ? lastByte() : this.awaited) /* when all has come, what still comes is for later: nothing of it opens this way, but it has the same time to open */; if (this.shut || (this.stoodFor > DRAWN && Math.min(long, silent) > STILL * 1000)) { this.stoodFor = 0; const on = this.shut ? cut?.to ?? null : this.beyond(); if (on !== null) this.go(on); else this.ends() } } else this.stoodFor = 0
       }
     }
     this.at(this.t, c.position, l); c.up.set(0, 1, 0); if (c.position.distanceToSquared(l) > 1e-6) c.lookAt(l); c.updateMatrixWorld(); this.gong(); if (this.hours) this.mood()
