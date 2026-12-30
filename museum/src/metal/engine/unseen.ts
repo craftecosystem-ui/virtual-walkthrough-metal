@@ -70,7 +70,7 @@ export function packed(head: Omit<Head, 'sets' | 'cells'>, cells: readonly { x: 
   for (const c of rows) { v.setInt16(o, c.x, true); v.setInt16(o + 2, c.z, true); v.setInt16(o + 4, Math.round(c.y * 100), true); v.setUint8(o + 6, c.on); v.setUint8(o + 7, c.floor); c.k.forEach((n, i) => v.setUint32(o + 8 + i * 4, n, true)); o += CELL }
   let at = 0; for (const l of [...bodies, []]) { v.setUint32(o, at, true); o += 4; at += l.length } for (const l of bodies) { out.set(l, o); o += l.length } return out
 }
-/** The room of a form that stands in for it from afar. */
-export const roomOf = (id: string) => id.replace(/-far$/, '')
+/** The room in whose entry the files of this piece are named: its form for afar, and its great rings, are pieces of their own. */
+export const roomOf = (id: string) => id.replace(/-(?:far|rings)$/, '')
 /** What a room's files are called now, which changes with what is in them. */
-export const stampOf = (r: { glb?: string; far?: string } | undefined) => (r ? [r.glb, r.far].map((f) => f?.match(/\.([0-9a-f]{8})\./)?.[1] ?? '').join('-') : undefined)
+export const stampOf = (r: { glb?: string; far?: string; rings?: { glb?: string } } | undefined) => (r ? [r.glb, r.far, ...(r.rings ? [r.rings.glb] : [])].map((f) => f?.match(/\.([0-9a-f]{8})\./)?.[1] ?? '').join('-') : undefined)

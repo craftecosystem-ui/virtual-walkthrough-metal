@@ -33,8 +33,11 @@ test('a part is known by what it is and where, and what moves is no part', () =>
   const eye = new THREE.PerspectiveCamera(60, 1, 0.1, 50), f = new THREE.Frustum(); eye.position.z = 5; eye.updateMatrixWorld(); f.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)); a.updateMatrixWorld()
   const drawn = () => [a, deep].map((m) => m.intersectsFrustum(f)); assert.deepEqual(drawn(), [true, true]); put(a, true); assert.deepEqual(drawn(), [false, false], 'with the copy that is drawn before it'); assert.equal(a.visible, true, 'whoever shows and hides it finds it as before'); put(a, false); assert.deepEqual(drawn(), [true, true]); assert.equal(a.intersectsFrustum, THREE.Mesh.prototype.intersectsFrustum)
 })
+test('a room is known by its files, its rings and its form for afar among them', () => {
+  const r = { glb: '/rooms/a/room.6d09cd1b.glb', far: '/rooms/a/far.17b35172.glb' }; assert.equal(stampOf(r), '6d09cd1b-17b35172'); assert.equal(stampOf({ ...r, rings: { glb: '/rooms/a/rings-room.ea5b6caa.glb' } }), '6d09cd1b-17b35172-ea5b6caa'); assert.deepEqual(['outside-rings', 'copper-far', 'copper'].map(roomOf), ['outside', 'copper', 'copper'])
+})
 test('the tables that are there belong to the rooms that are there', () => {
-  const rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { glb?: string; far?: string }>
+  const rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { glb?: string; far?: string; rings?: { glb?: string } }>
   assert.ok(Object.values(rooms).every((r) => stampOf(r)!.length > 1), 'every room has a name that changes with it'); assert.equal(stampOf(undefined), undefined)
   for (const [tier, file] of Object.entries(TABLES as Record<string, string>)) {
     assert.ok(existsSync(`public${file}`), file); const z = gunzipSync(readFileSync(`public${file}`)), t = new Unseen(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer); assert.equal(t.head.tier, tier)
