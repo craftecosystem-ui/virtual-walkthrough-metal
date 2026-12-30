@@ -4,7 +4,7 @@
  */
 export const CATCH = {
   /** The voice stands so far above the room, as a factor, and never below this. */ over: 3.6, least: 0.0035,
-  /** Seconds: what lies before the first sound, how long a rest ends a phrase, how short a sound is no phrase, and how long one may be. */ before: 0.3, rest: 0.7, short: 0.18, long: 6,
+  /** Seconds: what lies before the first sound, how long a rest ends a phrase (people who speak to a bell wait nearly a second between two sentences), how short a sound is no phrase, and how long one may be. */ before: 0.3, rest: 1.25, short: 0.18, long: 6,
   /** How loud a phrase is given on, whatever the microphone gave: its loudness while it speaks, its highest point, and how far a faint voice is lifted. */ loud: 0.11, top: 0.5, lift: 22,
 } as const
 const rms = (x: Float32Array) => { let s = 0; for (const v of x) s += v * v; return Math.sqrt(s / (x.length || 1)) }
