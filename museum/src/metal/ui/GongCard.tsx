@@ -84,7 +84,7 @@ function Card({ now }: { now: Now }) {
     </section></>
   )
   return (<>{guard}
-    <section ref={card} onClick={aimed} className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} data-told={asked || undefined} data-open={open || undefined} data-step={(step1 && !ride) || undefined} data-rides={!!ride || undefined} aria-label={t('gong.title')}>
+    <section ref={card} className="gc ui-panel ui-interactive" onClick={aimed} data-ui data-still={still || undefined} data-told={asked || undefined} data-open={open || undefined} data-step={(step1 && !ride) || undefined} data-rides={!!ride || undefined} aria-label={t('gong.title')}>
       <button type="button" className="gc-turn" aria-expanded aria-label={t('gong.title')} title={t('gong.title')} onClick={turn}><i aria-hidden="true" /></button>
       <header><h2>{t('gong.title')}</h2><p role="status">{says}</p>{!aboard && !step1 && <Needle />}{ride && <RideLine />}{aboard && <button type="button" className="gc-open" aria-expanded={open} aria-controls="gc-stops" aria-label={`${t('gong.where')} ${name(goal)}`} onClick={() => unfold(!open)}>{open ? t('gong.where') : name(goal)}</button>}</header>
       {step1 && !ride && <StepOn />}
