@@ -65,17 +65,13 @@ PIECES.push(
     { to: [20.6, 20.6], s: 4, look: [16, 3, 32] },
     { to: [16.4, 30], s: 3.4, look: work('gold-1', 0.2), say: 11 },
     { to: [14.7, 32.6], s: 4, look: work('gold-1', 0.15) },
-    { to: [8.6, 32.2], s: 4.4, look: work('gold-1', 0.15) },
-    { to: [0, 28.8], s: 4 },
-    { to: [0, 24.2], s: 2.5, say: 12 },
-    // down inside the wall
-    { to: [2.2, 23.8], s: 2 },
-    { to: at(23.9, 146), s: 4.6 },
+    { to: [12.4, 32.6], s: 4, look: work('gold-1', 0.15) },
   ] },
-  // out of the wall, the Fire, the great machines, and up again
-  { from: on(23.9, 30, -7.62 + EYE), gong: 'fire', k: 0.8, legs: [
+  // down inside the wall to the Fire, the great machines, and up again
+  { from: on(23.9, 74, -5.32 + EYE), gong: 'fire', k: 0.8, legs: [
+    { to: at(23.9, 30), s: 8.4, say: 12 },
     { to: [2.6, -23.75], s: 4 },
-    { to: [0.6, -23.6], s: 1.4 },
+    { to: [0.1, -23.75], s: 1.9 },
     { to: [0, -22.2], s: 1.2 },
     // the Fire and the great machines
     { to: [0.6, -19.4], s: 2.2, look: [9, -6.5, -9], say: 13 },
@@ -127,11 +123,11 @@ PIECES.push(
     { to: at(16.4, 112), s: 6, look: [13, 32.4, 14] },
   ] },
   // the Body
-  { from: [15.6, F.body + EYE, -11.4], look: work('body-east-11', 0), k: 0.88, legs: [
-    { to: [13.2, -13.7], s: 4.4, look: work('body-east-11', 0.05), say: 22 },
-    { to: [11.6, -14.6], s: 2.6, look: work('body-east-1', 0.05) },
-    { to: [5.4, -17.2], s: 3.4, look: [-4, 42.2, -19] },
-    { to: [0, -17.8], s: 2.4, look: [-9, 42.4, -15.5] },
+  { from: on(19, 116, F.body + EYE), look: work('body-east-18', 0), k: 0.88, legs: [
+    { to: at(19, 106), s: 5.6, look: work('body-east-15', 0), say: 22 },
+    { to: at(17.4, 72), s: 4.4, look: [13, 42.4, -14] },
+    { to: [6.4, -17.4], s: 5.6, look: [-6, 42.2, -17.6] },
+    { to: [0, -17.6], s: 2, look: [-9, 42.4, -15.5] },
     { to: [-5.6, -16.8], s: 2.6, look: [-13, 42.4, -13.5] },
     { to: at(18, 302), s: 6, look: [-11, 42.6, -17], say: 23 },
   ] },
@@ -139,8 +135,8 @@ PIECES.push(
   { from: [15.4, F.sky + EYE, -2.4], look: work('sky-east-11', 0.9), k: 0.88, legs: [
     { to: [16.4, 1.6], s: 4.6, look: work('sky-east-11', 0.9), say: 24 },
     { to: at(14.6, 122), s: 3.4, look: work('sky-east-11', 0.9) },
-    { to: [5.4, 16.4], s: 4.6, look: [-5, 48.2, 17.4] },
-    { to: [0, 16.8], s: 3, look: [-8, 48.4, 15] },
+    { to: [6, 16.7], s: 4, look: [-6, 48.2, 16.6] },
+    { to: [0, 16.8], s: 2, look: [-8, 48.4, 15] },
     { to: [-5.4, 16.2], s: 3, look: [-13, 47.4, 6] },
     { to: at(15.2, 248), s: 6, look: [-13, 46.8, -4], say: 25 },
   ] },
@@ -149,25 +145,26 @@ PIECES.push(
     { to: [5.4, -15.8], s: 7, look: work('lamp-east-13', 0.2), say: 26 },
     { to: [0, -16.6], s: 3.4, look: [-7, 57.8, -13] },
     { to: [-5.4, -15.8], s: 3.4, look: work('lamp-west-3', 0.2) },
-    { to: at(14.5, 290), s: 7.9, look: work('lamp-west-5', 0.15), say: 27 },
+    { to: at(14.5, 290), s: 7.4, look: work('lamp-west-4', 0.15), say: 27 },
   ] },
   // the last steps and the Crown
   { from: on(17.2, 145, 63.3 + EYE), hour: 'night', k: 0.85, legs: [
     { to: [3.4, 14.7], s: 6.5, say: 28 },
     { to: [0, 14.2], s: 2.6, look: [0, 66.6, 0] },
     { to: [0, 9.2], s: 3.4, look: [0, 67.2, 0], say: 29 },
-    { to: at(8.8, 236), s: 7.2, look: [0, 70, 0] },
-    { to: at(4.4, 262), s: 5.6, look: [0, 67.1, 0], say: 30 },
-    { to: at(3.3, 300), s: 4.6, look: [0, 67.1, 0] },
+    { to: at(8.6, 222), s: 7, look: [0, 69, 0] },
+    { to: at(4.8, 200), s: 6, look: [0, 67.1, 0], say: 30 },
+    { to: at(3.5, 184), s: 4.6, look: [0, 67.1, 0] },
   ] },
   // by night along the Lip, from the Carillon round the north to the Bazaar
-  { from: on(60.7, 88, 15.4 + EYE), look: [62.6, 19.2, 1.2], legs: [
-    { to: at(60.9, 82), s: 5, look: [62.6, 19.2, 1.2], say: 32 },
-    { to: at(61.6, 58), s: 3, look: on(120, 48, 24) },
-    { to: at(61.6, 20), s: 4, look: on(120, 20, 24) },
+  { from: on(61, 91, 15.4 + EYE), look: [62.6, 19.2, 1.2], legs: [
+    { to: at(61, 86), s: 5, look: [62.6, 19.2, 1.2], say: 32 },
+    { to: at(61.6, 58), s: 7, look: on(120, 48, 24) },
+    { to: at(61.6, 20), s: 5.6, look: on(120, 20, 24) },
     { to: at(61.6, 336), s: 7, look: on(140, 325, 45), say: 31 },
-    { to: at(61.2, 292), s: 5.4, look: [-63.2, 17.2, 2], say: 33 },
-    { to: at(60.9, 275), s: 3, look: [-63.4, 16.8, 0.6] },
+    { to: at(61.8, 296), s: 6.4, look: on(110, 290, 26) },
+    { to: at(61.4, 280), s: 3.6, look: [-63.8, 16.9, 0.4], say: 33 },
+    { to: at(61.2, 272), s: 3.4, look: [-64, 16.7, 0.2] },
   ] },
   // the Hold
   { from: [0, EYE, -33.4], look: [0, 6, -56], hour: 'day', legs: [
