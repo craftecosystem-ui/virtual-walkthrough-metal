@@ -13,6 +13,8 @@ export class Spare {
   holds(now: number, waited: boolean): boolean { if (this.fresh) { this.fresh = false; this.end = now } const took = this.end - this.from; return waited && took > LONG && now - this.end < Math.min(MOST, took * PART) }
   /** A picture has begun; the card may be at work on it until the engine is called again. */
   drew(now: number) { this.from = now; this.fresh = true }
+  /** Nothing was drawn for the eye: the time until the next picture is not that picture's. A whole wait counted as one slow picture, and after it the museum stood still for up to a second more, without a word. */
+  up() { this.fresh = false; this.from = this.end = 0 }
 }
 export class Pause {
   private end = -Infinity

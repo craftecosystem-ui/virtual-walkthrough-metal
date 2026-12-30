@@ -378,7 +378,7 @@ export class Engine {
   hold(on: boolean) { this.paused = on; this.times.length = this.span = 0 }
   private started = false
   /** Once only: a second loop would draw every picture twice. */
-  start() { if (this.started) return; this.started = true; this.clock.connect(document); const loop = () => { if (this.dead) return; this.raf = requestAnimationFrame(loop); this.frame() }; loop() }
+  start() { if (this.started) return; this.started = true; this.clock.connect(document); document.addEventListener('visibilitychange', this.away); const loop = () => { if (this.dead) return; this.raf = requestAnimationFrame(loop); this.frame() }; loop() }
 
   /** The first dark picture has said what it waits for, before the dark was reckoned. */
   private told = false
@@ -392,6 +392,8 @@ export class Engine {
     if (gate !== null ? s.behind !== to || s.share !== share || s.stalled !== stalled || s.fails !== fails : s.behind) set(gate !== null ? { bringing: true, behind: to, share, slow: false, stalled, fails } : { bringing: false, behind: null, share: null, slow: false, stalled: false, fails: false })
   }
   private spare = new Spare()
+  /** While the page lies in the background no picture is asked for: that time is no picture's either. */
+  private away = () => this.spare.up()
   frame(step?: number) { moment(() => this.picture(step)) }
   /** Whether what is hidden is left out: while somebody walks. What is photographed, filmed, flown over or seen through glasses is drawn whole. `always` and `never` are for measuring (scripts/look/unseen.mjs). */
   veils: 'walking' | 'always' | 'never' = 'walking'
@@ -399,8 +401,8 @@ export class Engine {
   get hides() { return this.veils === 'always' || (this.veils === 'walking' && !this.measured && get().phase === 'walk' && !this.eyes && !this.rig && !this.flight && !this.film.playing && !this.inspect) }
   private picture(step?: number) {
     this.measured = step !== undefined
-    if (this.paused && step === undefined) { this.clock.update(); return }
-    if (step === undefined && !this.hidden && !this.film.playing) { const now = performance.now(); if (this.spare.holds(now, this.house.setsUp)) { this.times.length = this.span = 0; return } this.spare.drew(now) }
+    if (this.paused && step === undefined) { this.clock.update(); this.spare.up(); return }
+    if (step === undefined && !this.hidden && !this.film.playing) { const now = performance.now(); if (this.spare.holds(now, this.house.setsUp)) { this.times.length = this.span = 0; return } this.spare.drew(now) } else if (step === undefined) this.spare.up()
     this.clock.update(); const real = this.clock.getDelta(), t0 = performance.now(), s = get(), at = this.flight || s.zone
     const on = this.stocked && step === undefined && !this.film.playing, bare = on && (this.lacking(at) || this.house.halts), hollow = on ? this.house.hollow(at, this.sightIn(at)) : NONE_LACKS, waits = on && (bare || hollow.length > 0 || !this.house.there(at, this.sightIn(at)) || (this.dark > 0 && s.phase === 'walk' && !this.flight && !this.own(at))), over = this.patience.ended(waits, at, waits ? this.house.share(at, this.sightIn(at)) + this.house.steps(at, this.sightIn(at)) : 1, lastByte(), t0) || (waits && this.house.doors.waited(at)), ended = over && !hollow.length /* never on the open sky, however long it takes: one may ask anew, or go back */, lack = waits && !ended; this.house.bareOf = over ? hollow : NONE_LACKS; if (over && hollow.length) this.house.keepsAsking(hollow, t0); if (ended && !this.over) goOn(`the rest of ${at}`, `nothing more came of ${this.house.awaits(at, this.sightIn(at)).join(', ') || 'its works'}`); this.over = ended; this.house.workless = lack && bare; const dt = step ?? (lack ? 0 : Math.min(0.05, real))
     if (lack) { this.post.shut = 0; this.dark ||= t0; const long = t0 - this.dark, stalled = over && hollow.length > 0, slow = long >= SLOW || stalled, fails = stalled && this.house.refused; if (this.post.fade > 0) { /* from the first dark picture on: on a slow machine the next one may be eight seconds away */ const share = percent(this.house.share(at, this.sightIn(at)), s.bringing ? s.share : 0), awaited = this.house.awaitedZone(at, this.sightIn(at)); if (!s.bringing || s.behind || s.awaited !== awaited || s.share !== share || s.slow !== slow || s.stalled !== stalled || s.fails !== fails) set({ bringing: true, behind: null, awaited, share, slow, stalled, fails }) } } else { if (this.dark || this.told) { this.dark = 0; this.told = false } if (s.phase === 'walk' && step === undefined && !this.flight && t0 - this.stoodAt > 500) { const v = this.visitor; this.stoodAt = t0; this.stood_ = [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] } this.post.shut = 1 /* whole at once, never out of the dark: on a slow machine the next picture may be a second away */; if (s.bringing && !s.behind && this.post.fade > 0) set({ bringing: false, share: null, slow: false, stalled: false, fails: false }) } renew()
@@ -452,7 +454,7 @@ export class Engine {
   teleport(x: number, z: number, yaw: number, pitch: number, y: number) {
     this.film.stop(); this.visitor.jump(x, z, yaw, pitch, y); this.sight = null /* until the next picture: what was seen from the old place says nothing of the new one */
   }
-  dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.signs?.dispose(); this.works.dispose(); this.heavens.dispose(); this.stall.dispose(); this.marks.dispose(); this.ready?.dispose(); this.house.dispose(); this.afar.dispose(); this.plain?.dispose(); this.polish.dispose(); this.sky.dispose(); this.hours.dispose(); this.weather.dispose(); this.visitor.dispose(); this.clock.dispose(); this.post.dispose(); this.gl.dispose() }
+  dispose() { this.dead = true; cancelAnimationFrame(this.raf); document.removeEventListener('visibilitychange', this.away); this.ro.disconnect(); this.signs?.dispose(); this.works.dispose(); this.heavens.dispose(); this.stall.dispose(); this.marks.dispose(); this.ready?.dispose(); this.house.dispose(); this.afar.dispose(); this.plain?.dispose(); this.polish.dispose(); this.sky.dispose(); this.hours.dispose(); this.weather.dispose(); this.visitor.dispose(); this.clock.dispose(); this.post.dispose(); this.gl.dispose() }
 }
 const NONE_LACKS: never[] = []
 const breath = () => new Promise((r) => setTimeout(r, 0))
