@@ -16,7 +16,8 @@ In the store:
 - `metal/complete/<release>.txt`: written last.
 
 Nothing in it is ever changed or deleted, so files are cached for a year, and a page that was opened before a release keeps its own rooms. `/rooms/index.json`
-is the site's own and is asked for anew each time; it says which files belong to this version. `next.config.ts` leads every other name to the store.
+is the site's own and is asked for anew each time; it says which files belong to this version. `next.config.ts` leads every other name to the store. The museum does not take
+that way at its first question: it knows the store's address from the same `assets.json` (`src/metal/engine/direct.ts`) and asks there. Only what does not come is asked for again by the site's own address.
 
 A new bake: enter its name and digest in the list, push to a branch `site/…`, wait for `rooms` and `look`, commit what lies in `kept`, and after it is on `main` start `store`.
 The bucket has to allow `GET` and `HEAD` from the site's address (CORS); requests for a part of a file (`Range: bytes=…`) need no further header.

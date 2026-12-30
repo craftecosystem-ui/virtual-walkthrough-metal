@@ -1,4 +1,4 @@
-
+import { direct } from './direct'
 const PAUSES = [400, 1200, 3000]
 const SILENT = 15000, QUEUED = 45000
 /** A file that is not there is asked for twice more: a store that has just been filled may not know it everywhere yet. */
@@ -18,6 +18,8 @@ export interface Asking {
   hangs?: number
   pauses?: number[]
   get?: typeof fetch
+  /** Where the first question goes: straight to the store (direct.ts). Every further one goes by the site. */
+  direct?: (url: string) => string
 }
 const cutOff = (b: Uint8Array, n: number) => { if (n < 12) return false; const v = new DataView(b.buffer, b.byteOffset); return v.getUint32(0, true) === 0x46546c67 && v.getUint32(8, true) > n }
 export class Lost extends Error {
@@ -48,7 +50,7 @@ async function once(url: string, o: Asking, past: boolean): Promise<{ body: Arra
   o.signal?.addEventListener('abort', off, { once: true }); bell = setTimeout(watch, beat)
   const over = new Promise<never>((_, no) => stop.signal.addEventListener('abort', () => no(ended(stop.signal)), { once: true })); over.catch(() => {})
   try {
-    const r = await Promise.race([(o.get ?? fetch)(url, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(only ? { headers: { Range: `bytes=${only[0]}-${only[1] - 1}` } } : {}) }), over]); last = came(url); if (r.ok) o.began?.()
+    const r = await Promise.race([(o.get ?? fetch)(past ? url : (o.direct ?? direct)(url), { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(only ? { headers: { Range: `bytes=${only[0]}-${only[1] - 1}` } } : {}) }), over]); last = came(url); if (r.ok) o.began?.()
     if (!r.ok && rest) { got = null; void r.body?.cancel().catch(() => {}); throw new Lost(url, 0, `the rest: ${r.status}`) }
     if (!r.ok) { void r.body?.cancel().catch(() => {}); throw new Lost(url, r.status, String(r.status)) }
     const from = o.only && r.status === 206 ? o.only[0] : 0, type = r.headers.get('content-type') ?? '', packed = !!r.headers.get('content-encoding'), on = rest && r.status === 206 && !packed ? rest : null, whole = on ? on.b.length : packed ? 0 : Number(r.headers.get('content-length')) || 0

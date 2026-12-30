@@ -15,7 +15,8 @@ if (office && !/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?$/.test(office)) thro
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // What the pages know of it: that it is there, not where (src/museum/office.ts).
-  ...(office ? { env: { NEXT_PUBLIC_SUTRADHAR_HERE: '1' } } : {}),
+  // NEXT_PUBLIC_STORE: where rooms, skins and works lie, for the page itself, which asks there first (src/metal/engine/direct.ts).
+  ...(office || store ? { env: { ...(office ? { NEXT_PUBLIC_SUTRADHAR_HERE: '1' } : {}), ...(store ? { NEXT_PUBLIC_STORE: JSON.stringify({ files: store.files, works: store.works }) } : {}) } } : {}),
   devIndicators: false,
   agentRules: false,
   transpilePackages: ['three'],

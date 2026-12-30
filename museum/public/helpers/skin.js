@@ -182,7 +182,8 @@ if (typeof importScripts === 'function') {
       return await new Blob(all).arrayBuffer()
     } finally { clearTimeout(bell); cut.removeEventListener('abort', off) }
   }
-  const asked = async (f, cut) => { for (let k = 0; ; k++) try { return await once(f, k > 0, cut) } catch (e) { if (cut.aborted || e.gone || k >= PAUSES.length) throw e; await new Promise((ok) => setTimeout(ok, PAUSES[k] * (1 + 0.3 * Math.random()))) } }
+  /** `own`: the site's address of the same file, for every question after the first (src/metal/engine/direct.ts). */
+  const asked = async (f, own, cut) => { for (let k = 0; ; k++) try { return await once(k ? own : f, k > 0, cut) } catch (e) { if (cut.aborted || (e.gone && (k || f === own)) || k >= PAUSES.length) throw e; await new Promise((ok) => setTimeout(ok, PAUSES[k] * (1 + 0.3 * Math.random()))) } }
 
   /** One picture is made at a time; the next one is fetched meanwhile. */
   let turn = Promise.resolve()
@@ -193,7 +194,7 @@ if (typeof importScripts === 'function') {
     if (data.stop) { cuts.get(data.n)?.abort(); return }
     let done = () => {}; const cut = new AbortController(); cuts.set(data.n, cut)
     try {
-      const t = performance.now(), files = await Promise.all(data.files.map((f) => asked(f, cut.signal))).finally(() => cuts.delete(data.n)), t0 = performance.now(), before = turn; turn = new Promise((ok) => { done = ok }); await before; const t1 = performance.now()
+      const t = performance.now(), files = await Promise.all(data.files.map((f, i) => asked(f, data.own?.[i] ?? f, cut.signal))).finally(() => cuts.delete(data.n)), t0 = performance.now(), before = turn; turn = new Promise((ok) => { done = ok }); await before; const t1 = performance.now()
       let levels = [], kind = ''
       for (const f of files) {
         const long = new DataView(f).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(f, 4, long)))

@@ -9,6 +9,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { faults, ownCopy, placeOf, refused, release, unbaked, type Works } from '../../scripts/deploy/pieces.mjs'
+import { straight } from '../../src/metal/engine/direct'
 
 const SCRIPT = path.resolve('scripts/deploy/pieces.mjs'), sha = (b: Buffer | string) => createHash('sha256').update(b).digest('hex')
 const glb = (word: string) => { const b = Buffer.alloc(24); b.write('glTF'); b.writeUInt32LE(2, 4); b.writeUInt32LE(24, 8); b.write(word, 12); return b }
@@ -108,9 +109,11 @@ test('a run that was cut off in the middle of a large file is started again and 
 test('names with a hash lead to the store, the index of the rooms does not', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'config-')), was = process.cwd(); fs.writeFileSync(path.join(dir, 'assets.json'), JSON.stringify({ files: 'https://s/metal/files', works: 'https://s/metal/works/0' }))
   try {
-    process.chdir(dir); const { default: c } = (await import('../../next.config')) as unknown as { default: { redirects(): Promise<{ source: string; destination: string }[]> } }, all = await c.redirects(); process.chdir(was)
+    process.chdir(dir); const { default: c } = (await import('../../next.config')) as unknown as { default: { env: Record<string, string>; redirects(): Promise<{ source: string; destination: string }[]> } }, all = await c.redirects(); process.chdir(was)
     const { pathToRegexp, compile } = createRequire(import.meta.url)('next/dist/compiled/path-to-regexp') as { pathToRegexp: (s: string, k: { name: string }[]) => RegExp; compile: (s: string) => (v: object) => string }
     const to = (u: string) => { for (const { source, destination } of all) { const keys: { name: string }[] = [], hit = pathToRegexp(source, keys).exec(u); if (hit) return compile(destination.replace('https://s', ''))(Object.fromEntries(keys.map((k, i) => [k.name, k.name === 'path' ? hit[i + 1].split('/') : hit[i + 1]]))) } return null }
     assert.equal(to('/rooms/copper/light-north.0123abcd.part'), '/metal/files/rooms/copper/light-north.0123abcd.part'); assert.equal(to('/skins/copper-low-rm-step0.0123abcd.skin'), '/metal/files/skins/copper-low-rm-step0.0123abcd.skin'); assert.equal(to('/pieces/a.1987.far.glb'), '/metal/works/0/a.1987.far.glb'); assert.equal(to('/rooms/index.json'), null); assert.equal(to('/rooms/copper/x.glb'), null)
+    // the page asks the store itself, by an address from the same file: where the site leads, there the page goes, and nowhere else
+    const go = straight(JSON.parse(c.env.NEXT_PUBLIC_STORE), 'https://m.example.org'); for (const u of ['/rooms/copper/light-north.0123abcd.part', '/skins/copper-low-rm-step0.0123abcd.skin', '/pieces/a.1987.far.glb', '/rooms/index.json', '/rooms/copper/x.glb', '/rooms/a/b/c.0123abcd.glb', '/skins/x.glb', '/world/clouds.e28d5371.ktx2', '/basis/a.wasm']) { const there = to(u), want = there ? `https://s${there}` : u; assert.equal(go(u), want, u); assert.equal(go(`https://m.example.org${u}`), there ? want : `https://m.example.org${u}`) }
   } finally { process.chdir(was); fs.rmSync(dir, { recursive: true, force: true }) }
 })

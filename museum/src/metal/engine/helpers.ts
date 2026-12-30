@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { hear } from './again'
+import { direct } from './direct'
 
 export interface Files { w: number; h: number; steps?: [level: number, file: string][]; small?: string; fine?: string }
 export const stepsOf = (f: Files): [level: number, file: string][] => f.steps ?? (f.fine ? [[1, f.small!], [0, f.fine]] : [[0, f.small!]])
@@ -66,7 +67,7 @@ export class Helpers {
   get most() { return this.now * AHEAD }
   /** One picture for each first, then one more for each to fetch meanwhile. */
   private share() { for (let k = 1; k <= AHEAD; k++) for (const h of this.all) if (h.jobs.length < k) this.next(h) }
-  private next(h: Helper) { if (!h.up || h.jobs.length >= AHEAD || !h.worker) return; if (!this.hurried && this.all.filter((x) => x.worker && x.jobs.length && x !== h).length >= this.now) return; let j = this.line[0], least = Infinity; if (!j) return; for (const q of this.line) { const r = q.later ? 1e9 : (q.rank?.() ?? 0); if (r < least) { least = r; j = q } } this.line.splice(this.line.indexOf(j), 1); const bell = setTimeout(() => this.fail(h, this.all.indexOf(h) + 1, `${j.files[0]} took too long`), LONG); h.jobs.push({ job: j, bell }); h.worker.postMessage({ n: j.n, files: j.files.map((f) => new URL(f, location.href).href), most: j.most }) }
+  private next(h: Helper) { if (!h.up || h.jobs.length >= AHEAD || !h.worker) return; if (!this.hurried && this.all.filter((x) => x.worker && x.jobs.length && x !== h).length >= this.now) return; let j = this.line[0], least = Infinity; if (!j) return; for (const q of this.line) { const r = q.later ? 1e9 : (q.rank?.() ?? 0); if (r < least) { least = r; j = q } } this.line.splice(this.line.indexOf(j), 1); const bell = setTimeout(() => this.fail(h, this.all.indexOf(h) + 1, `${j.files[0]} took too long`), LONG); h.jobs.push({ job: j, bell }); h.worker.postMessage({ n: j.n, files: j.files.map((f) => new URL(direct(f), location.href).href), own: j.files.map((f) => new URL(f, location.href).href), most: j.most }) }
 
   /** `stop`: what waits in the line leaves it, and a helper that is still fetching breaks off; one that has its files goes on. */
   make(files: string[], most?: number, later = false, rank?: () => number, stop?: AbortSignal) {
