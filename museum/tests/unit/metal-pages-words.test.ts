@@ -19,7 +19,7 @@ test('no line of these pages is missing in any language, and none has lost what 
   for (const { id } of LANGS) { if (id === 'en') continue; const own = await PAGES[id]?.(); assert.ok(own, id); assert.deepEqual(Object.keys(own).sort(), [...keys].sort(), id); for (const k of keys) { assert.ok(own[k].trim(), `${id} ${k}`); assert.notEqual(own[k], pages[k], `${id} ${k}`); assert.equal(holes(own[k]), holes(pages[k]), `${id} ${k}`) } }
 })
 // names, a field that nobody sees, and what only curators see
-const MAY = ['DC Handicrafts', 'Leave this empty', 'Hidden from visitors', 'CGI Moon Kit', 'NASA’s Scientific Visualization Studio', 'Natural History Museum Vienna, data repository', 'Cormorant Garamond', 'Christian Thalmann', 'Rasmus Andersson', 'Brian J. Bonislawsky', 'SIL OFL', 'three.js authors', 'Arseny Kapoulkine', 'Olaf Frohn', 'CC0 1.0', 'CC BY 4.0', 'ODbL', 'Inter', 'Marcellus', 'MIT']
+const MAY = ['DC Handicrafts', 'Leave this empty', 'Hidden from visitors', 'CGI Moon Kit', 'NASA’s Scientific Visualization Studio', 'Natural History Museum Vienna, data repository', 'Cormorant Garamond', 'Christian Thalmann', 'Rasmus Andersson', 'Brian J. Bonislawsky', 'SIL OFL', 'three.js authors', 'Arseny Kapoulkine', 'Olaf Frohn', 'Material Icons', 'CC0 1.0', 'CC BY 4.0', 'ODbL', 'Inter', 'Marcellus', 'MIT']
 test('no English sentence stands in these pages outside the word lists', () => {
   for (const f of READ) {
     const s = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/^import .*$/gm, '').replace(/console\.\w+\([^\n]*?\)/g, '')
