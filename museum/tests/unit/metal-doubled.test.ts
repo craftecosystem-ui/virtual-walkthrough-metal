@@ -41,3 +41,9 @@ test('the shine of an open gate lies in the oil only as far as its leaves are op
     for (let i = 0; i < at.count; i++) if (glow.getX(i) < 0.5) assert.ok(Math.hypot(at.getX(i), at.getZ(i)) < shaft.r, 'within the wall in which the leaves stand')
   }
 })
+test('of a thin leaf the oil shows the face turned to it and never both, in its depth and in its colour', () => {
+  for (const [skin, thin] of [['shaft-leaf', true], ['shaft-mould', false]] as const) {
+    const g = new THREE.BoxGeometry(2, 1, 0.024).translate(0, 56.5, 10.8), stuff = new THREE.RawShaderMaterial({ side: THREE.DoubleSide, uniforms: Object.fromEntries(['uLight', 'uColour', 'uTile', 'uTint', 'uExpo'].map((k) => [k, { value: null }])) }), root = new THREE.Group(); g.setAttribute('uv1', g.getAttribute('uv')); stuff.userData.skin = skin; root.add(new THREE.Mesh(g, stuff))
+    const l = turnedOver('shaft-lamp', root, true); assert.equal(l.length, 2); for (const m of l) { const s = m.material as THREE.RawShaderMaterial; assert.equal('LEAF' in s.defines, thin, skin); assert.ok(s.fragmentShader.includes('#ifdef LEAF') && /in vec3 vN;/.test(s.fragmentShader)) }
+  }
+})

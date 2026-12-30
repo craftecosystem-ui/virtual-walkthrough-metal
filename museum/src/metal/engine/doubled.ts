@@ -104,13 +104,20 @@ const NOT_HALLS = `
 if(atan(abs(on.x),abs(on.y))<.193)discard;
 #endif
 `
+/** A thin leaf with a face on either side, a finger's breadth apart: nearer than the depth in the floor tells apart, so both came through in patches. Only the face turned to the eye in the floor is drawn. */
+export const LEAVES: readonly string[] = ['shaft-leaf']
+const ONE_FACE = `
+#ifdef LEAF
+if(dot(vN,vec3(cameraPosition.x,2.*uStill.x-cameraPosition.y,cameraPosition.z)-vW)<=0.)discard;
+#endif
+`
 const inHall = (m: THREE.Mesh) => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld), z = Math.min(Math.abs(b.min.z), Math.abs(b.max.z)); return b.min.z * b.max.z > 0 && Math.max(Math.abs(b.min.x), Math.abs(b.max.x)) < Math.max(z, 11) * 0.23 }
-const DEEP_FS = `${HEAD}in vec3 vW;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;void main(){${OVER_CUT}${NOT_HALLS}o=vec4(0.);}`
+const DEEP_FS = `${HEAD}in vec3 vW;in vec3 vN;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;void main(){${OVER_CUT}${NOT_HALLS}${ONE_FACE}o=vec4(0.);}`
 const OVER_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec4 uShows;uniform vec3 uTone;uniform sampler2D uLight;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uTint;${GIVE}
 #ifdef ROWS
 ${ROWS_ON}
 #endif
-void main(){${OVER_CUT}${NOT_HALLS}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z),soft=smoothstep(.2,1.8,up);
+void main(){${OVER_CUT}${NOT_HALLS}${ONE_FACE}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z),soft=smoothstep(.2,1.8,up);
   vec3 c=textureLod(uColour,vUv*uTile,uShows.w*(1.+soft)).rgb*uTint*(textureLod(uLight,vL,uShows.w*soft).rgb
 #ifdef ROWS
   +rowsOn(vW,normalize(vN),normalize(vN))
@@ -131,12 +138,12 @@ export function turnedOver(room: string, root: THREE.Object3D, small: boolean): 
   const s = turnedIn(room), own: THREE.Mesh[] = [], halls = room === 'lamp', only = halls ? { HALLS: '' } : {}; if (!s || (s.small && !small)) return own
   root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.name.startsWith(UNDER) && s.skins.includes((m.material as THREE.Material).userData?.skin) && m.geometry.getAttribute('uv1') && !(halls && inHall(m)) && !m.children.some((c) => c.name.startsWith(UNDER))) own.push(m) })
   const still = { value: new THREE.Vector4(s.y, s.from, s.to, 0) }, middle = { value: new THREE.Vector2(...s.middle) }, back = THREE.BackSide /* turned over, a face looks the other way */
-  const depth = (side: THREE.Side) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: OVER_VS, fragmentShader: DEEP_FS, uniforms: { uStill: still, uMiddle: middle }, defines: only, colorWrite: false, transparent: true, side }), deep = depth(back), both = depth(THREE.DoubleSide), made = new Map<THREE.Material, THREE.RawShaderMaterial>()
+  const depth = (side: THREE.Side, more = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: OVER_VS, fragmentShader: DEEP_FS, uniforms: { uStill: still, uMiddle: middle }, defines: { ...only, ...more }, colorWrite: false, transparent: true, side }), deep = depth(back), both = depth(THREE.DoubleSide), thin = depth(THREE.DoubleSide, { LEAF: '' }), made = new Map<THREE.Material, THREE.RawShaderMaterial>()
   const copy = (m: THREE.Mesh, stuff: THREE.Material, order: number) => { const d = new THREE.Mesh(seenBelow(m, s.y), stuff); d.name = `${UNDER} ${m.name}`; d.renderOrder = order; d.raycast = () => {}; d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.matrixWorld = m.matrixWorld; d.userData.side = sideOf(m); m.add(d); return d }
   return own.flatMap((m) => {
-    const from = m.material as THREE.RawShaderMaterial, { uLight, uColour, uTile, uTint, uExpo } = from.uniforms; let x = made.get(from)
-    if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, ...(from.uniforms.uRival && { uRival: from.uniforms.uRival }), uStill: still, uMiddle: middle, uTone: { value: new THREE.Vector3(...(s.tone ?? [1, 1, 1])) }, uShows: { value: new THREE.Vector4(s.shows[0], s.shows[1], s.shows[2] * (s.clear?.includes(from.userData.skin) ? 3 : 1), s.soft) }, ...(from.uniforms.uRows && { uRows: from.uniforms.uRows, uRowsWall: from.uniforms.uRowsWall, uRowsTone: from.uniforms.uRowsTone }) }, { defines: from.uniforms.uRows ? { ...only, ROWS: '' } : only, side: from.side === THREE.DoubleSide ? THREE.DoubleSide : back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose(); both.dispose() }) }
-    return [copy(m, from.side === THREE.DoubleSide ? both : deep, 11.4), copy(m, x, 11.5)]
+    const from = m.material as THREE.RawShaderMaterial, leaf = LEAVES.includes(from.userData.skin), { uLight, uColour, uTile, uTint, uExpo } = from.uniforms; let x = made.get(from)
+    if (!x) { made.set(from, (x = raw(OVER_VS, OVER_FS, { uLight, uColour, uTile, uTint, uExpo, ...(from.uniforms.uRival && { uRival: from.uniforms.uRival }), uStill: still, uMiddle: middle, uTone: { value: new THREE.Vector3(...(s.tone ?? [1, 1, 1])) }, uShows: { value: new THREE.Vector4(s.shows[0], s.shows[1], s.shows[2] * (s.clear?.includes(from.userData.skin) ? 3 : 1), s.soft) }, ...(from.uniforms.uRows && { uRows: from.uniforms.uRows, uRowsWall: from.uniforms.uRowsWall, uRowsTone: from.uniforms.uRowsTone }) }, { defines: { ...only, ...(from.uniforms.uRows && { ROWS: '' }), ...(leaf && { LEAF: '' }) }, side: leaf || from.side === THREE.DoubleSide ? THREE.DoubleSide : back, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }))); from.addEventListener('dispose', () => { x!.dispose(); deep.dispose(); both.dispose(); thin.dispose() }) }
+    return [copy(m, leaf ? thin : from.side === THREE.DoubleSide ? both : deep, 11.4), copy(m, x, 11.5)]
   })
 }
 
