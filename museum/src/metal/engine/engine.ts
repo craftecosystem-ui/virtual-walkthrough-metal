@@ -216,7 +216,7 @@ export class Engine {
   private lifted = false
   /** Whether a work that can be seen from where one stands is still missing. Finer files, and works in halls that are not in sight, are waited for by nobody. */
   /** What is seen of a hall from behind its closed leaf, while the leaf waits for the works there: then they are the ones to fetch, once those where one stands are here. */
-  private behindLeaf(z: P.ZoneId): InSight | null { const w = this.house.wanted; if (!w || !(this.house.halts || (this.house.keeps && this.own(z)))) return null; const s = look(w.eye); return { eye: w.eye, zones: [w.zone], rooms: s ? this.house.waitedIn(s.rooms, w.zone, s) : null, only: null } }
+  private behindLeaf(z: P.ZoneId): InSight | null { const w = this.house.wanted; if (!w || !(this.house.halts || ((this.house.keeps || w.hall) && this.own(z)))) return null; const s = look(w.eye); return { eye: w.eye, zones: [w.zone], rooms: s ? this.house.waitedIn(s.rooms, w.zone, s) : null, only: null } }
   /** Where the visitor stands, or in the film the floor under its eye. */
   private get feet(): { x: number; y: number; z: number } { if (!(this.film.playing && this.film.tour)) return this.visitor.pos; const { x, y, z } = this.camera.position; return { x, y: y - P.EYE, z } }
   private viewAt(eye: { x: number; y: number; z: number }): InSight { const s = look(eye); return { eye: { x: eye.x, y: eye.y, z: eye.z }, zones: s ? s.zones : P.SEES[P.zoneIn(eye.x, eye.y - P.EYE + 1, eye.z)], rooms: s?.rooms ?? null, only: null } }
