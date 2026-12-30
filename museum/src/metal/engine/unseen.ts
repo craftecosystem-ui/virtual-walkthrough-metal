@@ -28,6 +28,11 @@ export function partsOf(shapes: readonly THREE.Object3D[], moving: ReadonlySet<T
   shapes.forEach(go); return l
 }
 
+/** A room of which something was seen from a place or from beside it, as it is now. `old`: its files are others than those the table was made with. `other`: another form of it stands there. `in`: whether it is in sight from this very place, so that it would be drawn. */
+export interface Stands { here: boolean; old: boolean; other: boolean; in: boolean }
+/** Whether the table may speak: every room that is in sight from here has to be here as it was looked up, for what lacks may be what hides the rest. One that is in sight only from the metre beside is drawn from here neither with the table nor without; waiting for it kept the table silent on half of a walk. */
+export const speaks = (needs: readonly string[], of: (id: string) => Stands | undefined) => needs.every((id) => { const s = of(id); return !!s && !s.old && !s.other && (s.here || !s.in) })
+
 const never = () => false
 /** Taken out of the picture and put back, without a word to anybody who shows and hides it for reasons of their own: the part, and the copy that is drawn before it. */
 export function put(m: THREE.Mesh, out: boolean) { for (const o of [m, ...m.children.filter((c) => c.name === DEEP)] as (THREE.Mesh & { intersectsFrustum?: unknown })[]) if (out) o.intersectsFrustum = never; else if (o.intersectsFrustum === never) o.intersectsFrustum = THREE.Mesh.prototype.intersectsFrustum /* not taken away: that would make the thing slow to read */ }

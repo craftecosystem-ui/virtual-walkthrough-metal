@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import * as THREE from 'three'
 import { DEEP } from '../../src/metal/engine/deep'
-import { nameOfPart, nameOfWork, packed, partsOf, put, roomOf, stampOf, Unseen } from '../../src/metal/engine/unseen'
+import { nameOfPart, nameOfWork, packed, partsOf, put, roomOf, speaks, stampOf, Unseen, type Stands } from '../../src/metal/engine/unseen'
 import TABLES from '../../src/metal/world/unseen.json'
 
 const head = { tier: 'high', rooms: [['round', 'aa-bb'], ['copper', 'cc-']] as [string, string][], parts: ['p0', 'p1', 'p2', ...Array.from({ length: 400 }, (_, i) => `q${i}`)], of: [0, 0, 1, ...Array(400).fill(1)] as number[], works: ['w0'], floors: ['round'] }
@@ -32,6 +32,12 @@ test('a part is known by what it is and where, and what moves is no part', () =>
   assert.equal(nameOfPart('round', a), nameOfPart('round', a)); assert.notEqual(nameOfPart('round', a), nameOfPart('round', b)); assert.notEqual(nameOfPart('round', a), nameOfPart('copper', a)); assert.notEqual(nameOfWork('w', { x: 1, y: 0, z: 0 }), nameOfWork('w', { x: 1.5, y: 0, z: 0 }))
   const eye = new THREE.PerspectiveCamera(60, 1, 0.1, 50), f = new THREE.Frustum(); eye.position.z = 5; eye.updateMatrixWorld(); f.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)); a.updateMatrixWorld()
   const drawn = () => [a, deep].map((m) => m.intersectsFrustum(f)); assert.deepEqual(drawn(), [true, true]); put(a, true); assert.deepEqual(drawn(), [false, false], 'with the copy that is drawn before it'); assert.equal(a.visible, true, 'whoever shows and hides it finds it as before'); put(a, false); assert.deepEqual(drawn(), [true, true]); assert.equal(a.intersectsFrustum, THREE.Mesh.prototype.intersectsFrustum)
+})
+test('the table speaks when all that is in sight is here, and waits for nothing that is not', () => {
+  const as = (o: Partial<Stands>): Stands => ({ here: true, old: false, other: false, in: true, ...o }), of = (l: Record<string, Stands>) => (id: string) => l[id], needs = ['a', 'b']
+  assert.ok(speaks(needs, of({ a: as({}), b: as({}) }))); assert.ok(!speaks(needs, of({ a: as({}), b: as({ here: false }) })), 'in sight and on its way: it may be what hides the rest')
+  assert.ok(speaks(needs, of({ a: as({}), b: as({ here: false, in: false }) })), 'seen only from the metre beside'); assert.ok(!speaks(needs, of({ a: as({}), b: as({ here: false, in: false, old: true }) })), 'packed anew'); assert.ok(!speaks(needs, of({ a: as({}), b: as({ other: true }) })), 'another form of it')
+  assert.ok(!speaks(needs, of({ a: as({}) })), 'a room nobody knows')
 })
 test('a room is known by its files, its rings and its form for afar among them', () => {
   const r = { glb: '/rooms/a/room.6d09cd1b.glb', far: '/rooms/a/far.17b35172.glb' }; assert.equal(stampOf(r), '6d09cd1b-17b35172'); assert.equal(stampOf({ ...r, rings: { glb: '/rooms/a/rings-room.ea5b6caa.glb' } }), '6d09cd1b-17b35172-ea5b6caa'); assert.deepEqual(['outside-rings', 'copper-far', 'copper'].map(roomOf), ['outside', 'copper', 'copper'])

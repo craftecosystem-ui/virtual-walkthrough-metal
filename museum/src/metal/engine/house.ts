@@ -16,7 +16,7 @@ import type { Crowd } from '../world/crowd'
 import { aboveRim, beneath, layersOf, outsideOf, turnedOut, unfinished, wornBy, type Outer } from '../world/shell'
 import { DRAWN, PAIRS, pairsOf, apartOf, calmOf, opposed, namesFrom, lampsForWorks, lampsOf, lampsOnly, merged, nearOf, pairAt, shareAt, type Apart, type Beam, type Grid } from './beams'
 import { beginAside, gridSliced } from './gathering'
-import { nameOfPart, nameOfWork, partsOf, put, roomOf, short, stampOf, Unseen, type Hidden } from './unseen'
+import { nameOfPart, nameOfWork, partsOf, put, roomOf, short, speaks, stampOf, Unseen, type Hidden } from './unseen'
 import TABLES from '../world/unseen.json'
 import { Embers } from './embers'
 import { catches, givesWay, rivalOf, thrownIn, yields } from './thrown'
@@ -759,7 +759,8 @@ export class House {
   private get veil(): Hidden | null { return this.said.of('veil', () => this.veils()) }
   private veils(): Hidden | null {
     const t = this.unseen; if (!t || !this.e.hides || this.grows.size) return null; const { x, y, z } = this.e.camera.position, g = P.THE_GONG, on = g.aboard({ x, y: y - P.EYE, z }); const goes = on && g.state === 'moving'; if (on && !g.still && !goes) return null
-    const v = t.hidden(x, y, z, on ? g.y : null, this.floorNow, goes); return v && v.needs.every((id) => !this.stale.has(id) && this.suites.some((s) => s.id === id && s.state === 'here' && s.far?.state !== 'here')) ? v : null
+    const v = t.hidden(x, y, z, on ? g.y : null, this.floorNow, goes); if (!v) return null; const sees = this.e.sees(get().zone), { sight } = this.e
+    return speaks(v.needs, (id) => { const s = this.suites.find((q) => q.id === id); return s && { here: s.state === 'here', old: this.stale.has(id), other: s.far?.state === 'here', in: s.places.some((p) => this.seen(s, p, sees, sight)) } }) ? v : null
   }
   /** Leaves out the parts of a room that are hidden, and says whether that is all of it. */
   private unveil(s: Suite, p: Place): boolean {
