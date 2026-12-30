@@ -992,15 +992,18 @@ export class House {
   /** Whether the eye is over a floor of the plan. */
   get onFloor() { return this.standing.length > 0 }
   /** What the film needs in the next seconds, the first of it first. It is fetched before all that is merely in sight, and stays. */
-  trip: readonly Suite[] = []
+  get trip(): readonly Suite[] { return this.trip_ ?? [] }
+  set trip(l: readonly Suite[]) { this.trip_ = l }
+  private trip_?: readonly Suite[]
   /** What has to be here for an eye at this place, wherever it looks: the rooms round it, and of those farther off their light form where there is one. */
   private asksAt(eye: { x: number; y: number; z: number }, kept?: { sight: Seen | null; on: string[] }): Suite[] {
     const { sight, on } = kept ?? { sight: look(eye), on: P.SIGHT.standing(eye) }, out: { s: Suite; d: number }[] = [], at = new THREE.Vector3(eye.x, eye.y, eye.z)
     if (!sight) return this.suites.filter((s) => s.id === 'outside' || s.of?.id === 'outside' || (this.farBell(s) && s.far!.state !== 'here'))
+    /* in the Fire the ceiling is closed until every storey over it is here: the film never shows that lid */ const below = eye.y < 0 && on.some((id) => id.startsWith('fire'))
     for (const s of this.suites) {
-      if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s); if (!own && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue
-      if (tube && !s.box.isEmpty() && !(s.box.min.y < sight.high && s.box.max.y > sight.low)) continue
-      const d = own || s.box.isEmpty() ? 0 : s.box.distanceToPoint(at), far = this.suites.find((q) => q.far === s && !q.gave), close = own || (d < 8 && !tube); if (this.small && !close && d > 10) continue
+      if (s.far || s.of) continue; const own = s.places.some((p) => p.covers.some((c) => on.includes(c))), tube = inShaft(s), over = tube && below; if (!own && !over && !s.places.some((p) => p.covers.some((c) => sight.rooms.has(c)))) continue
+      if (tube && !over && !s.box.isEmpty() && !(s.box.min.y < sight.high && s.box.max.y > sight.low)) continue
+      const d = own || s.box.isEmpty() ? 0 : s.box.distanceToPoint(at), far = this.suites.find((q) => q.far === s && !q.gave), close = own || (d < 8 && !tube); if (this.small && !close && !over && d > 10) continue
       out.push({ s: close || !far || s.state === 'here' ? s : far, d })
       if (s.id === 'outside') { const r = this.suites.find((q) => q.of === s); if (r) out.push({ s: r, d: d + 1 }) }
     }

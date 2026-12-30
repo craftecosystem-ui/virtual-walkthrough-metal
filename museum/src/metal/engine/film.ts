@@ -30,6 +30,8 @@ const AGAIN = 0.25, SLOWS = 2.5
 const DUSK = 0.3
 /** So long it stands still for a room, seconds, when nothing more comes of it, or at the very most. Then it goes on behind the next cut. */
 const STILL = 20, MOST = 60
+/** But never before it has stood still for so many seconds of its own, a twentieth for each picture at most: a slow machine opens no door in fifteen pictures. */
+const DRAWN = 8
 /** How far to every side of the eye a floor is looked for when somebody leaves the film, metres. */
 const BESIDE = 9
 
@@ -153,7 +155,7 @@ export class Film {
         if (cut && this.t >= cut.from - DUSK) this.go(cut.to)
         else if (!cut && this.t >= this.end - DUSK) this.ends(this.then)
         else if (ahead <= 0 && this.pace < 0.02 && !e.hereAt(c.position)) this.go(this.t) /* what one stood in has gone: the dark comes over it, and stays until it is back */
-        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; const long = now - this.since, silent = e.house.lacksTrip ? now - lastByte() : long /* what still comes is for later: nothing of it opens this way */; if (this.shut || Math.min(long, silent) > STILL * 1000 || long > MOST * 1000) { this.stoodFor = 0; if (cut) this.go(cut.to); else this.ends() } } else this.stoodFor = 0
+        else if (this.pace < 0.03) { if (!this.stoodFor) this.since = now; this.stoodFor += dt; const long = now - this.since, silent = e.house.lacksTrip ? now - lastByte() : long /* what still comes is for later: nothing of it opens this way */; if (this.shut || (this.stoodFor > DRAWN && (Math.min(long, silent) > STILL * 1000 || long > MOST * 1000))) { this.stoodFor = 0; if (cut) this.go(cut.to); else this.ends() } } else this.stoodFor = 0
       }
     }
     this.at(this.t, c.position, l); c.up.set(0, 1, 0); if (c.position.distanceToSquared(l) > 1e-6) c.lookAt(l); c.updateMatrixWorld(); this.gong(); if (this.hours) this.mood()

@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import pp from 'puppeteer-core'
+import { unasked } from './unasked.mjs'
 
 const [base, out = 'film', tier = 'low'] = process.argv.slice(2), MBIT = +(process.env.MBIT ?? 20), FROM = +(process.env.FROM ?? 0), wait = (ms) => new Promise((f) => setTimeout(f, ms)); if (!base) throw new Error('the address is wanted'); fs.mkdirSync(out, { recursive: true })
 const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: 1536, height: 864, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', `--use-angle=${process.platform === 'darwin' ? 'metal' : 'default'}`, ...(process.env.CHROME_ARGS ?? '').split(' ').filter(Boolean)] })
@@ -11,6 +12,7 @@ const says = [], say = (l) => { says.push(l); console.log(l); fs.writeFileSync(p
 try {
   const p = await b.newPage(); p.on('pageerror', (e) => { bad++; say(`FILM error ${String(e?.message ?? e).slice(0, 300)}`) }); await p.setCacheEnabled(true)
   if (MBIT > 0) await p.emulateNetworkConditions({ download: (MBIT * 1e6) / 8, upload: (MBIT * 1e6) / 8, latency: 40 })
+  await unasked(p, 'the film', () => bad++, say)
   await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&room=link`, { waitUntil: 'domcontentloaded', timeout: 180000 })
   await p.waitForFunction(() => document.querySelector('.st')?.dataset.phase === 'walk' && !!window.__museum?.engine, { timeout: 240000, polling: 250 })
   const card = await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g?.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?' }); say(`CARD ${card} ; line ${MBIT || 'as the server gives it'} Mbit/s ; ${tier} ; ${base}`)

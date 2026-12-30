@@ -8,7 +8,7 @@ import { unasked } from './unasked.mjs'
 const [, , site, out, from_, to_, tier = 'low', net] = process.argv, from = +from_, to = +to_, { default: pp } = await import('puppeteer-core'), wait = (ms) => new Promise((f) => setTimeout(f, ms))
 fs.mkdirSync(out, { recursive: true }); let wrong = 0; const red = (...a) => { wrong++; console.log('WRONG', ...a) }
 const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 2400000, defaultViewport: { width: 640, height: 360, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
-const p = await b.newPage(); p.on('pageerror', (e) => red(String(e.message ?? e).slice(0, 400)))
+const p = await b.newPage(); p.on('console', (m) => { if (m.text().startsWith('STILL')) console.log(m.text()) }); p.on('pageerror', (e) => red(String(e.message ?? e).slice(0, 400)))
 await unasked(p, `film ${from}`, () => wrong++)
 await p.goto(`${site}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=day&room=link`, { waitUntil: 'domcontentloaded', timeout: 120000 })
 await p.waitForFunction(() => ['entered', 'walk'].includes(window.__museum?.store.getState().phase), { timeout: 1200000, polling: 500 })
@@ -30,6 +30,9 @@ await p.evaluate((from) => {
       }
     }); return best
   }
+  /** What keeps the film from going on: the closed door, the rooms and the works that are not here at the next place of the way. */
+  const why = () => { const f = e.film, p = e.camera.position.clone(), l = p.clone(); f.at(Math.min(f.end, f.clear + 0.7), p, l); const v = e.viewAt(p); return { t: +f.t.toFixed(2), next: p.toArray().map((n) => +n.toFixed(2)), door: e.house.doors.closedOn(e.camera.position, p), asks: e.house.doors.asks, rooms: e.house.asksAt(p).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`), works: e.works.lacks(v.eye, v.zones, v.rooms, 0.01), trip: e.house.trip.slice(0, e.house.tripNear).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`), ride: f.ride, held: Math.round(e.house.held / 1e6), most: Math.round(e.house.most / 1e6) } }
+  let told = 0
   let t = from, sure = -9, still = 0, dark = 0, begun = false, was = performance.now(), nah = 0
   const look = () => {
     const f = e.film, now = performance.now(), gone = (now - was) / 1000; was = now; if (!f.playing) { if (begun) { const v = e.visitor.pos; log.over = { t: f.t, end: [v.x, v.y, v.z].map((n) => +n.toFixed(2)), phase: window.__museum.store.getState().phase }; return } return requestAnimationFrame(look) }
@@ -37,7 +40,7 @@ await p.evaluate((from) => {
     if (seen > 0.05 && !e.hereAt(e.camera.position)) { if (++nah === 2) log.faults.push(['not here', ...at, e.house.asksAt(e.camera.position).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`).join(' ') || 'a work']) } else nah = 0
     /* the dark at a cut is short: a slow machine draws no picture in it */ if (seen > 0.5 && f.t - t > 0.12 && dark < 0.01 && !f.stops.some((k) => k.cut && k.t > t && k.t <= f.t)) log.faults.push(['a jump', t, ...at])
     if (seen < 0.05) { if (!dark) log.darks.push([+f.t.toFixed(1), 0]); dark += gone; log.darks[log.darks.length - 1][1] = +dark.toFixed(1); log.darks[log.darks.length - 1][2] = +f.t.toFixed(1) } else dark = 0
-    if (seen > 0.9 && f.t - t < 1e-4) { still += gone; if (still > 1) { if (still - gone <= 1) log.stills.push([at, 0]); log.stills[log.stills.length - 1][1] = +still.toFixed(1) } } else still = 0
+    if (seen > 0.9 && f.t - t < 1e-4) { still += gone; if (still > 4 && now - told > 15000) { told = now; console.log('STILL ' + JSON.stringify(why())) } if (still > 1) { if (still - gone <= 1) log.stills.push([at, 0]); log.stills[log.stills.length - 1][1] = +still.toFixed(1) } } else still = 0
     if (seen > 0.9 && f.t - sure > 0.7) { sure = f.t; const n = nearest(); if (n.d < 0.3) log.near.push([+n.d.toFixed(2), ...at, n.what]) }
     t = f.t; requestAnimationFrame(look)
   }
