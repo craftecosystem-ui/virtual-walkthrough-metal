@@ -74,3 +74,6 @@ html.a11y-contrast .mm-field[data-shut] text { fill: #f0cf8d; } html.a11y-contra
 .st-map .st-round.mm-wide { width: min(100%, calc(100dvh - 190px)); margin: 12px auto 0; } @media (max-width: 760px) { .st-map .st-round.mm-wide { width: min(100%, 52dvh); } }
 /* the name of a floor rides there; the arrow beside it only opens its plan */
 .mm-floors .mm-floor { flex: 1; min-width: 0; width: auto; } .mm-floors .mm-look { width: 44px; min-height: 44px; border-inline-start: 1px solid var(--line); }
+/* for a finger: 44 px where the plan has the room, and on a phone as much as the plan leaves above and below the three floors */
+@media (pointer: coarse) { .mm-views button { position: relative; } .mm-views button::after { content: ''; position: absolute; inset: -8px 0; } .st-floors button { position: relative; min-width: 44px; } .st-planbox:not(.st-planbox--full) .st-floors button::after { content: ''; position: absolute; inset: 0 -6px; } .st-planbox:not(.st-planbox--full) .st-floors button:first-child::after { top: -18px; } }
+@media (min-width: 641px) and (min-height: 700px) and (pointer: coarse) { .st-floors button { min-height: 44px; } }

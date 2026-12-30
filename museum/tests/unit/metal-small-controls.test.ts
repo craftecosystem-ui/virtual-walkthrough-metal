@@ -24,3 +24,7 @@ test('at the entrance the cover never offers the way to the entrance', () => {
 test('only a closed gate speaks of a floor: over one of the bells the words are about the museum', () => {
   assert.match(ui('StoneApp.tsx'), /gate = useStone\(\(s\) => !!s\.behind\)/); assert.match(ui('StoneApp.tsx'), /t\(gate \? 'gate\.waits' : 'trouble\.load\.text'\)/)
 })
+test('the floors of the gong are 44 px high for a finger, and no later rule makes them lower', () => {
+  const c = ui('GongCard.css'), steps = [...c.matchAll(/--step: (\d+)px/g)].map((m) => Number(m[1])); assert.deepEqual(steps.slice(-2), [44, 44])
+  assert.match(c.slice(c.lastIndexOf('--step: 44px')), /\.gc-stop \{ height: 44px; \}/); assert.match(c, /\.gc-list \{ display: block; flex: 0 1 auto;[^}]*overflow: hidden auto/)
+})
