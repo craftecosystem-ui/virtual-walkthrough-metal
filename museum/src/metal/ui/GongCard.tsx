@@ -1,6 +1,6 @@
 'use client'
 import './GongCard.css'
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useT, type Key } from '../i18n'
 import { FLOORS, THE_GONG } from '../world/plan'
 import { Toggle } from './Menus'
@@ -11,7 +11,7 @@ import { RIM, type FloorId } from './plan2d'
 import { getPrefs, setPrefs, usePrefs, type Prefs } from './prefs'
 import { stepOn, stopFor, strike, useRide } from './ride'
 import { covered, current, nearest } from './session'
-import { within, type Round } from './aimed'
+import { useAimed } from './useAimed'
 
 /** Milliseconds in which nothing is pressed after the card was folded or unfolded. */
 const QUIET = 400
@@ -59,10 +59,7 @@ function Card({ now }: { now: Now }) {
   /* the second of two quick taps meets nothing: what lies under the finger after the first may be the gong itself, or the floor of the room */
   const [quiet, setQuiet] = useState(false); useEffect(() => { if (!quiet) return; const k = setTimeout(() => setQuiet(false), QUIET); return () => clearTimeout(k) }, [quiet])
   const turn = () => { turned.current = true; unfold(false); setQuiet(true); setPrefs({ folded: !folded }) }, guard = quiet && <div className="gc-guard ui-interactive" data-ui aria-hidden="true" />
-  /* the card grows under the mouse and its button moves: a press where the button stood when it was aimed at still means it */
-  const stood = useRef<Round | null>(null)
-  useEffect(() => { const k = setInterval(() => { const c = card.current; if (!c || c.matches(':hover, :focus-within')) return; const b = c.querySelector('.gc-strike')?.getBoundingClientRect(); stood.current = b ? { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 } : null }, 250); return () => clearInterval(k) }, [folded])
-  const aimed = (e: MouseEvent<HTMLElement>) => { if (can && !step1 && !(e.target as HTMLElement).closest('button, label, input, a') && within(stood.current, e.clientX, e.clientY)) go() }
+  const aimed = useAimed(card, () => { if (can && !step1) go() }, folded ? 'folded' : 'whole')
   /* in a low window the floors scroll: the one that is meant stands in the middle, also when the card has just opened */
   useEffect(() => { const b = box.current; if (!b) return; const to = () => { const on = list.current?.querySelector<HTMLElement>(`[data-stop="${goal ?? at}"]`); if (on && b.scrollHeight > b.clientHeight) b.scrollTop += on.getBoundingClientRect().top + on.offsetHeight / 2 - b.getBoundingClientRect().top - b.clientHeight / 2 }; to(); const sized = new ResizeObserver(to); sized.observe(b); return () => sized.disconnect() }, [goal, at, folded])
   useEffect(() => { const v = current()?.visitor; if (!v) return; v.onGong = step1 ? stepOn : go; return () => { v.onGong = () => {} } }, [go, step1])
