@@ -9,12 +9,14 @@ import { DEEP } from './deep'
 export interface Head { tier: string; /** The rooms it was made with, by the names of their files. */ rooms: [id: string, stamp: string][]; parts: string[]; /** The room of each part. */ of: number[]; works: string[]; floors: string[]; sets: number; cells: number }
 /** One place: `on`: 1 aboard the gong at a stop, whose height is `y` then; 2 aboard while it goes, and then the whole plate is one place, at x 0 and z 0. Numbers of sets: what was asked and what was seen, by the eye and in the mirror of the floor `floor`. */
 interface Cell { x: number; z: number; y: number; on: number; floor: number; asked: number; seen: number; askedBelow: number; seenBelow: number }
-export interface Hidden { /** From the eye. */ eye: ReadonlySet<number>; /** In the mirror of the floor. */ below: ReadonlySet<number>; floor: number; /** The rooms of which something is seen: all of them have to be here. */ needs: readonly string[] }
+export interface Hidden { /** From the eye. */ eye: ReadonlySet<number>; /** In the mirror of the floor. */ below: ReadonlySet<number>; floor: number; /** The rooms of which something is seen: all of them have to be here. */ needs: readonly string[]; /** The rooms, each in its own form, that stood there when it was looked from here. */ looked: ReadonlySet<string> }
 
 /** The eye above its floor, metres: from a child's, seated, to a tall visitor's. */
 export const EYES = { from: 1, to: 1.9 } as const
 /** A cell beside or on the next step belongs to the same floor; the gong is asked every half metre of its way. */
 const STEP = 1.2, RIDE = 0.8
+/** So many metres round a place count with it: what is seen from any of them is drawn from here. Through a narrow gap between two walls something may show from one spot and not from the next. */
+const ROUND = 3
 const CELL = 24
 
 /** Eight signs for a name. */
@@ -28,10 +30,10 @@ export function partsOf(shapes: readonly THREE.Object3D[], moving: ReadonlySet<T
   shapes.forEach(go); return l
 }
 
-/** A room of which something was seen from a place or from beside it, as it is now. `old`: its files are others than those the table was made with. `other`: another form of it stands there. `in`: whether it is in sight from this very place, so that it would be drawn. */
-export interface Stands { here: boolean; old: boolean; other: boolean; in: boolean }
-/** Whether the table may speak: every room that is in sight from here has to be here as it was looked up, for what lacks may be what hides the rest. One that is in sight only from the metre beside is drawn from here neither with the table nor without; waiting for it kept the table silent on half of a walk. */
-export const speaks = (needs: readonly string[], of: (id: string) => Stands | undefined) => needs.every((id) => { const s = of(id); return !!s && !s.old && !s.other && (s.here || !s.in) })
+/** A room of which something was seen from a place or from beside it, as it is now. `form`: which form of it stands there, the full one or that for afar, by its name in the table; null while neither does. `old`: its files are others than those the table was made with. `in`: whether it is in sight from this very place, so that it would be drawn. */
+export interface Stands { form: string | null; old: boolean; in: boolean }
+/** Whether the table may speak: every room that is in sight from here has to be here, and in a form with which it was `looked` from here, for what lacks may be what hides the rest, and two forms do not hide the same. A room that is in sight only from the metre beside is drawn from here neither with the table nor without; waiting for it kept the table silent on half of a walk. */
+export const speaks = (needs: readonly string[], looked: ReadonlySet<string>, of: (id: string) => Stands | undefined) => needs.every((id) => { const s = of(id); return !!s && !s.old && (!s.in || (s.form !== null && looked.has(s.form))) })
 
 const never = () => false
 /** Taken out of the picture and put back, without a word to anybody who shows and hides it for reasons of their own: the part, and the copy that is drawn before it. */
@@ -61,10 +63,10 @@ export class Unseen {
   /** What is hidden from an eye there, or null where nothing is known. `aboard`: how high the gong is, if one stands on it, and `goes` while it is under way with its gates shut; `floor`: the polished floor that mirrors, by its name. */
   hidden(x: number, y: number, z: number, aboard: number | null, floor: string | null, goes = false): Hidden | null {
     const own = goes ? this.own(0, y, 0, aboard, 2) : this.own(x, y, z, aboard, aboard === null ? 0 : 1); if (!own) return null; const f = floor === null ? 0 : this.head.floors.indexOf(floor) + 1; if (this.last?.key === own && this.last.floor === f) return this.last.out
-    const eye = new Set<number>(), below = new Set<number>(), needs = new Set<number>(), P = this.head.parts.length; this.each(own.asked, (n) => eye.add(n)); if (f && own.floor === f) this.each(own.askedBelow, (n) => below.add(n))
-    // the hair-thin look that opens half a step beside counts here already
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const c of this.at.get((own.x + i) * 4096 + own.z + j) ?? []) { if (c.on !== own.on || Math.abs(c.y - own.y) > STEP) continue; this.each(c.seen, (n) => { eye.delete(n); if (n < P) needs.add(this.head.of[n]) }); if (below.size) this.each(c.seenBelow, (n) => below.delete(n)) }
-    const out: Hidden = { eye, below, floor: f, needs: [...needs].map((k) => this.head.rooms[k][0]) }; this.last = { key: own, floor: f, out }; return out
+    const eye = new Set<number>(), below = new Set<number>(), needs = new Set<number>(), looked = new Set<number>(), P = this.head.parts.length; this.each(own.asked, (n) => { eye.add(n); if (n < P) looked.add(this.head.of[n]) }); if (f && own.floor === f) this.each(own.askedBelow, (n) => below.add(n))
+    // the hair-thin look that opens some steps beside counts here already
+    for (let i = -ROUND; i <= ROUND; i++) for (let j = -ROUND; j <= ROUND; j++) for (const c of this.at.get((own.x + i) * 4096 + own.z + j) ?? []) { if (c.on !== own.on || Math.abs(c.y - own.y) > STEP) continue; this.each(c.seen, (n) => { eye.delete(n); if (n < P) needs.add(this.head.of[n]) }); if (below.size) this.each(c.seenBelow, (n) => below.delete(n)) }
+    const out: Hidden = { eye, below, floor: f, needs: [...needs].map((k) => this.head.rooms[k][0]), looked: new Set([...looked].map((k) => this.head.rooms[k][0])) }; this.last = { key: own, floor: f, out }; return out
   }
 }
 

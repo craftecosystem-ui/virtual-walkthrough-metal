@@ -12,9 +12,9 @@ const cell = (x: number, z: number, y: number, asked: number[], seen: number[], 
 const table = (l: ReturnType<typeof cell>[]) => new Unseen(packed(head, l).buffer), at = (t: Unseen, x: number, z: number, floor: string | null = null) => t.hidden(x, 1.62, z, null, floor), list = (s?: ReadonlySet<number>) => [...(s ?? [])].sort((a, b) => a - b)
 
 test('hidden is only what was asked there and seen neither there nor beside it', () => {
-  const t = table([cell(0, 0, 0, [0, 1, 2, 402, 403], [0]), cell(1, 1, 0, [0], [2]), cell(2, 0, 0, [], [1]), cell(-7, -3, 0, [1, 2], [])]), h = at(t, 0.5, 0.5)!
-  assert.deepEqual(list(h.eye), [1, 402, 403], 'the third is seen from the next square metre; two away does not count'); assert.deepEqual([...h.needs].sort(), ['copper', 'round']); assert.equal(at(t, 0.99, 0.01), h, 'the same answer all over the place')
-  assert.equal(at(t, 5, 5), null, 'nobody looked from there'); assert.deepEqual(list(at(t, -6.5, -2.5)!.eye), [1, 2], 'left of nought and before it')
+  const t = table([cell(0, 0, 0, [0, 1, 2, 402, 403], [0]), cell(1, 1, 0, [0], [2]), cell(3, 0, 0, [], [1]), cell(4, 0, 0, [], [402]), cell(-7, -3, 0, [1, 2], [])]), h = at(t, 0.5, 0.5)!
+  assert.deepEqual(list(h.eye), [402, 403], 'the third is seen from the next square metre, the second from three metres off; four away does not count'); assert.deepEqual([...h.needs].sort(), ['copper', 'round']); assert.equal(at(t, 0.99, 0.01), h, 'the same answer all over the place')
+  assert.deepEqual([...h.looked].sort(), ['copper', 'round']); assert.equal(at(t, 5, 5), null, 'nobody looked from there'); assert.deepEqual(list(at(t, -6.5, -2.5)!.eye), [1, 2], 'left of nought and before it')
   assert.equal(t.number('q399'), 402); assert.equal(t.number('w0'), 403); assert.equal(t.number('other'), undefined)
 })
 test('another storey, an eye too low or too high, and the gong have their own answers', () => {
@@ -34,10 +34,11 @@ test('a part is known by what it is and where, and what moves is no part', () =>
   const drawn = () => [a, deep].map((m) => m.intersectsFrustum(f)); assert.deepEqual(drawn(), [true, true]); put(a, true); assert.deepEqual(drawn(), [false, false], 'with the copy that is drawn before it'); assert.equal(a.visible, true, 'whoever shows and hides it finds it as before'); put(a, false); assert.deepEqual(drawn(), [true, true]); assert.equal(a.intersectsFrustum, THREE.Mesh.prototype.intersectsFrustum)
 })
 test('the table speaks when all that is in sight is here, and waits for nothing that is not', () => {
-  const as = (o: Partial<Stands>): Stands => ({ here: true, old: false, other: false, in: true, ...o }), of = (l: Record<string, Stands>) => (id: string) => l[id], needs = ['a', 'b']
-  assert.ok(speaks(needs, of({ a: as({}), b: as({}) }))); assert.ok(!speaks(needs, of({ a: as({}), b: as({ here: false }) })), 'in sight and on its way: it may be what hides the rest')
-  assert.ok(speaks(needs, of({ a: as({}), b: as({ here: false, in: false }) })), 'seen only from the metre beside'); assert.ok(!speaks(needs, of({ a: as({}), b: as({ here: false, in: false, old: true }) })), 'packed anew'); assert.ok(!speaks(needs, of({ a: as({}), b: as({ other: true }) })), 'another form of it')
-  assert.ok(!speaks(needs, of({ a: as({}) })), 'a room nobody knows')
+  const as = (o: Partial<Stands>): Stands => ({ form: 'a', old: false, in: true, ...o }), of = (l: Record<string, Stands>) => (id: string) => l[id], needs = ['a', 'b'], both = new Set(['a', 'b'])
+  assert.ok(speaks(needs, both, of({ a: as({}), b: as({ form: 'b' }) }))); assert.ok(!speaks(needs, both, of({ a: as({}), b: as({ form: null }) })), 'in sight and on its way: it may be what hides the rest')
+  assert.ok(speaks(needs, both, of({ a: as({}), b: as({ form: null, in: false }) })), 'seen only from the metres beside'); assert.ok(!speaks(needs, both, of({ a: as({}), b: as({ form: null, in: false, old: true }) })), 'packed anew')
+  assert.ok(!speaks(needs, both, of({ a: as({}), b: as({ form: 'b-far' }) })), 'another form of it than the one it was looked with'); assert.ok(speaks(needs, new Set([...both, 'b-far']), of({ a: as({}), b: as({ form: 'b-far' }) })), 'it was looked with both')
+  assert.ok(!speaks(needs, both, of({ a: as({}) })), 'a room nobody knows')
 })
 test('a room is known by its files, its rings and its form for afar among them', () => {
   const r = { glb: '/rooms/a/room.6d09cd1b.glb', far: '/rooms/a/far.17b35172.glb' }; assert.equal(stampOf(r), '6d09cd1b-17b35172'); assert.equal(stampOf({ ...r, rings: { glb: '/rooms/a/rings-room.ea5b6caa.glb' } }), '6d09cd1b-17b35172-ea5b6caa'); assert.deepEqual(['outside-rings', 'copper-far', 'copper'].map(roomOf), ['outside', 'copper', 'copper'])

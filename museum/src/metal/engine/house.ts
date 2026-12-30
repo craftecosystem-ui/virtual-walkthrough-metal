@@ -765,7 +765,10 @@ export class House {
   private veils(): Hidden | null {
     const t = this.unseen; if (!t || !this.e.hides || this.grows.size) return null; const { x, y, z } = this.e.camera.position, g = P.THE_GONG, on = g.aboard({ x, y: y - P.EYE, z }); const goes = on && g.state === 'moving'; if (on && !g.still && !goes) return null
     const v = t.hidden(x, y, z, on ? g.y : null, this.floorNow, goes); if (!v) return null; const sees = this.e.sees(get().zone), { sight } = this.e
-    return speaks(v.needs, (id) => { const s = this.suites.find((q) => q.id === id); return s && { here: s.state === 'here', old: this.stale.has(id), other: s.far?.state === 'here', in: s.places.some((p) => this.seen(s, p, sees, sight)) } }) ? v : null
+    return speaks(v.needs, v.looked, (id) => {
+      const own = id.replace(/-far$/, ''), both = [own, `${own}-far`].flatMap((k) => this.suites.find((q) => q.id === k) ?? []); if (!both.length) return undefined
+      const now = both.find((q) => q.state === 'here'); return { form: now?.id ?? null, old: this.stale.has(now?.id ?? id), in: both.some((s) => s.places.some((p) => this.seen(s, p, sees, sight))) }
+    }) ? v : null
   }
   /** Leaves out the parts of a room that are hidden, and says whether that is all of it. */
   private unveil(s: Suite, p: Place): boolean {

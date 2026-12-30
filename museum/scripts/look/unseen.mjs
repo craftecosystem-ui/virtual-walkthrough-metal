@@ -1,6 +1,7 @@
 /**
  * What cannot be seen from where: the table by which the museum leaves out what stands behind walls (src/metal/engine/unseen.ts). It is looked up in the finished rooms themselves, by the graphics chip, never in a list of doors.
  *   node scripts/look/unseen.mjs make  <folder> [--tier high] [--part 3/20] [--only round,mouth] [--most 60] [--at-once 3]   looks from every place, or from its share of them, and writes <folder>/<tier>….jsonl as it goes: started again it goes on from there
+ *   node scripts/look/unseen.mjs make  <folder> --forms […]   once more from every place in the folder that saw the great hull in its form for afar, now with the full one, which follows it in a walk: <tier>…-forms.jsonl. Both looks count. `prove --forms`: poses with the full one
  *   node scripts/look/unseen.mjs join  <folder> [--tier high]   all <tier>….jsonl of the folder together: public/world/unseen-<tier>.<hash>.bin and src/metal/world/unseen.json. A `make` without --part does this itself
  *   node scripts/look/unseen.mjs prove <folder> [--tier high] [--part 3/20] [--poses 3000] [--seed 1] [--only …]   draws poses by lot with the table and without it, and counts the dots that differ: <folder>/<tier>…-proof.json, red if in a single pose more than three do, or two that touch. `--tier medium --table high`: whether the table of High holds for Medium too, for the rooms have the same files on every step; it is entered for Medium only if nothing is wrong. Before it the same picture is drawn twice without the table; it has to be the same. `--view 640x400` is for machines without a card. `--why 5`: for five wrong poses the things that bring the dots back, by name, and whether the look itself sees them from there
  *   node scripts/look/unseen.mjs fetch <folder> --from https://…   the files of all rooms and works, once, into public/, for machines that have none; the largest file of each work is left out, for the others do for this
@@ -18,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), need = createRequire(path.join(root, 'package.json')), words = process.argv.slice(2), opt = {}, files = []
-for (let i = 0; i < words.length; i++) if (words[i] === '--kept') opt.kept = true; else if (words[i].startsWith('--')) opt[words[i].slice(2)] = words[++i]; else files.push(words[i])
+for (let i = 0; i < words.length; i++) if (words[i] === '--kept' || words[i] === '--forms') opt[words[i].slice(2)] = true; else if (words[i].startsWith('--')) opt[words[i].slice(2)] = words[++i]; else files.push(words[i])
 const [what, folder] = files, tier = opt.tier ?? 'high', pub = path.join(root, 'public'), at = (p) => path.join(root, p).replaceAll('\\', '/')
 const [part, parts] = (opt.part ?? '1/1').split('/').map(Number), mine = opt.part ? `${tier}-${part}-of-${parts}` : tier
 /** Works that are named in nothing this writes and fetched from nowhere. They are drawn always. */
@@ -58,7 +59,7 @@ function looker(SIZE = 2048) {
     return out
   }
   /** What of all that is in sight from here has no shape yet. Pictures are not waited for: they hide nothing, and where the memory is full they never end. */
-  const lacks = () => { const h = e.house, sees = e.sees(window.state.get().zone), l = h.suites.filter((s) => s.state !== 'here' && s.places.some((p) => h.seen(s, p, sees, e.sight))).map((s) => s.id); if (h.bare(sees, e.sight)) l.push('rooms'); if (e.works.bare(sees)) l.push('works'); if (e.post.shut !== 1) l.push('cover'); if (!h.entire) l.push('middle forms'); if (!h.suites.some((s) => s.state === 'here' && s.places.some((p) => p.root.visible))) l.push('all'); return l }
+  const lacks = () => { const h = e.house, sees = e.sees(window.state.get().zone), l = h.suites.filter((s) => s.state !== 'here' && s.places.some((p) => h.seen(s, p, sees, e.sight))).map((s) => s.id); if (h.bare(sees, e.sight)) l.push('rooms'); if (e.works.bare(sees)) l.push('works'); if (e.post.shut !== 1) l.push('cover'); if (window.forms) for (const s of h.suites) if (s.far && h.isHull(s.far) && h.bridgeIn(e.sight) && s.far.state !== 'here') { l.push(s.far.id); if (s.far.state === 'away') void h.bring(s.far) } if (!h.entire) l.push('middle forms'); if (!h.suites.some((s) => s.state === 'here' && s.places.some((p) => p.root.visible))) l.push('all'); return l }
   const wait = async (f = e.frame.bind(e)) => { const t0 = performance.now(); let k = 0; while (lacks().length) { if (performance.now() - t0 > 180000) { console.warn('not here', window.state.get().zone, lacks().join(' ')); return false } const sees = e.sees(window.state.get().zone); e.works.stream(sees, 6); e.house.stream(sees, e.sight); if (++k % 8 === 0) { f(0.02); e.house.aim() } await new Promise((r) => setTimeout(r, 15)) } if (k) f(0.02); return true }
   const fresh = (x) => ({ ...x, own: false, asked: new Set(), seen: new Set(), askedBelow: new Set(), seenBelow: new Set() })
   const add = (c, r) => { for (const k of ['asked', 'seen']) r[k].forEach((v) => c[k].add(v)); if (r.floor === c.floor) for (const k of ['askedBelow', 'seenBelow']) r[k].forEach((v) => c[k].add(v)); else { c.floor = null; c.askedBelow.clear(); c.seenBelow.clear() } }
@@ -116,6 +117,8 @@ function looker(SIZE = 2048) {
       } finally { go(); held = null }
     } return out
   }
+  /** The form for afar of the great hull: it stands there first, and the full one follows as soon as nothing else is wanted. */
+  window.hulls = () => e.house.suites.filter((s) => s.far && e.house.isHull(s.far)).map((s) => s.id)
   return e.house.index.rooms
 }
 
@@ -149,7 +152,7 @@ async function open() {
     const page = await browser.newPage(); page.on('pageerror', (x) => console.log('error:', String(x.message ?? x).slice(0, 600))); page.on('console', (m) => { if (['error', 'warn', 'warning'].includes(m.type())) console.log('page:', m.text().slice(0, 300)) }); await page.goto(`http://127.0.0.1:${server.address().port}/`)
     const card = await page.evaluate(([tier, held]) => window.begin(tier, held), [tier, UNNAMED])
     console.log(card); if (opt.card && !card.toLowerCase().includes(opt.card.toLowerCase())) throw new Error(`this is not ${opt.card}`)
-    return { page, close, rooms: await page.evaluate((size) => window.looker(size), Number(opt.size ?? 2048)) }
+    return { page, close, rooms: await page.evaluate(([size, forms]) => { window.forms = forms; return window.looker(size) }, [Number(opt.size ?? 2048), !!opt.forms]) }
   } catch (x) { await close(); throw x }
 }
 /** Every square metre of floor with the spots to look from, those that lie together one after another; the plate of the gong at each of its stops; and the plate under way, for every metre of the shaft. */
@@ -177,17 +180,19 @@ async function fetchAll() {
   console.log(`${all.length} files; MB fetched:`, JSON.stringify(Object.fromEntries(Object.entries(bytes).map(([k, v]) => [k, Math.round(v / 1e6)]))), `; not there: ${none.length} ${none.slice(0, 5).join(' ')}`)
 }
 async function make() {
-  fs.mkdirSync(folder, { recursive: true }); const { page, close } = await open(), more = [], kept = path.join(folder, `${mine}.jsonl`), own = stamp()
+  fs.mkdirSync(folder, { recursive: true }); const { page, close } = await open(), more = [], kept = path.join(folder, `${mine}${opt.forms ? '-forms' : ''}.jsonl`), own = stamp()
   try {
     // what lies in the folder already was looked from: also what another share did
-    const done = new Set(fs.readdirSync(folder).filter((f) => f.startsWith(`${tier}`) && f.endsWith('.jsonl')).flatMap((f) => lines(path.join(folder, f), own)).filter((r) => !r.missed).map((r) => r.cell.join())), all = share((await places(page, only)).slice(0, Number(opt.most ?? Infinity)), part, parts), left = all.filter((c) => !done.has(c.slice(0, 4).join())); console.log(`${all.length} places, ${left.length} to look from`)
+    const had = fs.readdirSync(folder).filter((f) => f.startsWith(`${tier}`) && f.endsWith('.jsonl')).flatMap((f) => lines(path.join(folder, f), own)), done = new Set(had.filter((r) => !r.missed && !!r.forms === !!opt.forms).map((r) => r.cell.join()))
+    const hulls = opt.forms ? (await page.evaluate(() => hulls())).map((id) => `p|${id}|`) : [], again = new Set(hulls.length ? had.filter((r) => !r.forms && r.got.some((c) => [...c.seen, ...c.seenBelow].some((k) => hulls.some((h) => k.startsWith(h))))).map((r) => r.cell.join()) : [])
+    const all = share((await places(page, only)).filter((c) => !opt.forms || again.has(c.slice(0, 4).join())).slice(0, Number(opt.most ?? Infinity)), part, parts), left = all.filter((c) => !done.has(c.slice(0, 4).join())); console.log(`${all.length} places, ${left.length} to look from`)
     const looks = (l) => l.reduce((n, c) => n + c[4].length, 0), t0 = Date.now(), until = opt.minutes ? t0 + opt.minutes * 60000 : Infinity, many = Math.max(1, Math.min(Number(opt['at-once'] ?? 1), Math.ceil(left.length / 24))), sum = looks(left); let n = 0, m = 0, told = 0, missed = 0
     // each browser has its own part of the building, so that rooms stay in it
     const walk = async (page, l) => { for (let i = 0; i < l.length && Date.now() < until;) {
       if (lost.length) throw new Error(`${lost.length} files are missing`)
       const some = [l[i++]]; while (i < l.length && looks(some) < 48) some.push(l[i++])
       const { all: got, names, spent } = await page.evaluate((c) => asks(c), some), say = (q) => q.map((n) => names[n]).filter((k) => !UNNAMED.some((u) => k.startsWith(`w|${u}`)))
-      fs.appendFileSync(kept, got.map((r) => JSON.stringify({ stamp: own, cell: r.cell, missed: r.missed, got: r.got.map((c) => ({ ...c, asked: say(c.asked), seen: say(c.seen), askedBelow: say(c.askedBelow), seenBelow: say(c.seenBelow) })) }) + '\n').join('')); n += got.length; m += looks(some); missed += got.filter((r) => r.missed).length
+      fs.appendFileSync(kept, got.map((r) => JSON.stringify({ stamp: own, ...(opt.forms && { forms: true }), cell: r.cell, missed: r.missed, got: r.got.map((c) => ({ ...c, asked: say(c.asked), seen: say(c.seen), askedBelow: say(c.askedBelow), seenBelow: say(c.seenBelow) })) }) + '\n').join('')); n += got.length; m += looks(some); missed += got.filter((r) => r.missed).length
       if (Date.now() - told > 30000 || n === left.length) { told = Date.now(); const s = (told - t0) / 60000; console.log(`${n} of ${left.length}, ${s.toFixed(1)} min, about ${((s / m) * (sum - m)).toFixed(0)} more; a look ${(spent.looks / (spent.n || 1)).toFixed(0)} ms, until all is here ${(spent.ready / looks(some)).toFixed(0)} ms; places where something was missing ${missed}`) }
     } }
     while (more.length < many - 1) more.push(await open()); await Promise.all([page, ...more.map((q) => q.page)].map((p, k) => walk(p, share(left, k + 1, many))))
