@@ -52,7 +52,7 @@ jobs:
         with:
           sparse-checkout: museum
       - run: node scripts/deploy/table.mjs kept
-      - run: node scripts/deploy/pieces.mjs there
+      - run: node scripts/deploy/pieces.mjs there && node scripts/deploy/near.mjs there
         env:
           S3_PUBLIC_BASE_URL: ${{ secrets.S3_PUBLIC_BASE_URL }}
 
@@ -117,3 +117,4 @@ jobs:
           room="$(curl -fsS --max-time 60 "$SITE/rooms/index.json" | jq -r '[.rooms[].glb][0]')"
           work="$(jq -r '.files | keys[0]' museum/scripts/deploy/works.json)"
           for p in "$room" "/pieces/$work"; do curl -fsSL --max-time 120 --retry 3 -o one.glb -w "%{http_code} %{size_download} $p\n" "$SITE$p"; [ "$(head -c 4 one.glb)" = glTF ]; done
+          curl -fsS --max-time 120 --retry 3 -o one.glb -w "%{http_code} %{size_download} through the site\n" "$SITE/through/files$room"; [ "$(head -c 4 one.glb)" = glTF ]

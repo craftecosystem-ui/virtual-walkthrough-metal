@@ -2,6 +2,8 @@
  * The light of the rows of lamps as one small file, so that nobody's machine has to reckon it: scripts/lamp/rows.ts writes it with the very code of rows.ts.
  * Half floats, a little rounded (at most a fifth of a percent), channel by channel, each as the step from the one before it, low bytes and high bytes apart, gzip over all.
  */
+import { unzipped } from './again'
+
 /** In public/world/lamp, with a part of its fingerprint in the name; the script writes this line too. */
 export const FILE = 'rows.e824b87a.bin'
 export interface RowsLit { room: Uint16Array<ArrayBuffer>; wall: Uint16Array<ArrayBuffer> }
@@ -25,7 +27,6 @@ export async function taken(from: Uint8Array, s: Sizes, breathe: () => Promise<u
 /** The file, or nothing where it cannot be had: then the light is reckoned. */
 export async function fetched(s: Sizes, breathe?: () => Promise<unknown>): Promise<RowsLit | null> {
   try {
-    const r = await fetch(`/world/lamp/${FILE}`, { signal: AbortSignal.timeout(10000) }); if (!r.ok || !r.body) return null
-    return await taken(new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), s, breathe)
+    return await taken(new Uint8Array(await unzipped(`/world/lamp/${FILE}`, { within: 10000 })), s, breathe)
   } catch { return null }
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { homes } from '../../src/metal/engine/direct'
 
 /**
  * Full-bleed hero picture. The still (a real captured frame of the museum) renders first;
@@ -70,6 +71,7 @@ export function HeroMedia({ poster, video, tall, alt, at }: { poster: string | n
       {useVideo && video && (
         <video
           ref={ref}
+          crossOrigin="anonymous"
           className={`lp-hero__video${playing ? ' is-playing' : ''}`}
           muted
           loop
@@ -81,6 +83,8 @@ export function HeroMedia({ poster, video, tall, alt, at }: { poster: string | n
           onPlaying={reveal}
           onWaiting={() => setPlaying(false)}
         >
+          {/* from the museum's store, and where that does not answer from the site: the browser goes down the list */}
+          {(['webm', 'mp4'] as const).map((k) => { const far = homes.of(`${video}.${k}`); return far && <source key={k} src={far.url} type={`video/${k}`} /> })}
           <source src={`${video}.webm`} type="video/webm" />
           <source src={`${video}.mp4`} type="video/mp4" onError={() => { setPlaying(false); setUseVideo(false) }} />
         </video>

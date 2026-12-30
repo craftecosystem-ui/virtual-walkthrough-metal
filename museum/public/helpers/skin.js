@@ -170,20 +170,22 @@ if (typeof importScripts === 'function') {
   }
 
   /** As in src/metal/engine/again.ts: what is lost on the way, or goes silent, is asked for again up to three times, past every store. */
-  const PAUSES = [400, 1200, 3000], SILENT = 45000
+  const PAUSES = [400, 1200, 3000], SILENT = 45000, PATIENCE = 15000
   /** That bytes are coming is told a few times a second: else the museum takes the line for idle. Without a number, so that a page of an older day passes it over. */
   let told = 0
   const heard = () => { const t = performance.now(); if (t - told > 250) { told = t; postMessage({ heard: true }) } }
-  const once = async (f, past, cut) => {
-    const stop = new AbortController(), off = () => stop.abort(); let bell = 0; if (cut.aborted) off(); cut.addEventListener('abort', off, { once: true }); const wait = () => { clearTimeout(bell); bell = setTimeout(() => stop.abort(), SILENT) }; wait()
+  /** Those that are asked for at the store just now, to be turned to the site when the page finds that it does not answer. */
+  const first = new Set()
+  const once = async (f, past, cut, far) => {
+    const stop = new AbortController(), off = () => stop.abort(); let bell = 0; if (cut.aborted) off(); cut.addEventListener('abort', off, { once: true }); const wait = () => { clearTimeout(bell); bell = setTimeout(() => stop.abort(), far ? PATIENCE : SILENT) }; wait(); if (far) first.add(off); let came = false
     try {
-      const r = await fetch(f, past ? { signal: stop.signal, cache: 'reload' } : { signal: stop.signal }); if (!r.ok) throw Object.assign(new Error(`${f}: ${r.status}`), { gone: r.status < 500 && r.status !== 408 && r.status !== 429 })
+      const r = await fetch(f, past ? { signal: stop.signal, cache: 'reload' } : { signal: stop.signal }); came = true; if (!r.ok) throw Object.assign(new Error(`${f}: ${r.status}`), { status: r.status, gone: r.status < 500 && r.status !== 408 && r.status !== 429 })
       const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); heard(); all.push(value) }
       return await new Blob(all).arrayBuffer()
-    } finally { clearTimeout(bell); cut.removeEventListener('abort', off) }
+    } catch (e) { e = e instanceof Error ? e : new Error(String(e)); if (far && !cut.aborted) postMessage({ lost: e.status ?? 0, came }); throw e } finally { clearTimeout(bell); first.delete(off); cut.removeEventListener('abort', off) }
   }
-  /** `own`: the site's address of the same file, for every question after the first (src/metal/engine/direct.ts). */
-  const asked = async (f, own, cut) => { for (let k = 0; ; k++) try { return await once(k ? own : f, k > 0, cut) } catch (e) { if (cut.aborted || (e.gone && (k || f === own)) || k >= PAUSES.length) throw e; await new Promise((ok) => setTimeout(ok, PAUSES[k] * (1 + 0.3 * Math.random()))) } }
+  /** `f` is the store's address, asked once; `own` the site's, asked in the same breath if that fails (src/metal/engine/direct.ts). */
+  const asked = async (f, own, cut) => { if (f !== own) try { return await once(f, false, cut, true) } catch (e) { if (cut.aborted) throw e } for (let k = 0; ; k++) try { return await once(own, k > 0, cut) } catch (e) { if (cut.aborted || e.gone || k >= PAUSES.length) throw e; await new Promise((ok) => setTimeout(ok, PAUSES[k] * (1 + 0.3 * Math.random()))) } }
 
   /** One picture is made at a time; the next one is fetched meanwhile. */
   let turn = Promise.resolve()
@@ -191,6 +193,7 @@ if (typeof importScripts === 'function') {
   const cuts = new Map()
   self.onmessage = async ({ data }) => {
     if (data.ask) { postMessage({ up: true, can: typeof OffscreenCanvas === 'function' && typeof createImageBitmap === 'function' }); return }
+    if (data.turn) { for (const f of [...first]) f(); return }
     if (data.stop) { cuts.get(data.n)?.abort(); return }
     let done = () => {}; const cut = new AbortController(); cuts.set(data.n, cut)
     try {

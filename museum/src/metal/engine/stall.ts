@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { BOARD, CLOTH } from '../market/table'
 import type { Ware } from '../market/wares'
 import * as P from '../world/plan'
+import { bytes } from './again'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
 import { lanterns } from './lantern'
@@ -56,7 +57,7 @@ export class Stall {
   private async bring() {
     this.state = 'coming'
     try {
-      const [b, nrm] = await Promise.all([fetch(new URL('../market/table.bin', import.meta.url)).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer() }), pictures()]); if (this.dead) { nrm.dispose(); return }
+      const [b, nrm] = await Promise.all([bytes(new URL('../market/table.bin', import.meta.url).href), pictures()]); if (this.dead) { nrm.dispose(); return }
       const { head, near, far, shade } = read(b), h = this.e.house, v = (l: readonly number[]) => ({ value: new THREE.Vector3(l[0], l[1], l[2]) })
       const u: Uniforms = { ...this.e.u, ...h.ofSlot(SLOT), uExpo: this.e.lights.expo('bazaar', this.e.u.uExpo), uKeyDir: v(FRONT.from), uKey: v(FRONT.light), uRimDir: v([0, 1, 0]), uRim: v([0, 0, 0]), uDull: { value: 1 / Math.PI }, uLampOn: { value: LANTERN.power }, uLampP: v(LANTERN.at) }
       const map = new THREE.DataTexture(shade, head.shade.w, head.shade.h, THREE.RedFormat); map.unpackAlignment = 1; map.minFilter = map.magFilter = THREE.LinearFilter; map.needsUpdate = true

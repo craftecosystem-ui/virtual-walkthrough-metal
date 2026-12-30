@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import type { NextConfig } from 'next'
 
 /** Where rooms, skins and works lie, when they are not in public/: scripts/deploy/pieces.mjs writes it before the build. */
-const store = fs.existsSync('assets.json') ? (JSON.parse(fs.readFileSync('assets.json', 'utf8')) as { files: string; works: string }) : null
+const store = fs.existsSync('assets.json') ? (JSON.parse(fs.readFileSync('assets.json', 'utf8')) as { files: string; works: string; near?: string }) : null
 const HASHED = ':file.:hash([0-9a-f]{8}).:kind'
 
 /**
@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // What the pages know of it: that it is there, not where (src/museum/office.ts).
   // NEXT_PUBLIC_STORE: where rooms, skins and works lie, for the page itself, which asks there first (src/metal/engine/direct.ts).
-  ...(office || store ? { env: { ...(office ? { NEXT_PUBLIC_SUTRADHAR_HERE: '1' } : {}), ...(store ? { NEXT_PUBLIC_STORE: JSON.stringify({ files: store.files, works: store.works }) } : {}) } } : {}),
+  ...(office || store ? { env: { ...(office ? { NEXT_PUBLIC_SUTRADHAR_HERE: '1' } : {}), ...(store ? { NEXT_PUBLIC_STORE: JSON.stringify(store) } : {}) } } : {}),
   devIndicators: false,
   agentRules: false,
   transpilePackages: ['three'],
@@ -29,7 +29,9 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const origin = process.env.DEEPZOOM_ORIGIN
     // two rules: with one of `:path*` Vercel asks for /sutradhar/ where nothing follows, and Sutradhar sends that back to /sutradhar, for ever
-    return { beforeFiles: office ? [{ source: '/sutradhar', destination: `${office}/sutradhar` }, { source: '/sutradhar/:path+', destination: `${office}/sutradhar/:path+` }] : [], afterFiles: [], fallback: origin ? [{ source: '/deepzoom/:path*', destination: `${origin}/deepzoom/:path*` }] : [] }
+    // the second home of what lies only in the store (src/metal/engine/direct.ts): the same files, through this site. Works of an older set too, for a page that was opened before a release
+    const through = store ? [{ source: `/through/files/rooms/:room/${HASHED}`, destination: `${store.files}/rooms/:room/:file.:hash.:kind` }, { source: `/through/files/skins/${HASHED}`, destination: `${store.files}/skins/:file.:hash.:kind` }, { source: '/through/works/:set([0-9a-f]{12})/:name([\\w.-]+\\.glb)', destination: `${store.works.replace(/\/[^/]+$/, '')}/:set/:name` }] : []
+    return { beforeFiles: office ? [{ source: '/sutradhar', destination: `${office}/sutradhar` }, { source: '/sutradhar/:path+', destination: `${office}/sutradhar/:path+` }] : [], afterFiles: through, fallback: origin ? [{ source: '/deepzoom/:path*', destination: `${origin}/deepzoom/:path*` }] : [] }
   },
   async redirects() {
     // only names that carry a hash: /rooms/index.json is the site's own, and says which of them are of this version

@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three'
 import { FLOORS } from '../world/plan'
+import { image } from './again'
 import { GIVE, HEAD, ONLY, raw, type Uniforms } from './glsl'
 
 /** Which kind of surface each skin of the hall is: 1 wall, 2 vault, 3 floor, 4 the edges and tops of the stands, 5 their sides, 6 the plain steel of ledges and doors and of the pierced plate. */
@@ -125,7 +126,7 @@ void main(){vec3 v=normalize(cameraPosition-vP),w=normalize(uTo-uFrom);v=normali
   /** Only who comes near the hall fetches its chart. */
   fetch() {
     if (this.asked) return; this.asked = true
-    for (const [name, file] of [['uChart', 'chart'], ['uHourSigns', 'hours']] as const) new THREE.TextureLoader().load(`/world/sky/${file}.png`, (t) => { t.colorSpace = THREE.NoColorSpace; t.format = THREE.RedFormat; t.unpackAlignment = 1; t.flipY = false; t.anisotropy = 4; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; this.u[name].value = t }, undefined, () => { this.asked = false })
+    for (const [name, file] of [['uChart', 'chart'], ['uHourSigns', 'hours']] as const) void image(`/world/sky/${file}.png`).then((i) => { const t = new THREE.Texture(i); t.colorSpace = THREE.NoColorSpace; t.format = THREE.RedFormat; t.unpackAlignment = 1; t.flipY = false; t.anisotropy = 4; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; this.u[name].value = t }, () => { this.asked = false })
   }
   dispose() { for (const k of ['uChart', 'uHourSigns']) { (this.u[k].value as THREE.Texture | null)?.dispose(); this.u[k].value = null } }
   /** `up`: whether the sun is over the horizon; without it the light is the moon's. */

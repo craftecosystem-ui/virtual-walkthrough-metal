@@ -1,18 +1,49 @@
 /**
- * Where rooms, skins and works lie, asked for by their full address. The site's own address for them only sends the browser on to the same store (next.config.ts), and that way costs every file one more question to a host
- * that is slower for many visitors. The first question goes straight to the store; every further one goes by the site (again.ts, public/helpers/skin.js), so that a wrong address here costs one question and no picture.
- * The address is written into the build beside the redirects and from the same file, assets.json. Without it nothing changes.
+ * Where the museum's large files are asked for: at its store behind a CDN, by their full address, and not sent on by the site. The site's own host is slower for many visitors, and sending on costs every file one more question to it.
+ * Two homes for every file. The first is the store: `near` holds the shapes of the rooms packed for the way, and the clouds, the film, the sounds as the site has them; `files` and `works` hold the rooms, skins and works as they are.
+ * The second is the site: its own copy, or, for what does not lie in it, a way through it to the same store (/through, next.config.ts), for a visitor whose line does not reach the CDN.
+ * The addresses are written into the build (assets.json, next.config.ts) and name exactly the files of this build. Without them everything is asked for at the site, as ever.
  */
 let told = ''; try { told = process.env.NEXT_PUBLIC_STORE ?? '' } catch { /* a page that no build has written into */ }
 
-export interface Store { files: string; works: string }
-/** The same names as the redirects: a room's file and a skin carry a hash, works lie all under one folder. /rooms/index.json is the site's own. */
-const FILE = /^\/(rooms\/[^/]+|skins)\/[^/]+\.[0-9a-f]{8}\.[^./]+$/, WORK = /^\/pieces\/(.+)$/
-export const straight = (at: Partial<Store>, here = '') => (url: string): string => {
-  const p = here && url.startsWith(`${here}/`) ? url.slice(here.length) : url, work = WORK.exec(p)
-  return work ? (at.works ? `${at.works}/${work[1]}` : url) : at.files && FILE.test(p) ? at.files + p : url
+export interface Store { files: string; works: string; near?: string }
+export interface First { url: string; /** Packed for the way, which the browser does not say of another host's file: its length on the line is not its length here. */ packed: boolean }
+/** So long nothing is asked of a store that did not answer, in milliseconds. */
+export const REST = 300000
+/** Without a byte of any download for so long it counts as not answering, while the site is still there to ask. */
+export const PATIENCE = 5000
+/** The same names as the redirects: a room's file and a skin carry a hash, works lie all under one folder. /rooms/index.json and every other list are the site's own. */
+const FILE = /^\/(rooms\/[^/]+|skins)\/[^/]+\.[0-9a-f]{8}\.[^./]+$/, WORK = /^\/pieces\/(.+)$/, SHAPE = /^\/rooms\/.+\.glb$/
+/** What of the site's own files lies in `near` as well: scripts/deploy/near.mjs sends exactly these. */
+export const OWN = /^\/(world|film|sound)\/.+\.(ktx2|bin|jpg|png|webp|mp3)$/
+
+/** The film of the opening page, and the table of the market, which the build renames. */
+const FILMS = /^\/brand\/landing\/hero\.(webm|mp4)$/, TABLE = /^\/_next\/static\/.*\/table\b[^/]*\.bin$/
+
+export class Homes {
+  private until = -Infinity
+  /** Told when the store is left alone, for those that wait for it elsewhere. */
+  readonly left = new Set<() => void>()
+  constructor(private at: Partial<Store>, private here = typeof location === 'undefined' ? '' : location.origin, private now: () => number = () => performance.now()) {}
+  private own(url: string) { return this.here && url.startsWith(`${this.here}/`) ? url.slice(this.here.length) : url }
+  /** The store's address of a file, or nothing if it lies only here. `bit`: only a part of it is wanted, and of what is packed there are no parts. */
+  of(url: string, bit = false): First | null {
+    const p = this.own(url), { files, works, near } = this.at, work = WORK.exec(p)
+    if (work) return works ? { url: `${works}/${work[1]}`, packed: false } : null
+    if (FILE.test(p)) return near && !bit && SHAPE.test(p) ? { url: near + p, packed: true } : files ? { url: files + p, packed: false } : null
+    const bare = p.split('?')[0]; return !near ? null : OWN.test(bare) || FILMS.test(bare) ? { url: near + bare, packed: true } : TABLE.test(bare) ? { url: `${near}/market/table.bin`, packed: true } : null
+  }
+  /** Where to ask first, unless the store is to be left alone. */
+  first(url: string, bit = false): First | null { return this.now() < this.until ? null : this.of(url, bit) }
+  /** The site's address of the same file. */
+  second(url: string): string {
+    const p = this.own(url), work = WORK.exec(p), set = /\/([^/]+)$/.exec(this.at.works ?? '')?.[1]
+    return work ? (set ? `/through/works/${set}/${work[1]}` : url) : this.at.files && FILE.test(p) ? `/through/files${p}` : url
+  }
+  /** It could not be had there. Only where nothing at all came, or the store itself is broken, nobody else shall wait for it. */
+  lost(status: number, came = false) { if (status ? status < 500 : came) return; this.until = this.now() + REST; for (const f of [...this.left]) f() }
 }
 let at: Partial<Store> = {}; try { at = JSON.parse(told || '{}') as Partial<Store> } catch { /* as if there were none */ }
-export const direct = straight(at, typeof location === 'undefined' ? '' : location.origin)
+export const homes = new Homes(at)
 /** The store's host, for the page to join before it asks for anything. */
 export const host = /^https?:\/\/[^/]+/.exec(at.files ?? '')?.[0]
