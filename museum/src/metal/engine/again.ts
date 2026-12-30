@@ -46,7 +46,7 @@ const rests = new Map<string, { b: Uint8Array<ArrayBuffer>; n: number }>(), NAME
 const keep = (url: string, b: Uint8Array<ArrayBuffer>, n: number) => { rests.delete(url); rests.set(url, { b, n }); let all = 0; for (const [u, r] of [...rests].reverse()) if ((all += r.b.length) > RESTS) rests.delete(u) }
 
 /** `address`: where it is asked for, `url` the name it goes by here. `squeezed`: packed for the way, though nobody says so: what is told of its length is another length. */
-async function once(url: string, o: Asking, past: boolean, address = url, squeezed = false): Promise<{ body: ArrayBuffer; type: string; from: number }> {
+async function once(url: string, o: Asking, past: boolean, address = url, squeezed = false, there?: () => void): Promise<{ body: ArrayBuffer; type: string; from: number }> {
   const stop = new AbortController(), off = () => stop.abort(ended(o.signal!)), silent = o.silent ?? SILENT, queued = Math.max(silent, o.queued ?? QUEUED)
   let last = performance.now(), bell: ReturnType<typeof setTimeout> | undefined, at = last, still = 0, own = 0; const beat = Math.min(1000, silent / 5)
   let met = false; const rest = o.only || squeezed || !NAMED.test(url) ? undefined : rests.get(url), only = o.only ?? (rest && ([rest.n, rest.b.length] as const)); let got: { b: Uint8Array<ArrayBuffer>; n: number } | null = rest ?? null; if (rest) rests.delete(url)
@@ -55,7 +55,7 @@ async function once(url: string, o: Asking, past: boolean, address = url, squeez
   o.signal?.addEventListener('abort', off, { once: true }); bell = setTimeout(watch, beat)
   const over = new Promise<never>((_, no) => stop.signal.addEventListener('abort', () => no(ended(stop.signal)), { once: true })); over.catch(() => {})
   try {
-    const r = await Promise.race([(o.get ?? fetch)(address, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(only ? { headers: { Range: `bytes=${only[0]}-${only[1] - 1}` } } : {}) }), over]); last = came(url); met = true; if (r.ok) o.began?.()
+    const r = await Promise.race([(o.get ?? fetch)(address, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(only ? { headers: { Range: `bytes=${only[0]}-${only[1] - 1}` } } : {}) }), over]); last = came(url); met = true; if (r.ok) { there?.(); o.began?.() }
     if (!r.ok && rest) { got = null; void r.body?.cancel().catch(() => {}); throw new Lost(url, 0, `the rest: ${r.status}`) }
     if (!r.ok) { void r.body?.cancel().catch(() => {}); throw new Lost(url, r.status, String(r.status)) }
     const from = o.only && r.status === 206 ? o.only[0] : 0, type = r.headers.get('content-type') ?? '', packed = squeezed || !!r.headers.get('content-encoding'), on = rest && r.status === 206 && !packed ? rest : null, whole = on ? on.b.length : packed ? 0 : Number(r.headers.get('content-length')) || 0
@@ -64,7 +64,7 @@ async function once(url: string, o: Asking, past: boolean, address = url, squeez
     const source = r.body.getReader(); let to = on ? on.b : new Uint8Array(whole || 65536), n = on ? on.n : 0; const keeps = !o.only && whole > 0 && NAMED.test(url)
     for (;;) {
       const { done, value } = await Promise.race([source.read(), over]); if (done) break
-      last = came(url); if (!n && packed) { const long = lengthOf(value); if (long > to.length) to = new Uint8Array(long) } if (n + value.length > to.length) { const more = new Uint8Array(Math.max(to.length * 2, n + value.length)); more.set(to.subarray(0, n)); to = more }
+      last = came(url); there?.(); if (!n && packed) { const long = lengthOf(value); if (long > to.length) to = new Uint8Array(long) } if (n + value.length > to.length) { const more = new Uint8Array(Math.max(to.length * 2, n + value.length)); more.set(to.subarray(0, n)); to = more }
       to.set(value, n); n += value.length; if (keeps && n < whole) got = { b: to, n }
     }
     if (n >= whole) got = null
@@ -83,7 +83,7 @@ async function asked(url: string, o: Asking) {
   // at the store once; whatever is wrong there, the site is asked in the same breath
   if (first) {
     if (o.signal?.aborted) throw ended(o.signal)
-    try { return await once(url, { ...o, silent: Math.min(o.silent ?? PATIENCE, PATIENCE) }, false, first.url, first.packed) } catch (e) { if (o.signal?.aborted || !(e instanceof Lost)) throw e; from.lost(e.status, e.came) }
+    try { return await once(url, { ...o, silent: Math.min(o.silent ?? PATIENCE, PATIENCE) }, false, first.url, first.packed, () => from.heard()) } catch (e) { if (o.signal?.aborted || !(e instanceof Lost)) throw e; from.lost(e.status, e.came) }
   }
   for (let k = 0; ; k++) {
     if (o.signal?.aborted) throw ended(o.signal)

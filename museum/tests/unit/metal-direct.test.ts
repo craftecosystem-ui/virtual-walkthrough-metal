@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import vm from 'node:vm'
 import zlib from 'node:zlib'
 import { bytes, Lost, part } from '../../src/metal/engine/again'
-import { Homes, homes, REST } from '../../src/metal/engine/direct'
+import { Homes, homes, PATIENCE, REST } from '../../src/metal/engine/direct'
 
 const S = 'https://cdn.example.org/metal', AT = { files: `${S}/files`, works: `${S}/works/0123456789ab`, near: `${S}/near/ba9876543210` }, HERE = 'https://museum.example.org', SHAPE = '/rooms/copper/room.0123abcd.glb', LIGHT = '/rooms/copper/light.0123abcd.part', SKY = '/world/clouds.e28d5371.ktx2', quick = [1, 2, 3]
 const good = () => new Response('abcdefg', { headers: { 'content-length': '7' } }), refused = () => Promise.reject(new TypeError('Failed to fetch')), mute = () => new Promise<Response>(() => {}), status = (n: number) => () => new Response('no', { status: n })
@@ -29,6 +29,10 @@ test('a store that is gone, broken or silent is left alone for five minutes, and
     let now = 0, told = 0; const h = new Homes(AT, '', () => now), n = { ...net(bad, good, h), silent: 40, queued: 40, pauses: [1e9] }, t = performance.now(); h.left.add(() => told++); await bytes(LIGHT, n); await bytes('/pieces/a.glb', n)
     assert.deepEqual(n.asked, ['store', `/through/files${LIGHT}`, '/through/works/0123456789ab/a.glb']); assert.ok(performance.now() - t < 2000); assert.equal(told, 1); now = REST - 1; assert.equal(h.first(SKY), null); now = REST + 1; assert.ok(h.first(SKY))
   }
+})
+test('one file that stands behind the others on a slow line, or fails while others come, does not turn everybody away from the store', async () => {
+  let now = 0; const h = new Homes(AT, '', () => now); await bytes(LIGHT, net(good, good, h)); for (const lose of [() => h.lost(0), () => h.lost(503)]) { now = PATIENCE - 1; lose(); assert.ok(h.first(SKY)) }
+  const from = net(status(404), good, h); now = 10 * PATIENCE; await bytes('/world/moon.1k.webp', from); h.lost(0); assert.equal(h.first(SKY), null, 'bytes from the site, or a refusal, say nothing for the store')
 })
 test('what broke off at the store is gone on with at the site, and the store has done nothing wrong', async () => {
   const half = () => new Response(new ReadableStream<Uint8Array>({ start(c) { c.enqueue(new TextEncoder().encode('abc')); setTimeout(() => c.error(new TypeError('network error')), 2) } }), { headers: { 'content-length': '7' } }), n = net(half, () => new Response('defg', { status: 206, headers: { 'content-length': '4' } }))

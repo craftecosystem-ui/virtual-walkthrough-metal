@@ -173,14 +173,14 @@ if (typeof importScripts === 'function') {
   const PAUSES = [400, 1200, 3000], SILENT = 45000, PATIENCE = 15000
   /** That bytes are coming is told a few times a second: else the museum takes the line for idle. Without a number, so that a page of an older day passes it over. */
   let told = 0
-  const heard = () => { const t = performance.now(); if (t - told > 250) { told = t; postMessage({ heard: true }) } }
+  const heard = (far) => { const t = performance.now(); if (t - told > 250) { told = t; postMessage({ heard: true, far }) } }
   /** Those that are asked for at the store just now, to be turned to the site when the page finds that it does not answer. */
   const first = new Set()
   const once = async (f, past, cut, far) => {
     const stop = new AbortController(), off = () => stop.abort(); let bell = 0; if (cut.aborted) off(); cut.addEventListener('abort', off, { once: true }); const wait = () => { clearTimeout(bell); bell = setTimeout(() => stop.abort(), far ? PATIENCE : SILENT) }; wait(); if (far) first.add(off); let came = false
     try {
       const r = await fetch(f, past ? { signal: stop.signal, cache: 'reload' } : { signal: stop.signal }); came = true; if (!r.ok) throw Object.assign(new Error(`${f}: ${r.status}`), { status: r.status, gone: r.status < 500 && r.status !== 408 && r.status !== 429 })
-      const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); heard(); all.push(value) }
+      const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); heard(Boolean(far)); all.push(value) }
       return await new Blob(all).arrayBuffer()
     } catch (e) { e = e instanceof Error ? e : new Error(String(e)); if (far && !cut.aborted) postMessage({ lost: e.status ?? 0, came }); throw e } finally { clearTimeout(bell); first.delete(off); cut.removeEventListener('abort', off) }
   }

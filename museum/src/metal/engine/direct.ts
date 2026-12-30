@@ -22,6 +22,7 @@ const FILMS = /^\/brand\/landing\/hero\.(webm|mp4)$/, TABLE = /^\/_next\/static\
 
 export class Homes {
   private until = -Infinity
+  private alive = -Infinity
   /** Told when the store is left alone, for those that wait for it elsewhere. */
   readonly left = new Set<() => void>()
   constructor(private at: Partial<Store>, private here = typeof location === 'undefined' ? '' : location.origin, private now: () => number = () => performance.now()) {}
@@ -40,8 +41,10 @@ export class Homes {
     const p = this.own(url), work = WORK.exec(p), set = /\/([^/]+)$/.exec(this.at.works ?? '')?.[1]
     return work ? (set ? `/through/works/${set}/${work[1]}` : url) : this.at.files && FILE.test(p) ? `/through/files${p}` : url
   }
-  /** It could not be had there. Only where nothing at all came, or the store itself is broken, nobody else shall wait for it. */
-  lost(status: number, came = false) { if (status ? status < 500 : came) return; this.until = this.now() + REST; for (const f of [...this.left]) f() }
+  /** Bytes of some file have just come from there. */
+  heard() { this.alive = this.now() }
+  /** It could not be had there. Only where nothing at all came, or the store itself is broken, nobody else shall wait for it; and not while it is giving other files: on a slow line one may stand behind them for long. */
+  lost(status: number, came = false) { if ((status ? status < 500 : came) || this.now() - this.alive < PATIENCE) return; this.until = this.now() + REST; for (const f of [...this.left]) f() }
 }
 let at: Partial<Store> = {}; try { at = JSON.parse(told || '{}') as Partial<Store> } catch { /* as if there were none */ }
 export const homes = new Homes(at)
