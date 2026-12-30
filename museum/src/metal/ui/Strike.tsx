@@ -9,6 +9,7 @@ import { answers, isBell, NOTE, type BellId } from '../sound/tuning'
 import { PLAN } from '../world/plan'
 import { setPrefs, usePrefs } from './prefs'
 import { covered, current, nearest } from './session'
+import { useAimed } from './useAimed'
 
 type Metal = BellId | 'cymbals'
 const REST = 700, GATE = 7
@@ -24,10 +25,10 @@ function Card({ at }: { at: Metal }) {
     const f = (e: KeyboardEvent) => { if (e.code !== 'KeyB' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || covered() || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return; e.preventDefault(); strike() }
     document.addEventListener('keydown', f); return () => document.removeEventListener('keydown', f)
   }, [strike])
-  const name = room(at).name
+  const name = room(at).name, card = useRef<HTMLElement>(null), aimed = useAimed(card, strike)
   const [told, tellIt] = useState(false); useEffect(() => { if (!hits) return; const on = setTimeout(() => tellIt(true)), off = setTimeout(() => tellIt(false), 9000); return () => { clearTimeout(on); clearTimeout(off) } }, [hits]) // on a small screen the card opens for what it says
   return (
-    <section className="sk ui-panel ui-interactive" data-ui data-metal={at} data-told={told || undefined} data-close={!!nearest() || undefined} aria-label={name}>
+    <section ref={card} onClick={aimed} className="sk ui-panel ui-interactive" data-ui data-metal={at} data-told={told || undefined} data-close={!!nearest() || undefined} aria-label={name}>
       <header><h2>{name}</h2><p role="status">{hits > 0 && (bell ? <>{t('bell.note', { name, note: t(`note.${NOTE[bell]}` as Key) })}<small>{t('bell.answer', { names: answers(bell).map((b) => room(b).name).join(', ') })}</small></> : t('cymbals.note'))}</p></header>
       <button type="button" className="gc-strike" aria-keyshortcuts="B" onClick={strike}><span key={hits} className="gc-wave" data-hit={hits > 0 || undefined} aria-hidden="true" /><b>{t(bell ? 'bell.strike' : 'cymbals.strike')}</b><kbd className="ui-kbd" aria-hidden="true">B</kbd></button>
       {!sound && <button type="button" className="ui-info__link" onClick={() => setPrefs({ sound: true })}>{t('hud.soundPlay')}</button>}

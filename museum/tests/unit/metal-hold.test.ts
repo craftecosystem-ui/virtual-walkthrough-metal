@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { Held, sillGates } from '../../src/metal/engine/held'
+import { LAYOUT } from '../../src/metal/world/plan'
 import { mayFetch, tight } from '../../src/metal/engine/hold'
 
 /** A visitor stands still; one room behind is in no sight, and with it the budget is full. How often is it fetched in fifty rounds? */
@@ -19,4 +21,11 @@ test('before that place is gone the oldest makes room, so that the next ones can
 test('a cleared one comes once there is place', () => { assert.ok(!mayFetch(250, true, 640, 900)); assert.ok(mayFetch(250, true, 500, 900)) })
 test('the house asks this rule and remembers what a room gave back', () => {
   const text = readFileSync(new URL('../../src/metal/engine/house.ts', import.meta.url), 'utf8'); assert.match(text, /mayFetch\(this\.cost\(s\), ahead\(s\), held \+ promised, most\)/); assert.match(text, /cost\(s: Suite\) \{ return s\.freed \|\| \(this\.farBell\(s\) \? LIGHT_BELL : likely\(s\.info\.bytes\?\.first\)\) \}/); assert.match(text, /this\.clear\(old\); old\.freed = held - this\.held/)
+})
+test('the gong leaves while somebody is held before the open sill of a hall, and never while they stand on the sill or in an open gate', () => {
+  for (const g of sillGates(LAYOUT.doors)) {
+    const at = (k: number) => ({ x: g.at[0] + g.out[0] * k, y: g.floor, z: g.at[1] + g.out[1] * k }), held = new Held(); let shut = true; const step = (t: number) => held.step(t, (id) => shut && id === g.to, () => false, () => 0, 0, false, () => true)
+    step(0); assert.ok(held.shut(g.to), g.to); for (const k of [-0.05, -0.31, -1]) assert.ok(held.heldBefore(at(k)), `${g.to}, ${k}`); for (const k of [0.01, 0.4, 1]) assert.ok(!held.heldBefore(at(k)), `${g.to}: on the sill, ${k}`); assert.ok(!held.heldBefore({ ...at(-0.3), y: g.floor + 6 }))
+    shut = false; step(100); assert.ok(!held.heldBefore(at(-0.31)), 'nobody is held')
+  }
 })

@@ -35,6 +35,7 @@ import { came, fell } from './without'
 import heavy from '../content/heavy.json'
 import { inTheWay, meets, spread, type Solid } from './clear'
 import { firstOf, meshesOf, nearlyOf } from './open'
+import { renew, Said } from './moment'
 import { finest, lossOf, over, stepOf, together, USUAL, type Lod } from './step'
 
 const V = THREE.Vector3
@@ -44,9 +45,11 @@ const TALL = 0.6
 interface Fold { maps: { t: THREE.Texture; spread: number }[]; /** Metres behind one point of the screen from which on the shape looks as with its whole pictures. */ fit: number; loose: number }
 /** What a ray strikes, how far off, and whether the drawn form is met and not only its box. */
 export interface Struck { q: Placed; t: number; form: boolean }
-export interface Placed { /** Where its middle is as it is drawn, and the lowest it reaches: see `middleOf`. */ mid: THREE.Vector3; low: number; /** Its true points in metres, where the way it lies was reckoned from them. */ real?: readonly (readonly number[])[]; /** The pictures of its far shape. */ fold?: Fold; /** Would be seen, but the core of the great bell stands before it. */ hid?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; /** Since when a file of it is on its way. */ since?: number; /** When it was last one of those that should have their finest file. */ wished?: number; /** What its finest file takes on the card, bytes, once it is known that there was no room for it. */ big?: number; /** Files of it that the store does not have: nobody asks for them again. */ gone?: Set<Lod>; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
+export interface Placed { /** Where its middle is as it is drawn, and the lowest it reaches: see `middleOf`. */ mid: THREE.Vector3; low: number; /** Its true points in metres, where the way it lies was reckoned from them. */ real?: readonly (readonly number[])[]; /** The pictures of its far shape. */ fold?: Fold; /** Would be seen, but the core of the great bell stands before it, or it is behind walls. */ hid?: boolean; /** Behind walls, as the table says. */ veiled?: boolean; /** Not even the mirror of the floor shows it. */ buried?: boolean; /** Left out of the mirror that is being drawn, because its room is not in it. */ out?: boolean; piece: Piece; slot: P.Slot; root: THREE.Group; far: THREE.Object3D | null; near: THREE.Object3D | null; full: THREE.Object3D | null; rest: THREE.Object3D | null; uniforms: Uniforms; state: 0 | 1 | 2 | 3; radius: number; foot: [number, number, number, number] | null; height: number; tall: number; fade: number; used: number; lost: number; /** Since when a file of it is on its way. */ since?: number; /** When it was last one of those that should have their finest file. */ wished?: number; /** What its finest file takes on the card, bytes, once it is known that there was no room for it. */ big?: number; /** Files of it that the store does not have: nobody asks for them again. */ gone?: Set<Lod>; foot_?: { mesh: THREE.Mesh | null; tries: number; next: number }; finish: THREE.Vector4 | null; lamps?: { uKey: [number, number, number]; uRim: [number, number, number] }; fine: [number, number, number]; dims: { w: number; h: number; d: number } | null; }
 /** Halls whose walls are deep in colour: their works get more of their own lamps, and warmer. */
 const WARMER: Partial<Record<P.ZoneId, readonly [number, number, number]>> = { heavens: [2.3, 2.0, 1.6], hours: [2.3, 2.0, 1.6] }
+/** Whether a work is in this picture, or would be but for the walls before it. */
+const stands = (q: Placed | undefined) => !!q && (q.root.visible || !!q.veiled)
 const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* ms: no room and no cover is held for one work longer than this once its file has been asked for. Unpacking has been seen to hang, and then a room stood dark until the emergency limit */ HOLDS = 15000, /* bytes: so much may be held in all for the finest file of a work in the hand, below High */ IN_HAND = 3170 * 1048576, /* ms: so long a finest file outlasts the wish for it, then the near one is enough again */ LASTS = 4000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, /* so many far forms are on their way together */ TOGETHER = 4, /* metres: what one stands right before gets its finer file at once */ BEFORE = 4, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
@@ -87,7 +90,10 @@ export class Works {
   private large = new Map<string, Placed>()
   private props = new Map<string, THREE.Mesh>()
   /** All that is drawn. */
-  private get all() { return [...this.placed.values(), ...this.large.values()] }
+  private get all() { return this.said.of('all', () => [...this.placed.values(), ...this.large.values()]) }
+  /** What is asked for every work is reckoned once a moment (moment.ts). */
+  private said_?: Said
+  private get said() { return (this.said_ ??= new Said()) }
   /** All that a click may mean; an enlargement tells of the work it was made from. */
   get aims(): Iterable<Placed> { return this.all.filter((q) => !isThing(q.piece.id)) }
   /** All that has a body, also what is no work: an eye that leans in keeps clear of it. */
@@ -170,7 +176,7 @@ export class Works {
     ;(u.uKeyDir.value as THREE.Vector3).copy(KEY).applyQuaternion(facing); (u.uRimDir.value as THREE.Vector3).copy(RIM).applyQuaternion(facing); this.aimed(q); this.lamp(q)
   }
 
-  private free(o: THREE.Object3D) { o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); const x = m.material as THREE.RawShaderMaterial; for (const k of ['uMap', 'uNrm', 'uMR', 'uHue', 'uForce']) (x.uniforms[k]?.value as THREE.Texture | null)?.dispose(); x.dispose() }); o.removeFromParent() }
+  private free(o: THREE.Object3D) { renew(); o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); const x = m.material as THREE.RawShaderMaterial; for (const k of ['uMap', 'uNrm', 'uMR', 'uHue', 'uForce']) (x.uniforms[k]?.value as THREE.Texture | null)?.dispose(); x.dispose() }); o.removeFromParent() }
   private bareFoot(q: Placed) { const m = q.foot_?.mesh; if (m) { (m.material as THREE.RawShaderMaterial).uniforms.uMap.value.dispose(); (m.material as THREE.RawShaderMaterial).dispose(); m.geometry.dispose(); m.removeFromParent() } q.foot_ = undefined }
   /** The dark seam where a work touches its stand, finer than the light of the room can hold it. It waits for the room, and gives up after a few tries. Reckoned a little in every picture, for one work at a time; under the cover, where nobody sees a stutter, in longer pieces. */
   private tread(q: Placed) {
@@ -214,7 +220,7 @@ export class Works {
     for (const l of LEVELS) if (q[l]) q[l]!.visible = l === on
   }
   /** The mirror of a polished floor is a smaller picture: a point of it covers more, and each work is drawn into it in the file that is fine enough for such a point. `on`: before the mirror is drawn; without it every work is again as the eye wants it. */
-  mirrored(on: boolean) { const k = SHARE[this.e.tier], due = this.shares; if (k) for (const q of this.all) { if (q.hid) q.root.visible = on; if (on ? q.root.visible && !this.e.house.reflects(q.slot) : q.out) { q.out = on; q.root.visible = !on && !q.hid } if (q.root.visible) this.present(q, !on ? due(q) : q.hid ? 'far' : this.step(q, this.apart(q), k)) } }
+  mirrored(on: boolean) { const k = SHARE[this.e.tier], due = this.shares; if (k) for (const q of this.all) { if (q.hid) q.root.visible = on && !q.buried; if (on ? q.root.visible && !this.e.house.reflects(q.slot) : q.out) { q.out = on; q.root.visible = !on && !q.hid } if (q.root.visible) this.present(q, !on ? due(q) : q.hid && !q.veiled ? 'far' : this.step(q, this.apart(q), k)) } }
   /** Whether the core of the great bell stands before a work of the ground floor, with its stand. */
   private behind(q: Placed) { return q.slot.y < 6 && q.slot.y > -1 && behindCore(this.e.camera.position, q.slot.x, q.slot.z, q.radius + 1) }
   /** Set while a picture is made to be shared: works that belong to their room only are not in it. */
@@ -238,13 +244,13 @@ export class Works {
   }
   show(sees: readonly P.ZoneId[], all = false) {
     const p = this.e.camera.position, away = this.forShow || this.e.film.playing, due = (this.shares = this.due()); this.appearing(performance.now())
-    for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); const on = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT && !(away && roomOnly(q.piece.id)) && !this.roomless(q) && !this.aside.has(q); q.hid = on && this.behind(q); q.root.visible = on && !q.hid; if (q.root.visible) { this.present(q, due(q)); if (d < FOOT) this.tread(q) } if (q.foot_?.mesh) q.foot_.mesh.visible = q.root.visible && d < FOOT * 1.5 && this.e.held !== q }
-    for (const [id, m] of this.props) m.visible = !!(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))?.root.visible
+    for (const q of this.all) { const d = Math.hypot(q.slot.x - p.x, q.slot.z - p.z); const on = !!(q.far || q.near || q.full) && (all || sees.includes(q.slot.zone)) && d < SIGHT && !(away && roomOnly(q.piece.id)) && !this.roomless(q) && !this.aside.has(q); const veil = on && this.e.held !== q ? this.e.house.buries?.({ id: q.piece.id, at: q.slot }) : null; q.veiled = !!veil; q.buried = veil === 'all'; q.hid = on && (!!veil || this.behind(q)); q.root.visible = on && !q.hid; if (q.root.visible) { this.present(q, due(q)); } if (stands(q) && d < FOOT) this.tread(q); if (q.foot_?.mesh) q.foot_.mesh.visible = stands(q) /* its shade on the floor may be seen where it is not */ && d < FOOT * 1.5 && this.e.held !== q }
+    for (const [id, m] of this.props) m.visible = stands(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))
   }
   /** After the rooms have chosen their forms for this picture: a work whose stand is not drawn is not drawn either, so both come and go in the same picture. */
   stand() {
-    let some = false; for (const q of this.all) if (q.root.visible && this.e.held !== q && !this.e.house.holdsStand(q.slot)) { some = true; q.root.visible = false; if (q.foot_?.mesh) q.foot_.mesh.visible = false }
-    if (some) for (const [id, m] of this.props) if (m.visible) m.visible = !!(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))?.root.visible
+    let some = false; for (const q of this.all) if (stands(q) && this.e.held !== q && !this.e.house.holdsStand(q.slot)) { some = true; q.root.visible = q.veiled = q.hid = false; if (q.foot_?.mesh) q.foot_.mesh.visible = false }
+    if (some) for (const [id, m] of this.props) if (m.visible) m.visible = stands(this.large.get(id) ?? this.placed.get(id.slice(0, -1)))
   }
   private near(q: Placed, sees: readonly P.ZoneId[]) { return sees.includes(q.slot.zone) || Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.y - this.e.camera.position.y, q.slot.z - this.e.camera.position.z) < 30 }
   /** How many works are here or known not to come. While this number grows, something is moving. */
@@ -284,9 +290,11 @@ export class Works {
     if (best) void this.fetch(best, want, first || aside || (!!view && want !== 'far')); return !!best
   }
   /** The works of one kind that may have their finest file now. One in the hand has it besides. */
-  private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full' && !q.gone?.has('full') && !q.gone?.has('far'), (q) => this.apart(q)) }
+  private finest(of: Map<string, Placed>) { return this.said.of(of === this.placed ? 'finest' : 'finest large', () => this.finest_(of)) }
+  private finest_(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full' && !q.gone?.has('full') && !q.gone?.has('far'), (q) => this.apart(q)) }
   /** The file each work should have now: what it wants, unless others nearer to the eye have all the places for finest files. */
-  due() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); if (l === 'near' && this.spares(q)) return 'far'; return l === 'full' && ((this.e.held !== q && !may.has(q)) || this.tooMuch(q)) ? 'near' : l } }
+  due() { return this.said.of('due', () => this.dues()) }
+  private dues() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); if (l === 'near' && this.spares(q)) return 'far'; return l === 'full' && ((this.e.held !== q && !may.has(q)) || this.tooMuch(q)) ? 'near' : l } }
   /** Whether a work in a room that cannot be seen from here does with its far file, because more is held than should be. Once given up the near file is asked for again only with a quarter of all to spare, or when its room comes in sight: else it would go and come. On a phone, whose limit is about half as high, the same holds for works in sight in another hall, farther away than `ACROSS`. */
   private spares(q: Placed) { const { house: h, sight } = this.e; return !!sight && !!q.far && !!h.most && this.e.held !== q && q.slot.zone !== get().zone && (!sight.rooms.has(q.slot.room) || (h.small && this.apart(q) > ACROSS)) && (q.near ? h.over : h.room < h.most / 4) }
   /** Bytes that may still be laid on the card for the finest file of this work. One in the hand may go further, High has no such limit. */
@@ -301,7 +309,8 @@ export class Works {
   /** The files of this picture; its mirror asks for the same. */
   private shares: (q: Placed, d?: number) => Lod = () => 'far'
   /** The works and enlargements that are drawn in their finest file now, the one in the hand left out. */
-  private full(): Placed[] { const l = together([...this.finest(this.placed), ...this.finest(this.large)], (q) => this.apart(q), (q) => (heavy as Record<string, number>)[plainId(q.piece.id)] ?? USUAL, this.first, REACH[this.e.tier].keepFull * USUAL); this.first = l[0] ?? null; return l }
+  private full(): Placed[] { return this.said.of('full', () => this.nearest()) }
+  private nearest(): Placed[] { const l = together([...this.finest(this.placed), ...this.finest(this.large)], (q) => this.apart(q), (q) => (heavy as Record<string, number>)[plainId(q.piece.id)] ?? USUAL, this.first, REACH[this.e.tier].keepFull * USUAL); this.first = l[0] ?? null; return l }
   /** The file that stands for one the store does not have: the next coarser one that it has. */
   private instead(q: Placed, l: Lod): Lod { return !q.gone ? l : q.gone.has('far') ? 'far' : l === 'full' && q.gone.has('full') ? this.instead(q, 'near') : l === 'near' && q.gone.has('near') ? 'far' : l }
   /** Whether a work is seen without the file it should have. */
@@ -324,7 +333,7 @@ export class Works {
     for (const m of f.maps) {
       const on = card(m.t); if (!on || less(m) < 1) continue; const same = f.maps.filter((o) => card(o.t) === on), k = Math.min(...same.map(less)); if (k < 1) continue
       const moved = new Map<WebGLTexture, WebGLTexture>(), was = same.map(texel); let did = 0; same.forEach((o, i) => { const n = fewer(this.e.gl, o.t, k, moved); if (n) { did = n; f.fit = Math.max(f.fit, was[i] * 2 ** (n + spare)) } })
-      if (did) { q.far!.userData.weight = undefined; return true }
+      if (did) { q.far!.userData.weight = undefined; renew(); return true }
     }
     return false
   }

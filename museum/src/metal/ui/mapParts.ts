@@ -38,11 +38,13 @@ export function useFloors() {
 const RESTS = 280
 /** A click on another floor: the gong takes one there. To look at its plan alone the pointer rests on it (`peek`), until it leaves the map (`leave`), or the arrow keys lead from floor to floor. */
 export function useFloorRide(here: FloorId, choose: (f: FloorId) => void, after?: () => void) {
-  const { t } = useT(), wait = useRef(0), seen = useRef(false); useEffect(() => () => window.clearTimeout(wait.current), [])
+  const { t } = useT(), wait = useRef(0), seen = useRef(false), /** the floor chosen on purpose, from this one: a glance at another leads back to it, not to one's own */ kept = useRef({ from: here, to: here }), take = (f: FloorId) => { window.clearTimeout(wait.current); seen.current = false; kept.current = { from: here, to: f }; choose(f) }; useEffect(() => () => window.clearTimeout(wait.current), [])
   return {
-    ride: (f: FloorId) => { window.clearTimeout(wait.current); const went = rideTo(f); if (went === 'gone') { seen.current = false; choose(here); after?.() } else { choose(f); if (went === 'shut') toast(t('map.shutAt', { room: t(floorKey(f)) })) } },
+    /** A floor's plan alone, chosen on purpose: it stays. */
+    take,
+    ride: (f: FloorId) => { window.clearTimeout(wait.current); const went = rideTo(f); if (went === 'gone') { take(here); after?.() } else { take(f); if (went === 'shut') toast(t('map.shutAt', { room: t(floorKey(f)) })) } },
     peek: (f: FloorId | null, by?: { pointerType: string }) => { window.clearTimeout(wait.current); if (f && by?.pointerType !== 'touch') wait.current = window.setTimeout(() => { seen.current = true; choose(f) }, RESTS) },
-    leave: () => { window.clearTimeout(wait.current); if (seen.current) { seen.current = false; choose(here) } },
+    leave: () => { window.clearTimeout(wait.current); if (seen.current) { seen.current = false; choose(kept.current.from === here ? kept.current.to : here) } },
   }
 }
 export function useGongAt(): FloorId {

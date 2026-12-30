@@ -110,7 +110,14 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
         if (back) { const b = back; back = null; e.post.fade = 0; cut(() => { set({ phase: 'walk' }); e.teleport(b.x, b.z, b.yaw, b.pitch, b.y) }); e.start(); setAgain(false) }
         else { const begin = () => { if (q.has('autostart') && q.has('guided') && offered('guide')) startGuide(+(q.get('guided') || 1) - 1); else if (q.has('autostart')) { enter({ arrival: !q.has('noarrival') && !shots && !(q.has('tour') && offered('film')) }); if (q.has('tour') && offered('film')) playFilm() } }; backdrop(begin) }
         if (returning) { returning = false; Regain.stands(Date.now()) }
-      } catch (x) { if (!dead) { console.error(x); report(x, 'load'); setTrouble('load') } }
+      } catch (x) {
+        if (dead) return
+        console.error(x); report(x, 'load')
+        // the graphics were lost while the museum was still coming: what was being handed over then fails, often before the browser says why. That is `lost`'s to mend, which builds it again
+        if (canvas.dataset.lost) return
+        if (canvas.getContext('webgl2')?.isContextLost()) return lost(new Event('webglcontextlost')) // asked of the canvas: the engine itself may have failed to stand
+        setTrouble(hasGL() ? 'load' : 'lost')
+      }
     })()
     return () => { dead = true; canvas.removeEventListener('webglcontextlost', lost); uncount(); unpace(); off(); onCue(null); noise?.dispose(); setSound(null); if (engine) { engine.dispose(); engine.gl.forceContextLoss() } canvas.remove(); delete window.__museum }
   }, [tier, trouble, round, exhibition, forced, q, shots, hush])
@@ -181,6 +188,13 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
     else if (k === 'm') { if (ev.shiftKey) setPage({ sheet: 'map' }); else setPrefs({ plan: !planShown(getPrefs().plan) }) } else if (k === 'l') setPage({ sheet: 'works', kept: false }); else if (k === 's' && ev.shiftKey && isStaff(getDesk().user?.role)) setPage({ sheet: 'staff' }); else if (k === 'u') lift(); else if (k === 't') setPage({ sheet: 'todo' }); else if (k === 'k') { if (offered('passport')) setPage({ sheet: 'passport' }) } else if (k === 'g') { if (getDesk().online && offered('book')) setPage({ sheet: 'book' }) } else if (k === 'p') { if (offered('photo')) setPage({ shoot: true }) } else if (k === '?' || k === 'h') setPage({ sheet: 'options' })
   }, [])
   useEffect(() => { document.addEventListener('keydown', keys); return () => document.removeEventListener('keydown', keys) }, [keys])
+
+  // without a connection the page still opens, out of its own store, and then its rooms cannot come: once the connection is back they are asked for again
+  useEffect(() => {
+    if (trouble !== 'load') return
+    const back = () => { setTrouble('none'); setRound((n) => n + 1) }
+    window.addEventListener('online', back); return () => window.removeEventListener('online', back)
+  }, [trouble])
 
   if (trouble !== 'none') return <Trouble kind={trouble} least={tier === 'low'} retry={() => {
     if (trouble === 'lost') { const less = Regain.lighter(tier); if (less) { if (!forced) { was.current = hold.current = true; setPrefs({ quality: less }) } setTier(less); toast(t('trouble.lighter')) } }

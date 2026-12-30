@@ -57,13 +57,15 @@ test('from the door of the hall on the storeys over it come themselves, two at a
   P.dockFor(0, 0, 19.6); const m = museum(), { zone, sight } = m.at(0, 19.6); for (const s of m.l) if (!/^shaft-(house|market|field)$/.test(s.id)) s.state = 'here'
   for (let i = 0; i < 400; i++) m.h.stream(P.SEES[zone], sight); assert.deepEqual(m.begun, ['shaft-house', 'shaft-market']); m.by('shaft-house').state = 'here'; for (let i = 0; i < 400; i++) m.h.stream(P.SEES[zone], sight); assert.deepEqual(m.begun, ['shaft-house', 'shaft-market', 'shaft-field'])
 })
+/** Here a bridge begins without a door between: it belongs to the room. */
+const BRIDGED = P.PLAN.links.flatMap(([a, b]) => (/^span-/.test(a) ? [b] : []))
 test('at every door of the museum, on both sides of it, the view waits on foot for the rooms one stands in and for no other; on the gong for the storey round it and what has no form at all', () => {
   const home = (id: string) => P.LAYOUT.rooms.find((r) => r.id === id)?.zone as string, open = new Set(['link', 'chain', 'cymbals', 'carillon', 'bazaar', 'hold']); let places = 0, spared = 0
   for (const d of P.LAYOUT.doors) for (const floor of new Set(d.y ? [Math.min(...d.y), Math.max(...d.y)] : [P.PLAN.rooms.find((r) => r.id === d.a)?.y ?? 0])) for (const side of [-1.5, -0.4, 0.4, 1.5]) {
     const l = Math.hypot(d.q[0] - d.p[0], d.q[1] - d.p[1]) || 1, x = (d.p[0] + d.q[0]) / 2 + ((d.q[0] - d.p[0]) / l) * side, z = (d.p[1] + d.q[1]) / 2 + ((d.q[1] - d.p[1]) / l) * side, y = Math.abs(P.groundY(x, z, floor) - floor) > 2 ? floor : P.groundY(x, z, floor); P.dockFor(x, y, z)
     const zone = P.zoneIn(x, y + 1, z) as P.ZoneId, eye = { x, y: y + P.EYE, z }, sight = look(eye); if (!sight || open.has(zone)) continue; const m = museum(); set({ zone }); m.e.camera.position.set(eye.x, eye.y, eye.z); const on = P.SIGHT.standing(eye), covers = (id: string) => PACKED.find(([q]) => q === id)?.[1] ?? [], name = `${d.a} > ${d.b} ${side}`
     if (zone === 'gong') { for (const s of m.l) if (s.far) s.state = 'here'; m.by('gong').state = m.by('round').state = 'here'; const left = m.h.awaits(zone, sight); assert.ok(left.length <= 2 && left.every((id) => { const q = STOREYS.find(([n]) => id === `shaft-${n}`); return q && q[1] <= y + 0.5 && q[2] > y + 0.5 }), `${name}: ${left}`); places++; continue }
-    if (!on.some((id) => home(id) === zone) || (zone === 'round' && on.some((id) => id.startsWith('cross-')))) continue; const waited = m.h.awaits(zone, sight).filter((id) => !id.endsWith('-far')); assert.deepEqual(waited.filter((id) => !covers(id).some((c) => on.includes(c))), [], `${name}, in ${on}`); places++
+    if (!on.some((id) => home(id) === zone) || (zone === 'round' && on.some((id) => id.startsWith('cross-')))) continue; const waited = m.h.awaits(zone, sight).filter((id) => !id.endsWith('-far')); assert.deepEqual(waited.filter((id) => !covers(id).some((c) => on.includes(c)) && !(BRIDGED.some((q) => on.includes(q)) && ['lip', 'outside'].includes(id))), [], `${name}, in ${on}`); places++
     m.e.hidden = m.e.unseen = true; if (m.h.awaits(zone, sight, false, true).length > waited.length) spared++
   }
   assert.ok(places > 300, `${places}`); assert.ok(spared > 60, `${spared}`)

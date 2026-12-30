@@ -27,6 +27,16 @@ test('a work is in the mirror of a floor only if the house says that its room is
   q.hid = true; assert.equal(mirror(), false); assert.equal(root.visible, false); there = true; assert.equal(mirror(), true, 'what only the core hides is mirrored'); assert.equal(root.visible, false)
 })
 
+test('a work behind walls is not drawn, stays in the mirror unless that does not show it either, and keeps its shade on the floor', () => {
+  const at = PLAN.stands.find((s) => s.room === 'round')!, zone = 'round' as ZoneId, slot = { ...at, y: 0, zone } as unknown as Slot, camera = new THREE.PerspectiveCamera(60); camera.position.set(at.x, 1.6, at.z + 3)
+  let veil: 'eye' | 'all' | null = null, stand = true; const e = { tier: 'high', held: null, camera, canvas: { height: 900 }, film: { playing: false }, visitor: { pos: camera.position }, house: { shows: () => true, ready: () => true, reflects: () => true, buries: () => veil, holdsStand: () => stand } } as unknown as Engine
+  const works = new Works(e), root = new THREE.Group(), shade = new THREE.Mesh(), q = { piece: { id: 'some', model: 'some' }, slot, root, far: new THREE.Object3D(), near: null, full: null, rest: null, state: 1, radius: 0.4, height: 1, tall: 1, fine: [0, 0, 0], used: 0, lost: -1, fade: 1, foot_: { mesh: shade, tries: 9, next: 1e12 } } as unknown as Placed; works.placed.set('some', q)
+  const drawn = () => { works.show([zone]); works.stand(); const eye = root.visible; works.mirrored(true); const floor = root.visible; works.mirrored(false); assert.equal(root.visible, eye, 'after the mirror as before it'); return [eye, floor, shade.visible] }
+  assert.deepEqual(drawn(), [true, true, true]); veil = 'eye'; assert.deepEqual(drawn(), [false, true, true]); veil = 'all'; assert.deepEqual(drawn(), [false, false, true])
+  veil = 'eye'; stand = false; assert.deepEqual(drawn(), [false, false, false], 'without its stand it is nowhere'); stand = true; veil = null; assert.deepEqual(drawn(), [true, true, true])
+  ;(e as unknown as { held: unknown }).held = q; veil = 'all'; works.show([zone]); assert.equal(root.visible, true, 'one in the hand is always drawn')
+})
+
 test('the floor of the open air mirrors a work only together with its room; the floors of the rooms mirror all as before', () => {
   type Suite = { id: string; state: string; places: object[]; info: { polished?: object } }
   const suite = (id: string, polished?: object, state = 'here') => { const p = { root: { visible: true }, zones: new Set([id]) }; return { id, state, places: [p], info: { polished } } as Suite }, floor = { skins: ['floor'], y: 0 }

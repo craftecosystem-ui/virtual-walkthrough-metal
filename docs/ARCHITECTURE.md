@@ -127,9 +127,17 @@ list, so that polished metal shows their highlights.
 Rooms come one after another while a visitor walks. Two things hide what is not here yet:
 
 - **The cover** falls over every jump, by the map or by a link. It lifts when all that is in sight is here. It stays for as long as one of these is missing, however long that takes: the hall one stands in, a room without which the picture would go dark at once, the ways between the small bells where their floor reaches in, and by the small bells the wall of the great Bell. After two minutes it says so and offers to ask again. Only what is none of these is given up after a while, so that the cover lifts without it.
-- **The dark on foot** closes when the next room is not here. Doors and gates stay shut, and the feet stop before them, until what lies behind has come.
+- **The dark on foot** closes when the next room is not here. Doors and gates stay shut, and the feet stop before them, until what lies behind has come. A gate to the gong waits for every storey in sight behind it, in its light form. Other leaves wait for the room right behind them, and three seconds at most for its works. Where a bridge begins behind them they wait for the bridge, half a minute at most. If something is missing all the same, the last whole picture stays on the screen, with words, until the next whole one is drawn.
 
 Both ask by one rule (`missing` and `needed` in [`house.ts`](../museum/src/metal/engine/house.ts)), so that one does not close behind the other. For the small bells, the ways between them, the Lip and parts of The Hold a light form is enough at first. Measured times: [BUDGETS.md](BUDGETS.md#what-it-costs).
+
+## How a picture keeps its pace
+
+**The sharpness** gives way when pictures come too slowly ([`pace.ts`](../museum/src/metal/engine/pace.ts)). Where fewer points win no time it rises again to the sharpest that costs none.
+
+**Not everything is asked in every picture.** On foot, with no room on its way, what to fetch and what to give back is asked twenty times a second. How far every skin is from the eye is reckoned in shares, some in each picture ([`ways.ts`](../museum/src/metal/engine/ways.ts)); a way that is a few pictures old counts as shorter than it is, never as longer. Where a floor mirrors, only what the mirror did not show is placed anew for the picture itself ([`placing.ts`](../museum/src/metal/engine/placing.ts)).
+
+**What walls hide is drawn all the same.** The code can leave it out by a table of what cannot be seen from where ([`unseen.ts`](../museum/src/metal/engine/unseen.ts), made and proved by [`unseen.mjs`](../museum/scripts/look/unseen.mjs)), but no table is in use: [`unseen.json`](../museum/src/metal/world/unseen.json) is empty. Measured on a tablet on 31 December 2026 it won at most three pictures a second in the six places tried, for there the graphics card holds the pace and not the number of things. In the proof some things were hidden that could be seen through narrow gaps.
 
 ## The film
 
