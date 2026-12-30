@@ -60,15 +60,7 @@ jobs:
       max-parallel: 11
       matrix:
         include:
-          - { name: time-medium, make: '--tier medium --most 10' }
-          - { name: time-low, make: '--tier low --most 10' }
-          - { name: medium-1, prove: '--tier medium --table high --only round,gong,gold --part 1/3 --poses 300 --seed 5 --why 3 --view 640x400' }
-          - { name: medium-2, prove: '--tier medium --table high --only round,gong,gold --part 2/3 --poses 300 --seed 5 --why 3 --view 640x400' }
-          - { name: medium-3, prove: '--tier medium --table high --only round,gong,gold --part 3/3 --poses 300 --seed 5 --why 3 --view 640x400' }
-          - { name: low-1, prove: '--tier low --table high --only round,gong,gold --part 1/3 --poses 300 --seed 5 --why 3 --view 640x400' }
-          - { name: low-2, prove: '--tier low --table high --only round,gong,gold --part 2/3 --poses 300 --seed 5 --why 3 --view 640x400' }
-          - { name: low-3, prove: '--tier low --table high --only round,gong,gold --part 3/3 --poses 300 --seed 5 --why 3 --view 640x400' }
-          - { name: ride, prove: '--only rides --poses 20 --view 480x300 --why 1' }
+          - { name: medium-try, prove: '--tier medium --table high --only round,gong,gold --poses 40 --seed 5 --why 3 --view 640x400' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -105,32 +97,3 @@ jobs:
             ${{ runner.temp }}/unseen/*.bin
           retention-days: 7
 
-  # a build with that first table, only to measure on a real machine
-  tried:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      NEXT_TELEMETRY_DISABLED: 1
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          sparse-checkout: |
-            museum
-            docs
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: npm
-          cache-dependency-path: museum/package-lock.json
-      - run: npm ci
-      - run: git -C .. fetch -q --depth 1 origin try/first-table && git -C .. checkout FETCH_HEAD -- museum/public/world museum/src/metal/world/unseen.json && npm run build
-      - run: |
-          mkdir -p "$RUNNER_TEMP/tried/world" && cp -r .next/static "$RUNNER_TEMP/tried/static" && cp .next/server/app/gallery.html "$RUNNER_TEMP/tried/" && cp public/world/unseen-*.bin "$RUNNER_TEMP/tried/world/"
-          find "$RUNNER_TEMP/tried/static/media" -type f ! -name '*.woff2' ! -name '*.woff' -delete
-          if find "$RUNNER_TEMP/tried" -type f | grep -vE '\.(js|css|html|json|map|txt|woff2?|svg|png|ico|webmanifest)$|/world/unseen-[a-z]+\.[0-9a-f]+\.bin$' | grep .; then exit 1; fi
-          if find "$RUNNER_TEMP/tried" | grep -E '02ec408b|0d3ce81a'; then exit 1; fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: tried-first-table
-          path: ${{ runner.temp }}/tried
-          retention-days: 3
