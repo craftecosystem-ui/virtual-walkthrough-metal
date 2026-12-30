@@ -30,8 +30,8 @@ test('behind the cover the light forms it waits for come first, and the near one
   const { w, asked } = hall(4), view = { eye: { x: 0, y: 1.6, z: 40 }, zones: ['hold'], rooms: new Set(['hold']) }; w.stream(['hold'], 12, view); assert.deepEqual(asked, ['small 0 far', 'small 1 far', 'small 2 far', 'small 3 far', 'machine near low'])
 })
 test('a second start of the engine does nothing: one picture is drawn once', async () => {
-  const was = globalThis.requestAnimationFrame; let asked = 0, drawn = 0; globalThis.requestAnimationFrame = (() => ++asked) as never
-  try { const { Engine } = await import('../../src/metal/engine/engine'), e = Object.create(Engine.prototype) as { start(): void }; Object.assign(e, { clock: { connect: () => {} }, dead: false, frame: () => { drawn++ } }); globalThis.document ??= {} as never; e.start(); e.start(); assert.equal(asked, 1); assert.equal(drawn, 1) } finally { globalThis.requestAnimationFrame = was }
+  const was = globalThis.requestAnimationFrame, page = globalThis.document, heard: string[] = []; let asked = 0, drawn = 0; globalThis.requestAnimationFrame = (() => ++asked) as never
+  try { const { Engine } = await import('../../src/metal/engine/engine'), e = Object.create(Engine.prototype) as { start(): void }; Object.assign(e, { clock: { connect: () => {} }, dead: false, frame: () => { drawn++ } }); globalThis.document = { addEventListener: (k: string) => { heard.push(k) } } as never; e.start(); e.start(); assert.equal(asked, 1); assert.equal(drawn, 1); assert.deepEqual(heard, ['visibilitychange'], 'and it listens once') } finally { globalThis.requestAnimationFrame = was; globalThis.document = page }
 })
 test('while the hall somebody waits for is still to come every work goes behind it, and under the cover those it does not wait for do not begin at all; then they go last, behind everything else', () => {
   const view = { eye: { x: 0, y: 1.6, z: 40 }, zones: ['hold'], rooms: new Set(['hold']) }, aside = { ...view, rooms: new Set(['none']) }, a = hall(2); a.house.hallFirst = true; a.w.stream(['hold'], 12, view); assert.deepEqual(a.asked, ['small 0 far low', 'small 1 far low', 'machine near low'])
