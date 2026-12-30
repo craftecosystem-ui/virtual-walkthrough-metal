@@ -16,12 +16,12 @@ import { setPrefs } from '../../src/metal/ui/prefs'
 const real = performance.now.bind(performance), began = real(); let now = 0; const due: ((t: number) => void)[] = [], on = new Map<string, ((e: unknown) => void)[]>(), target = { addEventListener: (k: string, f: (e: unknown) => void) => void on.set(k, [...(on.get(k) ?? []), f]), removeEventListener: (k: string, f: (e: unknown) => void) => void on.set(k, (on.get(k) ?? []).filter((x) => x !== f)) }
 Object.defineProperty(performance, 'now', { value: () => now + real() - began, configurable: true })
 Object.assign(globalThis, { window: Object.assign(target, { setTimeout: () => 0, clearTimeout: () => {} }), document: { hidden: true }, requestAnimationFrame: (f: (t: number) => void) => due.push(f), cancelAnimationFrame: (n: number) => { if (n) due[n - 1] = () => {} }, location: { search: '', hash: '' }, matchMedia: () => ({ matches: false }) })
-const { attach } = await import('../../src/metal/ui/session'), { climbFrom, endRide, rideTo, riding, stepOn } = await import('../../src/metal/ui/ride')
+const { attach, canGoBack, cut, goBack } = await import('../../src/metal/ui/session'), { climbFrom, endRide, rideTo, riding, stepOn } = await import('../../src/metal/ui/ride')
 
 const c = colliderOf(roughOf(MUSEUM, { r: SHAFT.r, wall: SHAFT.wall, low: FLOORS.fire - 1, high: FLOORS.crown - 0.4, gong: THE_GONG, stops: THE_GONG.stops.map((s) => ({ ...s })) })); c.movers = [THE_GONG]
-const b = new Body(c); let walk: Stroll | null = null, sets = 0, gate: Held | null = null, shut = false
-const visitor = { pos: b.p, body: b, yaw: 0, pitch: 0, stick: { x: 0, y: 0 }, halt: () => { walk = null }, walkTo: (s: Spot) => { walk = new Stroll([s], b.p, walk?.time ?? 0) }, look: () => {} }
-const e = { canvas: target, visitor, film: { update: () => {}, playing: false }, house: { pit: { ready: 1 }, doors: { stops: false } as { stops: boolean } }, post: { fade: 1 }, fitToSee: true, gong: THE_GONG, stoodWhole: null, closePiece: () => {}, coverEnded: () => true, teleport: (x: number, z: number, _a: number, _p: number, y: number) => { sets++; dockFor(x, y, z); walk = null; b.place(x, y, z) } }
+const b = new Body(c); let went = '', walk: Stroll | null = null, sets = 0, gate: Held | null = null, shut = false
+const visitor = { pos: b.p, body: b, yaw: 0, pitch: 0, stick: { x: 0, y: 0 }, halt: () => { walk = null }, goTo: (z: string) => { went = z }, walkTo: (s: Spot) => { walk = new Stroll([s], b.p, walk?.time ?? 0) }, look: () => {} }
+const e = { canvas: target, visitor, film: { update: () => {}, playing: false }, house: { pit: { ready: 1 }, doors: { stops: false } as { stops: boolean } }, post: { fade: 1 }, fitToSee: true, gong: THE_GONG, stoodWhole: null as number[] | null, closePiece: () => {}, coverEnded: () => true, teleport: (x: number, z: number, _a: number, _p: number, y: number) => { sets++; dockFor(x, y, z); walk = null; b.place(x, y, z) } }
 attach(e as never); set({ phase: 'walk' })
 /** One picture of the page and of the museum. */
 function frame(dt = 1 / 30) {
@@ -86,3 +86,10 @@ test('the figures outside the bell stay out of the list unless the museum wants 
   const { rooms } = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, { crowd?: never; glb: string }> }, has = (l: typeof rooms) => Object.keys(l).filter((k) => l[k].crowd); assert.deepEqual(has(rooms), ['outside']); assert.deepEqual(has(peopled(rooms)), []); assert.deepEqual(has(peopled(rooms, true)), ['outside']); assert.ok(!JSON.stringify(peopled(rooms)).includes('/people.')); assert.ok(LAYOUT.rooms.length)
 })
 test('the title of the museum page is the name alone', () => assert.match(readFileSync('app/gallery/page.tsx', 'utf8'), /page: \{ absolute: SITE\.shortName \}/))
+test('the way back from the dark leads to the last place that was seen, and to the entrance if there was none', () => {
+  endRide(); set({ phase: 'walk' }); const seen = [1, 20, 0, 0, 0]
+  try {
+    e.fitToSee = false; e.stoodWhole = seen; cut(() => {}); assert.ok(canGoBack(), 'one dark led into another'); e.stoodWhole = null; b.place(5, 0, 30); went = ''; sets = 0; e.fitToSee = true; goBack(); assert.deepEqual([sets, went], [1, '']); assert.ok(Math.hypot(b.p.x - seen[0], b.p.z - seen[1]) < 0.01, `${b.p.toArray()}`); for (let k = 0; k < 60; k++) frame()
+    assert.ok(!canGoBack()); goBack(); assert.equal(went, '', 'nothing is dark: nothing happens'); set({ slow: true }); goBack(); assert.deepEqual([sets, went], [1, 'link'])
+  } finally { e.fitToSee = true; e.stoodWhole = null; set({ slow: false }); for (let k = 0; k < 60; k++) frame() }
+})

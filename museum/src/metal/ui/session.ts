@@ -90,7 +90,7 @@ const brought = () => { dark = 0; if (get().bringing || get().share !== null) se
 export function cut(change: () => void) {
   const e = engine; if (!e) return
   shutter?.abort()
-  if (!pending && !dark) { const v = e.visitor; before = (get().phase === 'walk' || get().phase === 'inspect') && !e.film.playing && e.fitToSee ? [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] : null }
+  if (!pending && !dark) { const v = e.visitor; before = (get().phase === 'walk' || get().phase === 'inspect') && !e.film.playing ? (e.fitToSee ? [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] : e.stoodWhole /* it was dark already: back to the last place that was seen */) : null }
   // in a tab that is not seen nothing is drawn: the change comes at once, and the cover lies over it when the tab is seen again
   if (document.hidden) { cancelAnimationFrame(fading); pending = null; change(); if (e.fitToSee) { brought(); e.post.fade = 1; return } dark = performance.now(); began = dark - 240; e.post.fade = 0; fading = requestAnimationFrame(lift(e)); return }
   if (pending) { pending = change; return }
@@ -114,7 +114,7 @@ function lift(e: Engine) {
 /** Whether there is a place to go back to from under the cover. Who came by a link has none and is taken to the entrance. */
 export const canGoBack = () => (dark ? before : engine?.stoodWhole) != null
 /** From under the cover back to where the visitor was. That room was whole; should it have gone meanwhile, the cover waits for it too. */
-export function goBack() { const e = engine; if (!e || (!dark && !e.stoodWhole)) return; const at = dark ? before : e.stoodWhole; cut(() => { walk(); if (at) e.teleport(...at); else goRoom('link') }) }
+export function goBack() { const e = engine; if (!e || (!dark && !e.stoodWhole && !get().slow /* the button stands there: “To the entrance” */)) return; const at = dark ? before : e.stoodWhole; cut(() => { walk(); if (at) e.teleport(...at); else goRoom('link') }) }
 function travel(change: () => void, then?: () => void) { if (!engine) return; cut(() => { walk(); change(); then?.() }) }
 
 /** Down from the air, wherever one goes next. */
