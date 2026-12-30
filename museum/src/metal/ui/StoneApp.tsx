@@ -110,7 +110,14 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
         if (back) { const b = back; back = null; e.post.fade = 0; cut(() => { set({ phase: 'walk' }); e.teleport(b.x, b.z, b.yaw, b.pitch, b.y) }); e.start(); setAgain(false) }
         else { const begin = () => { if (q.has('autostart') && q.has('guided') && offered('guide')) startGuide(+(q.get('guided') || 1) - 1); else if (q.has('autostart')) { enter({ arrival: !q.has('noarrival') && !shots && !(q.has('tour') && offered('film')) }); if (q.has('tour') && offered('film')) playFilm() } }; backdrop(begin) }
         if (returning) { returning = false; Regain.stands(Date.now()) }
-      } catch (x) { if (!dead) { console.error(x); report(x, 'load'); setTrouble('load') } }
+      } catch (x) {
+        if (dead) return
+        console.error(x); report(x, 'load')
+        // the graphics were lost while the museum was still coming: what was being handed over then fails, often before the browser says why. That is `lost`'s to mend, which builds it again
+        if (canvas.dataset.lost) return
+        if (engine?.gl.getContext().isContextLost()) return lost(new Event('webglcontextlost'))
+        setTrouble(returning && !hasGL() ? 'lost' : 'load')
+      }
     })()
     return () => { dead = true; canvas.removeEventListener('webglcontextlost', lost); uncount(); unpace(); off(); onCue(null); noise?.dispose(); setSound(null); if (engine) { engine.dispose(); engine.gl.forceContextLoss() } canvas.remove(); delete window.__museum }
   }, [tier, trouble, round, exhibition, forced, q, shots, hush])
