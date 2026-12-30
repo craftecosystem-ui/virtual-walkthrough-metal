@@ -131,6 +131,14 @@ Rooms come one after another while a visitor walks. Two things hide what is not 
 
 Both ask by one rule (`missing` and `needed` in [`house.ts`](../museum/src/metal/engine/house.ts)), so that one does not close behind the other. For the small bells, the ways between them, the Lip and parts of The Hold a light form is enough at first. Measured times: [BUDGETS.md](BUDGETS.md#what-it-costs).
 
+## How a picture keeps its pace
+
+**The sharpness** gives way when pictures come too slowly ([`pace.ts`](../museum/src/metal/engine/pace.ts)). Where fewer points win no time it rises again to the sharpest that costs none.
+
+**Not everything is asked in every picture.** On foot, with no room on its way, what to fetch and what to give back is asked twenty times a second. How far every skin is from the eye is reckoned in shares, some in each picture ([`ways.ts`](../museum/src/metal/engine/ways.ts)); a way that is a few pictures old counts as shorter than it is, never as longer. Where a floor mirrors, only what the mirror did not show is placed anew for the picture itself ([`placing.ts`](../museum/src/metal/engine/placing.ts)).
+
+**What walls hide is drawn all the same.** The code can leave it out by a table of what cannot be seen from where ([`unseen.ts`](../museum/src/metal/engine/unseen.ts), made and proved by [`unseen.mjs`](../museum/scripts/look/unseen.mjs)), but no table is in use: [`unseen.json`](../museum/src/metal/world/unseen.json) is empty. Measured on a tablet on 31 December 2026 it won at most three pictures a second in the six places tried, for there the graphics card holds the pace and not the number of things. In the proof some things were hidden that could be seen through narrow gaps.
+
 ## The film
 
 Two flights share one player (`museum/src/metal/engine/film.ts`). The **arrival** is played when somebody enters: seven stops, 24 seconds, fixed in the build. The **film** goes through all levels in about seven minutes and begins with the same flight. Its stops are `museum/src/metal/content/tour.json`, drawn by `museum/scripts/film/path.ts`; the studio and Sutradhar change this list, up to 240 stops.

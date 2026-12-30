@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { ClampToEdgeWrapping, RepeatWrapping } from 'three'
 import { comingOf, MADE, onlyFarther, shareOf } from '../../src/metal/engine/until'
 import { smaller, upwards, wrapOf } from '../../src/metal/engine/sharp'
-import { coverOf, percent, SLOW } from '../../src/metal/engine/cover'
+import { coverOf, percent, SLOW, staysOn } from '../../src/metal/engine/cover'
 import { Patience } from '../../src/metal/engine/without'
 import { ENGLISH, wordsOf } from '../../src/metal/i18n/core'
 
@@ -13,6 +13,12 @@ test('the cover stays until the room is whole, however long that takes, as long 
   assert.equal(coverOf(false, SLOW - 1).tells, false); assert.equal(coverOf(false, SLOW).tells, true)
   const s = fs.readFileSync('src/metal/ui/session.ts', 'utf8'); assert.doesNotMatch(s, /waited < \d/, 'no time limit of its own lifts the cover')
   assert.match(s, /coverOf\(e\.fitToSee, performance\.now\(\) - dark, e\.coverEnded\(performance\.now\(\) - dark\)\)/)
+})
+test('while something is waited for on foot the last whole picture stays on the screen, and nothing black takes its place', () => {
+  const dark = { shut: 0, fade: 1 }, size = 3048 * 65536 + 1900; assert.ok(staysOn(true, dark, size, size))
+  assert.ok(!staysOn(true, { shut: 1, fade: 1 }, size, size), 'whatever is whole is shown at once'); assert.ok(!staysOn(true, { shut: 0, fade: 0 }, size, size), 'under the cover of a jump the old place goes')
+  assert.ok(!staysOn(true, dark, 0, size), 'where nothing whole was shown nothing stays'); assert.ok(!staysOn(true, dark, size, size + 1), 'a screen of another size is empty'); assert.ok(!staysOn(false, dark, size, size), 'a photograph is taken anew')
+  const s = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.ok(s.includes('if (!this.stays) this.post.run(to)'), 'the screen itself is not touched'); assert.ok(s.includes('!this.stays ? Math.min(1, this.post.shut + dt * 3) : 1'), 'after it the next picture is light at once')
 })
 test('once nothing more comes the cover lifts: nobody waits in the dark for ever', () => {
   const p = new Patience(); let t = 0; while (coverOf(false, t, p.ended(true, 'bronze', 0.4, 0, t)).stays) { t += 1000; assert.ok(t < 60000, 'waits for ever') }
