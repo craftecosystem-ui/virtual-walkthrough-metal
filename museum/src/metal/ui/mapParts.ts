@@ -6,10 +6,11 @@ import { useT, type Key, type Lang } from '../i18n'
 import { live, useLive } from '../live-visitors/live'
 import { closed, machinesShown, shutAt } from '../sutradhar/shown'
 import { gatheringOf, type Gathering } from '../world/gathering'
-import { NAMES, THE_GONG, type ZoneId } from '../world/plan'
+import { MUSEUM, NAMES, THE_GONG, zoneAt, type ZoneId } from '../world/plan'
 import { placesOf } from '../world/twins'
 import { onView } from './content'
 import { floorAt, GROUND, OPEN, type FloorId, type Place } from './plan2d'
+import { lookFrom, spotOn } from './mapSpot'
 import { rideTo } from './ride'
 import { current, toast, visitMachine, visitPiece, visitRoom, visitSpot } from './session'
 
@@ -67,14 +68,20 @@ export const visit = (w: Shown) => (w.ours ? visitMachine(w.id) : visitPiece(w.i
 /** “12 works · 8 reconstructions of ours” */
 export function useCount() { const { t } = useT(); return (l: readonly Shown[]) => { const ours = l.filter((w) => w.ours).length, n = l.length - ours; return [...(n ? [n === 1 ? t('count.work') : t('count.works', { n })] : []), ...(ours ? [ours === 1 ? t('count.ours1') : t('count.ours', { n: ours })] : [])].join(' · ') } }
 export type Went = 'gone' | 'shut' | 'busy'
-export function goTo(p: Place): Went {
+/** A spot of the map in metres, and the floor that is drawn there. */
+export interface Spot { x: number; z: number; floor: FloorId }
+/** With a spot, to that very spot or as near to it as one can stand; without one, to where one arrives in that place. */
+export function goTo(p: Place, spot?: Spot | null): Went {
   if (!isOpen(p)) return 'shut'
-  if (p.id === 'gong') { if (!THE_GONG.still) return 'busy'; visitSpot(0, 7.4, 0, 0, THE_GONG.aloft ? THE_GONG.stops.at(-1)!.y : THE_GONG.y) } else if (p.pose) visitSpot(...p.pose); else visitRoom(p.id)
+  if (p.id === 'gong' && !THE_GONG.still) return 'busy'
+  const e = current(), at = e && spot ? spotOn(MUSEUM, p.id, spot.x, spot.z, (x, z, y) => floorAt(x, z, y) === spot.floor && !shutAt(x, z, y), e.obstacles()) : null
+  if (e && at) { visitSpot(at.x, at.z, lookFrom(MUSEUM, at, (e.visitor.yaw * 180) / Math.PI), 0, at.y); return 'gone' }
+  if (p.id === 'gong') { visitSpot(0, 7.4, 0, 0, THE_GONG.aloft ? THE_GONG.stops.at(-1)!.y : THE_GONG.y) } else if (p.pose) visitSpot(...p.pose); else visitRoom(p.id)
   return 'gone'
 }
 export function useGo(after?: () => void) {
   const { t } = useT(), nameOf = useNames(), say = useShut()
-  return (p: Place) => { const went = goTo(p); if (went === 'gone') after?.(); else toast(went === 'busy' ? t('gong.busy') : say(p, nameOf(p.id))) }
+  return (p: Place, spot?: Spot | null) => { const went = goTo(p, spot); if (went === 'gone') after?.(); else toast(went === 'busy' ? t('gong.busy') : say(p, nameOf(p.id))) }
 }
 
 export function useFloorName() { const { t } = useT(); return (id: FloorId) => (OPEN[id] ? t(floorKey(id)) : t('map.shutAt', { room: t(floorKey(id)) })) }

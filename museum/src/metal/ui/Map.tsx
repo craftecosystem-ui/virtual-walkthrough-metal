@@ -9,7 +9,8 @@ import { THE_GONG, type ZoneId } from '../world/plan'
 import { useMapSize } from './column'
 import { SheetFrame } from './Frame'
 import { IconMap, IconMinus } from './icons'
-import { CONE, FAN, floorKey, isOpen, useCount, useFloorName, useFloorRide, useFloors, useGo, useGongAt, useNames, useOthers, useShut, useWorks, visit, type Hot, type Kind, type Shown } from './mapParts'
+import { CONE, FAN, floorKey, isOpen, useCount, useFloorName, useFloorRide, useFloors, useGo, useGongAt, useNames, useOthers, useShut, useWorks, visit, type Hot, type Kind, type Shown, type Spot } from './mapParts'
+import { pointOn } from './mapSpot'
 import { CardSwitch, ViewChoice } from './MapSwitch'
 import { ASPECT, Paper } from './Paper'
 import { BELLS, FLOOR, floorAt, frameOf, GROUND, LISTED, OPEN, PLACES, RIM, SECTION, type FloorId, type Frame, type Place } from './plan2d'
@@ -55,7 +56,7 @@ function Rim({ uid, here, shown, choose, by, quiet }: { uid: string; here: Floor
 }
 
 const LETTERS: Record<Kind, number> = { whole: 5.5, round: 2.6, full: 4.55 }, DOTS: Record<Kind, number> = { whole: 0.0145, round: 0.026, full: 0.0125 }
-function Astrolabe({ kind, here, shown, choose, by, works, hot, onHot, go }: { kind: Kind; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; by: Floors; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void }) {
+function Astrolabe({ kind, here, shown, choose, by, works, hot, onHot, go }: { kind: Kind; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; by: Floors; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place, spot?: Spot | null) => void }) {
   const zone = useStone((s) => s.zone), { t, station, lang } = useT(), nameOf = useNames(), say = useShut(), others = useOthers(), gongAt = useGongAt(), done = useStamps(), north = northOf(t('map.north')), uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const slab = useRef<HTMLDivElement>(null), me = useRef<HTMLDivElement>(null), full = kind === 'full', close = kind === 'round' && shown === here, floor = FLOOR[shown], base = close ? floor.near : floor.reach, { sheet } = floor, wide = full ? 1 : setting('map', 'span'), dot = base * DOTS[close ? 'round' : full ? 'full' : 'whole']
   useEffect(() => { const k = setTimeout(fetchPlates, 1200); return () => clearTimeout(k) }, [])
@@ -87,7 +88,7 @@ function Astrolabe({ kind, here, shown, choose, by, works, hot, onHot, go }: { k
               {PLACES[shown].map((p) => { const name = nameOf(p.id), open = isOpen(p), on = open && zone === p.id && shown === here; return (
                 <path key={p.key} className={`ui-map__zone mm-place${on ? ' is-current' : ''}`} data-room={p.id} data-hot={(hot?.zone === p.id && !hot.work) || undefined} data-shut={!open || undefined} d={p.d} style={open ? undefined : { fill: `url(#${uid}-shut)` }}
                   role="button" tabIndex={full ? -1 : 0} aria-disabled={!open || undefined} aria-label={say(p, name)} aria-current={on ? 'location' : undefined}
-                  onClick={() => go(p)} onPointerEnter={() => onHot({ zone: p.id })} onPointerLeave={() => onHot(null)} onFocus={() => onHot({ zone: p.id })} onBlur={() => onHot(null)}
+                  onClick={(e) => { const at = pointOn(e.currentTarget.ownerSVGElement, e); go(p, at && { x: at.x, z: at.y, floor: shown }) }} onPointerEnter={() => onHot({ zone: p.id })} onPointerLeave={() => onHot(null)} onFocus={() => onHot({ zone: p.id })} onBlur={() => onHot(null)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(p) } }} />) })}
               {works.map((w) => w.floor === shown && <circle key={w.key} className="st-dot" data-g={w.ours ? 'workshop' : undefined} data-hot={hot?.work === w.id || undefined} cx={w.x} cy={w.z} r={dot * (hot?.work === w.id ? 1.7 : 1)} {...(full ? { onClick: () => visit(w), onPointerEnter: () => onHot({ zone: w.zone, work: w.id }), onPointerLeave: () => onHot(null) } : {})} />)}
               {stationsShown().filter((s) => floorAt(s.x, s.z, s.y) === shown).map((s) => { const r = dot * 1.7; return <path key={s.id} className="st-do" data-done={s.id in done || undefined} d={`M${s.x} ${s.z - r}l${r} ${r}-${r} ${r}-${r}-${r}Z`} {...(full ? { onClick: () => visitStation(s.id) } : {})}><title>{station(s.id).name}</title></path> })}
