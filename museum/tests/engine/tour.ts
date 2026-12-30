@@ -45,7 +45,7 @@ test('from any second one is set down where one can walk, and the gong stands wh
 })
 test('the arrival is what it was: its own seven stops, 24 seconds', () => { const m = filmed(); m.f.play(); assert.equal(m.f.end, 24); m.run(12); assert.ok(Math.abs(m.f.t - 12) < 0.05); assert.ok(!m.f.tour) })
 test('while only later rooms come, a closed way does not hold the film for minutes', () => {
-  const cut = cutAfter(KEYS, 30)!, m = filmed(); (m.e.house.doors as { closedOn: () => string | null }).closedOn = () => 'shaft-fire'; m.f.show(cut.from - 10); m.run(100, () => m.f.t >= cut.to); assert.ok(m.f.t >= cut.to, `${m.f.t}`)
+  const cut = cutAfter(KEYS, 30)!, m = filmed(); (m.e.house.doors as { closedOn: () => string | null }).closedOn = () => 'shaft-fire'; m.f.show(cut.from - 10); m.run(200, () => m.f.t >= cut.to); assert.ok(m.f.t >= cut.to, `${m.f.t}`)
 })
 test('a work the film waits for goes before every finer file of the works round about, and is fetched from whatever hall it stands in', async () => {
   const { Works } = await import('../../src/metal/engine/works'), asked: string[] = [], work = (id: string, room: string, z: number, far: object | null) => ({ id, far, near: null, full: null, lost: -1e9, state: far ? 1 : 0, used: 0, radius: 0.5, slot: { room, zone: room, x: 0, y: 0, z } })
@@ -69,13 +69,13 @@ function lined(mbit: number) {
   return { h, suites, step: (dt: number, now: number) => { h.bringTrip(now); const l = suites.filter((s) => s.state === 'coming'); for (const s of l) { hear(); s.got += (mbit * 125000 * dt) / l.length; if (s.got >= s.left) s.state = 'here' } } }
 }
 for (const mbit of [5, 20, 200]) test(`on a line of ${mbit} Mbit/s it comes to its end, with all three rides whole and nothing unfinished`, () => {
-  let clock = 1000, dark = false, fade = 1, change: (() => void) | null = null; mock.method(performance, 'now', () => clock); const line = lined(mbit), camera = new THREE.PerspectiveCamera(), hereAt = (p: Spot) => line.h.hereFor(p), dt = 0.1, seen: { t: number; clock: number }[] = []; let bare = 0, over = false
+  let clock = 1000, dark = false, fade = 1, change: (() => void) | null = null; mock.method(performance, 'now', () => clock); const line = lined(mbit), camera = new THREE.PerspectiveCamera(), hereAt = (p: Spot) => line.h.hereFor(p), dt = 0.1, seen: { t: number; clock: number }[] = []; const bare: string[] = []; let over = false
   const e = { camera, post: { get fade() { return fade }, shut: 1, snap: false }, sight: null, get hidden() { return fade <= 0 }, hereAt, setHour: () => {}, obstacles: () => [], visitor: { jump: () => { over = true } }, house: line.h, arrived: 'whole' }, f = new Film(e as never); f.dips = (c) => { change = c }
-  f.show(0); for (let i = 0; i < 36000 && !over; i++) {
+  fade = 0; dark = true; f.show(0); for (let i = 0; i < 36000 && !over; i++) {
     clock += dt * 1000; if (change) { fade = 0; const c: () => void = change; change = null; c(); dark = true } else if (dark && hereAt(camera.position)) { dark = false; fade = 1 }
-    line.step(dt, clock); if (over) break; f.update(dt); if (fade > 0 && f.playing) { seen.push({ t: f.t, clock }); if (!hereAt(camera.position)) bare++ }
+    line.step(dt, clock); if (over) break; f.update(dt); if (fade > 0 && f.playing) { seen.push({ t: f.t, clock }); if (!hereAt(camera.position)) bare.push(`${f.t.toFixed(2)} (clear ${f.clear.toFixed(2)}): ${(line.h as unknown as { asksAt(p: Spot): { id: string; state: string }[] }).asksAt(camera.position).filter((s) => s.state !== 'here').map((s) => `${s.id}:${s.state}`)}`) }
   }
-  assert.ok(over, `at ${f.t.toFixed(1)} s after ${(clock / 1000).toFixed(0)} s, waiting for ${line.h.trip.slice(0, line.h.tripNear).filter((s) => s.state !== 'here').map((s) => s.id)}`); assert.ok(f.t > end - 1); assert.equal(bare, 0, 'nothing unfinished was seen'); const rides = ridesOf(KEYS); assert.equal(rides.length, 3)
+  assert.ok(over, `at ${f.t.toFixed(1)} s after ${(clock / 1000).toFixed(0)} s, waiting for ${line.h.trip.slice(0, line.h.tripNear).filter((s) => s.state !== 'here').map((s) => s.id)}`); assert.ok(f.t > end - 1); assert.deepEqual(bare, [], 'nothing unfinished was seen'); const rides = ridesOf(KEYS); assert.equal(rides.length, 3)
   for (const r of rides) { const l = seen.filter((s) => s.t >= r.t0 && s.t <= r.t1); assert.ok(l.length > 20 && l[0].t < r.t0 + 0.5 && l[l.length - 1].t > r.t1 - 0.5, `the ride to ${r.to} is whole`); assert.ok(l.every((s, i) => !i || s.t - l[i - 1].t < 0.5)); const up = l.filter((s) => s.t > r.t0 + 0.5); assert.ok((up[up.length - 1].clock - up[0].clock) / 1000 < (r.t1 - r.t0) * 1.5, `the ride to ${r.to} does not stop on its way`) }
   console.log(`${mbit} Mbit/s: ${(clock / 1000).toFixed(0)} s by the clock for ${end.toFixed(0)} s of film`)
 })

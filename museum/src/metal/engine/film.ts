@@ -59,6 +59,8 @@ export class Film {
   /** Whether it has stood still for a while because something is on its way. */
   get waits() { return this.playing && this.tour && this.stoodFor > 0 && performance.now() - this.since > SAYS }
   private reach = LATER
+  /** Where it went on when nothing came any more. */
+  private left = -Infinity
   /** Up to which second everything is here. */
   clear = 0
   private to: number | null = null
@@ -79,7 +81,7 @@ export class Film {
   play(from = 0, to = ARRIVAL[ARRIVAL.length - 1].t, then: (() => void) | null = null) { this.tour = false; this.begin(from, to, then) }
   /** The film through all levels, from any second of it. Called under the dark. */
   show(from = 0, then: (() => void) | null = null) { this.tour = true; from = this.from(from) ?? 0; this.weather = { was: weatherOf(get()), now: weatherOf(get()) }; this.hours = true; this.begin(from, KEYS[KEYS.length - 1].t, then) }
-  private begin(from: number, to: number, then: (() => void) | null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; this.pace = 1; this.waited = this.stoodFor = this.looked = 0; this.looks = null; this.to = null; this.ending = false; this.reach = LATER; this.clear = from; set({ phase: 'film', open: null }); if (this.tour) this.opens(); this.update(0) }
+  private begin(from: number, to: number, then: (() => void) | null) { this.t = from; this.end = to; this.playing = true; this.then = then; this.hour = null; this.pace = 1; this.waited = this.stoodFor = this.looked = 0; this.looks = null; this.to = null; this.ending = false; this.reach = LATER; this.left = -Infinity; this.clear = from; set({ phase: 'film', open: null }); if (this.tour) this.opens(); this.update(0) }
   stop() {
     if (!this.playing) return; this.playing = false; this.soon = []; this.next = this.ride = null; this.to = null; this.e.house.trip = []
     /* the visitor's own weather comes back, unless he has chosen another meanwhile */ const w = this.weather; this.weather = null; if (w && w.now !== w.was && weatherOf(get()) === w.now) setWeather(w.was)
@@ -143,7 +145,7 @@ export class Film {
   /** Where it goes on when nothing comes any more: the end of the ride that waits, else the next place that is here, else behind the next cut; null at the end. */
   private beyond(): number | null {
     const ride = ridesOf(KEYS).find((r) => this.t < r.t1 - 0.1 && this.clear + LOOK * 1.5 >= r.t0); if (ride) return ride.t1 + 0.05
-    const cut = cutAfter(KEYS, this.t), last = cut?.from ?? this.end, p = new THREE.Vector3(), l = new THREE.Vector3(); for (let u = this.clear + LOOK * 2; u < last - 1; u += LOOK) { this.at(u, p, l); if (this.open(u) && this.e.hereAt(p) && !ridesOf(KEYS).some((r) => u > r.t0 && u < r.t1)) return u }
+    const cut = cutAfter(KEYS, this.t), last = cut?.from ?? this.end, p = new THREE.Vector3(), l = new THREE.Vector3(), again = Math.abs(this.t - this.left) < 6 /* the way is closed there too */; if (!again) for (let u = this.clear + LOOK * 2; u < last - 1; u += LOOK) { this.at(u, p, l); if (this.open(u) && this.e.hereAt(p) && !ridesOf(KEYS).some((r) => u > r.t0 && u < r.t1)) return (this.left = u) }
     return cut?.to ?? null
   }
   update(dt: number) {
