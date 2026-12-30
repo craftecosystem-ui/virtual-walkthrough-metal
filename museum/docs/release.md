@@ -10,6 +10,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 | Fourth | 29 December 2026, 19:39 | `7e915332` | `293e37aca265`: the same files, and six of the Body anew | see below |
 | Fifth | 29 December 2026, 21:42 | `eedc1ea1` | `293e37aca265`, the same files | see below |
 | Sixth | 29 December 2026, 22:08 | `38488a09` | `293e37aca265`, the same files | see below |
+| Seventh | on its way | not live yet | `9cbcb7113b32`: the same files, and the light picture of the Body anew | see below |
 
 `https://great-bell.vercel.app/api/health` names the commit that is live.
 
@@ -58,6 +59,18 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **Pointing at a work.** The work that is really met under the pointer is meant, to the edges of a wide one, and a press opens it also where no way leads. Of about 755 works 3 to 10 still miss within four metres, before it was 25 to 35: what is left opens the neighbour in front.
 - **The open sky.** A jump into the Thread Bell no longer shows a strip of sky under the rim of the small bell.
 - **For those who build it.** The tools of the rooms run on Python 3.15, and the documentation has the drawn floor plan.
+
+**What the seventh release brings**
+
+- **The Body.** Its ceiling has no hard-edged patches any more, its shields mirror the hall itself and no floor from elsewhere, and the sea of clouds is not drawn from inside the closed ring, where nobody sees it.
+- **The bells and the storeys by link and by jump.** Around a bell somebody jumps into, the far rooms are set up without holding up its light; the times stand in point 62.
+- **The Sky, the Lamp and the Crown.** No white lines at the star plate, the drum and the arches; the open gate shines in the oil without a grey square; no second dark door stands before the leaves of the Crown.
+- **Pointing at a work.** Up to eight metres in its own hall every one of the 758 works counted answers the pointer; before it was all but 52.
+- **The doors to the Round.** On the bridges the feet stop before its closed doors, which open when one can go straight in; the picture no longer turns black there.
+- **The pointers.** The mouse shows what a click does: walk, open, act or turn. A switch in the help brings back the pointer of the system.
+- **The floor of the gong** mirrors its own storey from the first sight on, and no longer changes its colour while the rooms load.
+- **The Mouth.** The two small lamps on the posts of the gate are brass again, not white.
+- **The film.** It was only the 24 seconds of the arrival. Now it leads through all levels of the museum in a little over seven minutes, with its words in all 22 languages; the way of the eye is in `museum/src/metal/content/tour.json` and is tested against walls, leaves, rails and works.
 
 What is left: [After the release](#after-the-release).
 
@@ -257,12 +270,12 @@ It holds for later releases as well, but for the points on the opening itself.
 50. **The open air has no light form.** The comment on `WALL` in `museum/src/metal/engine/house.ts` and the test "in either form" (`packed()` in `museum/tests/engine/shaft.ts`, which also makes a light form for the Round and other rooms the engine gives none) speak of a form of `outside` that does not exist. Mend both, or have the engine make the light form of `outside`. Until then the cover at a small bell waits for the full open air, 61.7 MB for its first form.
 51. **A link to a place on the gong lands at the Mouth.** Whoever shares a link while the gong lies at a higher storey, or opens such a link (tried with `at=4.6,7.6,328.87,-4.46,15.4`, the Market), stands on the gong at the Mouth instead. The first release did the same. Read in the code, not proven: `readPose` in `museum/src/metal/world/before.ts` asks the plan for the ground at that point, and the plan knows the gong only at rest, at height 0. In the same trial the cover lay about 10 seconds longer than any room was awaited; the cause is not known.
 52. **The cover on the landings of the Treasury and the Drawers** no longer waits for what a closed door hides, since the fifth release. Before it, six walks on machines without a graphics card found it there for 88 to 324 seconds.
-53. **The engine's own dark has no end of its own.** Its two minutes start anew with every room that arrives (`museum/src/metal/engine/without.ts`), so on a slow machine it can last longer.
+53. **The engine's own dark has no end of its own.** Its two minutes start anew with every room that arrives (`museum/src/metal/engine/without.ts`), so on a slow machine it can last longer. Behind the doors to the Round it can come once more, when they opened only because the time ran out and the light form of a bell in plain view is still on its way: it ends when that form is here or is given up.
 54. **The light form of the ways between the bells** shares at least one file with their full form. With the files of the full form held back it came only after 89 seconds.
-55. **The Body, what is left:** on Low the floor is dark and plain, and the line of the ceiling is wavy. The studs, the wires, the shields, the sills and the light before the mirror are mended. Its 22 views were counted on Medium, on machines without a graphics card where most did not come to rest: the dearest had 885,373 triangles. On High they are not counted, and nobody has looked at the hall there yet.
+55. **The Body, what is left:** on Low the floor is dark and plain, a thin wavy gleam lies on the ceiling (cause not proven, perhaps the foot of a wall mirrored in it), and the studs show corners from one metre. The sills at the south door are darker than before and still lighter than the floor. Its 22 views were counted on Medium, on machines without a graphics card where most did not come to rest: the dearest had 885,373 triangles. The studs, the sills and the gleam need a new packing.
 56. **The opening film:** one of the light rings has a black piece behind the crown until the true rings are here, and the upper sky is blurred until second 11, at 20 Mbit/s until second 33.
 57. **The dearest view out of doors on Medium,** from the bridge towards the Round: 33.8 ms on a Radeon, with 2,111,585 triangles. The first walk through the Lamp's south hall stutters.
-58. **Patches on the way from the Sky to the Lamp.** On Low pale discs and dark wedges with sharp edges lie on the walls beside the small wall lamps, most clearly at 4 of the 15 places looked at. The cause is not known.
+58. **Patches on the way from the Sky to the Lamp.** On Low pale discs and dark wedges lay on the walls beside the small wall lamps. They are mended on both sides since the seventh release. A faint dark edge is left beside the nearest lamp; it needs a new light bake.
 59. **The moon that curators set.** Its phase and its size are proven by tests of the program only. Before a curator uses them, the night sky should be seen with a half moon, a crescent and a moon of twice the size.
 60. **`tsx` stays at 4.23.16** until all rooms are packed anew for another reason. The packer runs through it, and the packing compares the print of its whole code and lock file (`codePrint` in `museum/scripts/deploy/carry.mjs`), so a newer version would pack every room again.
 61. **The packer's print should cover what it computes,** not a tool that only starts it. Then a new `tsx` or a package the packer does not load changes nothing, and the second entry of `NARROW` can go.
