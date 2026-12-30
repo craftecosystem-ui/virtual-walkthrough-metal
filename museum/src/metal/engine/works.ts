@@ -35,6 +35,7 @@ import { came, fell } from './without'
 import heavy from '../content/heavy.json'
 import { inTheWay, meets, spread, type Solid } from './clear'
 import { firstOf, meshesOf, nearlyOf } from './open'
+import { renew, Said } from './moment'
 import { finest, lossOf, over, stepOf, together, USUAL, type Lod } from './step'
 
 const V = THREE.Vector3
@@ -87,7 +88,10 @@ export class Works {
   private large = new Map<string, Placed>()
   private props = new Map<string, THREE.Mesh>()
   /** All that is drawn. */
-  private get all() { return [...this.placed.values(), ...this.large.values()] }
+  private get all() { return this.said.of('all', () => [...this.placed.values(), ...this.large.values()]) }
+  /** What is asked for every work is reckoned once a moment (moment.ts). */
+  private said_?: Said
+  private get said() { return (this.said_ ??= new Said()) }
   /** All that a click may mean; an enlargement tells of the work it was made from. */
   get aims(): Iterable<Placed> { return this.all.filter((q) => !isThing(q.piece.id)) }
   /** All that has a body, also what is no work: an eye that leans in keeps clear of it. */
@@ -170,7 +174,7 @@ export class Works {
     ;(u.uKeyDir.value as THREE.Vector3).copy(KEY).applyQuaternion(facing); (u.uRimDir.value as THREE.Vector3).copy(RIM).applyQuaternion(facing); this.aimed(q); this.lamp(q)
   }
 
-  private free(o: THREE.Object3D) { o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); const x = m.material as THREE.RawShaderMaterial; for (const k of ['uMap', 'uNrm', 'uMR', 'uHue', 'uForce']) (x.uniforms[k]?.value as THREE.Texture | null)?.dispose(); x.dispose() }); o.removeFromParent() }
+  private free(o: THREE.Object3D) { renew(); o.traverse((n) => { const m = n as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); const x = m.material as THREE.RawShaderMaterial; for (const k of ['uMap', 'uNrm', 'uMR', 'uHue', 'uForce']) (x.uniforms[k]?.value as THREE.Texture | null)?.dispose(); x.dispose() }); o.removeFromParent() }
   private bareFoot(q: Placed) { const m = q.foot_?.mesh; if (m) { (m.material as THREE.RawShaderMaterial).uniforms.uMap.value.dispose(); (m.material as THREE.RawShaderMaterial).dispose(); m.geometry.dispose(); m.removeFromParent() } q.foot_ = undefined }
   /** The dark seam where a work touches its stand, finer than the light of the room can hold it. It waits for the room, and gives up after a few tries. Reckoned a little in every picture, for one work at a time; under the cover, where nobody sees a stutter, in longer pieces. */
   private tread(q: Placed) {
@@ -284,9 +288,11 @@ export class Works {
     if (best) void this.fetch(best, want, first || aside || (!!view && want !== 'far')); return !!best
   }
   /** The works of one kind that may have their finest file now. One in the hand has it besides. */
-  private finest(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full' && !q.gone?.has('full') && !q.gone?.has('far'), (q) => this.apart(q)) }
+  private finest(of: Map<string, Placed>) { return this.said.of(of === this.placed ? 'finest' : 'finest large', () => this.finest_(of)) }
+  private finest_(of: Map<string, Placed>) { return finest([...of.values()].filter((q) => this.e.held !== q), REACH[this.e.tier].keepFull, (q) => this.wants(q) === 'full' && !q.gone?.has('full') && !q.gone?.has('far'), (q) => this.apart(q)) }
   /** The file each work should have now: what it wants, unless others nearer to the eye have all the places for finest files. */
-  due() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); if (l === 'near' && this.spares(q)) return 'far'; return l === 'full' && ((this.e.held !== q && !may.has(q)) || this.tooMuch(q)) ? 'near' : l } }
+  due() { return this.said.of('due', () => this.dues()) }
+  private dues() { const may = new Set(this.full()); return (q: Placed, d?: number): Lod => { const l = this.wants(q, d); if (l === 'near' && this.spares(q)) return 'far'; return l === 'full' && ((this.e.held !== q && !may.has(q)) || this.tooMuch(q)) ? 'near' : l } }
   /** Whether a work in a room that cannot be seen from here does with its far file, because more is held than should be. Once given up the near file is asked for again only with a quarter of all to spare, or when its room comes in sight: else it would go and come. On a phone, whose limit is about half as high, the same holds for works in sight in another hall, farther away than `ACROSS`. */
   private spares(q: Placed) { const { house: h, sight } = this.e; return !!sight && !!q.far && !!h.most && this.e.held !== q && q.slot.zone !== get().zone && (!sight.rooms.has(q.slot.room) || (h.small && this.apart(q) > ACROSS)) && (q.near ? h.over : h.room < h.most / 4) }
   /** Bytes that may still be laid on the card for the finest file of this work. One in the hand may go further, High has no such limit. */
@@ -301,7 +307,8 @@ export class Works {
   /** The files of this picture; its mirror asks for the same. */
   private shares: (q: Placed, d?: number) => Lod = () => 'far'
   /** The works and enlargements that are drawn in their finest file now, the one in the hand left out. */
-  private full(): Placed[] { const l = together([...this.finest(this.placed), ...this.finest(this.large)], (q) => this.apart(q), (q) => (heavy as Record<string, number>)[plainId(q.piece.id)] ?? USUAL, this.first, REACH[this.e.tier].keepFull * USUAL); this.first = l[0] ?? null; return l }
+  private full(): Placed[] { return this.said.of('full', () => this.nearest()) }
+  private nearest(): Placed[] { const l = together([...this.finest(this.placed), ...this.finest(this.large)], (q) => this.apart(q), (q) => (heavy as Record<string, number>)[plainId(q.piece.id)] ?? USUAL, this.first, REACH[this.e.tier].keepFull * USUAL); this.first = l[0] ?? null; return l }
   /** The file that stands for one the store does not have: the next coarser one that it has. */
   private instead(q: Placed, l: Lod): Lod { return !q.gone ? l : q.gone.has('far') ? 'far' : l === 'full' && q.gone.has('full') ? this.instead(q, 'near') : l === 'near' && q.gone.has('near') ? 'far' : l }
   /** Whether a work is seen without the file it should have. */
@@ -324,7 +331,7 @@ export class Works {
     for (const m of f.maps) {
       const on = card(m.t); if (!on || less(m) < 1) continue; const same = f.maps.filter((o) => card(o.t) === on), k = Math.min(...same.map(less)); if (k < 1) continue
       const moved = new Map<WebGLTexture, WebGLTexture>(), was = same.map(texel); let did = 0; same.forEach((o, i) => { const n = fewer(this.e.gl, o.t, k, moved); if (n) { did = n; f.fit = Math.max(f.fit, was[i] * 2 ** (n + spare)) } })
-      if (did) { q.far!.userData.weight = undefined; return true }
+      if (did) { q.far!.userData.weight = undefined; renew(); return true }
     }
     return false
   }
