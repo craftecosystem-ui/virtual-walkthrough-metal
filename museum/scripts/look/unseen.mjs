@@ -72,13 +72,15 @@ function looker(SIZE = 2048) {
         if (goes) Object.assign(e.gong, { state: 'moving', y, v: 0, dy: 0, gate: 0, after: null, to: i % 2 ? stops.length - 1 : 0, at: i % 2 ? 0 : stops.length - 1 }); else e.gong.set(aboard ? how : near.id)
         const t0 = performance.now(); e.visitor.place(cx + dx, cz + dz, 0, 0, y); quiet(1e-4); const here = await wait(quiet); if (goes) { e.gong.y = y; e.gong.state = 'moving' } e.visitor.eye = h; quiet(1e-4); spent.ready += performance.now() - t0; if (!here) { missed++; continue }
         const p = e.camera.position, on = e.gong.aboard({ x: p.x, y: p.y - h, z: p.z }); if (on !== aboard || Math.abs(p.y - y - h) > 0.7 || Math.hypot(p.x - cx - dx, p.z - cz - dz) > 1.2 || (!goes && (Math.floor(p.x) !== cx || Math.floor(p.z) !== cz))) continue /* where nobody can stand: whoever is set down there stands in another place, which has looks of its own */
-        const t1 = performance.now(), tall = e.post.scene.height; /* which form of a room stands there goes by the lines of the screen: phones, laptops and large screens in turn, for the forms do not hide the same */ e.post.scene.height = [500, 1080, 2160][(((cx + 2 * cz + i) % 3) + 3) % 3]; quiet(1e-4); const r = await look(aboard); e.post.scene.height = tall; spent.looks += performance.now() - t1; spent.n++; const X = goes ? 0 : Math.floor(p.x), Z = goes ? 0 : Math.floor(p.z), key = `${X},${Z}`; let c = got.get(key); if (!c) got.set(key, (c = fresh({ x: X, z: Z, y: aboard ? e.gong.y : p.y - h, on: goes ? 2 : aboard ? 1 : 0, floor: r.floor }))); if (goes || (X === cx && Z === cz)) c.own = true; add(c, r)
+        const t1 = performance.now(), tall = e.post.scene.height; /* which form of a room stands there goes by the lines of the screen: phones, laptops and large screens in turn, for the forms do not hide the same */ e.post.scene.height = [500, 1080, 2160][(((cx + 2 * cz + i) % 3) + 3) % 3]; e.visitor.eye = h; quiet(1e-4); const r = await look(aboard); e.post.scene.height = tall; spent.looks += performance.now() - t1; spent.n++; const X = goes ? 0 : Math.floor(p.x), Z = goes ? 0 : Math.floor(p.z), key = `${X},${Z}`; let c = got.get(key); if (!c) got.set(key, (c = fresh({ x: X, z: Z, y: aboard ? e.gong.y : p.y - h, on: goes ? 2 : aboard ? 1 : 0, floor: r.floor }))); if (goes || (X === cx && Z === cz)) c.own = true; add(c, r)
       }
       all.push({ cell: [cx, cz, y, how], missed, got: [...got.values()].map((c) => ({ ...c, y: Math.round(c.y * 100) / 100, asked: [...c.asked], seen: [...c.seen], askedBelow: [...c.askedBelow], seenBelow: [...c.seenBelow] })) })
     }
     return { all, names: [...names.keys()], spent }
   }
-  const W = () => G.drawingBufferWidth, shot = () => { const w = W(), h = G.drawingBufferHeight, b = new Uint8Array(w * h * 4); e.frame(1e-4) /* not 0: the eye would rise to its full height */; G.bindFramebuffer(G.FRAMEBUFFER, null); G.readPixels(0, 0, w, h, G.RGBA, G.UNSIGNED_BYTE, b); g.resetState(); return b }
+  /** What each picture of one pose begins with. */
+  let held = null
+  const W = () => G.drawingBufferWidth, shot = () => { const w = W(), h = G.drawingBufferHeight, b = new Uint8Array(w * h * 4); if (held) { e.visitor.eye = held.eye /* it rises to the visitor's own height, half a millimetre with each picture */; e.u.uTime.value = held.time } e.frame(1e-4) /* not 0: the eye would rise at once */; G.bindFramebuffer(G.FRAMEBUFFER, null); G.readPixels(0, 0, w, h, G.RGBA, G.UNSIGNED_BYTE, b); g.resetState(); return b }
   const unlike = (a, b) => { const l = new Set(); for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 3 || Math.abs(a[i + 1] - b[i + 1]) > 3 || Math.abs(a[i + 2] - b[i + 2]) > 3) l.add(i / 4); return l }
   /** Dots that differ and touch: then something is lacking, however small. */
   const touch = (l) => { const w = W(); let n = 0; for (const i of l) if ([i + 1, i + w - 1, i + w, i + w + 1].some((k) => l.has(k))) n++; return n }
@@ -103,14 +105,14 @@ function looker(SIZE = 2048) {
       for (const t0 = performance.now(); e.works.owing() && performance.now() - t0 < 12000; ) { const sees = e.sees(window.state.get().zone); e.works.stream(sees); e.house.stream(sees, e.sight); e.frame(1e-4); await new Promise((r) => setTimeout(r, 15)) }
       e.visitor.place(x, z, yaw, pitch, y); for (let k = 0; k < steps; k++) e.frame(0.05); e.visitor.eye = eye; e.frame(1e-4); e.frame(0) /* the light of the eye is settled at once */; e.visitor.eye = eye; e.frame(1e-4)
       // the control: the clock stands still, and the same picture is drawn without the table until it is the same twice
-      let a, noise = 0, tries = 0; stop(); try { a = shot(); for (; tries < 40; tries++) { const c = shot(); noise = unlike(a, c).size; a = c; if (!noise) break; if (tries > 8) { /* a picture that has just come: let the rest come as well */ delete performance.now; await new Promise((r) => setTimeout(r, 40)); const t = clock.call(performance); performance.now = () => t } }
+      let a, noise = 0, tries = 0; held = { eye, time: e.u.uTime.value }; stop(); try { a = shot(); for (; tries < 40; tries++) { const c = shot(); noise = unlike(a, c).size; a = c; if (!noise) break; if (tries > 8) { /* a picture that has just come: let the rest come as well */ delete performance.now; await new Promise((r) => setTimeout(r, 40)); const t = clock.call(performance); performance.now = () => t } }
         const whole = e.stats.calls; e.veils = 'always'; const b = shot(), calls = e.stats.calls, knows = !!e.house.veil, lack = unlike(a, b); e.veils = 'never'; const after = unlike(a, shot()).size, p = e.camera.position, zone = window.state.get().zone
         const row = { pose, eye: p.toArray().map((v) => +v.toFixed(2)), zone, knows, noise, tries, after, differ: lack.size, touch: touch(lack), where: [...lack].slice(0, 6).map((i) => [i % W(), Math.floor(i / W())]), whole, calls }; if (noise || after) row.moves = { rooms: e.house.idle, works: e.works.idle, entire: e.house.entire, owing: e.works.owing(), expo: e.expo, weather: e.weather.settled(window.state.get().rain, window.state.get().storm), hours: e.hours.settled(window.state.get().hour), gong: e.gong.state, time: e.u.uTime.value }; out.push(row)
         if (most > 0 && !after && !noise && (row.differ > 3 || row.touch)) {
           most--; e.veils = 'always'; const l = culprits(a); e.veils = 'never'; shot(); const aboard = e.gong.aboard({ x: p.x, y: p.y - e.visitor.eye, z: p.z }), r = await look(aboard), byId = [...names.keys()], sees = (set, n) => [...set].some((k) => byId[k].endsWith(`|${n}`))
           row.why = l.map((q) => ({ ...q, asked: sees(r.asked, q.name), looked: sees(r.seen, q.name), lookedBelow: sees(r.seenBelow, q.name) }))
         }
-      } finally { go() }
+      } finally { go(); held = null }
     } return out
   }
   return e.house.index.rooms
