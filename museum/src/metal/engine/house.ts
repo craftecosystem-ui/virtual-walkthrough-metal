@@ -751,8 +751,9 @@ export class House {
   /** What nobody can see from where the visitor stands, looked up in the rooms themselves; null while there is no such table. */
   unseen: Unseen | null = null
   private stale: ReadonlySet<string> = new Set()
+  /** Which table holds for which step is said in unseen.json: one may serve several, if it was proved for each. */
   async learn() {
-    const file = (TABLES as Partial<Record<Tier, string>>)[this.e.tier]; if (!file) return; const t = new Unseen(await unzipped(file, { signal: this.leave.signal })); if (this.dead || t.head.tier !== this.e.tier) return
+    const file = (TABLES as Partial<Record<Tier, string>>)[this.e.tier]; if (!file) return; const t = new Unseen(await unzipped(file, { signal: this.leave.signal })); if (this.dead) return
     this.stale = new Set(t.changed((id) => stampOf(this.index.rooms[roomOf(id)]))); if (this.stale.size) console.info(`[metal] drawn whole, the table of what is hidden is older: ${[...this.stale].join(' ')}`); this.unseen = t
   }
   private get veil(): Hidden | null { return this.said.of('veil', () => this.veils()) }

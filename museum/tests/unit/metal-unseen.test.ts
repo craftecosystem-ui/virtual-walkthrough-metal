@@ -40,7 +40,7 @@ test('the tables that are there belong to the rooms that are there', () => {
   const rooms = JSON.parse(readFileSync('public/rooms/index.json', 'utf8')).rooms as Record<string, { glb?: string; far?: string; rings?: { glb?: string } }>
   assert.ok(Object.values(rooms).every((r) => stampOf(r)!.length > 1), 'every room has a name that changes with it'); assert.equal(stampOf(undefined), undefined)
   for (const [tier, file] of Object.entries(TABLES as Record<string, string>)) {
-    assert.ok(existsSync(`public${file}`), file); const z = gunzipSync(readFileSync(`public${file}`)), t = new Unseen(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer); assert.equal(t.head.tier, tier)
+    assert.ok(existsSync(`public${file}`), file); const z = gunzipSync(readFileSync(`public${file}`)), t = new Unseen(z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength) as ArrayBuffer); /* the rooms have the same files on every step, so one table may serve several; it is entered only by a proof on that step */ assert.ok(['low', 'medium', 'high'].includes(tier) && file.includes(`unseen-${t.head.tier}.`), `${tier} ${file}`)
     assert.deepEqual(t.changed((id) => stampOf(rooms[roomOf(id)])), [], 'these rooms are others now, and all places that see them are drawn whole: node scripts/look/unseen.mjs make <folder>')
   }
 })
