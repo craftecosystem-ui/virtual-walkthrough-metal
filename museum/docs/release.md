@@ -66,7 +66,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **The bells and the storeys by link and by jump.** Around a bell somebody jumps into, the far rooms are set up without holding up its light; the times stand in point 62.
 - **The Sky, the Lamp and the Crown.** No white lines at the star plate, the drum and the arches; the open gate shines in the oil without a grey square, and only as far as its leaves are open; no second dark door stands before the leaves of the Crown.
 - **Pointing at a work.** Up to eight metres in its own hall every one of the 758 works counted answers the pointer; before it was all but 52.
-- **The doors to the Round.** On the bridges the feet stop before its closed doors, which open when one can go straight in; the picture no longer turns black there.
+- **The doors to the Round.** On the bridges the feet stop before its closed doors, which open when one can go straight in, without a dark behind them. What they wait for is fetched before all else: by the test they open about 36 seconds after the doors of a bell at 20 Mbit/s; on a Radeon it was more than 90 before. The plain ceiling that closes the shaft while upper storeys are missing goes once, and no longer storey by storey.
 - **The pointers.** The mouse shows what a click does: walk, open, act or turn. A switch in the help brings back the pointer of the system.
 - **The floor of the gong** mirrors its own storey from the first sight on, and no longer changes its colour while the rooms load.
 - **The Mouth.** The two small lamps on the posts of the gate are brass again, not white.
@@ -284,4 +284,4 @@ It holds for later releases as well, but for the points on the opening itself.
 64. **After a jump into the Thread Bell** a patch of open sky, about 110 by 30 pixels, is left between the basket and the pot when the cover lifts. A machine hall of the Hold belongs there; it came between 5 and 25 seconds later.
 65. **The bridge south of the Treasury on Medium** kept its plain form to the end, without the lamp and the knobs. The cause is not known.
 66. **The film on a slow line.** It fetches its halls while it plays, and stands still or turns dark at a cut until the next one is here. On a Radeon on Low at 20 Mbit/s it was dark for 44 seconds before its first picture. In the state measured there, before its last mend, the whole film took 11:50 minutes and left out 76 of its 434 seconds; the mend keeps every part, and by the sizes of the rooms it takes about eleven minutes on such a line.
-67. **The gate of the Lamp in the oil.** Enlarged, the closed leaves show faint patches in it, and dark torn pieces lie at the jambs. Their cause is not proven.
+67. **The gate of the Lamp in the oil.** Dark torn pieces lie in it at both jambs; their cause is not proven. While the wooden plate still stands before the gate, the oil shows the gilded leaves behind it and not the plate.
