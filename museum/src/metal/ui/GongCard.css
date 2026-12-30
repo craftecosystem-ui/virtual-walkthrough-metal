@@ -136,3 +136,4 @@ html.a11y-reduce-motion .gf { animation: none !important; } @media (prefers-redu
 @media (max-height: 560px) and (min-width: 641px) and (pointer: coarse) { .st:has(.gc[data-open], .st-newseal) .st-heard { visibility: hidden; } }
 /* the southern scripts have long words: the note beside the crown gets more room, and the small card's button smaller letters */
 @media (min-width: 641px) { html:is(:lang(ta), :lang(ml), :lang(te), :lang(kn)) .gc-run--crown > small { width: 94px; font-size: 10.5px; line-height: 1.15; } html:is(:lang(ta), :lang(ml), :lang(te), :lang(kn)) .gf-strike { padding-inline: 6px; } html:is(:lang(ta), :lang(ml), :lang(te), :lang(kn)) .gf-strike b { font-size: 12px; } }
+.gc-guard { position: fixed; inset: 0; z-index: 4; pointer-events: auto; }

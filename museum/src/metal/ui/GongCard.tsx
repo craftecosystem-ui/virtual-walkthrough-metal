@@ -1,6 +1,6 @@
 'use client'
 import './GongCard.css'
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { useT, type Key } from '../i18n'
 import { FLOORS, THE_GONG } from '../world/plan'
 import { Toggle } from './Menus'
@@ -11,6 +11,10 @@ import { RIM, type FloorId } from './plan2d'
 import { getPrefs, setPrefs, usePrefs, type Prefs } from './prefs'
 import { stepOn, stopFor, strike, useRide } from './ride'
 import { covered, current, nearest } from './session'
+import { within, type Round } from './aimed'
+
+/** Milliseconds in which nothing is pressed after the card was folded or unfolded. */
+const QUIET = 400
 
 interface Now { place: 'aboard' | 'gate' | null; floor: FloorId | null; at: FloorId | null; to: FloorId | null; /** Where it will stand when all orders are carried out. */ last: FloorId | null; state: typeof THE_GONG.state; blocked: boolean; waits: boolean; /** The gong stands open at this floor, but the leaves before its hall are still closed. */ shut: boolean }
 const ROWS = RIM.map((f) => f.id), OPEN = new Set(THE_GONG.stops.map((s) => s.id as FloorId)), STOPS = ROWS.filter((id) => OPEN.has(id))
@@ -52,7 +56,13 @@ function Card({ now }: { now: Now }) {
   }, [folded])
   /* whoever folds it by the keyboard stands on the button that unfolds it again, and the other way round */
   useEffect(() => { if (turned.current) { turned.current = false; card.current?.querySelector<HTMLElement>('.gc-turn')?.focus() } }, [folded])
-  const turn = () => { turned.current = true; unfold(false); setPrefs({ folded: !folded }) }
+  /* the second of two quick taps meets nothing: what lies under the finger after the first may be the gong itself, or the floor of the room */
+  const [quiet, setQuiet] = useState(false); useEffect(() => { if (!quiet) return; const k = setTimeout(() => setQuiet(false), QUIET); return () => clearTimeout(k) }, [quiet])
+  const turn = () => { turned.current = true; unfold(false); setQuiet(true); setPrefs({ folded: !folded }) }, guard = quiet && <div className="gc-guard ui-interactive" data-ui aria-hidden="true" />
+  /* the card grows under the mouse and its button moves: a press where the button stood when it was aimed at still means it */
+  const stood = useRef<Round | null>(null)
+  useEffect(() => { const k = setInterval(() => { const c = card.current; if (!c || c.matches(':hover, :focus-within')) return; const b = c.querySelector('.gc-strike')?.getBoundingClientRect(); stood.current = b ? { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 } : null }, 250); return () => clearInterval(k) }, [folded])
+  const aimed = (e: MouseEvent<HTMLElement>) => { if (can && !step1 && !(e.target as HTMLElement).closest('button, label, input, a') && within(stood.current, e.clientX, e.clientY)) go() }
   /* in a low window the floors scroll: the one that is meant stands in the middle, also when the card has just opened */
   useEffect(() => { const b = box.current; if (!b) return; const to = () => { const on = list.current?.querySelector<HTMLElement>(`[data-stop="${goal ?? at}"]`); if (on && b.scrollHeight > b.clientHeight) b.scrollTop += on.getBoundingClientRect().top + on.offsetHeight / 2 - b.getBoundingClientRect().top - b.clientHeight / 2 }; to(); const sized = new ResizeObserver(to); sized.observe(b); return () => sized.disconnect() }, [goal, at, folded])
   useEffect(() => { const v = current()?.visitor; if (!v) return; v.onGong = step1 ? stepOn : go; return () => { v.onGong = () => {} } }, [go, step1])
@@ -69,15 +79,15 @@ function Card({ now }: { now: Now }) {
   const step = (e: KeyboardEvent) => { const by = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : 0; if (!by) return; e.preventDefault(); e.stopPropagation(); pick(by); requestAnimationFrame(() => list.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()) }
   const hit = (small?: boolean) => !taken && (aboard || at !== floor || !still) && <button type="button" className={small ? 'gf-strike' : 'gc-strike'} aria-keyshortcuts="E Enter" disabled={!can} onClick={go}><span key={hits} className="gc-wave" data-hit={hits > 0 || undefined} aria-hidden="true" /><b>{t(aboard || !can ? 'gong.strike' : 'gong.call')}</b>{can && !small && <kbd className="ui-kbd" aria-hidden="true">E</kbd>}</button>
   // small, at the edge: which floor this is, what the gong does, and the gong itself. The voice is not in it, and its microphone goes out with the card
-  if (folded) return (
+  if (folded) return (<>{guard}
     <section ref={card} className="gf ui-panel ui-interactive" data-ui aria-label={t('gong.title')}>
       <button type="button" className="gc-turn" aria-expanded={false} aria-label={t('gong.title')} title={t('gong.title')} onClick={turn}><i aria-hidden="true" /></button>
       <p><b>{name(aboard ? at : floor)}</b><small role="status">{says}</small></p>
       {hit(true)}
-    </section>
+    </section></>
   )
-  return (
-    <section ref={card} className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} data-told={asked || undefined} data-open={open || undefined} data-step={(step1 && !ride) || undefined} data-rides={!!ride || undefined} aria-label={t('gong.title')}>
+  return (<>{guard}
+    <section ref={card} onClick={aimed} className="gc ui-panel ui-interactive" data-ui data-still={still || undefined} data-told={asked || undefined} data-open={open || undefined} data-step={(step1 && !ride) || undefined} data-rides={!!ride || undefined} aria-label={t('gong.title')}>
       <button type="button" className="gc-turn" aria-expanded aria-label={t('gong.title')} title={t('gong.title')} onClick={turn}><i aria-hidden="true" /></button>
       <header><h2>{t('gong.title')}</h2><p role="status">{says}</p>{!aboard && !step1 && <Needle />}{ride && <RideLine />}{aboard && <button type="button" className="gc-open" aria-expanded={open} aria-controls="gc-stops" aria-label={`${t('gong.where')} ${name(goal)}`} onClick={() => unfold(!open)}>{open ? t('gong.where') : name(goal)}</button>}</header>
       {step1 && !ride && <StepOn />}
@@ -97,7 +107,7 @@ function Card({ now }: { now: Now }) {
       {hit()}
       <GongVoice />
       <label className="gc-fade"><input type="checkbox" role="switch" checked={fade} onChange={(e) => setPrefs({ fade: e.target.checked })} /><span aria-hidden="true" /><span>{t('gong.fade')}</span></label>
-    </section>
+    </section></>
   )
 }
 export function GongCard() { const now = useNow(); return now.place ? <Card now={now} /> : <Compass /> }
