@@ -3,8 +3,9 @@
  *   node scripts/look/unseen.mjs make  <folder> [--tier high] [--part 3/20] [--only round,mouth] [--most 60] [--at-once 3]   looks from every place, or from its share of them, and writes <folder>/<tier>….jsonl as it goes: started again it goes on from there
  *   node scripts/look/unseen.mjs join  <folder> [--tier high]   all <tier>….jsonl of the folder together: public/world/unseen-<tier>.<hash>.bin and src/metal/world/unseen.json. A `make` without --part does this itself
  *   node scripts/look/unseen.mjs prove <folder> [--tier high] [--part 3/20] [--poses 3000] [--seed 1] [--only …]   draws poses by lot with the table and without it, and counts the points that differ: <folder>/<tier>…-proof.json, red if a single pose is wrong
+ *   node scripts/look/unseen.mjs fetch <folder> --from https://…   the files of all rooms and works, once, into public/, for machines that have none; the largest file of each work is left out, for the others do for this
  *   node scripts/look/unseen.mjs page  <folder>   only the page's own script, unseen-app.js, to try it in a browser elsewhere
- * `--from https://…`: what does not lie in public/ is fetched there. `--size`: points across one of the six pictures of a look. `--card nvidia`: stops if it is another card.
+ * `--from https://…`: what does not lie in public/ is fetched there. `--kept`: a file that is missing ends the run, but for the largest of a work. `--size`: points across one of the six pictures of a look. `--card nvidia`: stops if it is another card.
  * `--at-once`: so many browsers share the places; each needs about 3.5 GB of the graphics card. Every tier needs a table of its own, for its rooms come in other forms: without one it draws everything.
  * The table has to be made again when rooms change: until then every place that sees a changed room is drawn whole.
  */
@@ -17,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'), need = createRequire(path.join(root, 'package.json')), words = process.argv.slice(2), opt = {}, files = []
-for (let i = 0; i < words.length; i++) if (words[i].startsWith('--')) opt[words[i].slice(2)] = words[++i]; else files.push(words[i])
+for (let i = 0; i < words.length; i++) if (words[i] === '--kept') opt.kept = true; else if (words[i].startsWith('--')) opt[words[i].slice(2)] = words[++i]; else files.push(words[i])
 const [what, folder] = files, tier = opt.tier ?? 'high', pub = path.join(root, 'public'), at = (p) => path.join(root, p).replaceAll('\\', '/')
 const [part, parts] = (opt.part ?? '1/1').split('/').map(Number), mine = opt.part ? `${tier}-${part}-of-${parts}` : tier
 /** Works that are named in nothing this writes and fetched from nowhere. They are drawn always. */
@@ -70,7 +71,7 @@ function looker(SIZE = 2048) {
         // its gate stands open for whoever is not on it; under way they are all shut, and both the storeys above and those below are asked
         if (goes) Object.assign(e.gong, { state: 'moving', y, v: 0, dy: 0, gate: 0, after: null, to: i % 2 ? stops.length - 1 : 0, at: i % 2 ? 0 : stops.length - 1 }); else e.gong.set(aboard ? how : near.id)
         const t0 = performance.now(); e.visitor.place(cx + dx, cz + dz, 0, 0, y); quiet(1e-4); const here = await wait(quiet); if (goes) { e.gong.y = y; e.gong.state = 'moving' } e.visitor.eye = h; quiet(1e-4); spent.ready += performance.now() - t0; if (!here) { missed++; continue }
-        const p = e.camera.position, on = e.gong.aboard({ x: p.x, y: p.y - h, z: p.z }); if (on !== aboard || Math.abs(p.y - y - h) > 0.7 || Math.hypot(p.x - cx - dx, p.z - cz - dz) > 1.2) continue
+        const p = e.camera.position, on = e.gong.aboard({ x: p.x, y: p.y - h, z: p.z }); if (on !== aboard || Math.abs(p.y - y - h) > 0.7 || Math.hypot(p.x - cx - dx, p.z - cz - dz) > 1.2 || (!goes && (Math.floor(p.x) !== cx || Math.floor(p.z) !== cz))) continue /* where nobody can stand: whoever is set down there stands in another place, which has looks of its own */
         const t1 = performance.now(), r = await look(aboard); spent.looks += performance.now() - t1; spent.n++; const X = goes ? 0 : Math.floor(p.x), Z = goes ? 0 : Math.floor(p.z), key = `${X},${Z}`; let c = got.get(key); if (!c) got.set(key, (c = fresh({ x: X, z: Z, y: aboard ? e.gong.y : p.y - h, on: goes ? 2 : aboard ? 1 : 0, floor: r.floor }))); if (goes || (X === cx && Z === cz)) c.own = true; add(c, r)
       }
       all.push({ cell: [cx, cz, y, how], missed, got: [...got.values()].map((c) => ({ ...c, y: Math.round(c.y * 100) / 100, asked: [...c.asked], seen: [...c.seen], askedBelow: [...c.askedBelow], seenBelow: [...c.seenBelow] })) })
@@ -79,22 +80,22 @@ function looker(SIZE = 2048) {
   }
   /** `pose`: [x, z, y, stop, yaw, pitch, eye, how long its doors had]. */
   window.compares = async (poses) => {
-    const out = []; for (const [x, z, y, stop, yaw, pitch, eye, wait] of poses) {
+    const out = []; for (const [x, z, y, stop, yaw, pitch, eye, steps] of poses) {
       e.veils = 'never'; if (stop) e.gong.set(stop); e.visitor.place(x, z, yaw, pitch, y); e.frame(1e-4); if (!(await wait())) { out.push({ pose: [x, z, y, stop, yaw, pitch, eye], skipped: 'not all is here' }); continue }
-      e.visitor.place(x, z, yaw, pitch, y); for (let k = 0; k < wait; k++) e.frame(0.05); e.visitor.eye = eye; e.frame(1e-4); const a = shot(), whole = e.stats.calls; e.veils = 'always'; const b = shot(), calls = e.stats.calls, knows = !!e.house.veil; e.veils = 'never'; const again = off(a, shot()) /* what moves by itself in the time of two pictures */, p = e.camera.position
+      e.visitor.place(x, z, yaw, pitch, y); for (let k = 0; k < steps; k++) e.frame(0.05); e.visitor.eye = eye; e.frame(1e-4); const a = shot(), whole = e.stats.calls; e.veils = 'always'; const b = shot(), calls = e.stats.calls, knows = !!e.house.veil; e.veils = 'never'; const again = off(a, shot()) /* what moves by itself in the time of two pictures */, p = e.camera.position
       out.push({ pose: [x, z, y, stop, yaw, pitch, eye], eye: p.toArray().map((v) => +v.toFixed(2)), zone: window.state.get().zone, knows, noise: again, differ: off(a, b), whole, calls })
     } return out
   }
   return e.house.index.rooms
 }
 
-const coming = new Map(), bytes = {}
+const coming = new Map(), bytes = {}, lost = []
 /** A file that is not here, from the site that is open: once, whole, and then it lies where the others lie. */
 const fetched = (u, f) => { let p = coming.get(u); if (!p) coming.set(u, (p = (async () => { for (let k = 0; ; k++) { try { const a = await fetch(opt.from + u, { signal: AbortSignal.timeout(180000) }); if (a.status === 404) throw Object.assign(new Error(`${u}: 404`), { none: true }); if (!a.ok) throw new Error(`${u}: ${a.status}`); const b = Buffer.from(await a.arrayBuffer()); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(`${f}.part`, b); fs.renameSync(`${f}.part`, f); const kind = path.extname(f); bytes[kind] = (bytes[kind] ?? 0) + b.length; return } catch (x) { if (x.none || k > 3) throw x; await new Promise((r) => setTimeout(r, 2000 * (k + 1))) } } })())); return p }
 async function pageScript() {
   const esbuild = need('esbuild')
   const entry = `import * as THREE from 'three'\nimport { Engine } from '${at('src/metal/engine/engine')}'\nimport * as state from '${at('src/metal/engine/state')}'\nimport * as plan from '${at('src/metal/world/plan')}'\nimport * as own from '${at('src/metal/engine/unseen')}'\nimport { DEEP } from '${at('src/metal/engine/deep')}'\nimport { PIECES } from '${at('src/metal/world/collection')}'\nObject.assign(window, { THREE, Engine, state, plan, PIECES, unseen: { ...own, DEEP }, looker: ${looker}, begin: ${begin} })`
-  return (await esbuild.build({ stdin: { contents: entry, resolveDir: root, loader: 'ts' }, bundle: true, write: false, format: 'iife', target: 'es2022', loader: { '.wasm': 'binary' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.url': '"http://127.0.0.1/"' }, jsx: 'automatic', logLevel: 'error', alias: { '@': at('src') } })).outputFiles[0].contents
+  return (await esbuild.build({ stdin: { contents: entry, resolveDir: root, loader: 'ts' }, bundle: true, write: false, format: 'iife', target: 'es2022', loader: { '.wasm': 'binary' }, define: { 'process.env.NODE_ENV': '"production"', 'import.meta.url': 'document.baseURI' /* what a script asks for beside itself is asked of this server */ }, jsx: 'automatic', logLevel: 'error', alias: { '@': at('src') } })).outputFiles[0].contents
 }
 async function open() {
   const app = await pageScript(), puppeteer = (await import(pathToFileURL(need.resolve('puppeteer-core')).href)).default
@@ -102,7 +103,9 @@ async function open() {
   const handle = (q, r) => {
     const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style><body><script src="/unseen-app.js"></script>') }
     if (u === '/unseen-app.js') { r.writeHead(200, { 'content-type': KIND['.js'] }); return r.end(app) }
+    if (u.startsWith('/market/') && u.endsWith('.bin')) { const own = path.normalize(path.join(root, 'src/metal', u)); if (own.startsWith(path.join(root, 'src/metal/market') + path.sep) && fs.existsSync(own)) { r.writeHead(200, { 'content-type': 'application/octet-stream' }); return fs.createReadStream(own).pipe(r) } }
     const f = path.normalize(path.join(pub, u)); if (UNNAMED.some((h) => u.includes(h))) { r.writeHead(404); return r.end() }
+    if (opt.kept && /^\/(rooms|skins|pieces)\//.test(u) && !fs.existsSync(f)) { if (!u.endsWith('.full.glb') && !u.endsWith('.rest.glb')) { console.log(`missing: ${u}`); lost.push(u) } r.writeHead(404); return r.end() }
     if (opt.from && f.startsWith(pub + path.sep) && !fs.existsSync(f)) { fetched(u, f).then(() => r.headersSent || handle(q, r), () => { r.writeHead(404); r.end() }); return }
     if (!f.startsWith(pub + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end() }
     const size = fs.statSync(f).size, part = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range ?? ''), head = { 'content-type': KIND[path.extname(f)] ?? 'application/octet-stream', 'accept-ranges': 'bytes' }
@@ -124,11 +127,11 @@ const places = (page, only) => page.evaluate((only) => {
   const m = plan.MUSEUM, out = new Map(), EYES = [1.15, 1.62, 1.84], form = plan.PLAN.gong, stops = plan.THE_GONG.stops
   for (let x = -100; x < 100; x++) for (let z = -90; z < 160; z++) for (const s of m.spaces) { if (s.id === 'gong' || (only && !only.some((k) => s.id.startsWith(k))) || !s.out.holds(x + 0.5, z + 0.5, 0)) continue; for (const f of s.floors(x + 0.5, z + 0.5)) { const y = Math.round(f * 100) / 100, k = `${x},${z},${Math.round(y)}`; if (!out.has(k)) out.set(k, [x, z, y, null]) } }
   if (!only || only.includes('gong')) for (const s of stops) for (let x = -10; x < 10; x++) for (let z = -10; z < 10; z++) { const r = Math.hypot(x + 0.5, z + 0.5); if (r > form.table && r < form.edge) out.set(`${s.id},${x},${z}`, [x, z, s.y, s.id]) }
-  // its middle at three heights of the eye and one corner: the other three corners are those of the places beside it, or its own where there is none
+  // its middle and one corner, each at another height of the eye: the other three corners are those of the places beside it, or its own where there is none. The table joins a place with the eight round it: some twenty looks at all three heights, none farther than 0.7 m from the next
   const there = (x, z, y, on) => (on ? out.has(`${on},${x},${z}`) : [0, -1, 1].some((d) => out.has(`${x},${z},${Math.round(y) + d}`)))
-  const l = [...out.values()].map(([x, z, y, on]) => { const eye = (k) => EYES[(((x * 2 + z + k) % 3) + 3) % 3], spots = EYES.map((h) => [0.5, 0.5, h]); spots.push([0.04, 0.04, eye(0)]); if (!there(x + 1, z, y, on)) spots.push([0.96, 0.04, eye(1)]); if (!there(x, z + 1, y, on)) spots.push([0.04, 0.96, eye(2)]); if (!there(x + 1, z + 1, y, on)) spots.push([0.96, 0.96, eye(0)]); return [x, z, y, on, spots] })
+  const l = [...out.values()].map(([x, z, y, on]) => { const eye = (k) => EYES[(((x * 2 + z + k) % 3) + 3) % 3], spots = [[0.5, 0.5, eye(1)], [0.04, 0.04, eye(0)]]; if (!there(x + 1, z, y, on)) spots.push([0.96, 0.04, eye(1)]); if (!there(x, z + 1, y, on)) spots.push([0.04, 0.96, eye(2)]); if (!there(x + 1, z + 1, y, on)) spots.push([0.96, 0.96, eye(0)]); return [x, z, y, on, spots] })
   const tile = ([x, z, y, on]) => [on ?? '', Math.round(y / 3), Math.floor(x / 8), Math.floor(z / 8)], sorted = l.map((c) => [tile(c), c]).sort(([a], [b]) => a.reduce((n, v, i) => n || (v < b[i] ? -1 : v > b[i] ? 1 : 0), 0)).map(([, c]) => c)
-  if (!only || only.includes('rides')) { const low = Math.min(...stops.map((s) => s.y)), high = Math.max(...stops.map((s) => s.y)); for (let y = low; y <= high; y++) { const spots = []; for (const r of [5, 7, 9.1]) for (let k = 0, n = Math.round((2 * Math.PI * r) / 1.4); k < n; k++) { const a = ((k + (y % 2) / 2) / n) * 2 * Math.PI; spots.push([Math.cos(a) * r, Math.sin(a) * r, EYES[spots.length % 3]]) } sorted.push([0, 0, y, 'goes', spots]) } }
+  if (!only || only.includes('rides')) { const low = Math.min(...stops.map((s) => s.y)), high = Math.max(...stops.map((s) => s.y)); for (let y = low; y <= high; y++) { const spots = []; for (const r of [5, 7, 9.1]) for (let k = 0, n = Math.round((2 * Math.PI * r) / 2); k < n; k++) { const a = ((k + (y % 2) / 2) / n) * 2 * Math.PI; spots.push([Math.cos(a) * r, Math.sin(a) * r, EYES[spots.length % 3]]) } sorted.push([0, 0, y, 'goes', spots]) } }
   return sorted
 }, only)
 const only = opt.only?.split(',') ?? null, stampOf = (r) => [r.glb, r.far].map((f) => f?.match(/\.([0-9a-f]{8})\./)?.[1] ?? '').join('-'), index = () => JSON.parse(fs.readFileSync(path.join(pub, 'rooms/index.json'), 'utf8')).rooms
@@ -137,6 +140,12 @@ const lines = (f, own) => fs.readFileSync(f, 'utf8').split('\n').filter(Boolean)
 /** The i-th of n shares, each in one piece. */
 const share = (l, i, n) => l.slice(Math.round(((i - 1) * l.length) / n), Math.round((i * l.length) / n))
 
+async function fetchAll() {
+  const works = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'scripts/deploy/works.json'), 'utf8')).files).filter((f) => !f.endsWith('.full.glb') && !f.endsWith('.rest.glb')).map((f) => `/pieces/${f}`)
+  const all = [...new Set([...fs.readFileSync(path.join(pub, 'rooms/index.json'), 'utf8').matchAll(/"(\/(?:rooms|skins)\/[^"]+)"/g)].map((m) => m[1])), ...works].filter((u) => !UNNAMED.some((h) => u.includes(h))), none = []; let i = 0
+  await Promise.all(Array.from({ length: 16 }, async () => { while (i < all.length) { const u = all[i++], f = path.join(pub, u); if (!fs.existsSync(f)) await fetched(u, f).catch((x) => { if (!x.none) throw x; none.push(u) }) } }))
+  console.log(`${all.length} files; MB fetched:`, JSON.stringify(Object.fromEntries(Object.entries(bytes).map(([k, v]) => [k, Math.round(v / 1e6)]))), `; not there: ${none.length} ${none.slice(0, 5).join(' ')}`)
+}
 async function make() {
   fs.mkdirSync(folder, { recursive: true }); const { page, close } = await open(), more = [], kept = path.join(folder, `${mine}.jsonl`), own = stamp()
   try {
@@ -145,6 +154,7 @@ async function make() {
     const looks = (l) => l.reduce((n, c) => n + c[4].length, 0), t0 = Date.now(), until = opt.minutes ? t0 + opt.minutes * 60000 : Infinity, many = Math.max(1, Math.min(Number(opt['at-once'] ?? 1), Math.ceil(left.length / 24))), sum = looks(left); let n = 0, m = 0, told = 0, missed = 0
     // each browser has its own part of the building, so that rooms stay in it
     const walk = async (page, l) => { for (let i = 0; i < l.length && Date.now() < until;) {
+      if (lost.length) throw new Error(`${lost.length} files are missing`)
       const some = [l[i++]]; while (i < l.length && looks(some) < 48) some.push(l[i++])
       const { all: got, names, spent } = await page.evaluate((c) => asks(c), some), say = (q) => q.map((n) => names[n]).filter((k) => !UNNAMED.some((u) => k.startsWith(`w|${u}`)))
       fs.appendFileSync(kept, got.map((r) => JSON.stringify({ stamp: own, cell: r.cell, missed: r.missed, got: r.got.map((c) => ({ ...c, asked: say(c.asked), seen: say(c.seen), askedBelow: say(c.askedBelow), seenBelow: say(c.seenBelow) })) }) + '\n').join('')); n += got.length; m += looks(some); missed += got.filter((r) => r.missed).length
@@ -177,9 +187,10 @@ async function prove() {
     // ten poses about one spot, so that the rooms do not have to come anew for each
     for (let k = 0; k < n; k += 10) { const [x, z, y, on] = all[Math.floor(lot() * all.length)]; for (let i = 0; i < 10; i++) l.push([x + lot() * (i ? 3 : 1) - (i ? 1 : 0), z + lot() * (i ? 3 : 1) - (i ? 1 : 0), y, on ?? stops[Math.floor(lot() * stops.length)], lot() * 360, lot() * 120 - 60, [1.15, 1.62, 1.84][Math.floor(lot() * 3)], Math.floor(lot() * 24)]) }
     await page.evaluate(() => e.house.learn()); const out = []; for (let i = 0; i < l.length; i += 10) { out.push(...(await page.evaluate((p) => compares(p), l.slice(i, i + 10)))); if (i % 200 === 0 || process.env.CI) console.log(`${i + 10} of ${l.length}, wrong so far ${out.filter((r) => r.differ > r.noise).length}`) }
+    if (lost.length) throw new Error(`${lost.length} files are missing`)
     const drawn = out.filter((r) => !r.skipped), wrong = drawn.filter((r) => r.differ > r.noise).sort((a, b) => b.differ - a.differ), knows = drawn.filter((r) => r.knows), mean = (l, k) => (l.reduce((a, r) => a + r[k], 0) / (l.length || 1)).toFixed(0)
     fs.writeFileSync(path.join(folder, `${mine}-proof.json`), JSON.stringify({ drawn: drawn.length, skipped: out.length - drawn.length, knows: knows.length, wrong, all: drawn }, null, 1)); console.log(`${drawn.length} poses drawn, ${out.length - drawn.length} skipped, the table knew ${knows.length}; calls ${mean(knows, 'whole')} without it, ${mean(knows, 'calls')} with it; wrong: ${wrong.length}`)
     for (const r of wrong.slice(0, 20)) console.log(`${r.differ} points (noise ${r.noise}) in ${r.zone}, ${r.pose.map((v) => (typeof v === 'number' ? +v.toFixed(2) : v)).join(' ')}`); if (wrong.length || knows.length < drawn.length / 3) process.exitCode = 1
   } finally { await close() }
 }
-if (!folder || !['make', 'join', 'prove', 'page'].includes(what)) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0]); process.exitCode = 1 } else await (what === 'make' ? make() : what === 'join' ? join() : what === 'prove' ? prove() : pageScript().then((b) => { fs.mkdirSync(folder, { recursive: true }); fs.writeFileSync(path.join(folder, 'unseen-app.js'), b) }))
+if (!folder || !['make', 'join', 'prove', 'page', 'fetch'].includes(what)) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0]); process.exitCode = 1 } else await (what === 'make' ? make() : what === 'join' ? join() : what === 'fetch' ? fetchAll() : what === 'prove' ? prove() : pageScript().then((b) => { fs.mkdirSync(folder, { recursive: true }); fs.writeFileSync(path.join(folder, 'unseen-app.js'), b) }))

@@ -1,5 +1,5 @@
 # For a while: the table of what cannot be seen from where (museum/scripts/look/unseen.mjs), looked up by many machines side by side. It measures no time, so a machine without a graphics chip can do it.
-# Rooms and works come from the open site, as for any visitor, and stay on the machine: only the lists and the proof are handed over.
+# Rooms and works come from the open site, as for any visitor, but once only: one job lays them into GitHub's own cache, and the others take them from there or stop. They are never handed over: only the lists and the proof are.
 name: unseen
 
 on:
@@ -14,23 +14,54 @@ concurrency:
   group: unseen-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  FILES: |
+    museum/public/rooms
+    museum/public/skins
+    museum/public/pieces
+
 defaults:
   run:
     working-directory: museum
 
 jobs:
+  rooms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: museum
+      - id: kept
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.FILES }}
+          key: metal-files-1-${{ hashFiles('museum/public/rooms/index.json', 'museum/scripts/deploy/works.json') }}
+          lookup-only: true
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: node scripts/look/unseen.mjs fetch "$RUNNER_TEMP/unseen" --from https://great-bell.vercel.app && du -sh public/rooms public/skins public/pieces && if find public | grep -E '02ec408b|0d3ce81a'; then exit 1; fi
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.FILES }}
+          key: metal-files-1-${{ hashFiles('museum/public/rooms/index.json', 'museum/scripts/deploy/works.json') }}
+
   look:
+    needs: rooms
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.on || 'ubuntu-latest' }}
-    timeout-minutes: 80
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
     strategy:
       fail-fast: false
+      max-parallel: 12
       matrix:
         include:
-          - { name: linux-small, args: '--only round --most 24 --size 1024' }
-          - { name: mac, on: macos-15, args: '--only round --most 24', prove: 20 }
           - { name: round, args: '--only round --most 80', prove: 60 }
-          - { name: gong, args: '--only gong --most 60', prove: 60 }
+          - { name: gong, args: '--only gong --most 80', prove: 60 }
           - { name: gold, args: '--only gold --most 80', prove: 60 }
           - { name: ride, args: '--only rides --most 2' }
     steps:
@@ -43,12 +74,18 @@ jobs:
           cache: npm
           cache-dependency-path: museum/package-lock.json
       - run: npm ci
-      - run: node scripts/look/unseen.mjs make "$RUNNER_TEMP/unseen" --minutes 40 --from https://great-bell.vercel.app ${{ matrix.args }}
+      - uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.FILES }}
+          key: metal-files-1-${{ hashFiles('museum/public/rooms/index.json', 'museum/scripts/deploy/works.json') }}
+          fail-on-cache-miss: true
+      - run: node scripts/look/unseen.mjs make "$RUNNER_TEMP/unseen" --minutes 45 --kept ${{ matrix.args }}
       - if: ${{ matrix.prove }}
-        run: node scripts/look/unseen.mjs prove "$RUNNER_TEMP/unseen" --poses ${{ matrix.prove }} --from https://great-bell.vercel.app ${{ matrix.args }}
+        run: node scripts/look/unseen.mjs prove "$RUNNER_TEMP/unseen" --poses ${{ matrix.prove }} --kept ${{ matrix.args }}
       - if: always()
         run: |
-          if grep -lE '02ec408b|0d3ce81a' "$RUNNER_TEMP"/unseen/* -r; then rm -rf "$RUNNER_TEMP/unseen"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/unseen"; cp public/world/unseen-*.bin src/metal/world/unseen.json "$RUNNER_TEMP/unseen/" || true
+          if grep -lrE '02ec408b|0d3ce81a' "$RUNNER_TEMP/unseen"; then rm -rf "$RUNNER_TEMP/unseen"; exit 1; fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -56,4 +93,5 @@ jobs:
           path: |
             ${{ runner.temp }}/unseen/*.jsonl
             ${{ runner.temp }}/unseen/*.json
+            ${{ runner.temp }}/unseen/*.bin
           retention-days: 7
