@@ -53,25 +53,32 @@ What `check.mjs` tests:
 
 ![Plan of the lowest level: the Round in the middle, eight bells round it, The Hold in the north, the gate and the bridge of links in the south](images/level-lowest.jpg)
 
-All drawings on one page: [architecture/index.html](architecture/index.html), to be opened in a browser.
+Every plan, section and side view, with the pictures themselves: [DRAWINGS.md](DRAWINGS.md). The main ones also as one page for a
+browser: [architecture/index.html](architecture/index.html).
 
 | Drawing | Shows |
 |---|---|
-| [Section](architecture/section.png) ([SVG](architecture/section.svg)) | from south to north, all eleven levels |
+| [Section](architecture/section.png) ([SVG](architecture/section.svg)) | from south to north, looking west: all eleven levels |
+| [Cross section](architecture/cross-section.png) ([SVG](architecture/cross-section.svg)) | from west to east, looking north |
 | [Lowest level](architecture/plan.png) ([SVG](architecture/plan.svg)) | the Round, the eight bells, The Hold, the gate and the Chain |
-| [Levels](architecture/levels.png) ([SVG](architecture/levels.svg)) | the Dancer, the seven rings and the Fire at one scale |
+| [Levels](architecture/levels.png) ([SVG](architecture/levels.svg)) | the Dancer, the seven rings and the Fire at one scale; each of them large in [DRAWINGS.md](DRAWINGS.md#level-by-level) |
 | [The Dancer](architecture/dancer.png) ([SVG](architecture/dancer.svg)) | the hall at the top and its twelve works |
 | [Map](architecture/map.png) ([SVG](architecture/map.svg)) | the design of the map in the visitor's hand |
 
 The walls are those of `plan.mjs`. The stands, The Hold and the names of the works are read from the museum's own files by
-[`live.mjs`](../outbox/9/design/live.mjs), because The Hold was built after the plan. To draw anew, run these in `museum/`:
+[`live.mjs`](../outbox/9/design/live.mjs), because The Hold was built after the plan. The five beads of the
+Body and the eight leaves of the crown are written into the two scripts by hand, after `museum/src/metal/engine/ring.ts` and
+`outbox/9/scenes/rooms/crown/lotus.py`. To draw anew, run these in `museum/`:
 
 ```bash
 mkdir -p ../outbox/9/design/out
 WIDE=2600 node ../outbox/9/design/section.mjs
-WIDE=2400 node ../outbox/9/design/sheets.mjs mouth rings crown
+VIEW=north WIDE=2600 node ../outbox/9/design/section.mjs
+WIDE=2200 node ../outbox/9/design/sheets.mjs mouth rings crown
+RING=house,market,field,voice,body,sky,lamp,fire WIDE=1900 node ../outbox/9/design/sheets.mjs ring
 node ../outbox/9/design/map.mjs
 node ../outbox/9/design/page.mjs
+node ../outbox/9/design/gather.mjs
 ```
 
 ## The spaces
