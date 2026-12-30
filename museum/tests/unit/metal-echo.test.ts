@@ -17,14 +17,14 @@ const peak = (d: Float32Array) => d.reduce((p, v) => Math.max(p, Math.abs(v)), 0
 function feed(c: Catcher, d: Float32Array) { const out: Float32Array[] = []; for (let i = 0; i + N <= d.length; i += N) { const s = c.feed(d.subarray(i, i + N)); if (s) { out.push(s); c.until(1) } } return out }
 
 test('a phrase is caught whole, with the breath between two sentences, once, and always equally loud', () => {
-  for (const loud of [0.02, 0.1, 0.45]) { const l = feed(new Catcher(R), join(still(1), voice(0.6, loud), still(0.6), voice(0.6, loud), still(2))); assert.equal(l.length, 1, String(loud)); assert.ok(l[0].length / R > 1.7 && l[0].length / R < 2.3, String(l[0].length / R)); assert.ok(peak(l[0]) <= CATCH.top + 1e-6 && peak(l[0]) > 0.12, String(peak(l[0]))) }
+  for (const loud of [0.02, 0.1, 0.45]) { const l = feed(new Catcher(R), join(still(1), voice(0.6, loud), still(1), voice(0.6, loud), still(2))); assert.equal(l.length, 1, String(loud)); assert.ok(l[0].length / R > 2.1 && l[0].length / R < 2.7, String(l[0].length / R)); assert.ok(peak(l[0]) <= CATCH.top + 1e-6 && peak(l[0]) > 0.12, String(peak(l[0]))) }
 })
 test('silence, the hum of a room and a click are no voice', () => {
   assert.equal(feed(new Catcher(R), still(20)).length, 0); assert.equal(feed(new Catcher(R), join(still(1), voice(0.04, 0.5), still(3))).length, 0)
   const hum = Float32Array.from({ length: 40 * R }, (_, i) => 0.05 * Math.sin((2 * Math.PI * 110 * i) / R)); assert.ok(feed(new Catcher(R), join(still(1), hum)).length <= 1, 'a hum that starts is taken for a voice at most once')
 })
 test('while the answer sounds nothing is heard, and before it is known neither', () => {
-  const c = new Catcher(R); let n = 0; const d = join(still(1), voice(1, 0.2), still(1), voice(6, 0.4)); for (let i = 0; i + N <= d.length; i += N) if (c.feed(d.subarray(i, i + N))) n++; assert.equal(n, 1); assert.ok(c.closed)
+  const c = new Catcher(R); let n = 0; const d = join(still(1), voice(1, 0.2), still(1.5), voice(6, 0.4)); for (let i = 0; i + N <= d.length; i += N) if (c.feed(d.subarray(i, i + N))) n++; assert.equal(n, 1); assert.ok(c.closed)
 })
 test('no whistling: with a loudspeaker right at the microphone one word gives one echo, and then it is quiet', () => {
   for (const couple of [0.5, 1, 4]) {
