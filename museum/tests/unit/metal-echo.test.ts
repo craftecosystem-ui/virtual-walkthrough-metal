@@ -4,7 +4,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { CATCH, Catcher } from '../../src/metal/sound/catch'
 import { ECHO } from '../../src/metal/sound/echo'
-import { leafGoes, leafRests } from '../../src/metal/sound/leaf'
+import { leafRests } from '../../src/metal/sound/leaf'
 import { hold, LINES, setting, wrong } from '../../src/metal/sutradhar/lines'
 
 const R = 16000, N = 256
@@ -49,7 +49,7 @@ test('the museum can take the button away: on as built, and off there is none, n
   const t = fs.readFileSync('src/metal/ui/GongVoice.tsx', 'utf8'); assert.match(t, /may = setting\('sound', 'echo'\), free = may && walks/); assert.match(t, /if \(!free\) stopEcho\(\)/); assert.ok(t.indexOf('if (!may) return null') < t.indexOf('if (!sound) return'), 'nothing of it is shown, not even the word about the sound')
 })
 test('the gong itself is no voice: while it goes and its gate sounds nothing is caught, and afterwards one is heard again', () => {
-  const c = new Catcher(R), gate = join(leafGoes(R, true, 1.4), leafRests(R, true)).map((v) => v * 0.3); let n = 0; feed(c, still(1))
+  const c = new Catcher(R), gate = join(leafRests(R, false), leafRests(R, true)).map((v) => v * 0.3); let n = 0; feed(c, still(1))
   for (let i = 0; i + N <= gate.length; i += N) { c.close(1.2); if (c.feed(gate.subarray(i, i + N))) n++ } assert.equal(n, 0); assert.equal(feed(c, join(still(2), voice(1, 0.2), still(2))).length, 1)
   assert.match(fs.readFileSync('src/metal/sound/index.ts', 'utf8'), /if \(THE_GONG\.state !== 'open'\) holdEcho\(1\.2\)/)
 })

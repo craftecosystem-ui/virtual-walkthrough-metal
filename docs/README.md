@@ -3,7 +3,7 @@
 | Question | Read |
 |---|---|
 | How do plan, rooms, releases and the museum's program fit together? | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| How does the building look, level by level? | [architecture/index.html](architecture/index.html), to be opened in a browser |
+| How does the building look, level by level? | [DRAWINGS.md](DRAWINGS.md): every plan, section and side view |
 | How do I make a room? | [HOW-A-ROOM-IS-MADE.md](HOW-A-ROOM-IS-MADE.md) |
 | Which works, whose, under which licence? | [WORKS-AND-LICENCES.md](WORKS-AND-LICENCES.md) |
 | What may a room weigh, and how fast is the museum? | [BUDGETS.md](BUDGETS.md) |

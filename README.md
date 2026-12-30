@@ -49,9 +49,13 @@ the post and stops at every ring.
   <img src="docs/readme-kit/assets/cards-light.svg" width="100%" alt="What the museum holds: the arrival, eight bells, seven rings, the fire, the crown and the works">
 </picture>
 
-[![Section through the Great Bell from south to north: the chain bridge on the left, the bells under the lip, seven rings one over the other round the shaft, the dancer at the top and the fire below](docs/images/section.jpg)](docs/architecture/index.html)
+[![Section through the Great Bell from south to north: the chain bridge on the left, the bells under the lip, seven rings one over the other round the shaft, the dancer at the top and the fire below](docs/images/section.jpg)](docs/DRAWINGS.md)
 
-*Section, drawn from the building's own data. All drawings on one page: [docs/architecture](docs/architecture/index.html), to be opened in a browser.*
+*From south to north, looking west. Drawn from the building's own data.*
+
+[![Section through the Great Bell from west to east: the Brass Bell on the left, the Bidri Bell on the right, seven rings one over the other round the shaft, the open lotus of the dancer at the top and the fire below](docs/images/cross-section.jpg)](docs/DRAWINGS.md)
+
+*From west to east, looking north. Every plan, section and side view of the museum: [docs/DRAWINGS.md](docs/DRAWINGS.md).*
 
 ### Eleven levels
 
@@ -68,6 +72,10 @@ the post and stops at every ring.
 | 1 House | +8.6&nbsp;m | table and house | hearth light under hanging bowls |
 | The mouth | 0&nbsp;m | arrival, eight bells and the Round | where one looks up 56 m along the shaft |
 | The Fire | -9.0&nbsp;m | making | a casting floor where the metal runs, great machines, games at their benches |
+
+[![Nine round plans at one scale: the Dancer, Lamp, Sky, Body, Voice, Field, Market, House and the Fire, no two with the same outline](docs/images/levels.jpg)](docs/DRAWINGS.md#level-by-level)
+
+*The Dancer, the seven rings and the Fire at one scale. Each of them large: [docs/DRAWINGS.md](docs/DRAWINGS.md#level-by-level).*
 
 ### Eight bells on the lowest level
 
@@ -257,7 +265,7 @@ All budgets, the rooms as they are packed today, and how long a jump takes: [doc
 |---|---|
 | Where is what, and why is the folder called `outbox/9`? | [docs/README.md](docs/README.md) |
 | How do plan, rooms, releases and the museum's program fit together? | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| How does the building look, level by level? | [docs/architecture](docs/architecture/index.html) |
+| How does the building look, level by level? | [docs/DRAWINGS.md](docs/DRAWINGS.md) |
 | How do I make a room? | [docs/HOW-A-ROOM-IS-MADE.md](docs/HOW-A-ROOM-IS-MADE.md) |
 | What did the first rooms teach? | [HOW-GOLD-WAS-MADE.md](outbox/9/design/HOW-GOLD-WAS-MADE.md) |
 | Which works, whose, under which licence? | [docs/WORKS-AND-LICENCES.md](docs/WORKS-AND-LICENCES.md) |

@@ -7,7 +7,8 @@ import { en } from '../i18n/en'
 import { setting } from '../sutradhar/lines'
 import { shortOf, stationsShown } from '../sutradhar/shown'
 import type { ZoneId } from '../world/plan'
-import { floorKey, HALF, isOpen, useFloorName, type useFloorRide, useGongAt, useNames, useOthers, useShut, visit, type Hot, type Kind, type Shown } from './mapParts'
+import { floorKey, HALF, isOpen, useFloorName, type useFloorRide, useGongAt, useNames, useOthers, useShut, visit, type Hot, type Kind, type Shown, type Spot } from './mapParts'
+import { pointOn } from './mapSpot'
 import { beneath, fewNamesOn, HIGH, layOf, namesOn, near, on, PAPER, WIDE } from './paper2d'
 import { floorAt, OPEN, RIM, type FloorId, type Place } from './plan2d'
 import { LEAD, northOf } from './planNames'
@@ -19,7 +20,7 @@ const LETTERS: Record<Kind, number> = { whole: 8.6, round: 4.6, full: 5.4 }, SPA
 export const ASPECT = (WIDE / HIGH).toFixed(3)
 const cone = (l: number) => `M0 0L${(-Math.sin(HALF) * l).toFixed(2)} ${(-Math.cos(HALF) * l).toFixed(2)}A${l} ${l} 0 0 1 ${(Math.sin(HALF) * l).toFixed(2)} ${(-Math.cos(HALF) * l).toFixed(2)}Z`
 
-export function Paper({ kind, here, shown: looked, choose, by, works, hot, onHot, go }: { kind: Kind; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; by: ReturnType<typeof useFloorRide>; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place) => void }) {
+export function Paper({ kind, here, shown: looked, choose, by, works, hot, onHot, go }: { kind: Kind; here: FloorId; shown: FloorId; choose: (f: FloorId) => void; by: ReturnType<typeof useFloorRide>; works: Shown[]; hot: Hot | null; onHot: (h: Hot | null) => void; go: (p: Place, spot?: Spot | null) => void }) {
   const full = kind === 'full', round = kind === 'round', shown = round ? here : looked, k = round ? 0.45 : full ? 0.7 : 1, span = SPAN * setting('map', 'span'), size = LETTERS[kind] * setting('map', 'letters')
   const zone = useStone((s) => s.zone), { t, station, lang } = useT(), nameOf = useNames(), say = useShut(), said = useFloorName(), others = useOthers(), gongAt = useGongAt(), done = useStamps(), north = northOf(t('map.north')), uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const [row, setRow] = useState<ReturnType<typeof near> | null>(null) // while the pointer is on the floors they do not move away under it
@@ -29,7 +30,7 @@ export function Paper({ kind, here, shown: looked, choose, by, works, hot, onHot
     const tick = () => {
       raf = requestAnimationFrame(tick); const v = current()?.visitor; if (!v || !me.current) return
       const [px, py] = on(lay, v.pos.x, v.pos.z); if (px === x && py === y && v.yaw === yaw) return
-      x = px; y = py; yaw = v.yaw; const turn = `rotate(${((-yaw * 180) / Math.PI).toFixed(1)}deg)`
+      x = px; y = py; yaw = v.yaw; const turn = `rotate(${((yaw * 180) / Math.PI).toFixed(1)}deg)`
       // the drawing itself never changes while one walks: only layers move, which costs the page nothing
       if (round) { me.current.style.transform = turn; if (base.current) base.current.style.transform = `translate(${((-(x - span / 2) / WIDE) * 100).toFixed(3)}%, ${((-(y - span / 2) / HIGH) * 100).toFixed(3)}%)` }
       else me.current.style.transform = `translate(${((x / WIDE) * 100).toFixed(3)}%, ${((y / HIGH) * 100).toFixed(3)}%) ${turn}`
@@ -57,7 +58,7 @@ export function Paper({ kind, here, shown: looked, choose, by, works, hot, onHot
         <path d={sheet.lines + (gongAt === shown ? sheet.gong : '')} className="st-terrace" /><path d={sheet.posts} className="st-pillar" />
         {sheet.zones.map(({ place: p, d }) => { const name = nameOf(p.id), open = isOpen(p), is = open && zone === p.id && shown === here; return (
           <path key={p.key} data-room={p.id} className={`ui-map__zone${is ? ' is-current' : ''}`} data-hot={(hot?.zone === p.id && !hot.work) || undefined} data-shut={!open || undefined} d={d} role="button" tabIndex={full ? -1 : 0} aria-label={say(p, name)} aria-disabled={!open || undefined} aria-current={is ? 'location' : undefined}
-            onClick={() => go(p)} onPointerEnter={() => onHot({ zone: p.id })} onPointerLeave={() => onHot(null)} onFocus={() => onHot({ zone: p.id })} onBlur={() => onHot(null)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(p) } }}><title>{say(p, name)}</title></path>) })}
+            onClick={(e) => { const at = pointOn(base.current, e); go(p, at && { x: at.x / lay.k + lay.x, z: at.y / lay.k + lay.z, floor: shown }) }} onPointerEnter={() => onHot({ zone: p.id })} onPointerLeave={() => onHot(null)} onFocus={() => onHot({ zone: p.id })} onBlur={() => onHot(null)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(p) } }}><title>{say(p, name)}</title></path>) })}
         {works.map((w) => { if (w.floor !== shown) return null; const [x, y] = on(lay, w.x, w.z); return <circle key={w.key} cx={x} cy={y} r={(full ? 1.7 : 1.9) * (round ? 0.55 : 1) * (hot?.work === w.id ? 1.6 : 1)} className="st-dot" data-g={w.from} data-hot={hot?.work === w.id || undefined} {...(full ? { onClick: () => visit(w), onPointerEnter: () => onHot({ zone: w.zone, work: w.id }), onPointerLeave: () => onHot(null) } : {})}>{full && <title>{w.title}</title>}</circle> })}
         {stationsShown().filter((s) => floorAt(s.x, s.z, s.y) === shown).map((s) => { const r = (full ? 2.6 : 3.2) * (round ? 0.6 : 1), [x, y] = on(lay, s.x, s.z); return <path key={s.id} d={`M${x} ${y - r}l${r} ${r}-${r} ${r}-${r}-${r}Z`} className="st-do" data-done={s.id in done || undefined} {...(full ? { onClick: () => visitStation(s.id) } : {})}>{full && <title>{station(s.id).name}</title>}</path> })}
         {names.map((n) => { const cls = `ui-map__label st-name${zone === n.id && shown === here ? ' is-current' : ''}`; return n.curve ? <g key={n.id}><path id={`${uid}-arc-${n.id}`} d={n.curve} fill="none" /><text dominantBaseline="middle" className={cls} style={{ fontSize: `${size}px` }}><textPath href={`#${uid}-arc-${n.id}`} startOffset="50%">{n.lines[0]}</textPath></text></g> : <text key={n.id} x={n.x} y={n.z - ((n.lines.length - 1) * LEAD * size) / 2} dominantBaseline="middle" className={cls} style={{ fontSize: `${size}px` }}>{n.lines.map((l, i) => <tspan key={i} x={n.x} dy={i ? LEAD * size : 0}>{l}</tspan>)}</text> })}

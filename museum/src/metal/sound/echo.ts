@@ -14,7 +14,7 @@ export interface EchoNow { ready: boolean; state: EchoState; why: EchoWhy | null
 export interface Hall { ctx: AudioContext; /** how the inside of the gong's shaft answers */ answer(): Promise<AudioBuffer[]>; /** plays it in the hall, and gives back how to end it early */ play(b: AudioBuffer): () => void }
 
 /** Seconds: from the last word to the first answer, between the answers, the longest ringing, and how long after its end the microphone stays shut. */
-export const ECHO = { first: 0.12, again: 0.62, ring: 4.2, after: 0.45, times: [1, 0.46, 0.2], /** the highest point of what is played, whatever was said */ top: 0.42 } as const
+export const ECHO = { first: 0.08, again: 0.55, ring: 3.2, after: 0.4, times: [1, 0.42, 0.18], /** the highest point of what is played, whatever was said */ top: 0.55 } as const
 const PIECE = 1024
 const LISTENER = `registerProcessor('gong-ear', class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(${PIECE}); this.n = 0 } process(i) { const c = i[0]; if (c && c.length) { const x = c[0]; for (let k = 0; k < x.length; k++) { this.b[this.n++] = x[k]; if (this.n === ${PIECE}) { this.port.postMessage(this.b); this.n = 0 } } } return true } })`
 
@@ -69,11 +69,11 @@ export function stopEcho() { turn++; const f = end; end = null; hold = null; f?.
 /** What the bell makes of a phrase: three answers, each softer and darker, in the ringing of the shaft, with the tones of the house in it. It is reckoned whole before it sounds, so that its loudest point and its end are known. */
 export async function ringing(said: Float32Array<ArrayBuffer>, rate: number, shaft: AudioBuffer[]): Promise<AudioBuffer> {
   const long = said.length / rate, /* the words of one answer lie clear of the next, as long as the phrase is short */ gap = Math.min(2.4, Math.max(ECHO.again, long * 0.8 + 0.25)), all = ECHO.first + (ECHO.times.length - 1) * gap + long + ECHO.ring, c = new OfflineAudioContext(2, Math.ceil(all * rate), rate), one = c.createBuffer(1, said.length, rate); one.copyToChannel(said, 0)
-  const dry = c.createGain(), wet = c.createGain(); dry.gain.value = 0.5; dry.connect(c.destination)
-  // the ringing somewhat louder than the words, whatever the shaft was reckoned to be
-  let power = 0; for (const b of shaft) for (let k = 0; k < b.numberOfChannels; k++) for (const v of b.getChannelData(k)) power += (v * v) / b.numberOfChannels; wet.gain.value = 0.6 / Math.sqrt(power || 1)
+  const dry = c.createGain(), wet = c.createGain(); dry.gain.value = 0.8; dry.connect(c.destination)
+  // one's own words stand in front of the ringing, whatever the shaft was reckoned to be: who cannot make them out does not know their own voice
+  let power = 0; for (const b of shaft) for (let k = 0; k < b.numberOfChannels; k++) for (const v of b.getChannelData(k)) power += (v * v) / b.numberOfChannels; wet.gain.value = 0.45 / Math.sqrt(power || 1)
   ECHO.times.forEach((loud, k) => {
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = one; f.type = 'lowpass'; f.Q.value = 0.5; f.frequency.value = [5200, 2600, 1500][k]; g.gain.value = loud; p.pan.value = [0, -0.45, 0.45][k]
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(); s.buffer = one; f.type = 'lowpass'; f.Q.value = 0.5; f.frequency.value = [9500, 2800, 1500][k]; g.gain.value = loud; p.pan.value = [0, -0.45, 0.45][k]
     s.connect(f).connect(g).connect(p).connect(dry); g.connect(wet); s.start(ECHO.first + k * gap)
   })
   // the metal takes up what is near its own tones

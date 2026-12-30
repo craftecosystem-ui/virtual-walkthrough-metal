@@ -22,7 +22,7 @@ export function ofMoment(m: Moment): Heard | null {
     case 'cymbals': return 'cymbals'
     case 'gong': return (FLOORS[m.to as keyof typeof FLOORS] ?? 0) > THE_GONG.y ? 'rise' : 'fall'
     case 'leaves': return 'great'
-    case 'gate': return m.part === 'go' ? 'gate' : null
+    case 'gate': return m.part === 'end' ? 'gate' : null
     case 'land': return m.speed > 5 ? 'land' : null
     case 'mark': return 'find'
     default: return null

@@ -2,7 +2,7 @@
 import { Soundscape } from '../../src/metal/sound'
 import { Catcher } from '../../src/metal/sound/catch'
 import { getEcho, onEcho, ringing, startEcho, stopEcho } from '../../src/metal/sound/echo'
-import { leafGoes, leafRests } from '../../src/metal/sound/leaf'
+import { leafRests } from '../../src/metal/sound/leaf'
 import { ECHOES, trace } from '../../src/metal/sound/rooms'
 import { impulse, slices } from '../../src/metal/sound/synth'
 
@@ -29,5 +29,5 @@ async function live(seconds: number) {
   return { log, on, after, raced, third, muted, disposed: getEcho() }
 }
 /** How long the page stands still for one of the gate's sounds: milliseconds. */
-const cost = () => [true, false].flatMap((open) => [() => leafGoes(24000, open, 1.4), () => leafRests(24000, open)].map((f) => { const t = performance.now(); f(); return Math.round(performance.now() - t) }))
+const cost = () => [true, false].flatMap((open) => [() => leafRests(24000, open)].map((f) => { const t = performance.now(); f(); return Math.round(performance.now() - t) }))
 Object.assign(window, { hear: { cost, gate, echo, live } })

@@ -11,7 +11,7 @@ import { Shelf, type Name, type Take } from './recorded'
 import { sounding } from './things'
 import { breath, impulse, LOOPS, rest, slices } from './synth'
 import { lend, holdEcho, stopEcho } from './echo'
-import { leafGoes, leafRests } from './leaf'
+import { leafRests } from './leaf'
 import { LEAF } from '../world/gates'
 import { after, aside, blown, driven, FALLS, over, RAIN, STORM, through, type Flash } from './storm'
 import { answers, centreOf, isBell, noteAt, RISE, SA, type BellId } from './tuning'
@@ -70,8 +70,8 @@ export class Soundscape {
   private wet: Wet | null = null
   private old: Wet[] = []
   private breaths: Record<'on' | 'off', AudioBuffer> | null = null
-  /** The gates of the gong, each way: how it runs, and how it comes to rest. */
-  private gates: Record<'go' | 'end', [shuts: AudioBuffer, opens: AudioBuffer]> | null = null
+  /** The gates of the gong, each way: how it comes to rest. While it runs it makes no sound (leaf.ts). */
+  private gates: [shuts: AudioBuffer, opens: AudioBuffer] | null = null
   private last: Listener | null = null
   private lastTake: Record<string, number> = {}
   private struckAt: Record<string, number> = {}
@@ -135,7 +135,7 @@ export class Soundscape {
     await near; if (gone()) return
     this.breaths = { on: breath(c.sampleRate, true), off: breath(c.sampleRate, false) }
     const own = (d: Float32Array<ArrayBuffer>) => { const b = c.createBuffer(1, d.length, LEAF_RATE); b.copyToChannel(d, 0); return b }, both = async (f: (open: boolean) => Float32Array<ArrayBuffer>): Promise<[AudioBuffer, AudioBuffer]> => { const a = own(f(false)); await rest(); const b = own(f(true)); await rest(); return [a, b] }
-    await rest(); const go = await both((open) => leafGoes(LEAF_RATE, open, LEAF.moves)), end = await both((open) => leafRests(LEAF_RATE, open)); if (gone()) return; this.gates = { go, end }
+    await rest(); const end = await both((open) => leafRests(LEAF_RATE, open)); if (gone()) return; this.gates = end
     for (const n of NEXT) { await this.take([n]); if (gone()) return; if (n === 'hum') this.openHum(); if (n === 'note') this.openNote() }
     { const b = await LOOPS.sing(c.sampleRate); if (gone()) return; this.sing = this.bed(b, 0, 0); this.sing.f.frequency.value = 3000 }
     { const b = await LOOPS.flame(c.sampleRate); if (gone()) return; this.flames = FLAMES.map(({ at, room, far = 9, loud = 0.5 }) => { const src = c.createBufferSource(), g = c.createGain(), pan = this.panner(false); src.buffer = b; src.loop = true; src.playbackRate.value = 0.9 + 0.2 * Math.random(); g.gain.value = 0; g.connect(pan); src.start(0, Math.random() * b.duration); return { at, room, far, loud, src, g, pan, on: false } }) }
@@ -264,7 +264,7 @@ export class Soundscape {
   private again(key: string, secs: number) { const t = this.ctx!.currentTime; if (t < (this.struckAt[key] ?? -1) + secs) return false; this.struckAt[key] = t; return true }
 
   /** The nearer of the two gates of this floor, straight from its place in the wall of the shaft. */
-  private leaf(open: boolean, part: 'go' | 'end', y: number) { const l = this.last!, b = this.gates?.[part][open ? 1 : 0]; if (b) this.play(b, { at: [0, y + 1, l.z < 0 ? -LEAF.r : LEAF.r], gain: 1.5 * this.set(l).own, wide: 3.5, wet: 0.5, reach: 40 }) }
+  private leaf(open: boolean, part: 'go' | 'end', y: number) { const l = this.last!, b = part === 'end' ? this.gates?.[open ? 1 : 0] : null; if (b) this.play(b, { at: [0, y + 1, l.z < 0 ? -LEAF.r : LEAF.r], gain: 1.5 * this.set(l).own, wide: 3.5, wet: 0.5, reach: 40 }) }
   /** The visitor's own words, as the gong gives them back. */
   private giveBack(b: AudioBuffer): () => void {
     const c = this.ctx; if (!c || this.quiet || this.dead) return () => {}
