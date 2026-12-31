@@ -6,6 +6,8 @@ const CARD = /nvidia|geforce|quadro|\brtx\b|radeon(?: ?\(tm\))? (?:rx|pro)\b|app
 const INSIDE = /radeon(?: ?\(tm\))? (?:graphics|vega|r[2-9]\b|\d{3}m\b)|vega \d+ graphics|\bintel\b|\biris\b|\buhd\b|\barc\b|adreno|mali|immortalis|xclipse|powervr|videocore|tegra/
 const WEAK_PHONE = /mali-(?:g[1-6]\d\b|[t4])|adreno(?: ?\(tm\))? [1-6]|powervr/, PHONE = /apple gpu|adreno|mali|immortalis|xclipse/
 
+/** Whether pictures are reckoned by the processor itself, for want of a graphics chip. */
+export const bySoftware = (name: string) => SOFT.test(name.toLowerCase())
 export function byName(name: string, { phone = false, mem = 8, big = 16384 } = {}): Tier | null {
   const n = name.toLowerCase()
   if (SOFT.test(n) || big < 8192) return 'low'
