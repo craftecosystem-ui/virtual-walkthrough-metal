@@ -2,6 +2,7 @@
 //   node scripts/look/afar.mjs http://localhost:3000 out
 // Writes out/bell-<hour>.<hash>.bin, out/bell-<hour>.<hash>.jpg, the picture that is thrown onto the shapes, and out/afar.json (they belong into public/world and src/metal/content), and pictures of the light form beside the true one.
 //   node scripts/look/afar.mjs http://localhost:3000 out small   takes only the eight small bells anew and leaves the colours of the great Bell as they are.
+//   node scripts/look/afar.mjs http://localhost:3000 out rings   gives only those points of the light rings that no picture shows another colour, and leaves every other byte as it is.
 // To be done again whenever the open air has other shapes or another light; tests/engine/afar.ts says so.
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
@@ -9,7 +10,7 @@ import path from 'node:path'
 import pp from 'puppeteer-core'
 import { unasked } from './unasked.mjs'
 
-const [base, out, only, one] = process.argv.slice(2), SMALL = only === 'small', HOURS = one ? [one] : only && !SMALL ? [only] : ['day', 'gold', 'night'], TIMES = [0, 3, 6, 9, 12.5], PICTURE = 7.5, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let bad = 0
+const [base, out, only, one] = process.argv.slice(2), SMALL = only === 'small', RINGS = only === 'rings', HOURS = one ? [one] : only && !SMALL && !RINGS ? [only] : ['day', 'gold', 'night'], TIMES = [0, 3, 6, 9, 12.5], PICTURE = 7.5, wait = (ms) => new Promise((f) => setTimeout(f, ms)); let bad = 0
 const say = (ok, what, more = '') => { console.log(ok === null ? 'note ' : ok ? 'ok   ' : 'WRONG', what, more); if (ok === false) bad++ }
 fs.mkdirSync(out, { recursive: true })
 const browser = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 1800000, defaultViewport: { width: 1280, height: 720, deviceScaleFactor: 1 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage', '--use-angle=swiftshader'] })
@@ -40,13 +41,22 @@ const take = (wide) => {
     if (!n) continue; sum[at * 3] += r / n; sum[at * 3 + 1] += b / n; sum[at * 3 + 2] += c / n; of[at]++; seen++; if (wide) seen_.add(at) } }
   for (const t of [half, flat, deep]) t.dispose(); root.dispose(); far.dispose(); e.hold(false); return seen
 }
+/** In the page: a point of a light ring that nobody saw takes the middle colour of what was seen of its own ring at the same height and the same distance from its axis. Its neighbours at the edge of what is seen lie half behind the crown, and are dark. */
+const ringed = (c, has) => {
+  const { all } = window.__light, told = [], filled = []; let at = 0
+  for (const { mesh, turns } of all) { const p = mesh.geometry.getAttribute('position'), n = p.count
+    if (turns) { const [x, y, z] = turns.ring.at, l = Math.hypot(...turns.ring.axis), [a, b, d] = turns.ring.axis.map((k) => k / l), own = [], none = []; for (let i = 0; i < n; i++) { const u = p.getX(i) - x, v = p.getY(i) - y, w = p.getZ(i) - z, h = u * a + v * b + w * d, r = Math.sqrt(Math.max(0, u * u + v * v + w * w - h * h)); (has[at + i] ? own : none).push([at + i, h, r]) }
+      if (own.length) for (const [i, h, r] of none) { let like = own.filter((o) => Math.abs(o[1] - h) < 0.12 && Math.abs(o[2] - r) < 0.12); if (like.length < 6) like = own; for (let k = 0; k < 3; k++) c[i * 3 + k] = like.reduce((q, o) => q + c[o[0] * 3 + k], 0) / like.length; filled.push(i) } for (const [i] of own.length ? none : []) has[i] = 1
+      told.push(`${own.length} of ${n} seen`) } at += n }
+  window.__light.filled = filled; return told
+}
 /** In the page: points nobody saw take the colour of their neighbours, and those without any that of the nearest point that was seen. Gives the colours, as roots. */
 const colours = () => {
-  const { all, n, sum, of } = window.__light, c = new Float64Array(n * 3), has = new Uint8Array(n); for (let i = 0; i < n; i++) if (of[i]) { has[i] = 1; for (let k = 0; k < 3; k++) c[i * 3 + k] = sum[i * 3 + k] / of[i] } const seen = has.reduce((a, b) => a + b, 0); let at = 0, spread = 0, far = 0
+  const { all, n, sum, of } = window.__light, c = new Float64Array(n * 3), has = new Uint8Array(n); for (let i = 0; i < n; i++) if (of[i]) { has[i] = 1; for (let k = 0; k < 3; k++) c[i * 3 + k] = sum[i * 3 + k] / of[i] } const seen = has.reduce((a, b) => a + b, 0), ringsSeen = window.__ringed(c, has); let at = 0, spread = 0, far = 0
   for (const { mesh } of all) { const p = mesh.geometry.getAttribute('position'), ix = mesh.geometry.getIndex(), m = ix ? ix.count : p.count, id = (k) => at + (ix ? ix.getX(k) : k)
     for (let round = 0; round < 40; round++) { const add = new Map(); for (let t = 0; t + 2 < m; t += 3) { const l = [id(t), id(t + 1), id(t + 2)]; for (const a of l) if (!has[a]) for (const b of l) if (has[b]) { const s = add.get(a) ?? [0, 0, 0, 0]; for (let k = 0; k < 3; k++) s[k] += c[b * 3 + k]; s[3]++; add.set(a, s) } } if (!add.size) break; for (const [a, s] of add) { for (let k = 0; k < 3; k++) c[a * 3 + k] = s[k] / s[3]; has[a] = 1; spread++ } }
     const own = []; for (let i = 0; i < p.count; i++) if (has[at + i]) own.push(i); if (own.length) for (let i = 0; i < p.count; i++) if (!has[at + i]) { let best = Infinity, j = own[0]; for (const o of own) { const d = (p.getX(o) - p.getX(i)) ** 2 + (p.getY(o) - p.getY(i)) ** 2 + (p.getZ(o) - p.getZ(i)) ** 2; if (d < best) { best = d; j = o } } for (let k = 0; k < 3; k++) c[(at + i) * 3 + k] = c[(at + j) * 3 + k]; far++ } at += p.count }
-  const b = new Uint8Array(n * 4), { inside } = window.__light; for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) b[i * 4 + k] = Math.round(Math.sqrt(c[i * 3 + k])); b[i * 4 + 3] = inside[i] } window.__light.bytes = b; let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return { seen, spread, far, bytes: btoa(s) }
+  const b = new Uint8Array(n * 4), { inside } = window.__light; for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) b[i * 4 + k] = Math.round(Math.sqrt(c[i * 3 + k])); b[i * 4 + 3] = inside[i] } window.__light.bytes = b; let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return { seen, spread, far, ringsSeen, bytes: btoa(s) }
 }
 /** In the page: one picture of the true Bell without its rings and without the sky, that holds all but them, and which points are seen in it. */
 const photo = () => {
@@ -102,8 +112,17 @@ for (const hour of HOURS) {
   const p = await browser.newPage(); await unasked(p, hour, () => bad++); p.on('pageerror', (e) => say(false, `${hour}: an error of the page`, String(e).slice(0, 300))); await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=low&hour=${hour}`, { waitUntil: 'domcontentloaded', timeout: 180000 })
   await p.waitForFunction(() => window.__museum?.engine.house.airHere && window.__museum.store.getState().phase !== 'loading', { timeout: 900000, polling: 500 }); await p.evaluate((h) => { window.__museum.store.setState({ still: true }); window.__museum.engine.setHour(h) }, hour)
   const rest = async (t) => { await p.evaluate(hold, t); await wait(2500); const ok = await p.waitForFunction(() => window.__museum.engine.settled, { timeout: 600000, polling: 500 }).then(() => true, () => false); if (!ok) say(null, `${hour} ${t}`, 'not everything was sharp'); await wait(1500) }
-  await rest(0); const is = await p.evaluate(prepare); say(is.rings === 7 && is.bells === 8, `${hour}: the light shapes`, JSON.stringify(is)); made.shapes = is.shapes; made.points = is.points
+  await rest(0); const is = await p.evaluate(prepare); await p.evaluate(`window.__ringed = ${ringed}`); say(is.rings === 7 && is.bells === 8, `${hour}: the light shapes`, JSON.stringify(is)); made.shapes = is.shapes; made.points = is.points
   if (SMALL) { Object.assign(made, JSON.parse(fs.readFileSync('src/metal/content/afar.json', 'utf8')), { shapes: is.shapes, points: is.points }); await rest(6); const b = await withSmall(p, hour, fs.readFileSync(`public${made.colours[hour]}`)), file = `bell-${hour}.${createHash('sha256').update(b).digest('hex').slice(0, 8)}.bin`; fs.writeFileSync(path.join(out, file), b); made.colours[hour] = `/world/${file}`; say(b.length === is.points * 4, `${hour}: ${file}`); await p.close(); continue }
+  if (RINGS) {
+    Object.assign(made, JSON.parse(fs.readFileSync('src/metal/content/afar.json', 'utf8'))); const old = fs.readFileSync(`public${made.colours[hour]}`); say(old.length === is.points * 4 && JSON.stringify(is.shapes) === JSON.stringify(made.shapes), `${hour}: the file is of these shapes`)
+    for (const t of TIMES) { await rest(t); say(null, `${hour} ${t}`, `${await p.evaluate(take, false)} and ${await p.evaluate(take, true)} points seen`) } await rest(PICTURE); await p.evaluate(photo)
+    const { bytes, ...how } = await p.evaluate(colours), fresh = Buffer.from(bytes, 'base64'), filled = await p.evaluate(() => window.__light.filled), b = Buffer.from(old), light = (f) => Math.round(filled.reduce((q, i) => q + (f[i * 4] + f[i * 4 + 1] + f[i * 4 + 2]) / 3, 0) / Math.max(1, filled.length)), dark = (f) => filled.filter((i) => Math.max(f[i * 4], f[i * 4 + 1], f[i * 4 + 2]) < 24).length
+    for (const i of filled) for (let k = 0; k < 3; k++) b[i * 4 + k] = fresh[i * 4 + k]; const file = `bell-${hour}.${createHash('sha256').update(b).digest('hex').slice(0, 8)}.bin`; fs.writeFileSync(path.join(out, file), b); made.colours[hour] = `/world/${file}`
+    say(filled.length > 0, `${hour}: ${file}`, JSON.stringify({ ...how, filled: filled.length, meanWas: light(old), meanIs: light(b), darkWas: dark(old), darkIs: dark(b) }))
+    for (const t of [0, 3, 6, 9, 12.5]) { await rest(t); for (const [name, bytes_] of [['true', null], ['was', old], ['new', b]]) { if (bytes_) await p.evaluate((q) => { const u = Uint8Array.from(atob(q), (x) => x.charCodeAt(0)); window.__light.bytes = u; if (window.__light.a.here) window.__light.a.dress(u) }, bytes_.toString('base64')); const { url, apart } = await p.evaluate(show, !!bytes_); fs.writeFileSync(path.join(out, `rings-${hour}-${t}-${name}.jpg`), Buffer.from(url.split(',')[1], 'base64')); if (bytes_) say(null, `${hour} ${t} ${name}: points of the picture that differ from the true one, per cent`, JSON.stringify(apart)) } }
+    await p.close(); continue
+  }
   for (const t of TIMES) { await rest(t); say(null, `${hour} ${t}`, `${await p.evaluate(take, false)} points seen, ${await p.evaluate(take, true)} more in the wide picture`) }
   await rest(PICTURE); { const { url, from, ...how } = await p.evaluate(photo), b = Buffer.from(url.split(',')[1], 'base64'), file = `bell-${hour}.${createHash('sha256').update(b).digest('hex').slice(0, 8)}.jpg`; fs.writeFileSync(path.join(out, file), b); made.pictures[hour] = `/world/${file}`; if (made.from.length) say(from.every((q, i) => Math.abs(q - made.from[i]) < 1e-3 * Math.max(1, Math.abs(q))), `${hour}: the picture is taken from the same place`); else made.from = from; say(b.length < 400000 && how.seen > 1000, `${hour}: ${file}, ${b.length} bytes`, JSON.stringify(how)) }
   const { bytes, ...how } = await p.evaluate(colours), b = await withSmall(p, hour, Buffer.from(bytes, 'base64')), file = `bell-${hour}.${createHash('sha256').update(b).digest('hex').slice(0, 8)}.bin`; fs.writeFileSync(path.join(out, file), b); made.colours[hour] = `/world/${file}`; say(b.length === is.points * 4, `${hour}: ${file}`, JSON.stringify(how))
