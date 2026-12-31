@@ -1,3 +1,4 @@
+import './ownWorkers'
 import type { ScanFile, ScanOptions, ScanResult } from './scanOptimize'
 
 export async function runScanOptimize(files: File[], options: ScanOptions, onLog: (msg: string) => void): Promise<ScanResult> {

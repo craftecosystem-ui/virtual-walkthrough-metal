@@ -1,3 +1,4 @@
+import './ownWorkers'
 import type { DziInfo } from '../../museum/deepzoom/dzi'
 import { ApiError, type MediaRecord } from '../api'
 import { MAX_CANVAS_SIDE, type TileOptions } from './dziTiler'
