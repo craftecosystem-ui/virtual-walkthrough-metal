@@ -62,6 +62,18 @@ test('the Round and the Fire lie open towards the gong: the feet are held before
     at(12); for (const s of l) if (/^shaft/.test(s.id)) s.state = 'away'; THE_GONG.set('lamp'); step(); assert.ok(!doors.shut(g.to), 'where the gong does not lie there is no step onto it')
   }
 })
+test('on foot from the door of the Fire to its gong while only the lowest storey of the shaft has not come: the whole way is free and light, the feet stop before the gong until that storey is here in one of its forms, and then go on without a dark picture', (c) => {
+  c.after(() => THE_GONG.set('mouth')); const gates = sillGates(LAYOUT.doors).filter((g) => g.to === 'sill fire'); assert.equal(gates.length, 2)
+  for (const g of gates) for (const form of ['shaft-mouth-far', 'shaft-mouth']) {
+    const { h, e, l, by } = museum(), side = Math.sign(g.at[1]), hold = Math.abs(g.at[1]), feet = (r: number) => ({ x: 0, y: g.floor, z: side * r }), name = `${side < 0 ? 'north' : 'south'}, ${form}`; THE_GONG.set('fire'); l.push(part('fire', 'fire', ['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], [-9, -1]))
+    for (const s of l) s.state = /^shaft-mouth/.test(s.id) ? 'away' : 'here'; Object.assign(e, { hidden: false, unseen: false, post: { shut: 1, fade: 1 } }); set({ phase: 'walk' })
+    const doors = new Held(), inner = Object.assign(h, { doors, stall: null, way: null }) as unknown as { gateWaits: number | null; keepsShut(id: string): Part[]; holdDoors(t: number, l: () => boolean): void }; doors.on = true; let t = 0
+    const at = (r: number) => { const p = new THREE.Vector3(0, g.floor + 1.62, side * r), z = zoneIn(0, g.floor + 1, side * r) as ZoneId; e.camera.position.copy(p); set({ zone: z }); inner.holdDoors((t += 100), () => false); return [z, look(p)] as const }
+    let r = 21, steps = 0; for (; r > hold + 1; r -= 0.2, steps++) { const [z, sight] = at(r); assert.equal(z, 'fire'); assert.equal(doors.shove(feet(r), 0.3, 1.7, 0.3), null, `${name}: free ${r.toFixed(1)} m from the middle`); assert.deepEqual(h.awaits(z, sight), [], `${name}: light ${r.toFixed(1)} m from the middle`) } assert.ok(steps > 20, `${steps}`)
+    const [z, sight] = at(hold + 0.3); assert.ok(doors.shove(feet(hold), 0.3, 1.7, 0.3), `${name}: the feet are held`); assert.deepEqual(h.awaits(z, sight), [], `${name}: light where they are held`); assert.equal(typeof inner.gateWaits, 'number', 'and words'); assert.deepEqual(inner.keepsShut(g.to).map((s) => s.id), ['shaft-mouth-far'], 'its light form is enough and is waited for')
+    by(form).state = 'here'; at(hold + 0.3); assert.ok(!doors.shut(g.to)); assert.equal(doors.shove(feet(hold), 0.3, 1.7, 0.3), null, `${name}: free at once`); for (let q = hold + 0.3; q > -10.4; q -= 0.2) { const [z, sight] = at(q); if (z === 'gong') assert.deepEqual(h.awaits(z, sight), [], `${name}: ${q.toFixed(1)} m from the middle`) }
+  }
+})
 test('from the Fire nobody waits for the storeys over its closed ceiling, only for the Fire and the piece of the shaft that reaches down into it, wherever the gong lies', (c) => {
   c.after(() => THE_GONG.set('mouth')); SIGHT.pit(['fire-hall-north', 'fire-hall-south', 'fire-east', 'fire-west'], -1, ['round']); const order = ['mouth', 'house', 'market', 'field', 'voice', 'body', 'sky', 'lamp']
   for (const z of ['ironworks', 'fire'] as const) for (const stop of ['mouth', 'house', 'field', 'fire']) {
