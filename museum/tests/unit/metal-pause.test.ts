@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { LONG, Pause, PAUSE, Spare } from '../../src/metal/engine/pause'
+import { Door, LONG, Pause, PAUSE, Spare } from '../../src/metal/engine/pause'
 
 /** `own`: ms the engine needs for a picture; `card`: ms the card goes on with it, before which no new picture is asked for. Gives when each picture began and when it was wholly done. */
 function under(own: number, card: number, long: number): [number, number][] {
@@ -22,4 +22,10 @@ test('a wait in which nothing was drawn for the eye is no slow picture: after it
 test('the engine says so under the cover and in a hold, in a film, while it is paused and when the page comes back from the background', () => {
   const s = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.ok(s.includes('this.spare.drew(now) } else if (step === undefined) this.spare.up()')); assert.match(s, /if \(this\.paused && step === undefined\) \{[^}]*this\.spare\.up\(\); return \}/)
   assert.ok(s.includes('private away = () => this.spare.up()')); for (const k of ['add', 'remove']) assert.ok(s.includes(`document.${k}EventListener('visibilitychange', this.away)`), k)
+})
+test('behind the opening page a quick card goes on drawing, and a slow one draws one picture at a time and rests four times as long', () => {
+  const run = (card: number, long: number) => { let t = 0, end = 0, at = -1, n = 0; const d = new Door({ mark: () => { at = end }, get busy() { return t < at } }); for (; t < long; t += 16) if (end - t <= 2 * card /* a browser asks for no more pictures than that ahead */ && !d.holds(t)) { n++; end = Math.max(end, t) + card; d.drew(t) } return n }
+  assert.ok(run(12, 10000) >= 620, 'all sixty a second'); assert.ok(run(30, 3000) > 100, 'one that is always a little behind is no slow one'); const n = run(3000, 90000); assert.ok(n >= 3 && n < 60, `${n} pictures`)
+  let t = 0, busy = false; const d = new Door({ mark: () => { busy = true }, get busy() { return busy } }); d.drew(0); t = 5000; assert.equal(d.holds(t), true); busy = false; assert.equal(d.holds(6000), true, 'it rests'); assert.equal(d.holds(6000 + 19000), true); assert.equal(d.holds(26001), false); d.drew(26001); busy = false; assert.equal(d.holds(32000), true); d.up(); assert.equal(d.holds(32001), false, 'whoever goes in sees every picture')
+  const s = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.ok(s.includes("s.phase === 'ready' && this.seenOnce") && s.includes('if (!door) this.door.up(); else if (this.door.holds(t0))') && s.includes('if (door) this.door.drew(t0)'))
 })

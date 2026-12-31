@@ -31,3 +31,19 @@ export class Pause {
   /** The cover is up: when it falls again, nothing of the last time counts but the end of that picture. */
   up() { this.fresh = false }
 }
+/** Behind the opening page nobody sees the museum, and a quick card draws it all the same: it is warm for the film then, and has found its sharpness. A card that needs longer than LONG for a picture draws it there only now and then, or one stands behind the other and the hall behind them all. */
+export class Door {
+  private at = 0
+  private until = 0
+  private marked = false
+  constructor(private card: { mark(): void; readonly busy: boolean }) {}
+  /** Whether no picture is begun now. */
+  holds(now: number): boolean {
+    if (this.marked) { if (this.card.busy) return now - this.at > LONG; this.marked = false; const took = now - this.at; if (took > LONG) this.until = now + Math.min(AT_MOST, TIMES * took) }
+    return now < this.until
+  }
+  /** One was sent that began then. Only one at a time is followed. */
+  drew(began: number) { if (this.marked) return; this.marked = true; this.at = began; this.card.mark() }
+  /** Somebody goes in: every picture is seen from now on. */
+  up() { this.marked = false; this.until = 0 }
+}

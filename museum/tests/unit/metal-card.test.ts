@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import { test } from 'node:test'
 import type { Camera, Object3D, WebGLRenderer } from 'three'
 import { Card } from '../../src/metal/engine/card'
-import { Pause } from '../../src/metal/engine/pause'
+import { AT_MOST, Pause } from '../../src/metal/engine/pause'
 
 /** A card that works through what it is sent in its order, by a clock of its own. `asked`: how long whoever asked it something had to stand still. */
 function slow(programs: number[]) {
@@ -24,7 +24,7 @@ test('a card that is never idle is asked all the same after a while, and one tha
   const l = slow([1e9]); l.s.lost = true; await l.compile(); assert.equal(l.s.asked.length, 0); assert.equal(l.card.busy, false)
 })
 test('under the cover no picture is begun while the card is at the last one, and the pause runs from its end', () => {
-  let busy = false; const b = new Pause(() => busy); assert.ok(b.due(0)); b.drew(5); busy = true; for (let t = 10; t < 90000; t += 1000) assert.equal(b.due(t), false); busy = false; assert.equal(b.due(90000), false); assert.equal(b.due(90900), false); assert.equal(b.due(91000), true)
+  let busy = false; const b = new Pause(() => busy); assert.ok(b.due(0)); b.drew(5); busy = true; for (let t = 10; t < 90000; t += 1000) assert.equal(b.due(t), false); busy = false; assert.equal(b.due(90000), false); assert.equal(b.due(90000 + AT_MOST - 1), false, 'the pause runs from the end of the picture, not from its start'); assert.equal(b.due(90000 + AT_MOST), true)
 })
 test('the engine marks what it draws under the cover, and every program is waited for in this way', () => {
   const s = fs.readFileSync('src/metal/engine/engine.ts', 'utf8'); assert.ok(s.includes('private rest = new Pause(() => this.card.busy)')); assert.ok(s.includes('this.gl.compileAsync = (o, c, s) => this.card.compile(o, c, s)')); assert.ok(s.indexOf('if (under) this.card.mark()') > s.indexOf('else draw(c, null)'))
