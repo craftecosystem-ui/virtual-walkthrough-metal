@@ -111,6 +111,27 @@
   font-size: 11pt;
 }
 
+/* on a phone the words stand below the code, over the whole width: beside it there was room for six letters, and the long words of Tamil and Malayalam were broken inside. What is printed keeps its form. */
+@media screen and (max-width: 440px) {
+  .qr-label {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .qr-page--large .qr-label {
+    padding: 6mm;
+  }
+  .qr-label__text {
+    max-width: 100%;
+  }
+  /* the longest word of a title is 16.1 em wide in Malayalam, 15.3 in Tamil and 11.3 in Kannada: it has to have room in one line. 90px: the edges of the page and of the label */
+  .qr-page:is(:lang(ta), :lang(ml)) .qr-label__title {
+    font-size: min(15pt, calc((100vw - 90px) / 16.2));
+  }
+  .qr-page--large:is(:lang(kn), :lang(te)) .qr-label__title {
+    font-size: min(26pt, calc((100vw - 90px) / 11.5));
+  }
+}
+
 @media print {
   @page {
     margin: 12mm;

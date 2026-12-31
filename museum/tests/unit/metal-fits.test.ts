@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { below } from '../../src/metal/ui/column'
 import { fitRim, northOf } from '../../src/metal/ui/planNames'
 
 const css = (f: string) => readFileSync(`src/metal/ui/${f}.css`, 'utf8')
@@ -43,4 +44,19 @@ test('the card of the gong stands under the row of buttons, and only the list of
   const g = css('GongCard'); assert.match(g, /--head: calc\(var\(--edge\) \+ var\(--safe-t\) \+ max\(56px, var\(--bar-h, 0px\) \+ 8px\)\)/); assert.match(g, /--room: calc\(100dvh \/ var\(--a11y-zoom, 1\) - var\(--head\) - var\(--foot\)\)/, 'large letters make the window smaller')
   assert.match(g, /@media \(min-width: 641px\) and \(min-height: 561px\) \{\s*\.gc \{ display: flex; flex-direction: column;[^}]*top: var\(--head\);[^}]*max-height: var\(--room\); \}\s*\.gc > \* \{ flex: none; \}/); assert.match(g, /\.gc-list \{ display: block; flex: 0 1 auto; min-height: [^;]+; overflow: hidden auto;/)
   assert.match(g, /\.gc\[data-open\] \{ overflow: hidden auto;/, 'long words on a phone: the card scrolls, nothing is cut off')
+})
+test('the dot between the name of a work and what a press does stands only where both are in one line', () => {
+  const name = { offsetTop: 9, offsetHeight: 21 }; assert.equal(below(name, { offsetTop: 12 }), false, 'beside it, in the middle of its line'); assert.equal(below({ offsetTop: 9, offsetHeight: 63 }, { offsetTop: 33 }), false, 'beside a name of three lines'); assert.equal(below(name, { offsetTop: 32 }), true, 'in a line of its own')
+  assert.match(readFileSync('src/metal/ui/Hud.tsx', 'utf8'), /useDotBetween\(ref, !!show\)/); assert.match(css('stone-ui'), /\.ui-prompt\[data-lines\] \.ui-prompt__sep \{ display: none; \}/)
+})
+test('on a phone the card of a room on its way ends beside the round buttons of the bells, however long its own buttons are', () => {
+  const c = css('stone-ui'), sk = css('Strike'), ca = css('Carillon'), px = (s: string, r: RegExp) => Number(r.exec(s)?.[1] ?? NaN), keeps = (r: string) => [...c.matchAll(new RegExp(`:has\\(\\.st-coming button\\):has\\(\\.${r}\\) \\.st-bringing \\{ inset-inline-end: calc\\(var\\(--edge\\) \\+ var\\(--safe-r\\) \\+ (\\d+)px\\)`, 'g'))].map((m) => Number(m[1]))
+  const small = sk.slice(sk.indexOf('@media (max-width: 640px) and (max-height: 820px)')), disc = 2 * px(small, /\.sk \{[^}]*padding: (\d+)px/) + px(small, /\.gc-strike \{ width: (\d+)px/) + 2, whole = px(sk, /@media \(max-width: 640px\) \{ \.sk \{ width: (\d+)px/)
+  const bells = ca.slice(ca.indexOf('@media (max-width: 640px) and (min-height: 561px)')), eight = 2 * px(bells, /\.ca \{ padding: (\d+)px/) + 2 * px(bells, /--bell: (\d+)px/) + px(bells, /gap: \d+px (\d+)px; \}/) + 2
+  assert.deepEqual([disc, whole, eight], [106, 148, 122]); const [low, tall] = keeps('sk'), [ring] = keeps('ca'); assert.ok(low >= disc + 8, `${low}`); assert.ok(tall >= whole + 8, `${tall}`); assert.ok(ring >= eight + 8, `${ring}`)
+  assert.match(c, /\.st:has\(\.st-coming button\) \.sk\[data-told\] \{ width: auto;/, 'a bell that is struck meanwhile does not open over the card')
+})
+test('on a phone the card of a room on its way begins below the compass to the gong', () => {
+  const c = css('Compass'), top = /\.cp-far \{ position: fixed;[^}]*top: calc\((var\(--edge\) \+ var\(--safe-t\) \+ max\(56px, var\(--bar-h, 0px\) \+ 8px\))\)/.exec(c)?.[1]; assert.ok(top, 'where the compass stands')
+  assert.ok(c.includes(`.st-bringing { --chip: 46px; top: max(var(--column), calc(${top} + var(--chip) + 6px)); }`), 'the same line, and its height below it'); assert.match(c, /\.cp-step \{[^}]*min-height: 44px/); assert.match(c, /\.st:has\(\.cp-far\[data-rides\]\)[^{]*\.st-bringing \{ --chip: 158px; \}/)
 })

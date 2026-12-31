@@ -36,8 +36,9 @@ async function measure() {
   await new Promise((k) => server.listen(0, '127.0.0.1', k))
   const kept = fs.mkdtempSync(path.join(path.dirname(path.resolve(out)), 'time-')), own = opt.adapter ? [`--use-adapter-luid=${opt.adapter}`] : []
   const browser = await puppeteer.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), headless: true, userDataDir: kept, protocolTimeout: 1200000, defaultViewport: { width: w, height: h, deviceScaleFactor: dpr }, args: ['--ignore-gpu-blocklist', '--mute-audio', '--disable-frame-rate-limit', '--disable-gpu-vsync', ...own] })
+  let wrong = 0
   try {
-    const page = await browser.newPage(); page.on('pageerror', (e) => console.log('error:', String(e.message ?? e).slice(0, 600))); page.on('console', (m) => { if (['error', 'warn', 'warning'].includes(m.type())) console.log('page:', m.text().slice(0, 600)) }); await page.goto(`http://127.0.0.1:${server.address().port}/`)
+    const page = await browser.newPage(); page.on('pageerror', (e) => { wrong++; console.log('WRONG error:', String(e.message ?? e).slice(0, 600)) }); page.on('console', (m) => { if (['error', 'warn', 'warning'].includes(m.type())) console.log('page:', m.text().slice(0, 600)) }); await page.goto(`http://127.0.0.1:${server.address().port}/`)
     const card = await page.evaluate(async (tier) => {
       const c = document.createElement('canvas'); document.body.style.cssText = 'width:100vw;height:100vh'; document.body.append(c); state.set({ tier, hour: 'gold' }); const e = (window.e = new Engine(c, tier)); e.fixedScale = true; const g = e.gl.getContext(), x = g.getExtension('WEBGL_debug_renderer_info')
       return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)
@@ -61,7 +62,7 @@ async function measure() {
     })
     const more = String(opt.also ?? '').split(';').filter(Boolean).map((t) => { const [id, l] = t.split(':'), [x, z, y, gong] = l.split(','); return { id, x: +x, z: +z, y: +y, gong: gong ?? null } }), list = [...names.filter((q) => !opt.rooms || opt.rooms.split(',').includes(q.id)), ...more], places = {}; console.log(`loaded in ${((Date.now() - t0) / 1000).toFixed(0)} s, ${list.length} place(s)`)
     for (const q of list) { places[q.id] = await page.evaluate((q) => place(q.x, q.z, q.y, q.gong), q); fs.writeFileSync(out, JSON.stringify({ card, tier, size, places })); console.log(q.id, JSON.stringify(places[q.id])) }
-    if (!list.length) { console.log('no such place'); return 1 } return table([{ card, tier, size, places }])
+    if (!list.length) { console.log('no such place'); return 1 } const slow = table([{ card, tier, size, places }]); return wrong ? 1 : slow
   } finally { await browser.close(); server.close(); fs.rmSync(kept, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) }
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = opt.table ? table([opt.table, ...files].map((f) => JSON.parse(fs.readFileSync(f, 'utf8')))) : await measure()

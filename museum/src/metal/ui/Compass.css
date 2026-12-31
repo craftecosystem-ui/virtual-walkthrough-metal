@@ -15,6 +15,8 @@
 @media (max-width: 640px) {
   .st:has(.ui-hint.is-visible) .cp-far { display: none; }
   .st:has(.cp-far):not(:has(.ui-hint.is-visible)) .ui-prompt { box-sizing: border-box; max-width: calc(100vw / var(--a11y-zoom, 1) - 2 * var(--edge) - var(--safe-l) - var(--safe-r) - 124px); } .st:has(.cp-far) .ui-hud__title.st-where[data-low] { max-width: calc(100vw / var(--a11y-zoom, 1) - 2 * var(--edge) - var(--safe-l) - var(--safe-r) - 124px); } .st:has(.cp-far[data-rides]) .ui-prompt { visibility: hidden; }
+  /* and what says that a room is on its way begins below it: in the longer languages that card takes the whole width, and the compass lay over its corner. While a ride is led the compass is as high as its words and its button. */
+  .st:has(.cp-far):not(:has(.ui-hint.is-visible)) .st-bringing { --chip: 46px; top: max(var(--column), calc(var(--edge) + var(--safe-t) + max(56px, var(--bar-h, 0px) + 8px) + var(--chip) + 6px)); } .st:has(.cp-far[data-rides]):not(:has(.ui-hint.is-visible)) .st-bringing { --chip: 158px; }
 }
 html.a11y-reduce-motion .cp-far { animation: none; } @media (prefers-reduced-motion: reduce) { .cp-far { animation: none; } }
 @media (forced-colors: active) { .cp-to { fill: Highlight; } .cp-far { border: 1px solid; } }

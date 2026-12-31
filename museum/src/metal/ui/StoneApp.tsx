@@ -167,10 +167,11 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
   useEffect(() => { if (phase === 'walk' && !page.sheet && !page.photo && !page.card && !page.station) host.current?.querySelector('canvas')?.focus({ preventScroll: true }) }, [phase, page.sheet, page.photo, page.card, page.station])
   useEffect(() => { const f = () => { if (get().phase === 'walk' || get().phase === 'inspect') { const l = readLink(); if (l.piece || l.zone || l.station) enter({ arrival: false }) } }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
 
+  /* while the picture is away its letters open and change nothing behind the page that says so */ const barred = useRef(false); useEffect(() => { barred.current = !!again || trouble !== 'none' }, [again, trouble])
   const keys = useCallback((ev: KeyboardEvent) => {
     const el = ev.target as HTMLElement, ui = !!el.closest?.('[data-ui]'), s = get().phase
     if (ui && /^(Arrow|Space|Enter|Page|Home|End)/.test(ev.code)) { ev.stopPropagation(); if (ev.key !== 'Escape') return }
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || /INPUT|TEXTAREA|SELECT/.test(el.tagName) || covered()) return
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || /INPUT|TEXTAREA|SELECT/.test(el.tagName) || covered() || barred.current) return
     if (getPage().shoot) { if (k0(ev) === 'enter') { ev.preventDefault(); void capture() } else if (k0(ev) === 'escape' || k0(ev) === 'p') setPage({ shoot: false }); else if (k0(ev) === 'r' && !ev.repeat && s === 'walk') still(!getPage().live); else if ((k0(ev) === '[' || k0(ev) === ']') && !ev.repeat && s === 'walk') { const l = framesHere(), i = l.findIndex((f) => f.id === getPage().view), n = k0(ev) === ']' ? i + 1 : i < 0 ? l.length - 1 : i - 1; if (l.length) frame(l[(n + l.length) % l.length].id) }
       return }
     const at = getPage().station; if (at && !['making', 'ours'].includes(thingOf(at)?.kind ?? '')) return
@@ -215,6 +216,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
       <div ref={host} className="st-canvas" />
       {!shots && <>
         <div className={`ui-root${page.shoot ? ' is-photo' : page.closer ? ' is-closer' : ''}`} data-ui onClick={(e) => { if (e.detail && (e.target as Element).closest('.ui-hud__actions > .ui-icon-btn, .ui-hud__fold > .ui-icon-btn, .ui-map')) host.current?.querySelector('canvas')?.focus({ preventScroll: true }) }}>
+          {/* under the page of an interrupted picture nothing stands that a finger, a mouse or the Tab key could reach */ !again && <>
           {(inside || (phase === 'film' && page.film === 'tour')) && <Hud hush={hush} company={company} />}
           {inside && <MapCard yields={phase === 'inspect' || !!page.station || !!page.sheet} />}
           {phase === 'walk' && page.aloft && <Aloft />}
@@ -226,7 +228,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
           {inside && !page.station && <Drawers sheet={page.sheet} company={company} />}
           {phase === 'film' && <Film />}
           <Bringing /><StillComing />
-          {page.shoot && <PhotoMode />}
+          {page.shoot && <PhotoMode />}</>}
           {again ? <Applying lost={again === 'lost'} /> : (door || outside) && <Threshold leaving={!outside} hurried={() => { if (prefs.sound && sound) { sound.start(); sound.quiet(true) } /* asked for in the press itself, or Safari stays silent; it is heard inside */ }} />}
         </div>
         {!hush && inside && offered('passport') && <><RoomSeals />{!page.aloft && <MarkFinds />}</>}

@@ -33,3 +33,13 @@ test('every look that walks through the museum listens', async () => {
     assert.match(s, /await unasked\(/, `${f} would not notice a museum that begins again by itself`)
   }
 })
+test('an error of the page makes every look red: none only writes it down', async () => {
+  const fs = await import('node:fs'); let heard = 0
+  for (const f of fs.readdirSync('scripts/look').filter((n) => n.endsWith('.mjs'))) {
+    const s = fs.readFileSync(`scripts/look/${f}`, 'utf8'); for (const [, does] of s.matchAll(/\.on\('pageerror', \(\w+\) => (.{40})/g)) { heard++
+      assert.match(does, /^(\{ )?(process\.exitCode = 1|bad = true|(bad|wrong)\+\+|faults\.push\(|errors\.(add|push)\(|red\(|(must|say)\(false|say\()/, `${f}: ${does}`)
+      if (/^say\((?!false)/.test(does)) assert.match(s, /say = \(\w+\) => \{ wrong\+\+/, `${f}: what it says is counted`)
+      assert.match(s, /process\.exitCode = |process\.exit\((?:bad|wrong)/, `${f}: what is counted reaches the end`) }
+  }
+  assert.ok(heard >= 30, `${heard} listeners read`); assert.match(fs.readFileSync('scripts/look/time.mjs', 'utf8'), /return wrong \? 1 : slow/, 'the verdict on the times does not wipe it out')
+})
