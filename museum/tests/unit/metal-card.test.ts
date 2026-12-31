@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
 import type { Camera, Object3D, WebGLRenderer } from 'three'
-import { Card } from '../../src/metal/engine/card'
+import { Card, HUNG, VAIN } from '../../src/metal/engine/card'
 import { AT_MOST, Pause } from '../../src/metal/engine/pause'
 
 /** A card that works through what it is sent in its order, by a clock of its own. `asked`: how long whoever asked it something had to stand still. */
@@ -22,6 +22,11 @@ test('a quick card is through within a few looks, and what is known to be ready 
 test('a card that is never idle is asked all the same after a while, and one that was lost holds nobody', async () => {
   const q = slow([0]); q.send(10); const busy = setInterval(() => {}, 1e6); try { Object.defineProperty(q.card, 'busy', { get: () => true }); await q.compile(); assert.ok(q.s.t >= 2000 && q.s.t < 2100, `${q.s.t}`) } finally { clearInterval(busy) }
   const l = slow([1e9]); l.s.lost = true; await l.compile(); assert.equal(l.s.asked.length, 0); assert.equal(l.card.busy, false)
+})
+test('a program that never becomes ready, and a card that never answers, hold nobody for ever', async (c) => {
+  const said = c.mock.method(console, 'warn', () => {}), q = slow([10, 1e12]); await q.compile(); assert.ok(q.s.t >= VAIN && q.s.t < VAIN + 200, `${q.s.t}`); assert.equal(q.given(), 1, 'the one that is ready is used'); assert.equal(q.s.open, 0, 'no mark is left')
+  const h = slow([10]); h.send(1e12); await h.compile(); assert.ok(h.s.t >= HUNG && h.s.t < HUNG + 200, `${h.s.t}`); assert.equal(h.s.asked.length, 0, 'it is not asked while it is at work'); assert.equal(said.mock.callCount(), 2)
+  const l = slow([80000, 160000, 240000]); await l.compile(); assert.equal(l.given(), 3, 'as long as one after the other becomes ready, all are waited for'); assert.equal(said.mock.callCount(), 2)
 })
 test('under the cover no picture is begun while the card is at the last one, and the pause runs from its end', () => {
   let busy = false; const b = new Pause(() => busy); assert.ok(b.due(0)); b.drew(5); busy = true; for (let t = 10; t < 90000; t += 1000) assert.equal(b.due(t), false); busy = false; assert.equal(b.due(90000), false); assert.equal(b.due(90000 + AT_MOST - 1), false, 'the pause runs from the end of the picture, not from its start'); assert.equal(b.due(90000 + AT_MOST), true)
