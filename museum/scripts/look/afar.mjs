@@ -2,7 +2,7 @@
 //   node scripts/look/afar.mjs http://localhost:3000 out
 // Writes out/bell-<hour>.<hash>.bin, out/bell-<hour>.<hash>.jpg, the picture that is thrown onto the shapes, and out/afar.json (they belong into public/world and src/metal/content), and pictures of the light form beside the true one.
 //   node scripts/look/afar.mjs http://localhost:3000 out small   takes only the eight small bells anew and leaves the colours of the great Bell as they are.
-//   node scripts/look/afar.mjs http://localhost:3000 out rings   gives only those points of the light rings that no picture shows another colour, and leaves every other byte as it is.
+//   node scripts/look/afar.mjs http://localhost:3000 out rings   takes only the light rings anew, and leaves every other byte as it is.
 // To be done again whenever the open air has other shapes or another light; tests/engine/afar.ts says so.
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
@@ -24,20 +24,21 @@ const prepare = async () => {
   for (const q of a.parts) if (q.turns) { const r = rings.find((r) => r.ring === q.turns.ring); if (r) { q.mesh.matrix.copy(r.way); found++ } } a.root.updateMatrixWorld(true)
   const all = [...a.parts, ...a.bells], n = all.reduce((k, q) => k + q.mesh.geometry.getAttribute('position').count, 0); window.__light = { a, all, n, sum: new Float64Array(n * 3), of: new Float64Array(n) }; return { points: n, rings: found, parts: a.parts.length, bells: a.bells.length, shapes: h.shapes }
 }
+/* Without the sky, and only where the true Bell stands: a true ring is narrower than its light form, and what lay beside it, the clouds or a dark storey, had given its colour to the points at the edge. */
 const take = (wide) => {
   const e = window.__museum.engine, { a, all, sum, of } = window.__light, gl = e.gl, S = 2048, Target = e.post.scene.constructor, Raw = a.skin.constructor, Scene = e.scene.constructor, Mesh = all[0].mesh.constructor, cam = e.camera.clone(), V = cam.position.constructor
   e.hold(true); e.frame(0); cam.position.copy(e.camera.position); cam.quaternion.copy(e.camera.quaternion); cam.near = 2; cam.far = e.camera.far; cam.aspect = 1
   // as near as the whole Bell fits into the picture
   cam.up.set(0, 1, 0); cam.lookAt(0, 34, 0); if (wide) { cam.quaternion.copy(e.camera.quaternion); cam.fov = 2 * Math.atan(Math.tan(e.camera.fov * Math.PI / 360) * e.camera.aspect) * 180 / Math.PI } else cam.fov = 2 * Math.atan(46 / cam.position.distanceTo(new V(0, 34, 0))) * 180 / Math.PI; /* the chain hangs far out of that: it has its colours from the picture of the film itself */ cam.updateProjectionMatrix(); cam.updateMatrixWorld(true)
   const half = new Target(S, S, { type: 1016, samples: 4 }), flat = new Target(S, S, { type: 1009, depthBuffer: false }), deep = new Target(S, S, { type: 1015, minFilter: 1003, magFilter: 1003 })
-  gl.setClearColor(0x000000, 0); gl.setRenderTarget(half); gl.clear(); gl.render(e.scene, cam)
-  const quad = new Scene(), root = new Raw({ glslVersion: '300 es', vertexShader: 'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float;uniform sampler2D uT;out vec4 o;void main(){o=vec4(sqrt(clamp(texelFetch(uT,ivec2(gl_FragCoord.xy),0).rgb,0.,1.)),1.);}', uniforms: { uT: { value: half.texture } }, depthTest: false, depthWrite: false }), g = e.post.quad.geometry, q = new Mesh(g, root); q.frustumCulled = false; quad.add(q); gl.setRenderTarget(flat); gl.render(quad, cam); const C = new Uint8Array(S * S * 4); gl.readRenderTargetPixels(flat, 0, 0, S, S, C)
+  const sky = e.sky.mesh.visible; e.sky.mesh.visible = false; gl.setClearColor(0x000000, 0); gl.setRenderTarget(half); gl.clear(); gl.render(e.scene, cam); e.sky.mesh.visible = sky
+  const quad = new Scene(), root = new Raw({ glslVersion: '300 es', vertexShader: 'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float;uniform sampler2D uT;out vec4 o;void main(){vec4 c=texelFetch(uT,ivec2(gl_FragCoord.xy),0);o=vec4(sqrt(clamp(c.rgb,0.,1.)),c.a);}', uniforms: { uT: { value: half.texture } }, depthTest: false, depthWrite: false, blending: 0 }), g = e.post.quad.geometry, q = new Mesh(g, root); q.frustumCulled = false; quad.add(q); gl.setRenderTarget(flat); gl.render(quad, cam); const C = new Uint8Array(S * S * 4); gl.readRenderTargetPixels(flat, 0, 0, S, S, C)
   const far = new Raw({ glslVersion: '300 es', side: 2, vertexShader: 'in vec3 position;uniform mat4 modelViewMatrix;uniform mat4 projectionMatrix;out float d;void main(){vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}', fragmentShader: 'precision highp float;in float d;out vec4 o;void main(){o=vec4(d,0.,0.,1.);}' }), only = new Scene(); for (const { mesh } of all) { const m = new Mesh(mesh.geometry, far); m.matrixAutoUpdate = false; mesh.updateWorldMatrix(true, false); m.matrix.copy(mesh.matrixWorld); m.frustumCulled = false; only.add(m) }
   gl.setRenderTarget(deep); gl.clear(); gl.render(only, cam); const D = new Float32Array(S * S * 4); gl.readRenderTargetPixels(deep, 0, 0, S, S, D); gl.setRenderTarget(null)
   let at = 0, seen = 0; const seen_ = (window.__light.wide ??= new Set()), v = new V(); for (const { mesh } of all) { const p = mesh.geometry.getAttribute('position'); for (let i = 0; i < p.count; i++, at++) {
     v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld); const d = v.clone().applyMatrix4(cam.matrixWorldInverse).z * -1; v.project(cam); const x = Math.floor((v.x + 1) / 2 * S), y = Math.floor((v.y + 1) / 2 * S); if (d < 2 || x < 4 || y < 4 || x >= S - 4 || y >= S - 4) continue
     if (wide && of[at] && !seen_.has(at)) continue; const near = (i, j) => { const k = D[((y + j) * S + x + i) * 4]; return k > 0 && Math.abs(k - d) < 0.35 }, in_ = (i, j) => near(i, j) && near(i - 1, j) && near(i + 1, j) && near(i, j - 1) && near(i, j + 1); let r = 0, b = 0, c = 0, n = 0
-    for (const test of [in_, near]) { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (test(i, j)) { const k = ((y + j) * S + x + i) * 4, w = 1 / (1 + i * i + j * j); r += w * C[k] ** 2; b += w * C[k + 1] ** 2; c += w * C[k + 2] ** 2; n += w } if (n) break }
+    for (const test of [in_, near]) { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (test(i, j)) { const k = ((y + j) * S + x + i) * 4; if (C[k + 3] < 200) continue; const w = 1 / (1 + i * i + j * j); r += w * C[k] ** 2; b += w * C[k + 1] ** 2; c += w * C[k + 2] ** 2; n += w } if (n) break }
     if (!n) continue; sum[at * 3] += r / n; sum[at * 3 + 1] += b / n; sum[at * 3 + 2] += c / n; of[at]++; seen++; if (wide) seen_.add(at) } }
   for (const t of [half, flat, deep]) t.dispose(); root.dispose(); far.dispose(); e.hold(false); return seen
 }
@@ -46,7 +47,7 @@ const ringed = (c, has) => {
   const { all } = window.__light, told = [], filled = []; let at = 0
   for (const { mesh, turns } of all) { const p = mesh.geometry.getAttribute('position'), n = p.count
     if (turns) { const [x, y, z] = turns.ring.at, l = Math.hypot(...turns.ring.axis), [a, b, d] = turns.ring.axis.map((k) => k / l), own = [], none = []; for (let i = 0; i < n; i++) { const u = p.getX(i) - x, v = p.getY(i) - y, w = p.getZ(i) - z, h = u * a + v * b + w * d, r = Math.sqrt(Math.max(0, u * u + v * v + w * w - h * h)); (has[at + i] ? own : none).push([at + i, h, r]) }
-      if (own.length) for (const [i, h, r] of none) { let like = own.filter((o) => Math.abs(o[1] - h) < 0.12 && Math.abs(o[2] - r) < 0.12); if (like.length < 6) like = own; for (let k = 0; k < 3; k++) c[i * 3 + k] = like.reduce((q, o) => q + c[o[0] * 3 + k], 0) / like.length; filled.push(i) } for (const [i] of own.length ? none : []) has[i] = 1
+      if (own.length) for (const [i, h, r] of none) { let like = own.filter((o) => Math.abs(o[1] - h) < 0.12 && Math.abs(o[2] - r) < 0.12); if (like.length < 6) like = own; for (let k = 0; k < 3; k++) c[i * 3 + k] = like.reduce((q, o) => q + c[o[0] * 3 + k], 0) / like.length; has[i] = 1 } if (own.length) for (let i = 0; i < n; i++) filled.push(at + i)
       told.push(`${own.length} of ${n} seen`) } at += n }
   window.__light.filled = filled; return told
 }
