@@ -59,7 +59,7 @@ import { skirt } from './skirt'
 import { behindIt, HALL, Held, holdGates, isLanding, mouthGates, NORTH, OPEN_SILL, OUTWARD, PORCH, STOREY, storeyGates } from './held'
 import { ceilingOf, floorOf, GROUND, Pit, SUNKEN, TOP, topOf } from './pit'
 import { OPEN_AIR } from './plain'
-import { LAYER, HIGH, RIDES, mirrors, reflected, type Polished } from './polish'
+import { LAYER, HIGH, RIDES, SHARE, mirrors, reflected, type Polished } from './polish'
 import { between } from './storeys'
 import { Worn, WORN_AT } from './worn'
 import { paneSeen, panesOf, panesShown, wideOf } from './panes'
@@ -779,7 +779,7 @@ export class House {
   private dress(s: Suite, place: Place, from: THREE.Object3D, covers: Map<string, Cover>, made: Map<string, THREE.RawShaderMaterial>) {
     if (s.id === SKY_HALL) this.e.heavens.fetch()
     const floors = mirrors(this.e.tier, s.info.polished) ? s.info.polished : undefined, wakes = s.info.wakes, wake = wakes ? this.wakeOf(place) : null, o = from.clone(true), map = s.light?.held ?? { value: this.pictures.blank.light }, part = s.light?.mask ?? { value: this.pictures.whole }
-    o.traverse((n) => { n.matrixAutoUpdate = false; const m = n as THREE.Mesh; if (!m.isMesh) return; const name = nameOf(m), shake = this.shaken(s, place, m), by = s.info.motion?.parts?.find((q) => q.coals && partOf(m, q.coals.part)), key = `${name}${shake ? '~' : ''}${by ? `^${by.part}` : ''}`; let x = made.get(key); const looks = outlookOf(s.id, name); if (!x) { made.set(key, (x = looks === 'open' ? paneMaterial(this.given(place, name), this.e.sky.seen) : roomMaterial(this.given(place, name), this.lit(s, place, name), map, (s.info.polished?.named && s.info.polished.skins.includes(name) ? { ...(covers.get(name) ?? BLANK), named: true } : covers.get(name) ?? BLANK), part, shake && wake ? { ...shake, ...wake.u } : shake, null, null, floors?.skins.includes(name) ? { ...this.e.polish.own, ...this.ahead(s, floors) } : null, wake && wakes!.glints.includes(name) ? wake.u : null, kindIn(s.id, name) ? { kind: kindIn(s.id, name), u: this.e.heavens.u } : null))); if (looks === 'tinted') follow(m, x, this.e.u); if (looks !== 'open') catches(x, s.id, name) } if (by && x.uniforms.uGlow && !place.coals.some((c) => c.glow === x.uniforms.uGlow.value)) { const glow = x.uniforms.uGlow.value as THREE.Vector3; place.coals.push({ by, glow, own: glow.clone() }) } x.userData.skin = name; m.material = x; if (s.id === VOICE) (place.waves ??= new Waves()).add(m, name); m.renderOrder = covers.get(name)?.adds ? 11 : 2; if (s.info.covers.includes('shaft')) m.layers.enable(RIDES); if (floors && !floors.rides && !floors.skins.includes(name) && !covers.get(name)?.adds) { const b = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox!); if (b.clone().applyMatrix4(m.matrixWorld).min.y < floors.y + (floors.high ?? (floors.open ? Infinity : HIGH))) m.layers.enable(LAYER) } })
+    o.traverse((n) => { n.matrixAutoUpdate = false; const m = n as THREE.Mesh; if (!m.isMesh) return; const name = nameOf(m), shake = this.shaken(s, place, m), by = s.info.motion?.parts?.find((q) => q.coals && partOf(m, q.coals.part)), key = `${name}${shake ? '~' : ''}${by ? `^${by.part}` : ''}`; let x = made.get(key); const looks = outlookOf(s.id, name); if (!x) { made.set(key, (x = looks === 'open' ? paneMaterial(this.given(place, name), this.e.sky.seen) : roomMaterial(this.given(place, name), this.lit(s, place, name), map, (s.info.polished?.named && s.info.polished.skins.includes(name) ? { ...(covers.get(name) ?? BLANK), named: true } : covers.get(name) ?? BLANK), part, shake && wake ? { ...shake, ...wake.u } : shake, null, null, floors?.skins.includes(name) ? { ...this.e.polish.own, ...this.ahead(s, floors) } : null, wake && wakes!.glints.includes(name) ? wake.u : null, kindIn(s.id, name) ? { kind: kindIn(s.id, name), u: this.e.heavens.u } : null))); if (looks === 'tinted') follow(m, x, this.e.u); if (looks !== 'open') catches(x, s.id, name) } if (by && x.uniforms.uGlow && !place.coals.some((c) => c.glow === x.uniforms.uGlow.value)) { const glow = x.uniforms.uGlow.value as THREE.Vector3; place.coals.push({ by, glow, own: glow.clone() }) } x.userData.skin = name; m.material = x; if (s.id === VOICE) (place.waves ??= new Waves()).add(m, name); m.renderOrder = covers.get(name)?.adds ? 11 : 2; if (s.info.covers.includes('shaft')) m.layers.enable(RIDES); if (floors && !floors.rides && !floors.skins.includes(name) && !covers.get(name)?.adds) { const b = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox!); if (b.clone().applyMatrix4(m.matrixWorld).min.y < floors.y + (floors.high ?? (floors.open ? Infinity : HIGH))) m.layers.enable(LAYER) } else if (!floors && s.id === WALL && SHARE[this.e.tier] > 0 && BARS.test(name) && !covers.get(name)?.adds) { this.wallOf.add(m); this.wallNew = true } })
     o.visible = false; this.airOf(s, place, o, covers); place.root.add(o); o.updateMatrixWorld(true); return o
   }
   private wakeOf(p: Place) { return (p.wake ??= { m: new Wake(), u: { uMoment: { value: new THREE.Vector4(-1, 0, 0, 0) } }, x: 1e3, z: 1e3 }) }
@@ -790,6 +790,11 @@ export class House {
     if (!floor.across || !lampsOnly(s.info.beams)) return {}
     s.ahead ??= merged(s.info.beams, floor.across); return { uFarAt: { value: s.ahead.map((l) => new THREE.Vector4(...l.at, l.wide)) }, uFarTone: { value: s.ahead.map((l) => new THREE.Vector3(...l.tone)) } }
   }
+  /** The wall of the great Bell where a floor under a low sky mirrors: on Medium the open air has no mirror of its own and stayed out of every other one, so the sky lay in the oil and the bidri where that wall stands before it, blue by day and pink in the evening. Under any other floor it stays out. */
+  private wallOf = new Set<THREE.Mesh>()
+  private wallIn = false
+  walled(open: boolean) { if (open === this.wallIn && !this.wallNew) return; this.wallIn = open; this.wallNew = false; for (const m of this.wallOf) if (open) m.layers.enable(LAYER); else m.layers.disable(LAYER) }
+  private wallNew = false
   /** The height of the polished floor the visitor is over, if there is one here. */
   floorAt(zone: P.ZoneId): Polished | null { for (const s of this.suites) if (!s.of && mirrors(this.e.tier, s.info.polished) && s.state === 'here') for (const p of s.places) if (stands(p) && p.zones.has(zone)) { const f = s.info.polished; this.onPlate = !!f.rides; this.onDeck = s.id === 'outside'; this.floorId = s.id; return f.rides ? { ...f, y: f.y + P.THE_GONG.y, held: f.y } : f } this.onPlate = this.onDeck = false; return null }
   private onPlate = false
@@ -989,6 +994,7 @@ export class House {
     const tall = p.covers.includes(TUBE) && !s.box.isEmpty(), l = tall ? p.covers.filter((c) => c !== TUBE) : p.covers; if (l.length) this.e.plain?.cover(l, on); if (tall) this.e.plain?.storey(s.id, s.box.min.y, s.box.max.y, on)
   }
   private clear(s: Suite) {
+    if (s.id === WALL) this.wallOf.clear()
     const shapes = new Set<THREE.BufferGeometry>(), stuffs = new Set<THREE.Material>()
     for (const p of s.places) {
       for (const o of p.root.children.filter((q) => q.name.startsWith('sand '))) { o.removeFromParent(); for (const m of o.children) (m as THREE.Mesh).geometry.dispose() }
@@ -1471,6 +1477,8 @@ export const farOf = (o: PackedRoom): PackedRoom => ({ ...o, glb: o.far!, mid: u
 const ASKS = 1000
 /** The room whose hull is the wall of the great Bell. */
 const WALL = 'outside'
+/** Its skins that bar the view to the sky from under the rim of a small bell. */
+const BARS = /^outside-(?:bell|core|frame|inner|lamplight|pane|rim|wall-high|wall-low)$/
 /** The rooms across the open air that have an outside of their own to be seen, but for the small bells and the ways, which have rules of their own. */
 const SHELL = /^(?:lip|span|hold-(?:out|bridge|east|west))(?:-|$)/
 /** Whether the core of the great Bell, or the bells beside it, hide a place from whoever stands anywhere in a small bell: of the seven others the three farthest, but for a strip, and the parts of the Hold for the bells in the south. Only the ways and the rings, which go round everything, are seen from each. */
