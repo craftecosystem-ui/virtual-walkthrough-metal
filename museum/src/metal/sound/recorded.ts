@@ -1,4 +1,6 @@
 import { bytes, json, Lost } from '../engine/again'
+import { RANK } from '../engine/line'
+import { get } from '../engine/state'
 export type Name = 'great' | 'gong' | 'note' | 'hum' | 'cymbals' | 'links' | 'small' | 'ghanta' | 'step-plate' | 'step-link' | 'step-gong' | 'lid' | 'ladle' | 'coins' | 'anklets' | 'clockwork' | 'market' | 'hammer' | 'horn-great' | 'horn-soft' | `bell-${string}`
 interface Entry { kind: 'cut' | 'loop' | 'one'; long: number; first: number; v: string; at?: [number, number][]; loop?: [number, number] }
 export interface Take { all: AudioBuffer[]; loop?: [number, number] }
@@ -21,7 +23,7 @@ export class Shelf {
   get(name: Name): Promise<Take | null> { let p = this.got.get(name); if (!p) this.got.set(name, (p = this.load(name).catch((x) => { if (later(x)) this.got.delete(name); return null }))); return p }
   private async load(name: Name): Promise<Take | null> {
     const e = (await this.index())[name]; if (!e) { if (!this.list) this.got.delete(name); return null }
-    const b = await this.c.decodeAudioData(await bytes(`${this.base}${name}.mp3?v=${e.v}`)); if (e.kind === 'loop') return { all: [b], loop: e.loop }
+    const b = await this.c.decodeAudioData(await bytes(`${this.base}${name}.mp3?v=${e.v}`, { rank: () => (get().eager ? RANK.later /* the hall first */ : RANK.soon) })); if (e.kind === 'loop') return { all: [b], loop: e.loop }
     const late = Math.min(0.15, Math.max(-0.02, firstOf(b) - e.first)); if (e.kind === 'one') return { all: [part(this.c, b, late, late + e.long)] }
     const at: [number, number][] = e.at ?? [[0, e.long]]; return { all: at.map(([a, z]) => part(this.c, b, Math.max(0, a + late - 0.003), z + late)) }
   }

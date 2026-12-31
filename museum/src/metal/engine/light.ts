@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { ZSTDDecoder } from 'three/examples/jsm/libs/zstddec.module.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
-import { bytes, part, READ, within } from './again'
+import { bytes, part, partOf, READ, within } from './again'
 import { RANK } from './line'
 import { came, fell } from './without'
 import { chipOf, cubesByBuffer, giveByBuffer } from './cubes'
@@ -78,6 +78,10 @@ export class Picture {
   busy = false
   failed = 0
   got: Uint8Array | null = null
+  /** Of the size that is on its way, how much is here, 0 to 1. */
+  private come = 0
+  tell = (k: number) => { this.come = k }
+  get coming() { return this.busy ? Math.max(this.come, partOf(this.url)) : 0 }
   open = 0
   loose = 0
   round = 0
@@ -201,7 +205,7 @@ export class Pictures {
   private async whole_(url: string) { const b = new Uint8Array(await bytes(url, { signal: this.leave.signal })); this.sent += b.length; return b }
   private async made(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number } | null> {
     const f = p.files, k = lower ?? p.now; if (lower === undefined && k >= p.top) return null
-    return { t: await this.helpers!.texture(f!, k, lower !== undefined, () => p.rank, p.stop?.signal), k }
+    return { t: await this.helpers!.texture(f!, k, lower !== undefined, () => p.rank, p.stop?.signal, p.tell), k }
   }
   private async unpacked(p: Picture, lower?: number): Promise<{ t: THREE.Texture; k: number; mask?: Mask } | null> {
     const { url } = p; if (!p.known) { if (!(await this.reach(p, FIRST[p.kind]))) return null; const l = levelsOf(p.got!); p.w = l.w; p.h = l.h; p.levels = l.levels; if (p.fit) p.want = p.gate = p.fit(p.w) }
@@ -211,7 +215,7 @@ export class Pictures {
     if (p.url !== url) return null; const t = await read_(fromLevel(p.got!, k)).catch((x) => { if (p.url === url) { p.got = null; p.levels = [] } /* what is here is spoilt: the next try begins anew */ throw x }); if (k === 0) p.got = null; return { t, k }
   }
   private async bring(p: Picture, lower?: number) {
-    p.busy = true; const stop = lower === undefined ? (p.stop = new AbortController()) : null; if (lower === undefined) this.busy++; else this.less++; const { url, turning } = p
+    p.busy = true; p.tell(0); const stop = lower === undefined ? (p.stop = new AbortController()) : null; if (lower === undefined) this.busy++; else this.less++; const { url, turning } = p
     try {
       const got = await (p.files ? this.made(p, lower) : this.unpacked(p, lower)); if (!got) return; const { t, k } = got, mask = (got as { mask?: Mask }).mask; if (this.dead || !p.users) { t.dispose(); return }
       t.wrapS = wrapOf(p.kind); t.wrapT = upwards(p.kind, p.once); t.anisotropy = p.kind === 'skin' ? this.sharp : 1; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter

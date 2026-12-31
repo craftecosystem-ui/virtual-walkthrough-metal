@@ -13,7 +13,7 @@ import { BELOW, blocksOf, larger, layOut, propOf, roomOver, underOf } from '../w
 import { RESTS } from '../world/rests'
 import { rounds, standOf } from '../world/stand'
 import { placesOf, plainId, twinId } from '../world/twins'
-import { goneFor, lastByte, parsed, READ, within } from './again'
+import { goneFor, lastByte, parsed, partOf, READ, within } from './again'
 import { RANK } from './line'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
@@ -264,7 +264,9 @@ export class Works {
     return false
   }
   /** How many of the works in sight from a place are here, 0 to 1: the number on the cover goes on while the last of them come. */
-  hereOf({ eye, zones, rooms }: InSight) { let all = 0, here = 0; for (const q of this.all) if (inView(q, { eye, zones, rooms })) { all++; if (q.far || q.near || q.full || q.lost >= 0) here++ } return all ? here / all : 1 }
+  hereOf({ eye, zones, rooms }: InSight) { let all = 0, here = 0; for (const q of this.all) if (inView(q, { eye, zones, rooms })) { all++; if (q.far || q.near || q.full || q.lost >= 0) here++; else if (q.state === 3) here += partOf(this.url(q, 'far')) } return all ? here / all : 1 }
+  /** How many works of this hall are still on their way: their stands are empty until then. */
+  comingIn(zone: P.ZoneId) { let n = 0; for (const q of this.placed.values()) if (q.slot.zone === zone && !q.far && !q.near && !q.full && q.lost < 0) n++; return n }
   /** Whether a work that this view lacks can be asked for now: all others of it are on their way. */
   asks({ eye, zones, rooms }: InSight, least = 0) { return this.all.some((q) => !q.far && !q.near && !q.full && q.lost < 0 && q.state !== 3 && inView(q, { eye, zones, rooms }) && !(least && 2 * q.radius < least * Math.hypot(q.slot.x - eye.x, q.slot.y - eye.y, q.slot.z - eye.z))) }
   /** Works that came after their room was seen, and since when they appear, ms. */
@@ -381,7 +383,7 @@ export class Works {
     } catch (x) { if (!this.dead) { console.warn('[metal] work not here', q.piece.id, l, x); fell(this.url(q, l), x); if (goneFor(x)) (q.gone ??= new Set()).add(l) } q.state = prev; q.lost = performance.now() } finally { this.busy-- }
   }
   get idle() { return !this.busy && !this.coming.size }
-  async furnish(list: Placed[], onProgress: (k: number) => void) { let i = 0, done = 0; const one = async () => { while (i < list.length && !this.dead) { const q = list[i++]; if (!q.far && q.state !== 3) await this.fetch(q, 'far'); onProgress(++done / list.length) } }; await Promise.all([one(), one(), one(), one()]) }
+  async furnish(list: Placed[], onProgress: (k: number) => void) { let i = 0, done = 0; const one = async () => { while (i < list.length && !this.dead && !get().eager /* the hall first, whoever would not wait */) { const q = list[i++]; if (!q.far && q.state !== 3) await this.fetch(q, 'far'); onProgress(++done / list.length) } }; await Promise.all([one(), one(), one(), one()]) }
 
   floorOf(q: Placed) { const s = q.slot, y0 = P.groundY(s.x, s.z, s.y) - 0.2, y1 = s.y + q.tall; return rounds(s, standOf(s, q.radius, q.foot)).map((o) => ({ ...o, y0, y1 })) }
   obstacles() { return [...this.placed.values()].flatMap((q) => this.floorOf(q)) }

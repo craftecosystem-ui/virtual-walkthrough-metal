@@ -19,12 +19,14 @@ export class Line {
   private fast = -Infinity
   private since = Infinity
   private bell: ReturnType<typeof setTimeout> | undefined
+  /** Somebody would not wait: nothing is known of the line, so few files go at once. */
+  few = false
   constructor(private now: () => number = () => performance.now()) {}
   /** So many bytes have come over the line. */
   add(n: number) { const t = this.now(); this.log.push([t, n]); while (this.log[0][0] < t - 1000) this.log.shift(); if (this.log.reduce((s, [, k]) => s + k, 0) >= SLOW) { this.fast = t; this.next() } }
   /** A second with a megabyte in it lately: a good line. None in two seconds of fetching: a slow one. */
   get slow(): boolean | null { const t = this.now(); return t - this.fast < MEMORY ? false : t - this.since > 2000 ? true : null }
-  private get most() { const s = this.slow; return s === false ? Infinity : s ? FEW.slow : FEW.unknown }
+  private get most() { const s = this.slow; return s === false ? Infinity : s || this.few ? FEW.slow : FEW.unknown }
   private room(rank: number) { return this.on < (rank <= RANK.now ? this.most : this.most - KEPT) }
   /** Whoever is first now goes first; of the same rank whoever has waited longest. */
   private next() {

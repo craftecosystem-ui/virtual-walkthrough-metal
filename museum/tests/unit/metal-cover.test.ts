@@ -4,16 +4,17 @@ import { test } from 'node:test'
 import { ClampToEdgeWrapping, RepeatWrapping } from 'three'
 import { comingOf, MADE, onlyFarther, shareOf } from '../../src/metal/engine/until'
 import { smaller, upwards, wrapOf } from '../../src/metal/engine/sharp'
-import { coverOf, percent, Shown, SLOW, staysOn } from '../../src/metal/engine/cover'
+import { coverOf, OFFER, percent, Shown, SLOW, staysOn } from '../../src/metal/engine/cover'
+import { facesLeaf } from '../../src/metal/engine/dusk'
 import { Pause } from '../../src/metal/engine/pause'
 import { Patience } from '../../src/metal/engine/without'
 import { ENGLISH, wordsOf } from '../../src/metal/i18n/core'
 
 test('the cover stays until the room is whole, however long that takes, as long as something is still coming', () => {
-  for (const ms of [0, 601, SLOW, 10 * SLOW, 1e9]) { assert.equal(coverOf(false, ms).stays, true); assert.deepEqual(coverOf(true, ms), { stays: false, says: false, tells: false }) }
+  for (const ms of [0, 601, SLOW, 10 * SLOW, 1e9]) { assert.equal(coverOf(false, ms).stays, true); assert.deepEqual(coverOf(true, ms), { stays: false, says: false, offers: false, tells: false }) }
   assert.equal(coverOf(false, SLOW - 1).tells, false); assert.equal(coverOf(false, SLOW).tells, true)
   const s = fs.readFileSync('src/metal/ui/session.ts', 'utf8'); assert.doesNotMatch(s, /waited < \d/, 'no time limit of its own lifts the cover')
-  assert.match(s, /coverOf\(e\.fitToSee, performance\.now\(\) - dark, e\.coverEnded\(performance\.now\(\) - dark\)\)/)
+  assert.match(s, /coverOf\(e\.fitToSee, performance\.now\(\) - dark, e\.coverEnded\(\)\)/)
 })
 test('while something is waited for on foot the last whole picture stays on the screen, and nothing black takes its place', () => {
   const dark = { shut: 0, fade: 1 }, size = 3048 * 65536 + 1900; assert.ok(staysOn(true, dark, size, size))
@@ -33,7 +34,7 @@ test('the picture that stays outlasts every picture of a long wait, those drawn 
 })
 test('once nothing more comes the cover lifts: nobody waits in the dark for ever', () => {
   const p = new Patience(); let t = 0; while (coverOf(false, t, p.ended(true, 'bronze', 0.4, 0, t)).stays) { t += 1000; assert.ok(t < 60000, 'waits for ever') }
-  assert.equal(t, 31000); assert.deepEqual(coverOf(false, 1e6, true), { stays: false, says: false, tells: false })
+  assert.equal(t, 31000); assert.deepEqual(coverOf(false, 1e6, true), { stays: false, says: false, offers: false, tells: false })
 })
 test('a work that comes late grows out of what stands behind it, and is afterwards as it always was', async () => {
   const THREE = await import('three'), { appear } = await import('../../src/metal/engine/appear'), stuff = new THREE.RawShaderMaterial(), glass = new THREE.RawShaderMaterial({ transparent: true }), g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(), stuff), new THREE.Mesh(new THREE.BoxGeometry(), glass))
@@ -49,6 +50,17 @@ test('a room that is not whole is never said to be all here', () => { assert.equ
 test('the share counts shapes first, then pictures', () => {
   assert.equal(shareOf({ files: 3, got: 0, pictures: 0, held: 0 }), 0); assert.ok(shareOf({ files: 3, got: 2, pictures: 0, held: 0 }) < shareOf({ files: 3, got: 3, pictures: 40, held: 0 }) + 1e-9)
   assert.ok(shareOf({ files: 3, got: 3, pictures: 40, held: 20 }) < shareOf({ files: 3, got: 3, pictures: 40, held: 40 })); assert.equal(shareOf({ files: 3, got: 3, pictures: 40, held: 40 }), 1)
+})
+test('the number goes on with every byte: what is here of the files on their way counts too, and never more than the file itself', () => {
+  const r = { files: 2, got: 1, pictures: 10, held: 4 }, was = shareOf(r); let last = was; for (const k of [0.1, 0.5, 0.9]) { const now = shareOf({ ...r, coming: k }); assert.ok(now > last); last = now } assert.ok(last < shareOf({ ...r, got: 2 }))
+  last = was; for (const k of [0.3, 2.5, 5.9]) { const now = shareOf({ ...r, drawing: k }); assert.ok(now > last); last = now } assert.ok(last < shareOf({ ...r, held: 10 })); assert.equal(shareOf({ files: 2, got: 2, coming: 0.4, pictures: 3, held: 3, drawing: 1 }), 1)
+})
+test('one may go in without waiting after some seconds, long before the way back is offered, and only while there is something to wait for', () => {
+  assert.ok(OFFER < SLOW); assert.equal(coverOf(false, OFFER - 1).offers, false); assert.equal(coverOf(false, OFFER).offers, true); assert.equal(coverOf(true, OFFER).offers, false)
+})
+test('whoever is set down before a closed leaf and looks at it sees boards; beside it, behind it, far off or on another storey nobody does', () => {
+  const way = { at: [-4, 24] as [number, number], out: [-1, 0] as [number, number] }, west = (270 * Math.PI) / 180, p = { x: -0.6, y: 0, z: 24.3 }; assert.ok(facesLeaf(way, 0, p, west))
+  assert.ok(!facesLeaf(way, 0, p, west + Math.PI), 'he looks the other way'); assert.ok(!facesLeaf(way, 0, { ...p, x: -6 }, west), 'he is through'); assert.ok(!facesLeaf(way, 0, { ...p, x: 8 }, west)); assert.ok(!facesLeaf(way, 8, p, west))
 })
 test('a skin that stands only in a farther step is measured there, once, and no other is', () => {
   // the gratings of the Fire: bars of iron near by, one sheet with a picture of bars from five metres on

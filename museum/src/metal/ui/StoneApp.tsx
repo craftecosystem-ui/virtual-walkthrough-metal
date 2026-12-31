@@ -34,7 +34,7 @@ import { loadStoneContent } from '../content/load'
 import { brought } from './brought'
 import { applyFilm, connectStudio } from '../content/preview'
 import { hourAt, HOURS_OPEN, lightAt, opensAt } from '../sky/sun'
-import { attach, backdrop, canGoBack, closePiece, closeStation, covered, current, cut, enter, getPage, goBack, leaveFilm, nearest, onCue, openPiece, openStation, playFilm, playFrom, readLink, setHour, setPage, toast, visitPiece } from './session'
+import { attach, backdrop, canGoBack, closePiece, closeStation, covered, current, cut, enter, getPage, goBack, hurry, leaveFilm, nearest, onCue, openPiece, openStation, playFilm, playFrom, readLink, setHour, setPage, toast, visitPiece } from './session'
 import { Photo, PhotoMode } from './Photo'
 import { isStaff } from '../staff/needs'
 import { Heard } from './Heard'
@@ -51,8 +51,15 @@ import { REST } from '../engine/opening'
 const onNet = (f: () => void) => { addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f) } }
 function Bringing() {
   const net = useSyncExternalStore(onNet, () => navigator.onLine, () => true)
-  const on = useStone((s) => s.bringing), share = useStone((s) => s.share), slow = useStone((s) => s.slow), at = useStone((s) => s.behind ?? s.awaited ?? s.zone), gate = useStone((s) => !!s.behind), stalled = useStone((s) => (s.stalled && !!s.behind) || (s.stalled && s.slow)), fails = useStone((s) => s.fails) && stalled, { t, room, num } = useT(), k = (share ?? 0) / 100
-  return <div className="st-bringing">{on && <div className="st-coming ui-panel"><p role="status"><b>{room(at).name}</b><span className={fails ? 'st-coming__why' : undefined}>{!net ? t('live.lost') : fails ? t(gate ? 'gate.waits' : 'trouble.load.text') : slow ? t('room.share', { n: share ?? 0 }) : t('room.coming')}</span></p><span className="st-coming__k" aria-hidden="true">{num(share ?? 0)}%</span>{stalled && <button type="button" className="ui-atmos__chip" onMouseDown={(e) => e.preventDefault() /* the keys go on moving the visitor */} onClick={() => current()?.house.tryGate()}>{t('gate.now')}</button>}{slow && (canGoBack() || at !== 'link') && <button type="button" className="ui-atmos__chip" onClick={() => { if (guiding()) stopGuide(); goBack() }}>{t(canGoBack() ? 'room.back' : 'room.entrance')}</button>}<i aria-hidden="true" style={{ transform: `scaleX(${k})` }} /></div>}</div>
+  const on = useStone((s) => s.bringing), offers = useStone((s) => s.offers && !s.behind && !s.eager), share = useStone((s) => s.share), slow = useStone((s) => s.slow), at = useStone((s) => s.behind ?? s.awaited ?? s.zone), gate = useStone((s) => !!s.behind), stalled = useStone((s) => (s.stalled && !!s.behind) || (s.stalled && s.slow)), fails = useStone((s) => s.fails) && stalled, { t, room, num } = useT(), k = (share ?? 0) / 100
+  return <div className="st-bringing">{on && <div className="st-coming ui-panel"><p role="status"><b>{room(at).name}</b><span className={fails ? 'st-coming__why' : undefined}>{!net ? t('live.lost') : fails ? t(gate ? 'gate.waits' : 'trouble.load.text') : slow ? t('room.share', { n: share ?? 0 }) : t('room.coming')}</span></p><span className="st-coming__k" aria-hidden="true">{num(share ?? 0)}%</span>{stalled && <button type="button" className="ui-atmos__chip" onMouseDown={(e) => e.preventDefault() /* the keys go on moving the visitor */} onClick={() => current()?.house.tryGate()}>{t('gate.now')}</button>}{offers && <button type="button" className="ui-atmos__chip" onClick={hurry}>{t('entry.now')}</button>}{slow && (canGoBack() || at !== 'link') && <button type="button" className="ui-atmos__chip" onClick={() => { if (guiding()) stopGuide(); goBack() }}>{t(canGoBack() ? 'room.back' : 'room.entrance')}</button>}<i aria-hidden="true" style={{ transform: `scaleX(${k})` }} /></div>}</div>
+}
+/** One quiet line while works of the hall one stands in are still on their way, for whoever would not wait: their stands are empty until then. */
+function StillComing() {
+  const eager = useStone((s) => s.eager && (s.phase === 'walk' || s.phase === 'inspect') && !s.bringing), zone = useStone((s) => s.zone), { t } = useT(), [n, setN] = useState(0), [said, setSaid] = useState<{ zone: ZoneId | null; text: string }>({ zone: null, text: '' })
+  useEffect(() => { if (!eager) return; const k = setInterval(() => setN(current()?.works.comingIn(get().zone) ?? 0), 400); return () => { clearInterval(k); setN(0) } }, [eager, zone])
+  const text = eager && n ? t('room.still', { n }) : ''; if (text && said.zone !== zone) setSaid({ zone, text }) /* read out once in each hall, not at every number */
+  return <div className="st-bringing"><p className="st-still" aria-hidden="true">{text}</p><p className="ui-sr-live" role="status">{text && said.text}</p></div>
 }
 type Handle = { gl?: unknown; store: { getState: () => Record<string, unknown>; setState: typeof set; subscribe: typeof subscribe }; teleport: (x: number, z: number, yaw?: number, pitch?: number, y?: number) => void; engine?: Engine; sky?: (el: number) => void }
 const handle = (e: Engine): Handle => ({
@@ -175,7 +182,7 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
       return
     }
     if (s === 'walk' && getPage().guide && !at && (k === ' ' || k === '[' || k === ']' || k === 'pageup' || k === 'pagedown' || k === 'escape')) {
-      ev.preventDefault(); if (ev.repeat) return; if (k === ' ') { ev.stopPropagation(); holdGuide() } else if (k === 'escape') stopGuide(); else if (k === ']' || k === 'pagedown') nextStop(); else lastStop()
+      ev.preventDefault(); if (k === ' ' || k.startsWith('page')) ev.stopPropagation() /* the legs and the head would take them as well */; if (ev.repeat) return; if (k === ' ') holdGuide(); else if (k === 'escape') stopGuide(); else if (k === ']' || k === 'pagedown') nextStop(); else lastStop()
       return
     }
     if (s !== 'walk' || (ev.repeat && k !== 'escape')) return
@@ -217,9 +224,9 @@ export default function StoneApp({ exhibition }: { exhibition?: string }) {
           {phase === 'inspect' && page.closer && <Closer />}
           {inside && !page.station && <Drawers sheet={page.sheet} company={company} />}
           {phase === 'film' && <Film />}
-          <Bringing />
+          <Bringing /><StillComing />
           {page.shoot && <PhotoMode />}
-          {again ? <Applying lost={again === 'lost'} /> : (door || outside) && <Threshold leaving={!outside} />}
+          {again ? <Applying lost={again === 'lost'} /> : (door || outside) && <Threshold leaving={!outside} hurried={() => { if (prefs.sound && sound) { sound.start(); sound.quiet(true) } /* asked for in the press itself, or Safari stays silent; it is heard inside */ }} />}
         </div>
         {!hush && inside && offered('passport') && <><RoomSeals />{!page.aloft && <MarkFinds />}</>}
         {inside && !hush && offered('trail') && <TrailWatch />}

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hear } from '../../src/metal/engine/again'
 import { coverOf } from '../../src/metal/engine/cover'
+import { set } from '../../src/metal/engine/state'
 import { Patience } from '../../src/metal/engine/without'
 
 /** The engine's own answer, with a room and works that are made up. */
@@ -19,7 +20,7 @@ test('a room whose files are all here and whose shapes are made ready one by one
 })
 test('the house counts the steps of the rooms that are waited for, and of no others', async () => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { House } = await import('../../src/metal/engine/house'), h = Object.create(House.prototype) as { steps(z: string): number; turn(s: object): Promise<unknown> }
-  const s = [{ id: 'a', state: 'coming' }, { id: 'b', state: 'here' }, { id: 'c', state: 'coming' }]; Object.assign(h, { suites: s, e: { hidden: true }, needed: (q: { id: string }) => q.id !== 'c' }); assert.equal(h.steps('round'), 0)
+  const s = [{ id: 'a', state: 'coming', pictures: [] }, { id: 'b', state: 'here', pictures: [] }, { id: 'c', state: 'coming', pictures: [] }]; Object.assign(h, { suites: s, e: { hidden: true }, needed: (q: { id: string }) => q.id !== 'c' }); assert.equal(h.steps('round'), 0)
   for (const q of s) await h.turn(q); await h.turn(s[0]); assert.equal(h.steps('round'), 2)
 })
 test('the room and every work in sight hold the cover', async () => {
@@ -69,4 +70,25 @@ test('while the hall is lacking no finer picture goes before a first one, not ev
 test('the doorways of the hall below open only when the open air itself is here, not with the bridges or its far rings', async () => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { House } = await import('../../src/metal/engine/house'), h = Object.create(House.prototype) as { suites: object[]; readonly airHere: boolean }
   for (const [state, here] of [['away', false], ['coming', false], ['here', true]] as const) { h.suites = [{ id: 'crossings', state: 'here' }, { id: 'outside-rings', state: 'here' }, { id: 'outside', state }]; assert.equal(h.airHere, here, state) } h.suites = [{ id: 'round', state: 'here' }]; assert.equal(h.airHere, true, 'a museum without open air has open doorways')
+})
+test('who would not wait stands in the hall as soon as it is here, without its works; without the hall the cover stays for him too', async () => {
+  let there = false; const e = await cover({ there: () => there, near: () => true, settled: () => 0 }); set({ eager: true }); try { assert.equal(e.fitToSee, false); there = true; assert.equal(e.fitToSee, true) } finally { set({ eager: false }) } assert.equal(e.fitToSee, false, 'everybody else waits for the works')
+})
+test('the cover stays as long as one would be set down before a shut door', async () => {
+  const e = await cover({ there: () => true, near: () => false, settled: () => 0 }), house = (e as unknown as { house: { shutAhead?: boolean } }).house; house.shutAhead = true; assert.equal(e.fitToSee, false); house.shutAhead = false; assert.equal(e.fitToSee, true)
+})
+test('the view from the air is never black: the cover stays until what is seen from there is here, and is not lifted by what was seen from the ground', async () => {
+  let hollow: string[] = ['outside'], there = false; const e = await cover({ there: () => there, near: () => false, settled: () => 0 }), q = e as unknown as { flight: string; reckoned: string | null; house: object; works: object; awaited: string }
+  Object.assign(q.house, { hollow: () => hollow }); Object.defineProperty(q.works, 'bare', { value: () => false }); q.flight = 'chain'; assert.equal(e.fitToSee, false); hollow = []; there = true; assert.equal(e.fitToSee, false, 'the eye has not gone up yet'); q.reckoned = 'chain'; assert.equal(e.fitToSee, true); there = false; assert.equal(e.fitToSee, false); assert.equal(q.awaited, 'chain')
+})
+test('a door whose works never come holds nobody for ever: after half a minute of silence the cover lifts', async (c) => {
+  let t = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {}); hear(); const until = async (steps: () => number) => { t = 0; hear(); const e = await cover({ there: () => true, near: () => false, settled: () => 0, steps }); (e as unknown as { house: { shutAhead: boolean } }).house.shutAhead = true; while (coverOf(e.fitToSee, t, e.coverEnded(t)).stays) { t += 1000; assert.ok(t < 400000, 'it lies for ever') } return t }
+  assert.equal(await until(() => 0), 31000); assert.equal(await until(() => Math.floor(Math.min(t, 60000) / 5000)), 91000, 'not while something still comes')
+})
+test('the first picture of a room does not stand for all of them: the number waits until all are listed, goes on from there without a leap back, and whoever waits for a sign of life sees each picture meanwhile', async () => {
+  globalThis.requestAnimationFrame ??= (() => 0) as never; const { House } = await import('../../src/metal/engine/house'), { MADE } = await import('../../src/metal/engine/until'), h = Object.create(House.prototype) as { share(z: string): number; steps(z: string): number }
+  const pic = (here: boolean, coming = 0) => ({ want: 0, top: here ? 0 : 99, aim: (k: number) => k, coming }), room = { id: 'sky', state: 'coming', info: { glb: '/rooms/sky/a.glb' }, got: 1, made: 0, steps: 1, pictures: [pic(true)] }; Object.assign(h, { suites: [room], e: { hidden: true }, needed: () => true })
+  const first = h.share('heavens'), signs = h.steps('heavens'); assert.ok(first < 0.3, `one picture is not the room: ${first}`); room.pictures.push(pic(true)); assert.equal(h.share('heavens'), first); assert.equal(h.steps('heavens'), signs + 1, 'the wait sees it')
+  let last = first; const goesOn = () => { const now = h.share('heavens'); assert.ok(now > last, `${now} after ${last}`); last = now }; room.made = MADE.lamps; goesOn(); room.pictures.push(...Array.from({ length: 18 }, () => pic(false))); room.made = MADE.dressed; goesOn()
+  room.pictures[2] = pic(false, 0.5); goesOn(); room.pictures[2] = pic(true); goesOn(); for (let k = 3; k < 20; k++) { room.pictures[k] = pic(true); goesOn() } room.made = 1; goesOn(); assert.equal(last, 1)
 })

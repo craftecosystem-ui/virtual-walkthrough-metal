@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import type { Key } from '../i18n/en'
-import { useStone } from '../engine/state'
+import { get, useStone } from '../engine/state'
 import { useFit } from '../../museum/ui/useFit'
 import { bcp47, dirOf, useT } from '../i18n'
 import { setting } from '../sutradhar/lines'
@@ -10,7 +10,7 @@ import { Mark } from './Mark'
 import { LanguageSwitch } from './Menus'
 import { setPrefs, usePrefs } from './prefs'
 import { DraftNote } from './Tongues'
-import { clock, enter, filmEnd, playFilm } from './session'
+import { clock, enter, filmEnd, hurry, playFilm } from './session'
 import { startGuide } from '../tour/guide'
 
 /** The server does not know what the curators have set for this exhibition, so the first picture is the made one, and the page takes over from there. */
@@ -32,8 +32,8 @@ function Frame({ state = '', children, label = 'ui-entry-title', leaving }: { st
   )
 }
 const STEPS: Key[] = ['entry.step.rooms', 'entry.step.light', 'entry.step.ready']
-export function Shell({ progress, children, leaving }: { progress: number; children?: ReactNode; leaving?: boolean }) {
-  const { t, lang, num } = useT(), pct = Math.round(progress * 100), step = progress >= 1 ? 2 : progress > 0.9 ? 1 : 0, label = t(progress >= 1 ? 'entry.step.ready' : step ? 'entry.light' : progress > 0.3 ? 'entry.works' : 'door.opening'), { still } = usePrefs(), [touch, setTouch] = useState(false), [slow, setSlow] = useState(0), open = progress >= 1
+export function Shell({ progress, children, leaving, hurried }: { progress: number; children?: ReactNode; leaving?: boolean; hurried?: () => void }) {
+  const { t, lang, num } = useT(), pct = Math.round(progress * 100), step = progress >= 1 ? 2 : progress > 0.9 ? 1 : 0, label = t(progress >= 1 ? 'entry.step.ready' : step ? 'entry.light' : progress > 0.3 ? 'entry.works' : 'door.opening'), { still } = usePrefs(), [touch, setTouch] = useState(false), [slow, setSlow] = useState(0), open = progress >= 1, eager = useStone((s) => s.eager)
   useEffect(() => { const a = setTimeout(() => setTouch(matchMedia('(pointer: coarse)').matches), 0), b = setTimeout(() => setSlow(1), 9000), c = setTimeout(() => setSlow(2), 22000); return () => { clearTimeout(a); clearTimeout(b); clearTimeout(c) } }, [])
   return (
     <Frame state={`${leaving ? ' is-leaving' : ''}${open ? ' is-ready' : ''}${still ? ' is-still' : ''}`} leaving={leaving}>
@@ -51,6 +51,7 @@ export function Shell({ progress, children, leaving }: { progress: number; child
             <ol className="ui-progress__steps" aria-hidden="true">{STEPS.map((k, i) => <li key={k} className={i < step ? 'is-done' : i === step ? 'is-current' : undefined}>{t(k)}</li>)}</ol>
           </div>
           {pct > 0 && <Tip />}{slow > 0 && <p className="ui-entry__wait">{t(slow > 1 ? 'entry.slower' : 'entry.slow')}</p>}
+          {slow > 0 && hurried && <button type="button" className="ui-btn ui-btn--ghost ui-entry__skip" disabled={eager} onClick={() => { hurried(); hurry() }}>{t('entry.now')}</button>}
         </div>}</div>
         <p className="ui-entry__note">{t(touch ? 'entry.note.touch' : 'entry.note.desk')}</p>
         <p className="ui-entry__hint">{t(touch ? 'entry.hint.touch' : 'entry.hint.desk')}</p>
@@ -66,12 +67,13 @@ function Tip() {
   useEffect(() => { const k = setInterval(() => setI((n) => n + 1), 5200); return () => clearInterval(k) }, [])
   return <p className="ui-entry__tip"><span className="ui-entry__tip-label">{t('entry.tip')}</span><span className="ui-entry__tip-text" key={at}>{t(`tip.${all[at]}` as Key)}</span></p>
 }
-export function Threshold({ leaving }: { leaving: boolean }) {
+export function Threshold({ leaving, hurried }: { leaving: boolean; hurried: () => void }) {
   const ready = useStone((s) => s.phase !== 'loading'), n = useStone((s) => s.progress), { still, sound } = usePrefs(), go = useRef<HTMLButtonElement>(null), { t } = useT(), [heard, setHeard] = useState('')
   const way = (id: string, change: () => void) => ({ 'data-heard': heard === id || undefined, onClick: () => { setHeard(id); change() } })
+  /* whoever would not wait has asked already: they go in by themselves */ useEffect(() => { if (get().phase === 'ready' && get().eager && !leaving) enter({ arrival: false }) }, [ready, leaving])
   useEffect(() => { if (ready && !leaving) go.current?.focus({ preventScroll: true }) }, [ready, leaving])
   return (
-    <Shell progress={ready ? 1 : Math.min(n, 0.99)} leaving={leaving}>
+    <Shell progress={ready ? 1 : Math.min(n, 0.99)} leaving={leaving} hurried={hurried}>
       {ready ? <div className="ui-entry__actions">
         <button ref={go} type="button" className="ui-btn ui-entry__enter" disabled={leaving} {...way('enter', () => enter())}>{t('door.enter')}</button>
         {offered('guide') && <button type="button" className="ui-btn ui-btn--ghost ui-entry__tour" disabled={leaving} {...way('guide', () => startGuide())}>{t('walk.start')}</button>}

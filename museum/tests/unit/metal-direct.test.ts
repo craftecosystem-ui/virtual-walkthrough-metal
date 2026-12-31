@@ -61,13 +61,17 @@ test('on a slow line few files are on their way at once, what is waited for alwa
   now = 2500; assert.equal(l.slow, true); while (free.length) { free.shift()!(); await tick(); assert.ok(free.length <= FEW.unknown) } assert.equal(out.length, 21, 'nothing is forgotten')
   for (let k = 0; k < 30; k++) ask(`many ${k}`, RANK.soon); now = 2600; l.add(2e6); await tick(); assert.equal(l.slow, false); assert.equal(out.length, 51, 'on a good line nobody waits')
 })
+test('for whoever would not wait few files go at once before anything is known of the line; on a good line as many as ever', async () => {
+  let now = 0; const { l, out, ask, tick } = queue(() => now); l.few = true; for (let k = 0; k < 30; k++) ask(`${k}`, RANK.now); await tick(); assert.equal(out.length, FEW.slow); now = 100; l.add(2e6); await tick(); assert.equal(out.length, 30)
+})
 test('whoever jumps to another hall has its files brought next: those that wait for other halls step behind, and those on their way may finish', async () => {
   let now = 0, here = 'copper'; const { out, free, ask, tick } = queue(() => now), hall = (h: string, n: number) => { for (let k = 0; k < n; k++) ask(`${h} ${k}`, () => (h === here ? RANK.now : RANK.later)) }
   hall('copper', 6); now = 2500; hall('copper later', 5); await tick(); assert.equal(out.length, 6, 'the line is full'); hall('iron', 5); await tick(); assert.equal(out.length, 6)
   here = 'iron'; for (let k = 0; k < 5; k++) { free.shift()!(); await tick() } assert.deepEqual(out.slice(6), [0, 1, 2, 3, 4].map((k) => `iron ${k}`), 'though the others waited longer'); while (free.length) { free.shift()!(); await tick() } assert.equal(out.length, 16)
 })
 test('a file whose hall is wanted all at once does not wait until another is finished, if a place is kept for it', async () => {
-  let now = 0, wanted = false; const { out, ask } = queue(() => now); ask('first', RANK.later); now = 2500; for (let k = 0; k < 6; k++) ask(`later ${k}`, RANK.later); ask('gate', () => (wanted ? RANK.now : RANK.later)); await soon(0); assert.equal(out.length, FEW.slow - KEPT); wanted = true; await soon(700); assert.deepEqual(out.slice(4), ['gate'])
+  const bells = () => process.getActiveResourcesInfo().filter((k) => k === 'Timeout').length, before = bells(); let now = 0, wanted = false; const { out, free, ask, tick } = queue(() => now); ask('first', RANK.later); now = 2500; for (let k = 0; k < 6; k++) ask(`later ${k}`, RANK.later); ask('gate', () => (wanted ? RANK.now : RANK.later)); await soon(0); assert.equal(out.length, FEW.slow - KEPT); wanted = true; await soon(700); assert.deepEqual(out.slice(4), ['gate']); assert.ok(bells() > before, 'it looks again while somebody waits')
+  while (free.length) { free.shift()!(); await tick() } assert.equal(out.length, 8); assert.equal(bells(), before, 'and no longer than that')
 })
 test('the rooms, their pictures and the works tell the line whether the visitor waits for them', () => {
   const src = (f: string) => fs.readFileSync(`src/metal/engine/${f}.ts`, 'utf8'); assert.equal(src('house').match(/rank: \(\) => \(this\.waitedFor\(u\) \? RANK\.now/g)?.length, 2); assert.match(src('light'), /rank: \(\) => \(p\.short && p\.ahead \? RANK\.now/); assert.match(src('works'), /rank: \(\) => \(q\.slot\.zone === get\(\)\.zone \? RANK\.now/)

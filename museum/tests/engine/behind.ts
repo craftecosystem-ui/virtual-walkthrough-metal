@@ -226,3 +226,25 @@ test('skins of far bells on their way are broken off for the next room too, thos
   const cut = () => [own, far, fine, feet].map((q) => q.stop.signal.aborted); Object.assign(p, { all: new Map([own, far, fine, feet].map((q, i) => [`${i}`, q])), only: 'way', bound: false }); p.cut(true); assert.deepEqual(cut(), [false, false, false, false], 'its shapes are here, and the rest goes on'); p.bound = true; p.cut(false); assert.deepEqual(cut(), [false, true, true, false])
   for (const q of [far, fine]) q.stop = new AbortController(); p.cut(false); for (const q of [far, fine]) q.stop = new AbortController(); p.cut(false); assert.deepEqual(cut(), [false, false, false, false], 'twice at the most')
 })
+test('forty files that wait for a place ask for their turn, and the rooms are looked at once for all of them; whoever has gone to another hall has it reckoned anew', () => {
+  const m = museum(); m.by('crossings').state = 'away'; set({ zone: 'round' }); let n = 0; const h = m.h as unknown as { waitedFor(u: string): boolean; needed(s: Part): boolean }, own = h.needed.bind(m.h) as (...a: unknown[]) => boolean; m.l.forEach((s, i) => Object.assign((s as unknown as { info: { glb: string } }).info, { glb: `/rooms/${i}.glb` })); Object.assign(m.h, { needed: (...a: unknown[]) => { n++; return own(...a) } })
+  const said = m.l.map((_, i) => h.waitedFor(`/rooms/${i}.glb`)); const once = n; for (let k = 0; k < 40; k++) h.waitedFor(`/rooms/${k}.glb`); assert.equal(n, once); assert.ok(once <= m.l.length * 2, `${once}`); assert.ok(said.some(Boolean)); set({ zone: 'hold' }); h.waitedFor('/rooms/0.glb'); assert.ok(n > once); set({ zone: 'round' })
+})
+test('a door one is set down before opens under the cover: what it hides is waited for and fetched, and the time that ends the wait on foot does not run', () => {
+  const m = museum(), way = { from: 'market-north', to: 'market-hall-north', at: [0, -20], out: [0, 1], wide: 2 }, a = m.one('near', ['market-north'], 'treasury', new THREE.Box3()), b = m.one('next', ['market-hall-north'], 'counter', new THREE.Box3()), y = 15.4, dark = { value: 1 }, leaf = Object.assign(new THREE.Object3D(), { material: { uniforms: { uDusk: dark } } })
+  for (const s of m.l) { s.state = 'here'; if (s !== a) s.places.length = s === b ? 1 : 0 } a.places[0].steps = [leaf]; leaf.userData = { dusk: way.to, leaf: { way, level: y } }; b.state = 'away'
+  const h = m.h as unknown as { shutAhead: boolean; ahead_: null; allFrom(): boolean; needed(s: Part, z: P.ZoneId, sight: null, all: boolean, tube: boolean): boolean }, visitor = { pos: { x: 0, y, z: -24 }, yaw: Math.PI }, asks = () => { h.ahead_ = null; return h.shutAhead }; let works = false; h.allFrom = () => works
+  Object.assign(m.e, { hidden: true, unseen: true, visitor, post: { fade: 0, shut: 1 } }); m.e.camera.position.set(0, y + P.EYE, -24); set({ phase: 'walk', zone: 'treasury' }); try {
+    assert.equal(asks(), true); assert.ok(h.needed(b, 'treasury', null, false, true), 'the cover waits for the hall behind it'); visitor.yaw = 0; assert.equal(asks(), false, 'who looks the other way does not'); visitor.yaw = Math.PI
+    b.state = 'here'; assert.equal(asks(), true, 'its works are not here'); leaf.userData.near = performance.now() - 60000; leaf.userData.bare = undefined; assert.equal(asks(), true, 'under the cover the time does not run'); set({ eager: true }); assert.equal(asks(), false, 'who would not wait does not'); set({ eager: false })
+    works = true; leaf.userData.bare = undefined; assert.equal(asks(), true, 'it is still drawn shut'); dark.value = 0; assert.equal(asks(), false)
+    b.state = 'away'; leaf.userData.went = false; Object.assign(b, { gave: true }); assert.equal(asks(), false, 'a hall that will not come holds nobody')
+  } finally { set({ phase: 'loading', zone: 'round', eager: false }) }
+})
+test('when the hall is whole under the cover and only works are lacking, they have the line for themselves: nothing is sharpened and no other hall comes', () => {
+  const m = museum(), pictures = (m.h as unknown as { pictures: { only: string | null; bound: boolean } }).pictures, h = m.h as unknown as { workless: boolean }; for (const s of m.l) s.state = s.id === 'silver' ? 'away' : 'here'; Object.assign(m.e, { hidden: true, unseen: true, post: { fade: 0, shut: 1 } })
+  h.workless = true; for (let i = 0; i < 40; i++) m.turn(); assert.deepEqual([pictures.only, pictures.bound], ['dark', true]); assert.deepEqual(m.begun, []); h.workless = false; m.turn(); assert.deepEqual([pictures.only, pictures.bound], [null, false])
+})
+test('under the cover over the view from the air only what is seen from there is asked for, as in the dark of the engine', () => {
+  const m = museum(), h = m.h as unknown as { dim: boolean; covered: boolean }; Object.assign(m.e, { hidden: true, flight: null, post: { fade: 0, shut: 1 } }); assert.deepEqual([h.dim, h.covered], [false, true]); Object.assign(m.e, { flight: 'chain' }); assert.deepEqual([h.dim, h.covered], [true, false]); Object.assign(m.e, { hidden: false }); assert.equal(h.dim, false)
+})

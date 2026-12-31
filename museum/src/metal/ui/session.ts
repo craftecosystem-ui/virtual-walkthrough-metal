@@ -26,6 +26,7 @@ import type { PerchId } from '../aloft/perch'
 import { coverOf, percent } from '../engine/cover'
 import { LATEST, openWhenHere } from '../engine/opening'
 import { lastByte } from '../engine/again'
+import { line } from '../engine/line'
 import { Patience } from '../engine/without'
 import { tapSpent } from './tap'
 
@@ -82,14 +83,15 @@ export function attach(e: Engine) {
 /** The museum lies behind the home page, which opens its door once the great Bell, the first thing the film shows, is here; `then`: what a link asks for after that. */
 export function backdrop(then?: () => void) {
   const e = engine; if (!e) return; e.film.play(); set({ phase: 'loading' }); e.start(); const l = readLink(), limit = new Patience(LATEST)
-  openWhenHere({ linked: linked(l), here: () => !!e.arrived, share: () => e.house.airShare, ended: (k) => limit.ended(true, 'the great Bell', k, lastByte(), performance.now()), alive: () => e === engine, tell: (progress) => set({ progress }), open: () => { set({ progress: 1, phase: 'ready' }); then?.() }, next: (f) => void requestAnimationFrame(f) })
+  openWhenHere({ linked: linked(l), here: () => !!e.arrived || get().eager /* no film: in under the cover, which waits for the hall */, share: () => e.house.airShare, ended: (k) => limit.ended(true, 'the great Bell', k, lastByte(), performance.now()), alive: () => e === engine, tell: (progress) => set({ progress }), open: () => { set({ progress: 1, phase: 'ready' }); then?.() }, next: (f) => void requestAnimationFrame(f) })
 }
 
 let fading = 0, began = 0, dark = 0, pending: (() => void) | null = null, before: Pose | null = null
-const brought = () => { dark = 0; if (get().bringing || get().share !== null) set({ bringing: false, behind: null, share: null, slow: false, stalled: false, fails: false }) }
+const brought = () => { dark = 0; if (get().bringing || get().share !== null) set({ offers: false, bringing: false, behind: null, share: null, slow: false, stalled: false, fails: false }) }
 export function cut(change: () => void) {
   const e = engine; if (!e) return
   shutter?.abort()
+  /* “Enter without waiting” was said of that one hall: the next one comes whole again */ if (get().eager && !get().bringing && !pending && !dark && (get().phase === 'walk' || get().phase === 'inspect')) set({ eager: false })
   if (!pending && !dark) { const v = e.visitor; before = (get().phase === 'walk' || get().phase === 'inspect') && !e.film.playing ? (e.fitToSee ? [v.pos.x, v.pos.z, (v.yaw * 180) / Math.PI, (v.pitch * 180) / Math.PI, v.pos.y] : e.stoodWhole /* it was dark already: back to the last place that was seen */) : null }
   // in a tab that is not seen nothing is drawn: the change comes at once, and the cover lies over it when the tab is seen again
   if (document.hidden) { cancelAnimationFrame(fading); pending = null; change(); if (e.fitToSee) { brought(); e.post.fade = 1; return } dark = performance.now(); began = dark - 240; e.post.fade = 0; fading = requestAnimationFrame(lift(e)); return }
@@ -100,10 +102,10 @@ export function cut(change: () => void) {
 function lift(e: Engine) {
   const run = () => {
     const t = (performance.now() - began) / 240
-    if (t >= 1 && pending) { const f = pending; pending = null; e.post.fade = 0 /* the change comes in the dark, and is told so */; f(); dark = performance.now() }
+    if (t >= 1 && pending) { const f = pending; pending = null; e.post.fade = 0 /* the change comes in the dark, and is told so */; f(); dark = performance.now(); /* another place was chosen under the cover: its name stands there at once, and its own number begins */ if (get().bringing) set({ behind: null, awaited: e.awaited, share: 0, slow: false, offers: false, stalled: false, fails: false }) }
     if (t >= 1 && dark) {
       const c = coverOf(e.fitToSee, performance.now() - dark, e.coverEnded())
-      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says || (c.stays && e.lacksHall.length > 0) /* without the hall itself the dark is long: the words stand in its first picture */) { const s = get(), share = percent(e.share, s.bringing ? s.share : 0); const slow = c.tells || e.coverHeld, fails = e.coverHeld && e.house.refused, awaited = e.awaited; if (!s.bringing || s.awaited !== awaited || s.share !== share || s.slow !== slow || s.stalled !== e.coverHeld || s.fails !== fails) set({ bringing: true, behind: null, awaited, share, slow, stalled: e.coverHeld, fails }) } fading = requestAnimationFrame(run); return }
+      if (c.stays && e === engine) { e.post.fade = 0; began = performance.now() - 240; if (c.says || (c.stays && e.lacksHall.length > 0) /* without the hall itself the dark is long: the words stand in its first picture */) { const s = get(), share = percent(e.share, s.bringing ? s.share : 0); const slow = c.tells || e.coverHeld, fails = e.coverHeld && e.house.refused, awaited = e.awaited; if (!s.bringing || s.awaited !== awaited || s.share !== share || s.slow !== slow || s.offers !== c.offers || s.stalled !== e.coverHeld || s.fails !== fails) set({ bringing: true, behind: null, awaited, share, slow, offers: c.offers, stalled: e.coverHeld, fails }) } fading = requestAnimationFrame(run); return }
       brought()
     }
     e.post.fade = t < 1 ? 1 - t : Math.min(1, t - 1)
@@ -115,7 +117,11 @@ function lift(e: Engine) {
 export const canGoBack = () => (dark ? before : engine?.stoodWhole) != null
 /** From under the cover back to where the visitor was. That room was whole; should it have gone meanwhile, the cover waits for it too. */
 export function goBack() { const e = engine; if (!e || (!dark && !e.stoodWhole && !get().slow /* the button stands there: “To the entrance” */)) return; const at = dark ? before : e.stoodWhole; cut(() => { walk(); if (at) e.teleport(...at); else goRoom('link') }) }
-function travel(change: () => void, then?: () => void) { if (!engine) return; cut(() => { walk(); change(); then?.() }) }
+function travel(change: () => void, then?: () => void) { if (!engine) return; cut(() => { walk(); change(); then?.() }); requestAnimationFrame(handsFree) }
+/** The keys belong to the museum again: true when the 3D view has them. Not while a sheet, a card or the opening page has them. */
+export function toView() { const c = engine?.gl.domElement; if (!c || get().phase !== 'walk' || covered()) return false; c.focus({ preventScroll: true }); return true }
+/** After a jump from the small map or the toolbar by keyboard the focus stayed there: arrows neither turned nor walked, and Enter jumped again. */
+const handsFree = () => { if (document.activeElement?.closest('.ui-map, .ui-hud__actions')) toView() }
 
 /** Down from the air, wherever one goes next. */
 function land() { const e = engine; if (page.aloft) setPage({ aloft: null }); if (e?.flight) { e.flight = null; e.rig = null; e.post.snap = true } }
@@ -151,6 +157,8 @@ export function enter({ arrival = true }: { arrival?: boolean } = {}) {
   if (!arrival || getPrefs().still || !e.arrived) return cut(() => { walk(); goRoom('link') })
   setPage({ film: 'arrival', paused: false }); e.film.play(Math.min(e.film.t, 4), ARRIVED)
 }
+/** “Enter without waiting”, pressed once: from now on a cover waits for the hall alone. On the opening page it takes the visitor in as soon as the museum stands. */
+export function hurry() { if (get().eager) return; line.few = true; set({ eager: true }); if (get().phase === 'ready') enter({ arrival: false }) }
 export function playFilm() { const e = engine; if (!e) return; if (get().phase === 'ready' && !e.arrived) return enter({ arrival: false }) /* the home page gave up waiting for the great Bell: no film shows a plain dark one */; cut(() => { walk(); setPage({ film: 'tour', paused: false, sheet: null }); e.film.show() }) }
 export function relive(id: MomentId) {
   const e = engine, m = MOMENTS.find((q) => q.id === id); if (!e || !m) return

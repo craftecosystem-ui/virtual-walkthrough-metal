@@ -21,7 +21,7 @@ import { startGuide } from '../tour/guide'
 import { lift } from '../aloft/lift'
 
 const DESK: [Key, Key | null, string[]][] = [
-  ['keys.look', 'help.drag', []], ['keys.walk', null, ['W', 'A', 'S', 'D', '↑', '↓']], ['help.turn', null, ['←', '→']], ['help.run', null, ['Shift']], ['keys.jump', null, ['Space']], ['bell.strike', null, ['B']],
+  ['keys.look', 'help.drag', []], ['keys.walk', null, ['W', 'A', 'S', 'D', '↑', '↓']], ['help.turn', null, ['←', '→']], ['help.upDown', null, ['Page Up', 'Page Down']], ['help.run', null, ['Shift']], ['keys.jump', null, ['Space']], ['bell.strike', null, ['B']],
   ['help.mouseLook', null, ['V']], ['help.walkTo', 'help.clickFloor', []], ['help.details', 'help.clickWork', []], ['help.lean', 'help.wheel', []], ['help.nearby', null, ['E', 'Enter']], ['walk.keys', null, ['Space', '[', ']']], ['help.workKeys', null, ['←', '→', '+', '−', 'N']], ['closer.key', null, ['C']], ['help.lamp', null, ['F']],
   ['keys.hour', null, ['1', '2', '3']], ['torch.carry', null, ['F']], ['help.map', null, ['M']], ['map.full', null, ['Shift', 'M']], ['help.worksTodo', null, ['L', 'T']], ['help.passBook', null, ['K', 'G']], ['help.photo', null, ['P']], ['frame.key', null, ['[', ']']], ['aloft.key', null, ['U']], ['live.trace.key', null, ['R']], ['help.tab', null, ['Tab']], ['sheet.close', null, ['Esc']],
 ]

@@ -15,7 +15,7 @@
 .mm .ui-map__zone { outline: none; } .mm .ui-map__zone.is-current { fill: rgba(143, 53, 32, .16); stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .mm .ui-map__zone:is(:hover, [data-hot]):not([data-shut]) { fill: rgba(143, 53, 32, .26); }
 .mm .ui-map__zone[data-shut] { cursor: default; opacity: .62; } .mm .ui-map__zone[data-shut]:is(:hover, [data-hot]) { opacity: .86; }
-.mm .ui-map__zone:focus-visible { stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.mm .ui-map__zone:focus-visible { stroke: #fff; stroke-width: 3.5; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px #17110b) drop-shadow(0 0 1.5px #17110b); } /* a red edge on the red disc of Copper was hardly seen */
 .mm-gong { fill: none; stroke: #6b4818; stroke-width: .16; pointer-events: none; } .mm-gong circle:first-child { stroke: var(--niello); stroke-width: .34; } .mm-post { fill: var(--niello); stroke: var(--cream); }
 /* the marks are those of every map; only their edges are told in pixels, because each floor is drawn to its own scale */
 .mm :is(.st-dot, .st-do, .st-other) { vector-effect: non-scaling-stroke; } .mm .st-dot { stroke-width: .8px; } .mm .st-do { stroke-width: 1.5px; } .mm .st-other { stroke-width: 1.1px; } .mm .st-dot[data-hot] { fill: var(--accent); stroke-width: 1.6px; }

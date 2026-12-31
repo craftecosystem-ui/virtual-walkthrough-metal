@@ -2,7 +2,9 @@
 export const SAY = 600
 /** After this long the cover also offers the way back. How much is here it tells from the first word on. */
 export const SLOW = 25000
-export const coverOf = (whole: boolean, waited: number, ended = false) => { const stays = !whole && !ended; return { stays, says: stays && waited > SAY, tells: stays && waited >= SLOW } }
+/** After this long one may go in without waiting for the works. */
+export const OFFER = 9000
+export const coverOf = (whole: boolean, waited: number, ended = false) => { const stays = !whole && !ended; return { stays, says: stays && waited > SAY, offers: stays && waited >= OFFER, tells: stays && waited >= SLOW } }
 /** Whether the picture on the screen stays while the next one is not whole. Only a whole one does, on foot, and only on a screen of the same size: a changed one is empty. */
 export const staysOn = (foot: boolean, { shut, fade }: { shut: number; fade: number }, stood: number, size: number) => foot && shut <= 0 && fade >= 1 && stood > 0 && stood === size
 /** What stands on the screen, from picture to picture. Behind the dark the museum is drawn only now and then (`Pause`), and in the pictures between the screen was cleared: the picture that stays has to outlast them all. */

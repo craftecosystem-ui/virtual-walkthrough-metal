@@ -15,17 +15,18 @@ import { canLocate, followClock, forgetPlace, holdTime, locate, useDaylight } fr
 import { signOut, useDesk } from './desk'
 import { IconArrowRight, IconBook, IconHeart, IconQuality, IconSignOut, IconUser } from './icons'
 import { setPrefs, usePrefs, type Quality } from './prefs'
-import { relive, setHour, setPage, toast } from './session'
+import { relive, setHour, setPage, toast, toView } from './session'
 import { MOMENTS } from '../world/moments'
 
+/** Closes on a press outside and on Escape. In the museum's toolbar the keys then belong to the 3D view again, however it was closed; elsewhere the focus goes back to its button. */
 export function usePopover() {
   const [open, setOpen] = useState(false), root = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
     const down = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false) }
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); root.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true }) } }
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); root.current?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true }) } }, own = root.current
     addEventListener('pointerdown', down, true); addEventListener('keydown', key, true)
-    return () => { removeEventListener('pointerdown', down, true); removeEventListener('keydown', key, true) }
+    return () => { removeEventListener('pointerdown', down, true); removeEventListener('keydown', key, true); requestAnimationFrame(() => { const at = document.activeElement; if (own?.isConnected && own.closest('.ui-hud') && (at === document.body || own.contains(at))) toView() }) }
   }, [open])
   return { open, setOpen, root }
 }

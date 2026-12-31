@@ -174,19 +174,21 @@ if (typeof importScripts === 'function') {
   /** That bytes are coming is told a few times a second: else the museum takes the line for idle. Without a number, so that a page of an older day passes it over. */
   let told = 0
   let much = 0
-  const heard = (far, n) => { much += n; const t = performance.now(); if (t - told > 250) { told = t; postMessage({ heard: true, far, came: much }); much = 0 } }
+  /** Of each picture on its way how much of its files is here, 0 to 1: a cover counts it. */
+  const parts = new Map()
+  const heard = (far, n) => { much += n; const t = performance.now(); if (t - told > 250) { told = t; postMessage({ heard: true, far, came: much, parts: [...parts] }); much = 0 } }
   /** Those that are asked for at the store just now, to be turned to the site when the page finds that it does not answer. */
   const first = new Set()
-  const once = async (f, past, cut, far) => {
+  const once = async (f, past, cut, far, tell) => {
     const stop = new AbortController(), off = () => stop.abort(); let bell = 0, doubt = 0, since = performance.now(); if (cut.aborted) off(); cut.addEventListener('abort', off, { once: true }); /* nothing is broken off at the store for a silence: the page is told, hears the other files as well, and says when to turn to the site */ const asks = () => { postMessage({ doubt: true, still: performance.now() - since }); doubt = setTimeout(asks, PATIENCE) }, wait = () => { since = performance.now(); clearTimeout(bell); clearTimeout(doubt); if (far) doubt = setTimeout(asks, PATIENCE); else bell = setTimeout(() => stop.abort(), SILENT) }; wait(); if (far) first.add(off)
     try {
       const r = await fetch(f, past ? { signal: stop.signal, cache: 'reload' } : { signal: stop.signal }); wait(); if (!r.ok) throw Object.assign(new Error(`${f}: ${r.status}`), { status: r.status, gone: r.status < 500 && r.status !== 408 && r.status !== 429 })
-      const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); heard(Boolean(far), value.length); all.push(value) }
+      const all = [], from = r.body.getReader(), whole = Number(r.headers.get('content-length')) || 0; let long = 0; for (;;) { const { done, value } = await from.read(); if (done) break; wait(); long += value.length; if (whole) tell?.(Math.min(1, long / whole)); heard(Boolean(far), value.length); all.push(value) }
       return await new Blob(all).arrayBuffer()
     } catch (e) { e = e instanceof Error ? e : new Error(String(e)); if (far && !cut.aborted && !e.gone) postMessage({ doubt: true }); throw e } finally { clearTimeout(bell); clearTimeout(doubt); first.delete(off); cut.removeEventListener('abort', off) }
   }
   /** `f` is the store's address, asked once; `own` the site's, asked in the same breath if that fails (src/metal/engine/direct.ts). */
-  const asked = async (f, own, cut) => { if (f !== own) try { return await once(f, false, cut, true) } catch (e) { if (cut.aborted) throw e } for (let k = 0; ; k++) try { return await once(own, k > 0, cut) } catch (e) { if (cut.aborted || e.gone || k >= PAUSES.length) throw e; await new Promise((ok) => setTimeout(ok, PAUSES[k] * (1 + 0.3 * Math.random()))) } }
+  const asked = async (f, own, cut, tell) => { if (f !== own) try { return await once(f, false, cut, true, tell) } catch (e) { if (cut.aborted) throw e } for (let k = 0; ; k++) try { return await once(own, k > 0, cut, false, tell) } catch (e) { if (cut.aborted || e.gone || k >= PAUSES.length) throw e; await new Promise((ok) => setTimeout(ok, PAUSES[k] * (1 + 0.3 * Math.random()))) } }
 
   /** One picture is made at a time; the next one is fetched meanwhile. */
   let turn = Promise.resolve()
@@ -198,7 +200,7 @@ if (typeof importScripts === 'function') {
     if (data.stop) { cuts.get(data.n)?.abort(); return }
     let done = () => {}; const cut = new AbortController(); cuts.set(data.n, cut)
     try {
-      const t = performance.now(), files = await Promise.all(data.files.map((f, i) => asked(f, data.own?.[i] ?? f, cut.signal))).finally(() => cuts.delete(data.n)), t0 = performance.now(), before = turn; turn = new Promise((ok) => { done = ok }); await before; const t1 = performance.now()
+      const t = performance.now(), here = data.files.map(() => 0), files = await Promise.all(data.files.map((f, i) => asked(f, data.own?.[i] ?? f, cut.signal, (k) => { here[i] = k; parts.set(data.n, here.reduce((a, b) => a + b, 0) / here.length) }))).finally(() => { cuts.delete(data.n); parts.delete(data.n) }), t0 = performance.now(), before = turn; turn = new Promise((ok) => { done = ok }); await before; const t1 = performance.now()
       let levels = [], kind = ''
       for (const f of files) {
         const long = new DataView(f).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(f, 4, long)))

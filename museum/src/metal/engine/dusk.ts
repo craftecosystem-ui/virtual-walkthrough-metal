@@ -46,6 +46,10 @@ const LEAF = { near: 0.2, far: 2.5, side: 0.5 }
 export function behindLeaf({ at, out, wide }: Pick<End, 'at' | 'out' | 'wide'>, floor: number, eye: { x: number; y: number; z: number }): number | null {
   const x = eye.x - at[0], z = eye.z - at[1], k = x * out[0] + z * out[1] - (DEPTH - LEAF.near); return Math.abs(z * out[0] - x * out[1]) < wide / 2 + LEAF.side && eye.y > floor && eye.y < floor + HIGH && k > -LEAF.far && k < LEAF.far ? k : null
 }
+/** Whether somebody who is set down at `p` and looks along `yaw` has this closed leaf before him, a few steps away: then he would see boards, and not the place he asked for. */
+export function facesLeaf({ at, out }: Pick<End, 'at' | 'out'>, floor: number, p: { x: number; y: number; z: number }, yaw: number): boolean {
+  const x = at[0] - p.x, z = at[1] - p.z, d = Math.hypot(x, z); return d < 8 && Math.abs(p.y - floor) < 1.5 && x * out[0] + z * out[1] > 0 && (d < 0.5 || (x * Math.sin(yaw) - z * Math.cos(yaw)) / d > 0.64)
+}
 /** The way into a bell: it has no frame, for the bell hangs over its gallery, and one goes in under its rim between the two ends of the railing. Measured on all sixteen ways: the gap is 2.48 m wide and the rim hangs 2.15 m over the deck, half a metre to a metre behind the edge of the gallery; at Gold it is 2.26 m and 2.1 m. The door fills this gap and nothing more. `back`: the door and the band beside it stand so far inside the edge of the gallery, just behind the railing. */
 export const GAP = { half: 1.24, high: 2.15, back: 0.38 }, GOLD = { half: 1.13, high: 2.1 }
 /** `depth`: how far its left and its right edge lie behind the middle of the way at the edge of the gallery, which seldom runs square to the bridge. */

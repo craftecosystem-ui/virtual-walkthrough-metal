@@ -43,6 +43,10 @@ const came = (url: string) => { const room = roomIn(url), now = performance.now(
 /** The helpers fetch the skins outside this file, and tell of their bytes here. */
 export const hear = () => { heard = performance.now() }
 
+/** Of each file on its way: how much of it is here, 0 to 1. A cover counts it, or its number stands still for as long as one heavy file takes. */
+const onWay = new Map<string, number>()
+export const partOf = (url: string) => onWay.get(url) ?? 0
+
 /** What has come of files that broke off: the next question asks only for the rest. Only files whose name says what is in them, for one that may change cannot be put together from two answers. */
 const rests = new Map<string, { b: Uint8Array<ArrayBuffer>; n: number }>(), NAMED = /\.[0-9a-f]{8,}\.\w+$/, RESTS = 64 * 1048576
 const keep = (url: string, b: Uint8Array<ArrayBuffer>, n: number) => { rests.delete(url); rests.set(url, { b, n }); let all = 0; for (const [u, r] of [...rests].reverse()) if ((all += r.b.length) > RESTS) rests.delete(u) }
@@ -65,11 +69,11 @@ async function once(url: string, o: Asking, past: boolean, address = url, squeez
     const from = o.only && r.status === 206 ? o.only[0] : 0, type = r.headers.get('content-type') ?? '', packed = squeezed || !!r.headers.get('content-encoding'), on = rest && r.status === 206 && !packed ? rest : null, whole = on ? on.b.length : packed ? 0 : Number(r.headers.get('content-length')) || 0
     if (!on) got = null
     if (!r.body) { const body = await Promise.race([r.arrayBuffer(), over]); return { body, type, from } }
-    const source = r.body.getReader(); let to = on ? on.b : new Uint8Array(whole || 65536), n = on ? on.n : 0; const keeps = !o.only && whole > 0 && NAMED.test(url)
+    const source = r.body.getReader(); let to = on ? on.b : new Uint8Array(whole || 65536), n = on ? on.n : 0, long_ = 0; const keeps = !o.only && whole > 0 && NAMED.test(url)
     for (;;) {
       const { done, value } = await Promise.race([source.read(), over]); if (done) break
-      last = came(url); there?.heard(); way.add(packed ? value.length * 0.45 : value.length); if (!n && packed) { const long = lengthOf(value); if (long > to.length) to = new Uint8Array(long) } if (n + value.length > to.length) { const more = new Uint8Array(Math.max(to.length * 2, n + value.length)); more.set(to.subarray(0, n)); to = more }
-      to.set(value, n); n += value.length; if (keeps && n < whole) got = { b: to, n }
+      last = came(url); there?.heard(); way.add(packed ? value.length * 0.45 : value.length); if (!n && packed) { long_ = lengthOf(value); if (long_ > to.length) to = new Uint8Array(long_) } if (n + value.length > to.length) { const more = new Uint8Array(Math.max(to.length * 2, n + value.length)); more.set(to.subarray(0, n)); to = more }
+      to.set(value, n); n += value.length; { /* of what is packed the head tells how long it is; where nothing does, nothing is said */ const all = whole || (packed && long_ ? long_ : 0); if (all) onWay.set(url, Math.min(1, n / all)) } if (keeps && n < whole) got = { b: to, n }
     }
     if (n >= whole) got = null
     if (cutOff(to, n)) throw new Lost(url, 0, `broke off at ${n}`)
@@ -78,7 +82,7 @@ async function once(url: string, o: Asking, past: boolean, address = url, squeez
   } catch (e) {
     if (got) keep(url, got.b, got.n)
     throw stop.signal.aborted ? ended(stop.signal) : e instanceof Lost ? e : new Lost(url, 0, String(e))
-  } finally { clearTimeout(bell); there?.left.delete(gone); o.signal?.removeEventListener('abort', off) }
+  } finally { onWay.delete(url); clearTimeout(bell); there?.left.delete(gone); o.signal?.removeEventListener('abort', off) }
 }
 /** One question, when there is a place on the line for it. */
 async function turn(url: string, o: Asking, past: boolean, address: string, squeezed?: boolean, there?: Homes) { const place = (o.line ?? line).take(o.rank ?? (o.low ? RANK.later : RANK.soon), o.signal), free = typeof place === 'function' ? place : await place; try { return await once(url, o, past, address, squeezed, there) } finally { free() } }

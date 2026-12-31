@@ -81,7 +81,7 @@ export class Visitor {
   onStep: ((zone: ZoneId) => void) | null = null
   constructor(private e: Engine) {
     const c = e.canvas, on = <K extends keyof WindowEventMap>(t: EventTarget, k: K, f: (ev: WindowEventMap[K]) => void, o?: AddEventListenerOptions) => { t.addEventListener(k, f as EventListener, o); this.off.push(() => t.removeEventListener(k, f as EventListener)) }
-    on(window, 'keydown', (ev) => { if (ev.code === 'Escape') this.halt(); if (typing() || ev.ctrlKey || ev.metaKey) return; this.keys.add(ev.code); if (/Arrow|Space/.test(ev.code)) ev.preventDefault(); if (/Key[WASD]|Arrow|Space/.test(ev.code)) this.halt() })
+    on(window, 'keydown', (ev) => { if (ev.code === 'Escape') this.halt(); if (typing() || ev.ctrlKey || ev.metaKey) return; this.keys.add(ev.code); if (/Arrow|Space|Page/.test(ev.code)) ev.preventDefault(); if (/Key[WASD]|Arrow|Space/.test(ev.code)) this.halt() })
     on(window, 'keyup', (ev) => this.keys.delete(ev.code)); on(window, 'blur', () => { this.keys.clear(); this.fingers.clear(); this.drag = null; this.pinch = 0 })
     const at = (ev: { clientX: number; clientY: number }) => { const r = c.getBoundingClientRect(); return new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, 1 - ((ev.clientY - r.top) / r.height) * 2) }
     const span = () => { const [a, b] = [...this.fingers.values()]; return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
@@ -249,6 +249,7 @@ export class Visitor {
     const k = this.keys, ask: Ask = { x: 0, z: 0, run: false, jump: false, down: false, pitch: this.pitch }; if (!act || typing()) return ask
     const has = (...a: string[]) => a.some((q) => k.has(q)), fz = +has('KeyW', 'ArrowUp') - +has('KeyS', 'ArrowDown') - this.stick.y, fx = +has('KeyD') - +has('KeyA') + this.stick.x, len = Math.hypot(fx, fz)
     const turn = +has('ArrowRight') - +has('ArrowLeft'); if (turn) { this.halt(); this.look(turn * dt * setting('walking', 'turnKeys'), 0) }
+    const nod = +has('PageUp') - +has('PageDown'); if (nod) this.look(0, nod * dt * setting('walking', 'turnKeys') * 0.6) // much hangs high; one may walk on meanwhile
     ask.run = has('ShiftLeft', 'ShiftRight') || Math.hypot(this.stick.x, this.stick.y) > 0.97; ask.jump = (has('Space') || this.hop) && setting('walking', 'jump'); ask.down = has('KeyC')
     if (len > 0.05) { const a = Math.min(1, len) / len; this.halt(); this.lean2 = 1; this.into = 0; ask.x = (Math.cos(this.yaw) * fx + Math.sin(this.yaw) * fz) * a; ask.z = (Math.sin(this.yaw) * fx - Math.cos(this.yaw) * fz) * a; if (fz < 0) ask.pitch = -ask.pitch }
     else if (ask.jump) this.halt()

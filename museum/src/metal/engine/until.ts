@@ -34,8 +34,8 @@ export function onlyFarther<T>(steps: readonly (readonly T[])[], near: number, s
   return out
 }
 
-/** How much of a room is here, 0 to 1. Its shapes come first and tell which pictures it needs, so they count for a third. */
-export const shareOf = (r: { files: number; got: number; pictures: number; held: number }) => (r.files ? r.got / r.files : 1) / 3 + (r.pictures ? ((r.held / r.pictures) * 2) / 3 : 0)
+/** How much of a room is here, 0 to 1. Its shapes come first and tell which pictures it needs, so they count for a third. `coming`, `drawing`: what is here already of the files, and of the pictures, that are still on their way, each 0 to 1 and added up. */
+export const shareOf = (r: { files: number; got: number; coming?: number; pictures: number; held: number; drawing?: number }) => (r.files ? Math.min(1, (r.got + (r.coming ?? 0)) / r.files) : 1) / 3 + (r.pictures ? (Math.min(1, (r.held + (r.drawing ?? 0)) / r.pictures) * 2) / 3 : 0)
 /** The same with the work that comes after the files, for a room on its way: its lamps, its dress, and its shapes made ready for the card one by one. On a slow computer that takes longer than the files, and whoever waits has to see that it goes on. `made`: how much of that work is done, 0 to 1. */
 export const comingOf = (files: number, made: number) => files * 0.8 + Math.min(1, made) * 0.2
 /** How much of that work is done: what is ready before the pictures are here, then the programs, then the first drawing of each shape. */

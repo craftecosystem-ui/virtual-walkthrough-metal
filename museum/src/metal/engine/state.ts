@@ -27,6 +27,10 @@ export interface State {
   share: number | null
   /** the room has let one wait so long that the way back is offered */
   slow: boolean
+  /** the wait has lasted long enough that one may go in without the rest of it */
+  offers: boolean
+  /** the visitor would not wait: a cover lifts as soon as the hall stands, and the works come before their eyes, on empty stands */
+  eager: boolean
   tier: Tier
   near: string | null
   sense: number
@@ -48,7 +52,7 @@ export interface State {
   studio: boolean
   error: string
 }
-let state: State = { phase: 'loading', progress: 0, held: false, bringing: false, behind: null, awaited: null, stalled: false, fails: false, share: null, slow: false, hour: 'day', zone: 'link', hall: null, tier: 'medium', near: null, sense: 1, buzz: true, wet: 'dry', ghost: false, open: null, caption: '', filmT: 0, sound: false, rain: false, storm: false, torch: false, map: false, help: false, still: false, pieces: [], studio: false, error: '' }
+let state: State = { phase: 'loading', progress: 0, held: false, bringing: false, behind: null, awaited: null, stalled: false, fails: false, share: null, slow: false, offers: false, eager: false, hour: 'day', zone: 'link', hall: null, tier: 'medium', near: null, sense: 1, buzz: true, wet: 'dry', ghost: false, open: null, caption: '', filmT: 0, sound: false, rain: false, storm: false, torch: false, map: false, help: false, still: false, pieces: [], studio: false, error: '' }
 const subs = new Set<() => void>()
 export const get = () => state
 export function set(p: Partial<State>) {
