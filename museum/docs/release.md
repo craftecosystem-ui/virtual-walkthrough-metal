@@ -117,6 +117,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 **What the thirteenth release brought**
 
 - **Machines without a graphics chip.** The museum asks about a program only when the graphics side has come to an end, and draws no picture nobody sees while a hall is awaited (`card.ts` and `pause.ts` in `museum/src/metal/engine`). Whoever has chosen more than Low there is offered Low while waiting; a choice once made is kept.
+- **Set down in a doorway.** A link or a click on the map that ends in a doorway, past its closed leaf, waits for the room ahead too. Before, the cover lifted there from bare grey walls and open sky, and walking on at once kept that picture for four seconds. It was so at nearly every door between a hall and its landing; `metal-doorway.test.ts` tries them all.
 - **The Lamp's floor of oil** shows the closed gate that stands on it.
 - **The Crown in the rain.** It rains in the four openings of the great bell too, where one stands under the open sky.
 - **The interface.** On phones the card that says a room is on its way lies clear of the compass and of the round button of a bell. While the picture is interrupted nothing behind that page can be pressed. The label of a work has no dot left over at the edge of a line.
