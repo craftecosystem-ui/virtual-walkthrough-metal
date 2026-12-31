@@ -7,6 +7,7 @@ import { bcp47, dirOf, useT } from '../i18n'
 import { setting } from '../sutradhar/lines'
 import { offered } from '../sutradhar/shown'
 import { Lighter } from './Lighter'
+import { useLetters } from './letters'
 import { Mark } from './Mark'
 import { LanguageSwitch } from './Menus'
 import { setPrefs, usePrefs } from './prefs'
@@ -21,10 +22,10 @@ function useLogos() { const on = useAwake(); return on ? [setting('look', 'logo'
 
 /** `leaving`: it fades away over the museum, and nothing on it answers any more, neither to the hand nor to the keyboard. */
 function Frame({ state = '', children, label = 'ui-entry-title', leaving }: { state?: string; children: ReactNode; label?: string; leaving?: boolean }) {
-  const { t } = useT(), box = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null), [one, two] = useLogos()
+  const { t, lang } = useT(), box = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null), [one, two] = useLogos(), lettered = useLetters(lang, inner)
   useFit(box, inner)
   return (
-    <div ref={box} className={`ui-entry${state}`} inert={leaving || undefined} data-ui role="group" aria-labelledby={label}>
+    <div ref={box} className={`ui-entry${state}${lettered ? '' : ' is-lettering'}`} inert={leaving || undefined} data-ui role="group" aria-labelledby={label}>
       <div className="ui-entry__motif" aria-hidden="true"><svg preserveAspectRatio="xMidYMid slice"><defs><pattern id="ui-entry-pattern" width="72" height="72" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" strokeWidth="1"><path d="M36 16l20 20-20 20-20-20zM36 26l10 10-10 10-10-10zM0-10L10 0 0 10-10 0zM72-10L82 0 72 10 62 0zM0 62l10 10L0 82l-10-10zM72 62l10 10-10 10-10-10z" /></g></pattern></defs><rect width="100%" height="100%" fill="url(#ui-entry-pattern)" /></svg></div>
       <header className="ui-entry__brand" aria-label={t('entry.presentedBy')}><img className="ui-entry__logo ui-entry__logo--dc" src={one || '/brand/dc-handicrafts.png'} width={one ? undefined : 642} height={one ? undefined : 240} alt={one ? '' : 'DC Handicrafts'} decoding="async" draggable={false} /><img className="ui-entry__logo ui-entry__logo--iit" src={two || '/brand/iit-kharagpur.svg'} width={two ? undefined : 268} height={two ? undefined : 300} alt={two ? '' : t('entry.logoIit')} decoding="async" draggable={false} /></header>
       <div ref={inner} className="ui-entry__inner">{children}</div>

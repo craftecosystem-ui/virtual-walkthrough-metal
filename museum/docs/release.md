@@ -131,7 +131,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **The Lamp's floor of oil** shows the closed gate that stands on it, and nothing of the shaft that its wall hides.
 - **The Crown in the rain.** It rains in the four openings of the great bell too, where one stands under the open sky.
 - **The interface.** On phones the card that says a room is on its way lies clear of the compass and of the round button of a bell. While the picture is interrupted nothing behind that page can be pressed. The label of a work has no dot left over at the edge of a line.
-- **The opening page keeps still.** While one waits the title keeps its place and size in all 23 languages. The tip, the line that says what is being done and the buttons that come later have their room from the first moment. Before, the title moved by up to 66 pixels on phones, and in six languages by up to 21 on a laptop.
+- **The opening page keeps still.** While one waits the title keeps its place and size in all 23 languages. The tip, the line that says what is being done and the buttons that come later have their room from the first moment. Before, the title moved by up to 66 pixels on phones, and in six languages by up to 21 on a laptop. In a language other than English its lines show themselves when their letters are here, after eight seconds at the latest: letters that came late moved the title by 78 pixels.
 - **The home page** says of a photograph what the camera of the museum does.
 - **Checks.** The scripts that take pictures end red when a page reported an error, and a test walks to the gong while the shaft is still on its way.
 

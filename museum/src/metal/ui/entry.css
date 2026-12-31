@@ -51,6 +51,7 @@
   text-align: center;
   animation: ui-rise 1.4s var(--ease) both;
 }
+.ui-entry.is-lettering .ui-entry__inner { opacity: 0; animation: none; }
 
 .ui-entry.is-leaving .ui-entry__inner {
   transform: translateY(-10px) scale(0.99);
