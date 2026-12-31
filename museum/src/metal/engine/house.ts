@@ -365,9 +365,9 @@ export class House {
   private leavesAhead(): { m: THREE.Object3D; leaf: Leaf; shown: boolean }[] {
     const v = this.e.visitor; if (!v || get().eager) return []
     const { x, y, z } = v.pos, key = `${x} ${y} ${z} ${v.yaw}`, t = performance.now(), was = this.ahead_; if (was && was.key === key && t - was.t < 50) return was.l /* the cover asks for every room in every picture */
-    const on = P.SIGHT.standing({ x, y: y + P.EYE, z }), out: { m: THREE.Object3D; leaf: Leaf; shown: boolean }[] = []
+    const on = P.SIGHT.standing({ x, y: y + P.EYE, z }), beyond = this.beyond, out: { m: THREE.Object3D; leaf: Leaf; shown: boolean }[] = []
     for (const s of this.suites) if (s.state === 'here' && !s.far) for (const p of s.places) if (p.covers.some((c) => on.includes(c))) for (const m of p.steps) {
-      const leaf = m.userData.leaf as Leaf | undefined; if (leaf && !(this.e.unseen && this.bridgeAt(leaf.way.to).length) /* a bridge begins behind it, and it opens only when the whole open air is here: the cover over the Market's south hall lay for a hundred seconds. It lifts before the shut door, a finished picture, and the door opens in the light */ && facesLeaf(leaf.way, leaf.level, v.pos, v.yaw) && this.suites.some((q) => !q.far && !q.gave && (q.places.some((r) => r.covers.includes(leaf.way.to)) || (q.id === 'outside' && (toTheAir(leaf.way.from, leaf.way.to) || overTheAir(leaf.way.from, leaf.way.to)))))) out.push({ m, leaf, shown: p.root.visible })
+      const leaf = m.userData.leaf as Leaf | undefined; if (leaf && !(this.e.unseen && beyond.has(leaf.way.from)) && !(this.e.unseen && this.bridgeAt(leaf.way.to).length) /* a bridge begins behind it, and it opens only when the whole open air is here: the cover over the Market's south hall lay for a hundred seconds. It lifts before the shut door, a finished picture, and the door opens in the light */ && facesLeaf(leaf.way, leaf.level, v.pos, v.yaw) && this.suites.some((q) => !q.far && !q.gave && (q.places.some((r) => r.covers.includes(leaf.way.to)) || (q.id === 'outside' && (toTheAir(leaf.way.from, leaf.way.to) || overTheAir(leaf.way.from, leaf.way.to)))))) out.push({ m, leaf, shown: p.root.visible })
     }
     this.ahead_ = { key, t, l: out }; return out
   }
@@ -1413,6 +1413,8 @@ export class House {
     const c = this.e.camera.position; let on = this.over_; if (!on || on.x !== c.x || on.y !== c.y || on.z !== c.z) on = this.over_ = { x: c.x, y: c.y, z: c.z, l: (LEAVES ??= leavesOf()).filter((q) => (behindLeaf(q.way, q.level, c) ?? -1) > 0) }
     return on.l
   }
+  /** The rooms that begin behind the closed leaf somebody is set down in. The cover waits for that one room, and not for what lies open or behind a further door beyond it: at the north door of the Round it went on through the landing and the shut door to the bridge, out to every small bell, and took 70 s where the hall alone takes 17. */
+  private get beyond(): ReadonlySet<string> { const zone = get().zone; return new Set(this.overLeaves.map((q) => q.way.to).filter((id) => ROOM.get(id)?.zone !== zone)) }
   /** Whether closed gates hide this room from the gong while it is not here: all but the gong, the shaft, the Round and the Fire, which lie open to it, and the hall at whose level one is set down. The cover asked for whatever the table of sight names from there, some forty rooms, a hundred seconds; who steps onto the gong from the hall sees the same picture with a dozen. */
   private behindGates(s: Suite, sight: Seen | null) {
     if (!this.covered || this.way) return false; const y = this.e.camera.position.y - P.EYE, own = s.far ?? s.of ?? s, stop = P.THE_GONG.stops.find((q) => Math.abs(q.y - y) < 1.5)?.id
@@ -1429,11 +1431,11 @@ export class House {
     return this.said.of('openly', () => {
       const out = new Set<Suite>(), sight = this.e.sight ?? null; if (this.released || !sight || !this.covered || this.way || this.e.flight || this.e.film?.playing) return out
       const of = (id: string) => this.suites.filter((s) => !s.far && !s.of && s.places.some((p) => p.covers.includes(id))), whole = (id: string) => of(id).some((s) => s.state === 'here'), light = (id: string) => this.suites.some((q) => !!q.far && q.state === 'here' && of(id).includes(q.far)), leaves = (LEAVES ??= leavesOf()), over = this.overLeaves, air = this.suites.some((s) => this.lacksAir(s)), bells = !OUT_OF_DOORS.includes(get().zone) /* out there a small bell fades in when it is finished */
-      const went = (a: string, b: string) => this.suites.some((s) => s.state === 'here' && s.places.some((p) => p.steps?.some((m) => { const l = m.userData.leaf as Leaf | undefined; return !!l && l.way.from === a && l.way.to === b && !!m.userData.went }))) /* open already: it does not close again */, through = (id: string) => whole(id) || ((id.startsWith('cross-') || (bells && BELLS.includes(id))) && light(id)) /* the ring of bridges hides nothing, in either form, and past a bell one sees the next */, row = this.standing.filter(through), met = new Set<string>(row)
+      const went = (a: string, b: string) => this.suites.some((s) => s.state === 'here' && s.places.some((p) => p.steps?.some((m) => { const l = m.userData.leaf as Leaf | undefined; return !!l && l.way.from === a && l.way.to === b && !!m.userData.went }))) /* open already: it does not close again */, through = (id: string) => whole(id) || ((id.startsWith('cross-') || (bells && BELLS.includes(id))) && light(id)) /* the ring of bridges hides nothing, in either form, and past a bell one sees the next */, beyond = this.beyond, row = this.standing.filter((id) => through(id) && !beyond.has(id)), met = new Set<string>(this.standing.filter(through))
       for (let a = row.pop(); a; a = row.pop()) for (const { a: p, b: q } of P.LAYOUT.doors) {
         const b = p === a ? q : q === a ? p : null; if (!b || met.has(b) || !sight.rooms.has(b) || a === GONG || b === GONG || (this.mouth === a && b.startsWith('cross-')) || (!bells && BELLS.includes(b))) continue
         const leaf = leaves.filter((l) => l.way.from === a && l.way.to === b), past = leaf.some((l) => over.includes(l)), there = whole(b); if (leaf.length && !past && (!there || (air && overTheAir(a, b)) || (this.bridgeAt(b).length > 0 && !went(a, b)))) continue
-        met.add(b); if (through(b)) row.push(b); else if (!light(b)) for (const s of of(b)) if (!s.gave) out.add(s)
+        met.add(b); if (through(b)) { if (!beyond.has(b)) row.push(b) } else if (!light(b)) for (const s of of(b)) if (!s.gave) out.add(s)
       }
       return out
     })
