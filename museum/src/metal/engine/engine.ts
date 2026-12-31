@@ -16,7 +16,7 @@ import { Film } from './film'
 import { Afar } from './afar'
 import afar from '../content/afar.json'
 import { firstCorner, type Uniforms } from './glsl'
-import { APART, House, OUT_OF_DOORS, type Spot } from './house'
+import { APART, House, onGong, OUT_OF_DOORS, type Spot } from './house'
 import { Heavens } from './heavens'
 import type { About } from './leaning'
 import { pick, shapeOf } from './nearby'
@@ -237,7 +237,7 @@ export class Engine {
   /** Whether the works of the bell one stands in are here, those in sight. On foot only they may hold the dark: a work in another bell, seen through two doors, comes when it comes. */
   private own(z: P.ZoneId) { const { eye, rooms } = this.viewFrom(z); return !this.works.lacks(eye, [z], rooms) }
   /** What the cover over an arrival waits for. In a room that is the room; on the gong it is everything in sight, for the gong has no walls of its own. `tube`: also what is needed one step on. */
-  private round(z: P.ZoneId, tube = true): readonly [P.ZoneId, ReturnType<typeof look>, boolean, boolean] { if (this.flight) return [z, null, false, false]; const e = this.feet, all = z === 'gong'; return [z, all ? look({ x: e.x, y: e.y + 1.62, z: e.z }) : this.sightIn(z), all, tube] }
+  private round(z: P.ZoneId, tube = true): readonly [P.ZoneId, ReturnType<typeof look>, boolean, boolean] { if (this.flight) return [z, null, false, false]; const e = this.feet, all = onGong(z); return [z, z === 'gong' ? look({ x: e.x, y: e.y + 1.62, z: e.z }) : this.sightIn(z), all, tube] }
   /** Whether one may see where one stands: the room is there with its light, and every work in sight at least in its far form. */
   get fitToSee() {
     if (this.film.playing && this.film.tour) return this.hereAt(this.film.place)

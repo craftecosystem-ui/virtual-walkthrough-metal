@@ -4,10 +4,10 @@ import { test } from 'node:test'
 import * as THREE from 'three'
 import type { Engine } from '../../src/metal/engine/engine'
 import { behindLeaf } from '../../src/metal/engine/dusk'
-import { House, leavesOf } from '../../src/metal/engine/house'
+import { House, leavesOf, onGong } from '../../src/metal/engine/house'
 import { moment, renew } from '../../src/metal/engine/moment'
 import { look } from '../../src/metal/engine/sight'
-import { set } from '../../src/metal/engine/state'
+import { get, set } from '../../src/metal/engine/state'
 import { arrival, beforeStation, beforeWork } from '../../src/metal/world/before'
 import { MACHINES } from '../../src/metal/world/machines'
 import { PLACES } from '../../src/metal/ui/plan2d'
@@ -15,19 +15,19 @@ import * as P from '../../src/metal/world/plan'
 
 /* The house itself with the list of rooms that is delivered, on a machine without a screen: no file of a room is fetched, the test says which rooms are here. */
 interface Room { id: string; state: string; far?: Room; of?: Room; places: { covers: string[]; steps: unknown[] }[] }
-interface Asks { suites: Room[]; opens(id: string): boolean; hollow(z: P.ZoneId, s: unknown): Room[]; missing(e: object): Room[]; needed(s: Room, z: P.ZoneId, s_: unknown, all: boolean, tube: boolean): boolean; there(z: P.ZoneId, s: unknown, all?: boolean, tube?: boolean): boolean; passes(e: THREE.Vector3 | null): void; closesMouth(): void; mouth: string | null; lacksAir(s: Room): boolean }
+interface Asks { suites: Room[]; opens(id: string): boolean; hollow(z: P.ZoneId, s: unknown): Room[]; missing(e: object): Room[]; needed(s: Room, z: P.ZoneId, s_: unknown, all: boolean, tube: boolean): boolean; there(z: P.ZoneId, s: unknown, all?: boolean, tube?: boolean): boolean; passes(e: THREE.Vector3 | null): void; closesMouth(): void; mouth: string | null; lacksAir(s: Room): boolean; ahead_: null; waitedIn(r: ReadonlySet<string>, z: P.ZoneId, s: unknown, own: boolean): ReadonlySet<string>; leavesAhead(): { leaf: { way: { to: string } } }[] }
 const nothing = (): unknown => new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : nothing()), apply: () => null })
 const e = { scene: new THREE.Scene(), tier: 'low', u: {}, camera: new THREE.PerspectiveCamera(), post: { fade: 0, shut: 1 }, hidden: true, unseen: true, stocked: true, film: { playing: false }, flight: null, sight: null as unknown, visitor: { pos: new THREE.Vector3(), yaw: 0 }, gl: { getContext: nothing, extensions: { has: () => false, get: () => null }, capabilities: { getMaxAnisotropy: () => 1, maxTextureSize: 4096 }, initTexture() {} } }
 const fetched = globalThis.fetch; globalThis.fetch = (async (u: unknown) => new Response(readFileSync(`public${String(u).replace(/^https?:\/\/[^/]+/, '').split('?')[0]}`))) as typeof fetch
 const made = new House(e as unknown as Engine); await made.open(); globalThis.fetch = fetched
 const h = made as unknown as Asks, LEAVES = leavesOf(), here = (id: string) => h.suites.some((s) => !s.far && !s.of && s.state === 'here' && s.places.some((p) => p.covers.includes(id))), built = (id: string) => h.suites.some((s) => s.places.some((p) => p.covers.includes(id)))
 /** Whoever is here has its leaves, open or closed as the room behind them is here or not. */
-const hang = () => { renew(); for (const s of h.suites) for (const p of s.places) p.steps = s.state !== 'here' || s.far ? [] : LEAVES.filter((l) => p.covers.includes(l.way.from) && !p.covers.includes(l.way.to) && built(l.way.to)).map((l) => ({ name: 'leaf', visible: true, userData: { leaf: l, dusk: l.way.to }, material: { uniforms: { uDusk: { value: h.opens(l.way.to) ? 0 : 1 } } } })); renew() }
+const hang = () => { renew(); h.ahead_ = null; for (const s of h.suites) for (const p of s.places) p.steps = s.state !== 'here' || s.far ? [] : LEAVES.filter((l) => p.covers.includes(l.way.from) && !p.covers.includes(l.way.to) && built(l.way.to)).map((l) => ({ name: 'leaf', visible: true, userData: { leaf: l, dusk: l.way.to }, material: { uniforms: { uDusk: { value: h.opens(l.way.to) ? 0 : 1 } } } })); renew() }
 const stand = (x: number, y: number, z: number, covered: boolean) => { const zone = P.zoneIn(x, y + 1, z); e.camera.position.set(x, y + P.EYE, z); e.visitor.pos.set(x, y, z); e.hidden = e.unseen = covered; e.post.fade = covered ? 0 : 1; set({ phase: 'walk', zone }); e.sight = look({ x, y: y + P.EYE, z }); renew(); return zone }
 /** Under the cover: what it asks for comes, until it asks for nothing more. Gives false where the place is in no room that is built. */
 function arrive(x: number, y: number, z: number) {
   for (const s of h.suites) s.state = 'away'; h.passes(null); const zone = stand(x, y, z, true); h.closesMouth()
-  for (let k = 0; k < 40; k++) { hang(); const need = moment(() => new Set([...h.suites.filter((s) => s.state !== 'here' && h.needed(s, zone, e.sight, zone === 'gong', true)), ...h.missing({ x, y: y + P.EYE, z }), ...h.hollow(zone, e.sight)])); if (!need.size) return zone; for (const s of need) s.state = 'here' }
+  for (let k = 0; k < 40; k++) { hang(); const need = moment(() => new Set([...h.suites.filter((s) => s.state !== 'here' && h.needed(s, zone, e.sight, onGong(zone), !get().eager)), ...h.missing({ x, y: y + P.EYE, z }), ...h.hollow(zone, e.sight)])); if (!need.size) return zone; for (const s of need) s.state = 'here' }
   throw new Error(`at ${x} ${y} ${z} the cover asks without end`)
 }
 /** The rooms whose doorway one stands in, past the leaf that would hide them, and that are not here. */
@@ -68,7 +68,7 @@ function open(x: number, y: number, z: number, zone: string): string[] {
   for (let a = row.pop(); a; a = row.pop()) for (const d of P.LAYOUT.doors) {
     const b = d.a === a ? d.b : d.b === a ? d.a : null; if (!b || met.has(b) || !sees.has(b) || !built(b) || a === 'gong' || b === 'gong' || (h.mouth === a && b.startsWith('cross-'))) continue
     const leaf = LEAVES.filter((l) => l.way.from === a && l.way.to === b), before = leaf.length > 0 && !leaf.some((l) => (behindLeaf(l.way, l.level, eye) ?? -1) > 0)
-    if (before && here(a) && (!here(b) || (air && /^hold-(?:engine|east|west)$/.test(a) && b.startsWith('hold-bridge')))) continue
+    if (before && here(a) && (!here(b) || (air && /^hold-(?:engine|east|west)$/.test(a) && b.startsWith('hold-bridge')) || (/^market-(?:north|south)$/.test(b) && !(any('span-south') && here('gate'))) /* the door to a landing opens with the bridge behind it */)) continue
     if (any(b)) { met.add(b); row.push(b); continue } if (!here(a) && (!a.startsWith('cross-') || b.startsWith('mouth-')) /* a light form has its doors closed */) continue; if (out && bells.includes(b)) continue
     met.add(b); wrong.push(`${a} opens onto ${b}`)
   }
@@ -86,9 +86,26 @@ test('set down on the gong the cover waits for the gong, the shaft, what lies op
   const was = P.THE_GONG.stops.find((q) => Math.abs(q.y - P.THE_GONG.y) < 0.1)?.id
   try {
     for (const stop of P.THE_GONG.stops) for (const [x, z] of [[0, 7.4], [0, -7.4], [7.4, 0], [0, 0.5]]) {
-      P.THE_GONG.set(stop.id); arrive(x, stop.y, z); const got = h.suites.filter((s) => s.state === 'here').map((s) => s.id), at = `${stop.id} ${x} ${z}`
-      assert.ok(got.includes('gong') && got.some((id) => id.startsWith('shaft-')), at); assert.ok(got.length <= 16, `${at}: ${got}`); if (z !== 0.5) assert.ok(stop.id === 'mouth' ? here('round') : here(`${stop.id}-hall-south`), `${at}: the hall it hangs in`)
+      P.THE_GONG.set(stop.id); const there = arrive(x, stop.y, z), got = h.suites.filter((s) => s.state === 'here').map((s) => s.id), at = `${stop.id} ${x} ${z}`
+      assert.ok(got.includes('gong') && got.some((id) => id.startsWith('shaft-')), at); const sees = (e.sight as { rooms: ReadonlySet<string> }).rooms, works = [...h.waitedIn(sees, there, e.sight, true)]; assert.deepEqual(works.filter((id) => built(id) && id !== 'shaft' && !here(id)), [], `${at}: works waited for in a hall that is not here`); if (stop.id === 'mouth') assert.ok(works.includes('round') && !works.includes('market-west') && sees.has('market-west'), at); assert.ok(got.length <= 16, `${at}: ${got}`); if (z !== 0.5) assert.ok(stop.id === 'mouth' ? here('round') : here(`${stop.id}-hall-south`), `${at}: the hall it hangs in`)
       const zone = stand(x, stop.y, z, false); hang(); h.passes(e.camera.position); renew(); assert.ok(h.there(zone, e.sight), `${at}: dark on foot`); assert.deepEqual(h.hollow(zone, e.sight).map((s) => s.id), [], at)
     }
   } finally { if (was) P.THE_GONG.set(was) }
+})
+test('whoever presses “Enter without waiting” on the gong is let in with the hall, the gong and the light forms of the shaft, which the loading fetches then, and stands in no dark after it', () => {
+  const was = P.THE_GONG.stops.find((q) => Math.abs(q.y - P.THE_GONG.y) < 0.1)?.id; set({ eager: true })
+  try {
+    for (const stop of P.THE_GONG.stops) for (const z of [7.4, -7.4]) {
+      P.THE_GONG.set(stop.id); arrive(0, stop.y, z); const got = h.suites.filter((s) => s.state === 'here'), at = `${stop.id} ${z}: ${got.map((s) => s.id)}`
+      assert.ok(got.some((s) => s.id === 'gong') && got.some((s) => /^shaft-.*-far$/.test(s.id)), at); assert.ok(!got.some((s) => /^shaft-[a-z]+$/.test(s.id)), at); for (const s of h.suites) if (/^shaft-/.test(s.id) && s.state !== 'here' && h.needed(s, 'gong' as P.ZoneId, e.sight, onGong('gong'), true)) assert.fail(`${at}; still fetched: ${s.id}`)
+      const zone = stand(0, stop.y, z, false); hang(); h.passes(e.camera.position); renew(); assert.ok(h.there(zone, e.sight), at); assert.deepEqual(h.hollow(zone, e.sight).map((s) => s.id), [], at)
+    }
+  } finally { set({ eager: false }); if (was) P.THE_GONG.set(was) }
+})
+test('before a door with a bridge behind it the cover lifts as soon as the hall is here, and the door stays shut until the bridge is; before every other door it waits for the room behind', () => {
+  const lands = (x: number, y: number, z: number, yaw: number) => { e.visitor.yaw = (yaw * Math.PI) / 180; arrive(x, y, z); hang(); return [h.suites.filter((s) => s.state === 'here').map((s) => s.id), h.leavesAhead().map((l) => l.leaf.way.to)] }
+  try {
+    assert.deepEqual(lands(0, 15.4, 18.5, 180), [['market'], []]); assert.deepEqual(lands(0, 15.4, -18.5, 0), [['market'], []]); for (const id of ['outside', 'lip', 'market-up-west']) for (const s of h.suites) if (s.id === id) s.state = 'here'; hang(); e.visitor.yaw = Math.PI; stand(0, 15.4, 18.5, true); assert.deepEqual(h.leavesAhead().map((l) => l.leaf.way.to), ['market-south'], 'the bridge is here: the door opens before the cover lifts')
+    const [house, door] = lands(0, 8.6, 18.5, 180); assert.deepEqual(door, ['house-south']); assert.ok(house.length > 1, `${house}`)
+  } finally { e.visitor.yaw = 0 }
 })
