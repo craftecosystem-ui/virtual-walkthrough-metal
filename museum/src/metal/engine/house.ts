@@ -805,7 +805,12 @@ export class House {
   walled(open: boolean) {
     if (open && this.wallNew) { this.wallNew = false; this.wallOf?.removeFromParent(); this.wallOf = null; const s = this.suites.find((q) => q.id === WALL && q.state === 'here'), form = s?.places[0]?.shapes.filter(Boolean).at(-1); if (form) { this.wallOf = wallBelow(form, nameOf, LAYER); this.e.scene.add(this.wallOf) } else this.wallNew = true }
     if (this.wallOf) this.wallOf.visible = open
+    /* and the bells beside it, as the eye has them: in the floor of Bidri a piece of sky with a straight edge lay where the next bell stands */
+    for (const s of this.suites) if (s.state === 'here' && (this.farBell(s) || BELLS.includes(s.id))) for (const p of s.places) for (const m of this.hullsOf(s, p)) if (open && !p.zones.has(get().zone)) m.layers.enable(LAYER); else m.layers.disable(LAYER)
   }
+  /** What of a bell is seen from the next one: its light form, or the outside of the whole one where that has no place of its own in a mirror. */
+  private hullsOf(s: Suite, p: Place): THREE.Mesh[] { if (!s.far) return p.outer; const last = p.shapes.at(-1), was = this.hulls.get(p); if (was && was.last === last) return was.l; const l: THREE.Mesh[] = []; for (const o of p.shapes) o?.traverse((q) => { if ((q as THREE.Mesh).isMesh) l.push(q as THREE.Mesh) }); this.hulls.set(p, { last, l }); return l }
+  private hulls = new WeakMap<Place, { last: THREE.Object3D | undefined; l: THREE.Mesh[] }>()
   private wallOf: THREE.Group | null = null
   private wallNew = false
   /** The height of the polished floor the visitor is over, if there is one here. */

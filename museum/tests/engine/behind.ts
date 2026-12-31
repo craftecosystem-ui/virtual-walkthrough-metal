@@ -285,3 +285,11 @@ test('a floor under which the sky is mirrored shows the shut leaves that stand b
   }
   assert.ok(seen >= 6)
 })
+test('the floors of Bidri and Brass show the bells beside them too, in the form the eye has of them, and no other floor does', () => {
+  const m = museum(), mesh = () => new THREE.Mesh(new THREE.BoxGeometry()), light = mesh(), whole = mesh(), own = mesh(), inner = mesh(), near = m.one('silver', ['silver'], 'silver', new THREE.Box3()), iron = m.one('iron', ['iron'], 'iron', new THREE.Box3()), far = m.one('iron-far', ['iron'], 'iron', new THREE.Box3(), iron), bidri = m.one('bidri', ['bidri'], 'bidri', new THREE.Box3()), sees = (o: THREE.Mesh) => (o.layers.mask & (1 << 5)) !== 0
+  const h = m.h as unknown as { walled(open: boolean): void; hulls: WeakMap<object, unknown> }; h.hulls = new WeakMap(); m.l.splice(0, m.l.length, near, iron, far, bidri); for (const s of [near, far, bidri]) s.state = 'here'
+  Object.assign(far.places[0], { shapes: [light], outer: [] }); Object.assign(near.places[0], { shapes: [inner], outer: [whole] }); Object.assign(bidri.places[0], { shapes: [], outer: [own] }); set({ zone: 'bidri' }); try {
+    h.walled(true); assert.deepEqual([light, whole, own, inner].map(sees), [true, true, false, false]); assert.ok([light, whole].every((o) => o.layers.isEnabled(0)), 'the eye sees them as before')
+    const again = mesh(); Object.assign(far.places[0], { shapes: [again] }); h.walled(true); assert.ok(sees(again), 'a form that came anew'); h.walled(false); assert.ok(![again, whole, own].some(sees))
+  } finally { set({ zone: 'round' }) }
+})
