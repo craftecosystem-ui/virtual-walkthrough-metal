@@ -82,3 +82,13 @@ test('wherever one is set down, on every step of the plan and at every place the
   const wrong = new Map<string, string>(); for (const [x, y, z] of at.values()) { const zone = arrive(x, y, z); for (const w of open(x, y, z, zone)) if (!wrong.has(w)) wrong.set(w, `${x.toFixed(1)},${z.toFixed(1)},${y.toFixed(1)}`) }
   assert.ok(at.size > 4500, `${at.size}`); assert.deepEqual([...wrong], [])
 })
+test('set down on the gong the cover waits for the gong, the shaft, what lies open to it and the hall at whose level it hangs, not for what the closed gates of the other halls hide; and that is all that whoever walks onto it needs', () => {
+  const was = P.THE_GONG.stops.find((q) => Math.abs(q.y - P.THE_GONG.y) < 0.1)?.id
+  try {
+    for (const stop of P.THE_GONG.stops) for (const [x, z] of [[0, 7.4], [0, -7.4], [7.4, 0], [0, 0.5]]) {
+      P.THE_GONG.set(stop.id); arrive(x, stop.y, z); const got = h.suites.filter((s) => s.state === 'here').map((s) => s.id), at = `${stop.id} ${x} ${z}`
+      assert.ok(got.includes('gong') && got.some((id) => id.startsWith('shaft-')), at); assert.ok(got.length <= 16, `${at}: ${got}`); if (z !== 0.5) assert.ok(stop.id === 'mouth' ? here('round') : here(`${stop.id}-hall-south`), `${at}: the hall it hangs in`)
+      const zone = stand(x, stop.y, z, false); hang(); h.passes(e.camera.position); renew(); assert.ok(h.there(zone, e.sight), `${at}: dark on foot`); assert.deepEqual(h.hollow(zone, e.sight).map((s) => s.id), [], at)
+    }
+  } finally { if (was) P.THE_GONG.set(was) }
+})
