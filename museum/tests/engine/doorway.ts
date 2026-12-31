@@ -127,6 +127,18 @@ test('whoever presses “Enter without waiting” on the gong is let in with the
     }
   } finally { set({ eager: false }); if (was) P.THE_GONG.set(was) }
 })
+test('no shut leaf waits for ever: whoever stands before it on foot has all it hides asked for, and it opens, also while other rooms are on their way that never come', () => {
+  const m = h as unknown as { bring(s: Room): Promise<void>; clear(s: Room): void; stands(): void; stream(z: readonly P.ZoneId[], s: unknown): void; holdDoors(t: number, l: () => boolean): void; doors: { on: boolean }; next: object }, own = { bring: m.bring, clear: m.clear, stands: m.stands, next: m.next }, was = m.doors.on, shut: string[] = []; let n = 0
+  Object.assign(m, { bring: (s: Room) => { s.state = s.id === 'copper-far' ? 'coming' : 'here'; return Promise.resolve() }, clear: (s: Room) => { s.state = 'away' }, stands: () => {}, next: { busy: false, want() {}, cut() {} } }); m.doors.on = true
+  try {
+    for (const { way, level } of LEAVES) {
+      if (!built(way.from) || !built(way.to)) continue; const x = way.at[0] - way.out[0], z = way.at[1] - way.out[1]; if (!P.walkable(x, z, level)) continue; const y = P.groundY(x, z, level); if (Math.abs(y - level) > 0.6) continue
+      arrive(x, y, z); for (const s of h.suites) if (s.places.some((p) => p.covers.includes(way.to)) && !s.places.some((p) => p.covers.includes(way.from))) s.state = 'away'; const zone = stand(x, y, z, false), yaw = Math.atan2(way.out[0], -way.out[1]); e.visitor.yaw = yaw; e.camera.rotation.set(0, -yaw, 0, 'YXZ'); e.camera.updateMatrixWorld(); n++
+      let k = 0; for (; k < 1500; k++) { hang(); m.holdDoors(k * 100, () => false); renew(); if (h.opens(way.to)) break; m.stream(P.SEES[zone], e.sight) } if (k === 1500) shut.push(`${way.from} to ${way.to}`)
+    }
+  } finally { Object.assign(m, own); m.doors.on = was; e.visitor.yaw = 0; e.camera.rotation.set(0, 0, 0) }
+  assert.ok(n > 20, `${n}`); assert.deepEqual([...new Set(shut)], [])
+})
 test('before a door with a bridge behind it the cover lifts as soon as the hall is here, and the door stays shut until the bridge is; before every other door it waits for the room behind', () => {
   const lands = (x: number, y: number, z: number, yaw: number) => { e.visitor.yaw = (yaw * Math.PI) / 180; arrive(x, y, z); hang(); return [h.suites.filter((s) => s.state === 'here').map((s) => s.id), h.leavesAhead().map((l) => l.leaf.way.to)] }
   try {
