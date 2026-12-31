@@ -64,3 +64,6 @@ test('the pillar over the plate ends where it really ends: under the open sky of
   assert.ok(m.includes('core(p,r,${TABLE.pillar},${TABLE.top},uPost)') && m.includes('uniform float uPost;')); assert.ok(h.includes('uPost.value = P.POST.head - y'))
   assert.equal(POST.head, FLOORS.crown); assert.ok(over(THE_GONG.dock!) < 0.05, 'in the Crown'); for (const s of THE_GONG.stops) assert.ok(over(s.y) > 7, `at ${s.id} it stands high over the plate`)
 })
+test('the oil shows the closed gate that stands on it, and the plate of the gong does not', () => {
+  const s = readFileSync('src/metal/engine/house.ts', 'utf8'), at = s.indexOf('m.name = `closed gate to ${way.to}`'), line = s.slice(at, s.indexOf('\n', at)); assert.ok(at > 0); assert.match(line, /shine = mirrors\(this\.e\.tier, s\.info\.polished\); if \(shine && !shine\.rides && floor < shine\.y \+ \(shine\.high \?\? HIGH\)\) m\.layers\.enable\(LAYER\)/); assert.ok(line.indexOf('p.root.add(m)') > line.indexOf('enable(LAYER)'))
+})
