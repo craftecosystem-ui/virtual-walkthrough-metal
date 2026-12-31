@@ -1,4 +1,5 @@
 import { Homes, homes, PATIENCE } from './direct'
+import { line, type Line } from './line'
 const PAUSES = [400, 1200, 3000]
 const SILENT = 15000, QUEUED = 45000
 /** A file that is not there is asked for twice more: a store that has just been filled may not know it everywhere yet. */
@@ -20,13 +21,12 @@ export interface Asking {
   get?: typeof fetch
   /** Where the file lies (direct.ts): the first question goes straight to the store, every further one to the site. */
   homes?: Homes
+  line?: Line
 }
 const cutOff = (b: Uint8Array, n: number) => { if (n < 12) return false; const v = new DataView(b.buffer, b.byteOffset); return v.getUint32(0, true) === 0x46546c67 && v.getUint32(8, true) > n }
 /** A model says at its head how long it is: so the place for one that came packed is made once. */
 const lengthOf = (b: Uint8Array) => { if (b.length < 12) return 0; const v = new DataView(b.buffer, b.byteOffset); return v.getUint32(0, true) === 0x46546c67 ? Math.min(v.getUint32(8, true), 256 * 1048576) : 0 }
 export class Lost extends Error {
-  /** Whether something came before it was lost. */
-  came = false
   constructor(readonly url: string, readonly status: number, why: string, readonly mute = false) { super(`${url} ${why}`); this.name = 'Lost' }
   get passing() { return this.status === 0 || this.status === 408 || this.status === 429 || this.status >= 500 }
 }
@@ -46,16 +46,18 @@ const rests = new Map<string, { b: Uint8Array<ArrayBuffer>; n: number }>(), NAME
 const keep = (url: string, b: Uint8Array<ArrayBuffer>, n: number) => { rests.delete(url); rests.set(url, { b, n }); let all = 0; for (const [u, r] of [...rests].reverse()) if ((all += r.b.length) > RESTS) rests.delete(u) }
 
 /** `address`: where it is asked for, `url` the name it goes by here. `squeezed`: packed for the way, though nobody says so: what is told of its length is another length. */
-async function once(url: string, o: Asking, past: boolean, address = url, squeezed = false, there?: () => void): Promise<{ body: ArrayBuffer; type: string; from: number }> {
+async function once(url: string, o: Asking, past: boolean, address = url, squeezed = false, there?: Homes): Promise<{ body: ArrayBuffer; type: string; from: number }> {
   const stop = new AbortController(), off = () => stop.abort(ended(o.signal!)), silent = o.silent ?? SILENT, queued = Math.max(silent, o.queued ?? QUEUED)
-  let last = performance.now(), bell: ReturnType<typeof setTimeout> | undefined, at = last, still = 0, own = 0; const beat = Math.min(1000, silent / 5)
-  let met = false; const rest = o.only || squeezed || !NAMED.test(url) ? undefined : rests.get(url), only = o.only ?? (rest && ([rest.n, rest.b.length] as const)); let got: { b: Uint8Array<ArrayBuffer>; n: number } | null = rest ?? null; if (rest) rests.delete(url)
+  const way = o.line ?? line; let last = performance.now(), bell: ReturnType<typeof setTimeout> | undefined, at = last, still = 0, own = 0; const beat = Math.min(1000, silent / 5)
+  const rest = o.only || squeezed || !NAMED.test(url) ? undefined : rests.get(url), only = o.only ?? (rest && ([rest.n, rest.b.length] as const)); let got: { b: Uint8Array<ArrayBuffer>; n: number } | null = rest ?? null; if (rest) rests.delete(url)
   /* Only the time counts in which the page could listen. Where one picture takes 18 seconds the bytes lie at the door meanwhile, and this bell rings before anybody has opened: by the clock every file was given up there, again and again, and the door stayed shut for forty minutes. */
-  const watch = () => { const t = performance.now(), k = Math.min(t - at, silent / 5); still = Math.max(last, heard) >= at ? 0 : still + k; own = last >= at ? 0 : own + k; at = t; if (still >= silent || own >= queued) stop.abort(new Lost(url, 0, 'went silent', true)); else bell = setTimeout(watch, beat) }
-  o.signal?.addEventListener('abort', off, { once: true }); bell = setTimeout(watch, beat)
+  /* At the store nothing is broken off while it lives: a byte of any file shows it, or its sign of life (direct.ts), and if that does not come `gone` ends every download there. */
+  const gone = () => stop.abort(new Lost(url, 0, 'the store is gone', true)), doubts = Math.min(PATIENCE, silent)
+  const watch = () => { const t = performance.now(), k = Math.min(t - at, silent / 5); still = Math.max(last, heard) >= at ? 0 : still + k; own = last >= at ? 0 : own + k; at = t; if (there && still >= doubts) void there.doubt(); if ((!there && still >= silent) || own >= queued) stop.abort(new Lost(url, 0, 'went silent', true)); else bell = setTimeout(watch, beat) }
+  o.signal?.addEventListener('abort', off, { once: true }); there?.left.add(gone); bell = setTimeout(watch, beat)
   const over = new Promise<never>((_, no) => stop.signal.addEventListener('abort', () => no(ended(stop.signal)), { once: true })); over.catch(() => {})
   try {
-    const r = await Promise.race([(o.get ?? fetch)(address, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(only ? { headers: { Range: `bytes=${only[0]}-${only[1] - 1}` } } : {}) }), over]); last = came(url); met = true; if (r.ok) { there?.(); o.began?.() }
+    const r = await Promise.race([(o.get ?? fetch)(address, { signal: stop.signal, ...(past ? { cache: 'reload' as const } : {}), ...(o.low ? { priority: 'low' as const } : {}), ...(only ? { headers: { Range: `bytes=${only[0]}-${only[1] - 1}` } } : {}) }), over]); last = came(url); if (r.status < 500) there?.heard(); if (r.ok) o.began?.()
     if (!r.ok && rest) { got = null; void r.body?.cancel().catch(() => {}); throw new Lost(url, 0, `the rest: ${r.status}`) }
     if (!r.ok) { void r.body?.cancel().catch(() => {}); throw new Lost(url, r.status, String(r.status)) }
     const from = o.only && r.status === 206 ? o.only[0] : 0, type = r.headers.get('content-type') ?? '', packed = squeezed || !!r.headers.get('content-encoding'), on = rest && r.status === 206 && !packed ? rest : null, whole = on ? on.b.length : packed ? 0 : Number(r.headers.get('content-length')) || 0
@@ -64,7 +66,7 @@ async function once(url: string, o: Asking, past: boolean, address = url, squeez
     const source = r.body.getReader(); let to = on ? on.b : new Uint8Array(whole || 65536), n = on ? on.n : 0; const keeps = !o.only && whole > 0 && NAMED.test(url)
     for (;;) {
       const { done, value } = await Promise.race([source.read(), over]); if (done) break
-      last = came(url); there?.(); if (!n && packed) { const long = lengthOf(value); if (long > to.length) to = new Uint8Array(long) } if (n + value.length > to.length) { const more = new Uint8Array(Math.max(to.length * 2, n + value.length)); more.set(to.subarray(0, n)); to = more }
+      last = came(url); there?.heard(); way.add(packed ? value.length * 0.45 : value.length); if (!n && packed) { const long = lengthOf(value); if (long > to.length) to = new Uint8Array(long) } if (n + value.length > to.length) { const more = new Uint8Array(Math.max(to.length * 2, n + value.length)); more.set(to.subarray(0, n)); to = more }
       to.set(value, n); n += value.length; if (keeps && n < whole) got = { b: to, n }
     }
     if (n >= whole) got = null
@@ -73,21 +75,23 @@ async function once(url: string, o: Asking, past: boolean, address = url, squeez
     return { body: n === to.length ? to.buffer : to.buffer.slice(0, n), type, from }
   } catch (e) {
     if (got) keep(url, got.b, got.n)
-    const why = stop.signal.aborted ? ended(stop.signal) : e instanceof Lost ? e : new Lost(url, 0, String(e)); if (why instanceof Lost) why.came = met; throw why
-  } finally { clearTimeout(bell); o.signal?.removeEventListener('abort', off) }
+    throw stop.signal.aborted ? ended(stop.signal) : e instanceof Lost ? e : new Lost(url, 0, String(e))
+  } finally { clearTimeout(bell); there?.left.delete(gone); o.signal?.removeEventListener('abort', off) }
 }
+/** One question, when there is a place on the line for it. */
+async function turn(url: string, o: Asking, past: boolean, address: string, squeezed?: boolean, there?: Homes) { const place = (o.line ?? line).take(o.low, o.signal), free = typeof place === 'function' ? place : await place; try { return await once(url, o, past, address, squeezed, there) } finally { free() } }
 const pause = (ms: number, s?: AbortSignal) => new Promise<void>((ok, no) => { const off = () => { clearTimeout(t); no(ended(s!)) }, t = setTimeout(() => { s?.removeEventListener('abort', off); ok() }, ms); s?.addEventListener('abort', off, { once: true }) })
 
 async function asked(url: string, o: Asking) {
-  const pauses = o.pauses ?? PAUSES, from = o.homes ?? homes, first = from.first(url, !!o.only), site = from.second(url); let hangs = 0
+  const pauses = o.pauses ?? PAUSES, from = o.homes ?? homes, site = from.second(url), there = from.first(url, !!o.only); let hangs = 0
   // at the store once; whatever is wrong there, the site is asked in the same breath
-  if (first) {
+  if (there) {
     if (o.signal?.aborted) throw ended(o.signal)
-    try { return await once(url, { ...o, silent: Math.min(o.silent ?? PATIENCE, PATIENCE) }, false, first.url, first.packed, () => from.heard()) } catch (e) { if (o.signal?.aborted || !(e instanceof Lost)) throw e; from.lost(e.status, e.came) }
+    try { return await turn(url, o, false, there.url, there.packed, from) } catch (e) { if (o.signal?.aborted || !(e instanceof Lost)) throw e; if (e.passing) void from.doubt() }
   }
   for (let k = 0; ; k++) {
     if (o.signal?.aborted) throw ended(o.signal)
-    try { return await once(url, o, k > 0, site) } catch (e) { if (o.signal?.aborted || !(e instanceof Lost) || k >= (e.passing ? pauses.length : Math.min(GONE, pauses.length)) || (e.mute && ++hangs >= (o.hangs ?? Infinity))) throw e }
+    try { return await turn(url, o, k > 0, site) } catch (e) { if (o.signal?.aborted || !(e instanceof Lost) || k >= (e.passing ? pauses.length : Math.min(GONE, pauses.length)) || (e.mute && ++hangs >= (o.hangs ?? Infinity))) throw e }
     await pause(pauses[k] * (1 + 0.3 * Math.random()), o.signal)
   }
 }

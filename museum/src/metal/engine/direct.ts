@@ -10,8 +10,10 @@ export interface Store { files: string; works: string; near?: string }
 export interface First { url: string; /** Packed for the way, which the browser does not say of another host's file: its length on the line is not its length here. */ packed: boolean }
 /** So long nothing is asked of a store that did not answer, in milliseconds. */
 export const REST = 300000
-/** Without a byte of any download for so long it counts as not answering, while the site is still there to ask. */
-export const PATIENCE = 5000
+/** Without a byte of any download for so long the store is asked for a sign of life; nothing is broken off for it. */
+export const PATIENCE = 3000
+/** So long that sign may take. Only if it does not come either, and no byte of any file meanwhile, the store counts as gone. */
+export const SIGN = 8000
 /** The same names as the redirects: a room's file and a skin carry a hash, works lie all under one folder. /rooms/index.json and every other list are the site's own. */
 const FILE = /^\/(rooms\/[^/]+|skins)\/[^/]+\.[0-9a-f]{8}\.[^./]+$/, WORK = /^\/pieces\/(.+)$/, SHAPE = /^\/rooms\/.+\.glb$/
 /** What of the site's own files lies in `near` as well: scripts/deploy/near.mjs sends exactly these. */
@@ -25,7 +27,8 @@ export class Homes {
   private alive = -Infinity
   /** Told when the store is left alone, for those that wait for it elsewhere. */
   readonly left = new Set<() => void>()
-  constructor(private at: Partial<Store>, private here = typeof location === 'undefined' ? '' : location.origin, private now: () => number = () => performance.now()) {}
+  private asking: Promise<void> | null = null
+  constructor(private at: Partial<Store>, private here = typeof location === 'undefined' ? '' : location.origin, private now: () => number = () => performance.now(), private get: (url: string, o: RequestInit) => Promise<Response> = (u, o) => fetch(u, o), private sign = SIGN) {}
   private own(url: string) { return this.here && url.startsWith(`${this.here}/`) ? url.slice(this.here.length) : url }
   /** The store's address of a file, or nothing if it lies only here. `bit`: only a part of it is wanted, and of what is packed there are no parts. */
   of(url: string, bit = false): First | null {
@@ -43,8 +46,18 @@ export class Homes {
   }
   /** Bytes of some file have just come from there. */
   heard() { this.alive = this.now() }
-  /** It could not be had there. Only where nothing at all came, or the store itself is broken, nobody else shall wait for it; and not while it is giving other files: on a slow line one may stand behind them for long. */
-  lost(status: number, came = false) { if ((status ? status < 500 : came) || this.now() - this.alive < PATIENCE) return; this.until = this.now() + REST; for (const f of [...this.left]) f() }
+  /** A file could not be had there, or nothing has come for a while. On a slow line one may stand behind the others for long, so this alone proves nothing: the store is gone only if a question for almost nothing is not answered either. */
+  doubt(): Promise<void> {
+    const t = this.now(); if (t < this.until || t - this.alive < PATIENCE) return Promise.resolve()
+    return (this.asking ??= this.answers().then((yes) => { if (yes || this.alive > t) { this.heard(); return } this.until = this.now() + REST; for (const f of [...this.left]) f() }).finally(() => { this.asking = null }))
+  }
+  /** Any answer will do, but for one that says the store itself is broken. Only the time counts in which the page could listen. */
+  private async answers(): Promise<boolean> {
+    const root = this.at.near ?? this.at.files ?? this.at.works; if (!root) return false
+    const stop = new AbortController(); let bell: ReturnType<typeof setTimeout> | undefined
+    const over = new Promise<boolean>((ok) => { const beat = this.sign / 8; let left = 8; const tick = () => { if (--left <= 0) ok(false); else bell = setTimeout(tick, beat) }; bell = setTimeout(tick, beat) })
+    try { return await Promise.race([this.get(`${root}/complete.json`, { method: 'HEAD', cache: 'no-store', ...(this.at.near ? {} : { mode: 'no-cors' as const }), signal: stop.signal, priority: 'high' }).then((r) => r.status < 500, () => false), over]) } finally { clearTimeout(bell); stop.abort() }
+  }
 }
 let at: Partial<Store> = {}; try { at = JSON.parse(told || '{}') as Partial<Store> } catch { /* as if there were none */ }
 export const homes = new Homes(at)

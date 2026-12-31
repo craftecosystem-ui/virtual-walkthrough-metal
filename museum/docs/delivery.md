@@ -17,7 +17,9 @@ In the store:
 
 Nothing in it is ever changed or deleted, so files are cached for a year, and a page that was opened before a release keeps its own rooms. `/rooms/index.json`
 is the site's own and is asked for anew each time; it says which files belong to this version. `next.config.ts` leads every other name to the store. The museum does not take
-that way at its first question: it knows the store's address from the same `assets.json` (`src/metal/engine/direct.ts`) and asks there. What does not come from there is asked for at the site in the same breath: its own copy, or for rooms, skins and works the way `/through/…`, which the site fetches from the store and hands on. If the store refuses, answers with a fault of its own or stays silent for five seconds, everything goes by the site for five minutes, and then the store is asked again.
+that way at its first question: it knows the store's address from the same `assets.json` (`src/metal/engine/direct.ts`) and asks there. What does not come from there is asked for at the site in the same breath: its own copy, or for rooms, skins and works the way `/through/…`, which the site fetches from the store and hands on. A file that is only slow is not asked for a second time while the store lives. If a file fails there, or not a byte of any file has come for three seconds, the page asks the store for almost nothing (`HEAD complete.json`); only if that is not answered within eight seconds either, and no byte of any file has come meanwhile, does everything go by the site for five minutes, and then the store is asked again.
+
+On a slow line (less than a megabyte in any second of the last ten) six files are on their way at once and the others wait their turn; what the visitor stands before goes first (`src/metal/engine/line.ts`).
 
 A new bake: enter its name and digest in the list, push to a branch `site/…`, wait for `rooms` and `look`, commit what lies in `kept`, and after it is on `main` start `store`.
 The bucket has to allow `GET` and `HEAD` from the site's address (CORS); requests for a part of a file (`Range: bytes=…`) need no further header.

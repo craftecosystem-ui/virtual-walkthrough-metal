@@ -170,19 +170,20 @@ if (typeof importScripts === 'function') {
   }
 
   /** As in src/metal/engine/again.ts: what is lost on the way, or goes silent, is asked for again up to three times, past every store. */
-  const PAUSES = [400, 1200, 3000], SILENT = 45000, PATIENCE = 15000
+  const PAUSES = [400, 1200, 3000], SILENT = 45000, PATIENCE = 3000
   /** That bytes are coming is told a few times a second: else the museum takes the line for idle. Without a number, so that a page of an older day passes it over. */
   let told = 0
-  const heard = (far) => { const t = performance.now(); if (t - told > 250) { told = t; postMessage({ heard: true, far }) } }
+  let much = 0
+  const heard = (far, n) => { much += n; const t = performance.now(); if (t - told > 250) { told = t; postMessage({ heard: true, far, came: much }); much = 0 } }
   /** Those that are asked for at the store just now, to be turned to the site when the page finds that it does not answer. */
   const first = new Set()
   const once = async (f, past, cut, far) => {
-    const stop = new AbortController(), off = () => stop.abort(); let bell = 0; if (cut.aborted) off(); cut.addEventListener('abort', off, { once: true }); const wait = () => { clearTimeout(bell); bell = setTimeout(() => stop.abort(), far ? PATIENCE : SILENT) }; wait(); if (far) first.add(off); let came = false
+    const stop = new AbortController(), off = () => stop.abort(); let bell = 0, doubt = 0; if (cut.aborted) off(); cut.addEventListener('abort', off, { once: true }); /* nothing is broken off at the store for a short silence: the page is told, and finds out whether the store lives */ const asks = () => { postMessage({ doubt: true }); doubt = setTimeout(asks, PATIENCE) }, wait = () => { clearTimeout(bell); bell = setTimeout(() => stop.abort(), SILENT); if (far) { clearTimeout(doubt); doubt = setTimeout(asks, PATIENCE) } }; wait(); if (far) first.add(off)
     try {
-      const r = await fetch(f, past ? { signal: stop.signal, cache: 'reload' } : { signal: stop.signal }); came = true; if (!r.ok) throw Object.assign(new Error(`${f}: ${r.status}`), { status: r.status, gone: r.status < 500 && r.status !== 408 && r.status !== 429 })
-      const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); heard(Boolean(far)); all.push(value) }
+      const r = await fetch(f, past ? { signal: stop.signal, cache: 'reload' } : { signal: stop.signal }); wait(); if (!r.ok) throw Object.assign(new Error(`${f}: ${r.status}`), { status: r.status, gone: r.status < 500 && r.status !== 408 && r.status !== 429 })
+      const all = [], from = r.body.getReader(); for (;;) { const { done, value } = await from.read(); if (done) break; wait(); heard(Boolean(far), value.length); all.push(value) }
       return await new Blob(all).arrayBuffer()
-    } catch (e) { e = e instanceof Error ? e : new Error(String(e)); if (far && !cut.aborted) postMessage({ lost: e.status ?? 0, came }); throw e } finally { clearTimeout(bell); first.delete(off); cut.removeEventListener('abort', off) }
+    } catch (e) { e = e instanceof Error ? e : new Error(String(e)); if (far && !cut.aborted && !e.gone) postMessage({ doubt: true }); throw e } finally { clearTimeout(bell); clearTimeout(doubt); first.delete(off); cut.removeEventListener('abort', off) }
   }
   /** `f` is the store's address, asked once; `own` the site's, asked in the same breath if that fails (src/metal/engine/direct.ts). */
   const asked = async (f, own, cut) => { if (f !== own) try { return await once(f, false, cut, true) } catch (e) { if (cut.aborted) throw e } for (let k = 0; ; k++) try { return await once(own, k > 0, cut) } catch (e) { if (cut.aborted || e.gone || k >= PAUSES.length) throw e; await new Promise((ok) => setTimeout(ok, PAUSES[k] * (1 + 0.3 * Math.random()))) } }

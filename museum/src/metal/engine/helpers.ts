@@ -1,12 +1,13 @@
 import * as THREE from 'three'
 import { hear } from './again'
 import { homes } from './direct'
+import { line } from './line'
 
 export interface Files { w: number; h: number; steps?: [level: number, file: string][]; small?: string; fine?: string }
 export const stepsOf = (f: Files): [level: number, file: string][] => f.steps ?? (f.fine ? [[1, f.small!], [0, f.fine]] : [[0, f.small!]])
 interface Level { data: Uint8Array; width: number; height: number }
 interface Made { kind: string; levels: Level[]; took: [number, number] }
-interface Answer extends Partial<Made> { /** Bytes of a file are coming in. */ heard?: boolean; /** And from the store. */ far?: boolean; /** The store did not give a file: what it answered, and whether anything came. */ lost?: number; came?: boolean; up?: boolean; can?: boolean; n?: number; bad?: string }
+interface Answer extends Partial<Made> { /** Bytes of a file are coming in. */ heard?: boolean; /** So many of them. */ came?: number; /** And from the store. */ far?: boolean; /** The store did not give a file, or nothing has come from there for a while. */ doubt?: boolean; up?: boolean; can?: boolean; n?: number; bad?: string }
 interface Job { n: number; files: string[]; /** No size wider than this is made. */ most?: number; /** Only to make room: every picture that somebody waits for goes before it. */ later?: boolean; /** The smallest goes first, asked when a helper is free: the visitor has walked on meanwhile. */ rank?: () => number; ok: (m: Made) => void; no: (e: Error) => void }
 /** Why a picture did not come that nobody wants any more. */
 const CUT = 'broken off'
@@ -46,8 +47,8 @@ export class Helpers {
   private begin(h: Helper, i: number, up: () => void = () => {}) {
     const worker = (h.worker = new Worker(START, { name: `skin ${i}` }))
     worker.onmessage = ({ data }: MessageEvent<Answer>) => {
-      if (data.heard) { hear(); if (data.far) homes.heard(); return }
-      if (data.lost !== undefined) { homes.lost(data.lost, data.came); return }
+      if (data.heard) { hear(); line.add(data.came ?? 0); if (data.far) homes.heard(); return }
+      if (data.doubt) { void homes.doubt(); return }
       if (data.up) { h.up = Boolean(data.can); up(); this.next(h); return }
       const at = h.jobs.findIndex((q) => q.job.n === data.n), j = at < 0 ? null : h.jobs[at].job; if (at >= 0) { clearTimeout(h.jobs[at].bell); h.jobs.splice(at, 1) } if (j) { if (data.bad || !data.levels) j.no(new Error(data.bad ?? 'nothing came back')); else j.ok({ kind: data.kind!, levels: data.levels, took: data.took! }) } this.next(h)
     }
@@ -70,7 +71,7 @@ export class Helpers {
   get most() { return this.now * AHEAD }
   /** One picture for each first, then one more for each to fetch meanwhile. */
   private share() { for (let k = 1; k <= AHEAD; k++) for (const h of this.all) if (h.jobs.length < k) this.next(h) }
-  private next(h: Helper) { if (!h.up || h.jobs.length >= AHEAD || !h.worker) return; if (!this.hurried && this.all.filter((x) => x.worker && x.jobs.length && x !== h).length >= this.now) return; let j = this.line[0], least = Infinity; if (!j) return; for (const q of this.line) { const r = q.later ? 1e9 : (q.rank?.() ?? 0); if (r < least) { least = r; j = q } } this.line.splice(this.line.indexOf(j), 1); const bell = setTimeout(() => this.fail(h, this.all.indexOf(h) + 1, `${j.files[0]} took too long`), LONG); h.jobs.push({ job: j, bell }); h.worker.postMessage({ n: j.n, files: j.files.map((f) => new URL(homes.first(f)?.url ?? homes.second(f), location.href).href), own: j.files.map((f) => new URL(homes.second(f), location.href).href), most: j.most }) }
+  private next(h: Helper) { if (!h.up || h.jobs.length >= (line.slow ? 1 : AHEAD) || !h.worker) return; if (!this.hurried && this.all.filter((x) => x.worker && x.jobs.length && x !== h).length >= this.now) return; let j = this.line[0], least = Infinity; if (!j) return; for (const q of this.line) { const r = q.later ? 1e9 : (q.rank?.() ?? 0); if (r < least) { least = r; j = q } } this.line.splice(this.line.indexOf(j), 1); const bell = setTimeout(() => this.fail(h, this.all.indexOf(h) + 1, `${j.files[0]} took too long`), LONG); h.jobs.push({ job: j, bell }); h.worker.postMessage({ n: j.n, files: j.files.map((f) => new URL(homes.first(f)?.url ?? homes.second(f), location.href).href), own: j.files.map((f) => new URL(homes.second(f), location.href).href), most: j.most }) }
 
   /** `stop`: what waits in the line leaves it, and a helper that is still fetching breaks off; one that has its files goes on. */
   make(files: string[], most?: number, later = false, rank?: () => number, stop?: AbortSignal) {
