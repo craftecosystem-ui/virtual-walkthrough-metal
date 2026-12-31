@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { below } from '../../src/metal/ui/column'
+import { below } from '../../src/metal/ui/below'
 import { fitRim, northOf } from '../../src/metal/ui/planNames'
 
 const css = (f: string) => readFileSync(`src/metal/ui/${f}.css`, 'utf8')

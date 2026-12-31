@@ -4,6 +4,7 @@
  * stylesheet reads the numbers (stone-ui.css): --bar-w and --bar-h, the toolbar with the account beside it; --under, where the name's box ends; --hint-h, the hints with the gap below them.
  */
 import { useLayoutEffect, type RefObject } from 'react'
+import { below } from './below'
 
 /** Taller than this beside the toolbar of a phone, or with a word broken inside, the box has too narrow a column: it goes below the toolbar, where it has the whole width; and a word too long for that is written smaller. */
 const BESIDE = 120, GAP = 8
@@ -62,8 +63,6 @@ export function useClearOfJump(ref: RefObject<HTMLElement | null>, shown: boolea
     return () => { seen.disconnect(); moved.disconnect(); removeEventListener('resize', place) }
   }, [ref, shown])
 }
-/** Whether what a press does stands in a line below the name, and not beside it. */
-export const below = (name: { offsetTop: number; offsetHeight: number }, act: { offsetTop: number }) => act.offsetTop >= name.offsetTop + name.offsetHeight
 /** The dot between a name and what a press does belongs between the two in one line: where the label needs two, it would hang at the edge of one of them. */
 export function useDotBetween(ref: RefObject<HTMLElement | null>, shown: boolean) {
   useLayoutEffect(() => {
