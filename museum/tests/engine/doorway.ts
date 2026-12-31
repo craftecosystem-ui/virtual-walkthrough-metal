@@ -5,14 +5,17 @@ import * as THREE from 'three'
 import type { Engine } from '../../src/metal/engine/engine'
 import { behindLeaf } from '../../src/metal/engine/dusk'
 import { House, leavesOf } from '../../src/metal/engine/house'
-import { renew } from '../../src/metal/engine/moment'
+import { moment, renew } from '../../src/metal/engine/moment'
 import { look } from '../../src/metal/engine/sight'
 import { set } from '../../src/metal/engine/state'
+import { arrival, beforeStation, beforeWork } from '../../src/metal/world/before'
+import { MACHINES } from '../../src/metal/world/machines'
+import { PLACES } from '../../src/metal/ui/plan2d'
 import * as P from '../../src/metal/world/plan'
 
 /* The house itself with the list of rooms that is delivered, on a machine without a screen: no file of a room is fetched, the test says which rooms are here. */
 interface Room { id: string; state: string; far?: Room; of?: Room; places: { covers: string[]; steps: unknown[] }[] }
-interface Asks { suites: Room[]; opens(id: string): boolean; hollow(z: P.ZoneId, s: unknown): Room[]; missing(e: object): Room[]; needed(s: Room, z: P.ZoneId, s_: unknown, all: boolean, tube: boolean): boolean; there(z: P.ZoneId, s: unknown, all?: boolean, tube?: boolean): boolean; passes(e: THREE.Vector3 | null): void }
+interface Asks { suites: Room[]; opens(id: string): boolean; hollow(z: P.ZoneId, s: unknown): Room[]; missing(e: object): Room[]; needed(s: Room, z: P.ZoneId, s_: unknown, all: boolean, tube: boolean): boolean; there(z: P.ZoneId, s: unknown, all?: boolean, tube?: boolean): boolean; passes(e: THREE.Vector3 | null): void; closesMouth(): void; mouth: string | null; lacksAir(s: Room): boolean }
 const nothing = (): unknown => new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' ? undefined : nothing()), apply: () => null })
 const e = { scene: new THREE.Scene(), tier: 'low', u: {}, camera: new THREE.PerspectiveCamera(), post: { fade: 0, shut: 1 }, hidden: true, unseen: true, stocked: true, film: { playing: false }, flight: null, sight: null as unknown, visitor: { pos: new THREE.Vector3(), yaw: 0 }, gl: { getContext: nothing, extensions: { has: () => false, get: () => null }, capabilities: { getMaxAnisotropy: () => 1, maxTextureSize: 4096 }, initTexture() {} } }
 const fetched = globalThis.fetch; globalThis.fetch = (async (u: unknown) => new Response(readFileSync(`public${String(u).replace(/^https?:\/\/[^/]+/, '').split('?')[0]}`))) as typeof fetch
@@ -23,8 +26,8 @@ const hang = () => { renew(); for (const s of h.suites) for (const p of s.places
 const stand = (x: number, y: number, z: number, covered: boolean) => { const zone = P.zoneIn(x, y + 1, z); e.camera.position.set(x, y + P.EYE, z); e.visitor.pos.set(x, y, z); e.hidden = e.unseen = covered; e.post.fade = covered ? 0 : 1; set({ phase: 'walk', zone }); e.sight = look({ x, y: y + P.EYE, z }); renew(); return zone }
 /** Under the cover: what it asks for comes, until it asks for nothing more. Gives false where the place is in no room that is built. */
 function arrive(x: number, y: number, z: number) {
-  for (const s of h.suites) s.state = 'away'; h.passes(null); const zone = stand(x, y, z, true)
-  for (let k = 0; k < 40; k++) { hang(); const need = new Set([...h.suites.filter((s) => s.state !== 'here' && h.needed(s, zone, e.sight, zone === 'gong', true)), ...h.missing({ x, y: y + P.EYE, z }), ...h.hollow(zone, e.sight)]); if (!need.size) return zone; for (const s of need) s.state = 'here' }
+  for (const s of h.suites) s.state = 'away'; h.passes(null); const zone = stand(x, y, z, true); h.closesMouth()
+  for (let k = 0; k < 40; k++) { hang(); const need = moment(() => new Set([...h.suites.filter((s) => s.state !== 'here' && h.needed(s, zone, e.sight, zone === 'gong', true)), ...h.missing({ x, y: y + P.EYE, z }), ...h.hollow(zone, e.sight)])); if (!need.size) return zone; for (const s of need) s.state = 'here' }
   throw new Error(`at ${x} ${y} ${z} the cover asks without end`)
 }
 /** The rooms whose doorway one stands in, past the leaf that would hide them, and that are not here. */
@@ -57,4 +60,25 @@ test('on the bridges of the Hold one never stands over the bare sky: their doors
     const doors = LEAVES.filter((l) => l.way.to.startsWith('hold-bridge') && !l.way.from.startsWith('cross-')); assert.equal(doors.length, 3); assert.ok(last > 49, `${way}: seen without ${id} as far as ${last.toFixed(1)}`)
     if (id === 'crossings') { all(); for (const s of h.suites) if (s.id === id) s.state = 'away'; const zone = stand(...at(40), false); hang(); assert.ok(h.there(zone, e.sight), 'its light form is enough') }
   }
+})
+/** What one sees by turning round, from room to room through every passage that nothing closes, and that stands there in no form. Closed are: a leaf before which one stands, while the room behind it is on its way; the leaves onto the Hold's bridges, while the open air or the crossings are; the mouths of the bell one is in; the plates over the pit (pit.ts); from the open air the lamplit halls behind the doors of the core. A small bell seen from out there fades in when it is finished. */
+function open(x: number, y: number, z: number, zone: string): string[] {
+  const eye = { x, y: y + P.EYE, z }, sees = (e.sight as { rooms: ReadonlySet<string> } | null)?.rooms ?? new Set<string>(), own = (id: string) => h.suites.filter((s) => !s.far && !s.of && s.places.some((p) => p.covers.includes(id))), any = (id: string) => here(id) || h.suites.some((q) => !!q.far && q.state === 'here' && own(id).includes(q.far)), bells: string[] = P.PLAN.bells.map((b) => b.id), out = ['chain', 'gate', 'cymbals', 'carillon', 'bazaar', 'start'].includes(zone) || /^(?:causeway|chain|gate|start|stair-|lip-|span-|landing-)/.test(P.SIGHT.standing(eye)[0] ?? ''), air = h.suites.some((s) => h.lacksAir(s)), wrong: string[] = []
+  const on = P.SIGHT.standing(eye).filter(built), row = on.filter(any), met = new Set<string>(row); if (on.length && !row.length) wrong.push(`stands in ${on}`)
+  for (let a = row.pop(); a; a = row.pop()) for (const d of P.LAYOUT.doors) {
+    const b = d.a === a ? d.b : d.b === a ? d.a : null; if (!b || met.has(b) || !sees.has(b) || !built(b) || a === 'gong' || b === 'gong' || (h.mouth === a && b.startsWith('cross-'))) continue
+    const leaf = LEAVES.filter((l) => l.way.from === a && l.way.to === b), before = leaf.length > 0 && !leaf.some((l) => (behindLeaf(l.way, l.level, eye) ?? -1) > 0)
+    if (before && here(a) && (!here(b) || (air && /^hold-(?:engine|east|west)$/.test(a) && b.startsWith('hold-bridge')))) continue
+    if (any(b)) { met.add(b); row.push(b); continue } if (!here(a) && (!a.startsWith('cross-') || b.startsWith('mouth-')) /* a light form has its doors closed */) continue; if (out && bells.includes(b)) continue
+    met.add(b); wrong.push(`${a} opens onto ${b}`)
+  }
+  return wrong
+}
+test('wherever one is set down, on every step of the plan and at every place the museum itself leads to, all that one sees by turning round is here before the cover lifts', () => {
+  const at = new Map<string, readonly [number, number, number]>(), add = (x: number, y: number, z: number, name: string) => { if (P.walkable(x, z, y)) at.set(`${x.toFixed(1)} ${P.groundY(x, z, y).toFixed(1)} ${z.toFixed(1)}`, [x, P.groundY(x, z, y), z]); else named.push(name) }, named: string[] = [], pose = (name: string, p: readonly number[] | null | undefined) => { if (p) add(p[0], p[4], p[1], name) }
+  for (const z of P.ZONES) pose(z.id, arrival(z.id)); for (const s of P.SLOTS) pose(s.id, beforeWork([], s, 1)); for (const s of [...P.STATIONS, ...MACHINES]) pose(s.id, beforeStation([], s.id))
+  for (const [f, l] of Object.entries(PLACES)) for (const p of l as { id: string; pose?: number[] }[]) pose(`${f} ${p.id}`, p.pose); const led = at.size; assert.ok(led > 150, `${led}`)
+  for (let x = -90; x <= 90; x += 2) for (let z = -90; z <= 90; z += 2) for (let y = -60; y <= 70; y += 1.5) if (P.walkable(x, z, y) && Math.abs(P.groundY(x, z, y) - y) < 1.6) add(x, y, z, 'grid')
+  const wrong = new Map<string, string>(); for (const [x, y, z] of at.values()) { const zone = arrive(x, y, z); for (const w of open(x, y, z, zone)) if (!wrong.has(w)) wrong.set(w, `${x.toFixed(1)},${z.toFixed(1)},${y.toFixed(1)}`) }
+  assert.ok(at.size > 4500, `${at.size}`); assert.deepEqual([...wrong], [])
 })
