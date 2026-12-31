@@ -56,3 +56,7 @@ test('on a phone the card of a room on its way ends beside the round buttons of 
   assert.deepEqual([disc, whole, eight], [106, 148, 122]); const [low, tall] = keeps('sk'), [ring] = keeps('ca'); assert.ok(low >= disc + 8, `${low}`); assert.ok(tall >= whole + 8, `${tall}`); assert.ok(ring >= eight + 8, `${ring}`)
   assert.match(c, /\.st:has\(\.st-coming button\) \.sk\[data-told\] \{ width: auto;/, 'a bell that is struck meanwhile does not open over the card')
 })
+test('on a phone the card of a room on its way begins below the compass to the gong', () => {
+  const c = css('Compass'), top = /\.cp-far \{ position: fixed;[^}]*top: calc\((var\(--edge\) \+ var\(--safe-t\) \+ max\(56px, var\(--bar-h, 0px\) \+ 8px\))\)/.exec(c)?.[1]; assert.ok(top, 'where the compass stands')
+  assert.ok(c.includes(`.st-bringing { --chip: 46px; top: max(var(--column), calc(${top} + var(--chip) + 6px)); }`), 'the same line, and its height below it'); assert.match(c, /\.cp-step \{[^}]*min-height: 44px/); assert.match(c, /\.st:has\(\.cp-far\[data-rides\]\)[^{]*\.st-bringing \{ --chip: 158px; \}/)
+})
