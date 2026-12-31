@@ -158,7 +158,9 @@ export class Pictures {
   private line: Promise<unknown> = Promise.resolve()
   /** Nothing is seen just now: the pictures go to the card one straight after the other, and not one with each picture of the screen. */
   get quick() { return this.quick_ }
-  set quick(on: boolean) { this.quick_ = on; if (this.helpers) this.helpers.hurry = on }
+  set quick(on: boolean) { this.quick_ = on; if (this.helpers) this.helpers.hurry = on || this.gate }
+  /** Somebody stands before a closed gate, and what comes is what opens it. */
+  gate = false
   private quick_ = false
   /** What the helpers did: pictures made, seconds of fetching and of making. */
   get took() { return this.helpers?.took ?? null }

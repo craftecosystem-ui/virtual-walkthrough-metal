@@ -20,8 +20,8 @@ const LONG = 180000, ANEW = 4
 export const AHEAD = 2
 /** So many skins on a slow line, together with the six of `line` no more than eight files. */
 export const BESIDE = 2
-/** Beside the picture on the screen half of the machine is left alone. While nothing is seen all but one of its parts may help. */
-export const crewOf = (parts: number, small: boolean) => { const calm = Math.max(1, Math.min(4, Math.floor(parts / 2) - 1)); return { calm, all: Math.max(calm, Math.min(small ? 3 : 6, parts - 1)) } }
+/** Beside the picture on the screen half of the machine is left alone. While nothing is seen, or somebody stands before a closed gate, all but one of its parts may help: on a large machine six of sixteen parts made the pictures, the others looked on, and the gong was waited for a minute. */
+export const crewOf = (parts: number, small: boolean) => { const calm = Math.max(1, Math.min(4, Math.floor(parts / 2) - 1)); return { calm, all: Math.max(calm, Math.min(small ? 3 : Math.min(10, Math.max(6, Math.floor(parts * 0.6))), parts - 1)) } }
 
 export class Helpers {
   private all: Helper[] = []

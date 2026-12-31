@@ -171,6 +171,12 @@ test('whoever is set down in a small bell waits for that bell alone: its mouth i
     m.h.holdDoors(1000, () => false); m.h.holdDoors(1000 + 2000 * LONG, () => false); for (const g of gates) assert.ok(!stops(g), `${id}: still held`); m.by('outside').state = 'away'; m.h.stream(P.SEES[zone], m.e.sight); assert.equal(m.h.mouth, null, `${id}: closed on foot`)
   }
 })
+test('before a closed gate the gong comes beside whatever is on its way, once the light storeys behind it have begun', () => {
+  P.THE_GONG.set('house'); const m = museum(), zone = m.at(0, P.FLOORS.house, 15); m.e.hidden = m.e.unseen = false; m.e.post.fade = 1; m.h.doors.on = true; set({ phase: 'walk' }); m.by('house').state = 'here'
+  const slow = m.l.filter((s) => ['crossings-far', 'copper-far', 'gold-far'].includes(s.id)); assert.equal(slow.length, 3); for (const s of slow) s.state = 'coming' /* and they do not come to an end */
+  let turns = 0; for (; turns < 400 && !m.begun.includes('gong'); turns++) { m.h.stream(P.SEES[zone], m.e.sight); if (turns % 24 === 23) for (const s of m.l) if (s.state === 'coming' && /^shaft-/.test(s.id)) s.state = 'here' }
+  const at = m.begun.indexOf('gong'); assert.ok(at > 0, `the gong is never asked for: ${m.begun}`); assert.ok(m.begun.slice(0, at).some((id) => id === 'shaft-house-far'), 'the storey behind the gate first'); assert.ok(slow.every((s) => s.state === 'coming'), 'it waits for none of them')
+})
 test('whoever is set down in the hall below waits for nothing behind its closed doors: the leaves to the small rooms hide the bridges and the bells until all of it is here', () => {
   const m = museum(), [x, z, yaw, , y] = arriveAt('round'); P.dockFor(x, y, z); m.e.camera.rotation.set(0, (-yaw * Math.PI) / 180, 0, 'YXZ'); const zone = m.at(x, y, z); set({ phase: 'walk' }); m.by('round').state = 'here'
   const leaf = (to: string) => ({ userData: { dusk: to, leaf: { way: { from: 'round', to, at: [0, to.endsWith('south') ? 21 : -21], out: [0, to.endsWith('south') ? 1 : -1], wide: 3 }, level: 0 } }, material: { uniforms: { uDusk: { value: 1 } } } }), leaves = ['mouth-north', 'mouth-south'].map(leaf); Object.assign(m.by('round').places[0], { steps: leaves })

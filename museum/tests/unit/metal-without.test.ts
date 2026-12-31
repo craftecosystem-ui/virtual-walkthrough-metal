@@ -46,7 +46,7 @@ test('when every helper breaks, no picture waits in the line for ever', async ()
 })
 
 test('while nothing is seen more helpers work, and each fetches the next picture meanwhile', async () => {
-  assert.deepEqual(crewOf(3, false), { calm: 1, all: 2 }); assert.deepEqual(crewOf(8, false), { calm: 3, all: 6 }); assert.deepEqual(crewOf(8, true), { calm: 3, all: 3 }); assert.deepEqual(crewOf(2, false), { calm: 1, all: 1 }); assert.deepEqual(crewOf(1, false), { calm: 1, all: 1 })
+  assert.deepEqual(crewOf(3, false), { calm: 1, all: 2 }); assert.deepEqual(crewOf(8, false), { calm: 3, all: 6 }); assert.deepEqual(crewOf(16, false), { calm: 4, all: 9 }); assert.deepEqual(crewOf(12, false), { calm: 4, all: 7 }); assert.deepEqual(crewOf(32, false), { calm: 4, all: 10 }); assert.deepEqual(crewOf(16, true), { calm: 4, all: 4 }); assert.deepEqual(crewOf(8, true), { calm: 3, all: 3 }); assert.deepEqual(crewOf(2, false), { calm: 1, all: 1 }); assert.deepEqual(crewOf(1, false), { calm: 1, all: 1 })
   const was = globalThis.Worker, place = (globalThis as { location?: unknown }).location, all: Quiet[] = []
   class Quiet { onmessage: ((e: { data: unknown }) => void) | null = null; onerror: unknown; got: number[] = []; constructor() { all.push(this) } postMessage(m: { ask?: boolean; n?: number }) { if (m.ask) queueMicrotask(() => this.onmessage?.({ data: { up: true, can: true } })); else this.got.push(m.n!) } terminate() {} end() { this.onmessage!({ data: { n: this.got.shift(), kind: 'colour', levels: [], took: [1, 1] } }) } }
   globalThis.Worker = Quiet as unknown as typeof Worker; Object.assign(globalThis, { location: { href: 'http://x/' } })
