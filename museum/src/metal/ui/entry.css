@@ -51,7 +51,7 @@
   text-align: center;
   animation: ui-rise 1.4s var(--ease) both;
 }
-.ui-entry.is-lettering .ui-entry__inner { opacity: 0; animation: none; }
+.ui-entry.is-lettering :is(.ui-kicker, .ui-entry__title, .ui-entry__subtitle, .ui-progress__meta, .ui-progress__steps, .ui-entry__tip, .ui-entry__wait, .ui-entry__actions, .ui-entry__skip, .ui-entry__note, .ui-entry__hint, .ui-entry__guide, .ui-entry__draft, .ui-entry__footer) { opacity: 0; animation: none; transition: none; }
 
 .ui-entry.is-leaving .ui-entry__inner {
   transform: translateY(-10px) scale(0.99);

@@ -6,6 +6,7 @@ import { bcp47 } from '../../../src/metal/i18n/core'
 import '../../../src/metal/i18n/fonts.css'
 import { spoken, titled, type Search } from '../../../src/metal/i18n/page'
 import { StoneClient } from '../../../src/metal/ui/StoneClient'
+import { Letters } from '../Letters'
 
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ slug: string }>; searchParams: Search }
@@ -23,5 +24,5 @@ export default async function ExhibitionPage({ params, searchParams }: Props) {
     const { w, p, to } = await spoken(searchParams)
     return <main className="pg pg-notice st-tongue" lang={bcp47(w.lang)} dir={w.dir}><h1>{p('expo.closed')}</h1><p>{p('expo.closed.text')}</p><p className="pg-row"><a className="pg-go" href={to('/gallery')}>{w.t('door.enter')}</a></p></main>
   }
-  return <StoneClient exhibition={ex.slug} id={ex.id} values={await doorValues()} />
+  return <><Letters /><StoneClient exhibition={ex.slug} id={ex.id} values={await doorValues()} /></>
 }
