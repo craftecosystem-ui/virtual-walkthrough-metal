@@ -76,7 +76,7 @@ const TIPS = ['1', '2', '3', '4', '5', '6', '7', '8']
 function Tip({ shown }: { shown: boolean }) {
   const own = setting('home', 'tips', { lang: useT().lang }), all = own.length ? own : TIPS, [i, setI] = useState(() => Math.floor(Math.random() * TIPS.length)), { t } = useT(), at = i % all.length
   useEffect(() => { const k = setInterval(() => setI((n) => n + 1), 5200); return () => clearInterval(k) }, [])
-  return <p className={`ui-entry__tip${shown ? '' : ' ui-entry__held'}`} aria-hidden={shown ? undefined : true}><span className="ui-entry__tip-label">{t('entry.tip')}</span><Pile of={all.map((k) => t(`tip.${k}` as Key))} at={shown ? at : -1} className="ui-entry__tip-text" /></p>
+  return <p className="ui-entry__tips ui-entry__pile">{all.map((k, n) => { const on = shown && n === at; return <span key={n} className={`ui-entry__tip${on ? '' : ' ui-entry__held'}`} aria-hidden={on ? undefined : true}><span className="ui-entry__tip-label">{t('entry.tip')}</span><span className={on ? 'ui-entry__tip-text' : undefined}>{t(`tip.${k}` as Key)}</span></span> })}</p>
 }
 export function Threshold({ leaving, hurried }: { leaving: boolean; hurried: () => void }) {
   const ready = useStone((s) => s.phase !== 'loading'), n = useStone((s) => s.progress), { still, sound } = usePrefs(), go = useRef<HTMLButtonElement>(null), { t } = useT(), [heard, setHeard] = useState('')

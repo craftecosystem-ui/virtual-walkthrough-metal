@@ -329,7 +329,10 @@
 /* what takes turns lies in one place, and what is still to come has its room */
 .ui-entry__pile { display: grid; }
 .ui-entry__pile > * { grid-area: 1 / 1; text-align: inherit; }
-.ui-progress__pct.ui-entry__pile { flex: none; text-align: end; }
+.ui-progress__meta .ui-entry__pile { text-align: start; }
+.ui-entry__tips { margin: 0; justify-items: center; }
+.ui-entry__tip > :last-child { text-align: start; }
+.ui-progress__meta .ui-progress__pct.ui-entry__pile { flex: none; text-align: end; }
 .ui-entry__held { visibility: hidden; pointer-events: none; }
 
 .ui-entry__skip {
