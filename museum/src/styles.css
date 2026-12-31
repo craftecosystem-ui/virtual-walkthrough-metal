@@ -1205,6 +1205,11 @@ button {
   pointer-events: none;
 }
 
+/* its words are gone at once, and an empty box shall not fade behind them */
+.ui-hint:not(.is-visible) {
+  visibility: hidden;
+}
+
 .ui-hint.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
