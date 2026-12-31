@@ -29,9 +29,11 @@ const LOOK = 0.0032, FINGER = 1.5, FOLLOW = 14, WIDTH = 62
 const STEADY = 6, FINGERTIP = 12
 const REACH = 2.6
 const THINK = 4
+/** How long one looks for a way in one picture, milliseconds: a quarter of the time the last one took. With 4 ms in each, whoever clicked where few pictures come in a second stood still for seconds before the first step. */
+export const share = (gap: number) => Math.max(THINK, Math.min(100, gap / 4))
 const SETTLE = 700
 const upright = (aspect: number, own: number) => Math.min(aspect < 0.7 ? 96 : 80, Math.max(own, (2 * Math.atan(Math.tan((WIDTH * Math.PI) / 360) / aspect) * 180) / Math.PI))
-interface Trip { to: Spot; hit: THREE.Vector3 | null; n: THREE.Vector3 | null; search: Generator<void, Route | null> | null; walk: Stroll | null; blind: boolean; face: { yaw: number; pitch: number } | null; then: (() => void) | null; /** Instead of it, where the way is not free. */ else?: () => void; id: string; tries: number; quiet: boolean; told: boolean }
+interface Trip { to: Spot; hit: THREE.Vector3 | null; n: THREE.Vector3 | null; search: Generator<void, Route | null> | null; walk: Stroll | null; blind: boolean; face: { yaw: number; pitch: number } | null; then: (() => void) | null; /** Instead of it, where the way is not free. */ else?: () => void; id: string; tries: number; quiet: boolean; told: boolean; thought?: number }
 export function surfaceAt(x: number, y: number, z: number): Surface {
   if (THE_GONG.holds(x, z) && Math.abs(y - THE_GONG.y) < 0.12) return 'gong'
   return zoneIn(x, y + EYE, z) === 'chain' ? 'link' : 'plate'
@@ -204,7 +206,7 @@ export class Visitor {
     }
     if (!t.search && !t.walk) { if (b.onFloor) this.think(t); return }
     if (t.search) {
-      const t0 = performance.now(); let r = t.search.next(); while (!r.done && performance.now() - t0 < THINK) r = t.search.next()
+      const t0 = performance.now(), most = share(t0 - (t.thought ?? t0)); t.thought = t0; let r = t.search.next(); while (!r.done && performance.now() - t0 < most) r = t.search.next()
       if (!r.done) return; t.search = null; const way = r.value
       if (!way) { if (!t.quiet && !t.told) { buzz('no'); tell({ k: 'noway', nearer: true }) } t.walk = new Stroll([t.to], p); t.blind = true }
       else {
