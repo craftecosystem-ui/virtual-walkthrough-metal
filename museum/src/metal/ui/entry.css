@@ -279,6 +279,8 @@
   animation: ui-rise-sm 0.8s var(--ease) both;
 }
 
+
+.ui-entry__wide,
 .ui-entry__enter,
 .ui-entry__tour {
   min-width: 220px;
@@ -323,6 +325,12 @@
   text-align: start;
   animation: ui-rise-sm 0.6s var(--ease) both;
 }
+
+/* what takes turns lies in one place, and what is still to come has its room */
+.ui-entry__pile { display: grid; }
+.ui-entry__pile > * { grid-area: 1 / 1; text-align: inherit; }
+.ui-progress__pct.ui-entry__pile { flex: none; text-align: end; }
+.ui-entry__held { visibility: hidden; pointer-events: none; }
 
 .ui-entry__skip {
   margin-top: 14px;
