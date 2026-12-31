@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { test } from 'node:test'
-import { AHEAD, LETTERS } from '../../src/metal/i18n/ahead'
+import { AHEAD, LATEST, LETTERS, waitsFor } from '../../src/metal/i18n/ahead'
 import { LANGUAGES } from '../../src/metal/i18n/languages'
-import { LATEST, waitsFor } from '../../src/metal/ui/letters'
 
 test('the opening page waits for the letters of a language once, and never for ever', () => {
   const first = new Map<string, number>(); assert.equal(waitsFor('ne', 1000, first), LATEST); assert.equal(waitsFor('ne', 4000, first), LATEST - 3000, 'the page that takes over goes on with the same wait'); assert.equal(waitsFor('ne', 60000, first), 0); assert.equal(waitsFor('ta', 60000, first), LATEST)
