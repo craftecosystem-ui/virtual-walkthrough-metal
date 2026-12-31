@@ -11,6 +11,11 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 | Fifth | 29 December 2026, 21:42 | `eedc1ea1` | `293e37aca265`, the same files | see below |
 | Sixth | 29 December 2026, 22:08 | `38488a09` | `293e37aca265`, the same files | see below |
 | Seventh | 30 December 2026, 01:56 | `ec0763d6` | `9cbcb7113b32`: the same files, and the light picture of the Body anew | see below |
+| Eighth | 30 December 2026, 06:30 | `409815eb` | `9cbcb7113b32`, the same files | see below |
+| Ninth | 30 December 2026, 13:41 | `de96fafe` | `9cbcb7113b32`, the same files | see below |
+| Tenth | 30 December 2026, 21:17 | `048aff6a` | `9cbcb7113b32`, the same files | see below |
+| Eleventh | 30 December 2026, 22:01 | `01e6aaad` | `9cbcb7113b32`, the same files | see below |
+| Twelfth | 31 December 2026, 10:30 | `835c4ec3` | `9cbcb7113b32`, the same files; packed shapes and large files of the site: `7cf4f4d790ed` | see below |
 
 `https://great-bell.vercel.app/api/health` names the commit that is live.
 
@@ -28,7 +33,7 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **The gates of the storeys.** No dark strips show above their closed leaves any more.
 - **Slow machines.** Under the cover the pause between two pictures runs from the end of a picture, so that a machine that draws slowly comes to set up its rooms.
 - **The home page.** New pictures: the shore, the view and the night with the new clouds, the Body and the Iron Bell as they are now, and two more.
-- **Checks.** The unit tests run on seven machines, 4 minutes instead of 8, with a count at the end that every file has run once. A sending to the store that breaks off begins again by itself.
+- **Checks.** The unit tests run on six machines, 4 minutes instead of 8, with a count at the end that every file has run once. A sending to the store that breaks off begins again by itself.
 
 **What the fourth release brought**
 
@@ -70,6 +75,43 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **The pointers.** The mouse shows what a click does: walk, open, act or turn. A switch in the help brings back the pointer of the system.
 - **The floor of the gong** mirrors its own storey from the first sight on, and no longer changes its colour while the rooms load.
 - **The Mouth.** The two small lamps on the posts of the gate are brass again, not white.
+
+**What the eighth release brought**
+
+- **The film** waits only for halls that lie in its picture, and asks for its works half a minute ahead.
+- **The way back.** Out of a dark it leads to the last place that was seen, and "Go to the entrance" always goes to the entrance.
+- **For a finger.** The floors on the gong's card and on the map are 44 points high, and the card stays below the name of a room in the longer languages.
+- **The sign-in.** An eye at the password field shows what was typed.
+
+**What the ninth release brought**
+
+- **The gong.** Its card folds to a small one at the edge, its gate no longer rattles over its stroke, and one's own voice comes back clearer and sooner. It waits for the end of a phrase before it answers.
+- **The map.** A click leads to the very spot, and the marker on the paper map turns the right way.
+- **The drawings.** All plans, sections and side views stand [on one page](../../docs/DRAWINGS.md), as built.
+
+**What the tenth release brought**
+
+- **Smooth on a tablet.** Only what is shown is placed before a picture, each question is answered once a picture, and a worker reckons the light of the lamps.
+- **The gates of the gong** open when all is here that one sees behind them. On foot the last whole picture stays until the next whole one is drawn.
+- **The bridges of the Market** are asked for from the hall on and stand from the doorway on.
+- **Cards and notices** no longer lie over each other on tablets and phones, and a quick double tap presses nothing that came under the finger meanwhile.
+- **Lost graphics and lost connections** are mended by themselves, also while the museum is still coming.
+
+**What the eleventh release brought**
+
+- **The far door of a hall** is bronze from the first picture on while the gong moves.
+- **After a wait** the museum goes on at once.
+
+**What the twelfth release brought**
+
+- **From near the visitor.** Rooms, skins and works are asked for at the store itself, and the shapes come packed ([delivery.md](delivery.md)). Where the store does not answer, everything comes by the site.
+- **Slow lines.** The files of the hall one jumps to go before all that waits for later. Nothing is given up while bytes of it come, and no clock ends a wait while files still arrive.
+- **"Enter without waiting"** is offered after nine seconds. One press is enough, and one is in as soon as the hall itself stands ([ARCHITECTURE.md](../../docs/ARCHITECTURE.md#what-a-visitor-waits-for)).
+- **The cover** stays until the door ahead stands open. Its number counts bytes and goes on with each of them.
+- **Keys.** After a jump from the small map they belong to the view again. Page Up and Page Down look up and down.
+- **The microphone** at the great bell carries the sign everybody knows.
+- **For the curators.** Whoever cuts a picture into tiles and then optimises a scan in the same page no longer waits for ever.
+- **Checks.** The unit tests run on seven machines.
 - **The film.** It was only the 24 seconds of the arrival. Now it leads through all levels of the museum in a little over seven minutes, with its words in all 22 languages; the way of the eye is in `museum/src/metal/content/tour.json` and is tested against walls, leaves, rails and works. On a slow line it waits for its halls, see point 66.
 
 What is left: [After the release](#after-the-release).
@@ -270,7 +312,7 @@ It holds for later releases as well, but for the points on the opening itself.
 49. **The card after 120 s** says that the museum keeps trying, with "Try now", also where nothing failed and it is only slow.
 50. **The open air has no light form.** The comment on `WALL` in `museum/src/metal/engine/house.ts` and the test "in either form" (`packed()` in `museum/tests/engine/shaft.ts`, which also makes a light form for the Round and other rooms the engine gives none) speak of a form of `outside` that does not exist. Mend both, or have the engine make the light form of `outside`. Until then the cover at a small bell waits for the full open air, 61.7 MB for its first form.
 51. **A link to a place on the gong lands at the Mouth.** Whoever shares a link while the gong lies at a higher storey, or opens such a link (tried with `at=4.6,7.6,328.87,-4.46,15.4`, the Market), stands on the gong at the Mouth instead. The first release did the same. Read in the code, not proven: `readPose` in `museum/src/metal/world/before.ts` asks the plan for the ground at that point, and the plan knows the gong only at rest, at height 0. In the same trial the cover lay about 10 seconds longer than any room was awaited; the cause is not known.
-52. **The cover on the landings of the Treasury and the Drawers** no longer waits for what a closed door hides, since the fifth release. Before it, six walks on machines without a graphics card found it there for 88 to 324 seconds. Since the version of 31 December it waits there for the door one looks at, and for no other.
+52. **The cover on the landings of the Treasury and the Drawers** no longer waits for what a closed door hides, since the fifth release. Before it, six walks on machines without a graphics card found it there for 88 to 324 seconds. Since the twelfth release it waits there for the door one looks at, and for no other.
 53. **A dark ends only with silence.** Neither the engine's own dark, nor the cover over a jump, nor a closed door opens on something unfinished because it took long: only when nothing at all has come for half a minute (`museum/src/metal/engine/without.ts`). Before, two minutes ended it even while files were still coming, which a slow line needs. Meanwhile the card stands there with how much is here and the way back. Behind the doors to the Round it can come once more, when they opened only because nothing came any more and the light form of a bell in plain view is still missing: it ends when that form is here or is given up.
 54. **The light form of the ways between the bells** shares at least one file with their full form. With the files of the full form held back it came only after 89 seconds.
 55. **The Body, what is left:** on Low the floor is dark and plain, a thin wavy gleam lies on the ceiling (cause not proven, perhaps the foot of a wall mirrored in it), and the studs show corners from one metre. The sills at the south door are darker than before and still lighter than the floor. Its 22 views were counted on Medium, on machines without a graphics card where most did not come to rest: the dearest had 885,373 triangles. The studs, the sills and the gleam need a new packing.
@@ -287,6 +329,8 @@ It holds for later releases as well, but for the points on the opening itself.
 66. **The film on a slow line.** It fetches its halls while it plays, and stands still or turns dark at a cut until the next one is here. On a Radeon on Low at 20 Mbit/s all of its 434 seconds were shown and the gong rode all three times, but the film took 12:06 minutes instead of 7:14. It was dark for 44 seconds before its first picture, and then for 20 and for 16 seconds at two cuts. It stood for more than a minute at 6:22 to 6:25, at the carillon, and lost about 75 seconds in pieces between 0:28 and 0:47, part of it in slow motion. At the carillon it waited for rooms that lay behind the camera or under the closed hull of the Hold, by a reckoning on the numbers of that line. A mend is made and not live yet: the film waits only for what lies in its picture, asks for its works half a minute ahead, and says sooner that it is loading. By the numbers the whole film becomes only a little shorter with it. The word "Loading" comes in every dark longer than three seconds, but in the light only after seven to eight, and not at all while the film runs in slow motion. The plain ceiling over the gong goes at 2:41 before one's eyes; the same mend is meant to end that.
 67. **The gate of the Lamp in the oil.** Dark torn pieces lie in it at both jambs; their cause is not proven. While the wooden plate still stands before the gate, the oil shows the gilded leaves behind it and not the plate.
 68. **One click in the Blade that led nowhere.** On the live museum, on a Radeon on Low, a visitor set down at x 21.14, z 1.28 pressed the copper dagger `2e3160e8`, 5 m away. A ring showed on the floor, but nobody walked and nothing opened within 7 seconds, twice. The other clicks of that trial, from 2, 5 and 8 m in ten halls, were right. The same click in the tests, with the bodies of all stands, walks there in 2 seconds and opens. The cause is not known. Next: read `visitor.trip` in the browser during those 7 seconds.
+69. **"Enter without waiting" on a machine without a graphics card, on High.** After the press it took 43 to 120 seconds in two visits on such a machine; a third was not in after 300. Nearly all of the time the browser waits for the graphics side to make its programs ready (`getProgramParameter`). On machines with one it took 2.6 and 5.4 seconds. Next: not to ask while the graphics side is busy, and to offer a lower step at the start on such machines.
+70. **The ordinary way in on a slow line** takes about four minutes at 3 Mbit/s (236 and 244 s measured).
 
 ## The old branches
 
