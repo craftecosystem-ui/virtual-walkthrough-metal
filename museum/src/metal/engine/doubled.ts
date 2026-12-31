@@ -20,6 +20,7 @@ export interface Turned {
   /** The skins that stand in it, and how much of their light it gives back when one looks down and when one looks along it; so many metres up it has fallen to a third. */ skins: readonly string[]; shows: readonly [down: number, along: number, high: number]
   /** What stays as clear further down: the gold under the flames, or they would hang in the dark. */ clear?: readonly string[]
   /** Lit openings north and south: how far from the axis they stand, half their width and their height. What is behind them is not drawn again; a soft warm shine stands for it. It stands within the wall of the shaft, clear of the leaves in it: they are round and it is flat, and where it cut through them the oil showed torn pieces of both. */ lit?: readonly [at: number, half: number, high: number]
+  /** The wall that these lit openings stand in: how far from the axis, half the width and the height of an opening. The mouldings on its far side stand beside the gate as well, and nothing hid them: in the oil thin pieces of gold line lay at both jambs. */ wall?: readonly [at: number, half: number, high: number]
   /** How much of its loose grey gleam the stone gives up where one looks along it, so that it is black again and what stands in it is seen. */ black?: number
   /** The colour of the mirror itself, where the stone cools what stands in it. */ tone?: readonly [number, number, number]
   /** How soft it is, in steps of its pictures: a fine pattern needs less. */ soft: number
@@ -31,7 +32,7 @@ export const STILL: Readonly<Record<string, Still>> = { lamp: { y: 56, from: 11.
 export const turnedIn = (room: string): Turned | undefined => TURNED[room.replace(/-far$/, '')]
 export const TURNED: Readonly<Record<string, Turned>> = {
   lamp: { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim', 'l-bronze', 'l-inner', 'l-wall', 'l-niche', 'l-niche2', 'l-vault', 'l-stand'], shows: [0.34, 0.6, 2.4], clear: ['l-bowl', 'l-spout', 'l-soot', 'l-clean', 'l-rim'], soft: 3 },
-  'shaft-lamp': { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['shaft-mould', 'shaft-reveal', 'shaft-spandrel', 'shaft-polish', 'shaft-quiet', 'shaft-leaf', 'shaft-shutter'], shows: [0.34, 0.6, 2.4], lit: [10.3, 1.5, 3.4], soft: 2 },
+  'shaft-lamp': { y: 56, middle: [0, 0], from: 11.36, to: 21.4, skins: ['shaft-mould', 'shaft-reveal', 'shaft-spandrel', 'shaft-polish', 'shaft-quiet', 'shaft-leaf', 'shaft-shutter'], shows: [0.34, 0.6, 2.4], lit: [10.3, 1.5, 3.4], wall: [10.75, 1.62, 3.6], soft: 2 },
   bidri: { y: 0, middle: [35.292, -14.618], from: 0, to: 7.7, small: true, skins: ['garden0', 'garden1', 'garden2', 'garden3', 'calm', 'lattice', 'scales', 'chevron', 'make0', 'make1', 'makeback', 'satin', 'edge', 'filed'], shows: [0.62, 0.92, 1.7], black: 0.6, tone: [0.9, 0.97, 1.1], soft: 1.5 },
 }
 
@@ -111,13 +112,23 @@ const ONE_FACE = `
 if(dot(vN,vec3(cameraPosition.x,2.*uStill.x-cameraPosition.y,cameraPosition.z)-vW)<=0.)discard;
 #endif
 `
+/** Of what stands behind a wall the floor shows only what one sees through its opening. */
+const BEHIND_WALL = `
+#ifdef WALL
+if(abs(vW.z)<WALL.x){float side=on.y<0.?-1.:1.,t=(WALL.x*side-on.y)/(vW.z-on.y);if(abs(on.y)<=WALL.x||abs(mix(on.x,vW.x,t))>WALL.y||up*t>WALL.z)discard;}
+#endif
+`
+/** Whether a place in the floor shows this point, both from the axis and the height from the floor. The program above reckons the same. */
+export function pastWall([at, half, high]: readonly [number, number, number], q: readonly [x: number, z: number], p: readonly [x: number, y: number, z: number]): boolean {
+  if (Math.abs(p[2]) >= at) return true; if (Math.abs(q[1]) <= at) return false; const t = (at * Math.sign(q[1]) - q[1]) / (p[2] - q[1]); return Math.abs(q[0] + (p[0] - q[0]) * t) <= half && p[1] * t <= high
+}
 const inHall = (m: THREE.Mesh) => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld), z = Math.min(Math.abs(b.min.z), Math.abs(b.max.z)); return b.min.z * b.max.z > 0 && Math.max(Math.abs(b.min.x), Math.abs(b.max.x)) < Math.max(z, 11) * 0.23 }
-const DEEP_FS = `${HEAD}in vec3 vW;in vec3 vN;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;void main(){${OVER_CUT}${NOT_HALLS}${ONE_FACE}o=vec4(0.);}`
+const DEEP_FS = `${HEAD}in vec3 vW;in vec3 vN;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;void main(){${OVER_CUT}${NOT_HALLS}${BEHIND_WALL}${ONE_FACE}o=vec4(0.);}`
 const OVER_FS = `${HEAD}in vec3 vW;in vec3 vN;in vec2 vUv;in vec2 vL;out vec4 o;uniform vec3 cameraPosition;uniform vec4 uStill;uniform vec2 uMiddle;uniform vec4 uShows;uniform vec3 uTone;uniform sampler2D uLight;uniform sampler2D uColour;uniform vec2 uTile;uniform vec3 uTint;${GIVE}
 #ifdef ROWS
 ${ROWS_ON}
 #endif
-void main(){${OVER_CUT}${NOT_HALLS}${ONE_FACE}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z),soft=smoothstep(.2,1.8,up);
+void main(){${OVER_CUT}${NOT_HALLS}${BEHIND_WALL}${ONE_FACE}float steep=(eye+up)/length(vec3(go.xz,eye+up)),k=mix(uShows.x,uShows.y,pow(1.-steep,3.))*exp(-up/uShows.z),soft=smoothstep(.2,1.8,up);
   vec3 c=textureLod(uColour,vUv*uTile,uShows.w*(1.+soft)).rgb*uTint*(textureLod(uLight,vL,uShows.w*soft).rgb
 #ifdef ROWS
   +rowsOn(vW,normalize(vN),normalize(vN))
@@ -135,7 +146,7 @@ function seenBelow(m: THREE.Mesh, y: number): THREE.BufferGeometry {
 const sideOf = (m: THREE.Mesh) => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox!.clone().applyMatrix4(m.matrixWorld); return b.min.x > -0.5 ? 1 : b.max.x < 0.5 ? -1 : 0 }
 /** Gives the shapes that the oil shows a second, dark drawing under the floor. It is shown and taken away with the shape. */
 export function turnedOver(room: string, root: THREE.Object3D, small: boolean): THREE.Mesh[] {
-  const s = turnedIn(room), own: THREE.Mesh[] = [], halls = room === 'lamp', only = halls ? { HALLS: '' } : {}; if (!s || (s.small && !small)) return own
+  const s = turnedIn(room), own: THREE.Mesh[] = [], halls = room === 'lamp'; if (!s || (s.small && !small)) return own; const only = { ...(halls && { HALLS: '' }), ...(s.wall && { WALL: `vec3(${s.wall.map((k) => k.toFixed(2)).join(',')})` }) }
   root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.name.startsWith(UNDER) && s.skins.includes((m.material as THREE.Material).userData?.skin) && m.geometry.getAttribute('uv1') && !(halls && inHall(m)) && !m.children.some((c) => c.name.startsWith(UNDER))) own.push(m) })
   const still = { value: new THREE.Vector4(s.y, s.from, s.to, 0) }, middle = { value: new THREE.Vector2(...s.middle) }, back = THREE.BackSide /* turned over, a face looks the other way */
   const depth = (side: THREE.Side, more = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: OVER_VS, fragmentShader: DEEP_FS, uniforms: { uStill: still, uMiddle: middle }, defines: { ...only, ...more }, colorWrite: false, transparent: true, side }), deep = depth(back), both = depth(THREE.DoubleSide), thin = depth(THREE.DoubleSide, { LEAF: '' }), made = new Map<THREE.Material, THREE.RawShaderMaterial>()
