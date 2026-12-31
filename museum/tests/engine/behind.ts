@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { isLanding, Held, holdGates, northGate, NORTH } from '../../src/metal/engine/held'
+import { isLanding, Held, holdGates, landingGates, northGate, NORTH } from '../../src/metal/engine/held'
 import { House } from '../../src/metal/engine/house'
 import { ahead, onward } from '../../src/metal/engine/onward'
 import { set } from '../../src/metal/engine/state'
@@ -254,4 +254,34 @@ test('what lies behind each of the two porch doors is reckoned once while nothin
   const m = museum(), h = m.h as unknown as Dark, own = h.needed.bind(m.h); let n = 0; Object.assign(m.h, { needed: (...a: unknown[]) => { n++; return own(...a) } }); const some = m.l.filter((_, i) => i % 3 === 0).map((s) => s.id), all = m.l.map((s) => s.id); let found = 0
   for (const l of [[], ['outside'], some, all, ['outside']]) { here(m, l); n = 0; const said = DOORS.map((id) => h.darkBehind(id)), once = n; for (let k = 0; k < 5; k++) for (const [i, id] of DOORS.entries()) assert.equal(h.darkBehind(id), said[i]); assert.equal(n, once, 'nothing is reckoned a second time'); DOORS.forEach((id, i) => assert.deepEqual(said[i].map((s) => s.id), anew(l, id), `${id}: ${l}`)); if (once) found++ }
   assert.ok(found >= 4, `${found}: so this test can fail`); set({ zone: 'round' })
+})
+test('the doors from the hall below to the bridges stay shut, feet and leaf alike, until the last bell one sees through them is here: nobody walks into a shut leaf and stands in the black; all of it is fetched side by side, and the words count one whole', () => {
+  const SOUTH = landingGates(P.LAYOUT.doors).find((g) => g.to.startsWith('cross-'))!
+  for (const [gate, room, zone] of [[NORTHERN, 'mouth-north', 'drawers'], [SOUTH, 'mouth-south', 'treasury']] as const) {
+    const m = museum(), to = gate.to.replace(' ahead', ''), way = { from: room, to, at: [gate.at[0] + gate.out[0] * 0.3, gate.at[1] + gate.out[1] * 0.3], out: gate.out, wide: gate.wide }, leaf = new THREE.Object3D(); leaf.userData = { dusk: to, air: true, leaf: { way, level: 0 } }
+    m.one(`stairs ${room}`, [room], zone, new THREE.Box3()).places[0].steps = [leaf]; for (const b of ['bidri', 'copper']) m.one(`${b}-far`, [b], b, new THREE.Box3(), m.one(b, [b], b, new THREE.Box3()))
+    const h = m.h as unknown as { leafOpen(m: THREE.Object3D): boolean; passes(e: THREE.Vector3 | null): void; past: unknown; gateWaits: number | null; gateTo: string }, eye = m.e.camera.position, d = m.h.doors; d.on = true
+    /** Walks straight on for three metres: where the feet end, and whether the eye was behind a shut leaf. */
+    const walk = () => { let dark = false; for (let k = -1.5; k < 1.5; k += 0.05) { const p = { x: gate.at[0] + gate.out[0] * k, y: 0, z: gate.at[1] + gate.out[1] * k }; if (d.shove(p, 0.3, 1.7, 0.3)) return { k, dark }; eye.set(p.x, P.EYE, p.z); h.passes(eye.clone()); dark ||= !!h.past } return { k: Infinity, dark } }
+    set({ phase: 'walk', zone }); try {
+      for (const s of m.l) if (!/^(?:bidri|copper)/.test(s.id)) s.state = 'here'
+      m.e.camera.lookAt(0, 0, 0); eye.set(gate.at[0] - gate.out[0] * 1.5, P.EYE, gate.at[1] - gate.out[1] * 1.5); m.e.camera.rotation.set(0, Math.atan2(-gate.out[0], -gate.out[1]), 0); m.e.camera.updateMatrixWorld(); const said: [string, number | null][] = []
+      m.step(0); h.passes(null); h.passes(eye.clone()); assert.equal(h.leafOpen(leaf), false, `${room}: without the bells the leaf is shut`); let w = walk(); assert.ok(w.k < 1.5 && !w.dark, `${room}: the feet stop before the shut leaf, at ${w.k}, dark: ${w.dark}`); said.push([h.gateTo, h.gateWaits])
+      m.begun.length = 0; m.by('crossings').state = m.by('outside').state = 'coming'; m.step(10); eye.set(gate.at[0] - gate.out[0], P.EYE, gate.at[1] - gate.out[1]); m.turn(); assert.ok(['bidri-far', 'copper-far'].every((id) => m.begun.includes(id)), `${room}: both bells begin beside the bridge: ${m.begun}`)
+      for (const s of m.l) if (!/^(?:bidri|copper)/.test(s.id)) s.state = 'here'
+      for (const id of ['bidri-far', 'copper-far']) { m.step(1000); assert.equal(h.leafOpen(leaf), false, `${room}: ${id} is lacking`); w = walk(); assert.ok(w.k < 1.5 && !w.dark, `${room}: ${id}`); m.by(id).state = 'here'; m.step(2000); if (id === 'bidri-far') said.push([h.gateTo, h.gateWaits]) }
+      assert.equal(new Set(said.map(([z]) => z)).size, 1, `one name: ${JSON.stringify(said)}`); assert.ok(said.every(([, k]) => k !== null && k < 1) && said[1][1]! > said[0][1]!, `one whole that grows: ${JSON.stringify(said)}`)
+      assert.equal(h.leafOpen(leaf), true, `${room}: all is here`); m.step(4000); eye.set(gate.at[0] - gate.out[0] * 1.5, P.EYE, gate.at[1] - gate.out[1] * 1.5); h.passes(null); h.passes(eye.clone()); assert.deepEqual(walk(), { k: Infinity, dark: false }, `${room}: and one walks out in the light`)
+      const n = m.by('copper-far'); n.state = 'away'; n.gave = true; m.step(6000); assert.ok(!d.shut(gate.to), `${room}: a bell that will not come holds nobody`)
+    } finally { set({ phase: 'loading', zone: 'round' }) }
+  }
+})
+test('a floor under which the sky is mirrored shows the shut leaves that stand before that sky', async () => {
+  const { readFileSync } = await import('node:fs'), rooms = (JSON.parse(readFileSync('public/rooms/index.json', 'utf8')) as { rooms: Record<string, { polished?: { open?: number[] }; covers: string[]; bounds: { min: number[]; max: number[] } }> }).rooms, LAYER = 5; let seen = 0
+  for (const id of ['bidri', 'brass', 'copper']) {
+    const m = museum(), s = m.one(id, [id], id, new THREE.Box3()) as Part & { info: object; shapes?: unknown }, p = s.places[0] as unknown as { shapes: THREE.Object3D[]; steps: THREE.Mesh[]; turn: THREE.Matrix4; covers: string[] }; Object.assign(s.info, rooms[id]); Object.assign(p, { id, turn: new THREE.Matrix4(), shapes: [new THREE.Group()] }); m.e.tier = 'medium'
+    const h = m.h as unknown as { given(p: object): object; close(s: object, p: object, c: Map<string, object>): void }; h.given = () => ({ uExpo: { value: 1 } }); h.close(s, p, new Map())
+    const leaves = p.steps.filter((q) => q.userData.leaf || q.userData.mouth); assert.ok(leaves.length >= 2, `${id}: ${p.steps.map((q) => q.name)}`); for (const q of leaves) { seen++; assert.equal((q.layers.mask & (1 << LAYER)) !== 0, !!rooms[id].polished?.open, `${id}: ${q.name}`) }
+  }
+  assert.ok(seen >= 6)
 })
