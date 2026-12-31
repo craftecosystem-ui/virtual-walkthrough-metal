@@ -49,3 +49,10 @@ test('the dot between the name of a work and what a press does stands only where
   const name = { offsetTop: 9, offsetHeight: 21 }; assert.equal(below(name, { offsetTop: 12 }), false, 'beside it, in the middle of its line'); assert.equal(below({ offsetTop: 9, offsetHeight: 63 }, { offsetTop: 33 }), false, 'beside a name of three lines'); assert.equal(below(name, { offsetTop: 32 }), true, 'in a line of its own')
   assert.match(readFileSync('src/metal/ui/Hud.tsx', 'utf8'), /useDotBetween\(ref, !!show\)/); assert.match(css('stone-ui'), /\.ui-prompt\[data-lines\] \.ui-prompt__sep \{ display: none; \}/)
 })
+test('on a phone the card of a room on its way ends beside the round buttons of the bells, however long its own buttons are', () => {
+  const c = css('stone-ui'), sk = css('Strike'), ca = css('Carillon'), px = (s: string, r: RegExp) => Number(r.exec(s)?.[1] ?? NaN), keeps = (r: string) => [...c.matchAll(new RegExp(`:has\\(\\.st-coming button\\):has\\(\\.${r}\\) \\.st-bringing \\{ inset-inline-end: calc\\(var\\(--edge\\) \\+ var\\(--safe-r\\) \\+ (\\d+)px\\)`, 'g'))].map((m) => Number(m[1]))
+  const small = sk.slice(sk.indexOf('@media (max-width: 640px) and (max-height: 820px)')), disc = 2 * px(small, /\.sk \{[^}]*padding: (\d+)px/) + px(small, /\.gc-strike \{ width: (\d+)px/) + 2, whole = px(sk, /@media \(max-width: 640px\) \{ \.sk \{ width: (\d+)px/)
+  const bells = ca.slice(ca.indexOf('@media (max-width: 640px) and (min-height: 561px)')), eight = 2 * px(bells, /\.ca \{ padding: (\d+)px/) + 2 * px(bells, /--bell: (\d+)px/) + px(bells, /gap: \d+px (\d+)px; \}/) + 2
+  assert.deepEqual([disc, whole, eight], [106, 148, 122]); const [low, tall] = keeps('sk'), [ring] = keeps('ca'); assert.ok(low >= disc + 8, `${low}`); assert.ok(tall >= whole + 8, `${tall}`); assert.ok(ring >= eight + 8, `${ring}`)
+  assert.match(c, /\.st:has\(\.st-coming button\) \.sk\[data-told\] \{ width: auto;/, 'a bell that is struck meanwhile does not open over the card')
+})
