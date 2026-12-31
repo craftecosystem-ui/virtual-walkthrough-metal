@@ -86,13 +86,25 @@ function never(x: number, y: number, z: number, zone: P.ZoneId) {
     for (const s of h.suites) { s.state = 'here'; Object.assign(s, { seen: -1e9 }) } hang(); for (let n = 0; n < h.suites.length && m.makeRoom(1e12, performance.now(), e.sight, true); n++) hang(); for (const s of waits()) if (!vain.has(`given back: ${s.id}`)) vain.set(`given back: ${s.id}`, at)
   } finally { Object.assign(m, own); h.suites.forEach((s, i) => { s.state = was[i] }); hang() }
 }
+/** What the cover of the thirteenth release waited for, by the zone and the rooms one stands in, read at all these places from its own code (waited.json). The cover may wait for more only for one of these reasons, for each of which that release showed a hole: at the north door of the Round it once waited for 13 rooms more, and took 70 s instead of 17. */
+const WAITED = JSON.parse(readFileSync('tests/engine/waited.json', 'utf8')) as Record<string, string>
+function longer(x: number, y: number, z: number, zone: P.ZoneId): string[] | null {
+  const eye = { x, y: y + P.EYE, z }, on = P.SIGHT.standing(eye), was = WAITED[`${zone} ${on.join('+')}`]; if (was === undefined) return null
+  const known = new Set(was.split(' ')), sill = on.some((id) => id.startsWith('cross-')) && on.some((id) => P.PLAN.bells.some((b) => b.id === id)), bridge = on.some((id) => id.startsWith('hold-bridge')), over = LEAVES.filter((l) => (behindLeaf(l.way, l.level, eye) ?? -1) > 0).map((l) => l.way.to)
+  return h.suites.filter((s) => s.state === 'here' && !known.has(s.id)).filter((s) => !(
+    /* the light form of the Lip or of the ring of bridges, a few megabytes: a strip of sky stood in its place */ s.id === 'lip-far' || s.id === 'crossings-far' ||
+    /* on the sill of a small bell nothing closes the view to the open air: one saw the bare sky where the great Bell and the other small ones hang */ (sill && (s.id === 'outside' || !!s.far)) ||
+    /* the bridges of the Hold hang in the open air too, between its halls and the ring */ (bridge && (!!s.far || s.id === 'crossings' || /^hold-(?:east|west)$/.test(s.id))) ||
+    /* in a doorway, past its leaf: that one room, and nothing beyond it */ (!s.far && s.places.some((p) => p.covers.some((c) => over.includes(c)))))).map((s) => `${s.id} from ${on.join('+')}`)
+}
 test('wherever one is set down, on every step of the plan and at every place the museum itself leads to, all that one sees by turning round is here before the cover lifts', () => {
   const at = new Map<string, readonly [number, number, number]>(), add = (x: number, y: number, z: number, name: string) => { if (P.walkable(x, z, y)) at.set(`${x.toFixed(1)} ${P.groundY(x, z, y).toFixed(1)} ${z.toFixed(1)}`, [x, P.groundY(x, z, y), z]); else named.push(name) }, named: string[] = [], pose = (name: string, p: readonly number[] | null | undefined) => { if (p) add(p[0], p[4], p[1], name) }
   for (const z of P.ZONES) pose(z.id, arrival(z.id)); for (const s of P.SLOTS) pose(s.id, beforeWork([], s, 1)); for (const s of [...P.STATIONS, ...MACHINES]) pose(s.id, beforeStation([], s.id))
   for (const [f, l] of Object.entries(PLACES)) for (const p of l as { id: string; pose?: number[] }[]) pose(`${f} ${p.id}`, p.pose); const led = at.size; assert.ok(led > 150, `${led}`)
   for (let x = -90; x <= 90; x += 2) for (let z = -90; z <= 90; z += 2) for (let y = -60; y <= 70; y += 1.5) if (P.walkable(x, z, y) && Math.abs(P.groundY(x, z, y) - y) < 1.6) add(x, y, z, 'grid')
-  const wrong = new Map<string, string>(); for (const [x, y, z] of at.values()) { const zone = arrive(x, y, z); never(x, y, z, zone); for (const w of open(x, y, z, zone)) if (!wrong.has(w)) wrong.set(w, `${x.toFixed(1)},${z.toFixed(1)},${y.toFixed(1)}`) }
+  const wrong = new Map<string, string>(), more = new Map<string, string>(); let compared = 0; for (const [x, y, z] of at.values()) { const zone = arrive(x, y, z), extra = longer(x, y, z, zone); if (extra) { compared++; for (const id of extra) if (!more.has(id)) more.set(id, `${x.toFixed(1)},${z.toFixed(1)},${y.toFixed(1)}`) } never(x, y, z, zone); for (const w of open(x, y, z, zone)) if (!wrong.has(w)) wrong.set(w, `${x.toFixed(1)},${z.toFixed(1)},${y.toFixed(1)}`) }
   assert.ok(at.size > 4500, `${at.size}`); assert.deepEqual([...wrong], []); assert.ok(asked.size > 100, `${asked.size}`); assert.deepEqual([...vain], [], 'the cover waits for ever')
+  assert.ok(compared > at.size * 0.98, `${compared} of ${at.size}`); assert.deepEqual([...more], [], 'the cover waits for more than the thirteenth release did, without a reason that is written down')
 })
 test('set down on the gong the cover waits for the gong, the shaft, what lies open to it and the hall at whose level it hangs, not for what the closed gates of the other halls hide; and that is all that whoever walks onto it needs', () => {
   const was = P.THE_GONG.stops.find((q) => Math.abs(q.y - P.THE_GONG.y) < 0.1)?.id
