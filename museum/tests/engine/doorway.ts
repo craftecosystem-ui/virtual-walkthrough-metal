@@ -20,7 +20,7 @@ const nothing = (): unknown => new Proxy(function () {}, { get: (_, k) => (k ===
 const e = { scene: new THREE.Scene(), tier: 'low', u: {}, camera: new THREE.PerspectiveCamera(), post: { fade: 0, shut: 1 }, hidden: true, unseen: true, stocked: true, film: { playing: false }, flight: null, sight: null as unknown, visitor: { pos: new THREE.Vector3(), yaw: 0 }, gl: { getContext: nothing, extensions: { has: () => false, get: () => null }, capabilities: { getMaxAnisotropy: () => 1, maxTextureSize: 4096 }, initTexture() {} } }
 const fetched = globalThis.fetch; globalThis.fetch = (async (u: unknown) => new Response(readFileSync(`public${String(u).replace(/^https?:\/\/[^/]+/, '').split('?')[0]}`))) as typeof fetch
 const made = new House(e as unknown as Engine); await made.open(); globalThis.fetch = fetched
-const h = made as unknown as Asks, LEAVES = leavesOf(), here = (id: string) => h.suites.some((s) => !s.far && !s.of && s.state === 'here' && s.places.some((p) => p.covers.includes(id))), built = (id: string) => h.suites.some((s) => s.places.some((p) => p.covers.includes(id)))
+Object.defineProperty(made, 'held', { get: () => 0 }) /* nothing is laid on a card here */; const h = made as unknown as Asks, LEAVES = leavesOf(), here = (id: string) => h.suites.some((s) => !s.far && !s.of && s.state === 'here' && s.places.some((p) => p.covers.includes(id))), built = (id: string) => h.suites.some((s) => s.places.some((p) => p.covers.includes(id)))
 /** Whoever is here has its leaves, open or closed as the room behind them is here or not. */
 const hang = () => { renew(); h.ahead_ = null; for (const s of h.suites) for (const p of s.places) p.steps = s.state !== 'here' || s.far ? [] : LEAVES.filter((l) => p.covers.includes(l.way.from) && !p.covers.includes(l.way.to) && built(l.way.to)).map((l) => ({ name: 'leaf', visible: true, userData: { leaf: l, dusk: l.way.to }, material: { uniforms: { uDusk: { value: h.opens(l.way.to) ? 0 : 1 } } } })); renew() }
 const stand = (x: number, y: number, z: number, covered: boolean) => { const zone = P.zoneIn(x, y + 1, z); e.camera.position.set(x, y + P.EYE, z); e.visitor.pos.set(x, y, z); e.hidden = e.unseen = covered; e.post.fade = covered ? 0 : 1; set({ phase: 'walk', zone }); e.sight = look({ x, y: y + P.EYE, z }); renew(); return zone }
@@ -74,13 +74,25 @@ function open(x: number, y: number, z: number, zone: string): string[] {
   }
   return wrong
 }
+/** The loading itself, with files that come at once: whatever the cover waits for has to be asked for by it, and once here the memory rule must not take it away again. One place for every different list of rooms. */
+const asked = new Set<string>(), vain = new Map<string, string>()
+function never(x: number, y: number, z: number, zone: P.ZoneId) {
+  const key = `${zone} ${P.SIGHT.standing(e.camera.position)} ${h.suites.filter((s) => s.state === 'here').map((s) => s.id)}`; if (asked.has(key)) return; asked.add(key); const was = h.suites.map((s) => s.state), at = `${x.toFixed(1)},${z.toFixed(1)},${y.toFixed(1)}`
+  const m = h as unknown as { bring(s: Room): Promise<void>; clear(s: Room): void; stands(): void; stream(z: readonly P.ZoneId[], s: unknown): void; makeRoom(held: number, now: number, s: unknown, hand: boolean): boolean; next: object; seen?: number }, waits = () => h.suites.filter((s) => s.state !== 'here' && h.needed(s, zone, e.sight, onGong(zone), !get().eager)).concat(h.missing({ x, y: y + P.EYE, z })), own = { bring: m.bring, clear: m.clear, stands: m.stands, next: m.next }
+  Object.assign(m, { bring: (s: Room) => { s.state = 'here'; return Promise.resolve() }, clear: (s: Room) => { s.state = 'away' }, stands: () => {}, next: { busy: false, want() {}, cut() {} } })
+  try {
+    for (const s of h.suites) s.state = 'away'; let quiet = 0; for (let n = 0; n < 300 && quiet < 6; n++) { hang(); if (!waits().length) break; const k = h.suites.filter((s) => s.state === 'here').length; m.stream(P.SEES[zone], e.sight); quiet = h.suites.filter((s) => s.state === 'here').length === k ? quiet + 1 : 0 }
+    hang(); for (const s of waits()) if (!vain.has(`never asked for: ${s.id}`)) vain.set(`never asked for: ${s.id}`, at)
+    for (const s of h.suites) { s.state = 'here'; Object.assign(s, { seen: -1e9 }) } hang(); for (let n = 0; n < h.suites.length && m.makeRoom(1e12, performance.now(), e.sight, true); n++) hang(); for (const s of waits()) if (!vain.has(`given back: ${s.id}`)) vain.set(`given back: ${s.id}`, at)
+  } finally { Object.assign(m, own); h.suites.forEach((s, i) => { s.state = was[i] }); hang() }
+}
 test('wherever one is set down, on every step of the plan and at every place the museum itself leads to, all that one sees by turning round is here before the cover lifts', () => {
   const at = new Map<string, readonly [number, number, number]>(), add = (x: number, y: number, z: number, name: string) => { if (P.walkable(x, z, y)) at.set(`${x.toFixed(1)} ${P.groundY(x, z, y).toFixed(1)} ${z.toFixed(1)}`, [x, P.groundY(x, z, y), z]); else named.push(name) }, named: string[] = [], pose = (name: string, p: readonly number[] | null | undefined) => { if (p) add(p[0], p[4], p[1], name) }
   for (const z of P.ZONES) pose(z.id, arrival(z.id)); for (const s of P.SLOTS) pose(s.id, beforeWork([], s, 1)); for (const s of [...P.STATIONS, ...MACHINES]) pose(s.id, beforeStation([], s.id))
   for (const [f, l] of Object.entries(PLACES)) for (const p of l as { id: string; pose?: number[] }[]) pose(`${f} ${p.id}`, p.pose); const led = at.size; assert.ok(led > 150, `${led}`)
   for (let x = -90; x <= 90; x += 2) for (let z = -90; z <= 90; z += 2) for (let y = -60; y <= 70; y += 1.5) if (P.walkable(x, z, y) && Math.abs(P.groundY(x, z, y) - y) < 1.6) add(x, y, z, 'grid')
-  const wrong = new Map<string, string>(); for (const [x, y, z] of at.values()) { const zone = arrive(x, y, z); for (const w of open(x, y, z, zone)) if (!wrong.has(w)) wrong.set(w, `${x.toFixed(1)},${z.toFixed(1)},${y.toFixed(1)}`) }
-  assert.ok(at.size > 4500, `${at.size}`); assert.deepEqual([...wrong], [])
+  const wrong = new Map<string, string>(); for (const [x, y, z] of at.values()) { const zone = arrive(x, y, z); never(x, y, z, zone); for (const w of open(x, y, z, zone)) if (!wrong.has(w)) wrong.set(w, `${x.toFixed(1)},${z.toFixed(1)},${y.toFixed(1)}`) }
+  assert.ok(at.size > 4500, `${at.size}`); assert.deepEqual([...wrong], []); assert.ok(asked.size > 100, `${asked.size}`); assert.deepEqual([...vain], [], 'the cover waits for ever')
 })
 test('set down on the gong the cover waits for the gong, the shaft, what lies open to it and the hall at whose level it hangs, not for what the closed gates of the other halls hide; and that is all that whoever walks onto it needs', () => {
   const was = P.THE_GONG.stops.find((q) => Math.abs(q.y - P.THE_GONG.y) < 0.1)?.id

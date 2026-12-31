@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { hear } from '../../src/metal/engine/again'
 import { coverOf } from '../../src/metal/engine/cover'
 import { set } from '../../src/metal/engine/state'
-import { Patience } from '../../src/metal/engine/without'
+import { ASKS_ANEW, LIFTS, Patience, Vain } from '../../src/metal/engine/without'
 
 /** The engine's own answer, with a room and works that are made up. */
 const cover = async (o: { there: () => boolean; near: () => boolean; settled: () => number; steps?: () => number }) => {
@@ -91,4 +91,12 @@ test('the first picture of a room does not stand for all of them: the number wai
   const first = h.share('heavens'), signs = h.steps('heavens'); assert.ok(first < 0.3, `one picture is not the room: ${first}`); room.pictures.push(pic(true)); assert.equal(h.share('heavens'), first); assert.equal(h.steps('heavens'), signs + 1, 'the wait sees it')
   let last = first; const goesOn = () => { const now = h.share('heavens'); assert.ok(now > last, `${now} after ${last}`); last = now }; room.made = MADE.lamps; goesOn(); room.pictures.push(...Array.from({ length: 18 }, () => pic(false))); room.made = MADE.dressed; goesOn()
   room.pictures[2] = pic(false, 0.5); goesOn(); room.pictures[2] = pic(true); goesOn(); for (let k = 3; k < 20; k++) { room.pictures[k] = pic(true); goesOn() } room.made = 1; goesOn(); assert.equal(last, 1)
+})
+test('a cover that waits for what nobody has asked for asks for it after five seconds, lifts after fifteen, and writes both down; on whatever is on its way it waits as before', async (c) => {
+  let t = 1e6, coming = false, here = false; const said: string[] = [], asked: number[] = []; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', (...a: unknown[]) => { said.push(a.join(' ')) }); hear()
+  const make = async (asks: () => void) => { const e = await cover({ there: () => here, near: () => false, settled: () => 0 }), q = e as unknown as { house: object; works: object }; Object.assign(q, { vain: new Vain() }); Object.assign(q.house, { released: false, asksFor: () => { asked.push(t); asks(); return ['lip-far'] }, awaits: () => ['lip-far'] }); Object.defineProperty(q.house, 'nothingComes', { get: () => !coming }); Object.defineProperty(q.works, 'idle', { value: true }); return e }
+  const lies = (e: Awaited<ReturnType<typeof make>>, most = 400000) => { const from = t; while (coverOf(e.fitToSee, t - from, e.coverEnded(t - from)).stays) { t += 500; if (t - from > most) return Infinity } return t - from }
+  const never = await make(() => {}), took = lies(never); assert.ok(took > LIFTS && took <= LIFTS + 1500, `${took}`); assert.ok(asked.length >= 1 && asked[0] - 1e6 > ASKS_ANEW - 1 && asked[0] - 1e6 < ASKS_ANEW + 1500, `${asked}`); assert.equal((never as unknown as { house: { released: boolean } }).house.released, true); assert.ok(said.some((q) => /nobody had asked for.*lip-far/.test(q)) && said.some((q) => /waited in vain.*lip-far/.test(q)), said.join(' | '))
+  t += 1e6; hear(); const cures = await make(() => { here = true }), quick = lies(cures); assert.ok(quick > ASKS_ANEW - 1 && quick <= ASKS_ANEW + 1500, `${quick}`)
+  t += 1e6; here = false; coming = true; hear(); asked.length = 0; const slow = await make(() => {}), waits = lies(slow); assert.ok(waits > 30000 && !asked.length, `${waits}: a file that is on its way is waited for as before`)
 })

@@ -44,3 +44,18 @@ export class Patience {
     return (this.over = now - Math.max(this.since, heard) > STILL || now - this.first > this.most)
   }
 }
+
+/** A wait for something that is not on its way at all: nothing moves, and no file that was asked for is still coming. Then no patience helps. After `ASKS_ANEW` it is asked for, and after `LIFTS` the cover goes on with what stands there; both are written to the console. */
+export const ASKS_ANEW = 5000, LIFTS = 15000
+export class Vain {
+  private since = 0
+  private sign = NaN
+  private asked = 0
+  private last = 0
+  /** `sign`: changes whenever something has arrived. */
+  look(vain: boolean, sign: number, heard: number, now: number): 'asks' | 'lifts' | null {
+    const slept = now - this.last > SLEPT; this.last = now
+    if (!vain || sign !== this.sign || !this.since || slept) { this.sign = sign; this.since = now; if (!vain) this.asked = 0; return null }
+    const still = now - Math.max(this.since, heard); if (still > LIFTS) return 'lifts'; if (still > ASKS_ANEW && now - this.asked > ASKS_ANEW) { this.asked = now; return 'asks' } return null
+  }
+}

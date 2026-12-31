@@ -43,7 +43,7 @@ import { placesShown, type Twice } from './placing'
 import { Stall } from './stall'
 import { get, set, type Hour, type Tier } from './state'
 import { lastByte } from './again'
-import { goOn, Patience, without } from './without'
+import { goOn, Patience, Vain, without } from './without'
 import { Visitor } from './visitor'
 import { percent, Shown, SLOW } from './cover'
 import { BROAD, HIGH, STRIKERS } from '../world/figures'
@@ -257,7 +257,9 @@ export class Engine {
   get shows() { return this.seenOnce && this.post.fade > 0 && this.post.shut > 0 }
   /** Whether nothing more comes of what the cover over a jump waits for. Only silence ends the wait, never the time it takes, and not even that on a hall that is not here: nothing unfinished is shown while it is still coming. */
   coverEnded(): boolean {
-    const e = this.feet, z = this.flight ?? P.zoneIn(e.x, e.y + 1, e.z), still = !this.fitToSee, ended = this.cover.ended(still, z, this.house.share(...this.round(z)) + this.house.steps(...this.round(z)) + this.works.settled, lastByte(), performance.now())
+    const e = this.feet, z = this.flight ?? P.zoneIn(e.x, e.y + 1, e.z), still = !this.fitToSee, sign = this.house.share(...this.round(z)) + this.house.steps(...this.round(z)) + this.works.settled, now = performance.now(), vain = this.vain?.look(still && this.house.nothingComes === true && this.works.idle === true, sign, lastByte(), now)
+    if (vain === 'asks') { const l = this.house.asksFor(...this.round(z), now); if (l.length) console.warn(`[metal] the cover over ${z} waited for what nobody had asked for:`, l.join(', ')) } else if (vain === 'lifts' && !this.house.released) { console.warn(`[metal] the cover over ${z} waited in vain, nothing was on its way:`, this.house.awaits(...this.round(z)).join(', ') || 'its works'); this.house.released = true; renew() }
+    const ended = this.cover.ended(still, z, sign, lastByte(), now) || (still && vain === 'lifts')
     const lacks = this.lacksHall; if (lacks.length) this.house.keepsAsking(lacks, performance.now()); if ((this.coverHeld = ended && lacks.length > 0)) return (this.lifted = false)
     if (ended && !this.lifted) goOn(`the view from ${z}`, `nothing more came of ${this.house.awaits(...this.round(z)).join(', ') || 'its works'}`); return (this.lifted = ended)
   }
@@ -265,6 +267,7 @@ export class Engine {
   get unseen() { return !this.stocked || this.hidden }
   /** Whether nothing of the picture is seen: the cover is down. Then nothing has to wait its turn for the sake of a steady picture, and the museum is not drawn behind the cover more often than now and then. */
   get hidden() { return !this.eyes && this.stocked && (this.post.shut <= 0 || this.post.fade <= 0) }
+  private vain?: Vain = new Vain()
   private rest = new Pause(() => this.card.busy)
   private door: Door
   get settled() { return this.hours.settled(get().hour) && this.weather.settled(get().rain, get().storm) && this.house.idle && this.house.entire && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
@@ -421,6 +424,7 @@ export class Engine {
     this.house.allFrom ??= (eye, z) => { const v = look(eye); return !this.works.lacks(eye, [z], v ? this.house.waitedIn(v.rooms, z, v) : null) }
     this.house.passes(s.phase === 'walk' && !this.flight && !this.film.playing && !this.inspect && step === undefined ? c.position : null); renew()
     /* one step may lead into a room that is not here, or into the closed leaf before it: that very picture is dark already, not only the next */ if (this.stocked && step === undefined && !waits && !this.film.playing && !this.house.doors.waited(this.flight || zone) && (this.house.halts || !this.house.there(this.flight || zone, this.sightIn(this.flight || zone)))) { this.post.shut = 0; if (this.post.fade > 0) { this.told = true; renew(); const at = this.flight || zone; set({ bringing: true, behind: null, awaited: this.house.awaitedZone(at, this.sightIn(at)), share: percent(this.house.share(at, this.sightIn(at))), slow: false, stalled: false, fails: false }) } renew() }
+    if (!this.hidden) this.house.released = false
     if (!lack) this.saysGate(t0, step)
     if (s.phase === 'walk' && this.gong.still && !this.gong.aboard(this.visitor.pos)) { if (zone === 'steps' && !this.gong.aloft) this.gong.send('dock'); else if (zone === 'lamps' && this.gong.aloft) this.gong.send('lamp') }
     for (const [q, k] of this.unwind) { const n = Math.abs(k) < 0.004 ? 0 : k * Math.exp(-dt * 5); this.works.turn(q, n); if (n) this.unwind.set(q, n); else this.unwind.delete(q) }
