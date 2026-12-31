@@ -13,7 +13,7 @@ import { BELOW, blocksOf, larger, layOut, propOf, roomOver, underOf } from '../w
 import { RESTS } from '../world/rests'
 import { rounds, standOf } from '../world/stand'
 import { placesOf, plainId, twinId } from '../world/twins'
-import { goneFor, parsed, READ, within } from './again'
+import { goneFor, lastByte, parsed, READ, within } from './again'
 import { RANK } from './line'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
@@ -51,7 +51,7 @@ export interface Placed { /** Where its middle is as it is drawn, and the lowest
 const WARMER: Partial<Record<P.ZoneId, readonly [number, number, number]>> = { heavens: [2.3, 2.0, 1.6], hours: [2.3, 2.0, 1.6] }
 /** Whether a work is in this picture, or would be but for the walls before it. */
 const stands = (q: Placed | undefined) => !!q && (q.root.visible || !!q.veiled)
-const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* ms: no room and no cover is held for one work longer than this once its file has been asked for. Unpacking has been seen to hang, and then a room stood dark until the emergency limit */ HOLDS = 15000, /* bytes: so much may be held in all for the finest file of a work in the hand, below High */ IN_HAND = 3170 * 1048576, /* ms: so long a finest file outlasts the wish for it, then the near one is enough again */ LASTS = 4000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, /* so many far forms are on their way together */ TOGETHER = 4, /* metres: what one stands right before gets its finer file at once */ BEFORE = 4, SIGHT = 95, TALLEST = 0.7
+const LEVELS: Lod[] = ['far', 'near', 'full'], FOOT = 5, LOST = 15000, /* ms: no room and no cover is held for one work longer than this once its file has been asked for and nothing more comes from anywhere. Unpacking has been seen to hang, and then a room stood dark until the emergency limit */ HOLDS = 15000, /* bytes: so much may be held in all for the finest file of a work in the hand, below High */ IN_HAND = 3170 * 1048576, /* ms: so long a finest file outlasts the wish for it, then the near one is enough again */ LASTS = 4000, /* metres: a work whose file did not come is asked for again only after all that were never asked for. Otherwise, on a slow machine, the nearest few take every turn, and the room waits for the others for ever */ AGAIN = 1e4, /* so many far forms are on their way together */ TOGETHER = 4, /* metres: what one stands right before gets its finer file at once */ BEFORE = 4, SIGHT = 95, TALLEST = 0.7
 export const REACH: Record<Tier, { full: number; keepFull: number; keepNear: number }> = { low: { full: 1.6, keepFull: 1, keepNear: 9 }, medium: { full: 2.6, keepFull: 2, keepNear: 16 }, high: { full: 4.5, keepFull: 4, keepNear: 28 } }
 /** Works whose files say nothing of metal: how dull they are, and that they are metal. */
 const METAL: Record<string, [rough: number, metal: number]> = { '29da1ea9': [0.38, 1], ea455bf6: [0.38, 1] }
@@ -260,9 +260,11 @@ export class Works {
   bare(sees: readonly P.ZoneId[]) { for (const q of this.all) if (!q.far && q.lost < 0 && sees.includes(q.slot.zone) && Math.hypot(q.slot.x - this.e.camera.position.x, q.slot.z - this.e.camera.position.z) < SIGHT) return true; return false }
   /** Whether a work that can be seen from this place, wherever one turns, is still without its far form: in a room that is in sight, and not behind the core of the great bell. */
   lacks(eye: Eye, zones: readonly P.ZoneId[], rooms: ReadonlySet<string> | null, least = 0) {
-    const now = performance.now(); for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && !(q.state === 3 && now - (q.since ?? now) > HOLDS) && inView(q, { eye, zones, rooms }) && !(least && 2 * q.radius < least * Math.hypot(q.slot.x - eye.x, q.slot.y - eye.y, q.slot.z - eye.z))) return true
+    const now = performance.now(); for (const q of this.all) if (!q.far && !q.near && !q.full && q.lost < 0 && !(q.state === 3 && now - Math.max(q.since ?? now, lastByte()) > HOLDS) && inView(q, { eye, zones, rooms }) && !(least && 2 * q.radius < least * Math.hypot(q.slot.x - eye.x, q.slot.y - eye.y, q.slot.z - eye.z))) return true
     return false
   }
+  /** How many of the works in sight from a place are here, 0 to 1: the number on the cover goes on while the last of them come. */
+  hereOf({ eye, zones, rooms }: InSight) { let all = 0, here = 0; for (const q of this.all) if (inView(q, { eye, zones, rooms })) { all++; if (q.far || q.near || q.full || q.lost >= 0) here++ } return all ? here / all : 1 }
   /** Whether a work that this view lacks can be asked for now: all others of it are on their way. */
   asks({ eye, zones, rooms }: InSight, least = 0) { return this.all.some((q) => !q.far && !q.near && !q.full && q.lost < 0 && q.state !== 3 && inView(q, { eye, zones, rooms }) && !(least && 2 * q.radius < least * Math.hypot(q.slot.x - eye.x, q.slot.y - eye.y, q.slot.z - eye.z))) }
   /** Works that came after their room was seen, and since when they appear, ms. */

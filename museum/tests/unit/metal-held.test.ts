@@ -4,7 +4,6 @@ import { test } from 'node:test'
 import { gatesOf, Held } from '../../src/metal/engine/held'
 import { GAP, GOLD, underRim } from '../../src/metal/engine/dusk'
 import { skirt } from '../../src/metal/engine/skirt'
-import { MOST } from '../../src/metal/engine/without'
 import { outline } from '../../src/metal/world/outline'
 import { LAYOUT, PART, PLAN, zoneIn } from '../../src/metal/world/plan'
 import { robot } from './metal-robot'
@@ -37,9 +36,9 @@ test('a bell without the works one sees through its door keeps the door closed, 
   const held = new Held(gates); held.step(0, NO, () => true, NOTHING, 0); assert.ok(!held.shut('gold')); assert.equal(held.bars.length, 0)
   held.step(10, (id) => id === 'gold', NO, NOTHING, 10); assert.ok(held.shut('gold') && !held.shut('iron')); held.step(20, NO, () => true, NOTHING, 20); assert.ok(held.shut('gold')); held.step(30, NO, NO, NOTHING, 30); assert.ok(!held.shut('gold')); assert.equal(held.bars.length, 2, 'it opens'); held.step(740, NO, () => true, NOTHING, 740); assert.equal(held.bars.length, 0); assert.ok(!held.shut('gold'))
 })
-test('nobody waits before a closed door for ever: half a minute after the last byte, two minutes at the most, and not once more in the dark behind it', () => {
+test('nobody waits before a closed door for ever: half a minute after the last byte, but not before, however long the bytes take, and not once more in the dark behind it', () => {
   const run = (heard: (t: number) => number) => { const held = new Held(gates), q = gates.find((g) => g.to === 'gold')!, gone = (id: string) => id === 'gold'; held.on = true; let t = 1000; held.step(t, gone, NO, NOTHING, heard(t)); for (let i = 0; i < 600; i++) { t += 100; held.step(t, gone, NO, NOTHING, heard(t)) } assert.ok(!held.waited('gold'), 'nobody stood before it'); const t0 = t; held.shove({ x: q.at[0], y: 0, z: q.at[1] }, 0.3, 1.7, 0.3); while (!held.waited('gold') && t < t0 + 1e6) { t += 100; held.step(t, gone, NO, NOTHING, heard(t)) } held.step(t, gone, NO, NOTHING, heard(t)); assert.ok(held.shut('gold')); assert.ok(!held.bars.some((b) => b.to === 'gold')); held.step(t + 100, NO, NO, NOTHING, t); assert.ok(!held.waited('gold'), 'and it counts anew'); return t - t0 }
-  const silent = run(() => 0), slow = run((t) => t); assert.ok(silent >= 30000 && silent < 31000, `${silent}`); assert.ok(slow >= MOST && slow < MOST + 1000, `${slow}`)
+  const silent = run(() => 0), slow = run((t) => Math.min(t, 400000)); assert.ok(silent >= 30000 && silent < 31000, `${silent}`); assert.ok(slow > 368000 && slow < 370000, `${slow}`)
 })
 test('who moves without feet does not get behind a closed door either: the leap with a headset, the place before a work, the film; and to have asked begins the waiting', () => {
   for (const q of gates) {

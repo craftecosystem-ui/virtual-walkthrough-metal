@@ -14,6 +14,8 @@ export const REST = 300000
 export const PATIENCE = 3000
 /** So long that sign may take. Only if it does not come either, and no byte of any file meanwhile, the store counts as gone. */
 export const SIGN = 8000
+/** A single file of which nothing comes for so long is asked for at the site instead, but only if the store has sent no byte of any other file for as long. On a slow line one may stand behind the others for minutes. */
+export const STUCK = 45000
 /** The same names as the redirects: a room's file and a skin carry a hash, works lie all under one folder. /rooms/index.json and every other list are the site's own. */
 const FILE = /^\/(rooms\/[^/]+|skins)\/[^/]+\.[0-9a-f]{8}\.[^./]+$/, WORK = /^\/pieces\/(.+)$/, SHAPE = /^\/rooms\/.+\.glb$/
 /** What of the site's own files lies in `near` as well: scripts/deploy/near.mjs sends exactly these. */
@@ -25,6 +27,7 @@ const FILMS = /^\/brand\/landing\/hero\.(webm|mp4)$/, TABLE = /^\/_next\/static\
 export class Homes {
   private until = -Infinity
   private alive = -Infinity
+  private byte = -Infinity
   /** Told when the store is left alone, for those that wait for it elsewhere. */
   readonly left = new Set<() => void>()
   private asking: Promise<void> | null = null
@@ -45,11 +48,13 @@ export class Homes {
     return work ? (set ? `/through/works/${set}/${work[1]}` : url) : this.at.files && FILE.test(p) ? `/through/files${p}` : url
   }
   /** Bytes of some file have just come from there. */
-  heard() { this.alive = this.now() }
+  heard() { this.alive = this.byte = this.now() }
+  /** Whether a file that has stood still for `still` ms is stuck there. A sign of life is no byte: while the store answers but sends nothing at all, a file may hang. */
+  stuck(still: number, most = STUCK) { return Math.min(still, this.now() - this.byte) >= most }
   /** A file could not be had there, or nothing has come for a while. On a slow line one may stand behind the others for long, so this alone proves nothing: the store is gone only if a question for almost nothing is not answered either. */
   doubt(): Promise<void> {
     const t = this.now(); if (t < this.until || t - this.alive < PATIENCE) return Promise.resolve()
-    return (this.asking ??= this.answers().then((yes) => { if (yes || this.alive > t) { this.heard(); return } this.until = this.now() + REST; for (const f of [...this.left]) f() }).finally(() => { this.asking = null }))
+    return (this.asking ??= this.answers().then((yes) => { if (yes || this.alive > t) { this.alive = this.now(); return } this.until = this.now() + REST; for (const f of [...this.left]) f() }).finally(() => { this.asking = null }))
   }
   /** Any answer will do, but for one that says the store itself is broken. Only the time counts in which the page could listen. */
   private async answers(): Promise<boolean> {

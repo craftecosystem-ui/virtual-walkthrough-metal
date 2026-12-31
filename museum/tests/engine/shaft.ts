@@ -76,8 +76,8 @@ test('whatever is loaded is what the cover waits for: from every place one can j
 test('one clock and one limit: a stand-in that never comes holds the cover no longer than anything else, one that failed not at all', async (c) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'); let t = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {})
   const { h, by } = museum(), { eye, sight } = arrive('lamps'); by('lamp-halls').state = by('shaft-lamp-far').state = 'here' /* its gate stands open */; const e = Object.create(Engine.prototype) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean }
-  Object.assign(e, { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, cover: new Patience(), lifted: false, sight, sees: () => ['lamps'], house: h, works: { lacks: () => false, get settled() { return Math.floor(t / 3000) } }, stands: () => true })
-  assert.equal(e.fitToSee, false, 'the engine asks for the shaft as well'); while (coverOf(e.fitToSee, t, e.coverEnded(t)).stays) { t += 1000; assert.ok(t < 200000, 'for ever') } assert.equal(t, 121000)
+  Object.assign(e, { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, cover: new Patience(), lifted: false, sight, sees: () => ['lamps'], house: h, works: { lacks: () => false, get settled() { return Math.floor(Math.min(t, 180000) / 3000) } }, stands: () => true })
+  assert.equal(e.fitToSee, false, 'the engine asks for the shaft as well'); while (coverOf(e.fitToSee, t, e.coverEnded(t)).stays) { t += 1000; assert.ok(t < 300000, 'for ever') } assert.equal(t, 211000)
   for (const k of ['sky', 'lamp']) by(`shaft-${k}-far`).gave = true; assert.equal(e.fitToSee, true)
 })
 test('whoever walks or rides is never put into the dark for a storey, and on the gong the cover waits for the storeys themselves as before', () => {
@@ -341,7 +341,7 @@ test('under the cover the light form of the ways that reach in at a bell comes r
   }
 })
 
-test('the cover never lifts while the dark would close behind it for want of a room, or the wall of the great Bell is missing where one sees it: after two minutes it says so and offers to ask again', async (c) => {
+test('the cover never lifts while the dark would close behind it for want of a room, or the wall of the great Bell is missing where one sees it: when nothing more comes it says so and offers to ask again', async (c) => {
   globalThis.requestAnimationFrame ??= (() => 0) as never; const { Engine } = await import('../../src/metal/engine/engine'); let t = 1e7, shut = 0, wall = 0; c.mock.method(performance, 'now', () => t); c.mock.method(console, 'warn', () => {})
   const spots = [...BY_DOOR.map(([id, x, z]) => [id, x, 1.62, z] as const), ...ZONES.filter((q) => q.id !== 'gong').map((q) => { const { eye } = arrive(q.id); return [q.id, eye.x, eye.y, eye.z] as const })]
   for (const [id, x, y, z] of spots) {
@@ -351,7 +351,7 @@ test('the cover never lifts while the dark would close behind it for want of a r
     for (const own of l.filter((s) => !s.id.endsWith('-far'))) {
       const forms = l.filter((s) => s === own || s.far === own); for (const s of forms) s.state = 'coming'
       const why = closes() ? 'the dark would close' : own.id === 'outside' && (h as unknown as { overhead(s: Part, z: ZoneId, q: Seen): boolean }).overhead(own, zone, sight) ? 'no wall' : null
-      if (why) { if (own.id === 'outside') wall++; else shut++; assert.ok(!engine.fitToSee, `${id}, without ${own.id}: ${why}, and the cover takes it for whole`); const from = t; let lifts = false; for (; t - from < 160000; t += 20000) lifts ||= coverOf(engine.fitToSee, t - from, engine.coverEnded(t - from)).stays === false; assert.ok(!lifts, `${id}, without ${own.id}: ${why}, and it lifts`); assert.ok(engine.coverHeld, `${id}, without ${own.id}: it does not say so`) }
+      if (why) { if (own.id === 'outside') wall++; else shut++; assert.ok(!engine.fitToSee, `${id}, without ${own.id}: ${why}, and the cover takes it for whole`); const from = t; let lifts = false; for (; t - from < 160000; t += 9000) lifts ||= coverOf(engine.fitToSee, t - from, engine.coverEnded(t - from)).stays === false; assert.ok(!lifts, `${id}, without ${own.id}: ${why}, and it lifts`); assert.ok(engine.coverHeld, `${id}, without ${own.id}: it does not say so`) }
       for (const s of forms) s.state = 'here'; engine.coverHeld = false; Object.assign(engine, { cover: new Patience(), lifted: false }); t += 1e6
     }
   }
@@ -382,7 +382,7 @@ test('after a jump to any hall that is held back or given up the cover never lif
     for (const [k, r] of Object.entries(rooms)) if (k !== 'gong' && !k.startsWith('shaft-')) { const s = part(k, 'hold', r.covers, [0, 1], 'here'); Object.assign(s.places[0], { zones: new Set(r.covers.map((c) => LAYOUT.rooms.find((q) => q.id === c)?.zone ?? 'hold' /* its upper deck is no room of the plan */)) }); l.push(s) }
     const on = SIGHT.standing(eye), at = zoneIn(eye.x, eye.y - 0.62, eye.z), hall = l.filter((s) => rooms[s.id].covers.some((q) => on.includes(q)) && (s.places[0] as unknown as { zones: Set<string> }).zones.has(at)) /* not the ways between the bells, whose floor reaches in at two landings */; assert.ok(hall.length, `${id}: nobody asks for its hall`); n++; Object.assign(h, { askedAgain: -1e9 })
     const own = hall[0] as Part & { lost: number }, away = () => Object.assign(own, way === 'late' ? { state: 'coming' } : { state: 'away', gave: true, lost: way === 'given up' ? t : Infinity }); away()
-    const x = Object.assign(Object.create(Engine.prototype), { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, cover: new Patience(), lifted: false, coverHeld: false, post: { shut: 0, fade: 0 }, stocked: true, eyes: false, sight, house: h, works: { lacks: () => false, settled: 0 }, stands: () => true }) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean; readonly share: number; coverHeld: boolean; lifted: boolean }
+    const x = Object.assign(Object.create(Engine.prototype), { film: { playing: false }, flight: null, visitor: { pos: { x: eye.x, y: eye.y - 1.62, z: eye.z } }, cover: new Patience(), lifted: false, coverHeld: false, post: { shut: 0, fade: 0 }, stocked: true, eyes: false, sight, house: h, works: { lacks: () => false, hereOf: () => 1, settled: 0 }, stands: () => true }) as { coverEnded(ms: number): boolean; readonly fitToSee: boolean; readonly share: number; coverHeld: boolean; lifted: boolean }
     const from = t, stays = () => coverOf(x.fitToSee, t - from, x.coverEnded(t - from)).stays; let said = 0, asks = 0
     for (; t - from < 400000; t += 1000) { assert.ok(stays(), `${id}, ${way}: it lifts on a bare hall after ${t - from} ms`); assert.ok(x.share < 1 && !x.lifted, id); if (x.coverHeld) said ||= t - from; else assert.equal(said, 0, 'once said it stays said'); if (way !== 'late' && own.state === 'coming' && t % 5000 === 0) { asks++; away() } }
     assert.ok(said > 0 && said <= 121000, `${id}, ${way}: said after ${said}`); if (way !== 'late') assert.ok(asks >= 6 && asks <= 8, `${id}: asked ${asks} times`)

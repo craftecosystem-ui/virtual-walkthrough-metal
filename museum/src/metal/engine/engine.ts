@@ -42,7 +42,7 @@ import { placesShown, type Twice } from './placing'
 import { Stall } from './stall'
 import { get, set, type Hour, type Tier } from './state'
 import { lastByte } from './again'
-import { goOn, MOST, Patience, without } from './without'
+import { goOn, Patience, without } from './without'
 import { Visitor } from './visitor'
 import { percent, Shown, SLOW } from './cover'
 import { BROAD, HIGH, STRIKERS } from '../world/figures'
@@ -121,7 +121,7 @@ export class Engine {
   private times: number[] = []
   private dead = false
   private stocked = false
-  private patience = new Patience(MOST)
+  private patience = new Patience()
   private over = false
   /** What the visitor goes on without, by its address. Empty, or something is at fault. */
   readonly without = without
@@ -250,9 +250,9 @@ export class Engine {
   coverHeld = false
   /** Whether the visitor sees the museum just now. */
   get shows() { return this.seenOnce && this.post.fade > 0 && this.post.shut > 0 }
-  /** Whether nothing more comes of what the cover over a jump waits for. `waited`: ms since it fell. That clock is never set back, whatever still comes: after two minutes the cover lifts, but never on a hall that is not here. A room that is still on its way then stays behind the engine's own dark. */
-  coverEnded(waited = 0): boolean {
-    const e = this.feet, z = P.zoneIn(e.x, e.y + 1, e.z), still = !this.fitToSee, ended = this.cover.ended(still, z, this.house.share(...this.round(z)) + this.house.steps(...this.round(z)) + this.works.settled, lastByte(), performance.now()) || (still && waited > MOST)
+  /** Whether nothing more comes of what the cover over a jump waits for. Only silence ends the wait, never the time it takes, and not even that on a hall that is not here: nothing unfinished is shown while it is still coming. */
+  coverEnded(): boolean {
+    const e = this.feet, z = P.zoneIn(e.x, e.y + 1, e.z), still = !this.fitToSee, ended = this.cover.ended(still, z, this.house.share(...this.round(z)) + this.house.steps(...this.round(z)) + this.works.settled, lastByte(), performance.now())
     const lacks = this.lacksHall; if (lacks.length) this.house.keepsAsking(lacks, performance.now()); if ((this.coverHeld = ended && lacks.length > 0)) return (this.lifted = false)
     if (ended && !this.lifted) goOn(`the view from ${z}`, `nothing more came of ${this.house.awaits(...this.round(z)).join(', ') || 'its works'}`); return (this.lifted = ended)
   }
@@ -262,8 +262,8 @@ export class Engine {
   get hidden() { return !this.eyes && this.stocked && (this.post.shut <= 0 || this.post.fade <= 0) }
   private rest = new Pause()
   get settled() { return this.hours.settled(get().hour) && this.weather.settled(get().rain, get().storm) && this.house.idle && this.house.entire && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
-  /** How much of the room around the visitor is here, 0 to 1. */
-  get share() { const e = this.feet; const z = P.zoneIn(e.x, e.y + 1, e.z); return this.hidden ? Math.min(this.house.share(...this.round(z)), this.house.hereOf(this.lacksHall)) : this.house.share(z, this.sightIn(z)) }
+  /** How much of the room around the visitor is here, 0 to 1. Under a cover its works count too, for it stays until they are here. */
+  get share() { const e = this.feet; const z = P.zoneIn(e.x, e.y + 1, e.z); return this.hidden ? 0.8 * Math.min(this.house.share(...this.round(z)), this.house.hereOf(this.lacksHall)) + 0.2 * this.works.hereOf(this.viewFrom(z)) : this.house.share(z, this.sightIn(z)) }
   /** What is seen from here, as long as it was looked for in this very zone. */
   private sightIn(z: P.ZoneId) { return z === get().zone ? this.sight : null }
 

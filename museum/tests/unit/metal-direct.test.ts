@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import vm from 'node:vm'
 import zlib from 'node:zlib'
 import { bytes, Lost, part } from '../../src/metal/engine/again'
-import { Homes, homes, REST } from '../../src/metal/engine/direct'
+import { Homes, homes, REST, STUCK } from '../../src/metal/engine/direct'
 import { FEW, KEPT, Line, RANK } from '../../src/metal/engine/line'
 
 const S = 'https://cdn.example.org/metal', AT = { files: `${S}/files`, works: `${S}/works/0123456789ab`, near: `${S}/near/ba9876543210` }, HERE = 'https://museum.example.org', SHAPE = '/rooms/copper/room.0123abcd.glb', LIGHT = '/rooms/copper/light.0123abcd.part', SKY = '/world/clouds.e28d5371.ktx2', quick = [1, 2, 3]
@@ -45,6 +45,11 @@ test('no shorter time holds for a file that has not its first byte yet, before i
     const n = net(late, good, new Homes(AT, '', undefined, async () => new Response(null))), got = bytes(LIGHT, n); await pass(43000); assert.deepEqual(n.asked, ['store'], `${answered}`); give(); await pass(1000); assert.equal((await got).byteLength, 7); assert.deepEqual(n.asked, ['store'])
   }
 })
+test('a file that hangs while others come is stuck only when nothing at all has come from the store for as long; a sign of life is no byte', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] }); let now = 0; t.mock.method(performance, 'now', () => now)
+  const h = new Homes(AT, '', undefined, async () => new Response(null)), n = net(mute, good, h), got = bytes(LIGHT, n), pass = async (ms: number, others: boolean) => { for (let k = 0; k < ms; k += 500) { now += 500; t.mock.timers.tick(500); if (others) h.heard(); for (let i = 0; i < 20; i++) await Promise.resolve() } }
+  await pass(300000, true); assert.deepEqual(n.asked, ['store'], 'five minutes behind the others'); await pass(STUCK - 1000, false); assert.deepEqual(n.asked, ['store']); await pass(3000, false); assert.equal((await got).byteLength, 7); assert.deepEqual(n.asked, ['store', `/through/files${LIGHT}`]); assert.ok(h.first(SKY), 'the store itself is not left')
+})
 test('a sign of life that is late does not count against a store that sends bytes of any file meanwhile', async () => {
   const h = home(mute); const d = h.doubt(); h.heard(); await d; assert.ok(h.first(SKY)); let asked = 0; const k = new Homes(AT, '', undefined, async () => { asked++; return new Response(null) }, 40); k.heard(); await k.doubt(); assert.equal(asked, 0, 'who has just sent something is not asked')
 })
@@ -80,15 +85,16 @@ test('where neither has it, it is asked for as often as ever, and the error name
 test('whoever leaves while the store is asked ends it, and the site is not asked', async () => { const n = net(mute), stop = new AbortController(); setTimeout(() => stop.abort(), 10); await assert.rejects(bytes(LIGHT, { ...n, signal: stop.signal }), { name: 'AbortError' }); assert.deepEqual(n.asked, ['store']); assert.ok(n.homes.first(LIGHT)) })
 
 /** The helper that makes the skins, with a net of its own. */
-async function helper(answer: (u: string) => Response | Promise<Response>, data: object, turn = false) {
-  const asked: string[] = [], self: { onmessage?: (e: { data: object }) => Promise<void> } = {}, said: { bad?: string; doubt?: boolean }[] = []
-  vm.runInNewContext(fs.readFileSync('public/helpers/skin.js', 'utf8'), { self, importScripts: () => {}, postMessage: (m: { bad?: string }) => said.push(m), fetch: async (u: string, o: RequestInit) => { asked.push(u); return Promise.race([answer(u), new Promise<never>((_, no) => o.signal!.addEventListener('abort', () => no(new Error('aborted'))))]) }, performance, setTimeout: (f: () => void, ms: number) => setTimeout(f, ms > 2000 ? ms : 1), clearTimeout, AbortController, Blob, TextDecoder, DataView, Uint8Array, Error, Object, Promise, Map, Set })
-  const done = self.onmessage!({ data: { n: 1, ...data } }); if (turn) { await new Promise((f) => setTimeout(f, 5)); await self.onmessage!({ data: { turn: true } }) } await done; return { asked, bad: said.find((m) => m.bad)?.bad, doubts: said.filter((m) => m.doubt).length }
+async function helper(answer: (u: string) => Response | Promise<Response>, data: object, turn: boolean | number = false, faster = 0) {
+  const asked: string[] = [], self: { onmessage?: (e: { data: object }) => Promise<void> } = {}, said: { bad?: string; doubt?: boolean; still?: number }[] = []
+  vm.runInNewContext(fs.readFileSync('public/helpers/skin.js', 'utf8'), { self, importScripts: () => {}, postMessage: (m: { bad?: string }) => said.push(m), fetch: async (u: string, o: RequestInit) => { asked.push(u); return Promise.race([answer(u), new Promise<never>((_, no) => o.signal!.addEventListener('abort', () => no(new Error('aborted'))))]) }, performance, setTimeout: (f: () => void, ms: number) => setTimeout(f, faster ? ms / faster : ms > 2000 ? ms : 1), clearTimeout, AbortController, Blob, TextDecoder, DataView, Uint8Array, Error, Object, Promise, Map, Set })
+  const done = self.onmessage!({ data: { n: 1, ...data } }); if (turn) { await new Promise((f) => setTimeout(f, turn === true ? 5 : turn)); assert.equal(asked.length, 1); await self.onmessage!({ data: { turn: true } }) } await done; return { asked, bad: said.find((m) => m.bad)?.bad, doubts: said.filter((m) => m.doubt).length, still: said.flatMap((m) => (m.doubt && m.still !== undefined ? [m.still] : [])) }
 }
 test('the helpers do the same with the skins and tell the page of it, and a page of an older day still gets its own', async () => {
   const far = `${AT.files}/skins/a.0123abcd.skin`, own = `${HERE}/through/files/skins/a.0123abcd.skin`
   for (const [bad, doubts] of [[refused, 1], [status(404), 0], [status(500), 1]] as const) { const r = await helper((u) => (u === far ? bad() : good()), { files: [far], own: [own] }); assert.deepEqual(r.asked, [far, own]); assert.equal(r.doubts, doubts) }
   assert.deepEqual((await helper(good, { files: [far], own: [own] })).asked, [far])
   assert.deepEqual((await helper((u) => (u === far ? mute() : good()), { files: [far], own: [own] }, true)).asked, [far, own], 'when the page finds that the store is silent, nobody goes on waiting')
+  const hung = await helper((u) => (u === far ? mute() : good()), { files: [far], own: [own] }, 100, 1000); assert.deepEqual(hung.asked, [far, own]); assert.ok(hung.still.length > 3 && hung.still.every((k, i, l) => !i || k > l[i - 1]), 'it gives up nothing at the store by itself, but says how long it has waited'); assert.match(fs.readFileSync('src/metal/engine/helpers.ts', 'utf8'), /if \(homes\.stuck\(data\.still \?\? 0\)\) worker\.postMessage\(\{ turn: true \}\)/)
   const old = await helper(status(404), { files: [own] }); assert.deepEqual(old.asked, [own]); assert.match(old.bad!, /404/)
 })
