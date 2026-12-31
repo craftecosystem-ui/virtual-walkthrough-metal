@@ -54,7 +54,7 @@ const en: PageWords = {
     trail: ['Find the animals', 'A trail for families: eight animals hidden among the works, each with a clue. Find them all and keep the page as a picture.'],
     passport: 'Everything you finish leaves a seal in your passport. Save the page as a picture.',
     views: 'Photo mode takes you to good places to stand, from the first link of the chain to the dancer in the crown.',
-    photo: ['Photographs worth keeping', 'Hold still and the light is traced again from exactly where you stand, bounce by bounce.'],
+    photo: ['Photographs worth keeping', 'Frame the view from where you stand, capture it, and keep the picture.'],
   },
   visit: {
     eyebrow: 'Plan your visit', title: 'Come in your own way', best: 'Best on a laptop or desktop, with headphones. The picture adapts to the device.', alt: 'The Round',
