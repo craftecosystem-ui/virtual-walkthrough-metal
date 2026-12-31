@@ -93,6 +93,7 @@ function longer(x: number, y: number, z: number, zone: P.ZoneId): string[] | nul
   const known = new Set(was.split(' ')), sill = on.some((id) => id.startsWith('cross-')) && on.some((id) => P.PLAN.bells.some((b) => b.id === id)), bridge = on.some((id) => id.startsWith('hold-bridge')), over = LEAVES.filter((l) => (behindLeaf(l.way, l.level, eye) ?? -1) > 0).map((l) => l.way.to)
   return h.suites.filter((s) => s.state === 'here' && !known.has(s.id)).filter((s) => !(
     /* the light form of the Lip or of the ring of bridges, a few megabytes: a strip of sky stood in its place */ s.id === 'lip-far' || s.id === 'crossings-far' ||
+    /* where that release waited for the open air already, the light forms of what hangs in it: through the open door one saw it without them */ (known.has('outside') && !!s.far) ||
     /* on the sill of a small bell nothing closes the view to the open air: one saw the bare sky where the great Bell and the other small ones hang */ (sill && (s.id === 'outside' || !!s.far)) ||
     /* the bridges of the Hold hang in the open air too, between its halls and the ring */ (bridge && (!!s.far || s.id === 'crossings' || /^hold-(?:east|west)$/.test(s.id))) ||
     /* in a doorway, past its leaf: that one room, and nothing beyond it */ (!s.far && s.places.some((p) => p.covers.some((c) => over.includes(c)))))).map((s) => `${s.id} from ${on.join('+')}`)
