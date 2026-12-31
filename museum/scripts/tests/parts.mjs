@@ -9,7 +9,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 /** So many tests pass at least; with new tests it may be raised, never lowered to let a run through. */
-export const LEAST = 1432
+export const LEAST = 1434
 /** The files that take long, in seconds as measured; every other one counts as one second. They only say how the files are dealt out: a wrong number costs time and nothing else. */
 export const LONG = { 'metal-sight': 178, 'metal-blades': 142, 'metal-shaft-doors': 138, 'metal-edges': 96, 'metal-with-room': 89, 'deploy-pieces': 36, 'metal-shut-doors': 33, 'metal-walk': 26, 'metal-publish': 16, 'metal-bare': 15, 'metal-the-hold': 12 }
 

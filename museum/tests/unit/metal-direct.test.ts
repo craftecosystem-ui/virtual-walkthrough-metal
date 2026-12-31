@@ -37,6 +37,14 @@ test('a store that lives is not left, however long a file stands behind the othe
   let give: (r: Response) => void = () => {}, signs = 0; const h = new Homes(AT, '', undefined, async () => { signs++; return new Response(null) }, 40), n = { ...net(() => new Promise<Response>((f) => { give = f }), good, h), silent: 20, queued: 60000 }, got = bytes(LIGHT, n)
   await soon(300); assert.ok(signs >= 1); assert.deepEqual(n.asked, ['store']); give(good()); assert.equal((await got).byteLength, 7); assert.deepEqual(n.asked, ['store']); assert.ok(h.first(SKY))
 })
+test('no shorter time holds for a file that has not its first byte yet, before its answer or after it', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] }); let now = 0; t.mock.method(performance, 'now', () => now)
+  const pass = async (ms: number) => { for (let k = 0; k < ms; k += 500) { now += 500; t.mock.timers.tick(500); for (let i = 0; i < 20; i++) await Promise.resolve() } }
+  for (const answered of [false, true]) {
+    let give: () => void = () => {}; const late = () => answered ? new Response(new ReadableStream<Uint8Array>({ start(c) { give = () => { c.enqueue(new Uint8Array(7)); c.close() } } }), { headers: { 'content-length': '7' } }) : new Promise<Response>((f) => { give = () => f(good()) })
+    const n = net(late, good, new Homes(AT, '', undefined, async () => new Response(null))), got = bytes(LIGHT, n); await pass(43000); assert.deepEqual(n.asked, ['store'], `${answered}`); give(); await pass(1000); assert.equal((await got).byteLength, 7); assert.deepEqual(n.asked, ['store'])
+  }
+})
 test('a sign of life that is late does not count against a store that sends bytes of any file meanwhile', async () => {
   const h = home(mute); const d = h.doubt(); h.heard(); await d; assert.ok(h.first(SKY)); let asked = 0; const k = new Homes(AT, '', undefined, async () => { asked++; return new Response(null) }, 40); k.heard(); await k.doubt(); assert.equal(asked, 0, 'who has just sent something is not asked')
 })

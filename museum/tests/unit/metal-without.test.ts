@@ -70,6 +70,17 @@ test('a picture that is broken off leaves the line, and the helper that fetches 
   assert.match(readFileSync(new URL('../../public/helpers/skin.js', import.meta.url), 'utf8'), /if \(data\.stop\) \{ cuts\.get\(data\.n\)\?\.abort\(\); return \}/)
 })
 
+test('a helper to which bytes still come is not given up, however slow the line; one that is silent is', async (t) => {
+  const was = globalThis.Worker, place = (globalThis as { location?: unknown }).location, all: Quiet[] = []; let ended = 0
+  class Quiet { onmessage: ((e: { data: unknown }) => void) | null = null; onerror: unknown; constructor() { all.push(this) } postMessage(m: { ask?: boolean }) { if (m.ask) queueMicrotask(() => this.onmessage?.({ data: { up: true, can: true } })) } terminate() { ended++ } }
+  globalThis.Worker = Quiet as unknown as typeof Worker; Object.assign(globalThis, { location: { href: 'http://x/' } }); t.mock.timers.enable({ apis: ['setTimeout'] }); let h: Helpers | null = null
+  try {
+    h = new Helpers({ calm: 1, all: 1 }); assert.ok(await h.up); const got = h.make(['/slow']); got.catch(() => {})
+    for (let k = 0; k < 5; k++) { t.mock.timers.tick(170000); all[0].onmessage!({ data: { heard: true } }) } assert.equal(ended, 0, 'fourteen minutes, and it is still on its way')
+    t.mock.timers.tick(181000); await assert.rejects(got, /took too long/); assert.equal(ended, 1)
+  } finally { h?.stop(); t.mock.timers.reset(); globalThis.Worker = was; Object.assign(globalThis, { location: place }) }
+})
+
 test('no file of the rooms is fetched without an end', () => {
   for (const f of ['house', 'works', 'light']) assert.doesNotMatch(readFileSync(new URL(`../../src/metal/engine/${f}.ts`, import.meta.url), 'utf8'), /await fetch\(/, f)
 })
