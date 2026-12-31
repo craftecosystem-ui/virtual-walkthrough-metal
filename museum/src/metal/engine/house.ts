@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import type { Post } from '../world/collide'
 import { goneFor, bytes, json, lastByte, READ, unzipped, within } from './again'
+import { RANK } from './line'
 import { Ahead, spares } from './ahead'
 import { behindCore, CORE, openTo } from '../world/behind'
 import { leaveBare } from '../world/bare'
@@ -228,7 +229,7 @@ export class House {
   private said_?: Said
   private get said() { return (this.said_ ??= new Said()) }
   private count = 0
-  constructor(private e: Engine) { this.root.name = 'house'; e.scene.add(this.root); this.next = new Ahead(AHEAD[e.tier] * MB, (u, signal, began, first) => bytes(u, { signal, low: !first, began }), (u, signal) => bytes(u, { signal: signal ?? this.leave.signal })); this.pictures = new Pictures(e.gl, SHARP[e.tier]); this.flames = new Flames(e.u, this.tall); this.embers = new Embers(e.u) }
+  constructor(private e: Engine) { this.root.name = 'house'; e.scene.add(this.root); this.next = new Ahead(AHEAD[e.tier] * MB, (u, signal, began, first) => bytes(u, { signal, low: !first, began, rank: () => (this.waitedFor(u) ? RANK.now : first ? RANK.soon : RANK.later) }), (u, signal) => bytes(u, { signal: signal ?? this.leave.signal, rank: () => (this.waitedFor(u) ? RANK.now : RANK.soon) })); this.pictures = new Pictures(e.gl, SHARP[e.tier]); this.flames = new Flames(e.u, this.tall); this.embers = new Embers(e.u) }
 
   async open() {
     beginAside(); try { [this.index] = await Promise.all([json<Index>('/rooms/index.json', { signal: this.leave.signal }), this.pictures.ready]) } catch (x) { { console.warn('[metal] no list of rooms', x); goOn('/rooms/index.json', x) } }
@@ -1002,6 +1003,8 @@ export class House {
   private holding(): Suite[] { if (this.way || this.e.hidden) return []; const id = this.doors?.storey?.(this.e.camera.position); if (!id) return []; const l = this.keepsShut(id); return l.filter((s) => s.state === 'coming' && (!!s.far || !l.some((q) => q.far === s))) }
   /** Whose pictures are waited for. Only the first room on the way goes before what is too coarse beside the visitor: when it is here, the one behind it waits its turn, or the floor at one's feet would stay blurred meanwhile. The light forms of the bells are waited for wherever they are: among what nobody sees yet they stood in the queue for twenty seconds behind all that a walk asks for. */
   /** The hall somebody is set down in under the cover, by the plan and not by its box: beside it lie others of the same zone. */
+  /** Whether this file is of a room the visitor waits for where they are now: set down in it, on the way to it with the gong, or before its gate. */
+  private waitedFor(u: string) { const at = get().zone; return this.suites.some((s) => s.state !== 'here' && listsOf(s.info).some((l) => l.file === u) && (this.needed(s, at, this.e.sight) || this.ownHall(s) || this.gateNext(s) || this.onWay(s) || this.bound(s))) }
   private ownHall(s: Suite) { return this.covered && !this.way && !s.far && !s.of && s.places.some((p) => p.zones.has(get().zone) && p.covers.some((c) => this.standing.includes(c))) }
   /** Whether a room that somebody waits for just now, under the cover, in the dark or before its closed door, is still to come. Then all works are fetched behind everything else: 251 of them went before the hall one had jumped into. */
   get hallFirst() { return this.said.of('hallFirst', () => { const at = get().zone, dim = this.dim, sight = this.e.sight ?? null; return this.suites.some((s) => s.state !== 'here' && !s.gave && (this.ownHall(s) || (dim ? this.needed(s, at, sight) : !this.covered && this.atDoor(s)))) }) }

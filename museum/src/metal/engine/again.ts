@@ -1,5 +1,5 @@
 import { Homes, homes, PATIENCE } from './direct'
-import { line, type Line } from './line'
+import { line, RANK, type Line, type Rank } from './line'
 const PAUSES = [400, 1200, 3000]
 const SILENT = 15000, QUEUED = 45000
 /** A file that is not there is asked for twice more: a store that has just been filled may not know it everywhere yet. */
@@ -11,6 +11,8 @@ export interface Asking {
   signal?: AbortSignal
   /** Behind everything else that is on its way. */
   low?: boolean
+  /** Its place among those that wait for the line (line.ts), asked for anew as long as it waits. */
+  rank?: Rank
   /** Told when the store has answered and the first bytes are on the line, in every try. */
   began?: () => void
   within?: number
@@ -79,7 +81,7 @@ async function once(url: string, o: Asking, past: boolean, address = url, squeez
   } finally { clearTimeout(bell); there?.left.delete(gone); o.signal?.removeEventListener('abort', off) }
 }
 /** One question, when there is a place on the line for it. */
-async function turn(url: string, o: Asking, past: boolean, address: string, squeezed?: boolean, there?: Homes) { const place = (o.line ?? line).take(o.low, o.signal), free = typeof place === 'function' ? place : await place; try { return await once(url, o, past, address, squeezed, there) } finally { free() } }
+async function turn(url: string, o: Asking, past: boolean, address: string, squeezed?: boolean, there?: Homes) { const place = (o.line ?? line).take(o.rank ?? (o.low ? RANK.later : RANK.soon), o.signal), free = typeof place === 'function' ? place : await place; try { return await once(url, o, past, address, squeezed, there) } finally { free() } }
 const pause = (ms: number, s?: AbortSignal) => new Promise<void>((ok, no) => { const off = () => { clearTimeout(t); no(ended(s!)) }, t = setTimeout(() => { s?.removeEventListener('abort', off); ok() }, ms); s?.addEventListener('abort', off, { once: true }) })
 
 async function asked(url: string, o: Asking) {

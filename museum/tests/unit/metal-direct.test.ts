@@ -6,7 +6,7 @@ import vm from 'node:vm'
 import zlib from 'node:zlib'
 import { bytes, Lost, part } from '../../src/metal/engine/again'
 import { Homes, homes, REST } from '../../src/metal/engine/direct'
-import { FEW, Line } from '../../src/metal/engine/line'
+import { FEW, KEPT, Line, RANK } from '../../src/metal/engine/line'
 
 const S = 'https://cdn.example.org/metal', AT = { files: `${S}/files`, works: `${S}/works/0123456789ab`, near: `${S}/near/ba9876543210` }, HERE = 'https://museum.example.org', SHAPE = '/rooms/copper/room.0123abcd.glb', LIGHT = '/rooms/copper/light.0123abcd.part', SKY = '/world/clouds.e28d5371.ktx2', quick = [1, 2, 3]
 const good = () => new Response('abcdefg', { headers: { 'content-length': '7' } }), refused = () => Promise.reject(new TypeError('Failed to fetch')), mute = () => new Promise<Response>(() => {}), status = (n: number) => () => new Response('no', { status: n })
@@ -48,14 +48,26 @@ test('no shorter time holds for a file that has not its first byte yet, before i
 test('a sign of life that is late does not count against a store that sends bytes of any file meanwhile', async () => {
   const h = home(mute); const d = h.doubt(); h.heard(); await d; assert.ok(h.first(SKY)); let asked = 0; const k = new Homes(AT, '', undefined, async () => { asked++; return new Response(null) }, 40); k.heard(); await k.doubt(); assert.equal(asked, 0, 'who has just sent something is not asked')
 })
-test('on a slow line few files are on their way at once, what is needed now goes first, and all of them come', async () => {
-  let now = 0; const l = new Line(() => now), out: string[] = [], free: (() => void)[] = [], ask = async (name: string, low = false) => Promise.resolve(l.take(low)).then((f) => { out.push(name); free.push(f) }), tick = () => soon(0)
-  assert.equal(l.slow, null); for (let k = 0; k < 20; k++) void ask(`later ${k}`, true); await tick(); assert.equal(out.length, FEW.unknown - 2); now = 2500; assert.equal(l.slow, true)
-  void ask('now'); for (const f of free.splice(0, 6)) f(); await tick(); assert.equal(out.at(-1), 'now', 'before all that waited longer'); const n = out.length; free.shift()!(); await tick(); assert.ok(out.length <= n + 1)
-  while (free.length) { free.shift()!(); await tick() } assert.equal(out.length, 21, 'nothing is forgotten')
-  for (let k = 0; k < 30; k++) void ask(`many ${k}`); now = 2600; l.add(2e6); await tick(); assert.equal(l.slow, false); assert.equal(out.length, 51, 'on a good line nobody waits')
+/** A line of which it is told when it is slow, and what has begun on it. */
+const queue = (at: () => number) => { const l = new Line(at), out: string[] = [], free: (() => void)[] = []; return { l, out, free, ask: (name: string, rank: number | (() => number)) => void Promise.resolve(l.take(rank)).then((f) => { out.push(name); free.push(f) }), tick: () => soon(0) } }
+test('on a slow line few files are on their way at once, what is waited for always finds a place, and all of them come', async () => {
+  let now = 0; const { l, out, free, ask, tick } = queue(() => now)
+  assert.equal(l.slow, null); for (let k = 0; k < 20; k++) ask(`later ${k}`, RANK.later); await tick(); assert.equal(out.length, FEW.unknown - KEPT); ask('now', RANK.now); await tick(); assert.equal(out.at(-1), 'now', 'a place was kept for it')
+  now = 2500; assert.equal(l.slow, true); while (free.length) { free.shift()!(); await tick(); assert.ok(free.length <= FEW.unknown) } assert.equal(out.length, 21, 'nothing is forgotten')
+  for (let k = 0; k < 30; k++) ask(`many ${k}`, RANK.soon); now = 2600; l.add(2e6); await tick(); assert.equal(l.slow, false); assert.equal(out.length, 51, 'on a good line nobody waits')
 })
-test('whoever leaves the queue takes no place in it', async () => { const l = new Line(() => 0), on = await Promise.all(Array.from({ length: FEW.unknown }, () => l.take())), stop = new AbortController(), left = l.take(false, stop.signal); stop.abort(); await assert.rejects(Promise.resolve(left), { name: 'AbortError' }); const next = l.take(); on[0](); (await next)() })
+test('whoever jumps to another hall has its files brought next: those that wait for other halls step behind, and those on their way may finish', async () => {
+  let now = 0, here = 'copper'; const { out, free, ask, tick } = queue(() => now), hall = (h: string, n: number) => { for (let k = 0; k < n; k++) ask(`${h} ${k}`, () => (h === here ? RANK.now : RANK.later)) }
+  hall('copper', 6); now = 2500; hall('copper later', 5); await tick(); assert.equal(out.length, 6, 'the line is full'); hall('iron', 5); await tick(); assert.equal(out.length, 6)
+  here = 'iron'; for (let k = 0; k < 5; k++) { free.shift()!(); await tick() } assert.deepEqual(out.slice(6), [0, 1, 2, 3, 4].map((k) => `iron ${k}`), 'though the others waited longer'); while (free.length) { free.shift()!(); await tick() } assert.equal(out.length, 16)
+})
+test('a file whose hall is wanted all at once does not wait until another is finished, if a place is kept for it', async () => {
+  let now = 0, wanted = false; const { out, ask } = queue(() => now); ask('first', RANK.later); now = 2500; for (let k = 0; k < 6; k++) ask(`later ${k}`, RANK.later); ask('gate', () => (wanted ? RANK.now : RANK.later)); await soon(0); assert.equal(out.length, FEW.slow - KEPT); wanted = true; await soon(700); assert.deepEqual(out.slice(4), ['gate'])
+})
+test('the rooms, their pictures and the works tell the line whether the visitor waits for them', () => {
+  const src = (f: string) => fs.readFileSync(`src/metal/engine/${f}.ts`, 'utf8'); assert.equal(src('house').match(/rank: \(\) => \(this\.waitedFor\(u\) \? RANK\.now/g)?.length, 2); assert.match(src('light'), /rank: \(\) => \(p\.short && p\.ahead \? RANK\.now/); assert.match(src('works'), /rank: \(\) => \(q\.slot\.zone === get\(\)\.zone \? RANK\.now/)
+})
+test('whoever leaves the queue takes no place in it', async () => { const l = new Line(() => 0), on = await Promise.all(Array.from({ length: FEW.unknown }, () => l.take(RANK.now))), stop = new AbortController(), left = l.take(RANK.now, stop.signal); stop.abort(); await assert.rejects(Promise.resolve(left), { name: 'AbortError' }); const next = l.take(RANK.now); on[0](); (await next)() })
 test('what broke off at the store is gone on with at the site, and the store has done nothing wrong', async () => {
   const half = () => new Response(new ReadableStream<Uint8Array>({ start(c) { c.enqueue(new TextEncoder().encode('abc')); setTimeout(() => c.error(new TypeError('network error')), 2) } }), { headers: { 'content-length': '7' } }), n = net(half, () => new Response('defg', { status: 206, headers: { 'content-length': '4' } }))
   assert.equal(new TextDecoder().decode(await bytes('/rooms/copper/light.4567abcd.part', n)), 'abcdefg'); assert.deepEqual(n.how[1].headers, { Range: 'bytes=3-6' }); assert.ok(n.homes.first(LIGHT))

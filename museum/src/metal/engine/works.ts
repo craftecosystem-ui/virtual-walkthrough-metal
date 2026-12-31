@@ -14,6 +14,7 @@ import { RESTS } from '../world/rests'
 import { rounds, standOf } from '../world/stand'
 import { placesOf, plainId, twinId } from '../world/twins'
 import { goneFor, parsed, READ, within } from './again'
+import { RANK } from './line'
 import type { Engine } from './engine'
 import type { Uniforms } from './glsl'
 import { gleamOf } from './gleam'
@@ -357,7 +358,7 @@ export class Works {
   async fetch(q: Placed, l: Lod, low = false) {
     this.busy++; const prev = q.state; q.state = 3; q.since = performance.now()
     try {
-      const { scene } = await parsed(this.loader, this.url(q, l), { signal: this.leave.signal, low }), gone = () => this.dead || !this.all.includes(q); if (gone()) return
+      const { scene } = await parsed(this.loader, this.url(q, l), { signal: this.leave.signal, low, rank: () => (q.slot.zone === get().zone ? RANK.now : RANK.soon) + (low ? 1 : 0) }), gone = () => this.dead || !this.all.includes(q); if (gone()) return
       const maps = new Set<THREE.Texture>(), fine = new Set<THREE.Texture>(), bb = new THREE.Box3(); scene.updateMatrixWorld(true)
       scene.traverse((o) => {
         const m = o as THREE.Mesh; if (!m.isMesh) return; const std = m.material as THREE.MeshStandardMaterial, gleam = gleamOf(std)

@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { ZSTDDecoder } from 'three/examples/jsm/libs/zstddec.module.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
 import { bytes, part, READ, within } from './again'
+import { RANK } from './line'
 import { came, fell } from './without'
 import { chipOf, cubesByBuffer, giveByBuffer } from './cubes'
 import { Helpers, stepsOf, type Files } from './helpers'
@@ -189,7 +190,7 @@ export class Pictures {
   private unmask(p: Picture, to: THREE.Texture) { const old = p.mask.value; p.mask.value = to; if (old !== WHOLE) old.dispose() }
 
   private async part(p: Picture, from: number, to: number): Promise<{ from: number; b: Uint8Array }> {
-    const r = await part(p.url, from, to, { signal: p.stop?.signal ?? this.leave.signal }); this.sent += r.b.length; return r
+    const r = await part(p.url, from, to, { signal: p.stop?.signal ?? this.leave.signal, rank: () => (p.short && p.ahead ? RANK.now : p.short || p.blurred ? RANK.soon : RANK.later) }); this.sent += r.b.length; return r
   }
   /** Whether the file is here so far. When the hour has turned meanwhile, what comes belongs to another file: kept, its beginning would stand before the rest of the new one, and that could never be read. */
   private async reach(p: Picture, to: number): Promise<boolean> {
