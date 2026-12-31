@@ -54,6 +54,8 @@ export const gradeOf = (q: Quality): Tier => (q === 'auto' ? atFirst(detectTier(
 
 const LEVEL = 'metal.level', MONTH = 30 * 864e5
 let chip = ''
+/** The name of the graphics chip, as the browser tells it. */
+export const chipName = () => { if (!chip) detectTier(); return chip }
 export const lower = (t: Tier): Tier => RANK[Math.max(0, RANK.indexOf(t) - 1)]
 export function recalled(raw: string | null, name: string, now: number): Tier | null {
   try { const k = JSON.parse(raw ?? 'null') as { chip?: string; tier?: Tier; at?: number } | null; return k && k.chip === name && RANK.includes(k.tier!) && now - k.at! >= 0 && now - k.at! < MONTH ? k.tier! : null } catch { return null }

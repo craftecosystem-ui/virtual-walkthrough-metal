@@ -6,6 +6,7 @@ import { useFit } from '../../museum/ui/useFit'
 import { bcp47, dirOf, useT } from '../i18n'
 import { setting } from '../sutradhar/lines'
 import { offered } from '../sutradhar/shown'
+import { Lighter } from './Lighter'
 import { Mark } from './Mark'
 import { LanguageSwitch } from './Menus'
 import { setPrefs, usePrefs } from './prefs'
@@ -52,6 +53,7 @@ export function Shell({ progress, children, leaving, hurried }: { progress: numb
           </div>
           {pct > 0 && <Tip />}{slow > 0 && <p className="ui-entry__wait">{t(slow > 1 ? 'entry.slower' : 'entry.slow')}</p>}
           {slow > 0 && hurried && <button type="button" className="ui-btn ui-btn--ghost ui-entry__skip" disabled={eager} onClick={() => { hurried(); hurry() }}>{t('entry.now')}</button>}
+          {slow > 0 && <Lighter className="ui-btn ui-btn--ghost ui-entry__skip" />}
         </div>}</div>
         <p className="ui-entry__note">{t(touch ? 'entry.note.touch' : 'entry.note.desk')}</p>
         <p className="ui-entry__hint">{t(touch ? 'entry.hint.touch' : 'entry.hint.desk')}</p>

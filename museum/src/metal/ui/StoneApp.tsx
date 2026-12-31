@@ -45,6 +45,7 @@ import { HeadsetSection, useHeadset } from '../xr/Headset'
 import { TrailWatch } from '../trail/TrailSheet'
 import { StationPanel } from './StationPanel'
 import { openSound, type Sound } from './sound'
+import { Lighter } from './Lighter'
 import { Applying, Threshold, Trouble } from './Threshold'
 import { REST } from '../engine/opening'
 
@@ -52,7 +53,7 @@ const onNet = (f: () => void) => { addEventListener('online', f); addEventListen
 function Bringing() {
   const net = useSyncExternalStore(onNet, () => navigator.onLine, () => true)
   const on = useStone((s) => s.bringing), offers = useStone((s) => s.offers && !s.behind && !s.eager), share = useStone((s) => s.share), slow = useStone((s) => s.slow), at = useStone((s) => s.behind ?? s.awaited ?? s.zone), gate = useStone((s) => !!s.behind), stalled = useStone((s) => (s.stalled && !!s.behind) || (s.stalled && s.slow)), fails = useStone((s) => s.fails) && stalled, { t, room, num } = useT(), k = (share ?? 0) / 100
-  return <div className="st-bringing">{on && <div className="st-coming ui-panel"><p role="status"><b>{room(at).name}</b><span className={fails ? 'st-coming__why' : undefined}>{!net ? t('live.lost') : fails ? t(gate ? 'gate.waits' : 'trouble.load.text') : slow ? t('room.share', { n: share ?? 0 }) : t('room.coming')}</span></p><span className="st-coming__k" aria-hidden="true">{num(share ?? 0)}%</span>{stalled && <button type="button" className="ui-atmos__chip" onMouseDown={(e) => e.preventDefault() /* the keys go on moving the visitor */} onClick={() => current()?.house.tryGate()}>{t('gate.now')}</button>}{offers && <button type="button" className="ui-atmos__chip" onClick={hurry}>{t('entry.now')}</button>}{slow && (canGoBack() || at !== 'link') && <button type="button" className="ui-atmos__chip" onClick={() => { if (guiding()) stopGuide(); goBack() }}>{t(canGoBack() ? 'room.back' : 'room.entrance')}</button>}<i aria-hidden="true" style={{ transform: `scaleX(${k})` }} /></div>}</div>
+  return <div className="st-bringing">{on && <div className="st-coming ui-panel"><p role="status"><b>{room(at).name}</b><span className={fails ? 'st-coming__why' : undefined}>{!net ? t('live.lost') : fails ? t(gate ? 'gate.waits' : 'trouble.load.text') : slow ? t('room.share', { n: share ?? 0 }) : t('room.coming')}</span></p><span className="st-coming__k" aria-hidden="true">{num(share ?? 0)}%</span>{stalled && <button type="button" className="ui-atmos__chip" onMouseDown={(e) => e.preventDefault() /* the keys go on moving the visitor */} onClick={() => current()?.house.tryGate()}>{t('gate.now')}</button>}{offers && <button type="button" className="ui-atmos__chip" onClick={hurry}>{t('entry.now')}</button>}{slow && <Lighter className="ui-atmos__chip st-coming__lighter" />}{slow && (canGoBack() || at !== 'link') && <button type="button" className="ui-atmos__chip" onClick={() => { if (guiding()) stopGuide(); goBack() }}>{t(canGoBack() ? 'room.back' : 'room.entrance')}</button>}<i aria-hidden="true" style={{ transform: `scaleX(${k})` }} /></div>}</div>
 }
 /** One quiet line while works of the hall one stands in are still on their way, for whoever would not wait: their stands are empty until then. */
 function StillComing() {

@@ -1,6 +1,7 @@
+import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { byName } from '../../src/metal/ui/chip'
+import { byName, bySoftware } from '../../src/metal/ui/chip'
 import { lower, recalled } from '../../src/metal/ui/prefs'
 
 const D3D = (n: string) => `ANGLE (AMD, ${n} (0x000013C0) Direct3D11 vs_5_0 ps_5_0, D3D11)`
@@ -24,4 +25,9 @@ test('what a chip could not carry is kept for the next visit, for this chip and 
   assert.equal(recalled(raw, 'A', at + day), 'low'); assert.equal(recalled(raw, 'B', at + day), null); assert.equal(recalled(raw, 'A', at + 31 * day), null); assert.equal(recalled(raw, 'A', at - day), null)
   for (const bad of [null, '', '{', '7', '{"chip":"A","tier":"ultra","at":1}', '{"chip":"A"}']) assert.equal(recalled(bad, 'A', at), null)
   assert.equal(lower('high'), 'medium'); assert.equal(lower('medium'), 'low'); assert.equal(lower('low'), 'low')
+})
+test('a machine without a graphics chip begins on Low, and whoever chose more there is offered Low while waiting', () => {
+  for (const n of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 'llvmpipe (LLVM 19.1.1, 256 bits)', 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)']) { assert.equal(bySoftware(n), true, n); assert.equal(byName(n), 'low', n) }
+  for (const n of ['ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)', 'Apple M1', 'Adreno (TM) 830']) assert.equal(bySoftware(n), false, n)
+  const own = fs.readFileSync('src/metal/ui/Lighter.tsx', 'utf8'); assert.ok(own.includes("quality !== 'auto' && gradeOf(quality) !== 'low'")); for (const f of ['Threshold', 'StoneApp']) assert.match(fs.readFileSync(`src/metal/ui/${f}.tsx`, 'utf8'), /slow( > 0)? && <Lighter /, f)
 })
