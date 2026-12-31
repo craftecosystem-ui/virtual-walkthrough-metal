@@ -16,6 +16,8 @@ export const GATE = 0.17
 export const plateAt = ({ at }: Pick<End, 'at'>) => Math.hypot(at[0], at[1]) - GATE
 /** The two doorways of the hall below. Through the bridge behind them one sees the Chain, the shore and the bells: with the bridge alone one looked past its end into the bare sky. So they stay closed until the open air is here too. */
 export const toTheAir = (from: string, to: string) => /^mouth-(north|south)$/.test(from) && to.startsWith('cross-')
+/** The doors of the Hold onto its three bridges, which hang in the open air too. */
+export const overTheAir = (from: string, to: string) => /^hold-(engine|east|west)$/.test(from) && to.startsWith('hold-bridge')
 /** Some rooms bring their own leaves for a way, which stay shut until the room behind is there: the Crown's stand in a portal over a low wall. The plain plate stood before them there, wider than the portal, as a dark door alone against the sky. It bars the way as ever, and is drawn only when that room will not come, for then the leaves open. Gives the room they wait for. */
 export function ownLeaves(moves: Readonly<Record<string, unknown>> | undefined, { at }: Pick<End, 'at'>, floor: number, turned: THREE.Matrix4): string | null {
   const p = new THREE.Vector3(); for (const m of Object.values(moves ?? {})) { const { at: a, waits } = (typeof m === 'object' && m ? m : {}) as { at?: [number, number, number]; waits?: string }; if (!a || !waits) continue; p.set(...a).applyMatrix4(turned); if (Math.hypot(p.x - at[0], p.z - at[1]) < 2.5 && Math.abs(p.y - floor) < 1) return waits } return null
