@@ -13,7 +13,7 @@ const [base, out, tier = 'low', part] = process.argv.slice(2), wait = (ms) => ne
 fs.mkdirSync(out, { recursive: true }); if (!views.length) throw new Error(`no views for ${part}`)
 const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 900000, defaultViewport: { width: 1536, height: 640, deviceScaleFactor: 1 }, args: [...(process.env.HERE ? ['--disable-web-security'] : []), '--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] })
 try {
-  const p = await b.newPage(); p.on('pageerror', (e) => { wrong++; console.log('WRONG', String(e.message ?? e).slice(0, 300)) })
+  const p = await b.newPage(); p.on('pageerror', (e) => { wrong++; process.exitCode = 1; console.log('WRONG', String(e.message ?? e).slice(0, 300)) })
   await unasked(p, part, () => wrong++)
   await p.goto(`${base}/gallery?lang=en&noanalytics&nolive&quality=${tier}&autostart&noarrival&hour=${views[0].hour ?? 'gold'}&at=${views[0].at.join()}`, { waitUntil: 'domcontentloaded', timeout: 120000 })
   await p.waitForFunction(() => window.__museum?.engine, { timeout: 300000, polling: 500 })

@@ -16,7 +16,7 @@ const say = (ok, what, more = '') => { console.log(ok ? 'ok   ' : 'WRONG', what,
 const b = await pp.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, protocolTimeout: 600000, defaultViewport: { width: 1440, height: 900 }, args: ['--mute-audio', '--no-sandbox', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-unsafe-swiftshader', `--use-angle=${process.env.ANGLE ?? 'default'}`] })
 let p
 try {
-  p = await b.newPage(); p.on('pageerror', (e) => console.log('NOTE  the page:', String(e.message ?? e).slice(0, 300))); const before = part === 'all' ? names : part === 'panel' ? null : []
+  p = await b.newPage(); p.on('pageerror', (e) => { process.exitCode = 1; console.log('WRONG the page:', String(e.message ?? e).slice(0, 300)) }); const before = part === 'all' ? names : part === 'panel' ? null : []
   if (before) await p.evaluateOnNewDocument((t) => localStorage.setItem('metal.trail.v1', t), JSON.stringify({ on: true, found: before }))
   const scale = (k) => p.evaluate((n) => { const e = window.__museum.engine; e.fixedScale = true; e.scale = n; e.fit() }, k), until = (f, ms, ...a) => p.waitForFunction(f, { timeout: ms, polling: 500 }, ...a).then(() => true, () => false)
   const whole = (ms = LONG) => until(() => { const e = window.__museum?.engine; return e?.settled && e.post.fade >= 1 && e.post.shut >= 1 }, ms), text = (q) => p.$eval(q, (e) => e.textContent ?? '').catch(() => ''), press = (q) => p.evaluate((s) => { const e = document.querySelector(s); e?.click(); return !!e }, q)

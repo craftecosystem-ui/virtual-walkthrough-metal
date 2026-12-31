@@ -11,7 +11,7 @@ import { gridOf } from '../../src/metal/engine/beams.ts'
 const site = process.argv[2] ?? 'http://localhost:3000', beams = Array.from({ length: 12 }, (_, i) => ({ at: [i % 4, 3, i / 3], to: [i % 3, 0, i / 4], power: [90, 60, 30], ...(i % 3 ? { cone: 30 + i, blend: 0.4 } : { size: [2, 0.2], spread: 60 + i }) })), min = [0, 0, 0], max = [6, 3, 5]
 const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--mute-audio', '--ignore-gpu-blocklist', ...(process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [])] })
 try {
-  const p = await b.newPage(); p.on('pageerror', (x) => console.log('page:', String(x.message ?? x).slice(0, 300)))
+  const p = await b.newPage(); p.on('pageerror', (x) => { process.exitCode = 1; console.log('WRONG page:', String(x.message ?? x).slice(0, 300)) })
   await p.evaluateOnNewDocument(() => { const Own = window.Worker; window.workers = []; window.Worker = class extends Own { constructor(u, o) { super(u, o); const q = { u: String(u), w: this, up: false }; window.workers.push(q); this.addEventListener('message', ({ data }) => { if (data?.up === true && Object.keys(data).length === 1) q.up = true }) } } })
   await p.goto(`${site}/gallery?lang=en&noanalytics&nolive&quality=low&autostart&noarrival`, { waitUntil: 'domcontentloaded' })
   const up = await p.waitForFunction(() => window.workers.some((q) => q.up), { timeout: 60000 }).then(() => true, () => false); console.log('workers:', JSON.stringify(await p.evaluate(() => window.workers.map(({ u, up }) => [u.slice(0, 160), up])))); assert.ok(up, 'the worker does not run in the built site')
