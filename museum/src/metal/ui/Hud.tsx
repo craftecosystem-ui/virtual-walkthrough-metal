@@ -11,7 +11,7 @@ import { MARKS } from '../world/marks'
 import { thingOf } from '../world/machines'
 import { IconCamera, IconClose, IconFullscreen, IconFullscreenExit, IconHelp, IconInfo, IconMap, IconMenu, IconMore, IconReset, IconSoundOff, IconSoundOn, IconTour } from './icons'
 import { Keys } from './Frame'
-import { useClearOfJump, useHintHeight, useNameBox } from './column'
+import { useClearOfJump, useDotBetween, useHintHeight, useNameBox } from './column'
 import { AccountMenu, AtmosphereMenu, LanguageMenu, QualityMenu } from './Menus'
 import { onStamp, SEALS, stamp } from './passport'
 import { planShown, setPrefs, usePrefs } from './prefs'
@@ -118,7 +118,7 @@ export function Prompt() {
   const what = nearest(), s = what && 'station' in what && near ? thingOf(near) : null, press = touch ? t('prompt.tap') : null
   const show = s?.kind === 'ours' ? (labels ? { title: work(s).title, lang: reads(s.title), act: press, icon: <IconInfo />, go: () => openStation(s.id) } : null) : s ? { title: station(s.id).name, lang: undefined, act: t(VERB[s.kind]), icon: <IconTodo />, go: () => openStation(s.id) }
       : labels && p && !p.held && pressOf(p.id) !== 'none' ? { title: work(p).title, lang: reads(p.title), act: press, icon: <IconInfo />, go: () => openPiece(p.id) } : null
-  const ref = useRef<HTMLButtonElement>(null); useClearOfJump(ref, !!show)
+  const ref = useRef<HTMLButtonElement>(null); useClearOfJump(ref, !!show); useDotBetween(ref, !!show)
   if (ours && !s) return <div role="status" className="st-prompt"><p className="ui-prompt ui-panel is-visible st-ours"><span className="ui-prompt__title">{t(ours)}</span></p></div>
   return (
     <div role="status" className="st-prompt">{show && <button ref={ref} type="button" className="ui-prompt ui-panel is-visible" data-tap={(touch && show.act === press) || undefined} aria-keyshortcuts="E Enter" onClick={show.go}>

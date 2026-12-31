@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { below } from '../../src/metal/ui/column'
 import { fitRim, northOf } from '../../src/metal/ui/planNames'
 
 const css = (f: string) => readFileSync(`src/metal/ui/${f}.css`, 'utf8')
@@ -43,4 +44,8 @@ test('the card of the gong stands under the row of buttons, and only the list of
   const g = css('GongCard'); assert.match(g, /--head: calc\(var\(--edge\) \+ var\(--safe-t\) \+ max\(56px, var\(--bar-h, 0px\) \+ 8px\)\)/); assert.match(g, /--room: calc\(100dvh \/ var\(--a11y-zoom, 1\) - var\(--head\) - var\(--foot\)\)/, 'large letters make the window smaller')
   assert.match(g, /@media \(min-width: 641px\) and \(min-height: 561px\) \{\s*\.gc \{ display: flex; flex-direction: column;[^}]*top: var\(--head\);[^}]*max-height: var\(--room\); \}\s*\.gc > \* \{ flex: none; \}/); assert.match(g, /\.gc-list \{ display: block; flex: 0 1 auto; min-height: [^;]+; overflow: hidden auto;/)
   assert.match(g, /\.gc\[data-open\] \{ overflow: hidden auto;/, 'long words on a phone: the card scrolls, nothing is cut off')
+})
+test('the dot between the name of a work and what a press does stands only where both are in one line', () => {
+  const name = { offsetTop: 9, offsetHeight: 21 }; assert.equal(below(name, { offsetTop: 12 }), false, 'beside it, in the middle of its line'); assert.equal(below({ offsetTop: 9, offsetHeight: 63 }, { offsetTop: 33 }), false, 'beside a name of three lines'); assert.equal(below(name, { offsetTop: 32 }), true, 'in a line of its own')
+  assert.match(readFileSync('src/metal/ui/Hud.tsx', 'utf8'), /useDotBetween\(ref, !!show\)/); assert.match(css('stone-ui'), /\.ui-prompt\[data-lines\] \.ui-prompt__sep \{ display: none; \}/)
 })

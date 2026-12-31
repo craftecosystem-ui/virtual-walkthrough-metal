@@ -11,6 +11,12 @@ test('a QR label is never wider than the window, and in print it keeps its size'
   const [screen, print] = read('app/qr/qr.css').split('@media print'); assert.match(screen, /\.qr-label \{[^}]*width: 100mm;\n {2}max-width: 100%/); assert.match(screen, /\.qr-page--large \.qr-label__code \{\n {2}width: 80mm;\n {2}max-width: 100%;\n {2}height: auto/)
   assert.match(screen, /\.qr-label__text \{\n {2}min-width: 0/); assert.match(print, /\.qr-label \{\n {4}max-width: none/)
 })
+test('on a phone the words of a QR label stand below its code, and the longest word of a title in Tamil and Malayalam fits one line', () => {
+  const css = read('app/qr/qr.css'), at = css.indexOf('@media screen and (max-width: 440px)'), phone = css.slice(at, css.indexOf('@media print')); assert.ok(at > css.indexOf('.qr-page--large .qr-label__title {'), 'after the rules it changes'); assert.match(phone, /\.qr-label \{\n {4}flex-direction: column;/)
+  const em = Number(/:lang\(ta\), :lang\(ml\)\) \.qr-label__title \{\n {4}font-size: min\(15pt, calc\(\(100vw - 90px\) \/ ([\d.]+)\)\)/.exec(phone)?.[1]), mm = 96 / 25.4
+  // the widest words, with the letters' own widths and before any of them are joined: 16.1 em, in Noto Serif Malayalam
+  for (const w of [320, 360, 440]) { const room = w - 2 * 20 - 2 * 0.3 * mm - 2 * 6 * mm, size = Math.min(20, (w - 90) / em); assert.ok(16.1 * size <= room, `${w} px: ${(16.1 * size).toFixed(1)} in ${room.toFixed(1)}`); assert.ok(size >= 14, `${w} px: ${size}`) }
+})
 test('a headset is offered only to somebody on their feet: while a work is open the button would do nothing', () => {
   assert.match(ui('Hud.tsx'), /\{phase === 'walk' && <button[^>]*aria-label=\{t\('vr\.enter'\)\}/); assert.match(ui('Panel.tsx'), /id: 'headset',[^}]*when: \(n\) => n\.walks/); assert.match(read('src/metal/xr/Headset.tsx'), /return walks && <div/)
 })

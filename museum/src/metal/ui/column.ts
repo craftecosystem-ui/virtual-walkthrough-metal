@@ -62,3 +62,15 @@ export function useClearOfJump(ref: RefObject<HTMLElement | null>, shown: boolea
     return () => { seen.disconnect(); moved.disconnect(); removeEventListener('resize', place) }
   }, [ref, shown])
 }
+/** Whether what a press does stands in a line below the name, and not beside it. */
+export const below = (name: { offsetTop: number; offsetHeight: number }, act: { offsetTop: number }) => act.offsetTop >= name.offsetTop + name.offsetHeight
+/** The dot between a name and what a press does belongs between the two in one line: where the label needs two, it would hang at the edge of one of them. */
+export function useDotBetween(ref: RefObject<HTMLElement | null>, shown: boolean) {
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el || !shown) return
+    const place = () => { delete el.dataset.lines; const name = el.querySelector<HTMLElement>('.ui-prompt__title'), act = el.querySelector<HTMLElement>('.ui-prompt__action'); if (name && act?.offsetHeight && below(name, act)) el.dataset.lines = '' }
+    // it goes on from one work to the next without being made anew: its words are watched as well as its size
+    const seen = new ResizeObserver(place), said = new MutationObserver(place); seen.observe(el); said.observe(el, { childList: true, characterData: true, subtree: true }); place()
+    return () => { seen.disconnect(); said.disconnect() }
+  }, [ref, shown])
+}

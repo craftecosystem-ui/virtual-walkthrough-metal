@@ -105,6 +105,7 @@ html:not(:lang(en)) .st-where p { line-height: 1.4; }
 @media (max-width: 640px) { .st { --column: max(calc(var(--edge) + var(--safe-t) + 112px), var(--under, 0px)); } .ui-hint { top: var(--column); } .ui-prompt { top: calc(var(--column) + var(--hint-h, 0px)); } .ui-prompt .ui-prompt__title { overflow-wrap: break-word; } .st:has(.ui-hint.is-visible) .st-where__line { display: none; } }
 /* on a phone the name has the whole width of its label, and what a tap does stands beside it only where there is room, else below: squeezed between the two a long name broke into letters */
 @media (max-width: 640px) { .ui-prompt:has(.ui-prompt__mark) { box-sizing: border-box; flex-wrap: wrap; gap: 2px 10px; border-radius: 22px; padding-inline-start: 42px; } .ui-prompt__mark { position: absolute; inset-inline-start: 10px; top: calc(50% - 11px); } .ui-prompt .ui-prompt__sep { display: none; } .ui-prompt[data-tight] { max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r) - 116px); } }
+/* and in a wide window, beside an open panel, the dot goes when what a press does stands in a line of its own (column.ts) */ .ui-prompt[data-lines] .ui-prompt__sep { display: none; }
 @media (pointer: coarse) { .ui-hint .ui-icon-btn { width: 44px; height: 44px; } .ui-map__toggle { min-height: 44px; } }
 
 .ui-map[hidden] { display: none; }
