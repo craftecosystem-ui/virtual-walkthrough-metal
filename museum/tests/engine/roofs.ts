@@ -39,6 +39,16 @@ test('in the open it rains: the arrival, the chain, the crown and the whole of t
   for (const id of OPEN) { let n = 0, dry = 0; for (const s of spots(id)) { n++; const t = top(s.x, s.z); if (s.y + 1.62 < t || (id !== 'crown' && over({ x: s.x, y: s.y + 0.05, z: s.z }) < 0.99)) dry++ } assert.ok(n > 100); if (id === 'lip-west') assert.ok(dry / n < 0.35, `${id}: ${dry} of ${n}`); else assert.ok(dry / n < 0.03, `${id}: ${dry} of ${n}`) }
   for (const s of spots('crown')) assert.equal(over({ x: s.x, y: s.y, z: s.z }), 1)
 })
+test('before the doors of the four ways to the Lip it rains down to the floor from where the wall of the bell is cut away, and nowhere beside them', () => {
+  for (const id of ['span-north', 'span-south', 'landing-west', 'landing-east']) {
+    const b = outline(LAYOUT.rooms.find((r) => r.id === id)!.shape).box, mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2, L = Math.hypot(mx, mz), aside = (s: { x: number; z: number }) => Math.abs(s.x * mz - s.z * mx) / L; let wet = 0, dry = 0
+    for (const s of spots(id)) { if (aside(s) > 0.95) continue; const t = top(s.x, s.z), at = `${id}, ${s.r.toFixed(2)} m from the middle: ${t}`; if (s.r > 57.35) { wet++; assert.ok(Math.abs(t - s.y) < 0.05, at); assert.ok(over({ x: s.x, y: s.y, z: s.z }) > 0.1, at) } else if (s.r < 57.2) { dry++; assert.ok(t > s.y + 2.2, at) } }
+    assert.ok(wet > 10 && dry > 10, `${id}: ${wet} spots under the sky, ${dry} under the bell`)
+    /* and on through the door to the Lip, which leads off aslant from the two bridges: over the whole width of its floor */ const d = LAYOUT.doors.find((q) => (q.a === id && q.b.startsWith('lip-')) || (q.b === id && q.a.startsWith('lip-')))!, [p, q] = d.a === id ? [d.p, d.q] : [d.q, d.p], l = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l; let through = 0
+    for (let k = 0; k < l; k += 0.2) for (const u of [-1, -0.5, 0, 0.5, 1]) { const x = p[0] + ux * k - uz * u, z = p[1] + uz * k + ux * u, r = Math.hypot(x, z), t = top(x, z); if (r < 57.35 || r > 61.5) continue; through++; assert.ok(Math.abs(t - 15.4) < 0.05, `${id}, in its door, ${k.toFixed(1)} m on, ${u} m aside: ${t}`) } assert.ok(through > 50, `${id}: ${through}`)
+    for (const r of [57.6, 58.5, 59.2]) for (const u of [-3.2, 3.2]) assert.ok(top((mx * r - mz * u) / L, (mz * r + mx * u) / L) > 15.9, `${id}, ${r} m from the middle, ${u} m beside the door the bell keeps the rain off`)
+  }
+})
 test('under an awning goods and visitors stay dry, a step away they do not', () => {
   const { first, every, many, from, to, half } = AWNINGS
   for (let k = 0; k < many; k++) { const az = first + k * every, at = (r: number, u: number) => { const [x, z] = polar([0, 0], r, az), [a, b] = polar([0, 0], u, az + 90); return { x: x + a, z: z + b } }
