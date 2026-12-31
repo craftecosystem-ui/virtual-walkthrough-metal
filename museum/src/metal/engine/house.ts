@@ -516,12 +516,13 @@ export class House {
   }
   /** For want of which rooms it would grow dark anywhere between those leaves and the far edge of the hall: the question of the dark itself, `needed` and `hollow`, asked for an eye at each step, in the middle and on both sides, wherever it looks. From 0.9 m beside the middle the floor of the small room is that of the stairs from the Fire too: one second behind the open leaves it was black for 4.4 s for them. */
   private darkBehind(id: string): Suite[] {
-    const key = `${id} ${this.suites.map((s) => (s.state === 'here' ? 1 : s.gave ? 2 : 0)).join('')} ${P.THE_GONG.y.toFixed(1)}`; if (this.behind_?.key === key) return this.behind_.l
+    const key = `${id} ${this.suites.map((s) => (s.state === 'here' ? 1 : s.gave ? 2 : 0)).join('')} ${P.THE_GONG.y.toFixed(1)}`; const answers = (this.behind_ ??= new Map()), said = answers.get(id); if (said?.key === key) return said.l
     const c = this.e.camera, was = c.position.clone(), past = this.past, way = id === 'mouth-south' ? 1 : -1, out = new Set<Suite>(); this.past = null; this.allRound = this.inside_ = true
     try { for (const [r, x] of THROUGH) { const k = `${x} ${way * r}`, eye = { x, y: P.EYE, z: way * r }; const kept = (this.through ??= new Map()); let v = kept.get(k); if (!v) kept.set(k, (v = { zone: P.zoneIn(x, 1, eye.z) as P.ZoneId, sight: look(eye) })); c.position.set(x, P.EYE, eye.z); renew(); for (const s of this.suites) if (s.state !== 'here' && this.needed(s, v.zone, v.sight)) out.add(s); for (const s of this.hollow(v.zone, v.sight)) out.add(s) } } finally { this.past = past; this.allRound = this.inside_ = false; c.position.copy(was); c.updateMatrixWorld(); renew() }
-    this.behind_ = { key, l: [...out] }; return this.behind_.l
+    const l = [...out]; answers.set(id, { key, l }); return l
   }
-  private behind_: { key: string; l: Suite[] } | null = null
+  /** The last answer for each door: before the porch both are asked for in every picture, and with one answer kept for the two each was reckoned anew every time. */
+  private behind_?: Map<string, { key: string; l: Suite[] }>
   private through?: Map<string, { zone: P.ZoneId; sight: Seen | null }>
   /** What is missing of the bridge that begins in this room without a door between: its floor, and the wall of the great bell it goes through, which lies with the open air. */
   private bridgeAt(id: string): Suite[] { const to = BRIDGES.get(id); return to ? this.suites.filter((s) => !s.far && !s.of && s.state !== 'here' && !s.gave && (s.id === WALL || s.places.some((p) => p.covers.includes(to)))) : [] }

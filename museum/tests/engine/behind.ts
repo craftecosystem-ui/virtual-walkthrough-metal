@@ -248,3 +248,10 @@ test('when the hall is whole under the cover and only works are lacking, they ha
 test('under the cover over the view from the air only what is seen from there is asked for, as in the dark of the engine', () => {
   const m = museum(), h = m.h as unknown as { dim: boolean; covered: boolean }; Object.assign(m.e, { hidden: true, flight: null, post: { fade: 0, shut: 1 } }); assert.deepEqual([h.dim, h.covered], [false, true]); Object.assign(m.e, { flight: 'chain' }); assert.deepEqual([h.dim, h.covered], [true, false]); Object.assign(m.e, { hidden: false }); assert.equal(h.dim, false)
 })
+test('what lies behind each of the two porch doors is reckoned once while nothing changes, though both are asked for in every picture, and is the same as when it is reckoned anew', () => {
+  type Dark = { darkBehind(id: string): Part[]; needed(...a: unknown[]): boolean }; const DOORS = ['mouth-south', 'mouth-north'], here = (m: ReturnType<typeof museum>, l: readonly string[]) => { m.e.camera.position.set(0, P.EYE, 100); set({ zone: 'link' }); for (const s of m.l) s.state = l.includes(s.id) ? 'here' : 'away' }
+  const anew = (l: readonly string[], id: string) => { const m = museum(); here(m, l); return (m.h as unknown as Dark).darkBehind(id).map((s) => s.id) }
+  const m = museum(), h = m.h as unknown as Dark, own = h.needed.bind(m.h); let n = 0; Object.assign(m.h, { needed: (...a: unknown[]) => { n++; return own(...a) } }); const some = m.l.filter((_, i) => i % 3 === 0).map((s) => s.id), all = m.l.map((s) => s.id); let found = 0
+  for (const l of [[], ['outside'], some, all, ['outside']]) { here(m, l); n = 0; const said = DOORS.map((id) => h.darkBehind(id)), once = n; for (let k = 0; k < 5; k++) for (const [i, id] of DOORS.entries()) assert.equal(h.darkBehind(id), said[i]); assert.equal(n, once, 'nothing is reckoned a second time'); DOORS.forEach((id, i) => assert.deepEqual(said[i].map((s) => s.id), anew(l, id), `${id}: ${l}`)); if (once) found++ }
+  assert.ok(found >= 4, `${found}: so this test can fail`); set({ zone: 'round' })
+})
