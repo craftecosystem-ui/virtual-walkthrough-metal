@@ -30,6 +30,7 @@ import { CRAWL, Pace } from './pace'
 import { Post } from './post'
 import { Ready } from './ready'
 import { groundIn, look } from './sight'
+import { Card } from './card'
 import { Pause, Spare } from './pause'
 import { CLOUDS, Clouds } from './clouds'
 import { walledIn } from './walled'
@@ -75,6 +76,7 @@ interface Hand { piece: Placed; /** From where it was last seen to that nothing 
 
 export class Engine {
   gl: THREE.WebGLRenderer
+  private card: Card
   scene = new THREE.Scene()
   camera = new THREE.PerspectiveCamera(60, 1, 0.12, 14000)
   visitor: Visitor
@@ -138,7 +140,7 @@ export class Engine {
   /** Whether each lamp of a room gives a highlight of its own: on the high step. */
   lone = false
   constructor(public canvas: HTMLCanvasElement, public tier: Tier) { this.twice = placesShown(this.scene)
-    this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false }); firstCorner(this.gl)
+    this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, alpha: false }); firstCorner(this.gl); this.card = new Card(this.gl); this.gl.compileAsync = (o, c, s) => this.card.compile(o, c, s)
     this.gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'; this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.toneMapping = THREE.NoToneMapping; this.gl.info.autoReset = false
     const own = ownGleam(tier, new URLSearchParams(location.search).get('gleam')); this.lone = !!own; if (own) APART.value.set(...own, APART.value.w); else this.u.uCalm = { value: 0 }; if (!own) this.u.uWide = { value: 0 }; this.post = new Post(this.gl, tier, TIERS[tier].samples); this.polish = new Polish(this.gl, tier); this.hours = new Hours(this.u, tier); this.weather = new Weather(this.scene, this.gl, this.u, tier); this.sky = new Sky(this.scene, this.u, this.hours); this.heavens = new Heavens(this.u); this.scene.add(this.heavens.beam, this.heavens.lamp); this.house = new House(this); this.works = new Works(this); this.stall = new Stall(this); this.marks = new Marks(this); this.visitor = new Visitor(this); this.film = new Film(this)
     if (CLOUDS[tier] && new URLSearchParams(location.search).get('clouds') !== 'off') this.sky.cloud(new Clouds(this.gl, tier, this.u.uStorm as { value: THREE.Vector4 }))
@@ -263,7 +265,7 @@ export class Engine {
   get unseen() { return !this.stocked || this.hidden }
   /** Whether nothing of the picture is seen: the cover is down. Then nothing has to wait its turn for the sake of a steady picture, and the museum is not drawn behind the cover more often than now and then. */
   get hidden() { return !this.eyes && this.stocked && (this.post.shut <= 0 || this.post.fade <= 0) }
-  private rest = new Pause()
+  private rest = new Pause(() => this.card.busy)
   get settled() { return this.hours.settled(get().hour) && this.weather.settled(get().rain, get().storm) && this.house.idle && this.house.entire && this.works.idle && this.whole && !this.house.bare(this.sees(get().zone), this.sight) }
   /** How much of the room around the visitor is here, 0 to 1. Under a cover its works count too, for it stays until they are here. */
   get share() { const e = this.feet, z = this.flight ?? P.zoneIn(e.x, e.y + 1, e.z), hall = () => Math.min(this.house.share(...this.round(z)), this.house.hereOf(this.lacksHall)); return this.hidden ? (get().eager ? hall() : 0.8 * hall() + 0.2 * this.works.hereOf(this.viewFrom(z))) : this.house.share(z, this.sightIn(z)) }
@@ -434,7 +436,7 @@ export class Engine {
     const floor = this.eyes ? null : this.house.floorAt(zone), mirror = () => { if (!floor) this.polish.rest(); else { if (floor.open) this.sky.mesh.layers.enable(LAYER); else this.sky.mesh.layers.disable(LAYER); this.sky.above.value = 1; this.works.mirrored(true); this.house.mirrored(true); this.polish.draw(this.scene, c, floor, this.post.scene.width, this.post.scene.height); this.works.mirrored(false); this.house.mirrored(false); this.sky.above.value = 0 } }
     this.twice(mirror, () => { if (this.eyes) for (const e of this.eyes) draw(e.cam, e.to); else draw(c, null); this.sky.clouds?.drawn(true) }); this.shown.drew(this.post.fade * this.post.shut * this.post.lid, this.across)
     this.heavens.show(false); this.stats = { calls: this.gl.info.render.calls, triangles: this.gl.info.render.triangles, programs: this.gl.info.programs?.length ?? 0, ms: performance.now() - t0, scale: this.scale }
-    this.seenOnce = true; if (under) this.rest.drew(performance.now()); if (step === undefined && real > 0) this.pace(real * 1000)
+    this.seenOnce = true; if (under) this.card.mark(); if (under) this.rest.drew(performance.now()); if (step === undefined && real > 0) this.pace(real * 1000)
   }
   /** Close to a small work the picture begins nearer to the eye, and as it was when the eye has gone away again. */
   private lens() { const q = this.last, c = this.camera; if (!q) return; const n = nearOf(q.tall, q.radius, c.position.distanceTo(q.mid)); if (Math.abs(n - c.near) > 1e-5) { c.near = n; c.updateProjectionMatrix() } if (!this.inspect && n === NEAR) this.last = null }

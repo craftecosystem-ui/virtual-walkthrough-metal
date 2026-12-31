@@ -17,10 +17,12 @@ export class Spare {
   up() { this.fresh = false; this.from = this.end = 0 }
 }
 export class Pause {
+  /** `busy`: whether the card is still at the last one. */
+  constructor(private busy: () => boolean = () => false) {}
   private end = -Infinity
   private fresh = false
   /** Whether a picture is due. The card may still be at work on the last one when the engine is through with it; the next one is only asked for after that, so its pause begins then. */
-  due(now: number): boolean { if (this.fresh) { this.fresh = false; this.end = Math.max(this.end, now) } return now - this.end >= PAUSE }
+  due(now: number): boolean { if (this.busy()) return false; if (this.fresh) { this.fresh = false; this.end = Math.max(this.end, now) } return now - this.end >= PAUSE }
   /** A picture under the cover is done. */
   drew(now: number) { this.end = now; this.fresh = true }
   /** The cover is up: when it falls again, nothing of the last time counts but the end of that picture. */
