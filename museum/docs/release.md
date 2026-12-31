@@ -114,6 +114,15 @@ The museum is open at https://great-bell.vercel.app since 29 December 2026.
 - **Checks.** The unit tests run on seven machines.
 - **The film.** It was only the 24 seconds of the arrival. Now it leads through all levels of the museum in a little over seven minutes, with its words in all 22 languages; the way of the eye is in `museum/src/metal/content/tour.json` and is tested against walls, leaves, rails and works. On a slow line it waits for its halls, see point 66.
 
+**What the thirteenth release brought**
+
+- **Machines without a graphics chip.** The museum asks about a program only when the graphics side has come to an end, and draws no picture nobody sees while a hall is awaited (`card.ts` and `pause.ts` in `museum/src/metal/engine`). Whoever has chosen more than Low there is offered Low while waiting; a choice once made is kept.
+- **The Lamp's floor of oil** shows the closed gate that stands on it.
+- **The Crown in the rain.** It rains in the four openings of the great bell too, where one stands under the open sky.
+- **The interface.** On phones the card that says a room is on its way lies clear of the compass and of the round button of a bell. While the picture is interrupted nothing behind that page can be pressed. The label of a work has no dot left over at the edge of a line.
+- **The home page** says of a photograph what the camera of the museum does.
+- **Checks.** The scripts that take pictures end red when a page reported an error, and a test walks to the gong while the shaft is still on its way.
+
 What is left: [After the release](#after-the-release).
 
 # The first release: what had to be there
